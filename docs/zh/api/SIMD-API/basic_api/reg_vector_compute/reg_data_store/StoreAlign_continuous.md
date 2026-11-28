@@ -147,7 +147,7 @@ RegTensor的模板参数regTrait支持RegTraitNumOne及RegTraitNumTwo，具体�
 | DIST_PACK_B32 | 压缩模式，数据类型为b32，根据mask，将src中有效元素的低半部分bit数据写入dst中对应的压缩后的位置。可参考[图1 数据搬出分布模式图示](#fig-storealign-dist)。 | min(32, VL/2) |
 | DIST_PACK_B64 | 压缩模式，数据类型为b64，根据mask，将src中有效元素的低半部分bit数据写入dst中对应的压缩后的位置。 | min(32, VL/2) |
 | DIST_PACK4_B32 | 压缩模式，数据类型为b32，根据mask，将src中有效元素的低8bit（四分之一）数据写入dst中对应的压缩后的位置。 | min(32, VL/4) |
-| DIST_NORM | 正常模式，搬运VL数据，支持数据类型b8/b16/b32，系统会根据模板参数T自动选择DIST_NORM_B8、DIST_NORM_B16、DIST_NORM_B32。可参考[图1 数据搬出分布模式图示](#fig-storealign-dist)。 | 32 |
+| DIST_NORM | 正常模式，搬运VL数据，支持数据类型b8/b16/b32/b64。系统根据模板参数T自动选择搬运模式：b8对应DIST_NORM_B8，b16对应DIST_NORM_B16，b32和b64对应DIST_NORM_B32。可参考[图1 数据搬出分布模式图示](#fig-storealign-dist)。 | 32 |
 
 **表 4**  模板参数说明（双搬出模式）
 
