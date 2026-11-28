@@ -19,6 +19,7 @@
 #define IMPL_TENSOR_API_EXPERIMENTAL_ARCH_VECTOR_TYPE_GET_H
 
 #include "c_api/asc_simd.h"
+#include "version/asc_devkit_version.h"
 
 namespace asc {
 namespace te {
@@ -81,13 +82,14 @@ struct type_get<half> {
 };
 
 template <>
-struct type_get<bfloat16_t> {
-    using type = vector_bfloat16_t;
-};
-
-template <>
 struct type_get<float> {
     using type = vector_float;
+};
+
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+template <>
+struct type_get<bfloat16_t> {
+    using type = vector_bfloat16_t;
 };
 
 template <>
@@ -124,6 +126,7 @@ template <>
 struct type_get<fp4x2_e1m2_t> {
     using type = vector_fp4x2_e1m2_t;
 };
+#endif
 
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && (ASC_DEVKIT_VERSION_NUM >= 90300000)
 template <>

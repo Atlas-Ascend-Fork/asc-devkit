@@ -343,6 +343,7 @@ __aicore__ inline void asc_mmad_mx(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ hif4x2_t* a_matrix, uint64_t scale_a_matrix, __cb__ hif4x2_t* b_matrix,
     uint64_t scale_b_matrix, uint16_t m, uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv,
@@ -511,6 +512,7 @@ __aicore__ inline void asc_mmad_mx(
     }
 }
 
+#endif
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp8_e5m2_t* b_matrix,
     uint64_t scale_b_matrix, uint16_t m, uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv,

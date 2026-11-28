@@ -35,7 +35,9 @@ __aicore__ inline void asc_dcci_single(__gm__ void* dst);
 
 __aicore__ inline void asc_ub_dcci_single(__ubuf__ void* dst);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __aicore__ inline void asc_dcci_entire_ub();
+#endif
 
 __aicore__ inline void asc_dcci_entire_out();
 

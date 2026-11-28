@@ -856,6 +856,7 @@ __aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
 __aicore__ inline void asc_prefetch_stop() { __prefetch_stop(); }
 
 // ==========asc_copy_l12l0a==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 // hif4x2_t
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ hif4x2_t* dst, __cbuf__ hif4x2_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -904,6 +905,7 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
             dst_stride, 1);
     }
 }
+#endif
 
 // ==========asc_copy_l0c2gm==========
 // bfloat16_t  float

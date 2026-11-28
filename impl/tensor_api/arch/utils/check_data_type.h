@@ -49,7 +49,7 @@ public:
                 Std::tuple<__cc__ float, __ca__ fp8_e4m3fn_t, __cb__ fp8_e5m2_t>,
                 Std::tuple<__cc__ float, __ca__ fp8_e5m2_t, __cb__ fp8_e4m3fn_t>,
                 Std::tuple<__cc__ float, __ca__ fp8_e5m2_t, __cb__ fp8_e5m2_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                 ,
                 Std::tuple<__cc__ float, __ca__ fp8_e4m3fn_t, __cb__ fp4x2_e2m1_t>,
                 Std::tuple<__cc__ float, __ca__ hifloat4x2_t, __cb__ hifloat4x2_t>,
@@ -85,7 +85,7 @@ public:
                     Std::tuple<__biasbuf__ float, __cc__ float, __ca__ fp8_e4m3fn_t, __cb__ fp8_e5m2_t>,
                     Std::tuple<__biasbuf__ float, __cc__ float, __ca__ fp8_e5m2_t, __cb__ fp8_e4m3fn_t>,
                     Std::tuple<__biasbuf__ float, __cc__ float, __ca__ fp8_e5m2_t, __cb__ fp8_e5m2_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                     ,
                     Std::tuple<__biasbuf__ float, __cc__ float, __ca__ fp8_e4m3fn_t, __cb__ fp4x2_e2m1_t>,
                     Std::tuple<__biasbuf__ float, __cc__ float, __ca__ hifloat4x2_t, __cb__ hifloat4x2_t>,
@@ -109,7 +109,7 @@ public:
                     Std::tuple<__cc__ float, __cc__ float, __ca__ fp8_e4m3fn_t, __cb__ fp8_e5m2_t>,
                     Std::tuple<__cc__ float, __cc__ float, __ca__ fp8_e5m2_t, __cb__ fp8_e4m3fn_t>,
                     Std::tuple<__cc__ float, __cc__ float, __ca__ fp8_e5m2_t, __cb__ fp8_e5m2_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                     ,
                     Std::tuple<__cc__ float, __cc__ float, __ca__ fp8_e4m3fn_t, __cb__ fp4x2_e2m1_t>,
                     Std::tuple<__cc__ float, __cc__ float, __ca__ hifloat4x2_t, __cb__ hifloat4x2_t>,
@@ -241,7 +241,7 @@ public:
                 Std::tuple<__cbuf__ fp8_e5m2_t, __gm__ fp8_e5m2_t>,
                 Std::tuple<__cbuf__ fp8_e4m3fn_t, __gm__ fp8_e4m3fn_t>,
                 Std::tuple<__cbuf__ hifloat8_t, __gm__ hifloat8_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                 ,
                 Std::tuple<__cbuf__ hifloat4x2_t, __gm__ hifloat4x2_t>, Std::tuple<__cbuf__ int4b_t, __gm__ int4b_t>
 #endif
@@ -269,7 +269,7 @@ public:
                 Std::tuple<__cbuf__ fp8_e5m2_t, __gm__ fp8_e5m2_t>,
                 Std::tuple<__cbuf__ fp8_e4m3fn_t, __gm__ fp8_e4m3fn_t>,
                 Std::tuple<__cbuf__ hifloat8_t, __gm__ hifloat8_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                 ,
                 Std::tuple<__cbuf__ hifloat4x2_t, __gm__ hifloat4x2_t>, Std::tuple<__cbuf__ int4b_t, __gm__ int4b_t>
 #endif
@@ -288,7 +288,7 @@ public:
         static_assert(
             Std::is_one_of_v<
                 Std::tuple<dst_data_type, src_data_type>, Std::tuple<__cbuf__ fp8_e8m0_t, __gm__ fp8_e8m0_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                 ,
                 Std::tuple<dst_data_type, src_data_type>, Std::tuple<__cbuf__ hif4_scale, __gm__ hif4_scale>
 #endif
@@ -317,7 +317,7 @@ public:
                 Std::tuple<__cbuf__ fp8_e5m2_t, __gm__ fp8_e5m2_t>,
                 Std::tuple<__cbuf__ fp8_e4m3fn_t, __gm__ fp8_e4m3fn_t>,
                 Std::tuple<__cbuf__ hifloat8_t, __gm__ hifloat8_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                 ,
                 Std::tuple<__cbuf__ hifloat4x2_t, __gm__ hifloat4x2_t>, Std::tuple<__cbuf__ int4b_t, __gm__ int4b_t>
 #endif
@@ -539,7 +539,7 @@ public:
                 Std::tuple<__ca__ fp4x2_e2m1_t, __cbuf__ fp4x2_e2m1_t>,
                 Std::tuple<__ca__ fp4x2_e1m2_t, __cbuf__ fp4x2_e1m2_t>,
                 Std::tuple<__ca__ hifloat8_t, __cbuf__ hifloat8_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                 ,
                 Std::tuple<__ca__ hifloat4x2_t, __cbuf__ hifloat4x2_t>, Std::tuple<__ca__ int4b_t, __cbuf__ int4b_t>
 #endif
@@ -558,7 +558,7 @@ public:
         static_assert(
             Std::is_one_of_v<
                 Std::tuple<dst_data_type, src_data_type>, Std::tuple<fp8_e8m0_t, __cbuf__ fp8_e8m0_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                 ,
                 Std::tuple<dst_data_type, src_data_type>, Std::tuple<hif4_scale, __cbuf__ hif4_scale>
 #endif
@@ -586,7 +586,7 @@ public:
                 Std::tuple<__cb__ fp4x2_e2m1_t, __cbuf__ fp4x2_e2m1_t>,
                 Std::tuple<__cb__ fp4x2_e1m2_t, __cbuf__ fp4x2_e1m2_t>,
                 Std::tuple<__cb__ hifloat8_t, __cbuf__ hifloat8_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                 ,
                 Std::tuple<__cb__ hifloat4x2_t, __cbuf__ hifloat4x2_t>, Std::tuple<__cb__ int4b_t, __cbuf__ int4b_t>
 #endif
@@ -605,7 +605,7 @@ public:
         static_assert(
             Std::is_one_of_v<
                 Std::tuple<dst_data_type, src_data_type>, Std::tuple<fp8_e8m0_t, __cbuf__ fp8_e8m0_t>
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
                 ,
                 Std::tuple<dst_data_type, src_data_type>, Std::tuple<hif4_scale, __cbuf__ hif4_scale>
 #endif

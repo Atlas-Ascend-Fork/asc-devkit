@@ -38,8 +38,8 @@ namespace te {
     Q(_fbuf__, fixbuf)               \
     Q(_ssbuf__, ssbuf)
 
-// hifloat4x2_t and hif4_scale are specific to arch 9201 and are not generated on other arches.
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
+// hifloat4x2_t and hif4_scale are specific to arch 9201 and CANN 9.2.0 or later.
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201 && (ASC_DEVKIT_VERSION_NUM >= 90300000)
 #define TENSOR_API_ARCH_SPECIFIC_TYPES(M, ...) \
     M(hifloat4x2_t, __VA_ARGS__)               \
     M(hif4_scale, __VA_ARGS__)
