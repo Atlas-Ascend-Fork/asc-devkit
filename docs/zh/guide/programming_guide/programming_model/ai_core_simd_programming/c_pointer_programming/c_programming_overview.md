@@ -63,7 +63,7 @@ std::vector<float> kernel_add(std::vector<float> &x, std::vector<float> &y) {
 
 UB是AI Core中服务于矢量计算单元的核心内部存储单元，部署在每个Vector Core（AIV）内部。相较于外部存储空间，UB容量更小，但具备更高的带宽和更低的访问延迟，可作为内核执行期间由用户自主管理的高速缓存资源。
 
-在C指针编程中，用户可通过数组定义的方式动态或静态申请UB。
+在C指针编程中，`__ubuf__`是Unified Buffer（UB）的地址空间限定符。它表示对象位于UB中，或指针指向UB中的数据。可用该限定符声明静态或动态申请的UB数组。声明规则见[地址空间限定符](../../../language_extension/simd_builtin_keywords.md#section1624210295308)。
 
 **静态申请**：分配一段指定大小的内存空间，空间大小在编译时确定，不可动态修改。
 
@@ -354,6 +354,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
 
 ```c
 // Define Cube matrix operator, marked with __cube__ to execute on Device Cube core, suitable for operators with only Cube computation
+// UnitFlag是硬件按L0C Buffer分形维护的同步机制。矩阵乘加写入结果后，可更新对应分形的单元标志位，通知搬出流水读取。
 __global__ __cube__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ float* z)
 {
     __cbuf__ half a_l1_buf[BLOCK_M * BLOCK_K];   // L1 staging area
@@ -365,6 +366,7 @@ __global__ __cube__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ flo
     // GM2L1 and L12L0 data transfer operations
     // ...
     // Execute Mmad, computation size is (BLOCK_M, BLOCK_K, BLOCK_N)
+    // 通过`asc_unit_flag_mode::DISABLE`关闭该机制。
     asc_mmad(l0c_buf, l0a_buf, l0b_buf, BLOCK_M, BLOCK_K, BLOCK_N, asc_unit_flag_mode::DISABLE, false, false, false);
     // Matrix data transfer out
 }
@@ -373,7 +375,6 @@ __global__ __cube__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ flo
 ### Mix CV融合计算
 
 将矢量计算与矩阵计算融合在同一个算子中，即为CV融合算子，可进一步提升整体性能。开发者可根据业务场景，自由融合Vector、Cube算子以优化性能 —— 融合了Cube计算和Vector计算的算子统称为CV融合算子。例如LLM大模型核心的Flash Attention算子，就是将Matmul（Cube）、Scale（Vector）、Mask（Vector）、SoftMax（Vector）等操作融合为一个算子，核心实现如下：
-
 
 ![Flash Attention核心实现](../../../../figures/flash_attn.png)
 

@@ -414,6 +414,7 @@ public:
         // 关闭原子累加
         AscendC::DisableDmaAtomic();
 
+        // 所有核都完成原子累加后，仅由0号核读取并回写最终结果。
         if (AscendC::GetBlockIdx() == 0) {
             AscendC::DataCopy(yLocal, atomicResultGm, this->blockLength); // PIPE_MTE2
             AscendC::SetFlag<AscendC::HardEvent::MTE2_MTE3>(EVENT_ID0);
@@ -442,6 +443,7 @@ public:
 
             AscendC::SetAtomicAdd<float>();
             AscendC::DataCopy(atomicResultGm, xLocal, this->blockLength);
+            // 模式1只同步配对的AIV核。先等两个核的原子累加都完成，再由2号核读取结果。
             AscendC::CrossCoreSetFlag<1, PIPE_MTE3>(0);
             CrossCoreWaitFlagForArch<1, PIPE_MTE2>(0);
             AscendC::DisableDmaAtomic();
