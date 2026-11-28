@@ -28,6 +28,8 @@
 #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || __NPU_ARCH__ == 3003 || \
                                 __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5162)
 #include "../../../impl/adv_api/detail/normalization/rmsnorm/rmsnorm_3510_impl.h"
+#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5163 || __NPU_ARCH__ == 5165)
+#include "../../../impl/adv_api/detail/normalization/rmsnorm/rmsnorm_5161_impl.h"
 #endif
 namespace AscendC {
 #pragma begin_pipe(V)
@@ -57,7 +59,8 @@ __aicore__ inline void RmsNorm(
     });
 #if defined(__NPU_ARCH__) &&                                                                         \
     (__NPU_ARCH__ == 2201 || __NPU_ARCH__ == 2002 || __NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || \
-     __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5162)
+     __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5162 || __NPU_ARCH__ == 5161 || \
+     __NPU_ARCH__ == 5163 || __NPU_ARCH__ == 5165)
     RmsNormAPI::RmsNormImpl<T, isBasicBlock>(dstLocal, srcLocal, gammaLocal, sharedTmpBuffer, epsilon, tiling);
 #endif
 }
@@ -88,7 +91,8 @@ __aicore__ inline void RmsNorm(
     ASCENDC_ASSERT((ret), { KERNEL_LOG(KERNEL_ERROR, "RmsNorm failed to apply for tmp buffer!"); });
 #if defined(__NPU_ARCH__) &&                                                                         \
     (__NPU_ARCH__ == 2201 || __NPU_ARCH__ == 2002 || __NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || \
-     __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5162)
+     __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5162 || __NPU_ARCH__ == 5161 || \
+     __NPU_ARCH__ == 5163 || __NPU_ARCH__ == 5165)
     RmsNorm<T, isBasicBlock>(dstLocal, srcLocal, gammaLocal, stackBufer, epsilon, tiling);
 #endif
 }

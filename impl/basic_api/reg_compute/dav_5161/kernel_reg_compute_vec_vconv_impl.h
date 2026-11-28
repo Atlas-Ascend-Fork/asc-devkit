@@ -49,11 +49,12 @@ __simd_callee__ inline void CastOperator(RegTensor<T>& dstReg, RegTensor<U>& src
         Tuple<T, U>, Tuple<uint16_t, uint8_t>, Tuple<int16_t, int8_t>, Tuple<uint32_t, uint16_t>,
         Tuple<uint32_t, int16_t>, Tuple<int32_t, int16_t>, Tuple<float, half>, Tuple<float, bfloat16_t>,
         Tuple<half, hifloat8_t>, Tuple<half, uint8_t>, Tuple<half, int8_t>, Tuple<float, int16_t>,
-        Tuple<half, fp8_e4m3fn_t>, Tuple<half, fp8_e8m0_t>, Tuple<bfloat16_t, fp8_e8m0_t>>();
+        Tuple<half, fp8_e4m3fn_t>, Tuple<half, fp8_e8m0_t>, Tuple<bfloat16_t, fp8_e6m2_t>,
+        Tuple<bfloat16_t, fp8_e8m0_t>>();
     constexpr bool ppCondition = SupportType<
         Tuple<T, U>, Tuple<uint32_t, uint8_t>, Tuple<int32_t, int8_t>, Tuple<float, hifloat8_t>,
         Tuple<float, fp8_e4m3fn_t>, Tuple<float, fp8_e5m2_t>, Tuple<half, int4x2_t>, Tuple<bfloat16_t, int4x2_t>,
-        Tuple<int16_t, int4x2_t>>();
+        Tuple<int16_t, int4x2_t>, Tuple<bfloat16_t, fp4x2_e1m2_t>>();
     constexpr auto modeValue = GetMaskMergeMode<mode>();
     if constexpr (partCondition) {
         // vcvt_ii u82u16/s82s16/u162u32/s162u32/s162s32
@@ -164,14 +165,15 @@ __simd_callee__ inline void CastOperator(RegTensor<T>& dstReg, RegTensor<U>& src
 {
     constexpr bool partCondition = SupportType<
         Tuple<T, U>, Tuple<int16_t, float>, Tuple<uint8_t, half>, Tuple<int8_t, half>, Tuple<int32_t, bfloat16_t>,
-        Tuple<half, float>, Tuple<bfloat16_t, float>, Tuple<hifloat8_t, half>, Tuple<half, fp8_e8m0_t>,
-        Tuple<fp8_e4m3fn_t, half>, Tuple<fp8_e8m0_t, bfloat16_t>>();
+        Tuple<half, float>, Tuple<fp8_e6m2_t, bfloat16_t>, Tuple<bfloat16_t, float>, Tuple<hifloat8_t, half>,
+        Tuple<half, fp8_e8m0_t>, Tuple<fp8_e4m3fn_t, half>, Tuple<fp8_e8m0_t, bfloat16_t>,
+        Tuple<bfloat16_t, fp8_e6m2_t>>();
     constexpr bool conditionNoneToRint =
         SupportType<Tuple<T, U>, Tuple<half, float>, Tuple<int8_t, half>, Tuple<uint8_t, half>>();
     constexpr bool conditionNoNone = SupportType<Tuple<T, U>, Tuple<bfloat16_t, float>>();
     constexpr bool ppCondition = SupportType<
         Tuple<T, U>, Tuple<hifloat8_t, float>, Tuple<fp8_e5m2_t, float>, Tuple<fp8_e4m3fn_t, float>,
-        Tuple<int4x2_t, half>>();
+        Tuple<int4x2_t, half>, Tuple<fp4x2_e1m2_t, bfloat16_t>>();
     constexpr auto modeValue = GetMaskMergeMode<mode>();
     constexpr auto satModeValue =
         std::integral_constant<::RoundingSaturation, static_cast<::RoundingSaturation>(satMode)>();
@@ -201,6 +203,22 @@ __simd_callee__ inline void CastOperator(RegTensor<T>& dstReg, RegTensor<U>& src
             vshrs((RegTensor<uint16_t>&)srcReg, (RegTensor<uint16_t>&)srcReg, SHIFT_EIGHT_BIT, mask, modeValue);
             vcvt(
                 (RegTensor<uint8_t>&)dstReg, (RegTensor<uint16_t>&)srcReg, mask, satModeOnly, partModeValue, modeValue);
+        } else if constexpr (SupportType<Tuple<T, U>, Tuple<fp8_e6m2_t, bfloat16_t>>()) {
+            static_assert(
+                (SupportEnum<mode, MaskMergeMode::ZEROING>()),
+                "current Cast api bf16 -> fp8e6m2 only supported Mode ZEROING on current device!");
+            vcvt(
+                dstReg, srcReg, mask, roundModeValue, satModeValue,
+                std::integral_constant<::Part_T, static_cast<::Part_T>(layoutMode)>());
+
+        } else if constexpr (SupportType<Tuple<T, U>, Tuple<bfloat16_t, fp8_e6m2_t>>()) {
+            static_assert(
+                (SupportEnum<mode, MaskMergeMode::ZEROING>()),
+                "current Cast api fp8e6m2 -> bf16 only supported Mode ZEROING on current device!");
+            vcvt(
+                dstReg, srcReg, mask, roundModeValue, satModeValue,
+                std::integral_constant<::Part_T, static_cast<::Part_T>(layoutMode)>());
+
         } else {
             constexpr auto partModeValue = std::integral_constant<::Part, static_cast<::Part>(layoutMode)>();
             vcvt(dstReg, srcReg, mask, roundModeValue, satModeValue, partModeValue, modeValue);
@@ -216,6 +234,16 @@ __simd_callee__ inline void CastOperator(RegTensor<T>& dstReg, RegTensor<U>& src
             } else {
                 vcvt_f162s4(dstReg, srcReg, mask, roundModeValue, satModeValue, ppModeValue, modeValue);
             }
+        } else if constexpr (SupportType<Tuple<T, U>, Tuple<fp4x2_e1m2_t, bfloat16_t>>()) {
+            static_assert(
+                (SupportEnum<mode, MaskMergeMode::ZEROING>()),
+                "current Cast api bf16 -> fp4x2_e1m2_t only supported Mode ZEROING on current device!");
+            static_assert(
+                (!SupportEnum<satMode, SatMode::UNKNOWN>()),
+                "current Cast api bf16 -> fp4x2_e1m2_t requires an explicit SatMode on current device!");
+            vcvt(
+                dstReg, srcReg, mask, roundModeValue, satModeValue,
+                std::integral_constant<::Part_T, static_cast<::Part_T>(layoutMode)>());
         } else {
             // vcvt_ff f322hif8/f322e5m2/f322e4m3
             vcvt(dstReg, srcReg, mask, roundModeValue, satModeValue, ppModeValue, modeValue);
@@ -385,7 +413,7 @@ __simd_callee__ inline void CastImpl(S& dstReg, V& srcReg, MaskReg& mask)
         Tuple<half, hifloat8_t>, Tuple<half, uint8_t>, Tuple<half, int8_t>, Tuple<float, int16_t>,
         Tuple<half, fp8_e4m3fn_t>, Tuple<bfloat16_t, fp8_e8m0_t>, Tuple<uint32_t, uint8_t>, Tuple<int32_t, int8_t>,
         Tuple<float, hifloat8_t>, Tuple<float, fp8_e4m3fn_t>, Tuple<float, fp8_e5m2_t>, Tuple<half, int4x2_t>,
-        Tuple<int16_t, int4x2_t>>();
+        Tuple<int16_t, int4x2_t>, Tuple<bfloat16_t, fp4x2_e1m2_t>>();
     constexpr bool satLayMergeCast = SupportType<
         Tuple<ActualT, ActualU>, Tuple<uint8_t, uint16_t>, Tuple<uint8_t, int16_t>, Tuple<uint16_t, uint32_t>,
         Tuple<int16_t, uint32_t>, Tuple<uint16_t, int32_t>, Tuple<int16_t, int32_t>, Tuple<uint8_t, uint32_t>,
@@ -393,8 +421,8 @@ __simd_callee__ inline void CastImpl(S& dstReg, V& srcReg, MaskReg& mask)
     constexpr bool rndSatLayoutMergeCast = SupportType<
         Tuple<ActualT, ActualU>, Tuple<int16_t, float>, Tuple<uint8_t, half>, Tuple<int8_t, half>,
         Tuple<int32_t, bfloat16_t>, Tuple<half, float>, Tuple<bfloat16_t, float>, Tuple<hifloat8_t, half>,
-        Tuple<hifloat8_t, float>, Tuple<fp8_e5m2_t, float>, Tuple<fp8_e4m3fn_t, float>, Tuple<int4x2_t, half>,
-        Tuple<fp8_e4m3fn_t, half>, Tuple<fp8_e8m0_t, bfloat16_t>>();
+        Tuple<hifloat8_t, float>, Tuple<fp8_e5m2_t, float>, Tuple<bfloat16_t, fp4x2_e1m2_t>, Tuple<fp8_e4m3fn_t, float>,
+        Tuple<int4x2_t, half>, Tuple<fp8_e4m3fn_t, half>, Tuple<fp8_e8m0_t, bfloat16_t>>();
     constexpr bool rndSatMergeCast =
         SupportType<Tuple<ActualT, ActualU>, Tuple<int32_t, float>, Tuple<int16_t, half>, Tuple<half, bfloat16_t>>();
     constexpr bool rndLayoutMergeCast = SupportType<Tuple<ActualT, ActualU>, Tuple<int32_t, half>>();
@@ -432,6 +460,11 @@ __simd_callee__ inline void CastImpl(S& dstReg, V& srcReg, MaskReg& mask)
         }
     } else if constexpr (rndMergeCast) {
         CastImpl<ActualT, ActualU, trait.roundMode, trait.mrgMode>(dstReg, srcReg, mask);
+    } else if constexpr (SupportType<
+                             Tuple<ActualT, ActualU>, Tuple<fp8_e6m2_t, bfloat16_t>, Tuple<bfloat16_t, fp8_e6m2_t>,
+                             Tuple<fp4x2_e1m2_t, bfloat16_t>>()) {
+        CastImpl<ActualT, ActualU, trait.roundMode, trait.satMode, trait.layoutMode, trait.mrgMode>(
+            dstReg, srcReg, mask);
     } else {
         static_assert(!allNotSupport, "current cast data type is not supported on current device!");
     }

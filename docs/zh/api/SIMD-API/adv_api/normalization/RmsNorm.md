@@ -27,6 +27,15 @@
 <!-- npu="9030" id2 -->
 - Kirin9030处理器系列产品：支持
 <!-- end id2 -->
+<!-- npu="kirin1" id10 -->
+- KirinDev0001处理器系列产品：支持
+<!-- end id10 -->
+<!-- npu="kirin2" id11 -->
+- KirinDev0002处理器系列产品：支持
+<!-- end id11 -->
+<!-- npu="kirin3" id12 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/normalization/RmsNorm_res.md#id1 -->
 
 ## 功能说明

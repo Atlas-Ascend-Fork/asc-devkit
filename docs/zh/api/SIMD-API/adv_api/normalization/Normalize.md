@@ -30,6 +30,15 @@
 <!-- npu="kirin3" id15 -->
 - KirinDev0003处理器系列产品：支持
 <!-- end id15 -->
+<!-- npu="kirin1" id16 -->
+- KirinDev0001处理器系列产品：支持
+<!-- end id16 -->
+<!-- npu="kirin2" id17 -->
+- KirinDev0002处理器系列产品：支持
+<!-- end id17 -->
+<!-- npu="kirin3" id18 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/normalization/Normalize_res.md#id1 -->
 
 ## 功能说明
