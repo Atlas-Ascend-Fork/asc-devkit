@@ -238,6 +238,7 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
             ${CANN_3RD_LIB_PATH}/libc_sec/include
             ${PROJECT_SOURCE_DIR}/../open_source/libc_sec/include
             ${PROJECT_SOURCE_DIR}/../../open_source/libc_sec/include)
+        target_link_libraries(asccomm_aicpu_host_stub PRIVATE c_sec_headers)
         target_compile_options(asccomm_aicpu_host_stub PRIVATE -fvisibility=hidden)
     endif()
 endif()
