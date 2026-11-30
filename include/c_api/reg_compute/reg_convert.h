@@ -4849,2315 +4849,8478 @@ __simd_callee__ inline vector_float asc_int642float_rna(
 __simd_callee__ inline vector_float asc_int642float_rna(
     vector_int64_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to half with RN rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi16_vb_iccastrn
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to half with RNA rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi16_vb_iccastrna
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to half with RD rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi16_vb_iccastrd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to half with RU rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi16_vb_iccastru
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to half with RZ rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi16_vb_iccastrz
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to bfloat16_t with indices congruent to 0 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vi4x2_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to bfloat16_t with indices congruent to 1 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vi4x2_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to bfloat16_t with indices congruent to 2 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vi4x2_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to bfloat16_t with indices congruent to 3 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vi4x2_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to half with indices congruent to 0 modulo 4 source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi4x2_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to half with indices congruent to 1 modulo 4 source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi4x2_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to half with indices congruent to 2 modulo 4 source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi4x2_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to half with indices congruent to 3 modulo 4 source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi4x2_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to int16_t with indices congruent to 0 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi4x2_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to int16_t with indices congruent to 1 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi4x2_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to int16_t with indices congruent to 2 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi4x2_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int4x2_t elements to int16_t with indices congruent to 3 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi4x2_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int4x2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int4x2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RN rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrn_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RN rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrn_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RN rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrn_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RN rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrn_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RNA rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrna_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RNA rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrna_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RNA rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrna_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RNA rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrna_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RD rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrd_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RD rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrd_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RD rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrd_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RD rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrd_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RU rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastru_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RU rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastru_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RU rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastru_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RU rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastru_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RZ rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrz_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RZ rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrz_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RZ rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrz_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e1m2_t with RZ rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e1m2x2_vbf16_vb_iccastrz_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RN rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrn_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RN rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrn_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RN rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrn_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RN rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrn_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RNA rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrna_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RNA rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrna_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RNA rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrna_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RNA rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrna_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RD rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrd_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RD rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrd_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RD rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrd_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RD rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrd_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RU rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastru_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RU rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastru_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RU rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastru_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RU rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastru_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RZ rounding, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrz_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RZ rounding, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrz_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RZ rounding, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrz_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to fp4x2_e2m1_t with RZ rounding, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf4e2m1x2_vbf16_vb_iccastrz_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RN rounding, saturation disabled, indices congruent to 0
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrn_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RN rounding, saturation disabled, indices congruent to 1
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrn_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RN rounding, saturation disabled, indices congruent to 2
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrn_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RN rounding, saturation disabled, indices congruent to 3
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrn_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RN rounding, saturation enabled, indices congruent to 0
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrn_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RN rounding, saturation enabled, indices congruent to 1
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrn_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RN rounding, saturation enabled, indices congruent to 2
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrn_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RN rounding, saturation enabled, indices congruent to 3
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrn_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RNA rounding, saturation disabled, indices congruent to
+ * 0 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrna_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RNA rounding, saturation disabled, indices congruent to
+ * 1 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrna_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RNA rounding, saturation disabled, indices congruent to
+ * 2 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrna_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RNA rounding, saturation disabled, indices congruent to
+ * 3 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrna_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RNA rounding, saturation enabled, indices congruent to 0
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrna_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RNA rounding, saturation enabled, indices congruent to 1
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrna_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RNA rounding, saturation enabled, indices congruent to 2
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrna_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RNA rounding, saturation enabled, indices congruent to 3
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrna_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RD rounding, saturation disabled, indices congruent to 0
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrd_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RD rounding, saturation disabled, indices congruent to 1
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrd_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RD rounding, saturation disabled, indices congruent to 2
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrd_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RD rounding, saturation disabled, indices congruent to 3
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrd_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RD rounding, saturation enabled, indices congruent to 0
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrd_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RD rounding, saturation enabled, indices congruent to 1
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrd_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RD rounding, saturation enabled, indices congruent to 2
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrd_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RD rounding, saturation enabled, indices congruent to 3
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrd_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RU rounding, saturation disabled, indices congruent to 0
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastru_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RU rounding, saturation disabled, indices congruent to 1
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastru_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RU rounding, saturation disabled, indices congruent to 2
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastru_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RU rounding, saturation disabled, indices congruent to 3
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastru_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RU rounding, saturation enabled, indices congruent to 0
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastru_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RU rounding, saturation enabled, indices congruent to 1
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastru_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RU rounding, saturation enabled, indices congruent to 2
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastru_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RU rounding, saturation enabled, indices congruent to 3
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastru_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RZ rounding, saturation disabled, indices congruent to 0
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrz_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RZ rounding, saturation disabled, indices congruent to 1
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrz_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RZ rounding, saturation disabled, indices congruent to 2
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrz_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RZ rounding, saturation disabled, indices congruent to 3
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrz_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RZ rounding, saturation enabled, indices congruent to 0
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrz_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RZ rounding, saturation enabled, indices congruent to 1
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrz_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RZ rounding, saturation enabled, indices congruent to 2
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrz_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int4x2_t with RZ rounding, saturation enabled, indices congruent to 3
+ * modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi4x2_vf16_vb_iccastrz_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to float with even-indexed source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf16_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to float with odd-indexed source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf16_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp8_e4m3fn_t elements to float with indices congruent to 0 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf8e4m3_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp8_e4m3fn_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp8_e4m3fn_t elements to float with indices congruent to 1 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf8e4m3_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp8_e4m3fn_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp8_e4m3fn_t elements to float with indices congruent to 2 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf8e4m3_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp8_e4m3fn_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp8_e4m3fn_t elements to float with indices congruent to 3 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf8e4m3_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp8_e4m3fn_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp4x2_e1m2_t elements to bfloat16_t with indices congruent to 0 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf4e1m2x2_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp4x2_e1m2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp4x2_e1m2_t elements to bfloat16_t with indices congruent to 1 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf4e1m2x2_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp4x2_e1m2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp4x2_e1m2_t elements to bfloat16_t with indices congruent to 2 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf4e1m2x2_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp4x2_e1m2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp4x2_e1m2_t elements to bfloat16_t with indices congruent to 3 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf4e1m2x2_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp4x2_e1m2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp4x2_e2m1_t elements to bfloat16_t with indices congruent to 0 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf4e2m1x2_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp4x2_e2m1_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp4x2_e2m1_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp4x2_e2m1_t elements to bfloat16_t with indices congruent to 1 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf4e2m1x2_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp4x2_e2m1_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp4x2_e2m1_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp4x2_e2m1_t elements to bfloat16_t with indices congruent to 2 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf4e2m1x2_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp4x2_e2m1_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp4x2_e2m1_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp4x2_e2m1_t elements to bfloat16_t with indices congruent to 3 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf4e2m1x2_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp4x2_e2m1_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp4x2_e2m1_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to float with even-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf32_vbf16_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to float with odd-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf32_vbf16_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp8_e5m2_t elements to float with indices congruent to 0 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf8e5m2_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp8_e5m2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_fp8_e5m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp8_e5m2_t elements to float with indices congruent to 1 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf8e5m2_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp8_e5m2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_fp8_e5m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp8_e5m2_t elements to float with indices congruent to 2 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf8e5m2_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp8_e5m2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_fp8_e5m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected fp8_e5m2_t elements to float with indices congruent to 3 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vf8e5m2_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_fp8_e5m2_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_fp8_e5m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected hifloat8_t elements to float with indices congruent to 0 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vhf8_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_hifloat8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected hifloat8_t elements to float with indices congruent to 1 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vhf8_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_hifloat8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected hifloat8_t elements to float with indices congruent to 2 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vhf8_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_hifloat8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected hifloat8_t elements to float with indices congruent to 3 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vhf8_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_hifloat8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to float with even-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi16_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to float with odd-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi16_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected hifloat8_t elements to half with even-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vhf8_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_hifloat8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected hifloat8_t elements to half with odd-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vhf8_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_hifloat8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int8_t elements to half with even-indexed source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi8_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int8_t elements to half with odd-indexed source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vi8_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint8_t elements to half with even-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vu8_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint8_t elements to half with odd-indexed source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vu8_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int8_t elements to int16_t with even-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi8_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int8_t elements to int16_t with odd-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi8_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to int32_t with even-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi16_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to int32_t with odd-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi16_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int8_t elements to int32_t with indices congruent to 0 modulo 4 source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi8_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int8_t elements to int32_t with indices congruent to 1 modulo 4 source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi8_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int8_t elements to int32_t with indices congruent to 2 modulo 4 source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi8_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int8_t elements to int32_t with indices congruent to 3 modulo 4 source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi8_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to int64_t with even-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvi64_vi32_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to int64_t with odd-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvi64_vi32_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint8_t elements to uint16_t with even-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvu16_vu8_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint8_t elements to uint16_t with odd-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvu16_vu8_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to uint32_t with even-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvu32_vi16_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint32_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to uint32_t with odd-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvu32_vi16_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint32_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint16_t elements to uint32_t with even-indexed source read positions; effective only
+ * on AIV.
+ *
+ * @override_id asc_cast__Rvu32_vu16_vb_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint32_t& dst, vector_uint16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint16_t elements to uint32_t with odd-indexed source read positions; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvu32_vu16_vb_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint32_t& dst, vector_uint16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint8_t elements to uint32_t with indices congruent to 0 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu32_vu8_vb_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint32_t& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint8_t elements to uint32_t with indices congruent to 1 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu32_vu8_vb_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint32_t& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint8_t elements to uint32_t with indices congruent to 2 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu32_vu8_vb_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint32_t& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint8_t elements to uint32_t with indices congruent to 3 modulo 4 source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu32_vu8_vb_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint8_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 source read positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint32_t& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RN rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrn_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RN rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrn_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RN rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrn_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RN rounding, saturation enabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrn_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RNA rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrna_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RNA rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrna_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RNA rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrna_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RNA rounding, saturation enabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrna_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RD rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrd_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RD rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrd_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RD rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrd_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RD rounding, saturation enabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrd_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RU rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastru_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RU rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastru_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RU rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastru_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RU rounding, saturation enabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastru_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RZ rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrz_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RZ rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrz_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RZ rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrz_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to bfloat16_t with RZ rounding, saturation enabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf32_vb_iccastrz_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to bfloat16_t with RN rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf16_vb_iccastrn
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to bfloat16_t with RNA rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf16_vb_iccastrna
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to bfloat16_t with RD rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf16_vb_iccastrd
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to bfloat16_t with RU rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf16_vb_iccastru
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to bfloat16_t with RZ rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvbf16_vf16_vb_iccastrz
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ */
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to float with RN rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi32_vb_iccastrn
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to float with RNA rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi32_vb_iccastrna
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to float with RD rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi32_vb_iccastrd
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to float with RU rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi32_vb_iccastru
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to float with RZ rounding; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi32_vb_iccastrz
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RN rounding, even-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastrn_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RN rounding, odd-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastrn_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RNA rounding, even-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastrna_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RNA rounding, odd-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastrna_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RD rounding, even-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastrd_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RD rounding, odd-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastrd_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RU rounding, even-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastru_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RU rounding, odd-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastru_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RZ rounding, even-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastrz_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to float with RZ rounding, odd-indexed destination write positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf32_vi64_vb_iccastrz_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_float register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e4m3fn_t with saturation disabled, indices congruent to 0 modulo
+ * 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e4m3_vf32_vb_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e4m3fn_t with saturation disabled, indices congruent to 1 modulo
+ * 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e4m3_vf32_vb_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e4m3fn_t with saturation disabled, indices congruent to 2 modulo
+ * 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e4m3_vf32_vb_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e4m3fn_t with saturation disabled, indices congruent to 3 modulo
+ * 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e4m3_vf32_vb_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e4m3fn_t with saturation enabled, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e4m3_vf32_vb_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e4m3fn_t with saturation enabled, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e4m3_vf32_vb_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e4m3fn_t with saturation enabled, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e4m3_vf32_vb_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e4m3fn_t with saturation enabled, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e4m3_vf32_vb_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e5m2_t with saturation disabled, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e5m2_vf32_vb_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e5m2_t with saturation disabled, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e5m2_vf32_vb_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e5m2_t with saturation disabled, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e5m2_vf32_vb_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e5m2_t with saturation disabled, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e5m2_vf32_vb_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e5m2_t with saturation enabled, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e5m2_vf32_vb_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e5m2_t with saturation enabled, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e5m2_vf32_vb_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e5m2_t with saturation enabled, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e5m2_vf32_vb_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to fp8_e5m2_t with saturation enabled, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf8e5m2_vf32_vb_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RN rounding, saturation disabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastrn_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RN rounding, saturation enabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastrn_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RNA rounding, saturation disabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastrna_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RNA rounding, saturation enabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastrna_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RD rounding, saturation disabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastrd_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RD rounding, saturation enabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastrd_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RU rounding, saturation disabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastru_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RU rounding, saturation enabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastru_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RZ rounding, saturation disabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastrz_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to half with RZ rounding, saturation enabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvf16_vbf16_vb_iccastrz_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RN rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrn_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RN rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrn_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RN rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrn_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RN rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrn_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RNA rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrna_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RNA rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrna_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RNA rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrna_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RNA rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrna_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RD rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrd_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RD rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrd_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RD rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrd_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RD rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrd_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RU rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastru_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RU rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastru_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RU rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastru_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RU rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastru_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RZ rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrz_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RZ rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrz_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RZ rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrz_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RZ rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastrz_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RO rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastro_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RO.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RO> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RO rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastro_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RO.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RO> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RO rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastro_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RO.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RO> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to half with RO rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvf16_vf32_vb_iccastro_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_half register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RO.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RO> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RNA rounding, saturation disabled, indices congruent
+ * to 0 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrna_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RNA rounding, saturation disabled, indices congruent
+ * to 1 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrna_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RNA rounding, saturation disabled, indices congruent
+ * to 2 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrna_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RNA rounding, saturation disabled, indices congruent
+ * to 3 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrna_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RNA rounding, saturation enabled, indices congruent
+ * to 0 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrna_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RNA rounding, saturation enabled, indices congruent
+ * to 1 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrna_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RNA rounding, saturation enabled, indices congruent
+ * to 2 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrna_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RNA rounding, saturation enabled, indices congruent
+ * to 3 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrna_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RH rounding, saturation disabled, indices congruent
+ * to 0 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrh_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RH rounding, saturation disabled, indices congruent
+ * to 1 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrh_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RH rounding, saturation disabled, indices congruent
+ * to 2 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrh_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RH rounding, saturation disabled, indices congruent
+ * to 3 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrh_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RH rounding, saturation enabled, indices congruent to
+ * 0 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrh_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RH rounding, saturation enabled, indices congruent to
+ * 1 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrh_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RH rounding, saturation enabled, indices congruent to
+ * 2 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrh_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to hifloat8_t with RH rounding, saturation enabled, indices congruent to
+ * 3 modulo 4 destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf32_vb_iccastrh_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to hifloat8_t with RNA rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf16_vb_iccastrna_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to hifloat8_t with RNA rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf16_vb_iccastrna_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to hifloat8_t with RNA rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf16_vb_iccastrna_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to hifloat8_t with RNA rounding, saturation enabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf16_vb_iccastrna_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to hifloat8_t with RH rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf16_vb_iccastrh_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to hifloat8_t with RH rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf16_vb_iccastrh_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to hifloat8_t with RH rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf16_vb_iccastrh_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to hifloat8_t with RH rounding, saturation enabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvhf8_vf16_vb_iccastrh_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RH.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_hifloat8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RN rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrn_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RN rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrn_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RN rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrn_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RN rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrn_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RNA rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrna_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RNA rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrna_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RNA rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrna_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RNA rounding, saturation enabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrna_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RD rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrd_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RD rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrd_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RD rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrd_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RD rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrd_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RU rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastru_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RU rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastru_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RU rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastru_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RU rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastru_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RZ rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrz_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RZ rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrz_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RZ rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrz_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int16_t with RZ rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf32_vb_iccastrz_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RN rounding, saturation disabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastrn_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RN rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastrn_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RNA rounding, saturation disabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastrna_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RNA rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastrna_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RD rounding, saturation disabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastrd_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RD rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastrd_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RU rounding, saturation disabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastru_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RU rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastru_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RZ rounding, saturation disabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastrz_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int16_t with RZ rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vf16_vb_iccastrz_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RN rounding, saturation disabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrn_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RN rounding, saturation disabled, odd-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrn_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RN rounding, saturation enabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrn_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RN rounding, saturation enabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrn_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RNA rounding, saturation disabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrna_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RNA rounding, saturation disabled, odd-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrna_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RNA rounding, saturation enabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrna_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RNA rounding, saturation enabled, odd-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrna_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RD rounding, saturation disabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrd_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RD rounding, saturation disabled, odd-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrd_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RD rounding, saturation enabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrd_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RD rounding, saturation enabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrd_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RU rounding, saturation disabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastru_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RU rounding, saturation disabled, odd-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastru_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RU rounding, saturation enabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastru_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RU rounding, saturation enabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastru_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RZ rounding, saturation disabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrz_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RZ rounding, saturation disabled, odd-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrz_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RZ rounding, saturation enabled, even-indexed
+ * source read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrz_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected bfloat16_t elements to int32_t with RZ rounding, saturation enabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vbf16_vb_iccastrz_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_bfloat16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RN rounding, saturation disabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastrn_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RN rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastrn_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RNA rounding, saturation disabled; effective only on
+ * AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastrna_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RNA rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastrna_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RD rounding, saturation disabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastrd_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RD rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastrd_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RU rounding, saturation disabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastru_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RU rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastru_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RZ rounding, saturation disabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastrz_iccastnosat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int32_t with RZ rounding, saturation enabled; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf32_vb_iccastrz_iccastsat
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RN rounding, even-indexed source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastrn_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RN rounding, odd-indexed source read positions; effective
+ * only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastrn_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RNA rounding, even-indexed source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastrna_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RNA rounding, odd-indexed source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastrna_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RD rounding, even-indexed source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastrd_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RD rounding, odd-indexed source read positions; effective
+ * only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastrd_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RU rounding, even-indexed source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastru_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RU rounding, odd-indexed source read positions; effective
+ * only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastru_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RZ rounding, even-indexed source read positions;
+ * effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastrz_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int32_t with RZ rounding, odd-indexed source read positions; effective
+ * only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vf16_vb_iccastrz_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RN rounding, saturation disabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrn_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RN rounding, saturation disabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrn_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RN rounding, saturation enabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrn_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RN rounding, saturation enabled, odd-indexed source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrn_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RNA rounding, saturation disabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrna_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RNA rounding, saturation disabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrna_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RNA rounding, saturation enabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrna_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RNA rounding, saturation enabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrna_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RD rounding, saturation disabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrd_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RD rounding, saturation disabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrd_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RD rounding, saturation enabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrd_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RD rounding, saturation enabled, odd-indexed source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrd_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RU rounding, saturation disabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastru_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RU rounding, saturation disabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastru_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RU rounding, saturation enabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastru_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RU rounding, saturation enabled, odd-indexed source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastru_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RZ rounding, saturation disabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrz_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RZ rounding, saturation disabled, odd-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrz_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RZ rounding, saturation enabled, even-indexed source
+ * read positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrz_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected float elements to int64_t with RZ rounding, saturation enabled, odd-indexed source read
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi64_vf32_vb_iccastrz_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int64_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_float register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] src_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed source read
+ * positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RN rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrn_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RN rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrn_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RN rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrn_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RN rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrn_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RNA rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrna_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RNA rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrna_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RNA rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrna_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RNA rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrna_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RD rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrd_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RD rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrd_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RD rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrd_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RD rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrd_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RU rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastru_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RU rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastru_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RU rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastru_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RU rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastru_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RZ rounding, saturation disabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrz_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RZ rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrz_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RZ rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrz_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to int8_t with RZ rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi8_vf16_vb_iccastrz_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RN rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrn_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RN rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrn_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RN rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrn_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RN rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrn_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RN.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RNA rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrna_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RNA rounding, saturation disabled, odd-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrna_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RNA rounding, saturation enabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrna_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RNA rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrna_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RNA.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RD rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrd_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RD rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrd_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RD rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrd_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RD rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrd_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RD.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RU rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastru_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RU rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastru_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RU rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastru_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RU rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastru_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RU.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RZ rounding, saturation disabled, even-indexed
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrz_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RZ rounding, saturation disabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrz_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RZ rounding, saturation enabled, even-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrz_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected half elements to uint8_t with RZ rounding, saturation enabled, odd-indexed destination
+ * write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vf16_vb_iccastrz_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_half register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] round_mode Compile-time rounding tag fixed to asc_cast_round_mode::RZ.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to int16_t with saturation disabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi32_vb_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to int16_t with saturation disabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi32_vb_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to int16_t with saturation enabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi32_vb_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to int16_t with saturation enabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vi32_vb_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to int16_t with saturation disabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vu32_vb_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to int16_t with saturation disabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vu32_vb_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to int16_t with saturation enabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vu32_vb_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to int16_t with saturation enabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi16_vu32_vb_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int16_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to int32_t with saturation disabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi64_vb_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to int32_t with saturation disabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi64_vb_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to int32_t with saturation enabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi64_vb_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int64_t elements to int32_t with saturation enabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvi32_vi64_vb_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int64_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint16_t with saturation disabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu16_vi32_vb_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint16_t with saturation disabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu16_vi32_vb_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint16_t with saturation enabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu16_vi32_vb_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint16_t with saturation enabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu16_vi32_vb_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint16_t with saturation disabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu16_vu32_vb_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint16_t with saturation disabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu16_vu32_vb_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint16_t with saturation enabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu16_vu32_vb_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint16_t with saturation enabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu16_vu32_vb_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint16_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to uint8_t with saturation disabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi16_vb_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to uint8_t with saturation disabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi16_vb_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to uint8_t with saturation enabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi16_vb_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to uint8_t with saturation enabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi16_vb_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint8_t with saturation disabled, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi32_vb_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint8_t with saturation disabled, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi32_vb_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint8_t with saturation disabled, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi32_vb_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint8_t with saturation disabled, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi32_vb_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint8_t with saturation enabled, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi32_vb_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint8_t with saturation enabled, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi32_vb_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint8_t with saturation enabled, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi32_vb_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int32_t elements to uint8_t with saturation enabled, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vi32_vb_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_int32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint16_t elements to uint8_t with saturation disabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu16_vb_iccastnosat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint16_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint16_t elements to uint8_t with saturation disabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu16_vb_iccastnosat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint16_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint16_t elements to uint8_t with saturation enabled, even-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu16_vb_iccastsat_icposeven
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN, selecting even-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint16_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint16_t elements to uint8_t with saturation enabled, odd-indexed destination write
+ * positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu16_vb_iccastsat_icposodd
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint16_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD, selecting odd-indexed destination
+ * write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint16_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint8_t with saturation disabled, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu32_vb_iccastnosat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint8_t with saturation disabled, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu32_vb_iccastnosat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint8_t with saturation disabled, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu32_vb_iccastnosat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint8_t with saturation disabled, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu32_vb_iccastnosat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint8_t with saturation enabled, indices congruent to 0 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu32_vb_iccastsat_icposqfirst
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FIRST_QUARTER, selecting
+ * indices congruent to 0 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint8_t with saturation enabled, indices congruent to 1 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu32_vb_iccastsat_icposqsecond
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_SECOND_QUARTER, selecting
+ * indices congruent to 1 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint8_t with saturation enabled, indices congruent to 2 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu32_vb_iccastsat_icposqthird
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_THIRD_QUARTER, selecting
+ * indices congruent to 2 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected uint32_t elements to uint8_t with saturation enabled, indices congruent to 3 modulo 4
+ * destination write positions; effective only on AIV.
+ *
+ * @override_id asc_cast__Rvu8_vu32_vb_iccastsat_icposqfourth
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t register receiving converted values; masked-out elements are zeroed.
+ * @param [in] src Source vector_uint32_t register containing the elements to convert.
+ * @param [in] mask Mask register selecting participating elements; a set bit enables conversion.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time position tag fixed to asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER, selecting
+ * indices congruent to 3 modulo 4 destination write positions; packed types use packed storage-unit indices.
+ */
 __simd_callee__ inline void asc_cast(
     vector_uint8_t& dst, vector_uint32_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,

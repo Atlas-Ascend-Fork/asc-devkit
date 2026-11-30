@@ -277,6 +277,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 | [asc_bfloat162float](reg_convert/asc_bfloat162float.md) | 将`bfloat16_t`类型转换为`float`类型，无舍入模式。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_bfloat162half](reg_convert/asc_bfloat162half.md) | 将`bfloat16_t`类型转换为`half`类型，并支持多种舍入模式和饱和/非饱和模式。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_bfloat162int32](reg_convert/asc_bfloat162int32.md) | 将`bfloat16_t`类型数据转换为`int32_t`类型，并支持多种舍入模式。 | `c_api/reg_compute/reg_convert.h` |
+| [asc_cast](reg_convert/asc_cast.md) | 通用寄存器类型转换接口，支持通过编译期标签选择舍入模式、饱和模式和数据位置。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_ceil](reg_convert/asc_ceil.md) | 将源操作数中的浮点数元素按照CEIL（向正无穷方向舍入）模式舍入到整数值，结果保持原浮点数据类型。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_e1m2x22bfloat16](reg_convert/asc_e1m2x22bfloat16.md) | 将`fp4x2_e1m2_t`类型转换为`bfloat16_t`类型，并支持指定源数据的读取位置。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_e2m1x22bfloat16](reg_convert/asc_e2m1x22bfloat16.md) | 将`fp4x2_e2m1_t`类型转换为`bfloat16_t`类型，并支持指定源数据的读取位置。 | `c_api/reg_compute/reg_convert.h` |

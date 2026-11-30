@@ -42,7 +42,7 @@ y[i] = convert<To>(x[i])
   | 6 | `float` | `bfloat16_t` | `zero` | `rint` | `not_sat` | Rounds `float` to `bfloat16_t`. |
   | 7 | UB: `int4b_t`; register: `int4x2_t` | `half` | `zero/one/two/three` | `unknown` | `unknown` | Directly loads 512 packed INT4 values and converts all four quarters. |
 
-  Every `cast` call must explicitly supply compile-time `cast_options`. An `unknown` entry means that the conversion does not offer a choice for that mode; it cannot be replaced with `rint` or `not_sat`. See the [cast API documentation](../../../../../../docs/zh/api/SIMD-API/tensor_api/reg_vector_compute/type_conversion/cast.md) for supported combinations.
+  Every `cast` call must explicitly supply compile-time `cast_options`. An `unknown` entry means that the conversion does not offer a choice for that mode; it cannot be replaced with `rint` or `not_sat`. See the [cast API documentation](../../../../../../docs/zh/api/SIMD-API/tensor_api/reg_vector_compute/register_convert/cast.md) for supported combinations.
 
   Outside the SIMD VF, the kernel saves CTRL and clears `CTRL[60]` to use instruction-level saturation settings. After computation and output transfer, it synchronizes all pipelines and restores CTRL, avoiding reliance on global saturation settings. Scenario 2 includes rounding ties and values outside the `int16_t` range. Scenario 4 includes negative values, boundaries around 255, and the minimum and maximum `int32_t` values to verify saturation.
 

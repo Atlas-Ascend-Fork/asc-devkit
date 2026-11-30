@@ -8,6 +8,7 @@ okftype: reference.index
 - **[asc_bfloat162float](asc_bfloat162float.md)**
 - **[asc_bfloat162half](asc_bfloat162half.md)**
 - **[asc_bfloat162int32](asc_bfloat162int32.md)**
+- **[asc_cast](asc_cast.md)**
 - **[asc_ceil](asc_ceil.md)**
 - **[asc_e1m2x22bfloat16](asc_e1m2x22bfloat16.md)**
 - **[asc_e2m1x22bfloat16](asc_e2m1x22bfloat16.md)**
