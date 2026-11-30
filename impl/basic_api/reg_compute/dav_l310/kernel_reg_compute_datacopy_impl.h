@@ -272,8 +272,8 @@ __simd_callee__ inline void DataCopyImpl(__ubuf__ T* dstUbAddr, RegT& srcReg0, R
     constexpr auto distValue = std::integral_constant<::DistVST, static_cast<::DistVST>(GetStoreDist<T, dist>())>();
     static_assert(SupportBytes<ActualT, 1, 2, 4>(), "StoreAlign only support type b8/b16/b32 on current device");
     if constexpr (sizeof(T) == 4 && dist == StoreDist::DIST_INTLV_B32) {
-        vector_f32 tmpVreg0;
-        vector_f32 tmpVreg1;
+        RegTensor<T> tmpVreg0;
+        RegTensor<T> tmpVreg1;
         constexpr auto patAll = std::integral_constant<::Pat, static_cast<::Pat>(Reg::MaskPattern::ALL)>();
         vector_bool maskAll = pset_b32(patAll);
         constexpr auto distValueNorm =
