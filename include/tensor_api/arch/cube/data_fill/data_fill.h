@@ -22,7 +22,7 @@
 #ifndef INCLUDE_TENSOR_API_ARCH_CUBE_DATA_FILL_H
 #define INCLUDE_TENSOR_API_ARCH_CUBE_DATA_FILL_H
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
 namespace asc {
 namespace te {
 

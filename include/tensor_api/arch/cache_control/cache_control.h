@@ -21,7 +21,7 @@
 #ifndef INCLUDE_TENSOR_API_ARCH_CACHE_CONTROL_CACHE_CONTROL_H
 #define INCLUDE_TENSOR_API_ARCH_CACHE_CONTROL_CACHE_CONTROL_H
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
 
 #include "tensor_api/utils/utils.h"
 #include "tensor_api/tensor/pointer.h"
