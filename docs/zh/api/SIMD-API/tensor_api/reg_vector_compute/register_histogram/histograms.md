@@ -115,7 +115,6 @@ __simd_callee__ inline reg_tensor<T> histograms(reg_tensor<T>& dst, const reg_te
 以下示例统计输入数据高半区的累计分布，并在初值`3`上累加统计结果。
 
 ```cpp
-#include "c_api/asc_simd.h"
 #include "tensor_api/experimental/vector_ops.h"
 
 constexpr uint16_t initial_value = 3;
@@ -128,10 +127,8 @@ __simd_vf__ inline void histograms_vf(
     const SrcTensor src, DstTensor dst, uint16_t repeat_times, uint32_t total, uint32_t one_repeat_size)
 {
     uint32_t remain = total;
-    asc::te::experimental::reg_tensor<uint16_t> dst_reg;
     auto dst_mask = asc::te::experimental::make_mask<asc::te::experimental::mask_pattern::all, uint16_t>();
-    dst_reg.mask = dst_mask.reg;
-    asc_duplicate_scalar(dst_reg.reg, initial_value, dst_reg.mask);
+    auto dst_reg = asc::te::experimental::fill(initial_value, dst_mask);
     for (uint16_t i = 0; i < repeat_times; ++i) {
         const uint32_t offset = i * one_repeat_size;
         const auto coord = asc::te::make_coord(offset);

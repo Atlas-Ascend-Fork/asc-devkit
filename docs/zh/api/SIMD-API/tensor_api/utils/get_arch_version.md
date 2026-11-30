@@ -1,4 +1,4 @@
-# get_arch_ver
+# get_arch_version
 
 ## 产品支持情况
 
@@ -33,7 +33,7 @@
 ## 函数原型
 
 ```cpp
-__aicore__ inline uint32_t get_arch_ver()
+__aicore__ inline uint32_t get_arch_version()
 ```
 
 ## 参数说明
@@ -54,17 +54,17 @@ PIPE_S
 
 ## 调用示例
 
-以下示例调用`get_arch_ver`接口。
+以下示例调用`get_arch_version`接口。
 
 ```cpp
 #include <cstdint>
 
 #include "tensor_api/tensor.h"
 
-__global__ __vector__ void get_arch_ver_kernel(__gm__ int64_t* output)
+__global__ __vector__ void get_arch_version_kernel(__gm__ int64_t* output)
 {
     using namespace asc::te;
-    output[0] = static_cast<int64_t>(get_arch_ver());
+    output[0] = static_cast<int64_t>(get_arch_version());
 }
 ```
 

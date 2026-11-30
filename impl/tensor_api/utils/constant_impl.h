@@ -50,7 +50,7 @@ struct arch_version {
     static constexpr uint32_t V9201 = 9201;
 };
 
-struct get_arch_version {
+struct compile_time_arch_version {
     __aicore__ inline constexpr uint32_t operator()() const
     {
 #ifdef __NPU_ARCH__
@@ -61,7 +61,7 @@ struct get_arch_version {
     }
 };
 
-constexpr uint32_t current_arch_version = get_arch_version{}();
+constexpr uint32_t current_arch_version = compile_time_arch_version{}();
 
 template <typename Hardware>
 struct is_hardware {

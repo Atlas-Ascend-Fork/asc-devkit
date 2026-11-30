@@ -1060,7 +1060,7 @@
             -   [get_sub_block_num](SIMD-API/tensor_api/utils/get_sub_block_num.md)
             -   [get_vf_len](SIMD-API/tensor_api/utils/get_vf_len.md)
             -   [get_phy_buf_addr](SIMD-API/tensor_api/utils/get_phy_buf_addr.md)
-            -   [get_arch_ver](SIMD-API/tensor_api/utils/get_arch_ver.md)
+            -   [get_arch_version](SIMD-API/tensor_api/utils/get_arch_version.md)
             -   [get_core_id](SIMD-API/tensor_api/utils/get_core_id.md)
             -   [get_phy_stack_base](SIMD-API/tensor_api/utils/get_phy_stack_base.md)
             -   [get_program_counter](SIMD-API/tensor_api/utils/get_program_counter.md)

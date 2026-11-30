@@ -116,7 +116,7 @@ int64_t get_ctrl_stub() { return static_cast<int64_t>(0x123456789ABCDEFULL); }
 
 void set_ctrl_stub(uint64_t config) { g_ctrl_value = config; }
 
-void get_arch_ver_stub(uint32_t& version) { version = 3510U; }
+void get_arch_version_stub(uint32_t& version) { version = 3510U; }
 
 uint32_t atomic_uint_stub(__gm__ uint32_t* address, uint32_t value)
 {
@@ -548,7 +548,7 @@ TEST_F(tensor_api_new_interfaces_aiv, spr_interfaces_forward_to_c_api)
 
 TEST_F(tensor_api_new_interfaces_aiv, utils_interfaces_forward_to_c_api)
 {
-    MOCKER_CPP(asc_get_arch_ver, void(uint32_t&)).times(1).will(invoke(get_arch_ver_stub));
+    MOCKER_CPP(asc_get_arch_ver, void(uint32_t&)).times(1).will(invoke(get_arch_version_stub));
     MOCKER_CPP(asc_get_core_id, int64_t(void)).times(1).will(returnValue(17));
     MOCKER_CPP(asc_get_phy_stack_base, int64_t(void)).times(1).will(returnValue(18));
     MOCKER_CPP(asc_get_program_counter, int64_t(void)).times(1).will(returnValue(19));
@@ -557,7 +557,7 @@ TEST_F(tensor_api_new_interfaces_aiv, utils_interfaces_forward_to_c_api)
     MOCKER_CPP(asc_get_system_cycle, int64_t(void)).times(1).will(returnValue(23));
     MOCKER_CPP(__asc_aicore::asc_nop, void(void)).times(1).will(ignoreReturnValue());
 
-    EXPECT_EQ(asc::te::get_arch_ver(), 3510U);
+    EXPECT_EQ(asc::te::get_arch_version(), 3510U);
     EXPECT_EQ(asc::te::get_core_id(), 17);
     EXPECT_EQ(asc::te::get_phy_stack_base(), 18);
     EXPECT_EQ(asc::te::get_program_counter(), 19);

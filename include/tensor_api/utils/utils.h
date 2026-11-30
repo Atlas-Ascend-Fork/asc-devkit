@@ -65,7 +65,7 @@ __aicore__ inline constexpr int64_t get_vf_len();
 __aicore__ inline uint64_t get_phy_buf_addr(uint64_t offset);
 
 /** @brief Return the architecture version. */
-__aicore__ inline uint32_t get_arch_ver();
+__aicore__ inline uint32_t get_arch_version();
 
 /** @brief Return the current core ID. */
 __aicore__ inline int64_t get_core_id();

@@ -2,12 +2,7 @@
 
 mmad计算辅助配置接口列表如下：
 
-- **[asc_set_mmad_direction_m](../../c_api/cube_compute/mmad_compute_aux_config/asc_set_mmad_direction_m.md)**
-
-- **[asc_set_mmad_direction_n](../../c_api/cube_compute/mmad_compute_aux_config/asc_set_mmad_direction_n.md)**
-
-- **[asc_enable_hf32](../../c_api/cube_compute/mmad_compute_aux_config/asc_enable_hf32.md)**
-
-- **[asc_disable_hf32](../../c_api/cube_compute/mmad_compute_aux_config/asc_disable_hf32.md)**
-
-- **[asc_set_hf32_round_mode](../../c_api/cube_compute/mmad_compute_aux_config/asc_set_hf32_round_mode.md)**
+- **[set_mmad_direction](mmad_compute_config/set_mmad_direction.md)**：设置矩阵乘加计算方向。
+- **[enable_hf32](mmad_compute_config/enable_hf32.md)**：开启HF32模式。
+- **[disable_hf32](mmad_compute_config/disable_hf32.md)**：关闭HF32模式。
+- **[set_hf32_round_mode](mmad_compute_config/set_hf32_round_mode.md)**：设置HF32模式的舍入模式。
