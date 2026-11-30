@@ -643,6 +643,8 @@ The reasons why the Ascend 950 Series does not reach the theoretical vector dura
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `cpu`, `sim` | Run mode: NPU execution, CPU debug, NPU simulation |
   | `CMAKE_ASC_ARCHITECTURES` | `dav-2201` (default), `dav-3510` | NPU architecture: dav-2201 corresponds to Atlas A2 products and Atlas A3 products, dav-3510 corresponds to Ascend 950PR&950DT products |
   | `SCENARIO_NUM` | `0` (default), `1`, `2`, `3`, `4`, `5`, `6` | Performance optimization case number |
+
+  > **Note:** When `dav-3510` is selected, this example appends [`--cce-disable-vf-stack-reserved-ubuf`](../../../../../docs/en/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461) and [`--cce-disable-asc-reserved-ubuf`](../../../../../docs/en/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461) to the ASC compile options. In pure SIMD programming, the user-available UB on 3510 expands from 248KB to 256KB, which holds the double-buffer layouts of cases 4/5/6. The two options disable the 6KB SIMD VF stack reserve and the 2KB Ascend C reserved UB space respectively. See the linked option descriptions for detailed constraints. If you reuse these compile options, check compatibility based on the API overloads actually called and the real 3510 build result.
   
   The following execution result indicates that the accuracy comparison succeeded.
   ```bash
