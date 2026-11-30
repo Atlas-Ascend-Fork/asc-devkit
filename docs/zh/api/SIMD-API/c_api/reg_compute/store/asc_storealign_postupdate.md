@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "把矢量或掩码寄存器数据连续对齐搬出到UB并在搬出后自动累加目的地址指针，矢量场景支持立即数偏移与非连续DataBlock模式，掩码场景按字节偏移更新。"
+description: "将矢量数据寄存器或掩码寄存器的数据连续写入32字节对齐的UB地址，搬出后按offset自动更新目的指针；矢量数据按元素更新且保留掩码未选位置，掩码数据按字节更新。"
 tag:
   - roles: [data_movement]
   - operations: [store]
@@ -8,13 +8,12 @@ tag:
 dependencies:
   - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
     kind: related
-    condition: "正文据此说明矢量数据寄存器与非对齐寄存器"
   - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "正文据此引用 Reg 矢量计算通用约束"
+    kind: constrained_by
+    condition: "遵循Reg矢量计算C API通用约束"
   - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "与其他指令存在数据依赖时插入同步指令串行化"
+    kind: requires
+    condition: "与其他指令存在数据依赖时需要插入同步指令"
 version: ">=9.0.0"
 version_changes:
   - since: "9.1.0"
@@ -65,14 +64,13 @@ version_changes:
 
 将矢量数据寄存器或掩码寄存器中的数据连续对齐搬出到Unified Buffer（UB），启用Post Update模式在搬出后自动累加目的地址指针，便于硬件循环内连续多次调用时无需手动维护目的地址。当源操作数为矢量数据寄存器时，单次搬出量为VL（256字节），支持配置掩码用于指示参与搬出的元素，掩码为1的元素写入目的地址，掩码为0的元素保留目的地址原数据。当源操作数为掩码寄存器时，单次搬出量为掩码寄存器长度（32字节），不支持配置掩码。搬运过程中数据格式与内容保持不变。目的操作数为UB地址。
 
-矢量数据寄存器搬出场景提供以下两种模式：
+该接口能够实现立即数偏移搬出：
 
-- **立即数偏移搬出模式**：将矢量数据寄存器中的数据连续对齐搬出到当前目的地址，搬出完成后基于立即数累加目的地址指针，单位为元素。
-- **非连续对齐搬出模式**：单条指令搬运8个DataBlock，一个DataBlock数据量为32字节。通过参数配置相邻DataBlock的步长。搬出完成后基于立即数累加目的地址指针，单位为32字节。
+- **矢量数据寄存器搬出**：将矢量数据寄存器中的数据连续对齐搬出到当前目的地址，搬出完成后基于立即数累加目的地址指针，单位为元素。
 
 掩码寄存器搬出场景提供以下一种模式：
 
-- **立即数偏移搬出模式**：将掩码寄存器中的数据连续对齐搬出到当前目的地址，搬出完成后基于立即数累加目的地址指针，单位为字节。
+- **掩码寄存器搬出**：将掩码寄存器中的数据连续对齐搬出到当前目的地址，搬出完成后基于立即数累加目的地址指针，单位为字节。
 
 本接口为Reg矢量搬运接口，仅在AIV上生效。
 
@@ -98,31 +96,6 @@ __simd_callee__ inline void asc_storealign_postupdate(__ubuf__ <dtype>*& dst,
 __simd_callee__ inline void asc_storealign_postupdate(__ubuf__ int8_t*& dst,
                                                       vector_int8_t src,
                                                       int32_t offset,
-                                                      vector_bool mask)
-```
-
-### 矢量数据寄存器非连续对齐搬出模式
-
-```c
-// 占位符形式
-__simd_callee__ inline void asc_storealign_postupdate(__ubuf__ <dtype>*& dst,
-                                                       vector_<dtype> src,
-                                                       uint16_t block_stride,
-                                                       uint16_t repeat_stride,
-                                                       vector_bool mask)
-```
-
-#### dtype支持数据类型
-
-`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
-
-#### 函数原型典型示例
-
-```c
-__simd_callee__ inline void asc_storealign_postupdate(__ubuf__ int8_t*& dst,
-                                                      vector_int8_t src,
-                                                      uint16_t block_stride,
-                                                      uint16_t repeat_stride,
                                                       vector_bool mask)
 ```
 
@@ -160,21 +133,9 @@ __simd_callee__ inline void asc_storealign_postupdate(__ubuf__ uint8_t*& dst,
 | offset | 输入 | 目的地址更新量，类型为`int32_t`，单位为元素。接口执行后，目的地址偏移`offset × sizeof(dtype)`字节。 |
 | mask | 输入 | 源操作数掩码（掩码寄存器），用于指示参与搬出的元素。对应位置为1时参与搬出，为0时不参与搬出。 |
 
-### 矢量数据寄存器非连续对齐搬出模式
-
-**表2** 参数说明
-
-| 参数名 | 输入/输出 | 描述 |
-|---|---|---|
-| dst | 输入/输出 | 目的操作数（矢量）的起始地址，按指针引用传入（`__ubuf__ <dtype>*&`）。dtype须与src一致，起始地址需32字节对齐。搬出完成后该指针由硬件自动更新。 |
-| src | 输入 | 源操作数（矢量数据寄存器）。dtype须与dst一致。 |
-| block_stride | 输入 | 目的操作数相邻数据块之间起始地址的步长，类型为`uint16_t`，单位为32字节。 |
-| repeat_stride | 输入 | 目的地址Post Update后更新的偏移量，类型为`uint16_t`，单位为32字节。 |
-| mask | 输入 | 源操作数掩码（掩码寄存器），用于指示参与搬出的元素。对应位置为1时参与搬出，为0时不参与搬出。 |
-
 ### 掩码寄存器立即数偏移搬出模式
 
-**表3** 参数说明
+**表2** 参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 |---|---|---|
@@ -200,7 +161,7 @@ __simd_callee__ inline void asc_storealign_postupdate(__ubuf__ uint8_t*& dst,
 ### 矢量数据寄存器搬出场景
 
 - mask比特位为0的位置采用保持模式：dst对应位置保持原值不变，不写入src数据。
-- 步长参数模式下，通过block_stride和repeat_stride确定的实际访问地址需落在UB地址范围内，且Post Update后的dst新地址仍需32字节对齐，否则会报错。
+- Post Update后的dst新地址仍需32字节对齐，否则下一次调用本接口会报错。
 
 ### 掩码寄存器搬出场景
 

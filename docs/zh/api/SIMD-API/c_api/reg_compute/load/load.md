@@ -8,6 +8,7 @@ okftype: reference.index
 ## Reg对齐搬入
 
 - **[asc_loadalign](asc_loadalign.md)**
+- **[asc_loadalign（非连续对齐搬入）](asc_loadalign_uncontinue.md)**
 - **[asc_loadalign_datablock_strided](asc_loadalign_datablock_strided.md)**
 - **[asc_loadalign_mask](asc_loadalign_mask.md)**
 - **[asc_loadalign_brc_datablock](asc_loadalign_brc_datablock.md)**
@@ -22,6 +23,7 @@ okftype: reference.index
 - **[asc_loadalign_mask_downsample](asc_loadalign_mask_downsample.md)**
 - **[asc_loadalign_downsample_postupdate](asc_loadalign_downsample_postupdate.md)**
 - **[asc_loadalign_postupdate](asc_loadalign_postupdate.md)**
+- **[asc_loadalign_postupdate（非连续对齐搬入）](asc_loadalign_postupdate_uncontinue.md)**
 - **[asc_loadalign_unpack](asc_loadalign_unpack.md)**
 - **[asc_loadalign_unpack4](asc_loadalign_unpack4.md)**
 - **[asc_loadalign_unpack4_postupdate](asc_loadalign_unpack4_postupdate.md)**

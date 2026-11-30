@@ -111,9 +111,9 @@ for (uint16_t i = 0; i < repeat_times; ++i) {
 | [asc_storealign](asc_storealign.md) | 连续对齐搬出 | 按`mask`将一个VL（256字节）矢量数据寄存器的数据连续写入UB。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign](asc_storealign.md) | 立即数偏移搬出 | 按`mask`将一个VL的数据写入`dst + offset`，`offset`单位为元素。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign](asc_storealign.md) | 地址寄存器偏移搬出 | 按`mask`将一个VL的数据写入由`addr_reg`指定的偏移地址。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
-| [asc_storealign](asc_storealign.md) | 非连续对齐搬出 | 按`block_stride`和`repeat_stride`配置8个DataBlock的写入位置。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
+| [asc_storealign](asc_storealign_uncontinue.md) | 非连续对齐搬出 | 按`block_stride`和`repeat_stride`配置8个DataBlock的写入位置。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_postupdate](asc_storealign_postupdate.md) | 立即数偏移Post Update搬出 | 按`mask`连续搬出一个VL，并按元素偏移自动更新目的地址指针。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
-| [asc_storealign_postupdate](asc_storealign_postupdate.md) | 非连续对齐Post Update搬出 | 按步长配置8个DataBlock的写入位置，并按32字节单位自动更新目的地址指针。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
+| [asc_storealign_postupdate](asc_storealign_postupdate_uncontinue.md) | 非连续对齐Post Update搬出 | 按步长配置8个DataBlock的写入位置，并按32字节单位自动更新目的地址指针。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_1st](asc_storealign_1st.md) | 首元素搬出 | 将矢量数据寄存器的首个元素写入UB。 | `dtype`对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_1st](asc_storealign_1st.md) | 首元素立即数偏移搬出 | 将首个元素写入`dst + offset`，`offset`单位为元素。 | `dtype`对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_1st](asc_storealign_1st.md) | 首元素地址寄存器偏移搬出 | 将首个元素写入由`addr_reg`指定的偏移地址。 | `dtype`对齐。 | `c_api/reg_compute/store/storealign.h` |

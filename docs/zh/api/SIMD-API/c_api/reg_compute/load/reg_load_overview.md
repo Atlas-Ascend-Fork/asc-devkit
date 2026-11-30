@@ -238,9 +238,9 @@ for (uint16_t i = 0; i < repeatTimes; ++i) {
 | [asc_loadalign](asc_loadalign.md) | 连续对齐搬入 | 连续搬入一个VL长度的数据，由用户更新源地址。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
 | [asc_loadalign](asc_loadalign.md) | 立即数偏移搬入模式 | 从源起始地址偏移指定距离后搬入一个VL长度的数据。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
 | [asc_loadalign](asc_loadalign.md) | 地址寄存器偏移搬入模式 | 按地址寄存器指定的偏移搬入一个VL长度的数据。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
-| [asc_loadalign](asc_loadalign.md) | 非连续对齐搬入模式 | 按配置的DataBlock步长非连续搬入8个DataBlock。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
+| [asc_loadalign](asc_loadalign_uncontinue.md) | 非连续对齐搬入模式 | 按配置的DataBlock步长非连续搬入8个DataBlock。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
 | [asc_loadalign_postupdate](asc_loadalign_postupdate.md) | 立即数偏移搬入模式 | 搬入一个VL长度的数据，并按立即数偏移更新源地址。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
-| [asc_loadalign_postupdate](asc_loadalign_postupdate.md) | 非连续对齐搬入模式 | 非连续搬入8个DataBlock，并自动更新源地址。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
+| [asc_loadalign_postupdate](asc_loadalign_postupdate_uncontinue.md) | 非连续对齐搬入模式 | 非连续搬入8个DataBlock，并自动更新源地址。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
 | [asc_loadalign_datablock_strided](asc_loadalign_datablock_strided.md) | 非连续对齐搬入模式 | 按配置的DataBlock步长非连续搬入8个DataBlock，通过返回值返回结果。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
 | [asc_loadalign_brc_datablock](asc_loadalign_brc_datablock.md) | 对齐搬入模式 | 将一个DataBlock广播到整个矢量数据寄存器。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |
 | [asc_loadalign_brc_datablock](asc_loadalign_brc_datablock.md) | 立即数偏移搬入模式 | 从立即数偏移位置读取一个DataBlock并广播。 | 32字节 | `c_api/reg_compute/load/loadalign.h` |

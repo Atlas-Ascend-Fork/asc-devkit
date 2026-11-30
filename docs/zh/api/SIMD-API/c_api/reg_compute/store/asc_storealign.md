@@ -1,17 +1,22 @@
 ---
 okftype: reference.api
-description: "将矢量数据寄存器或掩码寄存器的数据对齐搬出到UB，支持连续、立即数偏移和非连续方式，矢量数据还支持地址寄存器偏移。矢量掩码未选中的元素保留UB中原有数据。"
+description: "将矢量数据寄存器或掩码寄存器的数据连续写入32字节对齐的UB地址，支持立即数及地址寄存器偏移；矢量数据按掩码写入并保留未选位置的原数据，目的指针不自动更新。"
 tag:
   - roles: [data_movement]
   - operations: [store]
-  - traits: [aligned_transfer, datablock_granularity]
+  - traits: [aligned_transfer]
 dependencies:
+  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
+    kind: related
   - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
     kind: constrained_by
-    condition: "遵循Reg矢量计算C API的通用约束"
+    condition: "遵循Reg矢量计算C API通用约束"
   - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
     kind: requires
     condition: "使用地址寄存器偏移模式时"
+  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
+    kind: requires
+    condition: "与其他指令存在数据依赖时需要插入同步指令"
 version: ">=9.0.0"
 version_changes:
   - since: "9.1.0"
@@ -57,18 +62,19 @@ version_changes:
 
 将矢量数据寄存器或掩码寄存器中的数据以对齐的方式搬出到Unified Buffer（UB）。当源操作数为矢量数据寄存器时，单次搬出量为VL（256字节），支持配置掩码用于指示参与搬出的元素，掩码为1的元素写入目的地址，掩码为0的元素保留目的地址原数据。当源操作数为掩码寄存器时，单次搬出量为掩码寄存器长度（32字节），将掩码寄存器中的数据直接搬出，不支持配置掩码。搬运过程中数据格式与内容保持不变。目的操作数为UB地址。
 
-矢量数据寄存器搬出场景提供以下四种模式：
+矢量数据寄存器搬出场景提供以下三种模式：
 
 - **连续对齐搬出模式**：将矢量数据寄存器中的数据搬出到UB目的地址，由用户自行更新目的地址。
 - **立即数偏移搬出模式**：通过立即数指定相对目的起始地址的偏移，单位为元素，用户可选择更新偏移或更新目的地址。
 - **地址寄存器偏移搬出模式**：通过地址寄存器指定相对目的起始地址的偏移，常用于Hardware Loop内偏移随循环计数变化的对齐搬出场景。需要与[asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md)配合使用。
-- **非连续对齐搬出模式**：单条指令搬运8个DataBlock，一个DataBlock数据量为32字节。通过参数配置相邻DataBlock的步长和相对目的起始地址的偏移。
 
 掩码寄存器搬出场景提供以下三种模式：
 
 - **连续对齐搬出模式**：将掩码寄存器中的数据搬出到UB目的地址，由用户自行更新目的地址。
 - **立即数偏移搬出模式**：通过立即数指定相对目的起始地址的偏移，单位为字节，用户可选择更新偏移或更新目的地址。
 - **地址寄存器偏移搬出模式**：通过地址寄存器指定相对目的起始地址的偏移，常用于Hardware Loop内偏移随循环计数变化的对齐搬出场景。需要与[asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md)配合使用。
+
+非连续对齐搬出模式请参见[asc_storealign（非连续对齐搬出矢量数据寄存器）](asc_storealign_uncontinue.md)。
 
 本接口为Reg矢量搬运接口，仅在AIV上生效。
 
@@ -136,30 +142,6 @@ __simd_callee__ inline void asc_storealign(__ubuf__ <dtype>* dst,
 __simd_callee__ inline void asc_storealign(__ubuf__ int8_t* dst,
                                            vector_int8_t src,
                                            addr_reg offset,
-                                           vector_bool mask)
-```
-
-### 矢量数据寄存器非连续对齐搬出模式
-
-```c
-__simd_callee__ inline void asc_storealign(__ubuf__ <dtype>* dst,
-                                           vector_<dtype> src,
-                                           uint16_t block_stride,
-                                           uint16_t repeat_stride,
-                                           vector_bool mask)
-```
-
-#### dtype支持数据类型
-
-`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
-
-#### 函数原型典型示例
-
-```c
-__simd_callee__ inline void asc_storealign(__ubuf__ int8_t* dst,
-                                           vector_int8_t src,
-                                           uint16_t block_stride,
-                                           uint16_t repeat_stride,
                                            vector_bool mask)
 ```
 
@@ -255,21 +237,9 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
 | offset | 输入 | 地址寄存器偏移，类型为`addr_reg`，由配套的地址寄存器构造接口预先构造。 |
 | mask | 输入 | 源操作数掩码（掩码寄存器），用于指示参与搬出的元素。对应位置为1时参与搬出，为0时不参与搬出。 |
 
-### 矢量数据寄存器非连续对齐搬出模式
-
-**表4** 参数说明
-
-| 参数名 | 输入/输出 | 描述 |
-|---|---|---|
-| dst | 输出 | 目的操作数（矢量）的起始地址。类型为`__ubuf__ <dtype>*`，起始地址需32字节对齐。 |
-| src | 输入 | 源操作数（矢量数据寄存器）。 |
-| block_stride | 输入 | 目的操作数相邻DataBlock之间起始地址的步长，类型为`uint16_t`，单位为32字节。 |
-| repeat_stride | 输入 | 目的操作数起始地址偏移，类型为`uint16_t`，单位为32字节。 |
-| mask | 输入 | 源操作数掩码（掩码寄存器），用于指示参与搬出的元素。对应位置为1时参与搬出，为0时不参与搬出。 |
-
 ### 掩码寄存器连续对齐搬出模式
 
-**表5** 参数说明
+**表4** 参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 |---|---|---|
@@ -278,7 +248,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
 
 ### 掩码寄存器立即数偏移搬出模式
 
-**表6** 参数说明
+**表5** 参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 |---|---|---|
@@ -288,7 +258,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
 
 ### 掩码寄存器地址寄存器偏移搬出模式
 
-**表7** 参数说明
+**表6** 参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 |---|---|---|
@@ -314,7 +284,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
 ### 矢量数据寄存器搬出场景
 
 - mask比特位为0的位置采用保持模式：dst对应位置保持原值不变，不写入src数据。
-- 通过offset、block_stride、repeat_stride等参数偏移后的实际访问地址落在UB地址范围内，且实际访问地址仍需32字节对齐，否则会报错。
+- 通过offset参数偏移后的实际访问地址落在UB地址范围内，且实际访问地址仍需32字节对齐，否则会报错。
 
 ### 掩码寄存器搬出场景
 
