@@ -42,3 +42,10 @@ target_compile_definitions(demo PRIVATE
 target_compile_options(demo PRIVATE
     $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES}>
 )
+
+if(CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
+    target_compile_options(demo PRIVATE
+        $<$<COMPILE_LANGUAGE:ASC>:--cce-disable-vf-stack-reserved-ubuf>
+        $<$<COMPILE_LANGUAGE:ASC>:--cce-disable-asc-reserved-ubuf>
+    )
+endif()
