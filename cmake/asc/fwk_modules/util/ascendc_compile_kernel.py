@@ -69,40 +69,58 @@ class CompileKernel:
         else:
             self.json_file = None
 
+    def _get_section_kernel_file(self, src_ini_config, section):
+        kernel_file = src_ini_config.get(section, "kernel_file")
+        if src_ini_config.has_option(section, "kernel_dir"):
+            kernel_dir = src_ini_config.get(section, "kernel_dir")
+            return os.path.realpath(os.path.join(self.impl_path, kernel_dir, kernel_file))
+        return os.path.realpath(os.path.join(self.impl_path, kernel_file))
+
+    def _warn_on_override(self, previous, current, scope):
+        if previous is not None and previous != current:
+            print(
+                f"WARNING: kernel source of op '{self.op_type}' for {scope} is overridden: "
+                f"'{previous}' -> '{current}'. Please check ini file :'{self.source_ini_file}'."
+            )
+
     def get_op_cpp_file(self):
+        # keep the same precedence as AdpBuilder._write_src_file_dict_impl on the host side:
+        # the implementation of the current target wins, the target-independent one is the fallback
         src_ini_config = configparser.ConfigParser()
         src_ini_config.read(self.source_ini_file)
         find_type = False
-        find_cpp_file = False
-        src_compute_units_low = []
+        file_of_cur_soc = None
+        file_of_all_soc = None
+        defined_soc = []
         for sub_sections in src_ini_config.sections():
-            if sub_sections[65:] == self.op_type:
-                find_type = True
+            if sub_sections[65:] != self.op_type:
+                continue
+            find_type = True
+            src_compute_units_low = []
+            if src_ini_config.has_option(sub_sections, "compute_unit"):
+                src_compute_units = src_ini_config.get(sub_sections, "compute_unit").split(",")
+                for sub_unit in src_compute_units:
+                    src_compute_units_low.append(_trans_soc_ver_to_short(sub_unit))
+            defined_soc.extend(src_compute_units_low)
 
-                if src_ini_config.has_option(sub_sections, "compute_unit"):
-                    src_compute_units = src_ini_config.get(sub_sections, "compute_unit").split(",")
-                    for sub_unit in src_compute_units:
-                        src_compute_units_low.append(_trans_soc_ver_to_short(sub_unit))
+            if len(src_compute_units_low) == 0:
+                kernel_file = self._get_section_kernel_file(src_ini_config, sub_sections)
+                self._warn_on_override(file_of_all_soc, kernel_file, "all targets")
+                file_of_all_soc = kernel_file
+            elif self.op_soc_ver in src_compute_units_low:
+                kernel_file = self._get_section_kernel_file(src_ini_config, sub_sections)
+                self._warn_on_override(file_of_cur_soc, kernel_file, f"target '{self.op_soc_ver}'")
+                file_of_cur_soc = kernel_file
 
-                if len(src_compute_units_low) == 0 or self.op_soc_ver in src_compute_units_low:
-                    if src_ini_config.has_option(sub_sections, "kernel_dir"):
-                        self.op_cpp_file = os.path.realpath(
-                            os.path.join(
-                                self.impl_path,
-                                src_ini_config.get(sub_sections, "kernel_dir"),
-                                src_ini_config.get(sub_sections, "kernel_file"),
-                            )
-                        )
-                    else:
-                        self.op_cpp_file = os.path.realpath(
-                            os.path.join(self.impl_path, src_ini_config.get(sub_sections, "kernel_file"))
-                        )
-                    find_cpp_file = True
-                    break
-        if find_cpp_file != find_type:
+        if file_of_cur_soc is not None:
+            self.op_cpp_file = file_of_cur_soc
+        elif file_of_all_soc is not None:
+            self.op_cpp_file = file_of_all_soc
+        elif find_type:
             raise ValueError(
                 f"Miss kernel implementation for op '{self.op_type}' on target '{self.op_soc_ver}'. "
-                f"\nHost claims support, but kernel only define {src_compute_units_low}. "
+                f"\nKernel sources only define {sorted(set(defined_soc))} and provide no "
+                f"target-independent implementation. "
                 f"Please check ini file :'{self.source_ini_file}'. "
             )
 

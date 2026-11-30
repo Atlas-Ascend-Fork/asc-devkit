@@ -80,6 +80,11 @@ function(_ascendc_initialize_codegen_options output_dir)
   file(MAKE_DIRECTORY "${codegen_dir}")
   file(WRITE "${codegen_dir}/${CUSTOM_COMPILE_OPTIONS}" "")
   file(WRITE "${codegen_dir}/${CUSTOM_OPC_OPTIONS}" "")
+  # npu_op_kernel_sources appends to these, stale sections would outrank the current configuration
+  file(GLOB stale_source_files_ini "${codegen_dir}/*_custom_source_files.ini")
+  if(stale_source_files_ini)
+    file(REMOVE ${stale_source_files_ini})
+  endif()
   list(APPEND initialized_dirs "${codegen_dir}")
   set_property(GLOBAL PROPERTY _ASC_CODEGEN_OPTIONS_INITIALIZED_DIRS "${initialized_dirs}")
 endfunction()
@@ -476,10 +481,20 @@ function(ascend_copy_kernel_source_file)
   if("${auto_gen_path}" STREQUAL "")
     message(FATAL_ERROR "auto_gen_path has not be set which should set in npu_op_code_gen api.")
   endif()
+  set(source_manifest "${auto_gen_path}/${COPY_KERNEL_PACKAGE_TARGET}_custom_source_files.ini")
+  # Reconfigure must also invalidate the copy when the source manifest was removed.
+  set(source_config_stamp "${auto_gen_path}/${COPY_KERNEL_PACKAGE_TARGET}_source_files_config.stamp")
+  file(TOUCH "${source_config_stamp}")
+  set(source_config_dependencies "${source_config_stamp}")
+  if(EXISTS "${source_manifest}")
+    list(APPEND source_config_dependencies "${source_manifest}")
+  endif()
   add_custom_command(OUTPUT ${ASCEND_AUTOGEN_PATH}/copy_kernel_src.timestamp
     COMMAND ${ASCEND_PYTHON_EXECUTABLE} ${ASCENDC_CMAKE_SCRIPTS_PATH}/util/ascendc_copy_kernel_src.py --auto-gen-path=${auto_gen_path} --target-name=${COPY_KERNEL_PACKAGE_TARGET}
     --kernel-base-dir=${COPY_KERNEL_KERNEL_BASE_DIR} --copy-dst-dir=${COPY_KERNEL_DST_DIR}
     COMMAND echo "copy kernel src" > ${ASCEND_AUTOGEN_PATH}/copy_kernel_src.timestamp
+    DEPENDS ${source_config_dependencies}
+    VERBATIM
   )
   add_custom_target(${COPY_KERNEL_TARGET}
     DEPENDS ${ASCEND_AUTOGEN_PATH}/copy_kernel_src.timestamp

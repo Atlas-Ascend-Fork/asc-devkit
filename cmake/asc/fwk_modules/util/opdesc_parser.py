@@ -207,7 +207,8 @@ class OpDesc:
         self.op_range_limit = ""
         self.custom_compile_options = {}
         self.custom_all_compile_options = {}
-        self.impl_mode_str = ""
+        self.custom_impl_modes = {}
+        self.custom_all_impl_modes = {}
         self.json_file = ""
         self.param_type_dynamic = False
         self.mc2_ctx = []
@@ -361,18 +362,26 @@ def _is_op_type_in_opdesc(op_descs: list, op_type: str):
     return False
 
 
+def _merge_compile_options(dst: dict, soc_ver_compile_options: dict):
+    # repeated npu_op_kernel_options calls accumulate, like target_compile_options
+    for soc_key, options in soc_ver_compile_options.items():
+        dst.setdefault(soc_key, []).extend(options)
+
+
 def _set_all_options_to_opdescs(op_descs, soc_ver_compile_options, op_impl_mode):
     for op in op_descs:
-        op.custom_all_compile_options.update(soc_ver_compile_options)
-        op.impl_mode_str = op_impl_mode
+        _merge_compile_options(op.custom_all_compile_options, soc_ver_compile_options)
+        if op_impl_mode:
+            op.custom_all_impl_modes.update({soc_key: op_impl_mode for soc_key in soc_ver_compile_options})
 
 
 def _set_options_to_opdesc(op_descs, op_type, soc_ver_compile_options, op_impl_mode):
     for op in op_descs:
         if op.op_type != op_type:
             continue
-        op.custom_compile_options.update(soc_ver_compile_options)
-        op.impl_mode_str = op_impl_mode
+        _merge_compile_options(op.custom_compile_options, soc_ver_compile_options)
+        if op_impl_mode:
+            op.custom_impl_modes.update({soc_key: op_impl_mode for soc_key in soc_ver_compile_options})
 
 
 def _trans_soc_ver_to_short(soc_ver: str):
