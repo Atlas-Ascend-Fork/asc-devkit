@@ -12,7 +12,7 @@
 #define CCU_CONTROL_FLOW_MACRO_DL_H
 
 #include "ccu_variable_dl.hpp"
-#include "ccu_primitives_impl_dl.h"
+#include "ccu_primitives_mc2_impl_dl.h"
 
 #define CCU_CONCAT_INNER(a, b) a##b
 #define CCU_CONCAT(a, b) CCU_CONCAT_INNER(a, b)
