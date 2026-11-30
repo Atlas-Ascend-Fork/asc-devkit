@@ -380,6 +380,15 @@ TEST_F(ParallelAllGatherMigrationTest, SharedQueueSelectsOpIdsAndDifferentSubgra
 
 TEST_F(ParallelAllGatherMigrationTest, BuildPreservesPerTilingResourcesOnSameDie)
 {
+    // BuildKfcServer queries the current device to select the CCU server entry point.
+    struct SimGuard {
+        ~SimGuard() { HcclSim::SimWorld::Global()->Deinit(); }
+    } guard;
+    constexpr uint32_t deviceId = 0;
+    const TopoMeta topoMeta{SuperPodMeta{ServerMeta{deviceId}}};
+    HcclSim::SimWorld::Global()->Init(topoMeta, DevType::DEV_TYPE_950);
+    ASSERT_EQ(aclrtSetDevice(deviceId), ACL_SUCCESS);
+
     mc2_ops_hccl::OpParam param;
     param.isMultiTiling = true;
     mc2_ops_hccl::AlgResourceRequest request;

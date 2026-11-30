@@ -347,7 +347,11 @@ HcclResult BuildKfcServer(
         HCCL_ERROR("Invalid multi-tiling KFC resource request."), HCCL_E_PARA);
     CcuKernelInfo server{};
     CHK_SAFETY_FUNC_RET(strcpy_s(server.kernelFuncName, sizeof(server.kernelFuncName), "CcuKernelKfcServer"));
-    server.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernel);
+    if (GetCcuVersion() == CcuVersion::CCU_V1) {
+        server.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernel);
+    } else {
+        server.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernelA6);
+    }
     if (param.isMultiTiling) {
         server.dieId = resRequest.ccuKernelInfos.front().dieId;
     }

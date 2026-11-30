@@ -402,10 +402,18 @@ CcuResult KfcServerGenCircularQueue(KfcServerContext& ctx)
         CCU_IF(param[HBM_PARAM_IDX_0] == INVALID_U64) { repeatCond = 1; }
         CCU_IF(param[HBM_PARAM_IDX_0] != INVALID_U64)
         {
-            CCU_CHK_RET(MissionPreSync(param[HBM_PARAM_IDX_0], ctx));
-            DispatchKfcSubKernel(param, ctx);
-            CCU_CHK_RET(MissionPostSync(ctx));
-            CCU_CHK_RET(SetTurnEndSig(recordAddr, turnEndSig, ctx));
+            const auto* serverArg = ctx.arg;
+            for (const auto& arg : serverArg->tilingArgs) {
+                CCU_IF(param[HBM_PARAM_IDX_0] == arg->opId)
+                {
+                    ctx.arg = arg.get();
+                    CCU_CHK_RET(MissionPreSync(param[HBM_PARAM_IDX_0], ctx));
+                    DispatchKfcSubKernel(param, ctx);
+                    CCU_CHK_RET(MissionPostSync(ctx));
+                    CCU_CHK_RET(SetTurnEndSig(recordAddr, turnEndSig, ctx));
+                    ctx.arg = serverArg;
+                }
+            }
         }
         recordAddr += ckeSize;
         waitAddr += ckeSize;
