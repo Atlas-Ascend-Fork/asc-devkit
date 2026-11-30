@@ -71,6 +71,8 @@ constexpr const char* OP_ACLNN_SOC_INFO = "enum SocType {\n"
                                           "    SOC_VERSION_ASCEND960PR = 21,\n"
                                           "    SOC_VERSION_ASCEND5162 = 22,\n"
                                           "    SOC_VERSION_KIRIN9020 = 23,\n"
+                                          "    SOC_VERSION_KIRIN8020 = 24,\n"
+                                          "    SOC_VERSION_KIRIN9030S = 25,\n"
                                           "    SOC_VERSION_INVALID = 99\n"
                                           "};\n";
 constexpr const char* OP_ACLNN_SOC_MATCH_HELPER =
@@ -166,8 +168,10 @@ const std::map<std::string, std::string> SOC_SUPPORT_MAP = {
     {"mc62cm12a", "SOC_VERSION_MC62CM12A"},
     {"ascend960DT", "SOC_VERSION_ASCEND960DT"},
     {"kirinx90", "SOC_VERSION_KIRINX90"},
+    {"kirin8020", "SOC_VERSION_KIRIN8020"},
     {"kirin9020", "SOC_VERSION_KIRIN9020"},
     {"kirin9030", "SOC_VERSION_KIRIN9030"},
+    {"kirin9030s", "SOC_VERSION_KIRIN9030S"},
     {"kirin9050", "SOC_VERSION_KIRIN9050"},
     {"kirindev0001", "SOC_VERSION_KIRINDEV0001"},
     {"kirindev0002", "SOC_VERSION_KIRINDEV0002"},

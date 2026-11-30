@@ -88,9 +88,10 @@ bool AscendCheckSoCVersion(const char* socVersion, char* errMsg)
         {"ascend310p7", "ascend310p"},      {"ascend310p3vir01", "ascend310p"}, {"ascend310p3vir02", "ascend310p"},
         {"ascend310p3vir04", "ascend310p"}, {"ascend310p3vir08", "ascend310p"}, {"ascend310b1", "ascend310b"},
         {"ascend310b2", "ascend310b"},      {"ascend310b3", "ascend310b"},      {"ascend310b4", "ascend310b"},
-        {"kirinx90", "kirinx90"},           {"kirin9020", "kirin9020"},         {"kirin9030", "kirin9030"},
-        {"kirin9050", "kirin9050"},         {"kirindev0001", "kirindev0001"},   {"kirindev0002", "kirindev0002"},
-        {"kirindev0003", "kirindev0003"},   {"ascend5162a", "ascend5162"}};
+        {"kirinx90", "kirinx90"},           {"kirin8020", "kirin8020"},         {"kirin9020", "kirin9020"},
+        {"kirin9030", "kirin9030"},         {"kirin9030s", "kirin9030s"},       {"kirin9050", "kirin9050"},
+        {"kirindev0001", "kirindev0001"},   {"kirindev0002", "kirindev0002"},   {"kirindev0003", "kirindev0003"},
+        {"ascend5162a", "ascend5162"}};
 
     static const std::unordered_map<std::string, std::string> ascendcOriSocVersionMap{
         {"ascend910b1", "Ascend910B1"},
@@ -128,8 +129,10 @@ bool AscendCheckSoCVersion(const char* socVersion, char* errMsg)
         {"ascend310b4", "Ascend310B4"},
         {"ascend5162a", "Ascend5162A"},
         {"kirinx90", "KirinX90"},
+        {"kirin8020", "Kirin8020"},
         {"kirin9020", "Kirin9020"},
         {"kirin9030", "Kirin9030"},
+        {"kirin9030s", "Kirin9030s"},
         {"kirin9050", "Kirin9050"},
         {"kirindev0001", "KirinDev0001"},
         {"kirindev0002", "KirinDev0002"},

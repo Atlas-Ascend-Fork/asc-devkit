@@ -72,7 +72,9 @@ static const std::map<std::string, SocVersion> convertMap{
     {"SD3403", SocVersion::SD3403},
     {"Ascend5162", SocVersion::ASCEND5162},
     {"KirinX90", SocVersion::KIRINX90},
+    {"Kirin8020", SocVersion::KIRIN8020},
     {"Kirin9030", SocVersion::KIRIN9030},
+    {"Kirin9030s", SocVersion::KIRIN9030S},
     {"Kirin9050", SocVersion::KIRIN9050},
     {"KirinDev0001", SocVersion::KIRINDEV0001},
     {"KirinDev0002", SocVersion::KIRINDEV0002},
@@ -430,7 +432,9 @@ const static std::map<std::string, std::string> convertMapInAicpu = {
     {"MC62CM12AF", "MC62"},
     {"MC62DM22AF", "MC62"},
     {"KirinX90", "KirinX90"},
+    {"Kirin8020", "Kirin8020"},
     {"Kirin9030", "Kirin9030"},
+    {"Kirin9030s", "Kirin9030s"},
     {"Kirin9050", "Kirin9050"},
     {"KirinDev0001", "KirinDev0001"},
     {"KirinDev0002", "KirinDev0002"},
@@ -446,7 +450,8 @@ const static std::map<std::string, std::string> AICPUshortVersionToNpuArchMap = 
     {"Ascend910", "1001"},    {"Ascend310P", "2002"},   {"Ascend310B", "3002"},  {"Ascend950", "3510"},
     {"Ascend350", "3510"},    {"Ascend960DT", "9201"},  {"Ascend960PR", "9202"}, {"MC62", "5102"},
     {"KirinX90", "3003"},     {"Kirin9030", "3113"},    {"Kirin9050", "5101"},   {"KirinDev0001", "5161"},
-    {"KirinDev0002", "5165"}, {"KirinDev0003", "5163"}, {"Ascend5162", "5162"},  {"Kirin9020", "3103"}};
+    {"KirinDev0002", "5165"}, {"KirinDev0003", "5163"}, {"Ascend5162", "5162"},  {"Kirin9020", "3103"},
+    {"Kirin8020", "3103"},    {"Kirin9030s", "3113"}};
 
 bool SwitchIntoShortSocVersion(const char* socVersionStr, std::string& shortSocVersion)
 {

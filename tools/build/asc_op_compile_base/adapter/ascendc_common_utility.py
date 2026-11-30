@@ -644,7 +644,7 @@ class CommonUtility:
             res: True means l310
         """
         short_soc_version = global_var_storage.get_variable("ascendc_short_soc_version")
-        if short_soc_version in ["Kirin9020"]:
+        if short_soc_version in ["Kirin9020", "Kirin8020"]:
             return True
         return False
 
@@ -656,7 +656,7 @@ class CommonUtility:
             res: True means l311
         """
         short_soc_version = global_var_storage.get_variable("ascendc_short_soc_version")
-        if short_soc_version in ["Kirin9030"]:
+        if short_soc_version in ["Kirin9030", "Kirin9030s"]:
             return True
         return False
 

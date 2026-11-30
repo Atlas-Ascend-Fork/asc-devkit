@@ -114,6 +114,8 @@ def check_is_regbase_v2():
     from .platform.platform_info import KIRIN_DEV_0002
     from .platform.platform_info import KIRIN_DEV_0003
     from .platform.platform_info import KIRIN_9020
+    from .platform.platform_info import KIRIN_8020
+    from .platform.platform_info import KIRIN_9030S
 
     if get_soc_spec("SHORT_SOC_VERSION") in [
         ASCEND_031,
@@ -127,7 +129,9 @@ def check_is_regbase_v2():
         ASCEND_960PR,
         KIRIN_X90,
         KIRIN_9020,
+        KIRIN_8020,
         KIRIN_9030,
+        KIRIN_9030S,
         KIRIN_9050,
         KIRIN_DEV_0001,
         KIRIN_DEV_0002,
