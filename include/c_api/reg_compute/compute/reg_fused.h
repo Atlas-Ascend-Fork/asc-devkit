@@ -429,6 +429,37 @@ __simd_callee__ inline vector_float asc_exp_sub_half2float(
 
 #endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+/**
+ * @ingroup simd_c_api.reg_compute.reg_fused
+ * @brief Writes e raised to the element-wise difference src0 - src1 of the half elements into half vector dst under
+ * mask.
+ *
+ * @override_id asc_exp_sub__Rvf16_vf16_vf16_vb
+ * @archs 9201
+ * @param [out] dst Destination vector data register receiving e^(src0 - src1); a 0 mask bit zeroes the corresponding
+ * element.
+ * @param [in] src0 Minuend source vector data register of half elements.
+ * @param [in] src1 Subtrahend source vector data register of half elements.
+ * @param [in] mask Mask register controlling which output elements participate; a 0 bit zeroes the corresponding result
+ * element.
+ */
+__simd_callee__ inline void asc_exp_sub(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_fused
+ * @brief Returns a half vector holding e raised to the element-wise difference src0 - src1 under mask.
+ *
+ * @override_id asc_exp_sub__vf16_vf16_vb
+ * @archs 9201
+ * @param [in] src0 Minuend source vector data register of half elements.
+ * @param [in] src1 Subtrahend source vector data register of half elements.
+ * @param [in] mask Mask register controlling which output elements participate; a 0 bit zeroes the corresponding result
+ * element.
+ */
+__simd_callee__ inline vector_half asc_exp_sub(vector_half src0, vector_half src1, vector_bool mask);
+#endif
+
 /**
  * @ingroup simd_c_api.reg_compute.reg_fused
  * @brief Evaluates an element-wise PReLU on the float elements of src0 using the per-element negative slopes in alpha

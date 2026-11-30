@@ -7449,6 +7449,88 @@ __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ uint32_t* dst, __gm__ uint32_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
     uint8_t right_padding_count, bool enable_data_select, asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride,
     uint32_t dst_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e4m3fn_t data from global memory into L1 Buffer burst by burst with optional padding.
+ *
+ * @archs 3510 9201
+ * @param [out] dst Destination address of the fp8_e4m3fn_t result.
+ * @param [in] src Source address of the fp8_e4m3fn_t data.
+ * @param [in] burst_count Number of consecutive data blocks to copy.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] left_padding_count Number of elements padded on the left of each block.
+ * @param [in] right_padding_count Number of elements padded on the right of each block.
+ * @param [in] enable_data_select Pad-value source selector.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] src_stride Source stride between adjacent data blocks.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ */
+__aicore__ inline void asc_copy_gm2l1_align(
+    __cbuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint32_t burst_count, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool enable_data_select,
+    asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e5m2_t data from global memory into L1 Buffer burst by burst with optional padding.
+ *
+ * @archs 3510 9201
+ * @param [out] dst Destination address of the fp8_e5m2_t result.
+ * @param [in] src Source address of the fp8_e5m2_t data.
+ * @param [in] burst_count Number of consecutive data blocks to copy.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] left_padding_count Number of elements padded on the left of each block.
+ * @param [in] right_padding_count Number of elements padded on the right of each block.
+ * @param [in] enable_data_select Pad-value source selector.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] src_stride Source stride between adjacent data blocks.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ */
+__aicore__ inline void asc_copy_gm2l1_align(
+    __cbuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint32_t burst_count, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool enable_data_select,
+    asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e8m0_t data from global memory into L1 Buffer burst by burst with optional padding.
+ *
+ * @archs 3510 9201
+ * @param [out] dst Destination address of the fp8_e8m0_t result.
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] burst_count Number of consecutive data blocks to copy.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] left_padding_count Number of elements padded on the left of each block.
+ * @param [in] right_padding_count Number of elements padded on the right of each block.
+ * @param [in] enable_data_select Pad-value source selector.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] src_stride Source stride between adjacent data blocks.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ */
+__aicore__ inline void asc_copy_gm2l1_align(
+    __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool enable_data_select,
+    asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride);
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e6m2_t data from global memory into L1 Buffer burst by burst with optional padding.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e6m2_t result.
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] burst_count Number of consecutive data blocks to copy.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] left_padding_count Number of elements padded on the left of each block.
+ * @param [in] right_padding_count Number of elements padded on the right of each block.
+ * @param [in] enable_data_select Pad-value source selector.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] src_stride Source stride between adjacent data blocks.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ */
+__aicore__ inline void asc_copy_gm2l1_align(
+    __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool enable_data_select,
+    asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride);
+#endif
 
 // ==========asc_copy_gm2l1_dn2nz==========
 /**
@@ -7739,6 +7821,42 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ uint8_t* dst, __gm__ uint8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
     uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e8m0_t DN-format data from global memory into L1 Buffer and converts it to Nz layout.
+ *
+ * @archs 3510 9201
+ * @param [out] dst Destination address of the fp8_e8m0_t result.
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] src_d_value Source D dimension value used by the DN conversion.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
+ * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ */
+__aicore__ inline void asc_copy_gm2l1_dn2nz(
+    __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
+    uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0);
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e6m2_t DN-format data from global memory into L1 Buffer and converts it to Nz layout.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e6m2_t result.
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] src_d_value Source D dimension value used by the DN conversion.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
+ * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ */
+__aicore__ inline void asc_copy_gm2l1_dn2nz(
+    __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
+    uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0);
+#endif
 
 // ==========asc_copy_gm2l1_nd2nz==========
 /**
@@ -8029,6 +8147,42 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ uint8_t* dst, __gm__ uint8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
     uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e8m0_t ND-format data from global memory into L1 Buffer and converts it to Nz layout.
+ *
+ * @archs 3510 9201
+ * @param [out] dst Destination address of the fp8_e8m0_t result.
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] src_d_value Source D dimension value used by the DN conversion.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
+ * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ */
+__aicore__ inline void asc_copy_gm2l1_nd2nz(
+    __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
+    uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0);
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e6m2_t ND-format data from global memory into L1 Buffer and converts it to Nz layout.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e6m2_t result.
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] src_d_value Source D dimension value used by the DN conversion.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
+ * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ */
+__aicore__ inline void asc_copy_gm2l1_nd2nz(
+    __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
+    uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0);
+#endif
 
 // ==========asc_copy_gm2l1==========
 
@@ -8654,6 +8808,42 @@ __aicore__ inline void asc_copy_gm2l1(
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ void* dst, __gm__ void* src, uint32_t m_start_position, uint32_t k_start_position, uint16_t dst_stride,
     uint16_t m_step, uint16_t k_step, asc_load_l2_cache_mode l2_cache_mode);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies 2D fp8_e8m0_t fractals from global memory into L1 Buffer without format conversion.
+ *
+ * @archs 3510 9201
+ * @param [out] dst Destination address of the fp8_e8m0_t result.
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] m_start_position Row-direction start position of the first source fractal.
+ * @param [in] k_start_position Column-direction start position of the first source fractal.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ * @param [in] m_step Row-direction fractal step.
+ * @param [in] k_step Column-direction fractal step.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ */
+__aicore__ inline void asc_copy_gm2l1(
+    __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t m_start_position, uint32_t k_start_position,
+    uint16_t dst_stride, uint16_t m_step, uint16_t k_step, asc_load_l2_cache_mode l2_cache_mode);
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies 2D fp8_e6m2_t fractals from global memory into L1 Buffer without format conversion.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e6m2_t result.
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] m_start_position Row-direction start position of the first source fractal.
+ * @param [in] k_start_position Column-direction start position of the first source fractal.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ * @param [in] m_step Row-direction fractal step.
+ * @param [in] k_step Column-direction fractal step.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ */
+__aicore__ inline void asc_copy_gm2l1(
+    __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t m_start_position, uint32_t k_start_position,
+    uint16_t dst_stride, uint16_t m_step, uint16_t k_step, asc_load_l2_cache_mode l2_cache_mode);
+#endif
 
 // ==========asc_copy_l12l0b_trans,
 // bfloat16_t/fp8_e4m3fn_t/fp8_e5m2_t/half/float/hifloat8_t/int32_t/int8_t/uint32_t/uint8_t/fp4x2_e1m2_t/fp4x2_e2m1_t/int4b_t==========
@@ -10440,6 +10630,30 @@ __aicore__ inline void asc_prefetch_gm2l2cache(
     __gm__ uint32_t* src, uint32_t burst_num, uint32_t burst_len, uint64_t burst_src_stride);
 __aicore__ inline void asc_prefetch_gm2l2cache(
     __gm__ float* src, uint32_t burst_num, uint32_t burst_len, uint64_t burst_src_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Prefetches fp8_e8m0_t data from global memory into L2 Cache.
+ *
+ * @archs 9201
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] burst_num Number of prefetch bursts.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] burst_src_stride Source stride between consecutive prefetch bursts.
+ */
+__aicore__ inline void asc_prefetch_gm2l2cache(
+    __gm__ fp8_e8m0_t* src, uint32_t burst_num, uint32_t burst_len, uint64_t burst_src_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Prefetches fp8_e6m2_t data from global memory into L2 Cache.
+ *
+ * @archs 9201
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] burst_num Number of prefetch bursts.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] burst_src_stride Source stride between consecutive prefetch bursts.
+ */
+__aicore__ inline void asc_prefetch_gm2l2cache(
+    __gm__ fp8_e6m2_t* src, uint32_t burst_num, uint32_t burst_len, uint64_t burst_src_stride);
 __aicore__ inline void asc_prefetch_gm2l2cache_dn2nz(
     __gm__ int8_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
 __aicore__ inline void asc_prefetch_gm2l2cache_dn2nz(
@@ -10464,6 +10678,32 @@ __aicore__ inline void asc_prefetch_gm2l2cache_dn2nz(
     __gm__ uint32_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
 __aicore__ inline void asc_prefetch_gm2l2cache_dn2nz(
     __gm__ float* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Prefetches fp8_e8m0_t DN-format data from global memory into L2 Cache.
+ *
+ * @archs 9201
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] loop1_src_stride Source stride of the outer loop.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] loop4_src_stride Source stride of the inner loop.
+ */
+__aicore__ inline void asc_prefetch_gm2l2cache_dn2nz(
+    __gm__ fp8_e8m0_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Prefetches fp8_e6m2_t DN-format data from global memory into L2 Cache.
+ *
+ * @archs 9201
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] loop1_src_stride Source stride of the outer loop.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] loop4_src_stride Source stride of the inner loop.
+ */
+__aicore__ inline void asc_prefetch_gm2l2cache_dn2nz(
+    __gm__ fp8_e6m2_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
 __aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
     __gm__ int8_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
 __aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
@@ -10488,6 +10728,32 @@ __aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
     __gm__ uint32_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
 __aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
     __gm__ float* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Prefetches fp8_e8m0_t ND-format data from global memory into L2 Cache.
+ *
+ * @archs 9201
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] loop1_src_stride Source stride of the outer loop.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] loop4_src_stride Source stride of the inner loop.
+ */
+__aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
+    __gm__ fp8_e8m0_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Prefetches fp8_e6m2_t ND-format data from global memory into L2 Cache.
+ *
+ * @archs 9201
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] loop1_src_stride Source stride of the outer loop.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] loop4_src_stride Source stride of the inner loop.
+ */
+__aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
+    __gm__ fp8_e6m2_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride);
 __aicore__ inline void asc_prefetch_stop();
 
 // ==========asc_copy_l0c2gm==========
@@ -10646,6 +10912,90 @@ __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ uint8_t* dst, __gm__ uint8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
     uint8_t right_padding_count, bool enable_data_select, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e4m3fn_t data from global memory into L1 Buffer burst by burst with optional padding.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e4m3fn_t result.
+ * @param [in] src Source address of the fp8_e4m3fn_t data.
+ * @param [in] burst_count Number of consecutive data blocks to copy.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] left_padding_count Number of elements padded on the left of each block.
+ * @param [in] right_padding_count Number of elements padded on the right of each block.
+ * @param [in] enable_data_select Pad-value source selector.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] src_stride Source stride between adjacent data blocks.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ */
+__aicore__ inline void asc_copy_gm2l1_align(
+    __cbuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint32_t burst_count, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool enable_data_select, bool enable_pre_load_ignore_sync,
+    asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e5m2_t data from global memory into L1 Buffer burst by burst with optional padding.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e5m2_t result.
+ * @param [in] src Source address of the fp8_e5m2_t data.
+ * @param [in] burst_count Number of consecutive data blocks to copy.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] left_padding_count Number of elements padded on the left of each block.
+ * @param [in] right_padding_count Number of elements padded on the right of each block.
+ * @param [in] enable_data_select Pad-value source selector.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] src_stride Source stride between adjacent data blocks.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ */
+__aicore__ inline void asc_copy_gm2l1_align(
+    __cbuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint32_t burst_count, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool enable_data_select, bool enable_pre_load_ignore_sync,
+    asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e6m2_t data from global memory into L1 Buffer burst by burst with optional padding.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e6m2_t result.
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] burst_count Number of consecutive data blocks to copy.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] left_padding_count Number of elements padded on the left of each block.
+ * @param [in] right_padding_count Number of elements padded on the right of each block.
+ * @param [in] enable_data_select Pad-value source selector.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] src_stride Source stride between adjacent data blocks.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ */
+__aicore__ inline void asc_copy_gm2l1_align(
+    __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool enable_data_select, bool enable_pre_load_ignore_sync,
+    asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e8m0_t data from global memory into L1 Buffer burst by burst with optional padding.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e8m0_t result.
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] burst_count Number of consecutive data blocks to copy.
+ * @param [in] burst_len Length in bytes of each data block.
+ * @param [in] left_padding_count Number of elements padded on the left of each block.
+ * @param [in] right_padding_count Number of elements padded on the right of each block.
+ * @param [in] enable_data_select Pad-value source selector.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] src_stride Source stride between adjacent data blocks.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ */
+__aicore__ inline void asc_copy_gm2l1_align(
+    __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool enable_data_select, bool enable_pre_load_ignore_sync,
+    asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride);
 
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -10705,6 +11055,44 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ uint8_t* dst, __gm__ uint8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
     uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0,
     bool enable_pre_load_ignore_sync);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e8m0_t DN-format data from global memory into L1 Buffer and converts it to Nz layout.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e8m0_t result.
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] src_d_value Source D dimension value used by the DN conversion.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
+ * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ */
+__aicore__ inline void asc_copy_gm2l1_dn2nz(
+    __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
+    uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0,
+    bool enable_pre_load_ignore_sync);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e6m2_t DN-format data from global memory into L1 Buffer and converts it to Nz layout.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e6m2_t result.
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] src_d_value Source D dimension value used by the DN conversion.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
+ * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ */
+__aicore__ inline void asc_copy_gm2l1_dn2nz(
+    __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
+    uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0,
+    bool enable_pre_load_ignore_sync);
 
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -10762,6 +11150,44 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
 
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ uint8_t* dst, __gm__ uint8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
+    uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0,
+    bool enable_pre_load_ignore_sync);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e8m0_t ND-format data from global memory into L1 Buffer and converts it to Nz layout.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e8m0_t result.
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] src_d_value Source D dimension value used by the DN conversion.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
+ * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ */
+__aicore__ inline void asc_copy_gm2l1_nd2nz(
+    __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
+    uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0,
+    bool enable_pre_load_ignore_sync);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies fp8_e6m2_t ND-format data from global memory into L1 Buffer and converts it to Nz layout.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e6m2_t result.
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] src_d_value Source D dimension value used by the DN conversion.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ * @param [in] n_value N dimension of the matrix to transfer.
+ * @param [in] d_value D dimension of the matrix to transfer.
+ * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
+ * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ */
+__aicore__ inline void asc_copy_gm2l1_nd2nz(
+    __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
     uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0,
     bool enable_pre_load_ignore_sync);
 
@@ -10848,6 +11274,44 @@ __aicore__ inline void asc_copy_gm2l1(
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ hif4x2_t* dst, __gm__ hif4x2_t* src, uint32_t m_start_position, uint32_t k_start_position,
     uint16_t dst_stride, uint16_t m_step, uint16_t k_step, asc_load_l2_cache_mode l2_cache_mode);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies 2D fp8_e8m0_t fractals from global memory into L1 Buffer without format conversion.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e8m0_t result.
+ * @param [in] src Source address of the fp8_e8m0_t data.
+ * @param [in] m_start_position Row-direction start position of the first source fractal.
+ * @param [in] k_start_position Column-direction start position of the first source fractal.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ * @param [in] m_step Row-direction fractal step.
+ * @param [in] k_step Column-direction fractal step.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ */
+__aicore__ inline void asc_copy_gm2l1(
+    __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t m_start_position, uint32_t k_start_position,
+    uint16_t dst_stride, uint16_t m_step, uint16_t k_step, bool enable_pre_load_ignore_sync,
+    asc_load_l2_cache_mode l2_cache_mode);
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies 2D fp8_e6m2_t fractals from global memory into L1 Buffer without format conversion.
+ *
+ * @archs 9201
+ * @param [out] dst Destination address of the fp8_e6m2_t result.
+ * @param [in] src Source address of the fp8_e6m2_t data.
+ * @param [in] m_start_position Row-direction start position of the first source fractal.
+ * @param [in] k_start_position Column-direction start position of the first source fractal.
+ * @param [in] dst_stride Destination stride between adjacent data blocks.
+ * @param [in] m_step Row-direction fractal step.
+ * @param [in] k_step Column-direction fractal step.
+ * @param [in] enable_pre_load_ignore_sync Whether to ignore the pre-load synchronization flag.
+ * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ */
+__aicore__ inline void asc_copy_gm2l1(
+    __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t m_start_position, uint32_t k_start_position,
+    uint16_t dst_stride, uint16_t m_step, uint16_t k_step, bool enable_pre_load_ignore_sync,
+    asc_load_l2_cache_mode l2_cache_mode);
 
 #endif
 
