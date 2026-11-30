@@ -757,6 +757,26 @@ __aicore__ inline void NotifyEventCompatibleMode4Impl(uint16_t flagId)
             // notify corresponding vec core
             if ((flagId <= 15 && get_block_idx() % 2 == 0) || (flagId > 15 && get_block_idx() % 2 == 1)) {
                 set_intra_block(pipe, flagId % 16);
+            } else {
+                // stall pipe
+                if constexpr (pipe != PIPE_S) {
+                    set_flag(pipe, PIPE_S, EVENT_ID5);
+                    wait_flag(pipe, PIPE_S, EVENT_ID5);
+                }
+
+                // notify opposite vec core
+                uint8_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
+                uint8_t oppositeWriteCoreId = ld_dev(
+                    g_sysCV11CompatCV12WorkSpace + COMPATIBLE_COREID_MAP_REGION_OFFSET +
+                        COMPATIBLE_COREID_MAP_SLOT_SIZE * streamId + oppositeBlockId * sizeof(CompatibleCoreIdInfo) +
+                        sizeof(uint8_t),
+                    0);
+
+                __gm__ uint8_t* oppositeSyncCounterAddr = g_sysCV11CompatCV12WorkSpace +
+                                                          COMPATIBLE_SYNC_MODE4_COUNTER_REGION_OFFSET +
+                                                          oppositeWriteCoreId * COMPATIBLE_SYNC_SLOT_SIZE +
+                                                          (flagId % 16) * sizeof(uint64_t) + sizeof(uint32_t);
+                atomicAdd((__gm__ uint32_t*)oppositeSyncCounterAddr, (uint32_t)(1));
             }
         }
     }
@@ -803,11 +823,22 @@ __aicore__ inline void NotifyEventCompatibleMode2Impl(uint16_t flagId)
                 wait_flag(pipe, PIPE_S, EVENT_ID5);
             }
 
-            // write corresponding vector sync counter
+            // write two vec core sync counter
+            uint8_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
+            uint8_t oppositeWriteCoreId = ld_dev(
+                g_sysCV11CompatCV12WorkSpace + COMPATIBLE_COREID_MAP_REGION_OFFSET +
+                    COMPATIBLE_COREID_MAP_SLOT_SIZE * streamId + oppositeBlockId * sizeof(CompatibleCoreIdInfo) +
+                    sizeof(uint8_t),
+                0);
+
             __gm__ uint8_t* syncCounterAddr = g_sysCV11CompatCV12WorkSpace + COMPATIBLE_SYNC_COUNTER_REGION_OFFSET +
                                               get_only_coreid() * COMPATIBLE_SYNC_SLOT_SIZE +
                                               flagId * sizeof(uint64_t) + sizeof(uint32_t);
+            __gm__ uint8_t* oppositeSyncCounterAddr =
+                g_sysCV11CompatCV12WorkSpace + COMPATIBLE_SYNC_COUNTER_REGION_OFFSET +
+                oppositeWriteCoreId * COMPATIBLE_SYNC_SLOT_SIZE + flagId * sizeof(uint64_t) + sizeof(uint32_t);
             atomicAdd((__gm__ uint32_t*)syncCounterAddr, (uint32_t)(1));
+            atomicAdd((__gm__ uint32_t*)oppositeSyncCounterAddr, (uint32_t)(1));
         }
     }
 }
@@ -921,6 +952,11 @@ __aicore__ inline void WaitEventCompatibleMode4Impl(uint16_t flagId)
     if constexpr (IsSplitVectorPipe<pipe>()) {
         if ASCEND_IS_AIV {
             wait_intra_block(pipe, flagId);
+            // read own vec sync counter
+            __gm__ uint8_t* syncCounterAddr =
+                g_sysCV11CompatCV12WorkSpace + COMPATIBLE_SYNC_MODE4_COUNTER_REGION_OFFSET +
+                get_only_coreid() * COMPATIBLE_SYNC_SLOT_SIZE + flagId * sizeof(uint64_t) + sizeof(uint32_t);
+            WaitCompatibleSyncCounterImpl<pipe>(syncCounterAddr);
         }
     }
     if constexpr (IsSplitCubePipe<pipe>()) {
@@ -949,7 +985,17 @@ __aicore__ inline void WaitEventCompatibleMode2Impl(uint16_t flagId)
             __gm__ uint8_t* syncCounterAddr = g_sysCV11CompatCV12WorkSpace + COMPATIBLE_SYNC_COUNTER_REGION_OFFSET +
                                               get_only_coreid() * COMPATIBLE_SYNC_SLOT_SIZE +
                                               flagId * sizeof(uint64_t) + sizeof(uint32_t);
-            WaitCompatibleSyncCounterImpl<pipe>(syncCounterAddr);
+            uint32_t counterValue = ld_dev((__gm__ uint32_t*)syncCounterAddr, 0);
+            while (counterValue < 2) {
+                counterValue = ld_dev((__gm__ uint32_t*)syncCounterAddr, 0);
+            }
+            atomicAdd((__gm__ int32_t*)syncCounterAddr, (int32_t)(-2));
+
+            // stall pipe
+            if constexpr (pipe != PIPE_S) {
+                set_flag(PIPE_S, pipe, EVENT_ID5);
+                wait_flag(PIPE_S, pipe, EVENT_ID5);
+            }
         }
     }
     if constexpr (IsSplitCubePipe<pipe>()) {
