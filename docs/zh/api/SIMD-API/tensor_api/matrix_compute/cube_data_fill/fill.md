@@ -32,6 +32,8 @@
 
 Tensor API提供两种填充形式：显式传入`fill_params<T>`描述填充配置；仅传入填充值时，接口根据目的Tensor的Layout推导填充参数，并完整填充该Tensor。填充值类型`T`支持`half`、`uint32_t`和`bfloat16_t`；其中`bfloat16_t`仅可用于`bfloat16_t`目的Tensor。
 
+当目的Tensor数据类型与填充值类型不一致时，`fill`不会进行数值转换，填充值的原始位模式会被直接写入目的Tensor。
+
 ## 函数原型
 
 ```cpp
@@ -96,7 +98,7 @@ __aicore__ inline void fill(const Tensor& dst, const T& init_value)
 
 ## 调用示例
 
-以下示例先用fill将L1中的A矩阵初始化为2，再将该矩阵从L1搬入L0A，并将同一初始化数据作为B矩阵搬入L0B，执行矩阵乘后将L0C结果写回Global Memory。输出每个元素等于columns * 2 * 2。
+以下示例同时展示两种填充场景：A矩阵演示dst与value数据类型一致的场景，dst为half类型Tensor，value为half类型；B矩阵演示dst与value数据类型不一致的场景，dst为half类型Tensor，value为uint32_t类型。由于value按二进制填充，需要根据dst的数据类型转换取值：0x40004000按照half类型的位宽打包两个half数值2.0，填充后B矩阵中每个half元素均为2。示例再将A矩阵从L1搬入L0A，将B矩阵从L1搬入L0B，执行矩阵乘后将L0C结果写回Global Memory。输出每个元素等于columns * 2 * 2。
 
 ```cpp
 #include <cstdint>
@@ -110,37 +112,49 @@ constexpr uint32_t element_count = rows * columns;
 __global__ __cube__ void fill_l1_kernel(__gm__ half* output)
 {
     using namespace asc::te;
-    __cbuf__ half l1_buffer[element_count];
+    __cbuf__ half l1_a_buffer[element_count];
+    __cbuf__ half l1_b_buffer[element_count];
     __ca__ half l0_a_buffer[element_count];
     __cb__ half l0_b_buffer[element_count];
     __cc__ float l0_c_buffer[element_count];
 
-    auto l1_layout = make_frame_layout<nz_layout_ptn, half>(rows, columns);
+    auto l1_a_layout = make_frame_layout<nz_layout_ptn, half>(rows, columns);
+    auto l1_b_layout = make_frame_layout<zn_layout_ptn, half>(rows, columns);
     auto l0_a_layout = make_frame_layout<nz_layout_ptn, half>(rows, columns);
     auto l0_b_layout = make_frame_layout<zn_layout_ptn, half>(rows, columns);
     auto l0_c_layout = make_frame_layout<nz_layout_ptn, float>(rows, columns);
     auto output_layout = make_frame_layout<nd_ext_layout_ptn, half>(rows, columns);
-    auto l1_tensor = make_tensor(make_mem_ptr(l1_buffer), l1_layout);
+    auto l1_a_tensor = make_tensor(make_mem_ptr(l1_a_buffer), l1_a_layout);
+    auto l1_b_tensor = make_tensor(make_mem_ptr(l1_b_buffer), l1_b_layout);
     auto l0_a_tensor = make_tensor(make_mem_ptr(l0_a_buffer), l0_a_layout);
     auto l0_b_tensor = make_tensor(make_mem_ptr(l0_b_buffer), l0_b_layout);
     auto l0_c_tensor = make_tensor(make_mem_ptr(l0_c_buffer), l0_c_layout);
     auto output_tensor = make_tensor(make_mem_ptr<location::gm>(output), output_layout);
 
-    fill_params<half> params{};
-    params.repeat_times = rows;
-    params.block_num = columns * sizeof(half) / 32;
-    params.dst_gap = 0;
-    params.init_value = static_cast<half>(2);
+    // 数据类型一致：dst为half类型Tensor，value为half类型。
+    fill_params<half> a_params{};
+    a_params.repeat_times = rows;
+    a_params.block_num = columns * sizeof(half) / 32;
+    a_params.dst_gap = 0;
+    a_params.init_value = static_cast<half>(2);
 
+    // 数据类型不一致：dst为half类型Tensor，value为uint32_t类型。
+    // 0x40004000按half位宽打包两个half数值2.0。
+    fill_params<uint32_t> b_params{};
+    b_params.repeat_times = columns;
+    b_params.block_num = rows * sizeof(half) / 32;
+    b_params.dst_gap = 0;
+    b_params.init_value = 0x40004000U;
     mutex<PIPE_MTE2> fill_mutex(0);
     fill_mutex.lock();
-    fill(l1_tensor, params);
+    fill(l1_a_tensor, a_params);
+    fill(l1_b_tensor, b_params);
     fill_mutex.unlock();
 
     mutex<PIPE_MTE1> l0_mutex(0);
     l0_mutex.lock();
-    copy(make_copy(copy_l1_to_l0a{}, l1_to_l0a_trait_default{}), l0_a_tensor, l1_tensor);
-    copy(make_copy(copy_l1_to_l0b{}, l1_to_l0b_trait_default{}), l0_b_tensor, l1_tensor);
+    copy(make_copy(copy_l1_to_l0a{}, l1_to_l0a_trait_default{}), l0_a_tensor, l1_a_tensor);
+    copy(make_copy(copy_l1_to_l0b{}, l1_to_l0b_trait_default{}), l0_b_tensor, l1_b_tensor);
     l0_mutex.unlock();
 
     mutex<PIPE_M> mmad_mutex(0);
