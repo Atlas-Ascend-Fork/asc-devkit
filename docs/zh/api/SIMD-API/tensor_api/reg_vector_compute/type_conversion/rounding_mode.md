@@ -61,46 +61,51 @@ Tensor API通过`cast`接口完成寄存器数据类型转换。对于可能发�
 
 ### 配置方法
 
-开启饱和模式和非饱和模式时，需配置CTRL寄存器。通过[asc_get_ctrl接口](../../../c_api/spr/asc_get_ctrl.md)保存当前值，仅修改所需比特位，并在相关计算结束后恢复原值。
+开启饱和模式和非饱和模式时，可通过Tensor API的饱和控制接口配置。配置在SIMD VF外、执行相关转换之前完成；临时修改配置时，应先保存原配置，并在相关计算结束后恢复。
 
-| CTRL比特位 | 作用 | 配置值 |
+| 接口 | 作用 | 适用场景 |
 | --- | --- | --- |
-| CTRL[60] | 选择单指令/API配置或全局饱和配置。 | 0：使用单指令/API配置；1：使用全局配置。 |
-| CTRL[59] | 控制浮点转整数、整数转整数的全局转换饱和模式，仅在`CTRL[60] = 1`时生效。 | 0：饱和；1：截断。 |
-| CTRL[48] | 控制浮点计算及部分浮点精度转换的全局饱和行为。 | 0：饱和，INF钳位到对应有限边界、NaN转换为0；1：非饱和，保留INF和NaN。 |
-| CTRL[50] | 控制`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`相关场景的全局饱和模式。 | 0：饱和；1：非饱和。 |
+| [get_saturation_strategy](../../special_register/get_saturation_strategy.md) / [set_saturation_strategy](../../special_register/set_saturation_strategy.md) | 读取或设置饱和控制策略。`override_strategy::use_api`表示按单指令/API配置，`override_strategy::use_global`表示使用全局饱和配置。 | 所有需要切换策略的转换场景。 |
+| [get_saturation_flag](../../special_register/get_saturation_flag.md) / [set_saturation_flag](../../special_register/set_saturation_flag.md) | 按模式读取或设置饱和开关。 | `saturation_mode::cast_mode`用于浮点转整数、整数转整数；`saturation_mode::float_mode`用于浮点转浮点；`saturation_mode::float8_mode`用于FP8相关转换。 |
 
 #### 按cast_options配置
 
-希望通过`cast_options::sat`分别选择每条转换的饱和行为时，将`CTRL[60]`设置为`0`，再使用`cast_sat_mode::sat`或`cast_sat_mode::not_sat`调用`cast`。CTRL配置在SIMD VF外、执行相关转换之前完成；相关计算结束后恢复：
+希望通过`cast_options::sat`分别选择每条转换的饱和行为时，将饱和控制策略设置为`override_strategy::use_api`，再使用`cast_sat_mode::sat`或`cast_sat_mode::not_sat`调用`cast`：
 
 ```cpp
-#include "c_api/spr/spr.h"
+#include "tensor_api/tensor.h"
 
-const uint64_t saved_ctrl = static_cast<uint64_t>(asc_get_ctrl());
-const uint64_t api_ctrl = saved_ctrl & ~(uint64_t{1} << 60);
-asc_set_ctrl(api_ctrl);
+using namespace asc::te;
+
+const override_strategy old_strategy = get_saturation_strategy();
+set_saturation_strategy(override_strategy::use_api);
 ```
 
 执行本页[配置示例](#配置示例)所示的寄存器转换后，在SIMD VF外恢复：
 
 ```cpp
-asc_set_ctrl(saved_ctrl);
+set_saturation_strategy(old_strategy);
 ```
 
-#### 按全局CTRL配置
+#### 按全局饱和配置
 
-对于浮点转整数或整数转整数，若使用全局模式，将`CTRL[60]`设置为`1`，并通过`CTRL[59]`指定饱和或截断。以下为全局饱和模式的配置片段：
+对于浮点转整数或整数转整数，若使用全局模式，将饱和控制策略设置为`override_strategy::use_global`，并通过`saturation_mode::cast_mode`指定饱和或截断。以下为全局饱和模式的配置片段：
 
 ```cpp
-const uint64_t saved_ctrl = static_cast<uint64_t>(asc_get_ctrl());
-const uint64_t global_sat_ctrl = (saved_ctrl | (uint64_t{1} << 60)) & ~(uint64_t{1} << 59);
-asc_set_ctrl(global_sat_ctrl);
+const override_strategy old_strategy = get_saturation_strategy();
+const bool old_cast_sat = get_saturation_flag(saturation_mode::cast_mode);
+set_saturation_strategy(override_strategy::use_global);
+set_saturation_flag(saturation_mode::cast_mode, true);
 ```
 
-若改为全局截断模式，则使用`asc_set_ctrl(global_sat_ctrl | (uint64_t{1} << 59))`。全局模式下不能仅根据`cast_options::sat`判断最终饱和行为，且仍须传入该类型组合支持的`cast_options`。转换结束后同样使用`asc_set_ctrl(saved_ctrl)`恢复。
+若改为全局截断模式，则调用`set_saturation_flag(saturation_mode::cast_mode, false)`。全局模式下不能仅根据`cast_options::sat`判断最终饱和行为，且仍须传入该类型组合支持的`cast_options`。转换结束后先恢复`saturation_mode::cast_mode`的饱和开关，再恢复饱和控制策略：
 
-浮点转浮点场景应根据目的类型配置`CTRL[48]`及适用的`CTRL[50]`，不能用`CTRL[59]`代替。`FLOAT`全局饱和需要先启用全局策略；`FLOAT8`饱和还需要先启用`FLOAT`饱和。各模式的适用范围和配置约束请参考[asc_set_ctrl](../../../c_api/spr/asc_set_ctrl.md)和[asc_set_saturation_flag](../../../c_api/spr/asc_set_saturation_flag.md)。修改CTRL会影响当前核上其他受这些比特位控制的计算，不能直接写入一个固定值而覆盖无关配置。
+```cpp
+set_saturation_flag(saturation_mode::cast_mode, old_cast_sat);
+set_saturation_strategy(old_strategy);
+```
+
+浮点转浮点场景应使用`saturation_mode::float_mode`，FP8相关转换还需使用`saturation_mode::float8_mode`，不能用`saturation_mode::cast_mode`代替。全局饱和需要先将饱和控制策略设置为`override_strategy::use_global`；FP8相关转换开启饱和前，还需先开启`saturation_mode::float_mode`对应的饱和配置。各模式的语义和配置约束见[set_saturation_flag](../../special_register/set_saturation_flag.md)。饱和控制接口仅修改对应模式或策略，不应为绕过接口语义直接写入固定的寄存器值。
 
 ### 模式对比
 

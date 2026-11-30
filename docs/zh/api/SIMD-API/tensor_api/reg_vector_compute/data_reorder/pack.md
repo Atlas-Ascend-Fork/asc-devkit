@@ -36,7 +36,7 @@
 
 有符号整型输入同样按位提取低半位宽，返回无符号整型寄存器，不保留源元素的符号。
 
-本接口仅在AIV上生效。`part`为`high_low_part::low`时调用[asc_pack_to_low](../../../c_api/reg_compute/reg_permute_sel/asc_pack_to_low.md)，为`high_low_part::high`时调用[asc_pack_to_high](../../../c_api/reg_compute/reg_permute_sel/asc_pack_to_high.md)。
+本接口仅在AIV上生效。`part`为`high_low_part::low`时将压缩结果写入低半部分，为`high_low_part::high`时写入高半部分。
 
 ## 函数原型
 

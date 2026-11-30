@@ -88,7 +88,7 @@
 | [GEMV](matrix_compute/mmad_compute_key_features/gemv.md) | 介绍M为1场景下的GEMV计算模式。 |
 | [HF32](matrix_compute/mmad_compute_key_features/hf32.md) | 介绍矩阵计算中的HF32精度模式。 |
 | [unit_flag](matrix_compute/mmad_compute_key_features/unit_flag.md) | 介绍mmad与后续矩阵数据搬出之间的细粒度并行控制。 |
-| [mmad计算辅助配置](matrix_compute/mmad_compute_aux_config.md) | 列出mmad计算所需的C API辅助配置接口。 |
+| [mmad计算辅助配置](matrix_compute/mmad_compute_aux_config.md) | 列出mmad计算所需的Tensor API配置接口。 |
 | [矩阵计算搬入总体说明](matrix_compute/cube_compute_load/overall_description.md) | 说明矩阵数据从Global Memory或L1 Buffer搬入各级矩阵计算Buffer的通路。 |
 | [矩阵计算搬出总体说明](matrix_compute/cube_compute_store/overall_description.md) | 说明矩阵结果从L0C Buffer搬出到Global Memory、UB或L1 Buffer的通路。 |
 | [矩阵搬出关键特性](matrix_compute/cube_store_key_features/cube_store_key_features.md) | 介绍随路量化、随路ReLU、通道拆分、通道合并、Batch搬运和双目标模式。 |
@@ -205,7 +205,7 @@
 | [get_sub_block_num](utils/get_sub_block_num.md) | 获取当前AI Core上AIC或AIV的数量。 |
 | [get_vf_len](utils/get_vf_len.md) | 获取矢量寄存器长度，单位为字节。 |
 | [get_phy_buf_addr](utils/get_phy_buf_addr.md) | 根据偏移量获取片上实际物理地址。 |
-| [get_arch_ver](utils/get_arch_ver.md) | 获取当前AI处理器架构版本号。 |
+| [get_arch_version](utils/get_arch_version.md) | 获取当前AI处理器架构版本号。 |
 | [get_core_id](utils/get_core_id.md) | 获取当前AI Core的编号。 |
 | [get_phy_stack_base](utils/get_phy_stack_base.md) | 获取物理堆栈基地址。 |
 | [get_program_counter](utils/get_program_counter.md) | 获取程序计数器指针。 |
