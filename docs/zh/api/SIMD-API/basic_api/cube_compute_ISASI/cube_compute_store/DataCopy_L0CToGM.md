@@ -59,6 +59,15 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyCO12DstParams& intriParams)
     ```
 
+    <!-- npu="950" id23 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T, typename U>
+    __aicore__ inline void DataCopy(__gm__ T* dst, __cc__ U* src, const DataCopyCO12DstParams& intriParams)
+    ```
+    <!-- end id23 -->
+
 - [SetFixPipeConfig](../cube_store_aux_config/SetFixPipeConfig.md)：寄存器设置接口，通过调用该接口设置Vector随路量化，其中tensor的每个元素都代表一个量化参数，启用[tensor量化](../cube_store_key_features/accompanying_quantization.md)时需要设置。
 
 - [SetFixpipePreQuantFlag](../cube_store_aux_config/SetFixpipePreQuantFlag.md)：寄存器设置接口，通过调用该接口设置Scalar随路量化参数，此元素代表整个输出矩阵使用的量化参数，启用Scalar量化时需要设置。
@@ -86,8 +95,8 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为GlobalTensor，数据格式为NZ、ND格式，ND地址要求满足1字节对齐，NZ地址需要满足32字节对齐。 |
-| src | 输入 | 源操作数，类型为LocalTensor，支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64字节对齐。 |
+| dst | 输出 | 目的操作数，类型为GlobalTensor，数据格式为NZ、ND格式，ND地址要求满足1字节对齐，NZ地址需要满足32字节对齐。<!-- npu="950" id24 -->硬件指针入参时，dst为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id24 --> |
+| src | 输入 | 源操作数，类型为LocalTensor，支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64字节对齐。<!-- npu="950" id25 -->硬件指针入参时，src为__cc__ U*，对齐要求与LocalTensor相同。<!-- end id25 --> |
 | intriParams | 输入 | 搬运参数，类型为[DataCopyCO12DstParams](#zh-cn_topic_0000002542828493_table35908519282)。 <br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
 **表3** DataCopyCO12DstParams结构体参数定义<a id="zh-cn_topic_0000002542828493_table35908519282"></a>

@@ -103,6 +103,15 @@
     __aicore__ inline void DataCopyPad(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams)
     ```
 
+    <!-- npu="950" id46 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopyPad(__gm__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams)
+    ```
+    <!-- end id46 -->
+
 <!-- npu="950" id15 -->
 
 - 支持配置设置数据搬运模式mode（仅Ascend 950PR&950DT系列产品支持）
@@ -112,6 +121,16 @@
     template <typename T, PaddingMode mode = PaddingMode::Normal>
     __aicore__ inline void DataCopyPad(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams)
     ```
+
+    <!-- npu="950" id47 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    // 该函数原型仅支持Ascend 950PR&950DT系列产品
+    template <typename T, PaddingMode mode = PaddingMode::Normal>
+    __aicore__ inline void DataCopyPad(__gm__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams)
+    ```
+    <!-- end id47 -->
 
 <!-- end id15 -->
 
@@ -128,8 +147,8 @@
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)。<br>起始地址无地址对齐约束。 |
-| src | 输入 | 源操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)。<br>起始地址需要保证32字节对齐。 |
+| dst | 输出 | 目的操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)。<br>起始地址无地址对齐约束。<!-- npu="950" id48 -->硬件指针入参时，dst为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id48 --> |
+| src | 输入 | 源操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)。<br>起始地址需要保证32字节对齐。<!-- npu="950" id49 -->硬件指针入参时，src为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id49 --> |
 | dataCopyParams | 输入 | 搬运参数，DataCopyExtParams类型，具体参数说明见下文。 |
 
 下文表格中列出的结构体参数定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。

@@ -114,6 +114,15 @@
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
 
+    <!-- npu="950" id56 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopyPad(__ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
+    ```
+    <!-- end id56 -->
+
 <!-- npu="950" id17 -->
 
 - 支持配置设置数据搬运模式mode（仅Ascend 950PR&950DT系列产品支持）
@@ -123,6 +132,16 @@
     template <typename T, PaddingMode mode = PaddingMode::Normal>
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
+
+    <!-- npu="950" id53 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    // 该函数原型仅支持Ascend 950PR&950DT系列产品
+    template <typename T, PaddingMode mode = PaddingMode::Normal>
+    __aicore__ inline void DataCopyPad(__ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
+    ```
+    <!-- end id53 -->
 
 <!-- end id17 -->
 
@@ -139,8 +158,8 @@
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)，存储位置为UB，目的地址需要32字节对齐。 |
-| src | 输入 | 源操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)，存储位置为Global Memory，源地址需要1字节对齐。 |
+| dst | 输出 | 目的操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)，存储位置为UB，目的地址需要32字节对齐。<!-- npu="950" id54 -->硬件指针入参时，dst为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id54 --> |
+| src | 输入 | 源操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)，存储位置为Global Memory，源地址需要1字节对齐。<!-- npu="950" id55 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id55 --> |
 | dataCopyParams | 输入 | 搬运参数。DataCopyExtParams类型，具体参数说明见下文。 |
 | padParams | 输入 | 从Global Memory搬运数据至Local Memory时，可以根据开发者需要，在搬运数据左边或右边填充数据。padParams是用于控制数据填充过程的参数。DataCopyPadExtParams类型，具体参数请参考[表5](#table_gm2ub_pad_5)。 |
 

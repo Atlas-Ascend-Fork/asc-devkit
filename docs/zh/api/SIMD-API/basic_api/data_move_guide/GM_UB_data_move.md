@@ -47,12 +47,29 @@ src和dst分别为源操作数和目的操作数；count为连续搬运的元素
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const uint32_t count)
     ```
 
+    <!-- npu="950" id10 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const uint32_t count)
+    ```
+    <!-- end id10 -->
 - UB -> Global Memory
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
     ```
+
+    <!-- npu="950" id11 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const uint32_t count)
+    ```
+    <!-- end id11 -->
 
 ## DataCopy（GM与UB高维切分数据搬运）<a name="ZH-CN_TOPIC_00000023829080211"></a>
 
@@ -81,12 +98,29 @@ src和dst分别为源操作数和目的操作数；repeatParams为DataCopyParams
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
 
+    <!-- npu="950" id12 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const DataCopyParams& repeatParams)
+    ```
+    <!-- end id12 -->
 - UB -> Global Memory
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
+
+    <!-- npu="950" id13 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const DataCopyParams& repeatParams)
+    ```
+    <!-- end id13 -->
 
 ## DataCopy（GM与UB切片数据搬运）<a name="ZH-CN_TOPIC_0000002568770166"></a>
 
@@ -113,12 +147,29 @@ src和dst分别为源操作数和目的操作数；dstSliceInfo和srcSliceInfo�
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
 
+    <!-- npu="950" id14 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
+    ```
+    <!-- end id14 -->
 - UB -> Global Memory
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const GlobalTensor<T> &dst, const LocalTensor<T> &src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
+
+    <!-- npu="950" id15 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
+    ```
+    <!-- end id15 -->
 
 ## DataCopy（GM -> UB随路转换ND2NZ搬运）<a name="ZH-CN_TOPIC_0000002349187356"></a>
 
@@ -140,12 +191,23 @@ src和dst分别为源操作数和目的操作数；intriParams为Nd2NzParams类�
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
 
+    <!-- npu="950" id16 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
+    ```
+    <!-- end id16 -->
+
 <!-- npu="950" id4 -->
 - 支持enableSmallC0模式（仅Ascend 950PR&950DT系列产品支持）
 
     ```cpp
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
+    template <typename T, bool enableSmallC0 = false>
+    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
     ```
 <!-- end id4 -->
 
@@ -170,6 +232,15 @@ template <typename T>
 __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const Nz2NdParamsFull& intriParams)
 ```
 
+<!-- npu="950" id17 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const Nz2NdParamsFull& intriParams)
+```
+<!-- end id17 -->
+
 ## DataCopy（GM -> UB多维数据搬运NDDMA）<a name="ZH-CN_TOPIC_0000002544407954"></a>
 
 多维数据搬运接口，相比于基础数据搬运接口，可更加自由配置搬入的维度信息以及对应的Stride。
@@ -190,6 +261,14 @@ src和dst分别为源操作数和目的操作数；params为NdDmaParams类型的
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const NdDmaParams<T, dim>& params)
     ```
 
+    <!-- npu="950" id18 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T, uint8_t dim, const NdDmaConfig& config = kDefaultNdDmaConfig>
+    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const NdDmaParams<T, dim>& params)
+    ```
+    <!-- end id18 -->
 - NDDMA Cache刷新
 
     ```cpp
@@ -224,12 +303,23 @@ src和dst分别为源操作数和目的操作数；dataCopyParams为DataCopyExtP
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
 
+    <!-- npu="950" id19 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopyPad(__ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
+    ```
+    <!-- end id19 -->
+
 <!-- npu="950" id8 -->
 - 支持配置设置数据搬运模式mode（仅Ascend 950PR&950DT系列产品支持）
 
     ```cpp
     template <typename T, PaddingMode mode = PaddingMode::Normal>
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
+    template <typename T, PaddingMode mode = PaddingMode::Normal>
+    __aicore__ inline void DataCopyPad(__ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
 <!-- end id8 -->
 
@@ -256,11 +346,22 @@ src和dst分别为源操作数和目的操作数；dataCopyParams为DataCopyExtP
     __aicore__ inline void DataCopyPad(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams)
     ```
 
+    <!-- npu="950" id20 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopyPad(__gm__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams)
+    ```
+    <!-- end id20 -->
+
 <!-- npu="950" id9 -->
 - 支持配置设置数据搬运模式mode（仅Ascend 950PR&950DT系列产品支持）
 
     ```cpp
     template <typename T, PaddingMode mode = PaddingMode::Normal>
     __aicore__ inline void DataCopyPad(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams)
+    template <typename T, PaddingMode mode = PaddingMode::Normal>
+    __aicore__ inline void DataCopyPad(__gm__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams)
     ```
 <!-- end id9 -->

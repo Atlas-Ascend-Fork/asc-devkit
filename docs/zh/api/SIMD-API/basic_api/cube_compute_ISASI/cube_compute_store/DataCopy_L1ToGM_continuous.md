@@ -44,6 +44,15 @@ template <typename T>
 __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
 ```
 
+<!-- npu="950" id17 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline void DataCopy(__gm__ T* dst, __cbuf__ T* src, const uint32_t count)
+```
+<!-- end id17 -->
+
 ## 参数说明<a name="zh-cn_topic_0000002540198372_section16128134420472"></a>
 
 **表1** 模板参数说明
@@ -56,8 +65,8 @@ __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为GlobalTensor，存储位置为Global Memory，地址需要1字节对齐。 |
-| src | 输入 | 源操作数，类型为LocalTensor，存储位置为L1 Buffer，地址需要32字节对齐。 |
+| dst | 输出 | 目的操作数，类型为GlobalTensor，存储位置为Global Memory，地址需要1字节对齐。<!-- npu="950" id18 -->硬件指针入参时，dst为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id18 --> |
+| src | 输入 | 源操作数，类型为LocalTensor，存储位置为L1 Buffer，地址需要32字节对齐。<!-- npu="950" id19 -->硬件指针入参时，src为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id19 --> |
 | count | 输入 | 参与搬运的元素个数。<br>**注：count * sizeof(T)需要32字节对齐，若未对齐，搬运量会向下取整到32字节对齐。** |
 
 以half数据类型为例，源操作数的shape为1 \* 128。当count = 128时，[图1](#zh-cn_topic_0000002540198372_fig826614454819)将源操作数中128个元素连续搬运至目的操作数。

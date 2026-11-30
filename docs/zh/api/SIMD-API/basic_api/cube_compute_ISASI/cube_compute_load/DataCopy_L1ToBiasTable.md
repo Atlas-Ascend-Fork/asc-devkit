@@ -73,6 +73,17 @@ DataCopy数据搬运支持将矩阵计算用到的Bias参数从L1 Buffer移动�
   __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyParams& repeatParams)
   ```
 
+  <!-- npu="950" id28 -->
+  以下接口仅支持Ascend 950PR&950DT系列产品。
+
+  ```cpp
+  template <typename T, typename U>
+  __aicore__ inline void DataCopy(__cbuf__ T* dst, __cbuf__ U* src, const DataCopyParams& repeatParams)
+  ```
+
+`template <typename T, typename U>` 的指针重载，当 `U = T` 时也用于同类型搬运；`dst`、`src` 均为 `__cbuf__` 指针，`src` 指向 L1 Buffer，`dst` 传入 BiasTable 地址。
+  <!-- end id28 -->
+
 ## 参数说明<a id="zh-cn_topic_0000002566886667_section16128134420472"></a>
 
 **表1** 模板参数说明
@@ -87,7 +98,7 @@ DataCopy数据搬运支持将矩阵计算用到的Bias参数从L1 Buffer移动�
 
 | 参数名       | 输入/输出 | 含义                                                                                                                                                                                                                                        |
 | ------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| dst          | 输出      | 目的操作数，类型为LocalTensor。存储位置为BiasTable Buffer（TPosition为C2），目的地址需要64字节对齐。                                                                                                                                        |
+| dst          | 输出      | 目的操作数，类型为LocalTensor。存储位置为BiasTable Buffer（TPosition为C2），目的地址需要64字节对齐。<!-- npu="950" id29 -->硬件指针入参时，dst、src均为__cbuf__指针，src指向L1 Buffer，dst传入BiasTable地址；没有count形式的指针重载。<!-- end id29 --> |
 | src          | 输入      | 源操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为C1），源地址需要32字节对齐。                                                                                                                                                   |
 | count        | 输入      | 参与搬运的元素个数。<br>**注：count * sizeof(T)需要32字节对齐，若未对齐，搬运量会向下取整到32字节对齐。**                                                                                                                                           |
 | repeatParams | 输入      | 搬运参数，DataCopyParams类型。通过该参数可配置搬运的数据块大小、个数、间隔等信息，同时支持非连续和连续搬运。<br>上述结构体参数定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。参数说明见[表3](#zh-cn_topic_0000002566886667_table9182515919)。 |

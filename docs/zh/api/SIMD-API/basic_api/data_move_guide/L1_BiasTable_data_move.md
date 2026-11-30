@@ -46,3 +46,14 @@ src和dst分别为源操作数和目的操作数；repeatParams为搬运参数�
     template <typename T, typename U>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyParams& repeatParams)
     ```
+
+    <!-- npu="950" id1 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T, typename U>
+    __aicore__ inline void DataCopy(__cbuf__ T* dst, __cbuf__ U* src, const DataCopyParams& repeatParams)
+    ```
+
+    `template <typename T, typename U>` 的指针重载，当 `U = T` 时也用于同类型搬运；`dst`、`src` 均为 `__cbuf__` 指针，`src` 指向 L1 Buffer，`dst` 传入 BiasTable 地址。
+    <!-- end id1 -->
