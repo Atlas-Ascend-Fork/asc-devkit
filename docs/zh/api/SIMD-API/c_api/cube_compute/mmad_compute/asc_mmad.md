@@ -102,7 +102,7 @@ version_changes:
 
 头文件路径为：`"c_api/cube_compute/cube_compute.h"`。
 
-本接口是Ascend C面向昇腾AI芯片的矩阵乘加（Mmad）核心计算接口，专为高性能算子开发设计，封装了昇腾NPU硬件的矩阵乘加计算能力，广泛用于神经网络层（如全连接层、卷积层）、数值计算类算子的开发，其计算公式如下：
+本接口是Ascend C面向AI芯片的矩阵乘加（Mmad）核心计算接口，专为高性能算子开发设计，封装了NPU硬件的矩阵乘加计算能力，广泛用于神经网络层（如全连接层、卷积层）、数值计算类算子的开发，其计算公式如下：
 
 $$
 C_{M \times N} = A_{M \times K} \times B_{K \times N} + C_{M \times N}
@@ -374,17 +374,16 @@ PIPE_M
 
   注意，应避免nan输入，否则可能会产生执行报错；整数类型仅支持饱和模式。
 
+<!-- npu="950" id19 -->
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id18 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id18 -->
 
 以下调用示例代码仅Ascend 950PR&950DT系列产品支持。
 
@@ -493,3 +492,4 @@ int main()
 ```
 
 更多场景使用样例请参考[asc_mmad样例](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/mmad)。
+<!-- end id19 -->

@@ -2,6 +2,7 @@
 
 矩阵计算的搬入接口主要实现Global Memory到L1 Buffer和L1 Buffer到L0A Buffer/L0B Buffer/L0ScaleA Buffer/L0ScaleB Buffer/BiasTable Buffer/Fixpipe Buffer的数据高效传输。
 
+<!-- npu="950" id1 -->
 针对Ascend 950PR&950DT系列产品：
 
 **表1**  数据通路和存储层级
@@ -18,3 +19,4 @@
 |L1 Buffer|32字节|L0ScaleB Buffer|32字节|NN2NN|从L1 Buffer加载右矩阵缩放系数到L0ScaleB Buffer。|
 |L1 Buffer|32字节|BiasTable Buffer|64字节|ND2ND|从L1 Buffer加载Bias数据到BiasTable Buffer。|
 |L1 Buffer|32字节|Fixpipe Buffer|128字节|ND2ND|从L1 Buffer加载量化数据到Fixpipe Buffer。|
+<!-- end id1 -->

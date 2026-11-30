@@ -3,7 +3,7 @@
 ## AI Core硬件架构与存储单元
 
 <!-- npu="910b,A3" id1 -->
-AI Core是昇腾处理器的核心计算单元，以[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，其内部分层存储架构如图1所示，主要包含以下组成部分：
+AI Core是AI处理器的核心计算单元，以[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，其内部分层存储架构如图1所示，主要包含以下组成部分：
 
 - **计算单元（图中绿色高亮）：**  包括Cube（矩阵）计算单元、Vector（矢量）计算单元和Scalar（标量）计算单元，分别负责矩阵乘加、向量运算和标量控制流。
 - **存储单元：**  按层级由外到内依次为Global Memory（GM，位于AI Core外部）、L1 Buffer、L0A/L0B/L0C Buffer、Unified Buffer（UB）、BiasTable Buffer、Fixpipe Buffer等。各存储单元的容量与对齐要求各异，详情参见[内存层级架构](./overall_constraints.md#地址对齐约束)。
@@ -29,7 +29,7 @@ AI Core是昇腾处理器的核心计算单元，以[NPU架构版本2201](../../
 
   > [!NOTE]说明
   > - 同一个物理内存可能对应多个不同的[TPosition](../../../basic_api/aux_data_structures/TPosition.md)，例如UB同时映射到VECIN、VECCALC和VECOUT三个逻辑位置，分别代表矢量计算的输入、中间计算和输出阶段。L1 Buffer同时映射到A1、B1、C1和TSCM，具体含义取决于当前所服务的计算流程（矩阵左/右矩阵暂存或共享通信）。这种设计使得同一物理内存可以在不同计算阶段被赋予不同的逻辑语义，开发者可根据编程模型的阶段需求选择合适的TPosition。
-  > - 同一个逻辑位置，在不同产品型号中可能对应不同的物理内存，例如逻辑位置CO2在Atlas A2系列产品中映射到Global Memory，而在Atlas训练及推理系列产品中映射到UB，详细情况请参考[逻辑位置和物理存储的映射关系](../../../general_description_and_constraints.md#tposition_memory_mapping)。
+  > - 同一个逻辑位置，在不同产品型号中可能对应不同的物理内存。<!-- npu="910b,310p,910" id3 -->例如逻辑位置CO2在Atlas A2系列产品中映射到Global Memory，而在Atlas训练及推理系列产品中映射到UB。<!-- end id3 -->详细情况请参考[逻辑位置和物理存储的映射关系](../../../general_description_and_constraints.md#tposition_memory_mapping)。
 
 ## 数据通路与搬运流水
 

@@ -159,7 +159,7 @@ C_FORMAT_FRACTAL_NZ_C0_8
 | ASCENDC_TPL_FORMAT_SEL(args0, ...) | Format类型的模板参数组合。 | args0：表示参数名。<br>args1-argsn：后续若干个参数为ASCENDC_TPL_FORMAT_DECL中定义的参数选项范围子集。 |
 | ASCENDC_TPL_UINT_SEL(args0, args1, args2, ...) | UINT类型的模板参数组合。 | args0：表示参数名。<br>args1：参数定义的模式。支持如下取值：<br>ASCENDC_TPL_UI_RANGE：范围模式。<br>ASCENDC_TPL_UI_LIST：穷举模式。<br>ASCENDC_TPL_UI_MIX：混合模式。<br>args2-argsn：后续若干个参数为ASCENDC_TPL_UINT_DECL中定义的参数范围子集。<br>模式和参数的配置方式参考ASCENDC_TPL_UINT_DECL(args0, args1, args2, ...)。 |
 | ASCENDC_TPL_BOOL_SEL(args0, ...) | bool类型的模板参数组合。 | args0：表示参数名。<br>args1-args2 ：后续若干个参数为ASCENDC_TPL_BOOL_DECL定义的参数范围子集。 |
-| ASCENDC_TPL_DETERMINISTIC_SEL(args0) | 该组模板参数组合用于配置是否开启确定性计算。 | args0: 表示参数名，可选值范围[true, false, 1, 0]，其中[true/1]表示该组模板参数组合开启确定性计算，[false/0]表示不开启确定性计算。需要注意，该值不作为算子的模板参数入参，在开启该值编译时，会添加"-DDETERMINISTIC_MODE=1",同时会生成以"_deterministic"结尾的json与.o文件，例如："AddCustomTemplate_816f04e052850554f4b3cacb35f8e8c6_deterministic.json"/"AddCustomTemplate_816f04e052850554f4b3cacb35f8e8c6_deterministic.o"。<br>备注：若通过ASCENDC_TPL_DETERMINISTIC_SEL(true)接口编译出了确定性计算的版本，在算子调用时，通常需要打开确定性计算的开关，例如通过aclnn单算子调用时，需要使用aclrtCtxSetSysParamOpt接口进行相关配置。<br>该参数仅支持如下型号：<br>Atlas A3系列产品<br>Atlas A2系列产品 |
+| ASCENDC_TPL_DETERMINISTIC_SEL(args0) | 该组模板参数组合用于配置是否开启确定性计算。 | args0: 表示参数名，可选值范围[true, false, 1, 0]，其中[true/1]表示该组模板参数组合开启确定性计算，[false/0]表示不开启确定性计算。需要注意，该值不作为算子的模板参数入参，在开启该值编译时，会添加"-DDETERMINISTIC_MODE=1",同时会生成以"_deterministic"结尾的json与.o文件，例如："AddCustomTemplate_816f04e052850554f4b3cacb35f8e8c6_deterministic.json"/"AddCustomTemplate_816f04e052850554f4b3cacb35f8e8c6_deterministic.o"。<br>备注：若通过ASCENDC_TPL_DETERMINISTIC_SEL(true)接口编译出了确定性计算的版本，在算子调用时，通常需要打开确定性计算的开关，例如通过aclnn单算子调用时，需要使用aclrtCtxSetSysParamOpt接口进行相关配置。 |
 | ASCENDC_TPL_TILING_STRUCT_SEL(args0) | 用于为当前模板参数组合指定Tiling结构体，该结构体不作为核函数（Kernel）模板参数传入。 | args0：表示当前模板参数组合使用的Tiling结构体名。该接口只能在ASCENDC_TPL_ARGS_SEL(...)中使用，不参与ASCENDC_TPL_SEL_PARAM(...)或GET_TPL_TILING_KEY(...)的参数顺序，也不参与TilingKey编码。<br>未配置本接口的模板参数组合，将使用REGISTER_TILING_DEFAULT注册的默认Tiling结构体。使用本接口时，必须通过REGISTER_TILING_DEFAULT提供默认Tiling结构体。 |
 | ASCENDC_TPL_SHARED_KERNEL_TYPE_SEL(args0, ...) | 设置算子模板参数组合的核函数（Kernel）类型，该参数可以作为核函数（Kernel）的模板参数传入。 | args0: 参数名<br>args1-argsn: 该模板参数组合下，算子的核函数（Kernel）类型，后续参数为若干核函数（Kernel）类型。该接口不能与ASCENDC_TPL_KERNEL_TYPE_SEL接口同时使用。<br>若同时使用KERNEL_TASK_TYPE_DEFAULT(value)接口，本接口优先级更高。 |
 
@@ -169,4 +169,25 @@ C_FORMAT_FRACTAL_NZ_C0_8
 
 ## 约束说明<a name="zh-cn_topic_0000001867289945_zh-cn_topic_0000001389787297_section19165124931511"></a>
 
-对模板参数定义的取值进行修改或新增后，需要重新编译自定义算子包，不能再继续使用之前的算子二进制。
+- 对模板参数定义的取值进行修改或新增后，需要重新编译自定义算子包，不能再继续使用之前的算子二进制。
+
+- ASCENDC_TPL_DETERMINISTIC_SEL参数在不同产品型号中的支持情况如下：
+
+<!-- npu="950" id1 -->
+- Ascend 950PR&950DT系列产品：不支持
+<!-- end id1 -->
+<!-- npu="A3" id2 -->
+- Atlas A3系列产品：支持
+<!-- end id2 -->
+<!-- npu="910b" id3 -->
+- Atlas A2系列产品：支持
+<!-- end id3 -->
+<!-- npu="310b" id4 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id4 -->
+<!-- npu="310p" id5 -->
+- Atlas推理系列产品AI Core：不支持
+<!-- end id5 -->
+<!-- npu="910" id6 -->
+- Atlas训练系列产品：不支持
+<!-- end id6 -->

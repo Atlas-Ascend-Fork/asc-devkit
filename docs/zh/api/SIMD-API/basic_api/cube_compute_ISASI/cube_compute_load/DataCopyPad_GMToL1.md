@@ -125,7 +125,7 @@ __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __gm__ T* src, const DataCop
 
 ## 调用示例<a name="section177231425115410"></a>
 
-示例场景如[图 1](#fig_paddingmode_demo)所示，该接口仅支持Ascend 950PR&950DT系列产品。
+示例场景如[图 1](#fig_paddingmode_demo)所示。
 
 Normal模式调用示例如下：
 

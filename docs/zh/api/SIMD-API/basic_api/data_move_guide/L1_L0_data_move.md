@@ -403,9 +403,10 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
 - L0C Buffer -> L1 Buffer
     - CO1 -> C1
 
-搬运的数据为[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)的结果，以Ascend 950PR&950DT系列产品为例，接口示例如下：
+搬运的数据为[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)的结果，注意，不同产品型号的接口原型可能不同，具体介绍请参考：[Fixpipe（L0C到L1数据搬运）](../cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToL1.md)。
 
-注意，不同产品型号的接口原型可能不同，具体介绍请参考：[Fixpipe（L0C到L1数据搬运）](../cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToL1.md)。
+<!-- npu="950" id15 -->
+以Ascend 950PR&950DT系列产品为例，接口示例如下：
 
 src和dst分别为源操作数和目的操作数；intriParams为搬运参数，cbufWorkspace为开启tensor量化时所需的量化参数。
 
@@ -422,3 +423,4 @@ src和dst分别为源操作数和目的操作数；intriParams为搬运参数，
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<uint64_t>& cbufWorkspace, const FixpipeParamsArch3510<config.format>& intriParams)
     ```
+<!-- end id15 -->

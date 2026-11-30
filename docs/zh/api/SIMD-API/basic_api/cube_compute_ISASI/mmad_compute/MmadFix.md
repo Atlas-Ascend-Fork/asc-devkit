@@ -80,7 +80,7 @@
 
 头文件路径为：`"basic_api/kernel_operator_macro_intf.h"`。
 
-MmadFix接口是Ascend C面向昇腾AI芯片、Kirin处理器产品的矩阵乘核心计算接口，专为高性能算子开发设计，封装了矩阵乘计算能力，并支持量化（Quant）、激活（ReLU）、eltwise等后处理功能的融合，广泛用于神经网络层（如全连接层）、量化推理场景的算子开发。
+MmadFix接口是Ascend C面向AI处理器的矩阵乘核心计算接口，专为高性能算子开发设计，封装了矩阵乘计算能力，并支持量化（Quant）、激活（ReLU）、eltwise等后处理功能的融合，广泛用于神经网络层（如全连接层）、量化推理场景的算子开发。
 
 MmadFix接口实现矩阵乘计算能力，其数学表达式为：
 

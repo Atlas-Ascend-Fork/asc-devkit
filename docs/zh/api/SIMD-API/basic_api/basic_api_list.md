@@ -71,7 +71,7 @@
 
 | 接口名 | 功能描述 |
 | --- | --- |
-| [Mmad](cube_compute_ISASI/mmad_compute/Mmad.md) | Mmad接口是Ascend C面向昇腾AI芯片的矩阵乘加核心计算接口，专为高性能算子开发设计，封装了昇腾NPU硬件的矩阵乘加计算能力，广泛用于神经网络层（如全连接层、卷积层）、数值计算类算子的开发。 |
+| [Mmad](cube_compute_ISASI/mmad_compute/Mmad.md) | Mmad接口是Ascend C面向AI芯片的矩阵乘加核心计算接口，专为高性能算子开发设计，封装了NPU硬件的矩阵乘加计算能力，广泛用于神经网络层（如全连接层、卷积层）、数值计算类算子的开发。 |
 | [MmadMx](cube_compute_ISASI/mmad_compute/MmadMx.md) | MmadMx（全称Microscaling Mmad）为带有量化系数的矩阵乘法，即左矩阵和右矩阵均有对应的量化系数矩阵，左量化系数矩阵scaleA和右量化系数矩阵scaleB。MmadMx场景中，左量化系数矩阵与左矩阵乘积，右量化系数矩阵与右矩阵乘积，对两个乘积的结果做矩阵乘法。 |
 | [MmadBitMode](cube_compute_ISASI/mmad_compute/MmadBitMode.md) | MmadBitMode对于MmadParams结构体构造进行了优化，本接口适用于scalar流水成为性能优化瓶颈的场景，支持基础Mmad/MmadMx计算功能。本接口与Mmad/MmadMx接口的差异在于参数传入的方式不同，本接口传入的是联合结构体MmadBitModeParams。 |
 | [MmadWithSparse](cube_compute_ISASI/mmad_compute/MmadWithSparse.md) | MmadWithSparse接口负责完成特殊稀疏矩阵乘加操作。稀疏矩阵是一种特殊类型的矩阵，即矩阵中包含较多的零元素。4：2结构化稀疏要求一个连续的4个权重或激活值的组（通常是张量中的一行或一列）中，最多只有2个值为非零，其余2个强制为零。 |
@@ -606,7 +606,7 @@
 | [GetBlockIdx](tool_interface/system_resources_and_variables/GetBlockIdx.md) | 获取当前逻辑AI Core的索引，用于代码内部的多核逻辑控制及多核偏移量计算等。 |
 | [GetDataBlockSizeInBytes](tool_interface/system_resources_and_variables/GetDataBlockSizeInBytes.md) | 获取当前芯片版本一个DataBlock的大小，单位为Byte。 |
 | [GetArchVersion](tool_interface/system_resources_and_variables/GetArchVersion.md) | 获取当前AI处理器架构版本号。 |
-| [GetProgramCounter(ISASI)](tool_interface/system_resources_and_variables/GetProgramCounter_ISASI.md) | 获取程序计数器的值，以追踪当前程序执行的位置。 |
+| [GetProgramCounter(ISASI)](tool_interface/system_resources_and_variables/GetProgramCounter_ISASI.md) | 获取程序计数器的值，以跟踪当前程序执行的位置。 |
 | [GetSubBlockNum(ISASI)](tool_interface/system_resources_and_variables/GetSubBlockNum_ISASI.md) | 在分离模式架构下，获取当前配置中，一个逻辑AI Core上Cube Core（AIC）或者Vector Core（AIV）的数量。 |
 | [GetSubBlockIdx(ISASI)](tool_interface/system_resources_and_variables/GetSubBlockIdx_ISASI.md) | 在分离模式架构下，获取逻辑AI Core上Cube Core（AIC）或者Vector Core（AIV）的逻辑索引。 |
 | [GET_TILING_DATA](tool_interface/tiling_data_acquisition/GET_TILING_DATA.md) | 用于获取算子核函数（Kernel）入口函数传入的Tiling信息，并填入注册的TilingData结构体中，此函数会以宏展开的方式进行编译。对应的算子host实现中需要定义TilingData结构体，实现并注册计算TilingData的Tiling函数。如果用户通过TilingData结构注册注册了多个TilingData结构体，使用该接口返回默认注册的结构体。 |

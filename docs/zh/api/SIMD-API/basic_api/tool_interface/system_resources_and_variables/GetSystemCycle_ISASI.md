@@ -75,9 +75,6 @@ __aicore__ inline int64_t GetSystemCycle()
         int64_t systemCycleAfter = AscendC::GetSystemCycle(); // 调用GetBlockNum指令后的cycle数
         int64_t GetBlockNumCycle = systemCycleAfter - systemCycleBefore; // 执行GetBlockNum指令所用的cycle数
         int64_t CycleToTimeBase = 50; // cycle数转换成时间的基准单位
-        /* 在Ascend 950PR&950DT系列产品上为1000
-        在Atlas A3系列产品上为50
-        在Atlas A2系列产品上为50 */
         int64_t GetBlockNumTime = GetBlockNumCycle / CycleToTimeBase; // 执行GetBlockNum指令所用时间，单位为us
     };
     ```
@@ -92,8 +89,5 @@ __aicore__ inline int64_t GetSystemCycle()
     int64_t systemCycleAfter = AscendC::GetSystemCycle(); // 调用Add指令后的cycle数
     int64_t GetBlockNumCycle = systemCycleAfter - systemCycleBefore; // 执行Add指令所用的cycle数
     int64_t CycleToTimeBase = 50; // cycle数转换成时间的基准单位
-    /* 在Ascend 950PR&950DT系列产品上为1000
-    在Atlas A3系列产品上为50
-    在Atlas A2系列产品上为50 */
     int64_t GetBlockNumTime = GetBlockNumCycle / CycleToTimeBase; // 执行Add指令所用时间，单位为us
     ```

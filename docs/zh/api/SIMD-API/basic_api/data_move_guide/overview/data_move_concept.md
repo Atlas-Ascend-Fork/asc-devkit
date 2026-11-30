@@ -40,7 +40,7 @@
 
 ## 随路格式转换搬运（ND2NZ/NZ2ND/DN2NZ）
 
-在昇腾的矩阵计算流程中，数据通常需要从ND（标准数据排列，即NHWC/NCHW等常规格式）转换为NZ（分形矩阵排列，即按小矩阵块组织的行列排布）格式，计算完成后再从NZ转回ND。Ascend C提供了“随路转换”能力——在数据搬运的同时完成格式转换，无需额外的转换指令，从而实现“搬运零开销格式转换”。
+在AI处理器的矩阵计算流程中，数据通常需要从ND（标准数据排列，即NHWC/NCHW等常规格式）转换为NZ（分形矩阵排列，即按小矩阵块组织的行列排布）格式，计算完成后再从NZ转回ND。Ascend C提供了“随路转换”能力——在数据搬运的同时完成格式转换，无需额外的转换指令，从而实现“搬运零开销格式转换”。
 
 - **ND2NZ搬运**：数据从Global Memory搬运到UB/L1 Buffer的同时，将ND格式转换为NZ格式。通过Nd2NzParams参数配置源矩阵的分形维度信息。参考[DataCopy（GMToUB随路转换ND2NZ搬运）](../GM_UB_data_move.md#ZH-CN_TOPIC_0000002349187356)、[DataCopy（GMToL1随路转换-ND2NZ搬运）](../GM_L1_or_L0_data_move.md#ZH-CN_TOPIC_0000002573902841)等章节。
 - **NZ2ND搬运**：数据从UB搬运到Global Memory的同时，将NZ格式转换回ND格式。通过Nz2NdParamsFull参数配置目的矩阵的维度信息。参考[DataCopy（UBToGM随路转换NZ2ND搬运）](../GM_UB_data_move.md#ZH-CN_TOPIC_0000002391805265)等章节。

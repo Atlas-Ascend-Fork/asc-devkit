@@ -33,7 +33,7 @@ MmadWithSparse接口负责完成特殊稀疏矩阵乘加操作。稀疏矩阵是
 
 <a name="section19443175724215"></a><a name="section618mcpsimp"></a>MmadWithSparse接口传入的左矩阵A为稀疏矩阵，右矩阵B为稠密矩阵。矩阵A是个全尺寸矩阵，在MmadWithSparse计算时完成稠密化；矩阵B是经过4：2结构化稀疏过滤掉零值之后的稠密矩阵，需要在计算执行前的输入数据准备时自行完成稠密化（按照下文中介绍的稠密算法进行稠密化）。B稠密矩阵需要通过调用LoadDataWithSparse载入，同时加载索引矩阵，索引矩阵在矩阵B稠密化的过程中生成，再用于A矩阵的稠密化。索引矩阵存储在内部缓冲区，该索引矩阵的布局和布局大小与矩阵B相同，用于在进行矩阵乘加操作之前进一步将矩阵A压缩。
 
-跟Mmad接口实现昇腾NPU矩阵乘计算能力类似，MmadWithSparse接口的数学表达式为：
+跟Mmad接口实现NPU矩阵乘计算能力类似，MmadWithSparse接口的数学表达式为：
 
 $$
 C = A \times B + C

@@ -4,7 +4,7 @@ description: "按最细粒度公共头文件归类的 C API 总目录，逐行�
 ---
 # API列表
 
-C API按功能分为以下类别，点击类别名称可查看对应的概述和API列表。除试验接口外，整体使用时可以包含`c_api/asc_simd.h`。
+C API按功能分为以下类别，单击类别名称可查看对应的概述和API列表。除试验接口外，整体使用时可以包含`c_api/asc_simd.h`。
 
 数据搬运接口的概念、硬件通路和选型说明请参见[数据搬运导览](data_move_guide/data_move_guide.md)。
 

@@ -2,11 +2,13 @@
 
 矩阵计算的搬出接口主要实现L0C Buffer与Global Memory、Unified Buffer（UB）之间的数据高效传输。
 
+<!-- npu="950" id1 -->
 针对Ascend 950PR&950DT系列产品：
 
 **图1**  矩阵计算搬出整体流程图
 
 ![矩阵计算搬出整体流程图](../../../../figures/fixpipe-20.png)
+<!-- end id1 -->
 
 **表1**  数据通路与存储层级
 

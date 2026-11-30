@@ -52,9 +52,11 @@ AI处理器的型号请通过如下方式获取：
     其中，`id`为设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。
 <!-- end id7 -->
 
+<!-- npu="A3,910b" id8 -->
 ## 约束说明<a name="zh-cn_topic_0000001664705472_zh-cn_topic_0000001442758437_section19165124931511"></a>
 
 为了满足算子二进制复用，使用Atlas A3系列产品时，调用GetSocVersion接口返回的枚举值与Atlas A2系列产品相同；如果需要区分，可使用接口aclrtGetSocName接口。
+<!-- end id8 -->
 
 ## 调用示例<a name="zh-cn_topic_0000001664705472_zh-cn_topic_0000001442758437_section320753512363"></a>
 

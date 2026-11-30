@@ -74,7 +74,9 @@ NPU内部有不同的计算单元，在计算时往往需要把计算数据搬�
 | [特殊寄存器访问](spr/overview.md) |
 | [废弃接口](deprecated_interface/overview.md) |
 
+<!-- npu="A3,950" id1 -->
 ## 参考样例
 
 Atlas A3系列产品的C API样例请参考[C API Add样例](../../../../../examples/02_simd_c_api/00_introduction/01_add)。
 Ascend 950PR&950DT系列产品的C API样例请参考[C API Add样例](../../../../../examples/02_simd_c_api/00_introduction/04_reg_base_add_compute)。
+<!-- end id1 -->

@@ -26,8 +26,8 @@ AI Core采用分层存储架构。计算单元包括Cube、Vector和Scalar；存
 
 ![NPU架构版本3510下的AI Core硬件架构与同步关系](../../../../figures/npu_3510_hw_arch_sync.png "NPU架构版本3510下的AI Core硬件架构与同步关系")
 
+<!-- npu="950" id1 -->
 本导览后续接口选择均以Ascend 950PR&950DT系列产品（NPU架构版本3510）为准。其他产品的数据通路和接口支持情况应以对应接口文档的产品支持表为准。
-
 ### 存储单元用途
 
 | 存储单元 | C API地址空间或对象 | 主要用途 |
@@ -94,3 +94,4 @@ AI Core采用分层存储架构。计算单元包括Cube、Vector和Scalar；存
 NPU架构版本3510不支持GM到L0A/L0B直达搬运，数据需要经过GM到L1 Buffer、L1 Buffer到L0两段通路；也不支持L1 Buffer到GM或UB到L0C的通用直达搬运。接口名称在多个NPU架构间相同时，也不能据此推断NPU架构版本3510支持该接口，应以接口文档中的产品支持情况为准。
 
 各通路的模式、参数单位和关键约束请继续阅读[数据搬运导览](../data_move_guide.md)中的对应章节。硬件存储结构的完整说明请参见[NPU架构版本3510硬件规格](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_3510.md)。
+<!-- end id1 -->

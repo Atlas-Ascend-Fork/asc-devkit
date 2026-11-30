@@ -57,6 +57,7 @@ __aicore__ inline void LoadDataUnzip(const LocalTensor<T>& dst, const GlobalTens
 
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 
+<!-- npu="310p" id8 -->
 ## 调用示例<a name="section6461234123118"></a>
 
 该调用示例支持的运行平台为Atlas推理系列产品AI Core。
@@ -67,3 +68,4 @@ AscendC::LocalTensor<int8_t> weightB1 = inQueueB1.AllocTensor<int8_t>();
 AscendC::LoadUnzipIndex(indexGlobal, numOfIndexTabEntry); // 加载索引数据，加载GM上的压缩索引表到内部寄存器
 AscendC::LoadDataUnzip(weightB1, weGlobal); // 根据内部寄存器里的索引表加载数据
 ```
+<!-- end id8 -->

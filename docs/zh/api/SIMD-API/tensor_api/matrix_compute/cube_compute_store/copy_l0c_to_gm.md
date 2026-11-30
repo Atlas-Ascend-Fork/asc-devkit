@@ -38,11 +38,13 @@ L0C Buffer到Global Memory搬运支持不量化输出、`float`到`half`或`bflo
 
 随路量化、随路Relu、随路格式转换、随路通道拆分以及随路通道合并的有效组合、中间数据类型和数据路径如下图所示。图中的F32到F16、F32到BF16为非量化模式，仅进行cast。其余路径为不量化模式、随路scalar量化模式或随路tensor量化模式。
 
+<!-- npu="950" id8 -->
 针对Ascend 950PR&950DT系列产品：
 
 **图1**  L0C2GM流程图
 
 ![L0C2GM流程图](../../../../figures/L0C2GM_Function_Combination_950.png)
+<!-- end id8 -->
 
 ## 函数原型
 
