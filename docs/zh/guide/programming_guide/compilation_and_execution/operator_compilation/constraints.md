@@ -26,7 +26,6 @@
     |  类别   |  数据类型  | 支持情况 |
     |  ----  | ----  | ----  |
     | 基本数据类型  | int4b_t、bool、int8_t、uint8_t、int16_t、uint16_t、half（gcc>=12.0.0时支持）、int32_t、uint32_t、float、int64_t、uint64_t、double。 | 支持声明和使用 |
-    | 基本数据类型 |int4x2_t。| 仅支持声明 |
     | 向量数据类型  | vector_bool、vector_int8_t、vector_uint8_t、vector_int16_t、vector_uint16_t、vector_half、vector_int32_t、vector_uint32_t、vector_float、vector_int64_t、vector_uint64_t、addr_reg、vector_store_unalign、vector_load_unalign。| 支持声明和使用 |
     | 复数 | complex32、complex64。| 仅支持声明 |
     
@@ -50,8 +49,8 @@
   - 支持以指针方式声明的数据类型。
     |  类别  |  数据类型  |
     |  ----  | ----  |
-    | 扩展数据类型  | fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e4m3fn_t、fp8_e5m2_t、fp8_e8m0_t、bfloat16_t。 |
-    | 扩展向量数据类型  | vector_hifloat8_t、vector_fp8_e4m3fn_t、vector_fp8_e5m2_t、vector_fp8_e8m0_t、vector_bfloat16_t。|
+    | 扩展数据类型  | int4x2_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e4m3fn_t、fp8_e5m2_t、fp8_e8m0_t、bfloat16_t。 |
+    | 扩展向量数据类型  | vector_int4x2_t、vector_hifloat8_t、vector_fp8_e4m3fn_t、vector_fp8_e5m2_t、vector_fp8_e8m0_t、vector_bfloat16_t。|
 
     使用示例如下：
 
@@ -65,6 +64,7 @@
       {
         fp8_e4m3fn_t *x = nullptr;
         vector_fp8_e5m2_t *y = nullptr;
+        int4x2_t *z = nullptr; // (int4x2_t z) is also supported, but the pointer method is more recommended
       }
       ```
 
