@@ -16,7 +16,7 @@
 #include <vector>
 
 #include "ccu_types_dl.h"
-#include "ccu_primitives_impl_dl.h"
+#include "ccu_primitives_mc2_impl_dl.h"
 #include "ccu_utils_dl.hpp"
 #include "ccu_variable_dl.hpp"
 #include "ccu_event_dl.hpp"

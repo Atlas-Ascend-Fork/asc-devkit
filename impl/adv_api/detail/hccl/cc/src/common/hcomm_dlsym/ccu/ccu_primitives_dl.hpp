@@ -11,7 +11,7 @@
 #ifndef CCU_PRIMITIVES_DL_HPP
 #define CCU_PRIMITIVES_DL_HPP
 
-#include "ccu_primitives_impl_dl.h"
+#include "ccu_primitives_mc2_impl_dl.h"
 #include "ccu_control_flow_macro_dl.h"
 #include "ccu_variable_dl.hpp"
 #include "ccu_address_dl.hpp"

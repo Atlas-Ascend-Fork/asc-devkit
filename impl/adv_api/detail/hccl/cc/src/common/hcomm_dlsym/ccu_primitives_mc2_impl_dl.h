@@ -8,8 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
-#ifndef CCU_PRIMITIVES_IMPL_DL_H
-#define CCU_PRIMITIVES_IMPL_DL_H
+#ifndef CCU_PRIMITIVES_MC2_IMPL_DL_H
+#define CCU_PRIMITIVES_MC2_IMPL_DL_H
 
 #ifndef __cplusplus
 #include <stdbool.h>
@@ -230,4 +230,4 @@ void CcuPrimitivesImplDlInit(void* libHcommHandle);
 }
 #endif // __cplusplus
 
-#endif // CCU_PRIMITIVES_IMPL_DL_H
+#endif // CCU_PRIMITIVES_MC2_IMPL_DL_H

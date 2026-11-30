@@ -123,7 +123,7 @@ set(EXT_ALG_FIXED_SOURCES
     # ccu_res_dl.cc / hccl_ccu_res_dl.cc 不编入：其 DEFINE_WEAK_FUNC 兜底（HcommIsSupport* 恒 false）
     # 与 hcomm_ccu_stub.cc 内 ccu_dynamic_res_stub.h 的 ST 桩强定义冲突，且 ST 世界不 dlopen libhcomm；
     # 所需动态资源符号（desc API/InsCreate/Assign/QueryAssigned/支持位）全部由 ST 桩提供。
-    # ccu_primitives_impl_dl.h（ccu_kernel_utils.h 传递包含）依赖 hcomm_dlsym/ccu/ccu_types_dl.h，
+    # ccu_primitives_mc2_impl_dl.h（ccu_kernel_utils.h 传递包含）依赖 hcomm_dlsym/ccu/ccu_types_dl.h，
     # 且 GetCcuVersion() 引用 HcommIsSupportCcuV2()——该符号由 hcomm_dlsym_stub.cc 提供 stub 定义
     ${EXT_ALG_UTILS_HCCL_PROXY_DIR}/hcomm_dlsym_stub.cc
     # op_common

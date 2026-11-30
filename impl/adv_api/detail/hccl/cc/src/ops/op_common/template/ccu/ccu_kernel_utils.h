@@ -14,7 +14,7 @@
 #include <queue>
 #include "alg_param.h"
 #include "ccu_kernel.h"
-#include "ccu_primitives_impl_dl.h"
+#include "ccu_primitives_mc2_impl_dl.h"
 
 namespace mc2_ops_hccl {
 
