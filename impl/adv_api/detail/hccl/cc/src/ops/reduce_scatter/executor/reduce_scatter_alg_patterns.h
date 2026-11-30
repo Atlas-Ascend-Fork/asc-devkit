@@ -16,84 +16,139 @@ namespace mc2_ops_hccl {
 
 static const TopoPattern kInsReduceScatterNHRPatterns[] = {
     // Level1Nhr，层数 2
-    TopoPattern().SetLevel({2, 2}).SetLevel1Nhr(Tri::Yes).SetLevel0Symmetric(Tri::No),
-    TopoPattern().SetLevel({2, 2}).SetLevel1Nhr(Tri::Yes).SetLevel0Symmetric(Tri::Yes).SetLevel1Symmetric(Tri::No),
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel1Nhr(Tri::Yes)
+        .SetLevel0Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel1Nhr(Tri::Yes)
+        .SetLevel0Symmetric(Tri::Yes)
+        .SetLevel1Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel1Nhr(Tri::Yes)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({0, 7}),
+        .SetDeviceNumPerModule({0, 7})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel1Nhr(Tri::Yes)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({9, kMaxU32}),
+        .SetDeviceNumPerModule({9, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel1Nhr(Tri::Yes)
         .SetTopLevelUboe(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({8, 8}),
+        .SetDeviceNumPerModule({8, 8})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // Level1Nhr，层数 >= 4
-    TopoPattern().SetLevel({4, kMaxU32}).SetLevel1Nhr(Tri::Yes).SetLevel0Symmetric(Tri::No),
+    TopoPattern()
+        .SetLevel({4, kMaxU32})
+        .SetLevel1Nhr(Tri::Yes)
+        .SetLevel0Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel1Nhr(Tri::Yes)
         .SetLevel0Symmetric(Tri::Yes)
-        .SetLevel1Symmetric(Tri::No),
+        .SetLevel1Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel1Nhr(Tri::Yes)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({0, 7}),
+        .SetDeviceNumPerModule({0, 7})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel1Nhr(Tri::Yes)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({9, kMaxU32}),
+        .SetDeviceNumPerModule({9, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel1Nhr(Tri::Yes)
         .SetTopLevelUboe(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({8, 8}),
+        .SetDeviceNumPerModule({8, 8})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // Level1Nhr，层数 3
-    TopoPattern().SetLevel({3, 3}).SetLevel1Nhr(Tri::Yes).SetLevel0Symmetric(Tri::No),
-    TopoPattern().SetLevel({3, 3}).SetLevel1Nhr(Tri::Yes).SetLevel0Symmetric(Tri::Yes).SetLevel1Symmetric(Tri::No),
+    TopoPattern()
+        .SetLevel({3, 3})
+        .SetLevel1Nhr(Tri::Yes)
+        .SetLevel0Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
+    TopoPattern()
+        .SetLevel({3, 3})
+        .SetLevel1Nhr(Tri::Yes)
+        .SetLevel0Symmetric(Tri::Yes)
+        .SetLevel1Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({3, 3})
         .SetLevel1Nhr(Tri::Yes)
         .SetTopLevelUboe(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
-        .SetLevel1Symmetric(Tri::Yes),
+        .SetLevel1Symmetric(Tri::Yes)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // Level0Nhr（Level1Nhr 已返回），层数 2
-    TopoPattern().SetLevel({2, 2}).SetLevel0Nhr(Tri::Yes).SetLevel1Nhr(Tri::No).SetLevel0Symmetric(Tri::No),
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0Nhr(Tri::Yes)
+        .SetLevel1Nhr(Tri::No)
+        .SetLevel0Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0Nhr(Tri::Yes)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
-        .SetLevel1Symmetric(Tri::No),
+        .SetLevel1Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0Nhr(Tri::Yes)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({0, 7}),
+        .SetDeviceNumPerModule({0, 7})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0Nhr(Tri::Yes)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({9, kMaxU32}),
+        .SetDeviceNumPerModule({9, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0Nhr(Tri::Yes)
@@ -101,29 +156,43 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetTopLevelUboe(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({8, 8}),
+        .SetDeviceNumPerModule({8, 8})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // Level0Nhr，层数 >= 4
-    TopoPattern().SetLevel({4, kMaxU32}).SetLevel0Nhr(Tri::Yes).SetLevel1Nhr(Tri::No).SetLevel0Symmetric(Tri::No),
+    TopoPattern()
+        .SetLevel({4, kMaxU32})
+        .SetLevel0Nhr(Tri::Yes)
+        .SetLevel1Nhr(Tri::No)
+        .SetLevel0Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0Nhr(Tri::Yes)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
-        .SetLevel1Symmetric(Tri::No),
+        .SetLevel1Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0Nhr(Tri::Yes)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({0, 7}),
+        .SetDeviceNumPerModule({0, 7})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0Nhr(Tri::Yes)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({9, kMaxU32}),
+        .SetDeviceNumPerModule({9, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0Nhr(Tri::Yes)
@@ -131,36 +200,52 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetTopLevelUboe(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({8, 8}),
+        .SetDeviceNumPerModule({8, 8})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // Level0Nhr，层数 3
-    TopoPattern().SetLevel({3, 3}).SetLevel0Nhr(Tri::Yes).SetLevel1Nhr(Tri::No).SetLevel0Symmetric(Tri::No),
+    TopoPattern()
+        .SetLevel({3, 3})
+        .SetLevel0Nhr(Tri::Yes)
+        .SetLevel1Nhr(Tri::No)
+        .SetLevel0Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({3, 3})
         .SetLevel0Nhr(Tri::Yes)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
-        .SetLevel1Symmetric(Tri::No),
+        .SetLevel1Symmetric(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({3, 3})
         .SetLevel0Nhr(Tri::Yes)
         .SetLevel1Nhr(Tri::No)
         .SetTopLevelUboe(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
-        .SetLevel1Symmetric(Tri::Yes),
+        .SetLevel1Symmetric(Tri::Yes)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // layer0 单实例（EQ 1），层数 2
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::EQ, 1}),
+        .SetLevel0Inst({0, InstCmp::EQ, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::EQ, 1}),
+        .SetLevel0Inst({0, InstCmp::EQ, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0Nhr(Tri::No)
@@ -168,7 +253,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::EQ, 1})
-        .SetDeviceNumPerModule({0, 7}),
+        .SetDeviceNumPerModule({0, 7})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0Nhr(Tri::No)
@@ -176,7 +263,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::EQ, 1})
-        .SetDeviceNumPerModule({9, kMaxU32}),
+        .SetDeviceNumPerModule({9, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0Nhr(Tri::No)
@@ -185,21 +274,27 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::EQ, 1})
-        .SetDeviceNumPerModule({8, 8}),
+        .SetDeviceNumPerModule({8, 8})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 单实例，层数 >= 4
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::EQ, 1}),
+        .SetLevel0Inst({0, InstCmp::EQ, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::EQ, 1}),
+        .SetLevel0Inst({0, InstCmp::EQ, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0Nhr(Tri::No)
@@ -207,7 +302,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::EQ, 1})
-        .SetDeviceNumPerModule({0, 7}),
+        .SetDeviceNumPerModule({0, 7})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0Nhr(Tri::No)
@@ -215,7 +312,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::EQ, 1})
-        .SetDeviceNumPerModule({9, kMaxU32}),
+        .SetDeviceNumPerModule({9, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0Nhr(Tri::No)
@@ -224,21 +323,27 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::EQ, 1})
-        .SetDeviceNumPerModule({8, 8}),
+        .SetDeviceNumPerModule({8, 8})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 单实例，层数 3
     TopoPattern()
         .SetLevel({3, 3})
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::EQ, 1}),
+        .SetLevel0Inst({0, InstCmp::EQ, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({3, 3})
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::EQ, 1}),
+        .SetLevel0Inst({0, InstCmp::EQ, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({3, 3})
         .SetLevel0Nhr(Tri::No)
@@ -246,7 +351,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetTopLevelUboe(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetLevel0Inst({0, InstCmp::EQ, 1}),
+        .SetLevel0Inst({0, InstCmp::EQ, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 三层 Mesh，本实例卡数 > 1（GT 例外），不对称两份拆分
     TopoPattern()
         .SetLevel({3, 3})
@@ -254,7 +361,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::GT, 1}),
+        .SetLevel0Inst({0, InstCmp::GT, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({3, 3})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -262,7 +371,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::GT, 1}),
+        .SetLevel0Inst({0, InstCmp::GT, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 2 Mesh，本实例卡数 > 1（GT），rank <= 255，单卡 <= 4MB
     TopoPattern()
         .SetLevel({2, 2})
@@ -272,7 +383,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -282,7 +395,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel1Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -293,7 +408,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -304,7 +421,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -316,7 +435,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 >= 4 Mesh，rank <= 255，单卡 <= 4MB
     TopoPattern()
         .SetLevel({4, kMaxU32})
@@ -326,7 +447,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -336,7 +459,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel1Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -347,7 +472,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -358,7 +485,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -370,7 +499,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({0, 255})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 2 Mesh，rank >= 256，总量 <= 1GB-1（已推出单卡 < 4MB）
     TopoPattern()
         .SetLevel({2, 2})
@@ -380,7 +511,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -390,7 +523,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel1Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -401,7 +536,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -412,7 +549,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -424,7 +563,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 >= 4 Mesh，rank >= 256，总量 <= 1GB-1
     TopoPattern()
         .SetLevel({4, kMaxU32})
@@ -434,7 +575,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -444,7 +587,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel1Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -455,7 +600,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -466,7 +613,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -478,14 +627,18 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1GB - 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 一层 UBX，非 PCIe，未全互联，clos 不是 mesh 的倍数（MESH_1D_CLOS 入口已调 Check）
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::No)
         .SetClosMultipleOfMesh(Tri::No)
-        .SetMeshFullConnect(Tri::No),
+        .SetMeshFullConnect(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 一层 UBX，非 PCIe，未全互联，clos 是倍数，单卡 < 1MB（>= 1MB 走 ParallelMeshNHRUBX）
     TopoPattern()
         .SetLevel({1, 1})
@@ -493,7 +646,9 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetLevel0PcieMix(Tri::No)
         .SetClosMultipleOfMesh(Tri::Yes)
         .SetMeshFullConnect(Tri::No)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k1MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k1MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_NHR = 63;
 static_assert(
@@ -507,13 +662,17 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetTopLevelUboe(Tri::Yes)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({0, 7}),
+        .SetDeviceNumPerModule({0, 7})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({3, 3})
         .SetTopLevelUboe(Tri::Yes)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetDeviceNumPerModule({9, kMaxU32}),
+        .SetDeviceNumPerModule({9, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 2 Mesh，本实例卡数 > 1（GT 例外），rank >= 256，总量 >= 1GB
     TopoPattern()
         .SetLevel({2, 2})
@@ -523,7 +682,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -533,7 +694,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel1Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -544,7 +707,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -555,7 +720,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -567,7 +734,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 >= 4 Mesh，rank >= 256，总量 >= 1GB
     TopoPattern()
         .SetLevel({4, kMaxU32})
@@ -577,7 +746,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -587,7 +758,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel1Symmetric(Tri::No)
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -598,7 +771,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -609,7 +784,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -621,7 +798,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({256, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k1GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 2 Mesh，rank <= 255，单卡 > 4MB 且总量 <= 4GB
     TopoPattern()
         .SetLevel({2, 2})
@@ -632,7 +811,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -643,7 +824,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -655,7 +838,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -667,7 +852,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -680,7 +867,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 >= 4 Mesh，rank <= 255，单卡 > 4MB 且总量 <= 4GB
     TopoPattern()
         .SetLevel({4, kMaxU32})
@@ -691,7 +880,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -702,7 +893,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -714,7 +907,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -726,7 +921,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -739,7 +936,9 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_PARALLEL_MESH1_DNHR = 22;
 static_assert(
@@ -760,7 +959,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -771,7 +972,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -783,7 +986,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -795,7 +1000,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -808,7 +1015,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 >= 4 Mesh 同上
     TopoPattern()
         .SetLevel({4, kMaxU32})
@@ -819,7 +1028,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -830,7 +1041,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -842,7 +1055,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetDeviceNumPerModule({0, 7})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -854,7 +1069,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetDeviceNumPerModule({9, kMaxU32})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -867,7 +1084,9 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetDeviceNumPerModule({8, 8})
         .SetRankSize({0, 255})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k4MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k4GB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_SEQUENCE_MESH1_D_NHR = 10;
 static_assert(
@@ -879,7 +1098,11 @@ static_assert(
 // [0]==0 与 >1 都落到 :462 CLOS 分支选 MultiLink——两路合一即 != 1，NE 忠实（GT 例外不适用）
 static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
     // 一层 CLOS，普通类型
-    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS),
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::CLOS)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 2 CLOS
     TopoPattern()
         .SetLevel({2, 2})
@@ -887,7 +1110,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::NE, 1}),
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::CLOS)
@@ -895,7 +1120,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::NE, 1}),
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::CLOS)
@@ -904,7 +1131,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::NE, 1})
-        .SetDeviceNumPerModule({0, 7}),
+        .SetDeviceNumPerModule({0, 7})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::CLOS)
@@ -913,7 +1142,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::NE, 1})
-        .SetDeviceNumPerModule({9, kMaxU32}),
+        .SetDeviceNumPerModule({9, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::CLOS)
@@ -923,7 +1154,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::NE, 1})
-        .SetDeviceNumPerModule({8, 8}),
+        .SetDeviceNumPerModule({8, 8})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 >= 4 CLOS
     TopoPattern()
         .SetLevel({4, kMaxU32})
@@ -931,7 +1164,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::NE, 1}),
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::CLOS)
@@ -939,7 +1174,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::NE, 1}),
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::CLOS)
@@ -948,7 +1185,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::NE, 1})
-        .SetDeviceNumPerModule({0, 7}),
+        .SetDeviceNumPerModule({0, 7})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::CLOS)
@@ -957,7 +1196,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::NE, 1})
-        .SetDeviceNumPerModule({9, kMaxU32}),
+        .SetDeviceNumPerModule({9, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({4, kMaxU32})
         .SetLevel0(Level0Shape::CLOS)
@@ -967,7 +1208,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
         .SetLevel0Inst({0, InstCmp::NE, 1})
-        .SetDeviceNumPerModule({8, 8}),
+        .SetDeviceNumPerModule({8, 8})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 层数 3 CLOS
     TopoPattern()
         .SetLevel({3, 3})
@@ -975,7 +1218,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0Nhr(Tri::No)
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::NE, 1}),
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({3, 3})
         .SetLevel0(Level0Shape::CLOS)
@@ -983,7 +1228,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel1Nhr(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::No)
-        .SetLevel0Inst({0, InstCmp::NE, 1}),
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({3, 3})
         .SetLevel0(Level0Shape::CLOS)
@@ -992,7 +1239,9 @@ static const TopoPattern kAicpuReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetTopLevelUboe(Tri::No)
         .SetLevel0Symmetric(Tri::Yes)
         .SetLevel1Symmetric(Tri::Yes)
-        .SetLevel0Inst({0, InstCmp::NE, 1}),
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_NHR_MULTI_LINK = 14;
 static_assert(
@@ -1012,20 +1261,26 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 纯 Mesh，twoLevel = Yes：r=0 静态（总量恒 0，无总量子句）
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // r>=1 非 2：单卡 <= T_rs 且总量 <= 1536MB 相与。r=2 单列（
     // 公式在 r=2 处与静态条目数值重合，T_rs(2)=1MB，拆分是路径结构而非语义需要）
     TopoPattern()
@@ -1034,21 +1289,27 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({1, 1})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({3, kMaxU32})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // r == 2 两层：T_rs(2)=1MB（>= 4MB 绕行 NOT_MATCH，总量子句被 1MB 蕴含）
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({2, 2})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k1MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k1MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // PCIe 全互联（复用 SelectMeshAlgoAicpuForMesh1D；Check* 已在 :498 调用，失败即 NOT_MATCH
     // → closMultipleOfMesh 两态），上面 6 形 × 2 态
     TopoPattern()
@@ -1059,7 +1320,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1068,7 +1331,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1077,7 +1342,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1087,7 +1354,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({1, 1})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1097,7 +1366,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({3, kMaxU32})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1106,7 +1377,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({2, 2})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k1MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k1MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1115,7 +1388,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1124,7 +1399,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1133,7 +1410,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1143,7 +1422,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({1, 1})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1153,7 +1434,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({3, kMaxU32})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1162,7 +1445,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({2, 2})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k1MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k1MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 非 PCIe 全互联（dataSize >= 512KB 改选 Concur；twoLevelNet 在此函数不读留 Any）：
     // r=0 按 ratio=1（16MB > 512KB 松）取 512KB-1；r=1 取 T_rs(1)=256KB（更紧）；r>=2 的
     // T_rs >= 1MB 比 512KB 松，取 512KB-1。closMultipleOfMesh 两态（Check* 已调用）
@@ -1173,7 +1458,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetClosMultipleOfMesh(Tri::Yes)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1181,7 +1468,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetClosMultipleOfMesh(Tri::Yes)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({1, 1})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k256KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k256KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1189,7 +1478,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetClosMultipleOfMesh(Tri::Yes)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({2, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1197,7 +1488,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetClosMultipleOfMesh(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1205,7 +1498,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetClosMultipleOfMesh(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({1, 1})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k256KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k256KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1213,36 +1508,81 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetClosMultipleOfMesh(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({2, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB}),
-    // --- special dtype（INT64/UINT64/FP64/PROD 在三个拓扑上不看长度直接 Mesh1D，蓝本 :734-744；
-    // PCIe 未全互联的特殊类型 NOT_MATCH 不在表里） ---
-    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::MESH_1D),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
+    // --- special dtype（INT64/UINT64/FP64/PROD 在三个拓扑上不看长度直接 Mesh1D；
+    // PCIe 未全互联的特殊类型 NOT_MATCH 不在表里；每条拆 64bit 支/PROD 支成对） ---
+    // 特殊类型并入（64bit 支）：纯 Mesh，不看长度
+    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::MESH_1D).SetDtypeMask(kDtypeMask64Bit),
+    // 特殊类型并入（PROD 支）：同拓扑，按规约切
+    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::MESH_1D).SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
+    // 特殊类型并入（64bit 支）：PCIe 全互联，clos 是 mesh 的倍数
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::Yes)
         .SetClosMultipleOfMesh(Tri::Yes)
-        .SetMeshFullConnect(Tri::Yes),
+        .SetMeshFullConnect(Tri::Yes)
+        .SetDtypeMask(kDtypeMask64Bit),
+    // 特殊类型并入（PROD 支）：同拓扑，按规约切
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::Yes)
+        .SetClosMultipleOfMesh(Tri::Yes)
+        .SetMeshFullConnect(Tri::Yes)
+        .SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
+    // 特殊类型并入（64bit 支）：PCIe 全互联，非倍数
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::Yes)
         .SetClosMultipleOfMesh(Tri::No)
-        .SetMeshFullConnect(Tri::Yes),
+        .SetMeshFullConnect(Tri::Yes)
+        .SetDtypeMask(kDtypeMask64Bit),
+    // 特殊类型并入（PROD 支）：同拓扑，按规约切
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::Yes)
+        .SetClosMultipleOfMesh(Tri::No)
+        .SetMeshFullConnect(Tri::Yes)
+        .SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
+    // 特殊类型并入（64bit 支）：非 PCIe 全互联，clos 是 mesh 的倍数
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::No)
         .SetClosMultipleOfMesh(Tri::Yes)
-        .SetMeshFullConnect(Tri::Yes),
+        .SetMeshFullConnect(Tri::Yes)
+        .SetDtypeMask(kDtypeMask64Bit),
+    // 特殊类型并入（PROD 支）：同拓扑，按规约切
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetClosMultipleOfMesh(Tri::Yes)
+        .SetMeshFullConnect(Tri::Yes)
+        .SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
+    // 特殊类型并入（64bit 支）：非 PCIe 全互联，非倍数
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::No)
         .SetClosMultipleOfMesh(Tri::No)
-        .SetMeshFullConnect(Tri::Yes),
+        .SetMeshFullConnect(Tri::Yes)
+        .SetDtypeMask(kDtypeMask64Bit),
+    // 特殊类型并入（PROD 支）：同拓扑，按规约切
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetClosMultipleOfMesh(Tri::No)
+        .SetMeshFullConnect(Tri::Yes)
+        .SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
 };
-constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_MESH1_D = 29;
+constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_MESH1_D = 34;
 static_assert(
     sizeof(kInsReduceScatterMesh1DPatterns) / sizeof(TopoPattern) == PATTERN_NUM_INS_REDUCE_SCATTER_MESH1_D,
     "RS Mesh1D count drift");
@@ -1255,20 +1595,26 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 纯 Mesh，twoLevel = Yes：r=0（单卡 > 16MB）
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // r == 2：单卡 > 1MB 且 < 4MB（>= 4MB 绕行失败；rank 2 总量超 1536MB 必然 >= 4MB，到不了）
     TopoPattern()
         .SetLevel({1, 1})
@@ -1276,20 +1622,26 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({2, 2})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k1MB})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // r>=1 非 2，总量支：总量 > 1536MB
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({1, 1})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({3, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // r>=1 非 2，相交支：单卡 > T_rs(rank) 且总量 <= 1536MB
     TopoPattern()
         .SetLevel({1, 1})
@@ -1297,14 +1649,18 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({1, 1})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({3, kMaxU32})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // PCIe 全互联（复用同函数，closMultipleOfMesh 两态），上面 8 形 × 2 态
     TopoPattern()
         .SetLevel({1, 1})
@@ -1314,7 +1670,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1323,7 +1681,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1332,7 +1692,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1342,7 +1704,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({2, 2})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k1MB})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1351,7 +1715,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({1, 1})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1360,7 +1726,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({3, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1370,7 +1738,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({1, 1})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1380,7 +1750,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({3, kMaxU32})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1389,7 +1761,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1398,7 +1772,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::No)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1407,7 +1783,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1417,7 +1795,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({2, 2})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k1MB})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1426,7 +1806,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({1, 1})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1435,7 +1817,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({3, kMaxU32})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GT, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1445,7 +1829,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({1, 1})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1455,7 +1841,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetTwoLevelNet(Tri::Yes)
         .SetRankSize({3, kMaxU32})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::RANK_SQ, k256KB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k1536MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 非 PCIe 全互联：只有 r==1 有区间（256KB+1 .. 512KB-1；r>=2 时 T_rs >= 1MB 掏空
     // r=0 的 16MB > 512KB 掏空），closMultipleOfMesh 两态
     TopoPattern()
@@ -1466,7 +1854,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({1, 1})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k256KB})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1475,7 +1865,9 @@ static const TopoPattern kAicpuReduceScatterSoleMeshChunkPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({1, 1})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k256KB})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_MESH_CHUNK = 26;
 static_assert(
@@ -1490,14 +1882,18 @@ static const TopoPattern kAicpuReduceScatterConcurMeshNHRPatterns[] = {
         .SetLevel0PcieMix(Tri::No)
         .SetClosMultipleOfMesh(Tri::Yes)
         .SetMeshFullConnect(Tri::Yes)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::No)
         .SetClosMultipleOfMesh(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_CONCUR_MESH_NHR = 2;
 static_assert(
@@ -1505,7 +1901,7 @@ static_assert(
         PATTERN_NUM_AICPU_REDUCE_SCATTER_CONCUR_MESH_NHR,
     "RS Concur count drift");
 
-// 对称内存且 >= 16MB 那一截由执行前检查拿掉——非模式字段，spec D13）
+// 对称内存且 >= 16MB 那一截由执行前检查拿掉——非模式字段）
 static const TopoPattern kAicpuReduceScatterParallelMeshNHRUBXPatterns[] = {
     TopoPattern()
         .SetLevel({1, 1})
@@ -1513,7 +1909,9 @@ static const TopoPattern kAicpuReduceScatterParallelMeshNHRUBXPatterns[] = {
         .SetLevel0PcieMix(Tri::No)
         .SetClosMultipleOfMesh(Tri::Yes)
         .SetMeshFullConnect(Tri::No)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k1MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k1MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_PARALLEL_MESH_NHRUBX = 1;
 static_assert(
@@ -1529,14 +1927,18 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPciePatterns[] = {
         .SetLevel0PcieMix(Tri::Yes)
         .SetClosMultipleOfMesh(Tri::Yes)
         .SetMeshFullConnect(Tri::No)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::Yes)
         .SetClosMultipleOfMesh(Tri::No)
         .SetMeshFullConnect(Tri::No)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_PARALLEL_MESH1_DNHR_PCIE = 2;
 static_assert(
@@ -1551,14 +1953,18 @@ static const TopoPattern kAicpuReduceScatterPipeLinePciePatterns[] = {
         .SetLevel0PcieMix(Tri::Yes)
         .SetClosMultipleOfMesh(Tri::Yes)
         .SetMeshFullConnect(Tri::No)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::Yes)
         .SetClosMultipleOfMesh(Tri::No)
         .SetMeshFullConnect(Tri::No)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k4MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k4MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_PIPE_LINE_PCIE = 2;
 static_assert(
@@ -1566,24 +1972,49 @@ static_assert(
         PATTERN_NUM_AICPU_REDUCE_SCATTER_PIPE_LINE_PCIE,
     "RS PipeLinePcie count drift");
 
-// 特殊类型（INT64/UINT64/FP64/PROD）专用：拓扑面与普通路径一致，meshFullConnect=No 排除全互联支
 static const TopoPattern kInsReduceScatterAicpuReduceNHRPatterns[] = {
-    TopoPattern().SetLevel({2, kMaxU32}),
-    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS),
+    // 多层（64bit 支）：进入 Mesh/CLOS 细分之前
+    TopoPattern().SetLevel({2, kMaxU32}).SetDtypeMask(kDtypeMask64Bit),
+    // 多层（PROD 支）：同拓扑，按规约切
+    TopoPattern().SetLevel({2, kMaxU32}).SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
+    // 一层 CLOS（64bit 支）
+    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS).SetDtypeMask(kDtypeMask64Bit),
+    // 一层 CLOS（PROD 支）：同拓扑，按规约切
+    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS).SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
+    // 一层 UBX，clos 是 mesh 的倍数（64bit 支）
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::No)
         .SetClosMultipleOfMesh(Tri::Yes)
-        .SetMeshFullConnect(Tri::No),
+        .SetMeshFullConnect(Tri::No)
+        .SetDtypeMask(kDtypeMask64Bit),
+    // 一层 UBX，clos 是 mesh 的倍数（PROD 支）：同拓扑，按规约切
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetClosMultipleOfMesh(Tri::Yes)
+        .SetMeshFullConnect(Tri::No)
+        .SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
+    // 一层 UBX，两种数量关系都不成立（64bit 支）
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::No)
         .SetClosMultipleOfMesh(Tri::No)
-        .SetMeshFullConnect(Tri::No),
+        .SetMeshFullConnect(Tri::No)
+        .SetDtypeMask(kDtypeMask64Bit),
+    // 一层 UBX，两种数量关系都不成立（PROD 支）：同拓扑，按规约切
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetClosMultipleOfMesh(Tri::No)
+        .SetMeshFullConnect(Tri::No)
+        .SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
 };
-constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_AICPU_REDUCE_NHR = 4;
+constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_AICPU_REDUCE_NHR = 8;
 static_assert(
     sizeof(kInsReduceScatterAicpuReduceNHRPatterns) / sizeof(TopoPattern) ==
         PATTERN_NUM_INS_REDUCE_SCATTER_AICPU_REDUCE_NHR,
@@ -1607,7 +2038,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleNHRPatterns[] = {
         .SetLevel0(Level0Shape::MESH_1D)
         .SetLevel1Nhr(Tri::Yes)
         .SetLevel2UbRtp(Tri::No)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 两层 Mesh，单实例（EQ 1），Level1Nhr 与 2die 已离开
     TopoPattern()
         .SetLevel({2, 2})
@@ -1616,7 +2049,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleNHRPatterns[] = {
         .SetTwoDieFullMesh(Tri::No)
         .SetLevel2UbRtp(Tri::No)
         .SetLevel0Inst({0, InstCmp::EQ, 1})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 两层 Mesh，本实例卡数 > 1（GT），rank >= 64，框数 >= 17
     TopoPattern()
         .SetLevel({2, 2})
@@ -1627,7 +2062,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleNHRPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({64, kMaxU32})
         .SetFrameNum({17, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     // 两层 Mesh，本实例卡数 > 1（GT），rank <= 63，框数 >= 17，总量 >= 512KB（< 512KB 走 SoleMesh）
     TopoPattern()
         .SetLevel({2, 2})
@@ -1639,11 +2076,24 @@ static const TopoPattern kCcuSchedReduceScatterSoleNHRPatterns[] = {
         .SetRankSize({0, 63})
         .SetFrameNum({17, kMaxU32})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     // 两层 CLOS，无 32MB 门槛
-    TopoPattern().SetLevel({2, 2}).SetLevel0(Level0Shape::CLOS).SetLevel2UbRtp(Tri::No),
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::CLOS)
+        .SetLevel2UbRtp(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
     // 一层 CLOS，PCIe 混插在进入赋值前返回
-    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS).SetLevel0PcieMix(Tri::No).SetLevel2UbRtp(Tri::No),
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_NHR = 6;
 static_assert(
@@ -1665,7 +2115,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleMeshPatterns[] = {
         .SetLevel0Inst({0, InstCmp::GT, 1})
         .SetRankSize({0, 63})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
-        .AddLenClause({LenMetric::TOTAL, LenCmp::LT, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     // 一层 UBX，4 卡相等（meshEqClos），单卡 < 512KB
     TopoPattern()
         .SetLevel({1, 1})
@@ -1675,7 +2127,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleMeshPatterns[] = {
         .SetMeshEqClos(Tri::Yes)
         .SetClosMultipleOfMesh(Tri::No)
         .SetRankSize({0, 4})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     // 一层 Mesh：r=0 静态 + r>=1 公式（上界 r·1MB-1），各 × meshType{SINGLE_DIE, NOT_MESH}
     TopoPattern()
         .SetLevel({1, 1})
@@ -1683,28 +2137,36 @@ static const TopoPattern kCcuSchedReduceScatterSoleMeshPatterns[] = {
         .SetMeshType(Level0MeshType::SINGLE_DIE)
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k8MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k8MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetMeshType(Level0MeshType::NOT_MESH)
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k8MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k8MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetMeshType(Level0MeshType::SINGLE_DIE)
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::RANK, k1MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::RANK, k1MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetMeshType(Level0MeshType::NOT_MESH)
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::RANK, k1MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::RANK, k1MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     // PCIe 全互联（复用同函数，不调 Check* → closMultipleOfMesh Any）× meshType × r
     TopoPattern()
         .SetLevel({1, 1})
@@ -1714,7 +2176,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleMeshPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k8MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k8MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1723,7 +2187,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleMeshPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({0, 0})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k8MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k8MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1732,7 +2198,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleMeshPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::RANK, k1MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::RANK, k1MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1741,7 +2209,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleMeshPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({1, kMaxU32})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::RANK, k1MB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::RANK, k1MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_MESH = 10;
 static_assert(
@@ -1758,7 +2228,9 @@ static const TopoPattern kCcuSchedReduceScatterConcurMeshNHRMultiLinkPatterns[] 
         .SetMeshEqClos(Tri::Yes)
         .SetClosMultipleOfMesh(Tri::No)
         .SetRankSize({0, 4})
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_CONCUR_MESH_NHR_MULTI_LINK = 1;
 static_assert(
@@ -1766,7 +2238,6 @@ static_assert(
         PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_CONCUR_MESH_NHR_MULTI_LINK,
     "RS CcuConcurMultiLink count drift");
 
-// >= 512KB」已返回，剩 3 块；矩形大数据 Parallel/PipeLine 未迁移 → 倍数为真时只留 < 512KB）
 static const TopoPattern kCcuSchedReduceScatterSoleNHRMultiLinkPatterns[] = {
     // mesh == clos 且 rank >= 5（rank <= 4 已走 SoleMesh/Concur）
     TopoPattern()
@@ -1776,7 +2247,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetMeshEqClos(Tri::Yes)
         .SetClosMultipleOfMesh(Tri::No)
-        .SetRankSize({5, kMaxU32}),
+        .SetRankSize({5, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     // clos 倍数且单卡 < 512KB（>= 512KB 矩形大数据走未迁移 Parallel/PipeLine）
     TopoPattern()
         .SetLevel({1, 1})
@@ -1785,7 +2258,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetMeshEqClos(Tri::No)
         .SetClosMultipleOfMesh(Tri::Yes)
-        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB}),
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
     // 两种数量关系都不成立
     TopoPattern()
         .SetLevel({1, 1})
@@ -1793,7 +2268,9 @@ static const TopoPattern kCcuSchedReduceScatterSoleNHRMultiLinkPatterns[] = {
         .SetLevel0PcieMix(Tri::No)
         .SetLevel2UbRtp(Tri::No)
         .SetMeshEqClos(Tri::No)
-        .SetClosMultipleOfMesh(Tri::No),
+        .SetClosMultipleOfMesh(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_NHR_MULTI_LINK = 3;
 static_assert(
@@ -1801,11 +2278,15 @@ static_assert(
         PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_NHR_MULTI_LINK,
     "RS CcuSoleMultiLink count drift");
 
-// 手写变体（selector 无自动分支，仅外部名强制可达；Z 轴条件由 COND_Z_AXIS 承载）。
-// level={1,1} 依据：twoLevelNet 与 topoLevelNums 解耦——IsTwoLevelNetLayer 读本实例卡数，
-// L0 单实例覆盖全卡时单层拓扑仍可为两层网
+// 手写变体（selector 无自动分支，仅强制可达）：rank==2 且单卡 >= k4MB（原 COND_Z_AXIS 判据迁入）。
+// level={1,1}：twoLevelNet 读实例卡数，与 topoLevelNums 解耦
 static const TopoPattern kInsReduceScatterMesh1DZAxisDetourPatterns[] = {
-    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::MESH_1D).SetTwoLevelNet(Tri::Yes).SetRankSize({2, 2}),
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetTwoLevelNet(Tri::Yes)
+        .SetRankSize({2, 2})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k4MB}),
 };
 constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_MESH1_DZ_AXIS_DETOUR = 1;
 static_assert(
@@ -1813,9 +2294,14 @@ static_assert(
         PATTERN_NUM_INS_REDUCE_SCATTER_MESH1_DZ_AXIS_DETOUR,
     "RS ZAxisDetour count drift");
 
-// 手写变体（仅外部名强制可达；COND_PEER_ONLY 承载谓词）：实测可用域 1~2 层，3 层+ 保守不进
+// 手写变体（仅外部名强制可达；COND_PEER_ONLY 承载谓词）：实测可用域 1~2 层，3 层+ 保守不进。
 static const TopoPattern kCcuSchedReduceScatterSoleMeshPeerOnlyPatterns[] = {
-    TopoPattern().SetLevel({1, 2}).SetLevel0(Level0Shape::MESH_1D).SetRankSize({2, 2}),
+    TopoPattern()
+        .SetLevel({1, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetRankSize({2, 2})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
 };
 constexpr size_t PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_MESH_PEER_ONLY = 1;
 static_assert(

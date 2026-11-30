@@ -540,8 +540,7 @@ REGISTER_ALG_META(
 REGISTER_EXECUTOR_BY_TWO_TEMPS(
     HcclCMDType::HCCL_CMD_ALLTOALLV, CcuSchedAllToAllVSoleMeshConcurrent, InsV2AllToAllConcurrentExecutor,
     TopoMatchConcurrentV2, CcuTempAllToAllVMesh1DMultiJetty, CcuTempAllToAllVMesh1DMultiJetty);
-// A2AV Concurrent 的模式（TopoPattern 形态，FLAG_UBX 已随本 feature 退役）：镜像 upstream selector
-// MESH_1D_CLOS 非混插分支（meshEq ∧ rank≤4；>4 落 MultiJetty 未注册 NOT_MATCH 兜底）
+// A2AV Concurrent：单层非混插 MESH_1D_CLOS（meshEq ∧ rank≤4；>4 落 MultiJetty）
 REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLTOALLV, CcuSchedAllToAllVSoleMeshConcurrent, AlgEngine::CCU, "concur[mesh,mesh]",
     COND_NONE, kCcuSchedAllToAllVSoleMeshConcurrentPatterns, 0);

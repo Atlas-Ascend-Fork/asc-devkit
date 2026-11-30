@@ -114,8 +114,7 @@ static_assert(
         PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH_CONCURRENT,
     "A2A CcuConcur count drift");
 
-// A2AV Concurrent（CcuSched）：镜像 upstream selector 单级 MESH_1D_CLOS 非混插分支——meshEqClos
-// 且 rank≤4（>4 落 MultiJetty——A2AV 侧仍未注册，selector NOT_MATCH 兜底）；分支不读数据量，无 len 子句
+// A2AV Concurrent（CcuSched）：单层非混插 MESH_1D_CLOS，meshEqClos 且 rank≤4（>4 落 MultiJetty）
 static const TopoPattern kCcuSchedAllToAllVSoleMeshConcurrentPatterns[] = {
     TopoPattern()
         .SetLevel({1, 1})
@@ -392,11 +391,9 @@ static_assert(
     "A2AV Concur count drift");
 #endif
 
-// 勘误补录（蓝本未收录，见文件头注）：AicpuAllToAllVSoleMeshConcurrent 的 else 支（selector
-// :80 MATCH）——单层、非 PCIe、MESH_1D_CLOS、CheckMeshNumEqualToClosNum 成功、非
+// AicpuAllToAllVSoleMeshConcurrent 的 else 支——单层、非 PCIe、MESH_1D_CLOS、非
 // （meshEq 且 rank <= 4）：mesh 不相等（任意 rank）或 mesh 相等且 rank >= 5
-// A2AV CCU MultiJetty：镜像 selector MESH_1D_CLOS 非混插 else 支（非 Concurrent 剩余域）——
-// meshEq 任意、rank <= 64（A2AV_CCU_MAX_RANK_SIZE 前置守卫）；该支不读数据量，无 len 子句
+// A2AV CCU MultiJetty：单层非混插 MESH_1D_CLOS 非 Concurrent 剩余域，rank <= 64
 static const TopoPattern kCcuSchedAllToAllVSoleMeshMultiJettyPatterns[] = {
     TopoPattern()
         .SetLevel({1, 1})
@@ -439,24 +436,26 @@ static_assert(
         PATTERN_NUM_AICPU_ALL_TO_ALL_V_SOLE_MESH_MULTI_JETTY,
     "A2AV MultiJetty count drift");
 
-// MESH_1D_CLOS」时 MATCH；一层 Mesh 上界
-// 16、CLOS 64、PCIe 全互联 16。两层 PCIe 全互联按 meshType 拆 SINGLE_DIE/NOT_MESH（2die 已被
-// :133-139 拒绝，Any 会多算）；一层 PCIe 全互联在 2die 判断前按全互联直选，不限 meshType。
-// UBX 非 PCIe 的 Concurrent/MultiJetty 均未注册，单层非 PCIe MESH_1D_CLOS 无条目
+// MESH_1D_CLOS」时 MATCH；一层 Mesh 上界 16、CLOS 64、PCIe 全互联 16。两层 PCIe 全互联
+// 按 meshType 拆 SINGLE_DIE/NOT_MESH（2die 已被拒绝，Any 会多算）；一层 PCIe 全互联在
+// 2die 判断前按全互联直选，不限 meshType。单层非 pcieMix MESH_1D_CLOS 由已注册的
+// Concurrent/MultiJetty 两数组承接（上方），本数组无该形态条目
 static const TopoPattern kCcuSchedAllToAllVSoleMeshPatterns[] = {
-    // 两层 Mesh
+    // 两层 Mesh（多层非 CLOS 支 INT8 门 → ExceptInt8：只剔 INT8 不剔 64bit、无 op 门）
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetMeshType(Level0MeshType::SINGLE_DIE)
         .SetLevel2UbRtp(Tri::No)
-        .SetRankSize({0, 4}),
+        .SetRankSize({0, 4})
+        .SetDtypeMask(kDtypeMaskExceptInt8),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
         .SetMeshType(Level0MeshType::NOT_MESH)
         .SetLevel2UbRtp(Tri::No)
-        .SetRankSize({0, 4}),
+        .SetRankSize({0, 4})
+        .SetDtypeMask(kDtypeMaskExceptInt8),
     // 两层 UBX，PCIe 全互联，非 2die
     TopoPattern()
         .SetLevel({2, 2})
@@ -465,7 +464,8 @@ static const TopoPattern kCcuSchedAllToAllVSoleMeshPatterns[] = {
         .SetLevel0PcieMix(Tri::Yes)
         .SetLevel2UbRtp(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
-        .SetRankSize({0, 4}),
+        .SetRankSize({0, 4})
+        .SetDtypeMask(kDtypeMaskExceptInt8),
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -473,8 +473,8 @@ static const TopoPattern kCcuSchedAllToAllVSoleMeshPatterns[] = {
         .SetLevel0PcieMix(Tri::Yes)
         .SetLevel2UbRtp(Tri::No)
         .SetMeshFullConnect(Tri::Yes)
-        .SetRankSize({0, 4}),
-    // 一层
+        .SetRankSize({0, 4})
+        .SetDtypeMask(kDtypeMaskExceptInt8),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D)

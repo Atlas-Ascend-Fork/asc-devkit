@@ -68,6 +68,7 @@ SelectorStatus AlltoAllVAutoSelector::SelectAicpuAlgo(
         return SelectorStatus::NOT_MATCH;
     }
 #if defined(HCCL_CANN_COMPAT_850)
+    HCCL_WARNING("[AllToAllVAutoSelector] build with HCCL_CANN_COMPAT_850, aicpu alltoallv not supported.");
     return SelectorStatus::NOT_MATCH;
 #else
     bool isMeshNumEqualToClosNum = false;
@@ -92,11 +93,11 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
     (void)configAlgMap;
     HCCL_DEBUG("[AlltoAllVAutoSelector][%s] start, topoInfo levelNum[%u]", __func__, topoInfo->topoLevelNums);
     if (topoInfo->level2UbRtp) {
-        HCCL_INFO("[AlltoAllVAutoSelector][%s] ccu schedule is not supported with level2UbRtp.", __func__);
+        HCCL_WARNING("[AlltoAllVAutoSelector][%s] ccu schedule is not supported with level2UbRtp.", __func__);
         return SelectorStatus::NOT_MATCH;
     }
     if (topoInfo->topoLevelNums >= TOPO_LEVEL_NUM_3) {
-        HCCL_INFO(
+        HCCL_WARNING(
             "[AlltoAllVAutoSelector][%s] ccu schedule is not supported when topoLevelNums >= 3(levelNum[%u]).",
             __func__, topoInfo->topoLevelNums);
         return SelectorStatus::NOT_MATCH;
@@ -163,7 +164,7 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
             return SelectorStatus::NOT_MATCH;
         }
         if (topoInfo->level0MeshType == Level0MeshType::TWO_DIE_NOT_REGULAR) {
-            HCCL_DEBUG("[AlltoAllVAutoSelector][%s] TWO_DIE_NOT_REGULAR not match", __func__);
+            HCCL_WARNING("[AlltoAllVAutoSelector][%s] TWO_DIE_NOT_REGULAR not match", __func__);
             return SelectorStatus::NOT_MATCH;
         }
         // 模板 CalcRes 的 CCU_MAX_RANK_SIZE=16 元数据守卫（alg_param.h）：
@@ -206,7 +207,7 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
         bool isMeshNumEqualToClosNum = false;
         CHK_PRT_RET(
             CheckMeshNumEqualToClosNum(topoInfo, isMeshNumEqualToClosNum) != HCCL_SUCCESS,
-            HCCL_DEBUG("[AlltoAllVAutoSelector] CheckMeshNumEqualToClosNum failed."), SelectorStatus::NOT_MATCH);
+            HCCL_WARNING("[AlltoAllVAutoSelector] CheckMeshNumEqualToClosNum failed."), SelectorStatus::NOT_MATCH);
         if (isMeshNumEqualToClosNum && topoInfo->userRankSize <= CONCURRENT_RANK_LIMIT) {
             // 与 hccl 对齐：mesh 实例 rank 数 == clos 实例 rank 数且 ≤4P 走并发算法（双 mission 各走
             // mesh 优先链路 / CLOS MultiJetty 链路，数据按 100:96 设备侧切分）
@@ -227,7 +228,7 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
         HCCL_INFO("[AlltoAllVAutoSelector][%s] Algo match[%s].", __func__, selectAlgName.c_str());
         return SelectorStatus::MATCH;
     }
-    HCCL_DEBUG("[AlltoAllVAutoSelector] algo is not supported yet for ccu_schedule mode.");
+    HCCL_WARNING("[AlltoAllVAutoSelector] algo is not supported yet for ccu_schedule mode.");
     return SelectorStatus::NOT_MATCH;
 }
 

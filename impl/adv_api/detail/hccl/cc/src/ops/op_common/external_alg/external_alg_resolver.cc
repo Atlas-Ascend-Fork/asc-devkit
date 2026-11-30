@@ -124,8 +124,17 @@ const AlgCandidate* SelectCandidate(
         if (!EngineMatch(cand.engine, opParam)) {
             continue;
         }
-        // len 窗/dtypeSize 恒 (0,0)/0——定名只做拓扑匹配，lenClauses 留给查询接口传真值窗
-        if (topoInfo == nullptr || !MatchAnyPattern(cand.patterns, cand.patternCount, *topoInfo, 0U, 0U, 0U)) {
+        // 强制指定算法名不受数据量限制：len 窗传 (0,0) 跳过长度子句；
+        // dtype/reduceOp 传真实值参与掩码判定，长度子句仅在查询接口生效
+        // A2A 族 union 布局下 DataDes.dataType 与 sendCounts 指针重叠，
+        // 须按 opType 取正确成员
+        const HcclDataType queryDtype =
+            (opParam.opType == HcclCMDType::HCCL_CMD_ALLTOALL || opParam.opType == HcclCMDType::HCCL_CMD_ALLTOALLV ||
+             opParam.opType == HcclCMDType::HCCL_CMD_HALF_ALLTOALLV) ?
+                opParam.all2AllVDataDes.sendType :
+                opParam.DataDes.dataType;
+        if (topoInfo == nullptr ||
+            !MatchAnyPattern(cand.patterns, cand.patternCount, *topoInfo, 0U, 0U, queryDtype, opParam.reduceType)) {
             continue;
         }
         // 变体条件（必要条件，合取过滤）：下标双边判防注册侧笔误 OOB
@@ -148,9 +157,32 @@ ResolveStatus ResolveExternalAlg(
     const std::vector<AlgCandidate>& candidates = GetExternalCandidates(opParam.opType, key);
 
     if (HcclCheckLogLevel(HCCL_LOG_INFO)) {
+        const HcclDataType logDtype =
+            (opParam.opType == HcclCMDType::HCCL_CMD_ALLTOALL || opParam.opType == HcclCMDType::HCCL_CMD_ALLTOALLV ||
+             opParam.opType == HcclCMDType::HCCL_CMD_HALF_ALLTOALLV) ?
+                opParam.all2AllVDataDes.sendType :
+                opParam.DataDes.dataType;
         HCCL_INFO(
-            "[MC2_EXT_ALG] op[%u] ext[%s] engine[%s] candidates(%zu): [%s]", static_cast<u32>(opParam.opType),
-            key.c_str(), EngineName(opParam.engine), candidates.size(), DescribeCandidates(candidates).c_str());
+            "[MC2_EXT_ALG] op[%u] ext[%s] engine[%s] dtype[%u] op[%u] candidates(%zu): [%s]",
+            static_cast<u32>(opParam.opType), key.c_str(), EngineName(opParam.engine), static_cast<uint32_t>(logDtype),
+            static_cast<uint32_t>(opParam.reduceType), candidates.size(), DescribeCandidates(candidates).c_str());
+        if (topoInfo != nullptr) {
+            HCCL_INFO(
+                "[MC2_EXT_ALG] topo: level[%u], level0[%d], meshType[%d], rankSize[%u], "
+                "nhr0[%d], nhr1[%d], pcieMix[%d], bigClos[%d], uboe[%d], ubRtp[%d], "
+                "symm0[%d], symm1[%d], 2DieFmc[%d], inst0[%u], devPerMod[%u].",
+                topoInfo->topoLevelNums, static_cast<int>(topoInfo->level0Topo),
+                static_cast<int>(topoInfo->level0MeshType), topoInfo->userRankSize,
+                static_cast<int>(topoInfo->Level0Nhr), static_cast<int>(topoInfo->Level1Nhr),
+                static_cast<int>(topoInfo->level0PcieMix), static_cast<int>(topoInfo->level0BigClosRange),
+                static_cast<int>(topoInfo->topLevelUboe), static_cast<int>(topoInfo->level2UbRtp),
+                static_cast<int>(topoInfo->level0Symmetric), static_cast<int>(topoInfo->level1Symmetric),
+                static_cast<int>(topoInfo->is2DieFullMesh),
+                topoInfo->netLayerDetails.localNetInsSizeOfLayer.empty() ?
+                    0U :
+                    topoInfo->netLayerDetails.localNetInsSizeOfLayer[0],
+                topoInfo->deviceNumPerModule);
+        }
     }
 
     const AlgCandidate* selected = SelectCandidate(candidates, opParam, topoInfo);

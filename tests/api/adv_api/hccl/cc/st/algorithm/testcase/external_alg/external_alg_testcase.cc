@@ -21,8 +21,10 @@
 #include "external_alg_rules.h"
 #include "gtest/gtest.h"
 #include "op_common.h"
+#include "reduce_scatter_alg_patterns.h"
 #include "sim_communicator.h"
 #include "sim_world.h"
+#include "topo_pattern.h"
 
 #include "acl/acl_rt.h"
 
@@ -407,9 +409,10 @@ TopoInfoWithNetLayerDetails MakeTwoLevelNetLayerTopo(u32 rankSize = 16U)
 // 单层 MESH_1D + 两层网（twoLevelNet 与 topoLevelNums 解耦形态）：IsTwoLevelNetLayer 读
 // localNetInsSizeOfLayer[0]（本实例卡数）不读 netInstNumOfLayer（实例总数），L0 单实例覆盖
 // 全卡（topoLevelNums=1）时两层网仍可为真——RS selector 的 twoLevel 分支
-// （SelectMeshAlgoAicpuForMesh1D，仅单层路径 :470-471 调用）与 ZAxisDetour 强制变体均定义在
-// 此形态上；MakeTwoLevelNetLayerTopo 写成 2 级拓扑（真实 selector 2 级走多级路径，永不读
-// twoLevelNet），模式化后 golden 用例改用本夹具表达真语义
+// （SelectMeshAlgoAicpuForMesh1D，仅单层路径 :470-471 调用）与 ZAxisDetour 手写变体
+// （原 COND_Z_AXIS 强制可达，判据已迁 pattern len 子句，定名被裸名遮蔽——查询面仍定义
+// 在此形态）均定义在此形态上；MakeTwoLevelNetLayerTopo 写成 2 级拓扑（真实 selector 2 级
+// 走多级路径，永不读 twoLevelNet），模式化后 golden 用例改用本夹具表达真语义
 TopoInfoWithNetLayerDetails MakeSingleLevelTwoLevelNetTopo(u32 rankSize = 16U)
 {
     TopoInfoWithNetLayerDetails topo = MakeTwoLevelNetLayerTopo(rankSize);
@@ -429,37 +432,52 @@ OpParam MakeOpParam(
 }
 } // namespace
 
-TEST(ExtAlgRules, CondZAxisAlignsWithHccl)
+// CondZAxis 已删（spec D22）：分支①（rank==2 且 dataSize>=4MB）迁入 ZAxisDetour pattern 链尾
+// PER_RANK GE k4MB len 子句；分支②（任意 rank 总量>1536MB）为 pattern rankSize={2,2} 遮蔽的
+// 死分支，按行为保持裁决丢弃。本用例以查询接口口径（传真值窗、len 单位=单卡字节=count×
+// dtypeSize，同 selector dataSize 口径，存在量化）镜像迁移后 len 子句行为：窗与
+// [k4MB, ∞) 有交才命中——原 CondZAxisAlignsWithHccl 的谓词语义由本用例承接
+TEST(ExtAlgRules, ZAxisDetourLenClauseSemantics)
 {
-    // (2P 且 dataSize>=4MB 或 dataSize*rankSize>1536MB)；两层网拓扑面已由 ZAxisDetour 的
-    // TopoPattern 承载（spec D2），谓词不查 IsTwoLevelNetLayer，数据量条件独立成立
-    // dataSize = count × dtypeSize，FP32 为 4B/元素
-    TopoInfoWithNetLayerDetails twoLevel = MakeTwoLevelNetLayerTopo();
-    TopoInfoWithNetLayerDetails flat = MakeFlatMesh1DTopo();
+    TopoInfoWithNetLayerDetails twoRank = MakeSingleLevelTwoLevelNetTopo(2U); // 2P 两层网（模式拓扑面）
+    TopoInfoWithNetLayerDetails multiRank = MakeSingleLevelTwoLevelNetTopo(); // 默认 16P
+    const TopoPattern* patterns = kInsReduceScatterMesh1DZAxisDetourPatterns;
+    constexpr uint32_t count = PATTERN_NUM_INS_REDUCE_SCATTER_MESH1_DZ_AXIS_DETOUR;
 
-    // 非两层网 + 大数据：总量 400MB×8=3200MB > 1536MB，数据量支独立命中（旧谓词被
-    // IsTwoLevelNetLayer 前置拦截为 false，拓扑面移交 TopoPattern 后的谓词级预期变化；
-    // 定名侧由模式 twoLevelNet=Yes 补齐，选名不变）
-    EXPECT_TRUE(CondZAxis(&flat, MakeOpParam(HCCL_DATA_TYPE_FP32, 100U * 1024 * 1024)));
-    EXPECT_FALSE(CondZAxis(&twoLevel, MakeOpParam(HCCL_DATA_TYPE_FP32, 1024U))); // 小数据
-    // 2P + 4MB 边界：1M FP32 元素恰为 4MB
-    TopoInfoWithNetLayerDetails twoRank = MakeTwoLevelNetLayerTopo(2U);
-    EXPECT_TRUE(CondZAxis(&twoRank, MakeOpParam(HCCL_DATA_TYPE_FP32, 1024U * 1024)));
-    EXPECT_FALSE(CondZAxis(&twoRank, MakeOpParam(HCCL_DATA_TYPE_FP32, 1024U * 1024 - 1)));
-    // 多 rank + 总量 1536MB 边界：
-    // 16 rank 时需 dataSize > 96MB；24M FP32 元素 = 96MB，×16 = 1536MB 恰不超阈值
-    EXPECT_FALSE(CondZAxis(&twoLevel, MakeOpParam(HCCL_DATA_TYPE_FP32, 24U * 1024 * 1024)));
-    EXPECT_TRUE(CondZAxis(&twoLevel, MakeOpParam(HCCL_DATA_TYPE_FP32, 24U * 1024 * 1024 + 1)));
+    // 边界（GE 含端点）：窗 [k4MB,k4MB] 命中；[k4MB-1,k4MB-1] 拒
+    EXPECT_TRUE(MatchAnyPattern(patterns, count, twoRank, k4MB, k4MB, HCCL_DATA_TYPE_FP32));
+    EXPECT_FALSE(MatchAnyPattern(patterns, count, twoRank, k4MB - 1U, k4MB - 1U, HCCL_DATA_TYPE_FP32));
+    // 存在量化：窗与 [k4MB, ∞) 相交即命中（同族 bare 2P 面 LE k1MB 的查询口径）
+    EXPECT_TRUE(MatchAnyPattern(patterns, count, twoRank, 1U, k4GB, HCCL_DATA_TYPE_FP32));
+    EXPECT_FALSE(MatchAnyPattern(patterns, count, twoRank, 1U, k4MB - 1U, HCCL_DATA_TYPE_FP32));
+    // rank>=3 拒（rankSize={2,2}）——原分支②死分支丢弃后的行为不变面
+    EXPECT_FALSE(MatchAnyPattern(patterns, count, multiRank, k4GB, k4GB, HCCL_DATA_TYPE_FP32));
+    // 定名口径（D3 哨兵 (0,0)，SelectCandidate 同款入参）：len 子句跳过、拓扑面
+    // 照常命中——定名路径 ZAxisDetour 由字典序被裸名遮蔽（见 VariantPairDisambiguation 注释）
+    EXPECT_TRUE(MatchAnyPattern(patterns, count, twoRank, 0U, 0U, HCCL_DATA_TYPE_FP32));
 }
 
-TEST(ExtAlgRules, CondSpecialDtAlignsWithHccl)
+// COND_SPECIAL_DT 已删除（spec D22）：64bit/PROD 判据迁入 AicpuReduceNHR 行 pattern 掩码
+// （DtypeMask/OpMask 拆支，resolver 传真值），本用例以纯掩码条目镜像原谓词的成员测试语义
+TEST(ExtAlgRules, SpecialDtMaskSemantics)
 {
     TopoInfoWithNetLayerDetails flat = MakeFlatMesh1DTopo();
-    EXPECT_TRUE(CondSpecialDt(&flat, MakeOpParam(HCCL_DATA_TYPE_INT64)));
-    EXPECT_TRUE(CondSpecialDt(&flat, MakeOpParam(HCCL_DATA_TYPE_UINT64)));
-    EXPECT_TRUE(CondSpecialDt(&flat, MakeOpParam(HCCL_DATA_TYPE_FP64)));
-    EXPECT_TRUE(CondSpecialDt(&flat, MakeOpParam(HCCL_DATA_TYPE_FP32, 1U, HcclReduceOp::HCCL_REDUCE_PROD)));
-    EXPECT_FALSE(CondSpecialDt(&flat, MakeOpParam(HCCL_DATA_TYPE_FP32)));
+    const TopoPattern specialDtPatterns[] = {
+        TopoPattern().SetDtypeMask(kDtypeMask64Bit),                     // 64bit 支
+        TopoPattern().SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)), // PROD 支
+    };
+    constexpr uint32_t kPatternCount = sizeof(specialDtPatterns) / sizeof(TopoPattern);
+    // len 窗 (0,0) 哨兵：定名路径同款入参（SelectCandidate 口径），长度面整体跳过
+    EXPECT_TRUE(MatchAnyPattern(specialDtPatterns, kPatternCount, flat, 0U, 0U, HCCL_DATA_TYPE_INT64));
+    EXPECT_TRUE(MatchAnyPattern(specialDtPatterns, kPatternCount, flat, 0U, 0U, HCCL_DATA_TYPE_UINT64));
+    EXPECT_TRUE(MatchAnyPattern(specialDtPatterns, kPatternCount, flat, 0U, 0U, HCCL_DATA_TYPE_FP64));
+    EXPECT_TRUE(MatchAnyPattern(
+        specialDtPatterns, kPatternCount, flat, 0U, 0U, HCCL_DATA_TYPE_FP32, HcclReduceOp::HCCL_REDUCE_PROD));
+    // (64bit, PROD) 组合：特化 pattern（无拓扑约束那条）应命中——64bit 支 opMask=0（任意 op），
+    // 全仓此前无此组合覆盖
+    EXPECT_TRUE(MatchAnyPattern(
+        specialDtPatterns, kPatternCount, flat, 0U, 0U, HCCL_DATA_TYPE_INT64, HcclReduceOp::HCCL_REDUCE_PROD));
+    EXPECT_FALSE(MatchAnyPattern(specialDtPatterns, kPatternCount, flat, 0U, 0U, HCCL_DATA_TYPE_FP32));
 }
 
 TEST(ExtAlgRules, CondPeerOnlySemantics)
@@ -801,19 +819,23 @@ TEST(ExtAlgResolver, VariantPairDisambiguation)
     std::string errMsg;
     std::string algName;
     TopoInfoWithNetLayerDetails twoLevel = MakeTwoLevelNetLayerTopo();
-    // 单层 twoLevelNet + TP2 夹具（twoLevelNet 与 topoLevelNums 解耦，见夹具注释）：模式化后
-    // ZAxisDetour 拓扑面 = 单层 MESH_1D + rankSize 2 + twoLevelNet，大数据（rank==2 且 >= 4MB）
-    // 触发 COND_Z_AXIS → ZAxisDetour；小数据 → 裸 Mesh1D 的 twoLevelNet=Yes 面。
+    // 单层 twoLevelNet + TP2 夹具（twoLevelNet 与 topoLevelNums 解耦，见夹具注释）：ZAxisDetour
+    // 拓扑面 = 单层 MESH_1D + rankSize 2 + twoLevelNet。COND_Z_AXIS 已删（spec D22，判据迁
+    // pattern PER_RANK GE k4MB len 子句）：len 子句定名不生效（D3 哨兵，resolver 恒传 (0,0)），
+    // 删 cond 后特异性排序归零退化字典序——裸名 InsReduceScatterMesh1D 居前且其 2P twoLevelNet
+    // 面（LE k1MB 子句同样被哨兵跳过）恒命中，ZAxisDetour 在定名路径被恒遮蔽（任何数据量均
+    // 定名裸名；len 子句唯一生效处为查询接口，语义由 ZAxisDetourLenClauseSemantics 覆盖）。
+    // 迁移前大数据定名 ZAxisDetour——行为对照与裁决记录见 pattern 头注释（spec §16 勘误）。
     // 旧用例以 2 级 twoLevel 夹具走 ZAxis 是旧机型 flag 无拓扑闸的误命中（真实 selector 2 级走多级路径）
     TopoInfoWithNetLayerDetails twoRankTwoLevel = MakeSingleLevelTwoLevelNetTopo(2U);
 
-    // 两层网 + 大数据 -> ZAxisDetour；小数据 -> 裸 Mesh1D
+    // 两层网大数据/小数据 -> 均裸 Mesh1D（ZAxisDetour 被字典序+D3 哨兵遮蔽，见上）
     ASSERT_TRUE(ParseExternalAlg("sole[mesh]", spec, errMsg));
     OpParam big = MakeResolveParam(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CommEngine::COMM_ENGINE_AICPU_TS);
     big.DataDes.dataType = HCCL_DATA_TYPE_FP32;
-    big.DataDes.count = 24U * 1024 * 1024 + 1U; // 96MB+4B >= 4MB，经 rank==2 支触发
+    big.DataDes.count = 24U * 1024 * 1024 + 1U; // 96MB+4B >= 4MB（原 COND_Z_AXIS 触发量级）
     EXPECT_EQ(ResolveExternalAlg(big, &twoRankTwoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
-    EXPECT_EQ(algName, "InsReduceScatterMesh1DZAxisDetour");
+    EXPECT_EQ(algName, "InsReduceScatterMesh1D");
 
     OpParam small = big;
     small.DataDes.count = 1024U;
@@ -846,6 +868,74 @@ TEST(ExtAlgResolver, VariantPairDisambiguation)
     OpParam aicpu = MakeResolveParam(HcclCMDType::HCCL_CMD_ALLGATHER, CommEngine::COMM_ENGINE_AICPU_TS);
     EXPECT_EQ(ResolveExternalAlg(aicpu, &twoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
     EXPECT_EQ(algName, "AicpuAllGatherSequenceMeshConcurNHR");
+}
+
+// §16.6 失败点前移（spec D23 行掩码终态）：特殊类型强制普通路径行——解析阶段即被行掩码
+// （kInsReduceScatterParallelMesh1DNHR 族 Except64Bit/ExceptProd，selector :441 的
+// Is64BitDataType||PROD 前置拆门镜像）拒绝，ERROR_INVALID；旧行为是放行后执行期 SQE THROW
+// （HCCL_E_INTERNAL）。sole[nhr] 特殊→AicpuReduceNHR / 普通→裸名 NHR 的变体对消歧已由上方
+// VariantPairDisambiguation 覆盖（:823-832），本用例补"普通路径行拒绝"分支（64bit/PROD 两门）
+// 与 PROD 拆支定名，并留普通类型对照组证明拒绝源于行掩码而非拓扑回归。
+TEST(ExtAlgResolver, SpecialDtForcedOrdinaryPathRejectedAtResolve)
+{
+    TopoInfoWithNetLayerDetails twoLevel = MakeTwoLevelNetLayerTopo();
+    ExternalAlgSpec spec;
+    std::string errMsg;
+    std::string algName;
+
+    // INT64+SUM 强制 parallel[mesh,nhr]（普通多层路径行）→ 键内全候选行掩码拒 → ERROR_INVALID
+    ASSERT_TRUE(ParseExternalAlg("parallel[mesh,nhr]", spec, errMsg));
+    OpParam int64 = MakeResolveParam(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CommEngine::COMM_ENGINE_AICPU_TS);
+    int64.DataDes.dataType = HCCL_DATA_TYPE_INT64;
+    EXPECT_EQ(ResolveExternalAlg(int64, &twoLevel, spec, algName, errMsg), ResolveStatus::ERROR_INVALID);
+    EXPECT_NE(errMsg.find("parallel[mesh,nhr]"), std::string::npos); // 三要素: 外部名原文
+
+    // FP32+PROD 同门（except-PROD 掩码；dtype 缺省 FP32，MakeResolveParam 经 MakeOpParam 缺省）
+    OpParam prod = MakeResolveParam(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CommEngine::COMM_ENGINE_AICPU_TS);
+    prod.reduceType = HcclReduceOp::HCCL_REDUCE_PROD;
+    EXPECT_EQ(ResolveExternalAlg(prod, &twoLevel, spec, algName, errMsg), ResolveStatus::ERROR_INVALID);
+    EXPECT_NE(errMsg.find("parallel[mesh,nhr]"), std::string::npos);
+
+    // 对照组：普通类型（FP32+SUM）同键同拓扑仍正常定名（GoldenAllEngines 同款行）
+    OpParam fp32 = MakeResolveParam(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CommEngine::COMM_ENGINE_AICPU_TS);
+    EXPECT_EQ(ResolveExternalAlg(fp32, &twoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
+    EXPECT_EQ(algName, "InsReduceScatterParallelMesh1DNHR");
+
+    // PROD 拆支定名（VariantPairDisambiguation 已覆盖 64bit 支，此处补 PROD 支）
+    ASSERT_TRUE(ParseExternalAlg("sole[nhr]", spec, errMsg));
+    EXPECT_EQ(ResolveExternalAlg(prod, &twoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
+    EXPECT_EQ(algName, "InsReduceScatterAicpuReduceNHR");
+}
+
+// A2AV forced 路径 sendType 读取（union 修复验证）：A2A 族 OpParam union 里 DataDes.dataType
+// （偏移 8）与 all2AllVDataDes.sendCounts 指针（偏移 8）重叠，resolver 按 opType 取 sendType
+// 才是真值。真实现场 sendCounts 是设备指针（低位非零），若误读 DataDes.dataType 会得到指针位
+// 假 dtype，被 IsValidDtype 值域守卫 fail-closed 拒（键内全候选灭 → ERROR_INVALID）。本用例在
+// 偏移 8 落非零伪指针复现该布局，RESOLVED 即证明读取成员正确。GoldenAllEngines 的 A2AV 行
+// （MakeResolveParam 的 count=1 落偏移 0 恰为合法 INT16、dataType=FP32 落偏移 8 亦合法）对误读
+// 不设防，构不成该缺陷的回归防线
+TEST(ExtAlgResolver, A2avForcedPathReadsSendType)
+{
+    TopoInfoWithNetLayerDetails flat = MakeFlatMesh1DTopo();
+    ExternalAlgSpec spec;
+    std::string errMsg;
+    ASSERT_TRUE(ParseExternalAlg("sole[mesh]", spec, errMsg));
+
+    // 偏移 0 落 FP16（A2AV 真实 dtype 成员）；偏移 8 落非零伪指针（重叠 DataDes.dataType 位，
+    // 低位读作 dtype 必在合法值域外）
+    OpParam op = MakeResolveParam(HcclCMDType::HCCL_CMD_ALLTOALLV, CommEngine::COMM_ENGINE_AICPU_TS);
+    op.all2AllVDataDes.sendType = HCCL_DATA_TYPE_FP16;
+    op.all2AllVDataDes.sendCounts = reinterpret_cast<void*>(0x5A5A5A5AU);
+    std::string algName;
+    EXPECT_EQ(ResolveExternalAlg(op, &flat, spec, algName, errMsg), ResolveStatus::RESOLVED) << errMsg;
+    EXPECT_EQ(algName, "AicpuAllToAllVSoleMesh");
+
+    // CCU 强制路径同款读取（键内唯一 CCU 候选的单层条目全 0 掩码，FP16 命中 flat 单层形态）
+    OpParam opCcu = MakeResolveParam(HcclCMDType::HCCL_CMD_ALLTOALLV, CommEngine::COMM_ENGINE_CCU);
+    opCcu.all2AllVDataDes.sendType = HCCL_DATA_TYPE_FP16;
+    opCcu.all2AllVDataDes.sendCounts = reinterpret_cast<void*>(0x5A5A5A5AU);
+    EXPECT_EQ(ResolveExternalAlg(opCcu, &flat, spec, algName, errMsg), ResolveStatus::RESOLVED) << errMsg;
+    EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
 }
 
 TEST(ExtAlgResolver, ErrorCasesCarryThreeElements)
@@ -931,10 +1021,11 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
 
 TEST(ExtAlgResolver, SpecificityOrdering)
 {
-    // 特异性排序：特化候选(带 cond)在前，裸名(无 cond)在后；同特异性内字典序
+    // 特异性排序：特化候选(带 cond)在前，裸名(无 cond)在后；同特异性内字典序。
+    // COND_Z_AXIS 已删（spec D22）→ 键内唯一带 cond 候选只剩 PeerOnly，ZAxisDetour
+    // 降入裸名档且字典序居末（定名路径被裸名遮蔽，见 VariantPairDisambiguation 注释）
     const std::vector<AlgCandidate>& cands = GetExternalCandidates(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh]");
-    // 本目标全量：4 候选 = ZAxisDetour(COND) / CcuSchedReduceScatterSoleMesh(无cond) /
-    //              CcuSchedReduceScatterSoleMeshPeerOnly(COND) / InsReduceScatterMesh1D(无cond)
+    // 本目标全量：4 候选 = CcuSchedReduceScatterSoleMeshPeerOnly(COND) + 3 裸名（字典序）
     ASSERT_EQ(cands.size(), 4U);
     int lastSpecificity = 1;
     for (const AlgCandidate& cand : cands) {
@@ -942,10 +1033,10 @@ TEST(ExtAlgResolver, SpecificityOrdering)
         EXPECT_LE(specificity, lastSpecificity);                           // 降序
         lastSpecificity = specificity;
     }
-    EXPECT_EQ(cands[0].registeredName, "CcuSchedReduceScatterSoleMeshPeerOnly"); // 特化字典序在前
-    EXPECT_EQ(cands[1].registeredName, "InsReduceScatterMesh1DZAxisDetour");
-    EXPECT_EQ(cands[2].registeredName, "CcuSchedReduceScatterSoleMesh"); // 裸名字典序
-    EXPECT_EQ(cands[3].registeredName, "InsReduceScatterMesh1D");
+    EXPECT_EQ(cands[0].registeredName, "CcuSchedReduceScatterSoleMeshPeerOnly"); // 特化档
+    EXPECT_EQ(cands[1].registeredName, "CcuSchedReduceScatterSoleMesh");         // 裸名字典序（C < I）
+    EXPECT_EQ(cands[2].registeredName, "InsReduceScatterMesh1D");
+    EXPECT_EQ(cands[3].registeredName, "InsReduceScatterMesh1DZAxisDetour");
 }
 
 // 显式 priority 注册可用性：REGISTER_ALG_META 第 7 参落库（KFC cmd 不触碰满射断言的 5 个
@@ -996,10 +1087,10 @@ TEST(ExtAlgResolver, PriorityOrdering)
         {HcclCMDType::HCCL_CMD_KFC_SERVER,
          "TestBareName",
          {AlgEngine::AICPU, "test[prio]", COND_NONE, PRIO_ANY_PATTERNS, PatternCountOf(PRIO_ANY_PATTERNS), 99}},
-        // 带 cond：特异性 1 分最特化，排最前
+        // 带 cond：特异性 1 分最特化，排最前（COND_Z_AXIS 已删，槽位改用硕果仅存的 PEER_ONLY 构造）
         {HcclCMDType::HCCL_CMD_KFC_SERVER,
          "TestCondSlot",
-         {AlgEngine::AICPU, "test[prio]", COND_SPECIAL_DT, PRIO_ANY_PATTERNS, PatternCountOf(PRIO_ANY_PATTERNS), 0}},
+         {AlgEngine::AICPU, "test[prio]", COND_PEER_ONLY, PRIO_ANY_PATTERNS, PatternCountOf(PRIO_ANY_PATTERNS), 0}},
     };
     std::reverse(rows.begin(), rows.end()); // 逆序传入：排序与输入序无关
     const std::map<ExtAlgKey, std::vector<AlgCandidate>> table = BuildCandidateTable(rows);
@@ -1048,12 +1139,10 @@ TEST(ExtAlgResolver, PatternMacroFallsThroughTopoFunnel)
     EXPECT_EQ(ResolveExternalAlg(op, nullptr, spec, algName, errMsg), ResolveStatus::ERROR_INVALID);
 }
 
-// extern 表转发初始化器的运行时绑定断言
+// extern 表转发初始化器的运行时绑定断言（COND_Z_AXIS 已删，收敛后仅剩 PEER_ONLY）
 TEST(ExtAlgResolver, RuleTableBinding)
 {
-    EXPECT_EQ(VARIANT_COND_TABLE[COND_Z_AXIS], &CondZAxis);
     EXPECT_EQ(VARIANT_COND_TABLE[COND_PEER_ONLY], &CondPeerOnly);
-    EXPECT_EQ(VARIANT_COND_TABLE[COND_SPECIAL_DT], &CondSpecialDt);
-    EXPECT_STREQ(VariantCondName(COND_Z_AXIS), "COND_Z_AXIS");
+    EXPECT_STREQ(VariantCondName(COND_PEER_ONLY), "COND_PEER_ONLY");
     EXPECT_STREQ(VariantCondName(-1), "n/a");
 }

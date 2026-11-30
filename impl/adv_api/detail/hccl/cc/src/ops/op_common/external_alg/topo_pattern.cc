@@ -8,6 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <algorithm>
+#include <string>
+#include <utility>
 #include "topo_pattern.h"
 #include "auto_selector_base.h"
 
@@ -205,7 +207,7 @@ bool NarrowByClause(
             return lo <= hi;
         case LenMetric::ELEMENT:
             if (dtypeSize == 0U) {
-                return false; // 防除零，同 MatchLenClause
+                return false;
             }
             switch (c.cmp) {
                 case LenCmp::GT:
@@ -244,8 +246,13 @@ bool NarrowByClause(
 }
 
 bool ValidatePattern(
-    const TopoPattern& p, const TopoInfoWithNetLayerDetails& topo, uint64_t& lo, uint64_t& hi, uint32_t dtypeSize)
+    const TopoPattern& p, const TopoInfoWithNetLayerDetails& topo, uint64_t& lo, uint64_t& hi, HcclDataType dataType)
 {
+    // 非法枚举 fail-closed：防越界索引 DATATYPE_SIZE_TABLE；合法值域随 kDtypeMaskAll 自动维护
+    if (!IsValidDtype(dataType)) {
+        return false;
+    }
+    const uint32_t dtypeSize = DATATYPE_SIZE_TABLE[dataType];
     lo = 0U;
     hi = UINT64_MAX;
     for (const LenClause& clause : p.lenClauses) {
@@ -257,8 +264,19 @@ bool ValidatePattern(
 }
 
 bool MatchOne(
-    const TopoPattern& p, const TopoInfoWithNetLayerDetails& topo, uint64_t lenMin, uint64_t lenMax, uint32_t dtypeSize)
+    const TopoPattern& p, const TopoInfoWithNetLayerDetails& topo, uint64_t lenMin, uint64_t lenMax,
+    HcclDataType dataType, HcclReduceOp reduceOp)
 {
+    // 非法枚举 fail-closed（含移位 UB 窗口）；合法值域随 kDtypeMaskAll/kOpMaskAll 自动维护
+    if (!IsValidDtype(dataType) || !IsValidReduceOp(reduceOp)) {
+        return false;
+    }
+    // dtypeSize 从 dataType 派生（ELEMENT 度量除数），派生一次传下去
+    const uint32_t dtypeSize = DATATYPE_SIZE_TABLE[dataType];
+    if ((p.dtypeMask != 0ULL && (p.dtypeMask & kDtypeBit(dataType)) == 0ULL) ||
+        (p.opMask != 0ULL && (p.opMask & kOpBit(reduceOp)) == 0ULL)) {
+        return false;
+    }
     if (!MatchRange(p.level, topo.topoLevelNums)) {
         return false;
     }
@@ -362,10 +380,10 @@ bool MatchOne(
 
 bool MatchAnyPattern(
     const TopoPattern* patterns, uint32_t count, const TopoInfoWithNetLayerDetails& topo, uint64_t lenMin,
-    uint64_t lenMax, uint32_t dtypeSize)
+    uint64_t lenMax, HcclDataType dataType, HcclReduceOp reduceOp)
 {
     for (uint32_t i = 0; i < count; ++i) {
-        if (MatchOne(patterns[i], topo, lenMin, lenMax, dtypeSize)) {
+        if (MatchOne(patterns[i], topo, lenMin, lenMax, dataType, reduceOp)) {
             return true;
         }
     }

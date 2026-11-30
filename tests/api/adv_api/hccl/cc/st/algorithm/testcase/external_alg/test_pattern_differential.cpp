@@ -7,11 +7,16 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
-// 差分金标：oracle = 真实 selector 双 dtype（FP32+SUM / INT64+PROD）应选名并集；actual = 模式命中
-// 集合（排除手写变体）。双向差集断言——onlyInSelector 为漏登，onlyInPattern 为陈旧。
+// 差分金标（spec 16.8 单点化）：oracle 与 actual 在同一 (dtype, op) 单点求值——每个向量跑
+// 4 点矩阵（FP32+SUM / INT64+SUM / FP32+PROD / INT8+SUM），双向差集断言（onlyInSelector 为
+// 漏登，onlyInPattern 为陈旧/掩码缺标）。旧"双 dtype 并集"（FP32+SUM ∪ INT64+PROD 两侧同或）
+// 对掩码错误不敏感：掩码把普通支/特殊支拆开后，两侧并集仍相等（如 AR ParallelMeshNHR 无掩码
+// 时被并集吸收）；单点化后任一 (dtype,op) 的错配即红——掩码正确性的机械收口。
 // 新增算法须同步四处：模式数组（含 static_assert 计数）/ PatternArrayCountAnchors 计数锚 /
 // ChainOrderInvariants 链序档 / 差分向量 + 文件尾覆盖清单登记。
 // 注意：本套件预期产生 ERROR 级日志（degenerate 向量与未迁移向量的正常路过路径），非故障。
+// 突变自验纪律：验证后必须恢复且 git diff --exit-code 为空才可提交（Task12 曾泄漏 TwoShot 去掩码突变）；
+// build/ 下有头文件影子副本（install/copy 产生），突变恢复时勿 cp 到 build/impl，重建后须与源 diff 一致。
 #include <algorithm>
 #include <iterator>
 #include <map>
@@ -39,8 +44,9 @@
 using namespace mc2_ops_hccl;
 
 namespace {
-// 手写三变体排除名单（spec §7.2）：COND_Z_AXIS / COND_PEER_ONLY / SingleChannel 的拓扑面为
-// 人工登记，devkit selector 永不自动选中——无差分 oracle，模式侧跳过
+// 手写三变体排除名单（spec §7.2）：ZAxisDetour / PeerOnly / SingleChannel 的拓扑面为
+// 人工登记，devkit selector 永不自动选中——无差分 oracle，模式侧跳过（ZAxisDetour 原
+// COND_Z_AXIS 已删、判据迁 pattern len 子句，spec D22；排除事实不变——无 selector oracle）
 const std::set<std::string> kHandwrittenVariants = {
     "InsReduceScatterMesh1DZAxisDetour",
     "CcuSchedReduceScatterSoleMeshPeerOnly",
@@ -102,10 +108,13 @@ std::unique_ptr<AutoSelectorBase> MakeSelector(HcclCMDType cmd)
 }
 
 // 跑分派表函数，MATCH 的名字进集合（再过滤为已注册名，死区裁决见上）。count×dtypeSize 即
-// selector 侧 dataSize（调用方保证对 dataLen 整除，防截断破坏双 dtype 等价）
+// selector 侧 dataSize（调用方保证对 dataLen 整除，防截断破坏点等价）。reduceOp 显式参数化：
+// selector 真读 opParam.reduceType（AR :81-:84/:331、RS :441/:512/:574/:608 系列），单点
+// 差分需要 (FP32,PROD) 与 (INT64,SUM) 独立可控——旧 bool specialDtype 把 dtype/op 捆绑
+// （INT64↔PROD），无法表达"特殊 dtype + 普通规约"与"普通 dtype + 特殊规约"两点
 std::set<std::string> SelectorPicks(
     HcclCMDType cmd, AlgEngine engine, const TopoInfoWithNetLayerDetails& topo, u64 count, HcclDataType dtype,
-    bool specialDtype)
+    HcclReduceOp reduceOp)
 {
     std::set<std::string> picks;
     const std::unique_ptr<AutoSelectorBase> selector = MakeSelector(cmd);
@@ -116,7 +125,7 @@ std::set<std::string> SelectorPicks(
     param.opType = cmd;
     param.DataDes.count = count;
     param.DataDes.dataType = dtype;
-    param.reduceType = specialDtype ? HcclReduceOp::HCCL_REDUCE_PROD : HcclReduceOp::HCCL_REDUCE_SUM;
+    param.reduceType = reduceOp;
     for (const EngineFn fn : EngineFunctions(engine)) {
         std::string algName;
         if ((*selector.*fn)(&topo, param, kEmptyAlgConfigMap, algName) == SelectorStatus::MATCH) {
@@ -130,15 +139,18 @@ std::set<std::string> SelectorPicks(
     return picks;
 }
 
-// 注册表全扫：过滤 cmd + engine + 排除名单后 MatchAnyPattern（单值窗 (x,x)，x>0 时长度子句生效）。
-// D17 差分挂校验：命中 pattern 的传播法幸存窗（NarrowByClause 逐子句收窄）须含本向量数据点——
-// 点版 MatchLenClause 与区间传播在实网 pattern × 全矩阵向量上逐位一致；命中即窗非空且 x 落窗内。
-// 注：不能反向对每条 pattern 断言 ValidatePattern==true——selector 链存在对特定 r 自然掏空的
-// 忠实转录（AR TwoShot r=1 档 (8MB,4MB]、RS Chunk 相交支 r≥19 档（r³·256KB>1536MB 分界；
-// r≥32 是 AR ChunkTwoShot 的 4GB 分界），见各数组注释），单点 topo
+// 注册表全扫：过滤 cmd + engine + 排除名单后 MatchOne 逐条（单值窗 (x,x)，x>0 时长度子句生效）。
+// 行命中 = 该单点 (dataType, reduceOp) 的 MatchOne——不再并集（旧版"缺省 FP16+SUM ∨ INT64+PROD"
+// 与 oracle 双 dtype 并集对齐，掩码拆条后两支并集仍等，对掩码错误不敏感；单点化后掩码缺标/
+// 误标即红）。D17 差分挂校验：命中 pattern 的传播法幸存窗（NarrowByClause 逐子句收窄）须含本
+// 向量数据点——点版 MatchLenClause 与区间传播在实网 pattern × 全矩阵向量上逐位一致；命中即窗
+// 非空且 x 落窗内。注：不能反向对每条 pattern 断言 ValidatePattern==true——selector 链存在对
+// 特定 r 自然掏空的忠实转录（AR TwoShot r=1 档 (8MB,4MB]、RS Chunk 相交支 r≥19 档（r³·256KB>
+// 1536MB 分界；r≥32 是 AR ChunkTwoShot 的 4GB 分界），见各数组注释），单点 topo
 // 断真会误伤；"全 r 皆空"的病态合取由 RegisteredLenConjunctionsSatisfiableSomewhere 守门
 std::set<std::string> PatternMatches(
-    HcclCMDType cmd, AlgEngine engine, const TopoInfoWithNetLayerDetails& topo, u64 dataLen, u32 dtypeSize)
+    HcclCMDType cmd, AlgEngine engine, const TopoInfoWithNetLayerDetails& topo, u64 dataLen, HcclDataType dataType,
+    HcclReduceOp reduceOp)
 {
     std::set<std::string> hits;
     for (const AlgMetaRow& row : AlgMetaRegistry::Instance().GetAll()) {
@@ -148,13 +160,13 @@ std::set<std::string> PatternMatches(
         bool anyHit = false;
         for (u32 i = 0; i < row.meta.patternCount; ++i) {
             const TopoPattern& pat = row.meta.patterns[i];
-            if (!MatchOne(pat, topo, dataLen, dataLen, dtypeSize)) {
+            if (!MatchOne(pat, topo, dataLen, dataLen, dataType, reduceOp)) {
                 continue;
             }
             anyHit = true;
             uint64_t lo = 0;
             uint64_t hi = 0;
-            EXPECT_TRUE(ValidatePattern(pat, topo, lo, hi, dtypeSize))
+            EXPECT_TRUE(ValidatePattern(pat, topo, lo, hi, dataType))
                 << "registeredName=" << row.registeredName << " pattern[" << i << "] 命中但 len 子句传播解集为空";
             EXPECT_LE(lo, dataLen) << "registeredName=" << row.registeredName << " pattern[" << i
                                    << "] 幸存窗下端越过命中点";
@@ -194,24 +206,41 @@ void ExpectSetsEqual(const std::set<std::string>& expected, const std::set<std::
                                     << "\n  onlyInPattern(陈旧): " << JoinNames(onlyPattern);
 }
 
-// 差分断言：expected = SelectorPicks(正常) ∪ SelectorPicks(特殊)；actual = 模式命中集合。
-// dataLen==0 时 selector 侧无法等价（selector 总有 dataSize=count×dtypeSize），本 harness
-// 向量一律单值窗 (x,x) 且 x>0（哨兵 (0,0) 跳长度子句的语义由 test_topo_pattern.cpp 单测承载）。
-// 模式侧 dtypeSize 取正常 dtype：ELEMENT 度量仅 A2A 族使用，AllToAll 向量走
-// ExpectA2ADifferential（dtypeSize 参数化 + 元素计数 oracle）。
+// 单点差分断言（spec 16.8 掩码收口的 harness 侧）：对每个向量跑 4 点矩阵，每点独立对拍
+// expected = SelectorPicks(该点) / actual = PatternMatches(该点)。dataLen==0 时 selector 侧
+// 无法等价（selector 总有 dataSize=count×dtypeSize），本 harness 向量一律单值窗 (x,x) 且
+// x>0（哨兵 (0,0) 跳长度子句的语义由 test_topo_pattern.cpp 单测承载）。
+// 点矩阵取材：FP32+SUM（普通视图）；INT64+SUM（特殊 dtype 路由——64bit 支掩码对拍面）；
+// FP32+PROD（特殊规约路由——PROD 支掩码对拍面）；INT8+SUM（AR/RS·CCU 的真实 INT8 门
+// （AR :385/:458/:491、RS :241/:354），AndInt8 掩码族由此入差分面——AICPU/AG/A2A 无 INT8
+// 门，该点与普通视图同构，仅 CCU 面有区分度）。dtypeSize 取该点 dtype 字节宽：
+// ELEMENT 度量仅 A2A 族使用，AllToAll 向量走 ExpectA2ADifferential（dtype 参数化 + 元素
+// 计数 oracle）。
+struct DifferentialPoint {
+    HcclDataType dtype;
+    HcclReduceOp reduceOp;
+    const char* tag;
+};
+constexpr DifferentialPoint kDifferentialPoints[] = {
+    {HCCL_DATA_TYPE_FP32, HcclReduceOp::HCCL_REDUCE_SUM, "FP32+SUM"},
+    {HCCL_DATA_TYPE_INT64, HcclReduceOp::HCCL_REDUCE_SUM, "INT64+SUM"},
+    {HCCL_DATA_TYPE_FP32, HcclReduceOp::HCCL_REDUCE_PROD, "FP32+PROD"},
+    {HCCL_DATA_TYPE_INT8, HcclReduceOp::HCCL_REDUCE_SUM, "INT8+SUM"},
+};
+
 void ExpectDifferential(
     HcclCMDType cmd, AlgEngine engine, const TopoInfoWithNetLayerDetails& topo, u64 dataLen, const char* what)
 {
     ASSERT_NE(dataLen, 0U) << what;
     ASSERT_EQ(dataLen % DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_INT64], 0U) << what;
-    std::set<std::string> expected = SelectorPicks(
-        cmd, engine, topo, dataLen / DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP32], HCCL_DATA_TYPE_FP32, false);
-    const std::set<std::string> special = SelectorPicks(
-        cmd, engine, topo, dataLen / DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_INT64], HCCL_DATA_TYPE_INT64, true);
-    expected.insert(special.begin(), special.end());
-    const std::set<std::string> actual =
-        PatternMatches(cmd, engine, topo, dataLen, DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP32]);
-    ExpectSetsEqual(expected, actual, what);
+    for (const DifferentialPoint& point : kDifferentialPoints) {
+        const std::string tag = std::string(what) + "·" + point.tag;
+        const u32 dtypeSize = DATATYPE_SIZE_TABLE[point.dtype];
+        const std::set<std::string> expected =
+            SelectorPicks(cmd, engine, topo, dataLen / dtypeSize, point.dtype, point.reduceOp);
+        const std::set<std::string> actual = PatternMatches(cmd, engine, topo, dataLen, point.dtype, point.reduceOp);
+        ExpectSetsEqual(expected, actual, tag.c_str());
+    }
 }
 
 // ---- 拓扑夹具（字段形态照 external_alg_testcase.cc 抄，勿跨 TU 复用）----
@@ -418,7 +447,8 @@ std::set<std::string> SelectorPicksA2A(
     return picks;
 }
 
-// A2A 版差分断言：expected = SelectorPicksA2A（单 dtype）；actual = PatternMatches，len =
+// A2A 版差分断言（单点 = 向量 dtype + SUM；A2A/A2AV/Half selector 不读 reduceType，op 维无
+// 区分度）：expected = SelectorPicksA2A（单 dtype）；actual = PatternMatches，len =
 // elemCount×dtypeSize（字节）、dtypeSize = 该 dtype 字节宽——ELEMENT 子句算出元素数、
 // PER_RANK 子句算出字节数，两侧同源等价
 void ExpectA2ADifferential(
@@ -428,8 +458,8 @@ void ExpectA2ADifferential(
     const u32 dtypeSize = DATATYPE_SIZE_TABLE[sendType];
     ASSERT_NE(dtypeSize, 0U) << what;
     const std::set<std::string> expected = SelectorPicksA2A(cmd, engine, topo, elemCount, sendType);
-    const std::set<std::string> actual =
-        PatternMatches(cmd, engine, topo, static_cast<u64>(elemCount) * dtypeSize, dtypeSize);
+    const std::set<std::string> actual = PatternMatches(
+        cmd, engine, topo, static_cast<u64>(elemCount) * dtypeSize, sendType, HcclReduceOp::HCCL_REDUCE_SUM);
     ExpectSetsEqual(expected, actual, what);
 }
 
@@ -587,9 +617,9 @@ TEST(PatternDifferential, EngineLenCombos_FlatMesh1D)
 // 链路别处先拒），按裁决记录不测，用 r=1/2/3/8 覆盖公式条目；r=1 的 TwoShot 区间
 // (8MB, 4MB] 自然掏空（OneShot 8MB 含、8MB+8 直落 Chunk）；r=2 twoLevel=No 的 TwoShot
 // 区间 (8MB,16MB] 双边界；r=3 落公式上界内侧（36MB > 32MB+8）；r=8 双边界 8MB（OneShot|
-// TwoShot）与 256MB（TwoShot|Chunk，64·4MB）。注：特殊 dtype 在 MESH_1D 上 >8MB 恒选
-// TwoShot（无上界条目），故 TwoShot 正常分档上界经并集被遮蔽（见报告），可观测面是
-// Chunk 下界与 OneShot 上界
+// TwoShot）与 256MB（TwoShot|Chunk，64·4MB）。注：特殊点（INT64+SUM/FP32+PROD）在
+// MESH_1D 上 >8MB 恒选 TwoShot（无上界拆支条目），TwoShot 正常分档上界只在普通点
+// （FP32+SUM）可观测——单点化后无需并集推断，Chunk 下界与 OneShot 上界逐点直证
 TEST(PatternDifferential, ErrataArMeshFormulaBoundaries)
 {
     const TopoInfoWithNetLayerDetails r1 = MakeFlatMesh1DTopo(1U);
@@ -617,18 +647,19 @@ TEST(PatternDifferential, ErrataArMeshFormulaBoundaries)
 
 // 勘误定向边界：AR twoLevel 绕行与 4GB 掏空。r=2+twoLevelNet=Yes：>=8MB 走 2P 绕行
 // （SoleMeshConcur 未迁移 NOT_MATCH），16MB+8 处若无绕行 normal 将选 Chunk（(16MB+8)·2 >
-// 32MB），并集里 Chunk 的缺失即绕行的可观测面；恰 8MB 点是 dtype 盲区伪边界（特殊 dtype
-// 仍选 OneShot 而模式条目在 8MB-1 截断），按裁决规避取 8MB-8/8MB+8。r=31/r=32 是 Chunk
-// twoLevel+4GB 上界支的掏空分界（4MB·31²=3844MB < 4GB 支仍存在，4MB·32²=4GB ≥ 4GB 公式
-// 条目与上界相交掏空）——r=31 取 3800MB（TwoShot 侧）/3900MB（Chunk 侧，避开 3844MB 的
-// double ratio 浮点临界）；r=32 的 4GB 是 LE 含点（4GB/128 恰 32MB 不大于）、4GB+8 处
-// selector 走 overSequence 绕行 NOT_MATCH 而模式 Chunk 条目已掏空
+// 32MB），并集里 Chunk 的缺失即绕行的可观测面；恰 8MB 点是 dtype 盲区伪边界（特殊点
+// 仍选 OneShot 而普通点条目在 8MB-1 截断于 OneShot|TwoShot 分界——两点半径内语义不同），
+// 按裁决规避取 8MB-8/8MB+8。r=31/r=32 是 Chunk twoLevel+4GB 上界支的掏空分界（4MB·31²=
+// 3844MB < 4GB 支仍存在，4MB·32²=4GB ≥ 4GB 公式条目与上界相交掏空）——r=31 取 3800MB
+// （TwoShot 侧）/3900MB（Chunk 侧，避开 3844MB 的 double ratio 浮点临界）；r=32 的 4GB
+// 是 LE 含点（4GB/128 恰 32MB 不大于）、4GB+8 处 selector 走 overSequence 绕行 NOT_MATCH
+// 而模式 Chunk 条目已掏空
 TEST(PatternDifferential, ErrataArTwoLevelDetourAnd4gbBoundary)
 {
     const TopoInfoWithNetLayerDetails r2 = MakeSingleLevelTwoLevelNetTopo(2U);
     ExpectDifferential(HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::AICPU, r2, k8MB - 8U, "AR·r2·2L·8MB-8");
-    // 恰 8MB 边界：双 dtype 并集含 OneShot（特殊 dtype :233 先于 2P 绕行），OneShot LE 8MB（含）
-    // 与 TwoShot 特殊并入 GT 8MB（严格）在此点无重叠无空洞
+    // 恰 8MB 边界：特殊点（:233 先于 2P 绕行）选 OneShot，OneShot LE 8MB（含）与 TwoShot
+    // 特殊拆支 GT 8MB（严格）在该点无重叠无空洞；普通点 OneShot LE 8MB 含点命中
     ExpectDifferential(HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::AICPU, r2, k8MB, "AR·r2·2L·8MB");
     ExpectDifferential(HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::AICPU, r2, k16MB + 8U, "AR·r2·2L·16MB+8");
 
@@ -648,8 +679,9 @@ TEST(PatternDifferential, ErrataArTwoLevelDetourAnd4gbBoundary)
 // 总量支（GT 1536MB，selector :561 先于 ratio 门槛 :563）；r=2 两层网的 1MB（Mesh1D 上界
 // 静态）/4MB（2P 绕行下界）双边界；r=64 len=32MB 钉总量支优先序——ratio 侧 32MB/64=8KB
 // 远小于 16MB，若无总量支优先 normal 将选 Mesh1D（此时 Chunk 只能来自总量支）。注：特殊
-// dtype 在 MESH_1D 上恒选 Mesh1D（无长度条目），Mesh1D 正常分档公式经并集被遮蔽（见
-// 报告），可观测面是 Chunk 的双侧边界与绕行窗口
+// 点（INT64+SUM/FP32+PROD）在 MESH_1D 上恒选 Mesh1D 的 special 拆支（无长度条目），
+// Mesh1D 正常分档公式只在普通点（FP32+SUM）可观测——单点化后 Chunk 的双侧边界与绕行
+// 窗口逐点直证，无需并集推断
 TEST(PatternDifferential, ErrataRsMeshBoundaries)
 {
     const TopoInfoWithNetLayerDetails r8Flat = MakeFlatMesh1DTopo(8U);
@@ -739,29 +771,35 @@ TEST(PatternDifferential, RankSizeBoundaryScanTwoLevelMesh)
 }
 
 // [0]==0 形状（退化实例卡数）：RS 多层 MESH_1D 的 [0]==0 落 selector 最终 else NOT_MATCH
-// （:465-468），normal 侧空集；特殊类型在多层第一支改选 AicpuReduceNHR，并集恰只剩该名
-// ——Mesh 分档条目的 GT 例外（spec §7.1 规则 2）使 NHR 分档（InsReduceScatterNHR 的 Mesh
-// 档、ParallelMesh1DNHR、SequenceMesh1DNhr）不进命中集，显式断言钉死。AG 多层无 GT 例外
-// （NE 忠实）：[0]==0 与 [0]>1 命中集完全一致（AICPU 的 NE 1 条目、CCU 的 NE 1 条目、
+// （:465-468），普通点（FP32+SUM）空集；特殊点（INT64+SUM）在多层第一支改选 AicpuReduceNHR，
+// 恰只剩该名——Mesh 分档条目的 GT 例外（spec §7.1 规则 2）使 NHR 分档（InsReduceScatterNHR
+// 的 Mesh 档、ParallelMesh1DNHR、SequenceMesh1DNhr）不进命中集，显式断言钉死。AG 多层无 GT
+// 例外（NE 忠实）：[0]==0 与 [0]>1 命中集完全一致（AICPU 的 NE 1 条目、CCU 的 NE 1 条目、
 // DPU 的不读实例数条目三面齐证）。RS+CCU 的 [0]==0 不测：SoleNHR 的 else 支（:263-266）
 // 在 [0]==0 仍选名而模式 EQ 1 条目不收，spec D12 已裁决为接受语义（名单不因此多报）
 TEST(PatternDifferential, ZeroInstNumDegenerateShapes)
 {
-    constexpr u32 dtypeSize = DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP32];
     const TopoInfoWithNetLayerDetails mesh00 = MakeTwoLevelMeshTopo(32U, false, 0U);
     ExpectDifferential(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::AICPU, mesh00, k4MB, "RS·r32·[0]==0·4MB");
-    const std::set<std::string> rsHits =
-        PatternMatches(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::AICPU, mesh00, k4MB, dtypeSize);
+    const std::set<std::string> rsHits = PatternMatches(
+        HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::AICPU, mesh00, k4MB, HCCL_DATA_TYPE_FP32,
+        HcclReduceOp::HCCL_REDUCE_SUM);
     EXPECT_EQ(rsHits.count("InsReduceScatterNHR"), 0U) << "NHR 分档（GT 例外）不得命中 [0]==0";
     EXPECT_EQ(rsHits.count("InsReduceScatterParallelMesh1DNHR"), 0U);
     EXPECT_EQ(rsHits.count("InsReduceScatterSequenceMesh1DNhr"), 0U);
-    EXPECT_EQ(rsHits.count("InsReduceScatterAicpuReduceNHR"), 1U) << "特殊类型支是唯一存活面";
+    EXPECT_TRUE(rsHits.empty()) << "普通点 [0]==0 须空集（selector 最终 else NOT_MATCH）";
+    const std::set<std::string> rsHitsSpecial = PatternMatches(
+        HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::AICPU, mesh00, k4MB, HCCL_DATA_TYPE_INT64,
+        HcclReduceOp::HCCL_REDUCE_SUM);
+    EXPECT_EQ(rsHitsSpecial.count("InsReduceScatterAicpuReduceNHR"), 1U) << "特殊点唯一存活面是 64bit 拆支";
 
     const TopoInfoWithNetLayerDetails mesh08 = MakeTwoLevelMeshTopo(32U, false, 8U);
-    const std::set<std::string> hits00 =
-        PatternMatches(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::AICPU, mesh00, k256KB, dtypeSize);
-    const std::set<std::string> hits08 =
-        PatternMatches(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::AICPU, mesh08, k256KB, dtypeSize);
+    const std::set<std::string> hits00 = PatternMatches(
+        HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::AICPU, mesh00, k256KB, HCCL_DATA_TYPE_FP32,
+        HcclReduceOp::HCCL_REDUCE_SUM);
+    const std::set<std::string> hits08 = PatternMatches(
+        HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::AICPU, mesh08, k256KB, HCCL_DATA_TYPE_FP32,
+        HcclReduceOp::HCCL_REDUCE_SUM);
     EXPECT_EQ(hits00, hits08) << "AG 多层 [0]==0 与 [0]>1 命中集须一致（NE 忠实）";
     ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::AICPU, mesh00, k256KB, "AG·r32·[0]==0·256KB");
     ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::AICPU, mesh00, 2U * k1MB, "AG·r32·[0]==0·2MB");
@@ -771,7 +809,7 @@ TEST(PatternDifferential, ZeroInstNumDegenerateShapes)
     ExpectDifferential(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::DPU, mesh00, k256KB, "RS·r32·[0]==0·DPU·256KB");
 }
 
-// AllToAll 元素边界（ELEMENT 度量 dtypeSize 参数化，INT8/FP16/INT32 三态）：{400,512,513}
+// AllToAll 元素边界（ELEMENT 度量按 dtype 字节宽参数化，INT8/FP16/INT32 三态）：{400,512,513}
 // 元素 × AICPU（元素分界：Concurrent 是 >512 元素、UBX 是 <=512）与 CCU（字节分界：
 // Concurrent 是 >512 字节、MultiJetty 是 <=512 字节）两侧。INT8 时元素==字节两分界重合
 // （400/512 → MultiJetty|UBX、513 → Concurrent|Concurrent）；FP16/INT32 时字节分界左移
@@ -816,7 +854,7 @@ TEST(PatternDifferential, ShapeDMoreDegenerateCheckShapes)
 
 // 多层 CLOS（AG/RS MultiLink 的 ×E/×F 路径）：RS 两层 CLOS 的 ExcludeE 展开五形
 // （E1 不对称/E2 仅 L0 对称/E3a 每模块卡数<8/E3b >8/E4 =8 且非 uboe）+ 对称+8+uboe 的
-// pipeline 阻断形（normal NOT_MATCH，并集只剩特殊类型的 AicpuReduceNHR——×E 展开的完备
+// pipeline 阻断形（normal 普通点 NOT_MATCH 双空、特殊点只剩 AicpuReduceNHR——×E 展开的完备
 // 排除即其可观测面）；三层 CLOS 的 ExcludeF 两形 + 对称+uboe 分流（卡数≠8 →
 // ParallelMesh1DNHR（该支不读 level0Topo）、卡数=8 → pipeline 阻断）；四层 CLOS 的 ×E1 +
 // pipeline 阻断；AG 两/三/四层 CLOS（无对称支，恒 MultiLink）；CCU 侧两层 CLOS 的
@@ -1001,12 +1039,12 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     // AR（9 数组）
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRPatterns, 41);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceParallelMeshNHRPatterns, 7);
-    EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshOneShotPatterns, 7);
-    EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshTwoShotPatterns, 11);
+    EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshOneShotPatterns, 9);
+    EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshTwoShotPatterns, 15);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshChunkTwoShotPatterns, 9);
     EXPECT_PATTERN_COUNT(kAicpuAllreduceParallelMeshNHRPciePatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllReducePipeLinePciePatterns, 2);
-    EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRAicpuReducePatterns, 5);
+    EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRAicpuReducePatterns, 10);
     EXPECT_PATTERN_COUNT(kCcuSchedAllReduceSoleMeshPatterns, 10);
 
     // RS（18 数组）
@@ -1014,13 +1052,13 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kInsReduceScatterParallelMesh1DNHRPatterns, 22);
     EXPECT_PATTERN_COUNT(kInsReduceScatterSequenceMesh1DNhrPatterns, 10);
     EXPECT_PATTERN_COUNT(kAicpuReduceScatterSoleNHRMultiLinkPatterns, 14);
-    EXPECT_PATTERN_COUNT(kInsReduceScatterMesh1DPatterns, 29);
+    EXPECT_PATTERN_COUNT(kInsReduceScatterMesh1DPatterns, 34);
     EXPECT_PATTERN_COUNT(kAicpuReduceScatterSoleMeshChunkPatterns, 26);
     EXPECT_PATTERN_COUNT(kAicpuReduceScatterConcurMeshNHRPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuReduceScatterParallelMeshNHRUBXPatterns, 1);
     EXPECT_PATTERN_COUNT(kInsReduceScatterParallelMesh1DNHRPciePatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuReduceScatterPipeLinePciePatterns, 2);
-    EXPECT_PATTERN_COUNT(kInsReduceScatterAicpuReduceNHRPatterns, 4);
+    EXPECT_PATTERN_COUNT(kInsReduceScatterAicpuReduceNHRPatterns, 8);
     EXPECT_PATTERN_COUNT(kInsReduceScatterSequenceMeshMeshDPUPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterSoleNHRPatterns, 6);
     EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterSoleMeshPatterns, 10);
@@ -1220,8 +1258,8 @@ TEST(PatternDifferential, OneLevelClosAndA2AFaces)
     const TopoInfoWithNetLayerDetails ubxEqual8 = MakeUbxEqualTopo(8U);
     const TopoInfoWithNetLayerDetails ubxPcieConn = MakeUbxCountTopo(4U, 4U, 4U, true);
 
-    // 单层 CLOS：四族 AICPU/CCU 的 CLOS 支（AR AICPU 正常类型 NOT_MATCH——SoleNHRMultiLink
-    // 未迁移，双 dtype 并集只剩 special 的 AicpuReduce）
+    // 单层 CLOS：四族 AICPU/CCU 的 CLOS 支（AR AICPU 普通点 NOT_MATCH 双空、特殊点
+    // 只剩 special 的 AicpuReduce——SoleNHRMultiLink 未迁移）
     ExpectDifferential(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::CCU, clos1, k256KB, "clos1·RS·CCU·256KB");
     ExpectDifferential(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::AICPU, clos1, k256KB, "clos1·RS·AICPU·256KB");
     ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, clos1, k256KB, "clos1·AG·CCU·256KB");
@@ -1307,8 +1345,8 @@ TEST(PatternDifferential, DispatchTableCoversRegisteredDimensions)
 // 解集须非空——对所有可行 r 皆空（如手误 GT 4MB ∧ LT 4MB 的常数矛盾）即病态合取，当场红。
 // 语义边界：selector 链存在对特定 r 自然掏空的忠实转录（AR TwoShot r=1 档、RS Chunk 相交支
 // r≥19 档（r³·256KB>1536MB 分界；r≥32 是 AR ChunkTwoShot 的 4GB 分界）——分支死亡被如实
-// 镜像，非病态），故断言取"∃r 非空"而非"∀r 非空"；dtypeSize 取
-// 正值 4（现网 ELEMENT 子句均为单条无合取，任意正 dtypeSize 下解集非空，参与求解即可）
+// 镜像，非病态），故断言取"∃r 非空"而非"∀r 非空"；dtype 取
+// FP32（字节宽 4；现网 ELEMENT 子句均为单条无合取，任意非零字节宽下解集非空，参与求解即可）
 TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 {
     const std::vector<AlgMetaRow> rows = AlgMetaRegistry::Instance().GetAll();
@@ -1330,7 +1368,8 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
             for (size_t j = 0; j < candidateCount && !satisfiable; ++j) {
                 uint64_t lo = 0;
                 uint64_t hi = 0;
-                satisfiable = ValidatePattern(pat, MakeBareRankTopo(candidates[j]), lo, hi, 4U);
+                satisfiable =
+                    ValidatePattern(pat, MakeBareRankTopo(candidates[j]), lo, hi, HcclDataType::HCCL_DATA_TYPE_FP32);
             }
             EXPECT_TRUE(satisfiable) << "registeredName=" << row.registeredName << " pattern[" << i
                                      << "] len 子句在声明 rank 域内无任何非空解（病态合取）";

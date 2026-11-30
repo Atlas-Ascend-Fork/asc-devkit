@@ -81,7 +81,7 @@ SelectorStatus AlltoAllAutoSelector::SelectMesh1DClosAlgo(
     bool isMeshNumEqualToClosNum = false;
     CHK_PRT_RET(
         CheckMeshNumEqualToClosNum(topoInfo, isMeshNumEqualToClosNum) != HCCL_SUCCESS,
-        HCCL_DEBUG("[AlltoAllAutoSelector] CheckMeshNumEqualToClosNum failed."), SelectorStatus::NOT_MATCH);
+        HCCL_WARNING("[AlltoAllAutoSelector] CheckMeshNumEqualToClosNum failed."), SelectorStatus::NOT_MATCH);
     if ((isMeshNumEqualToClosNum == true) && (topoInfo->userRankSize <= CONCURRENT_RANK_LIMIT) &&
         (dataSize > BIG_DATA_SIZE_LIMIT)) {
         selectAlgName = "CcuSchedAllToAllSoleMeshConcurrent";
@@ -104,7 +104,7 @@ SelectorStatus AlltoAllAutoSelector::SelectSingleLevelAlgo(
             return SelectorStatus::NOT_MATCH;
         }
         if (topoInfo->level0MeshType == Level0MeshType::TWO_DIE_NOT_REGULAR) {
-            HCCL_DEBUG("[AlltoAllAutoSelector][%s] TWO_DIE_NOT_REGULAR not match", __func__);
+            HCCL_WARNING("[AlltoAllAutoSelector][%s] TWO_DIE_NOT_REGULAR not match", __func__);
             return SelectorStatus::NOT_MATCH;
         }
         uint64_t dataSize = CalcDataSize(opParam, topoInfo);
@@ -127,7 +127,7 @@ SelectorStatus AlltoAllAutoSelector::SelectSingleLevelAlgo(
         HCCL_INFO("[AlltoAllAutoSelector][%s] Algo match[%s].", __func__, selectAlgName.c_str());
         return SelectorStatus::MATCH;
     }
-    HCCL_DEBUG("[Algo][AlltoAllAutoSelector] algo is not supported yet for ccu_schedule mode, reset to default.");
+    HCCL_WARNING("[Algo][AlltoAllAutoSelector] algo is not supported yet for ccu_schedule mode, reset to default.");
     return SelectorStatus::NOT_MATCH;
 }
 
@@ -185,12 +185,12 @@ SelectorStatus AlltoAllAutoSelector::SelectCcuScheduleAlgo(
     (void)configAlgMap;
     HCCL_DEBUG("[AlltoAllAutoSelector][%s] start, topoInfo levelNum[%u]", __func__, topoInfo->topoLevelNums);
     if (topoInfo->level2UbRtp) {
-        HCCL_INFO(
+        HCCL_WARNING(
             "[AlltoAllAutoSelector][%s] ccu schedule is not supported with level2UbRtp, reset to default.", __func__);
         return SelectorStatus::NOT_MATCH;
     }
     if (topoInfo->topoLevelNums >= TOPO_LEVEL_NUM_3) {
-        HCCL_INFO(
+        HCCL_WARNING(
             "[AlltoAllAutoSelector][%s] ccu schedule is not supported when topoLevelNums >= 3(levelNum[%u]), reset to "
             "default.",
             __func__, topoInfo->topoLevelNums);

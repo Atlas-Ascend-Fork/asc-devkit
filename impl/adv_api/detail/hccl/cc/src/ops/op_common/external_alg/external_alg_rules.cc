@@ -16,27 +16,6 @@
 
 namespace mc2_ops_hccl {
 
-namespace {
-constexpr u64 RS_2P_DETOUR_DATA_SIZE = 4ULL * 1024 * 1024;                 // 4MB
-constexpr u64 RS_1D_TWO_LEVEL_DATA_SIZE_THRESHOLD = 1536ULL * 1024 * 1024; // 1536MB
-} // namespace
-
-// 两层阈值取 RS 值 1536MB（AG 是 1GB；本条件仅 RS 候选消费）。
-// 拓扑面（twoLevelNet）已由 ZAxisDetour 的 TopoPattern 承载（spec D2，模式匹配先于谓词，
-// AND 交换律选名不变），谓词只留数据量条件。rank>=3 总量支虽被模式 rankSize={2,2} 在模式
-// 遮蔽不可达，谓词级保留保语义完整（CondZAxisAlignsWithHccl 覆盖）
-bool CondZAxis(const TopoInfoWithNetLayerDetails* topo, const OpParam& opParam)
-{
-    if (topo == nullptr) {
-        return false;
-    }
-    const u64 dataSize = opParam.DataDes.count * DATATYPE_SIZE_TABLE[opParam.DataDes.dataType];
-    if (topo->userRankSize == 2U && dataSize >= RS_2P_DETOUR_DATA_SIZE) {
-        return true;
-    }
-    return dataSize * topo->userRankSize > RS_1D_TWO_LEVEL_DATA_SIZE_THRESHOLD;
-}
-
 // COND_PEER_ONLY：与模板资源期守卫同口径的选名期预判。
 // 语义目标 = CcuTempKfcReduceScatterMesh1DMem2MemPeerOnly::CalcRes
 // "TP2 且 CalcChannelRequestMesh1D 恰建 1 条对端通道"（peer_only.cc "expected one peer
@@ -95,13 +74,6 @@ bool CondPeerOnly(const TopoInfoWithNetLayerDetails* topo, const OpParam& opPara
     return false; // 无层产出通道：模板 HCCL_E_INTERNAL，裸名同构失败，终态一致
 }
 
-// soft_reduce 优先级语义由"特化候选在前 + 裸名兜底"的排序自动成立
-bool CondSpecialDt(const TopoInfoWithNetLayerDetails* topo, const OpParam& opParam)
-{
-    (void)topo;
-    return Is64BitDataType(opParam.DataDes.dataType) || opParam.reduceType == HcclReduceOp::HCCL_REDUCE_PROD;
-}
-
 // DPU 行服务 CPU 引擎请求；AICPU 行兼容 AICPU_TS
 bool EngineMatch(AlgEngine candEngine, const OpParam& opParam)
 {
@@ -123,9 +95,7 @@ bool EngineMatch(AlgEngine candEngine, const OpParam& opParam)
 // 漏项（NoHole）全部编译期暴露。
 namespace {
 constexpr VariantCond VARIANT_COND_BINDING[VARIANT_COND_COUNT] = {
-    CondZAxis,     // COND_Z_AXIS
-    CondPeerOnly,  // COND_PEER_ONLY
-    CondSpecialDt, // COND_SPECIAL_DT
+    CondPeerOnly, // COND_PEER_ONLY
 };
 
 // 枚举新增槽位而内表漏填时尾部为 nullptr，编译期拦截
@@ -140,20 +110,16 @@ constexpr bool NoHole(const VariantCond* table, int count)
 }
 } // namespace
 
-static_assert(VARIANT_COND_BINDING[COND_Z_AXIS] == CondZAxis, "table binding drifted");
 static_assert(VARIANT_COND_BINDING[COND_PEER_ONLY] == CondPeerOnly, "table binding drifted");
-static_assert(VARIANT_COND_BINDING[COND_SPECIAL_DT] == CondSpecialDt, "table binding drifted");
 static_assert(NoHole(VARIANT_COND_BINDING, VARIANT_COND_COUNT), "variant cond binding has holes");
 
 const VariantCond VARIANT_COND_TABLE[VARIANT_COND_COUNT] = {
-    VARIANT_COND_BINDING[COND_Z_AXIS],
     VARIANT_COND_BINDING[COND_PEER_ONLY],
-    VARIANT_COND_BINDING[COND_SPECIAL_DT],
 };
 
 const char* VariantCondName(int id)
 {
-    static const char* NAMES[VARIANT_COND_COUNT] = {"COND_Z_AXIS", "COND_PEER_ONLY", "COND_SPECIAL_DT"};
+    static const char* NAMES[VARIANT_COND_COUNT] = {"COND_PEER_ONLY"};
     return (id >= 0 && id < VARIANT_COND_COUNT) ? NAMES[id] : "n/a";
 }
 } // namespace mc2_ops_hccl
