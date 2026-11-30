@@ -126,7 +126,7 @@
 | [unalign_store](reg_vector_compute/register_store/unalign_store.md) | 将`reg_tensor`中的指定数量元素连续搬出到非32字节对齐的UB地址，并提供收尾操作。 |
 | [舍入模式与饱和模式](reg_vector_compute/register_convert/rounding_mode.md) | 介绍寄存器类型转换的舍入规则、饱和与非饱和行为以及配置方法。 |
 | [cast](reg_vector_compute/register_convert/cast.md) | 转换寄存器数据类型，支持配置数据排布、舍入和饱和模式。 |
-| [trunc](reg_vector_compute/register_convert/trunc.md) | 将Mask选中的浮点元素向零取整，并保留原数据类型。 |
+| [trunc](reg_vector_compute/register_convert/trunc.md) | 按配置的舍入模式对Mask选中的浮点元素取整，并保留原数据类型。 |
 | [abs](reg_vector_compute/register_arith/abs.md) | 对源操作数逐元素计算绝对值。 |
 | [add_carry](reg_vector_compute/register_arith/add_carry.md) | 对源操作数逐元素执行带进位加法。 |
 | [exp](reg_vector_compute/register_arith/exp.md) | 对源操作数中的有效元素逐元素计算指数。 |

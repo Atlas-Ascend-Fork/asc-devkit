@@ -30,8 +30,12 @@ enum class merge_mode {
 dst = asc::te::experimental::fill<asc::te::experimental::merge_mode::merging>(dst, value, mask);
 ```
 
-以`fill`接口为例，zeroing和merging模式图示如下：
+以`fill`接口为例，zeroing和merging模式分别如下图所示。Tensor API通过`merge_mode`模板参数选择合并模式：`zeroing`模式下Mask未选中的元素置0，`merging`模式下Mask未选中的元素保留`dst`原值。
 
-**图1** zeroing/merging对比<a id="fig1"></a>
+**图1** zeroing模式<a id="fig1"></a>
 
-![](../../../../figures/zeroing_merging_comparison.png "zeroing/merging对比")
+![](../../../../figures/zeroing_tensor_api.svg "zeroing模式")
+
+**图2** merging模式<a id="fig2"></a>
+
+![](../../../../figures/merging_tensor_api.svg "merging模式")
