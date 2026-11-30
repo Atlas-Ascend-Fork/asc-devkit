@@ -308,8 +308,6 @@ __aicore__ inline void FixpipeImpl(const GlobalTensor<T>& dst, const LocalTensor
 {
     const Hardware srcScope = GetPhyType((TPosition)src.GetPosition());
     ASSERT(srcScope == Hardware::L1 && "Fixpipe src must be L1 Buffer");
-    const Hardware dstScope = GetPhyType((TPosition)dst.GetPosition());
-    ASSERT(dstScope == Hardware::GM && "Fixpipe GlobalTensor dst must be GM");
     FixpipeL1ToGmCal((__gm__ PrimT<T>*)dst.GetPhyAddr(), (__cbuf__ PrimT<U>*)src.GetPhyAddr(), params);
 }
 
@@ -319,8 +317,6 @@ __aicore__ inline void FixpipeImpl(
 {
     const Hardware srcScope = GetPhyType((TPosition)src.GetPosition());
     ASSERT(srcScope == Hardware::L1 && "Fixpipe src must be L1 Buffer");
-    const Hardware dstScope = GetPhyType((TPosition)dst.GetPosition());
-    ASSERT(dstScope == Hardware::GM && "Fixpipe GlobalTensor dst must be GM");
     FixpipeL1ToGmCal((__gm__ PrimT<T>*)dst.GetPhyAddr(), (__cbuf__ PrimT<U>*)src.GetPhyAddr(), params);
 }
 #endif // __NPU_ARCH__ 5101/5161/5165/5163
