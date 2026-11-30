@@ -43,6 +43,12 @@ execute_process(
 )
 find_package(Torch REQUIRED HINTS ${TORCH_CMAKE_PREFIX_PATH})
 
+find_library(TORCH_PYTHON_LIBRARY torch_python
+             HINTS "${TORCH_INSTALL_PREFIX}" PATH_SUFFIXES lib lib64 NO_DEFAULT_PATH)
+if(NOT TORCH_PYTHON_LIBRARY)
+    message(FATAL_ERROR "Failed to locate libtorch_python under ${TORCH_INSTALL_PREFIX}")
+endif()
+
 execute_process(
     COMMAND ${CMAKE_COMMAND} -E env ASCEND_SLOG_PRINT_TO_STDOUT=0
             ${Python3_EXECUTABLE} -c "import os, torch_npu; print(os.path.dirname(torch_npu.__file__))"
@@ -71,6 +77,7 @@ target_include_directories(ascendc_ops PRIVATE
 
 target_link_libraries(ascendc_ops PRIVATE
     ${TORCH_LIBRARIES}
+    ${TORCH_PYTHON_LIBRARY}
     torch_npu
 )
 
