@@ -762,18 +762,18 @@ Reg矢量计算接口在边界值输入下，有两类输出结果：
 | float | -3.4028235e+38 (MIN) | -3.4028235e+38（MIN） | inf | inf |
 | float | -3.4028235e+38 (MIN) | 3.4028235e+38（MAX） | -inf | -inf |
 | float | -3.4028235e+38 (MIN) | 0.0 | -0.0 | -0.0 |
-| float | -3.4028235e+38 (MIN) | 0.0 | -0.0 | -0.0 |
+| float | -3.4028235e+38 (MIN) | -0.0 | 0.0 | 0.0 |
 | float | -3.4028235e+38 (MIN) | nan | nan | nan |
 | float | -3.4028235e+38 (MIN) | inf | -inf | -inf |
 | float | -3.4028235e+38 (MIN) | -inf | inf | inf |
 | float | 3.4028235e+38 (MAX) | 3.4028235e+38（MAX） | inf | inf |
 | float | 3.4028235e+38 (MAX) | 0.0 | 0.0 | 0.0 |
-| float | 3.4028235e+38 (MAX) | 0.0 | 0.0 | 0.0 |
+| float | 3.4028235e+38 (MAX) | -0.0 | -0.0 | -0.0 |
 | float | 3.4028235e+38 (MAX) | nan | nan | nan |
 | float | 3.4028235e+38 (MAX) | inf | inf | inf |
 | float | 3.4028235e+38 (MAX) | -inf | -inf | -inf |
 | float | 0.0 | 0.0 | 0.0 | 0.0 |
-| float | 0.0 | 0.0 | 0.0 | 0.0 |
+| float | 0.0 | -0.0 | -0.0 | -0.0 |
 | float | 0.0 | nan/inf/-inf | nan | nan |
 | float | -0.0 | 0.0 | -0.0 | -0.0 |
 | float | -0.0 | nan/inf/-inf | nan | nan |
