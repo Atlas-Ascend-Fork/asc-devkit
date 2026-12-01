@@ -43,7 +43,17 @@
 
 根据所选的低位模式或高位模式，将源操作数src的偶数位bit，提取到目的操作数dst的低半部分或高半部分。
 
-![Pack示意图](../../../../figures/reg_pack.png)
+> [!NOTE]说明
+> - 当`part`为`HighLowPart::LOWEST`时，目的操作数的高半部分置为0。
+> - 当`part`为`HighLowPart::HIGHEST`时，目的操作数的低半部分置为0。
+
+**图1**  Pack低位模式示意图
+
+![Pack低位模式示意图](../../../../figures/svg/maskreg_pack_to_low.drawio.svg)
+
+**图2**  Pack高位模式示意图
+
+![Pack高位模式示意图](../../../../figures/svg/maskreg_pack_to_high.drawio.svg)
 
 ## 函数原型<a name="section620mcpsimp"></a>
 

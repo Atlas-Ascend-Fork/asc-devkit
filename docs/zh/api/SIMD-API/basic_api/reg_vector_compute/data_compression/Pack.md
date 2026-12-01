@@ -47,9 +47,18 @@
 
 将源操作数srcReg中的元素选取低8位（对于b16类型）、低16位（对于b32类型）、低32位（对于b64类型）写入dstReg的低半部分或高半部分。
 
-**图 1**  Pack示意图
+> [!NOTE]说明
+> - 源操作数为b16或b32类型时，当`part`为`HighLowPart::LOWEST`时，目的操作数的高半部分行为未定义；当`part`为`HighLowPart::HIGHEST`时，目的操作数的低半部分行为未定义。
+> - 源操作数为b64类型且`regTrait`为`RegTraitNumOne`时，未写入压缩结果的另一半部分置为0。
+> - 源操作数为b64类型且`regTrait`为`RegTraitNumTwo`时，仅支持`HighLowPart::LOWEST`模式，选取的低32位数据写满目的寄存器。
 
-![Pack](../../../../figures/reg_pack_1.png)
+**图1**  Pack低位模式示意图（以uint16_t压缩为uint8_t为例）
+
+![Pack低位模式示意图](../../../../figures/svg/reg_pack_to_low.drawio.svg)
+
+**图2**  Pack高位模式示意图（以uint16_t压缩为uint8_t为例）
+
+![Pack高位模式示意图](../../../../figures/svg/reg_pack_to_high.drawio.svg)
 
 ## 函数原型<a name="section620mcpsimp"></a>
 
