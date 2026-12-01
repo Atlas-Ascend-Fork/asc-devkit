@@ -574,6 +574,7 @@ static void test_host_c_api_reg_compute_16()
     using ::asc_min_scalar;
     using ::asc_mul;
     using ::asc_mul_scalar;
+    using ::asc_mul_scalar_float2half_rna;
     using ::asc_mull;
     using ::asc_muls;
     using ::asc_muls_v2;

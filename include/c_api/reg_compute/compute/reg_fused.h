@@ -49,19 +49,19 @@ __simd_callee__ inline void asc_axpy(vector_half& dst, vector_half src, half val
 
 __simd_callee__ inline void asc_axpy(vector_float& dst, vector_float src, float value, vector_bool mask);
 
-__simd_callee__ inline void asc_mul_scalar_float2half_rn(
+__simd_callee__ inline void asc_mul_scalar_float2half_rna(
     vector_half& dst, vector_float src, float value, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
-__simd_callee__ inline void asc_mul_scalar_float2half_rn(
+__simd_callee__ inline void asc_mul_scalar_float2half_rna(
     vector_half& dst, vector_float src, float value, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
-__simd_callee__ inline vector_half asc_mul_scalar_float2half_rn(
+__simd_callee__ inline vector_half asc_mul_scalar_float2half_rna(
     vector_float src, float value, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
-__simd_callee__ inline vector_half asc_mul_scalar_float2half_rn(
+__simd_callee__ inline vector_half asc_mul_scalar_float2half_rna(
     vector_float src, float value, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
@@ -175,10 +175,30 @@ __simd_callee__ inline vector_bfloat16_t asc_fnms(
 __simd_callee__ inline vector_float asc_fnms(vector_float src0, vector_float src1, vector_float src2, vector_bool mask);
 #endif
 
-ASC_DEPRECATED(9.2.0, "2027/09/07", asc_mul_scalar_float2half_rn)
+ASC_DEPRECATED(9.3.0, "2027/11/02", asc_mul_scalar_float2half_rna)
+__simd_callee__ inline void asc_mul_scalar_float2half_rn(
+    vector_half& dst, vector_float src, float value, vector_bool mask,
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+
+ASC_DEPRECATED(9.3.0, "2027/11/02", asc_mul_scalar_float2half_rna)
+__simd_callee__ inline void asc_mul_scalar_float2half_rn(
+    vector_half& dst, vector_float src, float value, vector_bool mask,
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+
+ASC_DEPRECATED(9.3.0, "2027/11/02", asc_mul_scalar_float2half_rna)
+__simd_callee__ inline vector_half asc_mul_scalar_float2half_rn(
+    vector_float src, float value, vector_bool mask,
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+
+ASC_DEPRECATED(9.3.0, "2027/11/02", asc_mul_scalar_float2half_rna)
+__simd_callee__ inline vector_half asc_mul_scalar_float2half_rn(
+    vector_float src, float value, vector_bool mask,
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+
+ASC_DEPRECATED(9.2.0, "2027/09/07", asc_mul_scalar_float2half_rna)
 __simd_callee__ inline void asc_muls(vector_half& dst, vector_float src, float value, vector_bool mask);
 
-ASC_DEPRECATED(9.2.0, "2027/09/07", asc_mul_scalar_float2half_rn)
+ASC_DEPRECATED(9.2.0, "2027/09/07", asc_mul_scalar_float2half_rna)
 __simd_callee__ inline void asc_muls_v2(vector_half& dst, vector_float src, float value, vector_bool mask);
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_exp_sub_half2float)
