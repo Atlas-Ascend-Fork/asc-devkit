@@ -31,6 +31,10 @@
 
 该接口能够将矩阵从Global Memory连续搬运至L1 Buffer（TPosition为A1/B1），数据搬运时格式和内容保持不变。
 
+<!-- npu="950" id24 -->
+针对Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id24 -->
+
 ## 函数原型<a id="zh-cn_topic_0000002535739034_section82039854412"></a>
 
 ```cpp

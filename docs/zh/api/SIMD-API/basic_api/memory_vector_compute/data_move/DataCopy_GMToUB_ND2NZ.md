@@ -36,6 +36,10 @@
 - Global Memory -> UB
     - GM -> VECIN
 
+<!-- npu="950" id29 -->
+针对Ascend 950PR&950DT系列产品，该接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
+<!-- end id29 -->
+
 ## 函数原型<a name="section1954364615315"></a>
 
 - 不支持enableSmallC0模式

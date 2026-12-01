@@ -31,6 +31,10 @@
 
 该接口主要实现将矩阵从Global Memory搬运至L1 Buffer（TPosition为A1/B1），并支持在数据搬运时进行ND到NZ格式的转换。
 
+<!-- npu="950" id26 -->
+针对Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id26 -->
+
 ND到NZ的格式转换等价于DN到ZN的格式转换，如[图1](#zh-cn_topic_0000002566538879_fig444462417355)。
 
 **图1** ND2NZ与DN2ZN示意图<a id="zh-cn_topic_0000002566538879_fig444462417355"></a>

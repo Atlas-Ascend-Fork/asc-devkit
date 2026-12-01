@@ -69,6 +69,7 @@ __aicore__ inline void SetAtomicMin()
 <!-- end id3 -->
 
 - 使用完后，建议通过[DisableDmaAtomic](DisableDmaAtomic.md)关闭原子最小操作，以免影响后续相关功能。
+- 对于UB/L0C Buffer/L1 Buffer->GM通路涉及的数据搬运接口，当目的地址为经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存时，仅支持普通写入，不支持原子写入，因此不能配合本接口使用。
 - 该接口执行前不会自动清零GM数据。开发者需根据算子逻辑判断是否清零，如需清零，请在执行前手动完成。
 - SetAtomicMin内部已集成与[SetAtomicType](SetAtomicType.md)相同的功能。建议调用上述接口时，通过设置模板参数显式指定原子操作的数据类型，无需额外调用SetAtomicType接口。
 <!-- npu="A3,910b" id4 -->

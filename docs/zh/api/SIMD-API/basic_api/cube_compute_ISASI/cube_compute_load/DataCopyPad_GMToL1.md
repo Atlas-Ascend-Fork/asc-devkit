@@ -31,6 +31,10 @@
 
 该接口提供从Global Memory到L1 Buffer的数据非对齐搬运功能，可以根据开发者的需要自行填充数据。
 
+<!-- npu="950" id11 -->
+针对Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id11 -->
+
 ## 函数原型<a name="section620mcpsimp"></a>
 
 ```cpp

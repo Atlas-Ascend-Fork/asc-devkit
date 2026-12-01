@@ -31,6 +31,10 @@
 
 随路格式转换数据搬运，适用于在搬运时进行DN到NZ格式的转换。数据从Global Memory搬运至L1 Buffer（TPosition为A1/B1），搬运过程中完成DN->NZ格式转换。
 
+<!-- npu="950" id16 -->
+针对Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id16 -->
+
 DN到NZ的格式转换等价于ND到ZN的格式转换，如下图所示：
 
 **图1** DN到NZ格式转换示意图

@@ -561,7 +561,7 @@
 | [AtomicAdd](atomic_operations/AtomicAdd.md) | 调用该接口后，可在指定GM地址上进行原子加操作。 |
 | [AtomicMin](atomic_operations/AtomicMin.md) | 调用该接口后，可在指定GM地址上进行原子比较取小操作。 |
 | [AtomicMax](atomic_operations/AtomicMax.md) | 调用该接口后，可在指定GM地址上进行原子取大操作。 |
-| [AtomicCas](atomic_operations/AtomicCas.md) | 调用该接口后，可在指定GM地址上进行原子比较，如果和value1相等，则把value2的值赋值到GM上；如果和value1不相等，则GM上的值不变。 |
+| [AtomicCas](atomic_operations/AtomicCas.md) | CAS是Compare and Swap的缩写，表示比较并交换。在指定GM地址上进行原子比较并交换操作：如果该地址上的旧值与`value1`相等，则将`value2`写入该地址；否则保持不变。返回该地址修改前的值。 |
 | [AtomicExch](atomic_operations/AtomicExch.md) | 在GM内存中执行原子交换操作。具体来说，它读取指定GM地址上的数据，并将新的值存储回同一地址。函数返回旧值。 |
 
 ## 调试接口
