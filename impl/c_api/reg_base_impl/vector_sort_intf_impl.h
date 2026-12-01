@@ -60,6 +60,25 @@ __aicore__ inline void asc_mrgsort4(
     }
 }
 
+__aicore__ inline void asc_get_vms4_sr(uint16_t sorted_num[4])
+{
+    if ASC_IS_AIV {
+        const uint64_t mrg_sort_result = static_cast<uint64_t>(get_vms4_sr());
+        constexpr uint64_t result_mask = 0xFFFF;
+        // VMS4_SR[15:0], number of finished region proposals in list0
+        sorted_num[0] = static_cast<uint16_t>(mrg_sort_result & result_mask);
+        constexpr uint32_t sort_list_1_bit = 16;
+        // VMS4_SR[31:16], number of finished region proposals in list1
+        sorted_num[1] = static_cast<uint16_t>((mrg_sort_result >> sort_list_1_bit) & result_mask);
+        constexpr uint32_t sort_list_2_bit = 32;
+        // VMS4_SR[47:32], number of finished region proposals in list2
+        sorted_num[2] = static_cast<uint16_t>((mrg_sort_result >> sort_list_2_bit) & result_mask);
+        constexpr uint32_t sort_list_3_bit = 48;
+        // VMS4_SR[63:48], number of finished region proposals in list3
+        sorted_num[3] = static_cast<uint16_t>((mrg_sort_result >> sort_list_3_bit) & result_mask);
+    }
+}
+
 #endif
 
 #if defined(UNDEF_ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS_ASCENDC)
