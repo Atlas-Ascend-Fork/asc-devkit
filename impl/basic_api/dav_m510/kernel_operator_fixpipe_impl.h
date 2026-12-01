@@ -537,41 +537,73 @@ __aicore__ inline void CheckFixpipeQuantParams(const FixpipeParamsArch3510<confi
 {
     if (params.quantPre == QuantMode_t::NoQuant) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, float>, Tuple<int32_t, int32_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is NoQuant, src and dst must be both "
+                "float or both int32_t.");
         });
     } else if (
         params.quantPre == QuantMode_t::F322F16 || params.quantPre == QuantMode_t::QF322F16_PRE ||
         params.quantPre == QuantMode_t::VQF322F16_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, half>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is F322F16 / QF322F16_PRE / "
+                "VQF322F16_PRE, src and dst must be float and half, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (
         params.quantPre == QuantMode_t::F322BF16 || params.quantPre == QuantMode_t::QF322BF16_PRE ||
         params.quantPre == QuantMode_t::VQF322BF16_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, bfloat16_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is F322BF16 / QF322BF16_PRE / "
+                "VQF322BF16_PRE, src and dst must be float and bfloat16_t, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::DEQF16 || params.quantPre == QuantMode_t::VDEQF16) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<int32_t, half>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is DEQF16 / VDEQF16, src and dst must "
+                "be int32_t and half, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::QF322B8_PRE || params.quantPre == QuantMode_t::VQF322B8_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, int8_t>, Tuple<float, uint8_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is QF322B8_PRE / VQF322B8_PRE, src "
+                "and dst must be float and int8_t / uint8_t, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::REQ8 || params.quantPre == QuantMode_t::VREQ8) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<int32_t, int8_t>, Tuple<int32_t, uint8_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is REQ8 / VREQ8, src and dst must be "
+                "int32_t and int8_t / uint8_t, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (
         params.quantPre == QuantMode_t::QF322HIF8_PRE || params.quantPre == QuantMode_t::VQF322HIF8_PRE ||
         params.quantPre == QuantMode_t::QF322HIF8_PRE_HYBRID || params.quantPre == QuantMode_t::VQF322HIF8_PRE_HYBRID) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, hifloat8_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is QF322HIF8_PRE / VQF322HIF8_PRE / "
+                "QF322HIF8_PRE_HYBRID / VQF322HIF8_PRE_HYBRID, src and dst must be float and hifloat8_t, current "
+                "quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::QS322BF16_PRE || params.quantPre == QuantMode_t::VQS322BF16_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<int32_t, bfloat16_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is QS322BF16_PRE / VQS322BF16_PRE, "
+                "src and dst must be int32_t and bfloat16_t, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     }
 }
@@ -601,7 +633,9 @@ __aicore__ inline void CheckFixpipeParams(__cc__ SrcT* src, const FixpipeParamsA
     if (params.preReluMode == ReluMode::SCALAR_RELU || params.preReluMode == ReluMode::VECTOR_RELU ||
         params.preReluMode == ReluMode::NORMAL_RELU) {
         ASCENDC_ASSERT(!(params.reluEn == true), {
-            KERNEL_LOG(KERNEL_ERROR, "When preReluMode is enabled, reluEn must be true.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "When preReluMode is enabled, reluEn must be false, current value is %d",
+                static_cast<int32_t>(params.reluEn));
         });
     }
     constexpr uint32_t L0C_SRC_ALIGN = 16 * sizeof(float); // src must align with 16 elements, each of them is F32 / S32
@@ -682,7 +716,7 @@ __aicore__ inline void CheckFixpipeL0C2UBParam(
     CheckFixpipeParams<DstT, SrcT, config>(src, params);
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     uint64_t dstAbsAddr = dst - (DstT*)(GetTPipePtr()->GetBaseAddr(int8_t(TPosition::VECCALC)));
-    ASCENDC_ASSERT((dstAbsAddr % ONE_BLK_SIZE == 0), {
+    ASCENDC_ASSERT((dstAbsAddr * sizeof(DstT) % ONE_BLK_SIZE == 0), {
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check dst start address alignment in Fixpipe, current offset is %llu, required alignment "
@@ -699,7 +733,7 @@ __aicore__ inline void CheckFixpipeL0C2L1Param(
     CheckFixpipeParams<DstT, SrcT, config>(src, params);
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     uint64_t dstAbsAddr = dst - (DstT*)(GetTPipePtr()->GetBaseAddr(int8_t(TPosition::C1)));
-    ASCENDC_ASSERT((dstAbsAddr % ONE_BLK_SIZE == 0), {
+    ASCENDC_ASSERT((dstAbsAddr * sizeof(DstT) % ONE_BLK_SIZE == 0), {
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check dst start address alignment in Fixpipe, current offset is %llu, required alignment "

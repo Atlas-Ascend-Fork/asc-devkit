@@ -160,26 +160,36 @@ __aicore__ inline void CheckCommonFixpipeParam(__cc__ U* src, const FixpipeParam
     if constexpr (IsSameType<U, float>::value && SupportType<T, int8_t, uint8_t>()) {
         ASCENDC_ASSERT((params.quantPre == QuantMode_t::QF322B8_PRE || params.quantPre == QuantMode_t::VQF322B8_PRE), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check quantPre value in Fixpipe, when src is float, dst is "
-                              "int8_t / uint8_t, supported values are QF322B8_PRE and VQF322B8_PRE");
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when src is float, dst is "
+                "int8_t / uint8_t, supported values are QF322B8_PRE and VQF322B8_PRE, "
+                "current value is %d",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if constexpr (IsSameType<U, float>::value && IsSameType<T, half>::value) {
         ASCENDC_ASSERT((params.quantPre == QuantMode_t::F322F16), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check quantPre "
-                              "value in Fixpipe, when src is float, dst is half, supported value is F322F16");
+                KERNEL_ERROR,
+                "Failed to check quantPre "
+                "value in Fixpipe, when src is float, dst is half, supported value is F322F16, "
+                "current value is %d",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if constexpr (IsSameType<U, int32_t>::value && SupportType<T, int8_t, uint8_t>()) {
         ASCENDC_ASSERT((params.quantPre == QuantMode_t::REQ8 || params.quantPre == QuantMode_t::VREQ8), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check quantPre value in Fixpipe, when src is int32_t, dst is "
-                              "int8_t / uint8_t, supported values are REQ8 and VREQ8");
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when src is int32_t, dst is "
+                "int8_t / uint8_t, supported values are REQ8 and VREQ8, current value is %d",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if constexpr (IsSameType<U, int32_t>::value && IsSameType<T, half>::value) {
         ASCENDC_ASSERT((params.quantPre == QuantMode_t::DEQF16 || params.quantPre == QuantMode_t::VDEQF16), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check quantPre value in Fixpipe, when src is int32_t, dst is half, "
-                              "supported values are DEQF16 and VDEQF16");
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when src is int32_t, dst is half, "
+                "supported values are DEQF16 and VDEQF16, current value is %d",
+                static_cast<int32_t>(params.quantPre));
         });
     }
 #endif
@@ -202,14 +212,20 @@ __aicore__ inline void CheckFixpipeL0C2UBParam(__ubuf__ T* dst, __cc__ U* src, c
     if constexpr (IsSameType<U, float>::value && IsSameType<T, float>::value) {
         ASCENDC_ASSERT((params.quantPre == QuantMode_t::NoQuant), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check quantPre "
-                              "value in Fixpipe, when src is float, dst is float, supported value is NoQuant");
+                KERNEL_ERROR,
+                "Failed to check quantPre "
+                "value in Fixpipe, when src is float, dst is float, supported value is NoQuant, "
+                "current value is %d",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if constexpr (IsSameType<U, int32_t>::value && IsSameType<T, int32_t>::value) {
         ASCENDC_ASSERT((params.quantPre == QuantMode_t::NoQuant), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check quantPre "
-                              "value in Fixpipe, when src is int32_t, dst is int32_t, supported value is NoQuant");
+                KERNEL_ERROR,
+                "Failed to check quantPre "
+                "value in Fixpipe, when src is int32_t, dst is int32_t, supported value is NoQuant, "
+                "current value is %d",
+                static_cast<int32_t>(params.quantPre));
         });
     }
     if (params.isChannelSplit) {
@@ -233,7 +249,7 @@ __aicore__ inline void CheckFixpipeL0C2L1Param(__cbuf__ T* dst, __cc__ U* src, c
     CheckCommonFixpipeParam<T, U, config>(src, params);
 #if ASCENDC_CPU_DEBUG
     uint64_t dstAbsAddr = dst - (T*)(GetTPipePtr()->GetBaseAddr(int8_t(TPosition::A1)));
-    ASCENDC_ASSERT((dstAbsAddr % ONE_BLK_SIZE == 0), {
+    ASCENDC_ASSERT((dstAbsAddr * sizeof(T) % ONE_BLK_SIZE == 0), {
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check dstLocal start "
@@ -272,14 +288,20 @@ __aicore__ inline void CheckFixpipeL0C2GMParam(__gm__ T* dst, __cc__ U* src, con
     if constexpr (IsSameType<U, float>::value && IsSameType<T, float>::value) {
         ASCENDC_ASSERT((params.quantPre == QuantMode_t::NoQuant), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check quantPre "
-                              "value in Fixpipe, when src is float, dst is float, supported value is NoQuant");
+                KERNEL_ERROR,
+                "Failed to check quantPre "
+                "value in Fixpipe, when src is float, dst is float, supported value is NoQuant, "
+                "current value is %d",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if constexpr (IsSameType<U, int32_t>::value && IsSameType<T, int32_t>::value) {
         ASCENDC_ASSERT((params.quantPre == QuantMode_t::NoQuant), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check quantPre "
-                              "value in Fixpipe, when src is int32_t, dst is int32_t, supported value is NoQuant");
+                KERNEL_ERROR,
+                "Failed to check quantPre "
+                "value in Fixpipe, when src is int32_t, dst is int32_t, supported value is NoQuant, "
+                "current value is %d",
+                static_cast<int32_t>(params.quantPre));
         });
     }
     if (params.isChannelSplit) {

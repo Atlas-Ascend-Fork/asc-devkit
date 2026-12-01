@@ -443,49 +443,89 @@ __aicore__ inline void CheckFixpipeQuantParams(const FixpipeParamsArch3510<confi
 {
     if (params.quantPre == QuantMode_t::NoQuant) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, float>, Tuple<int32_t, int32_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is NoQuant, src and dst must be both "
+                "float or both int32_t.");
         });
     } else if (
         params.quantPre == QuantMode_t::F322F16 || params.quantPre == QuantMode_t::QF322F16_PRE ||
         params.quantPre == QuantMode_t::VQF322F16_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, half>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is F322F16 / QF322F16_PRE / "
+                "VQF322F16_PRE, src and dst must be float and half, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (
         params.quantPre == QuantMode_t::F322BF16 || params.quantPre == QuantMode_t::QF322BF16_PRE ||
         params.quantPre == QuantMode_t::VQF322BF16_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, bfloat16_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is F322BF16 / QF322BF16_PRE / "
+                "VQF322BF16_PRE, src and dst must be float and bfloat16_t, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::DEQF16 || params.quantPre == QuantMode_t::VDEQF16) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<int32_t, half>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is DEQF16 / VDEQF16, src and dst must "
+                "be int32_t and half, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::QF322B8_PRE || params.quantPre == QuantMode_t::VQF322B8_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, int8_t>, Tuple<float, uint8_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is QF322B8_PRE / VQF322B8_PRE, src "
+                "and dst must be float and int8_t / uint8_t, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::REQ8 || params.quantPre == QuantMode_t::VREQ8) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<int32_t, int8_t>, Tuple<int32_t, uint8_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is REQ8 / VREQ8, src and dst must be "
+                "int32_t and int8_t / uint8_t, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::QF322FP8_PRE || params.quantPre == QuantMode_t::VQF322FP8_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, fp8_e4m3fn_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is QF322FP8_PRE / VQF322FP8_PRE, src "
+                "and dst must be float and fp8_e4m3fn_t, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (
         params.quantPre == QuantMode_t::QF322HIF8_PRE || params.quantPre == QuantMode_t::VQF322HIF8_PRE ||
         params.quantPre == QuantMode_t::QF322HIF8_PRE_HYBRID || params.quantPre == QuantMode_t::VQF322HIF8_PRE_HYBRID) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, hifloat8_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is QF322HIF8_PRE / VQF322HIF8_PRE / "
+                "QF322HIF8_PRE_HYBRID / VQF322HIF8_PRE_HYBRID, src and dst must be float and hifloat8_t, current "
+                "quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::QS322BF16_PRE || params.quantPre == QuantMode_t::VQS322BF16_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<int32_t, bfloat16_t>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is QS322BF16_PRE / VQS322BF16_PRE, "
+                "src and dst must be int32_t and bfloat16_t, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     } else if (params.quantPre == QuantMode_t::QF322F32_PRE || params.quantPre == QuantMode_t::VQF322F32_PRE) {
         ASCENDC_ASSERT((SupportType<Tuple<SrcT, DstT>, Tuple<float, float>>()), {
-            KERNEL_LOG(KERNEL_ERROR, "Failed to check quantPre value in Fixpipe");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Failed to check quantPre value in Fixpipe, when quantPre is QF322F32_PRE / VQF322F32_PRE, src "
+                "and dst must be float, current quantPre is %d.",
+                static_cast<int32_t>(params.quantPre));
         });
     }
 }
