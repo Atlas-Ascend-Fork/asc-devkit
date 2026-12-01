@@ -112,7 +112,7 @@ bfloat16x2_t __hfmax2_relu(const bfloat16x2_t x, const bfloat16x2_t y, const bfl
       <td>inf</td>
     </tr>
     <tr>
-      <td colspan="3">x、y、z为正常值, 结果&lt;0</td>
+      <td colspan="3">x、y、z为正常值，结果&lt;0</td>
       <td>0</td>
     </tr>
   </tbody>
