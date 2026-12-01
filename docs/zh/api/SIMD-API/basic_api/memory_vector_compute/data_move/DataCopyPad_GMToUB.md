@@ -103,7 +103,9 @@
 - 使用寄存器配置接口[SetPadValue](../data_move_aux_config/SetPadValue_ISASI.md)在接口外部设置需要填充的数据，此时DataCopyPadExtParams的参数isPad需要设置为false。
 
 
-该接口支持数据经PCIe通路搬运，PCIe通路允许Device直接访问Host端内存（或Host直接访问Device内存）。开启PCIe通路搬运时，该接口的各参数均可正常使用。完整使用样例请参考[pcie_through样例](https://gitcode.com/cann/cann-samples/tree/master/Samples/1_Features/hardware_features/pcie_through)。
+<!-- npu="950" id57 -->
+针对Ascend 950PR&950DT系列产品，该接口含mode参数的函数原型支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
+<!-- end id57 -->
 
 ## 函数原型<a name="section620mcpsimp"></a>
 

@@ -69,6 +69,7 @@ GM地址上做原子操作前的数据。
 
 ## 约束说明<a name="section24727811123"></a>
 
+- 本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行标量原子操作。
 - 毕昇编译器能够在一部分属于PIPE_S的接口与属于PIPE_V、PIPE_MTE2、PIPE_MTE3的接口之间自动插入同步（详见[使用约束](../sync_control/intra_core_sync/key_features.md#使用约束-1)）。但标量原子操作接口均不在该范围内，因此AtomicExch与搬运接口（属于PIPE_MTE2、PIPE_MTE3）在读写GM时存在数据依赖时，毕昇编译器无法自动插入同步，开发者需根据实际情况手动插入同步。
 - Scalar原子操作会绕过DCache，需要调用[DataCacheCleanAndInvalid](../cache_control/DataCacheCleanAndInvalid.md)接口确保GM与DCache的一致性。
 

@@ -29,7 +29,7 @@
 
 头文件路径为：`"basic_api/kernel_operator_atomic_intf.h"`。
 
-调用该接口后，可在指定GM地址上进行原子比较操作，读取`address`指向的GM地址上的旧值（`old_value`）与输入标量值`value1`进行比较：
+CAS是Compare and Swap的缩写，表示比较并交换。调用该接口后，可在指定GM地址上进行原子比较并交换操作，读取`address`指向的GM地址上的旧值（`old_value`）与输入标量值`value1`进行比较：
 
 - 如果相等，则将输入标量值`value2`写入GM地址；
 - 如果不相等，则GM地址上的值保持不变。
@@ -73,6 +73,7 @@ GM地址上做原子操作前的数据。
 
 ## 约束说明<a name="section24727811123"></a>
 
+- 本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行标量原子操作。
 - 毕昇编译器能够在一部分属于PIPE_S的接口与属于PIPE_V、PIPE_MTE2、PIPE_MTE3的接口之间自动插入同步（详见[使用约束](../sync_control/intra_core_sync/key_features.md#使用约束-1)）。但标量原子操作接口均不在该范围内，因此AtomicCas与搬运接口（属于PIPE_MTE2、PIPE_MTE3）在读写GM时存在数据依赖时，毕昇编译器无法自动插入同步，开发者需根据实际情况手动插入同步。
 - Scalar原子操作会绕过DCache，需要调用[DataCacheCleanAndInvalid](../cache_control/DataCacheCleanAndInvalid.md)接口确保GM与DCache的一致性。
 

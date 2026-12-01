@@ -36,6 +36,10 @@
 - Global Memory -> UB
     - GM -> VECIN
 
+<!-- npu="950" id19 -->
+针对Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id19 -->
+
 ## 函数原型<a name="section1954364615315"></a>
 
 - Global Memory -> UB，支持多维度搬运
