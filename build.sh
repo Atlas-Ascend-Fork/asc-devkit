@@ -430,6 +430,7 @@ set_options() {
       shift
       ;;
     -p|--cann_path)
+      require_option_value "$1" "$2"
       cann_path="$2"
       shift 2
       ;;
@@ -519,6 +520,7 @@ set_options() {
       shift
       ;;
     --cann_3rd_lib_path)
+      require_option_value "$1" "$2"
       CANN_3RD_LIB_PATH="$2"
       shift 2
       ;;
