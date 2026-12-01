@@ -9,7 +9,7 @@
 # --------------------------------------------------------------------------------------------
 
 # ==========================================================================================================
-# Target : AICPU ST（AllGather 首期）
+# Target : AICPU ST（AllGather / ReduceScatter / AllReduce）
 # 结构：utils 三库（aicpu_scenario=编排 / aicpu_executor=执行引擎 / aicpu_verifier=校验）
 #       + 本目录用例（framework/=框架自测，<原语>/=原语定制，依赖方向 mc2_aicpu → utils 单向）
 # 链路：InitOpParamByTiling → SelectAlgAndPrepareEngine → GetOpParamResCtx → AicpuStKernelRunner（kernel run 仿真）
@@ -20,6 +20,7 @@ set(HCCL_AICPU_ST_TARGET ascendc_ut_adv_api_aicpu_st)
 set(HCCL_MC2_AICPU_FRAMEWORK_DIR ${CMAKE_CURRENT_SOURCE_DIR}/framework)
 set(HCCL_MC2_AICPU_ALL_GATHER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/all_gather)
 set(HCCL_MC2_AICPU_REDUCE_SCATTER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/reduce_scatter)
+set(HCCL_MC2_AICPU_ALL_REDUCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/all_reduce)
 set(UTILS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../utils/src)
 set(CC_SRC ${ASCENDC_DIR}/impl/adv_api/detail/hccl/cc/src)
 
@@ -35,6 +36,8 @@ add_executable(
     ${UTILS_DIR}/aicpu_scenario/aicpu_kernel_runner.cc
     ${UTILS_DIR}/aicpu_executor/task_graph_executor.cc
     ${UTILS_DIR}/aicpu_verifier/aicpu_dag_checker.cc
+    ${HCCL_MC2_AICPU_ALL_REDUCE_DIR}/all_reduce_nhr_multilink_testcase.cpp
+    ${HCCL_MC2_AICPU_ALL_REDUCE_DIR}/all_reduce_clos_adapter.cc
     ${HCCL_MC2_AICPU_ALL_GATHER_DIR}/all_gather_testcase.cpp
     ${HCCL_MC2_AICPU_ALL_GATHER_DIR}/aicpu_all_gather.cc
     ${HCCL_MC2_AICPU_ALL_GATHER_DIR}/aicpu_all_gather_mesh1d_adapter.cc
@@ -57,6 +60,10 @@ target_include_directories(
     ${UTILS_DIR}/aicpu_scenario
     ${UTILS_DIR}/aicpu_executor
     ${UTILS_DIR}/aicpu_verifier
+    ${HCCL_MC2_AICPU_ALL_REDUCE_DIR}
+    ${CC_SRC}/ops/all_reduce/executor
+    ${CC_SRC}/ops/all_reduce/selector
+    ${CC_SRC}/ops/all_reduce/template/aicpu
     ${HCCL_MC2_AICPU_ALL_GATHER_DIR}
     ${HCCL_MC2_AICPU_REDUCE_SCATTER_DIR}
     ${CC_SRC}/common
@@ -103,6 +110,15 @@ target_link_libraries(
     pthread
     dl
 )
+
+# Raw RankGraph/window overrides are opt-in and local to the new AllReduce cases.
+foreach(symbol HcclRankGraphGetLayers HcclRankGraphGetTopoInstsByLayer
+    HcclRankGraphGetRanksByTopoInst HcclRankGraphGetTopoType HcclRankGraphGetEndpointNum
+    HcclRankGraphGetEndpointDesc HcclRankGraphGetLinks HcclRankGraphGetEndpointInfo
+    HcclRankGraphGetInstSizeListByLayer HcclRankGraphGetRanksByLayer HcclConfigGetInfo
+    GetHcommVersion aclrtGetDeviceInfo HcclSymWinGetPeerPointer)
+    target_link_options(${HCCL_AICPU_ST_TARGET} PRIVATE "-Wl,--wrap=${symbol}")
+endforeach()
 
 run_llt_test(
     TARGET ${HCCL_AICPU_ST_TARGET}

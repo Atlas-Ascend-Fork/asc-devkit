@@ -9,6 +9,7 @@
  */
 #include "all_reduce_auto_selector.h"
 #include "selector_registry.h"
+#include "all_reduce_nhr_multilink_utils.h"
 
 namespace mc2_ops_hccl {
 
@@ -133,10 +134,10 @@ SelectorStatus AllReduceAutoSelector::SelectAicpuAlgo(
                 selectAlgName = "AicpuAllReduceSoleNHR";
             }
         } else if (topoInfo->level0Topo == Level0Shape::CLOS) {
-            // hccl：AicpuAllReduceSoleNHRMultiLink；devkit 未迁移，返回 NOT_MATCH。
-            HCCL_WARNING(
-                "[AllReduceAutoSelector] hccl algo[AicpuAllReduceSoleNHRMultiLink] is not migrated to devkit.");
-            return SelectorStatus::NOT_MATCH;
+            if (!IsAllReduceNHRMultiLinkSupported(opParam, *topoInfo)) {
+                return SelectorStatus::NOT_MATCH;
+            }
+            selectAlgName = "AicpuAllReduceSoleNHRMultiLink";
         } else {
             return SelectorStatus::NOT_MATCH;
         }
@@ -259,10 +260,10 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpu(
         if (isDataTypeOrReduceTypeSpecial) {
             selectAlgName = "AicpuAllReduceSoleNHRAicpuReduce";
         } else {
-            // hccl：AicpuAllReduceSoleNHRMultiLink；devkit 未迁移，返回 NOT_MATCH。
-            HCCL_WARNING(
-                "[AllReduceAutoSelector] hccl algo[AicpuAllReduceSoleNHRMultiLink] is not migrated to devkit.");
-            return SelectorStatus::NOT_MATCH;
+            if (!IsAllReduceNHRMultiLinkSupported(opParam, *topoInfo)) {
+                return SelectorStatus::NOT_MATCH;
+            }
+            selectAlgName = "AicpuAllReduceSoleNHRMultiLink";
         }
     } else if (topoInfo->level0Topo == Level0Shape::MESH_1D_CLOS) {
         if (topoInfo->level0PcieMix) {

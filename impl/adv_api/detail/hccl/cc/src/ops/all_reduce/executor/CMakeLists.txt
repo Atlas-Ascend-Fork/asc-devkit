@@ -8,6 +8,9 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 target_sources(mc2_client PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/ins_v2_all_reduce_nhr_multilink_executor.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/topo_match_all_reduce_nhr_multilink.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/all_reduce_nhr_multilink_utils.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/ins_v2_all_reduce_sole_executor.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/ins_v2_all_reduce_parallel_executor.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/ins_v2_all_reduce_omnipipe_executor.cc

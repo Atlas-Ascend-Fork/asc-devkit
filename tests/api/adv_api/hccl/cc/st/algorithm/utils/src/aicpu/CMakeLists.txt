@@ -44,6 +44,11 @@ set(INCLUDE_LIST
     ${HCCL_DEV_BASE}/src/ops/reduce_scatter/template/ccu
     ${HCCL_DEV_BASE}/src/ops/reduce_scatter/template/ccu/kernel
 
+    ${HCCL_DEV_BASE}/src/ops/all_reduce
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/executor
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/selector
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/template/aicpu
+
     ${HCCL_DEV_BASE}/src/ops/all_gather
     ${HCCL_DEV_BASE}/src/ops/all_gather/executor
     ${HCCL_DEV_BASE}/src/ops/all_gather/selector
@@ -67,7 +72,31 @@ list(APPEND INCLUDE_LIST
     $ENV{ASCCOMM_PRIMITIVES_INCLUDE_DIR}
 )
 
+# Both archives follow the existing checker layout: EXECUTOR is whole-archived in AICPU ST,
+# KERNEL is lazily linked in other STs; no second copy is pulled into the same executable.
+set(HCCL_CHECKER_ALL_REDUCE_AICPU_SOURCES
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/executor/ins_v2_all_reduce_nhr_multilink_executor.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/executor/topo_match_all_reduce_nhr_multilink.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/executor/all_reduce_nhr_multilink_utils.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/template/aicpu/ins_temp_all_reduce_nhr_multilink.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/executor/ins_v2_all_reduce_sole_executor.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/executor/ins_v2_all_reduce_parallel_executor.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/executor/ins_v2_all_reduce_omnipipe_executor.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/template/aicpu/ins_temp_all_reduce_mesh_1D_two_shot.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/template/aicpu/ins_temp_all_reduce_mesh_1D_one_shot.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/template/aicpu/ins_temp_all_reduce_mesh_1D_two_shot_mesh_chunk.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/template/aicpu/ins_temp_all_reduce_aicpu_reduce_nhr.cc
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/template/aicpu/ins_temp_all_reduce_nhr.cc
+    # Required by the existing OmniPipe AllReduce registration's template vtables.
+    ${HCCL_DEV_BASE}/src/ops/op_common/omnipipe_data_slice_calc.cc
+    ${HCCL_DEV_BASE}/src/ops/reduce_scatter/template/aicpu/ins_temp_reduce_scatter_omnipipe_mesh_1D.cc
+    ${HCCL_DEV_BASE}/src/ops/reduce_scatter/template/aicpu/ins_temp_reduce_scatter_omnipipe_nhr.cc
+    ${HCCL_DEV_BASE}/src/ops/all_gather/template/aicpu/ins_temp_all_gather_omnipipe_mesh_1D.cc
+    ${HCCL_DEV_BASE}/src/ops/all_gather/template/aicpu/ins_temp_all_gather_omnipipe_nhr.cc
+)
+
 add_library(${HCCL_CHECKER_SELECTOR_TARGET} STATIC
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/selector/all_reduce_auto_selector.cc
     ${HCCL_DEV_BASE}/src/ops/all_gather/selector/all_gather_auto_selector.cc
     ${HCCL_DEV_BASE}/src/ops/reduce_scatter/selector/reduce_scatter_auto_selector.cc
     ${HCCL_DEV_BASE}/src/ops/all_to_all_v/selector/alltoall_auto_selector.cc
@@ -92,6 +121,7 @@ target_compile_definitions(${HCCL_CHECKER_SELECTOR_TARGET} PRIVATE
 )
 
 add_library(${HCCL_CHECKER_EXECUTOR_TARGET} STATIC
+    ${HCCL_CHECKER_ALL_REDUCE_AICPU_SOURCES}
     ${HCCL_DEV_BASE}/src/ops/op_common/topo/topo_match_pcie_mix.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/topo/topo_match_ubx_1d.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/topo/topo_match_base_v2.cc
@@ -142,6 +172,7 @@ target_compile_definitions(${HCCL_CHECKER_EXECUTOR_TARGET} PRIVATE
 )
 
 add_library(${HCCL_CHECKER_KERNEL_TARGET} STATIC
+    ${HCCL_CHECKER_ALL_REDUCE_AICPU_SOURCES}
     ${HCCL_DEV_BASE}/src/common/utils.cc
     # ${HCCL_DEV_BASE}/src/common/adapter_acl.cc
     ${HCCL_DEV_BASE}/src/common/config_log.cc
@@ -203,6 +234,7 @@ add_library(${HCCL_CHECKER_KERNEL_TARGET} STATIC
 )
 
 target_sources(${HCCL_CHECKER_KERNEL_TARGET} PRIVATE
+    ${HCCL_DEV_BASE}/src/ops/all_reduce/selector/all_reduce_auto_selector.cc
     ${HCCL_DEV_BASE}/src/common/param_check.cc
     ${HCCL_DEV_BASE}/src/common/alg_type.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/op_common.cc

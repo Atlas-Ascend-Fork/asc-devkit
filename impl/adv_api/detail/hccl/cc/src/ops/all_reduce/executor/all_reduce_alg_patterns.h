@@ -14,6 +14,21 @@
 
 namespace mc2_ops_hccl {
 
+// Executable eligibility for explicit sole[nhr.multi_channel]. Default selector priority is separate.
+constexpr u32 nhrMultiLinkPatternMaxLevels = 3;
+static const TopoPattern kAicpuAllReduceSoleNHRMultiLinkPatterns[] = {
+    TopoPattern()
+        .SetLevel({1, nhrMultiLinkPatternMaxLevels})
+        .SetLevel0(Level0Shape::CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
+};
+
+static_assert(
+    sizeof(kAicpuAllReduceSoleNHRMultiLinkPatterns) / sizeof(TopoPattern) == 1,
+    "AR NHR multi-link eligibility count drift");
+
 static const TopoPattern kAicpuAllReduceSoleNHRPatterns[] = {
     // Level1Nhr，层数 2
     TopoPattern()
