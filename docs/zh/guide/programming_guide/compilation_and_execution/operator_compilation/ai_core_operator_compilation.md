@@ -94,7 +94,7 @@ AI Core SIMD的基本编译流程如下：Host代码使用Host编译器编译成
 ```
 
 AI Core SIMT的基本编译流程如下：Host代码使用Host编译器编译成Host二进制，AI Core SIMT代码编译成SIMT二进制，先将SIMT二进制链接成Fatbin文件，再与Host二进制合并生成可执行二进制。
-![aicore simt编译流程示意图](../../../figures/aicore_simt_comilation.png)
+![aicore simt编译流程示意图](../../../figures/aicore_simt_compilation.png)
 
 ## 基本编译命令汇总
 

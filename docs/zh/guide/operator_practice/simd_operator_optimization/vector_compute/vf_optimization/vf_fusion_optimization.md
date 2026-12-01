@@ -202,7 +202,7 @@ class Kernel {
     __aicore__ inline void Compute(){
         AscendC::LocalTensor<T> xLocal = inQueueX.DeQue<T>();
         AscendC::LocalTensor<T> yLocal = outQueueY.AllocTensor<T>();
-        AscendC::DataCopy(yLocal, xLocal, inner * outter);
+        AscendC::DataCopy(yLocal, xLocal, inner * outer);
         uint64_t mask = 128;
         AscendC::Add(yLocal, xLocal, xLocal, mask, 4, { 1, 1, 1, 8, 8, 8 });
         AscendC::Mul(yLocal, yLocal, xLocal, mask, 4, { 1, 1, 1, 8, 8, 8 });
@@ -222,7 +222,7 @@ class Kernel {
     __aicore__ inline void Compute(){
         AscendC::LocalTensor<T> xLocal = inQueueX.DeQue<T>();
         AscendC::LocalTensor<T> yLocal = outQueueY.AllocTensor<T>();
-        AscendC::DataCopy(yLocal, xLocal, inner * outter);
+        AscendC::DataCopy(yLocal, xLocal, inner * outer);
         AscendC::Add(yLocal, xLocal, xLocal, count);
         AscendC::Mul(yLocal, yLocal, xLocal, count);
         outQueueY.EnQue<T>(yLocal);

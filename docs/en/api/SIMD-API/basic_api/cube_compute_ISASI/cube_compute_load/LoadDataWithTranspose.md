@@ -339,7 +339,7 @@ Transfer two block matrices from the L1 Buffer to the L0A Buffer, and skip the f
     - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
     - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
 
-    ![](../../../../figures/loaddatawithtrans_l12l0a_set_strat_pos.png)
+    ![](../../../../figures/loaddatawithtrans_l12l0a_set_start_pos.png)
 
 ### Non-contiguous Transfer<a id="zh-cn_topic_0000002543851571_section1750533101219"></a>
 

@@ -47,7 +47,7 @@ __aicore__ inline bool VacantInQue()
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 
--   true - 表示Queue未满，可以继续Enque操作
+-   true - 表示Queue未满，可以继续EnQue操作
 -   false - 表示Queue已满，不可以继续入队
 
 ## 调用示例<a name="section642mcpsimp"></a>
@@ -69,5 +69,5 @@ que.EnQue(tensor1);// 将tensor1加入VECOUT的Queue中
 que.EnQue(tensor2);// 将tensor2加入VECOUT的Queue中
 que.EnQue(tensor3);// 将tensor3加入VECOUT的Queue中
 que.EnQue(tensor4);// 将tensor4加入VECOUT的Queue中
-ret = que.VacantInQue(); // 返回为false,继续入队操作（Enque）将报错
+ret = que.VacantInQue(); // 返回为false,继续入队操作（EnQue）将报错
 ```

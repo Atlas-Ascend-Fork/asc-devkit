@@ -49,7 +49,7 @@ This API does not support [Tensor in-place operations](../../../../../guide/prog
 
 ## Return Value<a name="section640mcpsimp"></a>
 
--   **true** - The queue is not full, and **Enque** operations can continue.
+-   **true** - The queue is not full, and **EnQue** operations can continue.
 -   **false** - The queue is full, and no more enqueue operations are allowed.
 
 ## Example<a name="section642mcpsimp"></a>
@@ -71,5 +71,5 @@ que.EnQue(tensor1);// Add tensor1 to the VECOUT queue.
 que.EnQue(tensor2);// Add tensor2 to the VECOUT queue.
 que.EnQue(tensor3);// Add tensor3 to the VECOUT queue.
 que.EnQue(tensor4);// Add tensor4 to the VECOUT queue.
-ret = que.VacantInQue(); // returns false; continuing to enqueue (Enque) will report an error.
+ret = que.VacantInQue(); // returns false; continuing to enqueue (EnQue) will report an error.
 ```

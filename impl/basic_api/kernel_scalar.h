@@ -75,14 +75,14 @@ __aicore__ inline void GetUintDivMagicAndShiftImpl(T& magic, T& shift, T divisor
     if constexpr (std::is_same<T, uint32_t>::value) {
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
         ASCENDC_ASSERT(divisor <= ConstantsInternal::INT_32_MAX && divisor > 0, {
-            KERNEL_LOG(KERNEL_ERROR, "divisor shoule be in range (0, INT32_MAX]");
+            KERNEL_LOG(KERNEL_ERROR, "divisor should be in range (0, INT32_MAX]");
         });
 #endif
         magic = (1l << ConstantsInternal::BIT_32_LEN) * ((1l << shift) - divisor) / divisor + 1;
     } else if constexpr (std::is_same<T, uint64_t>::value) {
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
         ASCENDC_ASSERT(divisor <= ConstantsInternal::INT_64_MAX && divisor > 0, {
-            KERNEL_LOG(KERNEL_ERROR, "divisor shoule be in range (0, INT_64_MAX]");
+            KERNEL_LOG(KERNEL_ERROR, "divisor should be in range (0, INT_64_MAX]");
         });
 #endif
         uint64_t dividend = 0;

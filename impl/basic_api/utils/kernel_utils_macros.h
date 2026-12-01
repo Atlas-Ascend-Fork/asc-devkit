@@ -40,7 +40,7 @@
 #include "stub_fun.h"
 #endif // ASCENDC_CPU_DEBUG
 
-// this marco is used to define new array with dim
+// this macro is used to define new array with dim
 #define ASCENDC_SHAPE(dimValue, ...) \
     dimValue, (const uint32_t[]) { __VA_ARGS__ }
 

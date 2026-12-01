@@ -257,7 +257,7 @@ __aicore__ inline void DataCopyWithAtomic(__gm__ int32_t* dst, __ubuf__ int32_t*
 /***************内部定义time stamp id**************************
 定义值范围: 0x000 - 0xfff
 
-time stamp id按块分组，快说明如下:
+time stamp id按块分组，块说明如下:
 TIME_STAMP_WRAP: NPU套壳函数中的时间戳打点
 TIME_STAMP_TPIPE/BUFFER: TPIPE、BUFFER中的时间戳打点
 TIME_STAMP_MATMUL: MATMUL相关时间戳打点

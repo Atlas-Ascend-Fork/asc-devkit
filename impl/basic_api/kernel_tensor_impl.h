@@ -1654,9 +1654,9 @@ __aicore__ inline void GlobalTensor<T>::SetValue(const uint64_t offset, typename
      __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
     } else if constexpr (IsSameType<T, uint2b_t>::value) {
         __gm__ uint8_t* addr = reinterpret_cast<__gm__ uint8_t*>(this->oriAddress_) + offset / INT2_FOUR;
-        // example: origin data is 0b10110110, need to set higheset 2bit to 0b11, offset is 3
+        // example: origin data is 0b10110110, need to set highest 2bit to 0b11, offset is 3
         // mask is 0xCF(0b00111111), after mask operation, origin data becomes 0b00110110
-        // shift is 6, findal val is 0b00110110 + 0b11 << 6 = 0b11110110
+        // shift is 6, final val is 0b00110110 + 0b11 << 6 = 0b11110110
         uint8_t mask = 0;
         if (offset % INT2_FOUR == 0) {
             mask = 0xFC;

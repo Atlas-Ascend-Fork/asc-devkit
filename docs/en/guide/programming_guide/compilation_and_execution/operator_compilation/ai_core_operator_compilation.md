@@ -96,7 +96,7 @@ When compiling Ascend C SIMT source files with the BiSheng Compiler, add `--enab
 ```
 
 The basic compilation process of AI Core SIMT is as follows: the host code is compiled into a host binary by the host compiler, and the AI Core SIMT code is compiled into a SIMT binary. The SIMT binary is first linked into a Fatbin file, which is then merged with the host binary to generate an executable binary.
-![AI Core SIMT compilation process](../../../figures/aicore_simt_comilation.png)
+![AI Core SIMT compilation process](../../../figures/aicore_simt_compilation.png)
 
 ## Summary of Basic Compilation Commands
 

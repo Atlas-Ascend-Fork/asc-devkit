@@ -56,7 +56,7 @@ LoadDataWithStride本质上是用于将NC1HWC0格式的Feature Map完成Image to
   图1：half数据类型下，L1 -> L0A，不转置，调用LoadDataWithStride进行2D矩阵搬运示意图
 </div>
 
-以左矩阵为例，如下代码所示：此时l1W = CeilAlign(m, BLOCK_CUBE)，对应对应L1上左矩阵的M，channelSize = CeilAlign(k, c0Size)对应对应L1上左矩阵的K。
+以左矩阵为例，如下代码所示：此时l1W = CeilAlign(m, BLOCK_CUBE)，对应L1上左矩阵的M，channelSize = CeilAlign(k, c0Size)对应L1上左矩阵的K。
 
 ```cpp
 // LoadData3DParamsV2: 描述L1到L0的数据搬运参数（2D数据搬运）

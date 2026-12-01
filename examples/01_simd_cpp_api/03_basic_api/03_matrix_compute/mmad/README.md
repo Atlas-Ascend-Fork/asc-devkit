@@ -209,7 +209,7 @@ Mmad指令的MmadParams结构体的成员，各个成员变量的具体含义这
 图3：bfloat16类型，L0A上Zz排布，Mmad数据排布示意图
 </p>
 <p align="center">
-  <img src="figures/mmad_f16_A5.png" width="900">
+  <img src="figures/mmad_f16_950.png" width="900">
 </p>
 <p align="center">
 图4：bfloat16类型，L0A上Nz排布，Mmad数据排布示意图

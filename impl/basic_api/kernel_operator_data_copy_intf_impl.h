@@ -117,7 +117,7 @@ __aicore__ inline void CheckNd2NzParams(Nd2NzParams params, const __gm__ char* m
  * @param [in] intriParams.ndNum nd number of data to be moved
  * @param [in] intriParams.nValue n value
  * @param [in] intriParams.dValue d value in unit of element
- * @param [in] intriParams.srcNdMatrixStride stride between nd matrixs at source ND matrix in unit of element
+ * @param [in] intriParams.srcNdMatrixStride stride between nd matrices at source ND matrix in unit of element
  * @param [in] intriParams.srcDValue SRC_D value in unit of element
  * @param [in] intriParams.dstNzC0Stride stride of nz between 2 C0 in L1 in unit of C0_size
  * @param [in] intriParams.dstNzNStride stride of n between 2 C0 in L1
@@ -249,7 +249,7 @@ __aicore__ inline __inout_pipe__(MTE2) void DataCopy(
  * @param [in] intriParams.ndNum nd number of data to be moved
  * @param [in] intriParams.nValue n value
  * @param [in] intriParams.dValue d value in unit of element
- * @param [in] intriParams.srcDnMatrixStride stride between DN matrixs at source DN matrix in unit of element
+ * @param [in] intriParams.srcDnMatrixStride stride between DN matrices at source DN matrix in unit of element
  * @param [in] intriParams.srcDValue SRC_D value in unit of element
  * @param [in] intriParams.dstNzC0Stride stride of nz between 2 C0 in L1 in unit of C0_size
  * @param [in] intriParams.dstNzNStride stride of n between 2 C0 in L1
@@ -286,7 +286,7 @@ __aicore__ inline __inout_pipe__(MTE2) void DataCopy(
  * @param [in] intriParams.ndNum nd number of data to be moved
  * @param [in] intriParams.nValue n value
  * @param [in] intriParams.dValue d value in unit of element
- * @param [in] intriParams.srcDnMatrixStride stride between DN matrixs at source DN matrix in unit of element
+ * @param [in] intriParams.srcDnMatrixStride stride between DN matrices at source DN matrix in unit of element
  * @param [in] intriParams.srcDValue SRC_D value in unit of element
  * @param [in] intriParams.dstNzC0Stride stride of nz between 2 C0 in L1 in unit of C0_size
  * @param [in] intriParams.dstNzNStride stride of n between 2 C0 in L1
@@ -320,7 +320,7 @@ __aicore__ inline __inout_pipe__(MTE2) void DataCopy(
  * @param [in] intriParams.ndNum nd number of data to be moved, only can be 1
  * @param [in] intriParams.nValue n value
  * @param [in] intriParams.dValue d value in unit of element
- * @param [in] intriParams.srcNdMatrixStride stride between nd matrixs at source ND matrix in unit of element
+ * @param [in] intriParams.srcNdMatrixStride stride between nd matrices at source ND matrix in unit of element
  * @param [in] intriParams.srcDValue SRC_D value in unit of element
  * @param [in] intriParams.dstNzC0Stride stride of nz between 2 C0 in L1 in unit of C0_size
  * @param [in] intriParams.dstNzNStride stride of n between 2 C0 in L1

@@ -50,7 +50,7 @@ template <typename T>
 class GlobalTensor;
 } // namespace AscendC
 
-// disabled on CPU mode for compatiablilty
+// disabled on CPU mode for compatibility
 #if defined(ASCENDC_DEBUG) && !defined(ASCENDC_CPU_DEBUG)
 #ifdef SPLIT_CORE_CUBE
 __BLOCK_LOCAL__ __inline__ AscendC::TPipe* g_cubeTPipePtr = nullptr;

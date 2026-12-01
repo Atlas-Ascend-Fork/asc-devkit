@@ -343,7 +343,7 @@ void DataCopyUB2GMImplStub(__gm__ SrcType* dst, __ubuf__ SrcType* src, const Dat
 #define Support(cmdKey, cmdKeyLower, dtype, str)                    \
     REGISTER_VEC_BINARY(cmdKey, cmdKeyLower, dtype, str, 256);      \
     REGISTER_VEC_BINARY_IMPL(cmdKey, cmdKeyLower, dtype, str, 256); \
-// 对于unsupport的dtype, 校验是否raise error ut用例
+// 对于unsupported的dtype, 校验是否raise error ut用例
 #define Unsupport(cmdKey, cmdKeyLower, dtype) REGISTER_VEC_BINARY_DTYPE_UNSUPPORT(cmdKey, cmdKeyLower, dtype, 256);
 
 #define PP_VA_NAME(prefix, ...) PP_CAT2(prefix, PP_ARG_N(__VA_ARGS__))

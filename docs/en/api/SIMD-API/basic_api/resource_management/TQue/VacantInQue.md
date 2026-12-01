@@ -55,7 +55,7 @@ This API does not support [Tensor in-place operations](../../../../../guide/prog
 
 ## Return Value<a name="section640mcpsimp"></a>
 
--   **true** - The queue is not full, and **Enque** operations can continue.
+-   **true** - The queue is not full, and **EnQue** operations can continue.
 -   **false** - The queue is full, and no more enqueue operations are allowed.
 
 ## Example<a name="section642mcpsimp"></a>

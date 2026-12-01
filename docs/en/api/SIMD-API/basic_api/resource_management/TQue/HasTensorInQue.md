@@ -61,7 +61,7 @@ This API does not support [Tensor in-place operations](../../../../../guide/prog
 ## Example<a name="section642mcpsimp"></a>
 
 ```cpp
-// Determine whether the current queue contains enqueued tensors based on VacantInQue. The current queue depth is 4, no memory Enque operation is performed, so false is returned.
+// Determine whether the current queue contains enqueued tensors based on VacantInQue. The current queue depth is 4, no memory EnQue operation is performed, so false is returned.
 AscendC::TPipe pipe;
 AscendC::TQue<AscendC::TPosition::VECOUT, 4> que;
 int num = 4;
