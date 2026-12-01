@@ -83,20 +83,18 @@ def asc_uint82uint16(dst, src, mask, src_pos):
 | 无位置后缀 | `ASC_POSITION_EVEN` |
 | `_v2` | `ASC_POSITION_ODD` |
 
-迁移时移除函数名中的位置后缀，并将对应位置常量作为第四个参数传入。新原型请参见[asc_uint82uint16](../reg_compute/reg_convert/asc_uint82uint16.md)。
+旧三参数重载均自CANN 9.2.0起废弃。迁移时移除函数名中的位置后缀，并按上表将对应位置常量作为第四个参数传入，直接使用[显式位置参数重载](../reg_compute/reg_convert/asc_uint82uint16.md#函数原型)。
 
 ## 函数原型
 
 ```c
 __simd_callee__ inline void asc_uint82uint16(vector_uint16_t& dst,
                                              vector_uint8_t src,
-                                             vector_bool mask,
-                                             std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos)
+                                             vector_bool mask)
 
-__simd_callee__ inline void asc_uint82uint16(vector_uint16_t& dst,
-                                             vector_uint8_t src,
-                                             vector_bool mask,
-                                             std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos)
+__simd_callee__ inline void asc_uint82uint16_v2(vector_uint16_t& dst,
+                                                vector_uint8_t src,
+                                                vector_bool mask)
 ```
 
 ## 参数说明
@@ -108,7 +106,6 @@ __simd_callee__ inline void asc_uint82uint16(vector_uint16_t& dst,
 | dst  | 输出      | 目的操作数（矢量数据寄存器）。                                                                                     |
 | src  | 输入      | 源操作数（矢量数据寄存器）。                                                                                       |
 | mask | 输入      | 掩码寄存器，用于控制各元素是否参与计算。`mask`中与元素对应的比特位为1时，该元素参与计算；为0时，该元素不参与计算。 |
-| src_pos | 输入 | 位置选择标签（编译器标签类型），类型为`std::integral_constant<asc_position_mode, asc_position_mode::EVEN>`或`std::integral_constant<asc_position_mode, asc_position_mode::ODD>`。取`ASC_POSITION_EVEN`时选择读取源操作数索引为偶数的位置；取`ASC_POSITION_ODD`时选择读取源操作数索引为奇数的位置。 |
 
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../defs/type/data_type_definition.md)。
 
@@ -125,7 +122,7 @@ __simd_callee__ inline void asc_uint82uint16(vector_uint16_t& dst,
 
 ```c
 vector_uint8_t src;
-vector_half dst;
+vector_uint16_t dst;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
 asc_loadalign(src, src_addr); // src_addr是外部输入的Unified Buffer（UB）内存空间地址。
 asc_uint82uint16(dst, src, mask);
