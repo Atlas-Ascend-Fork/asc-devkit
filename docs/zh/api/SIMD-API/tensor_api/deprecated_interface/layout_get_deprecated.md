@@ -52,7 +52,7 @@ __aicore__ inline constexpr decltype(auto) Get() const;
 
 ## 返回值说明
 
-返回指定位置的元素或子结构引用；const重载返回常量引用。
+返回指定位置的元素或子结构。
 
 ## 流水类型
 
@@ -69,6 +69,6 @@ __aicore__ inline constexpr decltype(auto) Get() const;
 
 using namespace asc::te;
 
-auto& old_value = layout.Get<0, 1>();       // 废弃写法
-auto& new_value = layout.get<0, 1>();       // 替代写法
+auto old_value = layout.Get<0, 1>();       // 废弃写法
+auto new_value = layout.get<0, 1>();       // 替代写法
 ```
