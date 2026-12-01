@@ -14,6 +14,7 @@
 
 #include "common/aicpu_kfc_utils.h"
 #include "comm_kfc_aicpu_server.h"
+#include "mc2_server_exception_state.h"
 
 using namespace HcclApi;
 
@@ -148,6 +149,17 @@ HcclResult GroupServerProcess(std::vector<AscCommServerInfo>& serverList, u32 gr
         return HCCL_SUCCESS;
     }
 
+    // 消息边界轮询异常失败标志：命中即中止本消息
+    mc2_server_expt::Mc2ExceptionFailState exptSnapshot{};
+    if (mc2_server_expt::ConsumeExceptionFailure(exptSnapshot)) {
+        HCCL_ERROR(
+            "Group %u: STARS exception failure, thread[%#llx], taskId[%u], retCode[%u], starsErrcode[%u], "
+            "sqeType[%u], statusMerged[%u].",
+            groupIdx, static_cast<unsigned long long>(exptSnapshot.thread), exptSnapshot.taskId, exptSnapshot.retCode,
+            exptSnapshot.starsErrcode, exptSnapshot.sqeType, exptSnapshot.statusMerged);
+        return HCCL_E_INTERNAL;
+    }
+
     HcclResult ret;
     if (server.finalizeFlag) {
         bool isFinish = false;
@@ -198,6 +210,9 @@ u32 CommKfcDispatcher::Run(void* args[], u32 ctxNum)
     std::vector<AscCommServerInfo> serverList{};
     CHK_RET(CreateServerList(args, ctxNum, serverList));
 
+    // 订阅异常回调：server 就绪后、进消息循环前，进程级幂等
+    mc2_server_expt::Mc2RegisterHcommExceptionCallback();
+
     u32 finishCnt = 0U;
     u32 expectSeqNum = 0U;
     Mc2ServerStageTiming::PollBegin();
@@ -208,5 +223,6 @@ u32 CommKfcDispatcher::Run(void* args[], u32 ctxNum)
         }
     }
 
+    mc2_server_expt::Mc2UnregisterHcommExceptionCallback();
     return HCCL_SUCCESS;
 }

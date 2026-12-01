@@ -138,6 +138,8 @@ if(PRODUCT_SIDE STREQUAL "host")
         hccl_res_expt_dl.cc
         hccl_host_comm_dl.cc
         ccu_launch_dl.cc
+        hcomm_exception_dl.cc
+        hcomm_comm_status_dl.cc
     )
 endif()
 
@@ -147,6 +149,8 @@ if((DEVICE_MODE AND BUILD_OPEN_PROJECT) OR (NOT BUILD_OPEN_PROJECT))
         hcomm_primitives_dl.cc
         hcomm_diag_dl.cc
         hcomm_device_profiling_dl.cc
+        hcomm_exception_dl.cc
+        hcomm_comm_status_dl.cc
     )
 
     target_include_directories(mc2_kernel_compat PRIVATE

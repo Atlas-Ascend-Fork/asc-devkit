@@ -532,6 +532,8 @@ HcclResult HcclExecOp(
         CHK_RET(HcclThreadExportToCommEngine(comm, 1, &mainThread, COMM_ENGINE_CPU_TS, &exportedCpuTsThread));
         // cpuTsThread 添加到param里
         param.opThread = exportedAicpuTsThread;
+        param.hostWaitThread = exportedCpuTsThread;
+        param.aicpuRecordCpuIdx = notifyNumOnMainThread - 1;
     }
 
     // 算法执行
@@ -1702,6 +1704,8 @@ HcclResult RegisterCcuDfxOpInfo(HcclComm comm, const OpParam& param)
     CHK_RET(HcclGetRankSize(comm, &userRankSize));
     hcclDfxOpInfo.root = param.root;
     hcclDfxOpInfo.engine = param.engine;
+    hcclDfxOpInfo.cpuTsThread = param.exportHostOrderThread;
+    hcclDfxOpInfo.cpuWaitAicpuNotifyIdx = 0;
     hcclDfxOpInfo.inputMemAddr = reinterpret_cast<uint64_t>(param.inputPtr);
     hcclDfxOpInfo.inputMemSize = param.inputSize;
     hcclDfxOpInfo.outputMemAddr = reinterpret_cast<uint64_t>(param.outputPtr);

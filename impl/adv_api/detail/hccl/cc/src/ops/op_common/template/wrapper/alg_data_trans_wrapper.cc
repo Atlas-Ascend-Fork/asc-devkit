@@ -16,7 +16,7 @@
 #include <securec.h>
 #include <type_traits>
 
-// asccomm 头无自带断言，此处锚定描述符 ABI 尺寸。
+// asccomm 头无 static_assert，此处锁宽。
 static_assert(sizeof(asccomm_batch_transfer_desc) == 64, "asccomm batch transfer descriptor ABI size mismatch");
 
 namespace mc2_ops_hccl {
