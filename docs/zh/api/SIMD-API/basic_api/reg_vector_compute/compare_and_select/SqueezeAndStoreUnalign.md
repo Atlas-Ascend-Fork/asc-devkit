@@ -63,7 +63,7 @@ __simd_callee__ inline void SqueezeAndStoreUnalign(__ubuf__ T* dstAddr, U& dstRe
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :--- | :--- |
-| dstAddr | 输出 | 目的操作数，UB起始地址，不需要32字节对齐。 |
+| dstAddr | 输出 | 目的操作数，UB起始地址，不要求32字节对齐，但需按`sizeof(T)`字节对齐；接口不会修改该地址。 |
 | dstReg | 输出 | 目的操作数。<br>类型为`RegTensor`。 |
 | ureg | 输入/输出 | 非对齐寄存器，类型为[UnalignRegForStore](../register_data_types/UnalignRegForLoad-UnalignRegForStore.md)，大小为32B，用于暂存跨32B对齐边界的待搬出数据。 |
 | srcReg | 输入 | 源操作数。<br>类型为`RegTensor`。 |
@@ -79,6 +79,7 @@ __simd_callee__ inline void SqueezeAndStoreUnalign(__ubuf__ T* dstAddr, U& dstRe
 
 ## 约束说明
 
+- `RegTensor`的模板参数`regTrait`仅支持`RegTraitNumOne`，不支持`RegTraitNumTwo`。
 - 每组连续搬出开始前，调用一次`SqueezeAndStoreUnalignInit`将AR寄存器清零。同组每次调用传入相同的`dstAddr`和同一个`ureg`。最后一次调用后，调用一次`SqueezeAndStoreUnalignFinalize`写回尾块。
 - 如果本指令与其他指令存在数据依赖，需要插入同步指令[LocalMemBar](../sync_control/LocalMemBar.md)，保证多个指令串行化，防止出现异常数据。
 - UB容量上限为256KB，用户可用容量随[编译选项与编程场景](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_3510.md#compile-options-description)变化，`dstAddr`加AR寄存器记录的累计字节数不可超过实际可用容量，否则会触发写越界异常。
