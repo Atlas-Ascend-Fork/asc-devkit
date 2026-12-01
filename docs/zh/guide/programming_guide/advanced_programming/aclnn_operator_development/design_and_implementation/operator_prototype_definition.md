@@ -15,7 +15,7 @@ op_host/add_custom.cpp
 | 内容 | 作用 |
 |---|---|
 | `TilingFunc` | Host侧Tiling函数，负责计算核函数（Kernel）启动和分块参数 |
-| `InferShape`、`InferDataType` | 图模式下的输出shape和dtype推导函数，仅在需要支持图模式时编写 |
+| `InferShape`、`InferDataType`、`InferSymbol` | 图模式下的输出shape、dtype及符号推导函数，仅在需要支持图模式时编写 |
 | `class AddCustom : public OpDef` | 算子原型定义，描述输入、输出、属性、Tiling关联 |
 
 本文重点讲`class AddCustom : public OpDef`中的原型定义内容，同时说明它和Tiling函数之间的连接关系，并补充图模式下关联推导函数的方法。
@@ -153,18 +153,19 @@ this->Attr("alpha")
 
 ## 图模式下注册输出shape和dtype推导函数
 
-`DataType`和`Format`用于声明输入输出支持的dtype和format，不是图模式下的输出推导函数。算子仅通过aclnn单算子接口调用时，不需要注册输出shape和dtype推导函数。如果算子还需要支持图模式，可以通过`SetInferShape`和`SetInferDataType`注册输出shape和dtype推导函数。AddCustom的输出`z`与输入`x`具有相同shape和dtype，注册方式如下：
+`DataType`和`Format`用于声明输入输出支持的dtype和format，不是图模式下的输出推导函数。算子仅通过aclnn单算子接口调用时，不需要注册输出shape和dtype推导函数。如果算子还需要支持图模式，可以通过`SetInferShape`和`SetInferDataType`注册输出shape和dtype推导函数；若需要在图编译阶段推导输出的符号Shape或符号值，可通过`SetInferSymbol`注册符号推导函数。AddCustom的输出`z`与输入`x`具有相同shape和dtype，注册方式如下：
 
 ```cpp
 this->SetInferShape(ge::InferShape)
-    .SetInferDataType(ge::InferDataType);
+    .SetInferDataType(ge::InferDataType)
+    .SetInferSymbol(ge::InferSymbol);
 ```
 
-[SetInferShape](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferShape.md)用于注册输出shape推导函数，[SetInferDataType](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferDataType.md)用于注册输出dtype推导函数。注册后，框架在图模式下需要推导输出shape或dtype时会调用对应函数。
+[SetInferShape](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferShape.md)用于注册输出shape推导函数，[SetInferDataType](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferDataType.md)用于注册输出dtype推导函数，[SetInferSymbol](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferSymbol.md)用于注册输出符号推导函数。注册后，框架在图模式下需要推导输出shape、dtype或符号信息时会调用对应函数。`SetInferSymbol`与`SetInferShape`可同时注册，互不影响。
 
 如果输出shape可以通过`Follow`表达，则优先使用`Follow`，无需再注册`SetInferShape`。例如，AddCustom的输出`z`与输入`x`具有相同shape时，可以在输出定义中通过`Follow("x", FollowType::SHAPE)`指定shape跟随关系。
 
-本文只说明原型定义中如何关联推导函数。推导函数内部如何读取输入shape、设置输出shape、读取输入dtype和设置输出dtype，属于图模式开发和Host侧实现细节，见[算子入图开发](../../operator_graph_development/basic_development_flow.md)。
+本文只说明原型定义中如何关联推导函数。推导函数内部如何读取输入shape、设置输出shape、读取输入dtype、设置输出dtype以及实现符号推导，属于图模式开发和Host侧实现细节，见[算子入图开发](../../operator_graph_development/basic_development_flow.md)。
 
 ## 关联Host侧Tiling实现
 

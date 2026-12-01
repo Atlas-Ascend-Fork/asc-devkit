@@ -14,7 +14,8 @@
 -   datatype推导：根据算子的输入datatype、算子逻辑及算子属性等信息，推理出算子的输出张量datatype。
 -   shape推导：根据算子的输入shape、算子逻辑及算子属性等信息，推理出算子的输出张量shape。
 -   ShapeRange推导：编译时无法推导输出shape，只能推导输出shape range，执行完才能得出输出shape。在下发时需要按照输出shape range来申请最大输出内存，该类算子需要提供ShapeRange推导函数。
--   声明数据依赖：部分算子在InferShape时，需要依赖某个输入的具体值才可以进行，这类算子被称为“数据依赖算子”，对应的输入被称为“数据依赖输入”。该类算子在注册时，需要声明其数据依赖输入。
+-   符号推导：根据算子的输入符号shape、输入符号值及算子属性等信息，推理出算子的输出符号shape或符号值。
+-   声明数据依赖：部分算子在InferShape或InferSymbol时，需要依赖某个输入的具体值才可以进行，这类算子被称为“数据依赖算子”，对应的输入被称为“数据依赖输入”。该类算子在注册时，需要声明其数据依赖输入。
 
 下表列出了不同类型的算子对上述实现代码的要求。
 
@@ -44,7 +45,7 @@
 </tbody>
 </table>
 
-实际开发时通过固定的datatype和shape推导原型实现推导函数，然后再通过SetInferShape、SetInferDataType接口来关联对应的shape推导函数，样例如下。
+实际开发时通过固定的datatype、shape及符号推导原型实现推导函数，然后再通过SetInferShape、SetInferDataType、SetInferSymbol等接口来关联对应的推导函数，样例如下。
 
 ```
 namespace ge {
@@ -55,6 +56,12 @@ static graphStatus InferShape(gert::InferShapeContext *context)
 }
 
 static graphStatus InferDataType(gert::InferDataTypeContext *context)
+{
+    ...
+    return ge::GRAPH_SUCCESS;
+}
+
+static graphStatus InferSymbol(gert::InferSymbolContext *context)
 {
     ...
     return ge::GRAPH_SUCCESS;
@@ -82,7 +89,8 @@ public:
         // 根据用户的算子调用方式决定需不需要注册图模式调用方式下需要
         this->SetInferShape(ge::InferShape);
         this->SetInferShapeRange(ge::InferShapeRange);
-        this->SetInferDataType(ge::InferDataType);  
+        this->SetInferDataType(ge::InferDataType);
+        this->SetInferSymbol(ge::InferSymbol);
         this->AICore()
             .SetTiling(optiling::TilingFunc);
         // 请替换为实际的昇腾AI处理器型号
@@ -232,6 +240,62 @@ ge::graphStatus UniqueInferShapeRangeFunc(gert::InferShapeRangeContext *context)
 }
 ```
 
+## InferSymbol实现
+
+在图模式的符号化推导阶段，框架会使用符号表达式表示张量的动态维度，例如`[s0, 16]`，即符号Shape。对于Shape计算或值依赖类算子，框架还会用符号表达式表示张量元素本身，即符号值，供下游值依赖算子在编译期继续推导符号Shape。如果自定义算子需要在编译期传播符号Shape或符号值，可编写`InferSymbol`函数，并在算子原型中通过[SetInferSymbol](../../../../api/Utils-API/prototype_register_management/OpDef/SetInferSymbol.md)注册。`SetInferSymbol`与`SetInferShape`可同时注册，互不影响。
+
+`InferSymbol`函数的原型是固定的，接受一个`gert::InferSymbolContext*`作为输入，通过`#include "exe_graph/runtime/infer_symbol_context.h"`引入上下文及`gert::SymbolShape`、`gert::SymbolTensor`等类型定义。回调函数返回值语义如下：
+
+- `ge::GRAPH_SUCCESS`：符号推导成功，框架将写入的输出符号Shape或符号Tensor回写并向后继节点传播。
+- `ge::GRAPH_NOT_CHANGED`：输入未提供符号信息或当前场景无法完成符号推导。此时框架跳过该节点的自定义符号推导，静态Shape输出会尝试转为常量符号，动态Shape输出按未提供符号推导的算子常规流程继续编译，不会中断编译。
+- 其他返回值，例如`ge::GRAPH_FAILED`、`ge::GRAPH_PARAM_INVALID`：推导失败，编译报错退出。
+
+下面以拼接类算子为例，假设输入`x0`和`x1`仅在轴`1`上拼接、其余维度一致，展示通过`InferSymbolContext`读取输入符号Shape、进行符号表达式运算并写入输出符号Shape的实现方式：
+
+```cpp
+#include "exe_graph/runtime/infer_symbol_context.h"
+
+namespace ge {
+static graphStatus InferSymbolForConcatAxis1(gert::InferSymbolContext *context)
+{
+    const gert::SymbolShape *x0_shape = context->GetInputSymbolShape(0);
+    const gert::SymbolShape *x1_shape = context->GetInputSymbolShape(1);
+    if (x0_shape == nullptr || x1_shape == nullptr) {
+        // 输入未提供符号信息时返回GRAPH_NOT_CHANGED，由框架跳过该节点的自定义符号推导
+        return ge::GRAPH_NOT_CHANGED;
+    }
+    if (x0_shape->GetDimNum() != x1_shape->GetDimNum() || x0_shape->GetDimNum() < 2U) {
+        return ge::GRAPH_PARAM_INVALID;
+    }
+
+    gert::SymbolShape *y_shape = context->GetOutputSymbolShape(0);
+    if (y_shape == nullptr) {
+        return ge::GRAPH_FAILED;
+    }
+
+    const size_t rank = x0_shape->GetDimNum();
+    y_shape->SetDimNum(rank);
+    for (size_t i = 0U; i < rank; ++i) {
+        if (i == 1U) {
+            y_shape->SetDim(i, ge::sym::Add(x0_shape->GetDim(i), x1_shape->GetDim(i)));
+        } else {
+            y_shape->SetDim(i, x0_shape->GetDim(i));
+        }
+    }
+    return ge::GRAPH_SUCCESS;
+}
+} // namespace ge
+```
+
+若算子的符号推导依赖某个输入的张量值，或需要同时输出符号值，例如Shape计算类算子，可在原型定义中通过`ValueDepend`声明数据依赖后，在`InferSymbol`中通过`GetInputSymbolTensor`配合`HasValue()`、`GetValueCount()`、`GetValue(idx)`读取输入符号值，并通过`GetOutputSymbolTensor`配合`SetOriginSymbolShape`、`SetValueCount`、`SetValue`写入输出符号张量。
+
+`InferSymbolContext`同样public继承自`ExtendedKernelContext`，获取算子属性及访问`OPTIONAL`、`DYNAMIC`、`REQUIRED`输入的方式与`InferShapeContext`一致，对应`GetAttrs()`、`GetOptionalInputSymbolShape`、`GetDynamicInputSymbolShape`、`GetRequiredInputSymbolShape`等接口。
+
+>[!CAUTION]注意
+>- 符号化推导阶段，输入对应的符号对象可能尚未生成，此时`GetInputSymbolShape`、`GetInputSymbolTensor`等接口会返回`nullptr`。访问前必须判空，无法推导时返回`ge::GRAPH_NOT_CHANGED`，由框架跳过该节点的自定义符号推导并按常规流程继续编译。
+>- 通过`GetInputSymbolTensor`等接口读取输入符号值前，需确保已在算子原型中为该输入声明`ValueDepend`，并在调用`GetValue(idx)`前先通过`HasValue()`和`GetValueCount()`检查符号值是否存在及索引是否合法。
+>- 通过`SymbolShape::SetDimNum`扩展出的新维度为默认构造的无效表达式，需通过`SetDim`逐维赋值后再返回成功；直接调用`GetDim`/`SetDim`时须保证`idx < GetDimNum()`。
+
 ## InferShape时获取属性、输入<a name="section108351240182418"></a>
 
 在InferShape、Tiling时，可以通过context实例获取算子IR属性值，所谓IR属性，是指在IR注册时定义的属性，以TransData算子为例：
@@ -365,7 +429,7 @@ ge::graphStatus InferShapeForDynamicRNNV3(InferShapeContext *context) {
 auto shape = context->GetDynamicInputShape(ir_index, relative_index);
 ```
 
-本节举例的获取optional、dynamic输入的方式，在InferShape、Tiling函数中均可以调用。
+本节举例的获取optional、dynamic输入的方式，在InferShape、InferSymbol、Tiling函数中均可以调用，在InferSymbol中对应`GetOptionalInputSymbolShape`、`GetDynamicInputSymbolShape`等接口。
 
 ## 数据依赖<a name="section0610144611487"></a>
 

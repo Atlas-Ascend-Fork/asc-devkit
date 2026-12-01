@@ -12,6 +12,8 @@
 
 -   **[SetInferDataType](SetInferDataType.md)**  
 
+-   **[SetInferSymbol](SetInferSymbol.md)**
+
 -   **[AICore](AICore.md)**  
 
 -   **[AICPU](AICPU.md)**  
