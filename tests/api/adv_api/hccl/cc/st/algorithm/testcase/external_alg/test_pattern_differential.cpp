@@ -1032,7 +1032,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kAicpuAllGatherPipeLinePciePatterns, 1);
     EXPECT_PATTERN_COUNT(kInsAllGatherMeshNhrDPUPatterns, 2);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSoleNHRPatterns, 7);
-    EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSoleMeshPatterns, 6);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSoleMeshPatterns, 7);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherConcurMeshNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherParallelMeshNHRMultiLinkPatterns, 1);
 
