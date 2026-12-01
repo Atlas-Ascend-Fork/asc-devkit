@@ -54,7 +54,7 @@ kernel_name<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(argum
 
 -   threadIdx：获取当前线程在其所属线程块内的索引。threadIdx.x，threadIdx.y，threadIdx.z分别表示当前线程在3个维度的索引，threadIdx.x的范围为[0, blockDim.x)，threadIdx.y的范围为[0, blockDim.y)，threadIdx.z的范围为[0, blockDim.z)。
 -   blockDim：获取线程块中配置的三维层次结构，即核函数（Kernel）启动时配置的dim3结构体实例值。blockDim.x，blockDim.y，blockDim.z分别表示线程块中三个维度的线程数。在核函数（Kernel）启动的执行配置中指定，对应核函数（Kernel）配置中的threads_per_block参数。
--   blockIdx: 获取当前线程块在其所属网格中的索引，表示当前线程所在的线程块在整个网格中的位置坐标。
+-   blockIdx：获取当前线程块在其所属网格中的索引，表示当前线程所在的线程块在整个网格中的位置坐标。
 -   gridDim：表示整个计算任务在各个维度上分别由多少个线程块构成。在核函数（Kernel）启动的执行配置中指定，对应核函数（Kernel）配置中的blocks_per_grid参数。各个维度上线程块关系需满足gridDim.x * gridDim.y * gridDim.z <= UINT64_MAX。
 
 开发者可通过组合上述变量，计算出当前线程在整个庞大计算网格空间中的全局唯一数据索引（Global Index）。这使得成千上万个执行相同代码的线程能够精准地定位并处理属于自己的特定数据分片。

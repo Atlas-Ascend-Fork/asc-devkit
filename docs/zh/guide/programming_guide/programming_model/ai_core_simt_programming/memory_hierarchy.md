@@ -53,7 +53,7 @@ __global__ void add_custom(float* x, float* y, float* z, uint64_t total_length)
     }
     ```
 
-    默认情况下，申请到的静态内存首地址按照数据类型对齐，也支持用户使用`__align__(N)`手动指定对齐。
+    默认情况下，申请到的静态内存首地址按照数据类型对齐，也支持用户使用`alignas(N)`手动指定对齐。
 
 2.  动态申请：用户需要通过<<<\>\>\>中参数[dyn_ubuf_size](kernel_function.md#li12421238101815)指定动态内存的空间大小，其大小在运行期确定，SIMT编程中可通过以下方式申请使用动态内存。
 

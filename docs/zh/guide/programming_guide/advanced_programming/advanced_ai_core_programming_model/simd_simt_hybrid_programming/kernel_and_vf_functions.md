@@ -30,7 +30,7 @@ SIMD与SIMT混合编程中涉及的函数类型如下表所示：<a name="zh-cn_
 
 核函数（Kernel）是SIMD与SIMT混合编程的Device侧入口函数，负责协调整个算子的执行流程，包括VF的调度和调用。函数定义语法为：
 
-```
+```cpp
 __global__ __vector__ void kernel_name(__gm__ type* param1, __gm__ type* param2, ...);
 ```
 
@@ -49,7 +49,7 @@ __global__ __vector__ void kernel_name(__gm__ type* param1, __gm__ type* param2,
 
 核函数（Kernel）的调用是通过<<<...\>\>\>核函数（Kernel）调用符在Host侧调用，语法如下：
 
-```
+```cpp
 kernel_name<<<block_num, dyn_ub_size, stream>>>(args...);
 ```
 
@@ -65,7 +65,7 @@ kernel_name<<<block_num, dyn_ub_size, stream>>>(args...);
 
 SIMT VF函数用于实现线程级并行计算任务，处理不规则访问和复杂控制逻辑，函数内可使用SIMT内置变量：threadIdx、blockIdx、blockDim、gridDim。函数定义示例如下：
 
-```
+```cpp
 __simt_vf__ __launch_bounds__(MAX_THREAD_COUNT) inline void function_name(
     __gm__ type* gm_param,
     __ubuf__ type* ubuf_param,
@@ -103,13 +103,13 @@ SIMT VF函数有以下约束：
 
 \_\_simt\_callee\_\_子函数是SIMT VF函数内部调用的辅助函数，函数内部可以使用SIMT内置变量。定义示例如下：
 
-```
+```cpp
 __simt_callee__ return_type function_name(__gm__ type* gm_param, __ubuf__ type* ubuf_param, type scalar_param, ...);
 ```
 
 调用示例如下：
 
-```
+```cpp
 return_type result = function_name(arg1, arg2, ...);
 ```
 

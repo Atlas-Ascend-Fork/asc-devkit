@@ -55,7 +55,7 @@ Users can allocate shared memory either statically or dynamically.
     }
     ```
 
-    By default, the start address of the allocated static memory is aligned according to the data type. Users can also manually specify the alignment by using `__align__(N)`.
+    By default, the start address of the allocated static memory is aligned according to the data type. Users can also manually specify the alignment by using `alignas(N)`.
 
 2.  Dynamic application: Users need to specify the size of the dynamic memory space through the parameter [dyn_ubuf_size](kernel_function.md#li12421238101815) in <<<\>\>\>. The size is determined at runtime. In SIMT programming, dynamic memory can be allocated and used in the following ways.
 
