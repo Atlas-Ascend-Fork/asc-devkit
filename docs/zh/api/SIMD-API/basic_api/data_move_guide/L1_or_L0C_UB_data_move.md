@@ -35,15 +35,6 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
 ```
 
-<!-- npu="950" id6 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T>
-__aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const uint32_t count)
-```
-<!-- end id6 -->
-
 ## DataCopy（UBToL1高维切分数据搬运）
 
 DataCopy能够实现UB到L1 Buffer的连续数据搬运和非连续数据搬运，数据搬运时格式和内容保持不变。
@@ -64,15 +55,6 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
 ```
 
-<!-- npu="950" id7 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T>
-__aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const DataCopyParams& repeatParams)
-```
-<!-- end id7 -->
-
 ## DataCopy（UBToL1随路转换-ND2NZ搬运）
 
 该接口主要实现将数据从UB搬运至L1 Buffer，并支持在数据搬运时进行[ND](../cube_compute_ISASI/cube_compute_fractal_intro/key_fractal_format_details.md)到[NZ](../cube_compute_ISASI/cube_compute_fractal_intro/key_fractal_format_details.md)格式的转换。
@@ -90,15 +72,6 @@ src和dst分别为源操作数和目的操作数；intriParams为ND2NZ搬运配�
 template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const Nd2NzParams& intriParams)
 ```
-
-<!-- npu="950" id8 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T>
-__aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const Nd2NzParams& intriParams)
-```
-<!-- end id8 -->
 
 ## DataCopyPad（UBToL1非对齐数据搬运）
 
@@ -118,14 +91,6 @@ template <typename T>
 __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const Nd2NzParams& nd2nzParams)
 ```
 
-<!-- npu="950" id9 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T>
-__aicore__ inline void DataCopyPad(__cbuf__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams, const Nd2NzParams& nd2nzParams)
-```
-<!-- end id9 -->
 <!-- npu="950, 310p" id5 -->
 
 ## DataCopy（L0CToUB随路量化激活搬运）
@@ -166,15 +131,6 @@ __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __ubuf__ T* src, const DataC
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
     ```
 <!-- end id1 -->
-
-<!-- npu="950" id10 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T, typename U>
-__aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
-```
-<!-- end id10 -->
 <!-- end id5 -->
 
 ## Fixpipe（L0CToUB随路量化激活搬运）
@@ -228,8 +184,6 @@ src和dst分别为源操作数和目的操作数；count为连续搬运的元素
 ```cpp
 template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
-template <typename T, uint8_t subBlockId = 0>
-__aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const uint32_t count)
 ```
 <!-- end id2 -->
 
@@ -255,7 +209,5 @@ src和dst分别为源操作数和目的操作数；repeatParams为搬运参数�
 ```cpp
 template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
-template <typename T, uint8_t subBlockId = 0>
-__aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams)
 ```
 <!-- end id3 -->

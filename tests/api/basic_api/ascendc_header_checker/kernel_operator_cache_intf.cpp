@@ -22,17 +22,6 @@ extern "C" __global__ __aicore__ void KernelTestDataCachePreload1()
     AscendC::DataCachePreload(src, cacheOffset);
 }
 
-#if (!defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1) &&                                               \
-    ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
-     (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
-extern "C" __global__ __aicore__ void KernelTestDataCachePreload2()
-{
-    __gm__ uint64_t* src = nullptr;
-    int16_t cacheOffset = 0;
-    AscendC::DataCachePreload(src, cacheOffset);
-}
-#endif
-
 #if defined(__NPU_ARCH__) &&                                                                                 \
     ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || \
      (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || \
@@ -45,22 +34,6 @@ extern "C" __global__ __aicore__ void KernelTestDataCacheCleanAndInvalid1()
     AscendC::DataCacheCleanAndInvalid<uint64_t, AscendC::CacheLine::SINGLE_CACHE_LINE, AscendC::DcciDst::CACHELINE_OUT>(
         dst);
 }
-
-#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
-extern "C" __global__ __aicore__ void KernelTestDataCacheCleanAndInvalid4()
-{
-    __gm__ uint64_t* dst = nullptr;
-    AscendC::DataCacheCleanAndInvalid<uint64_t, AscendC::CacheLine::SINGLE_CACHE_LINE, AscendC::DcciDst::CACHELINE_OUT>(
-        dst);
-}
-
-extern "C" __global__ __aicore__ void KernelTestDataCacheCleanAndInvalid5()
-{
-    __ubuf__ uint64_t* dst = nullptr;
-    AscendC::DataCacheCleanAndInvalid<uint64_t, AscendC::CacheLine::SINGLE_CACHE_LINE, AscendC::DcciDst::CACHELINE_OUT>(
-        dst);
-}
-#endif
 
 // // template <typename T, CacheLine entireType, DcciDst dcciDst>
 // // __aicore__ inline void DataCacheCleanAndInvalid(const LocalTensor<T>& dst);
@@ -83,14 +56,6 @@ extern "C" __global__ __aicore__ void KernelTestDataCacheCleanAndInvalid3()
     AscendC::GlobalTensor<uint64_t> dst;
     AscendC::DataCacheCleanAndInvalid<uint64_t, AscendC::CacheLine::SINGLE_CACHE_LINE>(dst);
 }
-
-#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
-extern "C" __global__ __aicore__ void KernelTestDataCacheCleanAndInvalid6()
-{
-    __gm__ uint64_t* dst = nullptr;
-    AscendC::DataCacheCleanAndInvalid<uint64_t, AscendC::CacheLine::SINGLE_CACHE_LINE>(dst);
-}
-#endif
 #endif
 
 // __aicore__ inline void ICachePreLoad(const int64_t preFetchLen);

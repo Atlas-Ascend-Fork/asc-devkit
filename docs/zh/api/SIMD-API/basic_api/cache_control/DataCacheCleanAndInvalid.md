@@ -73,35 +73,12 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
   __aicore__ inline void DataCacheCleanAndInvalid(const LocalTensor<T>& dst)
   ```
 
-  <!-- npu="950" id17 -->
-  以下接口仅支持Ascend 950PR&950DT系列产品。
-
-  ```cpp
-  // 支持通过配置dcciDst确保DCache与GM存储的一致性。
-  template <typename T, CacheLine entireType, DcciDst dcciDst>
-  __aicore__ inline void DataCacheCleanAndInvalid(__gm__ T* dst)
-
-  // 支持通过配置dcciDst确保DCache与Local Memory存储的一致性。
-  template <typename T, CacheLine entireType, DcciDst dcciDst>
-  __aicore__ inline void DataCacheCleanAndInvalid(__ubuf__ T* dst)
-  ```
-  <!-- end id17 -->
-
 - 不支持配置dcciDst，仅支持保证DCache与GM的一致性。
 
     ```cpp
     template <typename T, CacheLine entireType>
     __aicore__ inline void DataCacheCleanAndInvalid(const GlobalTensor<T>& dst)
     ```
-
-    <!-- npu="950" id18 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T, CacheLine entireType>
-    __aicore__ inline void DataCacheCleanAndInvalid(__gm__ T* dst)
-    ```
-    <!-- end id18 -->
 
 <!-- npu="310p" id14 -->
 > [!NOTE]说明
@@ -123,7 +100,7 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
 
 | 参数名 | 输入/输出 | 描述 |
 |--------|-----------|------|
-| dst | 输入 | 需要刷新Cache的地址。类型为GlobalTensor、LocalTensor。<!-- npu="950" id19 -->硬件指针入参时，dst为__gm__ T*或__ubuf__ T*。<!-- end id19 --> |
+| dst | 输入 | 需要刷新Cache的Tensor。 |
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 
@@ -133,7 +110,7 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
 
 - 当`entireType`为`SINGLE_CACHE_LINE`时，`dst`生效，`dcciDst`不生效。
 - 当`entireType`为`ENTIRE_DATA_CACHE`时，`dst`不生效，`dcciDst`生效。
-- `dst`为`LocalTensor`<!-- npu="950" id20 -->或`__ubuf__ T*`<!-- end id20 -->的函数原型仅支持在AIV中调用。
+- `dst`为`LocalTensor`类型的函数原型仅支持在AIV中调用。
 
 ## 调用示例<a name="section837496171220"></a>
 

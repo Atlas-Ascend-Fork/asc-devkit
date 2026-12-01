@@ -66,30 +66,12 @@
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
 
-    <!-- npu="950" id29 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const DataCopyParams& repeatParams)
-    ```
-    <!-- end id29 -->
-
 - UB -> Global Memory
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
-
-    <!-- npu="950" id30 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const DataCopyParams& repeatParams)
-    ```
-    <!-- end id30 -->
 
 ## 参数说明<a name="section622mcpsimp"></a>
 
@@ -103,8 +85,8 @@
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数。<br>&bull;类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)时，存储位置为UB，目的地址需要32字节对齐。<br>&bull;类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)时，存储位置为Global Memory，目的地址需要按照对应数据类型所占字节数对齐。<!-- npu="950" id31 -->硬件指针入参时，__ubuf__ T*指向UB，对齐要求与LocalTensor相同；__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同。<!-- end id31 --> |
-| src | 输入 | 源操作数。<br>&bull;类型为GlobalTensor时，存储位置为Global Memory，源地址需要按照对应数据类型所占字节数对齐。<br>&bull;类型为LocalTensor时，存储位置为UB，源地址需要32字节对齐。<!-- npu="950" id32 -->硬件指针入参时，__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同；__ubuf__ T*指向UB，对齐要求与LocalTensor相同。<!-- end id32 --> |
+| dst | 输出 | 目的操作数。<br>&bull;类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)时，存储位置为UB，目的地址需要32字节对齐。<br>&bull;类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)时，存储位置为Global Memory，目的地址需要按照对应数据类型所占字节数对齐。 |
+| src | 输入 | 源操作数。<br>&bull;类型为GlobalTensor时，存储位置为Global Memory，源地址需要按照对应数据类型所占字节数对齐。<br>&bull;类型为LocalTensor时，存储位置为UB，源地址需要32字节对齐。 |
 | repeatParams | 输入 | 搬运参数，DataCopyParams类型，参数说明请参考[表3](#table_highdim_3)。通过该参数可配置搬运的数据块大小、个数、间隔等信息，同时支持非连续和连续搬运。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
 **表3**  DataCopyParams结构体参数定义<a name="table_highdim_3"></a>

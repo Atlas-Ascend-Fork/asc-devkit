@@ -53,20 +53,6 @@ template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
 ```
 
-<!-- npu="950" id14 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-// 连续搬运
-template <typename T, uint8_t subBlockId = 0>
-__aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const uint32_t count)
-
-// 同时支持非连续搬运和连续搬运
-template <typename T, uint8_t subBlockId = 0>
-__aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams)
-```
-<!-- end id14 -->
-
 ## 参数说明
 
 **表1** 模板参数说明
@@ -80,8 +66,8 @@ __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const Da
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :--- | :--- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id15 -->硬件指针入参时，dst为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id15 --> |
-| src | 输入 | 源操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id16 -->硬件指针入参时，src为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id16 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor。LocalTensor的起始地址要求32字节对齐。 |
+| src | 输入 | 源操作数，类型为LocalTensor。LocalTensor的起始地址要求32字节对齐。 |
 | repeatParams | 输入 | 搬运参数，[DataCopyParams](#参数说明)类型。通过该参数可配置搬运的数据块大小、个数、间隔等信息，同时支持非连续和连续搬运。具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 | count | 输入 | 参与搬运的元素个数。<br>**注：count * sizeof(T)需要32字节对齐，若未对齐，搬运量会向下取整到32字节对齐。** |
 

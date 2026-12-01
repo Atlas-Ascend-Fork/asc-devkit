@@ -48,16 +48,6 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
 ```
 
-<!-- npu="950" id18 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-// 同时支持非连续搬运和连续搬运
-template <typename T>
-__aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const DataCopyParams& repeatParams)
-```
-<!-- end id18 -->
-
 ## 参数说明
 
 **表1** 模板参数说明
@@ -70,8 +60,8 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const DataCopy
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer，起始地址要求32字节对齐。<!-- npu="950" id19 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id19 --> |
-| src | 输入 | 源操作数，类型为LocalTensor，存储位置为UB（TPosition为VECIN/VECCALC/VECOUT），起始地址要求32字节对齐。<!-- npu="950" id20 -->硬件指针入参时，src为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id20 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer，起始地址要求32字节对齐。 |
+| src | 输入 | 源操作数，类型为LocalTensor，存储位置为UB（TPosition为VECIN/VECCALC/VECOUT），起始地址要求32字节对齐。 |
 | repeatParams | 输入 | 搬运参数，DataCopyParams类型。通过该参数可配置搬运的数据块大小、个数、间隔等信息，同时支持非连续和连续搬运。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`。 |
 
 **表3** DataCopyParams结构体参数定义

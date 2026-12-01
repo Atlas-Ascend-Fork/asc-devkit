@@ -385,15 +385,6 @@ template <typename T, typename U>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyCO12DstParams& intriParams)
 ```
 
-<!-- npu="950" id14 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T, typename U>
-__aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO12DstParams& intriParams)
-```
-<!-- end id14 -->
-
 ## Fixpipe（L0CToL1随路量化激活搬运）<a name="ZH-CN_TOPIC_0000002573902849"></a>
 
 该接口主要实现将数据从L0C Buffer搬运至L1 Buffer，并支持多种随路能力的组合，接口内包含了设置寄存器与数据搬运能力。

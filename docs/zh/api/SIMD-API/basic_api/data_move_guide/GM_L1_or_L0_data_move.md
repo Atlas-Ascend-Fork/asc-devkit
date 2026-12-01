@@ -42,29 +42,12 @@ src和dst分别为源操作数和目的操作数；count为连续搬运的元素
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const uint32_t count)
     ```
 
-    <!-- npu="950" id5 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const uint32_t count)
-    ```
-    <!-- end id5 -->
 - L1 Buffer -> Global Memory
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
     ```
-
-    <!-- npu="950" id6 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__gm__ T* dst, __cbuf__ T* src, const uint32_t count)
-    ```
-    <!-- end id6 -->
 
 ## DataCopy（GM与L1高维切分数据搬运）<a name="ZH-CN_TOPIC_0000002543262916"></a>
 
@@ -90,29 +73,12 @@ src和dst分别为源操作数和目的操作数；repeatParams为搬运参数�
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
 
-    <!-- npu="950" id7 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const DataCopyParams& repeatParams)
-    ```
-    <!-- end id7 -->
 - L1 Buffer -> Global Memory
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
-
-    <!-- npu="950" id8 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__gm__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams)
-    ```
-    <!-- end id8 -->
 
 ## DataCopy（GMToL1随路转换-ND2NZ搬运）<a name="ZH-CN_TOPIC_0000002573902841"></a>
 
@@ -134,22 +100,12 @@ src和dst分别为源操作数和目的操作数；intriParams为ND2NZ搬运配�
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
 
-    <!-- npu="950" id9 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
-    ```
-    <!-- end id9 -->
 <!-- npu="950" id1 -->
 - 支持enableSmallC0模式（仅Ascend 950PR&950DT系列产品支持）
 
     ```cpp
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
-    template <typename T, bool enableSmallC0 = false>
-    __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
     ```
 <!-- end id1 -->
 
@@ -173,8 +129,6 @@ src和dst分别为源操作数和目的操作数；intriParams为DN2NZ搬运配�
     ```cpp
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Dn2NzParams& intriParams);
-    template <typename T, bool enableSmallC0 = false>
-    __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Dn2NzParams& intriParams)
     ```
 <!-- end id2 -->
 
@@ -198,8 +152,6 @@ src和dst分别为源操作数和目的操作数；dataCopyParams和padParams为
     ```cpp
     template <typename T, PaddingMode mode = PaddingMode::Normal>
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
-    template <typename T, PaddingMode mode = PaddingMode::Normal>
-    __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
 <!-- end id3 -->
 
@@ -297,15 +249,6 @@ src和dst分别为源操作数和目的操作数；intriParams为搬运参数。
 template <typename T, typename U>
 __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyCO12DstParams& intriParams)
 ```
-
-<!-- npu="950" id10 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T, typename U>
-__aicore__ inline void DataCopy(__gm__ T* dst, __cc__ U* src, const DataCopyCO12DstParams& intriParams)
-```
-<!-- end id10 -->
 
 ## Fixpipe（L0CToGM随路量化激活搬运）<a name="ZH-CN_TOPIC_0000002543422576"></a>
 

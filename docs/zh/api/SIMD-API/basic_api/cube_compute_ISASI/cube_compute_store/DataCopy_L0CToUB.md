@@ -78,15 +78,6 @@
     ```
 <!-- end id10 -->
 
-<!-- npu="950" id19 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T, typename U>
-__aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
-```
-<!-- end id19 -->
-
 ## 参数说明<a name="section1592117358563"></a>
 
 **表1** 模板参数说明
@@ -101,8 +92,8 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor，物理位置为UB（TPosition为VECIN、VECOUT或VECCALC），数据格式为Nz、ND或DN，地址需要满足32字节对齐。数据类型不一致场景的指针重载中，dst也支持为__ubuf__ T*。 |
-| src | 输入 | 源操作数，类型为LocalTensor，物理位置为L0C Buffer（TPosition为CO1），通常为Mmad接口计算的结果。数据格式为Nz，地址需要满足64字节对齐。数据类型不一致场景的指针重载中，src也支持为__cc__ U*。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor，物理位置为UB（TPosition为VECIN、VECOUT或VECCALC），数据格式为Nz、ND或DN，地址需要满足32字节对齐。 |
+| src | 输入 | 源操作数，类型为LocalTensor，物理位置为L0C Buffer（TPosition为CO1），通常为Mmad接口计算的结果。数据格式为Nz，地址需要满足64字节对齐。 |
 | intriParams | 输入 | 搬运参数，类型为[DataCopyCO12DstParams](#zh-cn_topic_0000002542828493_table35908519282)。 <br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
 **表3** DataCopyCO12DstParams结构体参数定义（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh-cn_topic_0000002542828493_table35908519282"></a>
@@ -262,7 +253,7 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
 针对Ascend 950PR&950DT系列产品，调用示例如下：
 
 - 输入A矩阵和B矩阵的数据类型为half，输出C矩阵为int8_t，不开启Nz2ND和Nz2DN的格式转换，不开启双目标模式，搬入默认的SUB BLOCK0，开启scalar量化：
-
+    
     ```cpp
     constexpr uint16_t c0Size = 32;
     AscendC::DataCopyCO12DstParams dataCopyParams;

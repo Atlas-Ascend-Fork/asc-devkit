@@ -62,30 +62,12 @@
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
 
-    <!-- npu="950" id17 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
-    ```
-    <!-- end id17 -->
-
 - UB -> Global Memory
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const GlobalTensor<T> &dst, const LocalTensor<T> &src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
-
-    <!-- npu="950" id18 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
-    ```
-    <!-- end id18 -->
 
 > [!NOTE]说明 
 > 各原型支持的数据类型，请参考[数据类型](#zh-cn_topic_0000002565968945_section4219135304818)。
@@ -102,10 +84,10 @@
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数。<br>&bull;类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)时，存储位置为Unified Buffer（UB），目的地址需要32字节对齐。<br>&bull;类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)时，存储位置为Global Memory，目的地址需要1字节对齐。<!-- npu="950" id22 -->硬件指针入参时，__ubuf__ T*指向UB，对齐要求与LocalTensor相同；__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同。<!-- end id22 --> |
-| src | 输入 | 源操作数。<br>&bull;类型为GlobalTensor时，存储位置为Global Memory，源地址需要1字节对齐。<br>&bull;类型为LocalTensor时，存储位置为UB，源地址需要32字节对齐。<!-- npu="950" id23 -->硬件指针入参时，__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同；__ubuf__ T*指向UB，对齐要求与LocalTensor相同。<!-- end id23 --> |
-| dstSliceInfo | 输入 | 目的操作数切片信息，类型为SliceInfo。通过该参数可以配置切片的起始和终止元素个数、间隔、长度等信息。<br>SliceInfo参数说明请参考[表3](#table_slice_3)。<!-- npu="950" id19 -->使用硬件指针重载时必须显式配置shapeValue。<!-- end id19 --> |
-| srcSliceInfo | 输入 | 源操作数切片信息，类型为SliceInfo。通过该参数可以配置切片的起始和终止元素个数、间隔、长度等信息。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>SliceInfo参数说明请参考[表3](#table_slice_3)。<!-- npu="950" id20 -->使用硬件指针重载时必须显式配置shapeValue。<!-- end id20 --> |
+| dst | 输出 | 目的操作数。<br>&bull;类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)时，存储位置为Unified Buffer（UB），目的地址需要32字节对齐。<br>&bull;类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)时，存储位置为Global Memory，目的地址需要1字节对齐。 |
+| src | 输入 | 源操作数。<br>&bull;类型为GlobalTensor时，存储位置为Global Memory，源地址需要1字节对齐。<br>&bull;类型为LocalTensor时，存储位置为UB，源地址需要32字节对齐。 |
+| dstSliceInfo | 输入 | 目的操作数切片信息，类型为SliceInfo。通过该参数可以配置切片的起始和终止元素个数、间隔、长度等信息。<br>SliceInfo参数说明请参考[表3](#table_slice_3)。 |
+| srcSliceInfo | 输入 | 源操作数切片信息，类型为SliceInfo。通过该参数可以配置切片的起始和终止元素个数、间隔、长度等信息。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>SliceInfo参数说明请参考[表3](#table_slice_3)。 |
 | dimValue | 输入 | 操作数维度信息，默认值为1。 |
 
 **表3**  SliceInfo结构体参数定义<a name="table_slice_3"></a>
@@ -227,9 +209,6 @@ $$
 - 切片数据搬运中的SliceInfo结构体数组大小和dimValue需要保持一致，并且不超过8。
 - 切片数据搬运中的srcSliceInfo结构体数组大小的和dstSliceInfo的结构体数组大小需要保持一致，两者的结构体中的burstLen需要相等（srcSliceInfo\[i\].burstLen = dstSliceInfo\[i\].burstLen）。
 - 切片数据搬运对参数有一定要求，建议使用者参考调用示例，并在CPU上仿真结果无误后，再到NPU侧执行。
-<!-- npu="950" id21 -->
-- 使用硬件指针重载时，dstSliceInfo和srcSliceInfo的shapeValue必须显式配置。指针重载不会在shapeValue为0时回退读取Tensor的shape。
-<!-- end id21 -->
 
 ## 调用示例<a name="zh-cn_topic_0000002565968945_section088124295117"></a>
 

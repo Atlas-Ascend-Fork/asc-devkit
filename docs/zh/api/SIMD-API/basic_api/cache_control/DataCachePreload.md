@@ -38,22 +38,13 @@ template <typename T>
 __aicore__ inline void DataCachePreload(const GlobalTensor<uint64_t>& src, const T cacheOffset)
 ```
 
-<!-- npu="950" id8 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T>
-__aicore__ inline void DataCachePreload(__gm__ uint64_t* src, const T cacheOffset)
-```
-<!-- end id8 -->
-
 ## 参数说明<a name="section622mcpsimp"></a>
 
 **表1**  参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 |--------|-----------|------|
-| src | 输入 | 源操作数。类型为[GlobalTensor](../data_structures/GlobalTensor/GlobalTensor_intro.md)。支持的数据类型为：uint64_t。<!-- npu="950" id9 -->硬件指针入参时，src为__gm__ uint64_t*。<!-- end id9 --> |
+| src | 输入 | 源操作数，类型为[GlobalTensor](../data_structures/GlobalTensor/GlobalTensor_intro.md)。支持的数据类型为：uint64_t。 |
 | cacheOffset | 输入 | 在源操作数上偏移cacheOffset大小开始加载数据，单位为byte，支持的数据类型为：int16_t、int64_t。 |
 
 ## 返回值说明<a name="section640mcpsimp"></a>

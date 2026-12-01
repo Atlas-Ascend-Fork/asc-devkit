@@ -51,15 +51,6 @@
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
 
-    <!-- npu="950" id25 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
-    ```
-    <!-- end id25 -->
-
 <!-- npu="950" id1 -->
 - 支持enableSmallC0模式（仅Ascend 950PR&950DT系列产品支持）
 
@@ -68,16 +59,6 @@
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
-
-    <!-- npu="950" id26 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
-
-    ```cpp
-    // 该函数原型仅支持Ascend 950PR&950DT系列产品
-    template <typename T, bool enableSmallC0 = false>
-    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
-    ```
-    <!-- end id26 -->
 <!-- end id1 -->
 
 ## 参数说明<a name="section1251613311396"></a>
@@ -93,8 +74,8 @@
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)。<!-- npu="950" id27 -->硬件指针入参时，dst为__ubuf__ T*。<!-- end id27 --> |
-| src | 输入 | 源操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)。<!-- npu="950" id28 -->硬件指针入参时，src为__gm__ T*。<!-- end id28 --> |
+| dst | 输出 | 目的操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)。 |
+| src | 输入 | 源操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)。 |
 | intriParams | 输入 | 搬运参数，类型为Nd2NzParams，具体参数请参考[表3](#table_nd2nz_3)。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
 **表3**  Nd2NzParams结构体参数定义<a name="table_nd2nz_3"></a>
