@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "废弃接口页：3510 架构下 asc_uint162uint32 与 asc_uint162uint32_v2 把 uint16_t 矢量扩宽转换为 uint32_t 并写入目的矢量寄存器，用接口后缀控制写入索引的奇偶位置，建议改用 asc_uint162uint32 的显式位置参数重载。"
+description: "废弃接口页：3510 架构下 asc_uint162uint32 与 asc_uint162uint32_v2 把 uint16_t 矢量扩宽转换为 uint32_t 并写入目的矢量寄存器，用接口后缀控制源操作数读取索引的奇偶位置，建议改用 asc_uint162uint32 的显式位置参数重载。"
 tag:
   - roles: [compute]
   - operations: [conversion]
@@ -50,7 +50,7 @@ version_changes:
 
 头文件路径为：`"c_api/reg_compute/reg_convert.h"`。
 
-**该接口通过接口后缀来控制目的操作数写入位置（仅包括源操作数、目的操作数、掩码寄存器三个参数）的原型已废弃，请使用[asc_uint162uint32](../reg_compute/reg_convert/asc_uint162uint32.md)的显式位置参数重载替代。**
+**该接口通过接口后缀来控制源操作数读取位置（仅包括源操作数、目的操作数、掩码寄存器三个参数）的原型已废弃，请使用[asc_uint162uint32](../reg_compute/reg_convert/asc_uint162uint32.md)的显式位置参数重载替代。**
 
 将uint16_t类型数据转为uint32_t类型。
 
