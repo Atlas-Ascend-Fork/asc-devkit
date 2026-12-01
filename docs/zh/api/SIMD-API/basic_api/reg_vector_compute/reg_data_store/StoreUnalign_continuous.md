@@ -57,6 +57,11 @@
 
 非对齐搬运接口有：PostUpdate扩展搬运接口、使用[AddrReg](../register_data_types/AddrReg.md)寄存器存储偏移量接口、使用[AR寄存器](../compare_and_select/Squeeze.md)存储偏移量接口。
 
+<!-- npu="950" id18 -->
+>[!NOTE]说明
+>在Ascend 950PR&950DT系列产品上，按掩码筛选元素并使用AR偏移量连续搬出时，推荐使用[SqueezeAndStoreUnalign](../compare_and_select/SqueezeAndStoreUnalign.md)完成筛选和搬出。每组搬出开始前调用一次[SqueezeAndStoreUnalignInit](../compare_and_select/SqueezeAndStoreUnalignInit.md)清零AR寄存器，最后一次搬出结束后调用一次[SqueezeAndStoreUnalignFinalize](../compare_and_select/SqueezeAndStoreUnalignFinalize.md)将剩余尾块写入UB。
+<!-- end id18 -->
+
 RegTensor的模板参数regTrait支持RegTraitNumOne及RegTraitNumTwo，具体支持情况如下：
 
 | RegTensor模板参数regTrait | PostUpdate扩展搬运接口 | 使用AddrReg寄存器存储偏移量接口 | 使用AR寄存器存储偏移量接口 |

@@ -1,7 +1,7 @@
 # squeeze Example
 
 ## Overview
-This example implements the Squeeze operation based on the Reg programming interface, primarily calling the Squeeze API and the StoreUnalign/StoreUnalignPost APIs.
+This example calls `SqueezeAndStoreUnalignInit` to clear the AR register, then uses `SqueezeAndStoreUnalign` to select elements from a vector register and store them contiguously in the Unified Buffer (UB). After the final iteration, `SqueezeAndStoreUnalignFinalize` writes any remaining buffered data to UB.
 
 ## Supported Products and CANN Versions
 
@@ -21,13 +21,9 @@ This example implements the Squeeze operation based on the Reg programming inter
 ```
 
 ## Example Description
-- Example functionality:
-  This example sets MaskReg to MaskPattern::M4. In each iteration, elements from the input vector xReg whose indices are multiples of 4 are selected and sequentially copied into the output vector yReg in a contiguous layout, with the remaining positions in the output vector set to 0.
-  - When the Squeeze API template parameter store is configured as STORE_REG, it can record the number of valid elements and store it in the AR special register, for use with the StoreUnalign API
-  - The StoreUnalign API can use the value recorded in the AR special register as the number of elements to transfer, enabling contiguous unaligned transfer to move the Squeeze results out consecutively
-- Constraint description:
-  - When the Squeeze API template parameter store is configured as STORE_REG, the Squeeze API and StoreUnalign API must be used alternately to ensure proper enabling of the AR special register
-  - Before computation, call the ClearSpr API to clear the AR register; otherwise, residual data may cause precision issues
+- The example uses `MaskPattern::M4` to select elements at indices that are multiples of 4 in `xReg`. It packs the selected elements into `yReg` in order and sets the remaining elements to zero.
+- Each call to `SqueezeAndStoreUnalign` appends the selected elements to the UB output and adds their byte count to the AR register. In `POST_MODE_UPDATE` mode, the next store address is the `yAddr` base address plus the accumulated byte offset in AR.
+- Call `SqueezeAndStoreUnalignInit` once before the loop to clear the AR register. A residual byte offset can cause incorrect output.
 - Example specifications:
   <table>
   <tr><td rowspan="1" align="center">Example Type (OpType)</td><td colspan="3" align="center">AIV Example</td></tr>
@@ -36,12 +32,9 @@ This example implements the Squeeze operation based on the Reg programming inter
   <tr><td rowspan="1" align="center">Example Output</td><td align="center">y</td><td align="center">[1, 64]</td><td align="center">float</td></tr>
   <tr><td rowspan="1" align="center">Kernel Function Name</td><td colspan="4" align="center">squeeze</td></tr>
   </table>
-- Example implementation:
-  - The input vector shape is [1, 256] with data type float. Four iterations are performed, with each iteration processing 64 elements
-  - Squeeze: Each call selects elements from xReg whose indices are multiples of 4, that is, xReg[i * 4], and writes them consecutively into yReg[i]. The result y[0:16] contains 16 valid elements, the remaining y[16:64] is set to 0, and the AR special register value is set to 16
-  - StoreUnalign: Uses the value in the AR register as the number of elements to transfer, moving the first 16 elements from yReg to the unaligned register ureg or the output UB address yAddr
-  - StoreUnalignPost: After all 4 iterations complete, moves the remaining data from ureg
-  - Invocation implementation: Uses the kernel invocation syntax <<<>>> to call the kernel function.
+- The input is a `float` vector of shape `[1, 256]`. Each of the four iterations processes 64 elements and calls `SqueezeAndStoreUnalign` once to append 16 elements. Each call advances the AR offset by 64 bytes, for a total of 64 output elements.
+- After all four iterations, `SqueezeAndStoreUnalignFinalize` writes any remaining data buffered in `ureg` to UB.
+- The host launches the `squeeze` kernel using the `<<<>>>` syntax.
 
 ## Build and Run
 Run the following steps in the root directory of this example to build and run it.

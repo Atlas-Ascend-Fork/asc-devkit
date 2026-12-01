@@ -4,6 +4,8 @@
 
 -   **[非连续对齐搬出（StoreAlign）](StoreAlign_noncontinuous.md)**  
 
+-   **[StoreAlignSqueezeStatus](StoreAlignSqueezeStatus.md)**
+
 -   **[连续非对齐搬出（StoreUnalign）](StoreUnalign_continuous.md)**
 
 -   **[MaskReg搬出（StoreAlign）](StoreAlign_MaskReg.md)**  

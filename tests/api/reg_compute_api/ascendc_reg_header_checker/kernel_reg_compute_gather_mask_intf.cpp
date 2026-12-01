@@ -43,3 +43,17 @@ extern "C" __global__ __aicore__ void gather_mask_test_2()
     // (GetSpr cannot be tested in __simd_vf__ context)
     auto res = AscendC::Reg::GetSpr<AscendC::SpecialPurposeReg::AR>();
 }
+
+#if __NPU_ARCH__ == 3510 && defined(__DAV_C310_VEC__)
+extern "C" __simd_vf__ void squeeze_and_store_unalign_test(__ubuf__ uint8_t* dstAddr)
+{
+    AscendC::Reg::RegTensor<uint8_t> dstReg, srcReg;
+    AscendC::Reg::MaskReg mask;
+    AscendC::Reg::UnalignRegForStore ureg;
+
+    AscendC::Reg::SqueezeAndStoreUnalignInit();
+    AscendC::Reg::SqueezeAndStoreUnalign(dstAddr, dstReg, ureg, srcReg, mask);
+    AscendC::Reg::SqueezeAndStoreUnalign<uint8_t>(dstAddr, dstReg, ureg, srcReg, mask);
+    AscendC::Reg::SqueezeAndStoreUnalignFinalize(dstAddr, ureg);
+}
+#endif

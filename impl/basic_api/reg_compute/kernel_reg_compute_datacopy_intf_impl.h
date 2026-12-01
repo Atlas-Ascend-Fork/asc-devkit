@@ -114,6 +114,24 @@ __simd_callee__ inline void StoreAlign(__ubuf__ T* dstAddr, U& srcReg, AddrReg o
     DataCopyImpl<T, dist, U>(dstAddr, srcReg, offset, mask);
 }
 
+#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)) || (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
+__simd_callee__ inline void StoreAlignSqueezeStatus(__ubuf__ uint32_t* dstAddr)
+{
+    StoreAlignSqueezeStatusImpl(dstAddr, 0);
+}
+
+__simd_callee__ inline void StoreAlignSqueezeStatus(__ubuf__ uint32_t* dstAddr, int32_t offset)
+{
+    StoreAlignSqueezeStatusImpl(dstAddr, offset);
+}
+
+template <PostLiteral postMode>
+__simd_callee__ inline void StoreAlignSqueezeStatus(__ubuf__ uint32_t*& dstAddr, int32_t offset)
+{
+    StoreAlignSqueezeStatusImpl<postMode>(dstAddr, offset);
+}
+#endif
+
 // vst dual
 template <typename T, StoreDist dist, typename U>
 __simd_callee__ inline void StoreAlign(__ubuf__ T* dstAddr, U& srcReg0, U& srcReg1, MaskReg& mask)

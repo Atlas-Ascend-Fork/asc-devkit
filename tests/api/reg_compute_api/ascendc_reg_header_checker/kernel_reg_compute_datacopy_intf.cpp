@@ -231,3 +231,12 @@ extern "C" __simd_vf__ void datacopy_test()
     AscendC::Reg::StoreUnalignPost(aAddr, u1);
     AscendC::Reg::StoreUnalign(bAddr, mask, u1);
 }
+
+#if __NPU_ARCH__ == 3510 && defined(__DAV_C310_VEC__)
+extern "C" __simd_vf__ void store_align_squeeze_status_test(__ubuf__ uint32_t* dstAddr, int32_t offset)
+{
+    AscendC::Reg::StoreAlignSqueezeStatus(dstAddr);
+    AscendC::Reg::StoreAlignSqueezeStatus(dstAddr, offset);
+    AscendC::Reg::StoreAlignSqueezeStatus<AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(dstAddr, offset);
+}
+#endif

@@ -41,11 +41,16 @@
 
 头文件路径为：`"basic_api/reg_compute/kernel_reg_compute_gather_mask_intf.h"`。
 
+<!-- npu="950" id12 -->
+>[!NOTE]说明
+>Ascend 950PR&950DT系列产品支持使用[SqueezeAndStoreUnalign](SqueezeAndStoreUnalign.md)一次完成`GatherMaskMode::STORE_REG`模式的筛选和使用AR偏移量的连续搬出。每组搬出开始前，调用一次[SqueezeAndStoreUnalignInit](SqueezeAndStoreUnalignInit.md)清零AR寄存器。最后一次搬出结束后，调用一次[SqueezeAndStoreUnalignFinalize](SqueezeAndStoreUnalignFinalize.md)将剩余尾块写入UB。
+<!-- end id12 -->
+
 将传入的srcReg中被mask选择的有效元素依次复制到dstReg中，有效元素在dstReg中从低到高连续排列，剩余位置元素置为0，如[图1](#figure1)所示。
 
 **图1**  Squeeze计算示意图<a id="figure1"></a>
 
-![Squeeze计算示意图](../../../../figures/reg_squeeze.png)
+![Squeeze计算示意图](../../../../figures/svg/reg_squeeze.drawio.svg)
 
 特别地，当模板参数store取值为`GatherMaskMode::STORE_REG`时，`Squeeze`会将有效元素的总字节数存入[AR特殊寄存器](../../special_register_access/GetSpr.md#table37531617424)。此时配合使用[连续非对齐搬出](../reg_data_store/StoreUnalign_continuous.md)的场景3接口（无需显式传入偏移量），`StoreUnalign`会自动从AR寄存器读取有效字节数作为地址偏移，参考[调用示例](#调用示例)。
 
@@ -87,17 +92,17 @@ __simd_callee__ inline void Squeeze(U& dstReg, U& srcReg, MaskReg& mask)
 - 当模板参数store取值为`GatherMaskMode::STORE_REG`时，由于硬件约束，`StoreUnalign`指令和`Squeeze`指令必须交替使用，例如：
 
   ```cpp
-  Squeeze(dstVreg, srcVreg, mask);
-  StoreUnalign(dstAddr, dstVreg, ureg);
-  Squeeze(dstVreg, srcVreg, mask);
-  StoreUnalign(dstAddr, dstVreg, ureg);
+  AscendC::Reg::Squeeze<T, AscendC::Reg::GatherMaskMode::STORE_REG>(dstVreg, srcVreg, mask);
+  AscendC::Reg::StoreUnalign(dstAddr, dstVreg, ureg);
+  AscendC::Reg::Squeeze<T, AscendC::Reg::GatherMaskMode::STORE_REG>(dstVreg, srcVreg, mask);
+  AscendC::Reg::StoreUnalign(dstAddr, dstVreg, ureg);
   ```
 
-- 当store取值为`GatherMaskMode::NO_STORE_REG`时，不涉及AR寄存器，`Squeeze`和`StoreUnalign`不强制交替。
+- 当`store`取值为`GatherMaskMode::NO_STORE_REG`时，`Squeeze`不更新AR寄存器，因此不能与`StoreUnalign`三参数重载配合使用。
 
 ## 调用示例<a name="section642mcpsimp"></a>
 
-以下示例展示了`Squeeze`与`StoreUnalign`的典型配合方式（`Squeeze`的STORE_REG模式，`StoreUnalign`使用AR寄存器中的有效元素字节数作为偏移量）：
+以下示例展示了`Squeeze`与`StoreUnalign`的典型配合方式（`Squeeze`的STORE_REG模式，`StoreUnalign`使用AR寄存器中的有效元素字节数作为偏移量）。每组连续搬出开始前，调用一次`ClearSpr`将AR寄存器清零。
 
 ```cpp
 template<typename T>
@@ -107,11 +112,12 @@ __simd_vf__ inline void SqueezeVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint
     AscendC::Reg::RegTensor<T> srcReg1;
     AscendC::Reg::UnalignRegForStore ureg;
     AscendC::Reg::MaskReg sqzMask = AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::H>();
+    AscendC::Reg::ClearSpr<AscendC::SpecialPurposeReg::AR>();
     for (uint16_t i = 0; i < repeatTimes; ++i) {
         AscendC::Reg::LoadAlign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(srcReg0, srcAddr, oneRepeatSize);
         AscendC::Reg::Squeeze<T, AscendC::Reg::GatherMaskMode::STORE_REG>(srcReg1, srcReg0, sqzMask);
         AscendC::Reg::StoreUnalign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(dstAddr, srcReg1, ureg);
-     }
-     AscendC::Reg::StoreUnalignPost(dstAddr, ureg);
+    }
+    AscendC::Reg::StoreUnalignPost(dstAddr, ureg);
 }
 ```

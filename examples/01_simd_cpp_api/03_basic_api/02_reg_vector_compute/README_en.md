@@ -23,7 +23,7 @@ This directory contains samples for multiple APIs related to vector computation.
 | [reduce_block](./reduce_block) | This sample implements ReduceDataBlock operation (SUM mode) using the Reg programming interface, performing reduction within each DataBlock (32B) |
 | [reduce_pair](./reduce_pair) | This sample implements PairReduceElem operation (SUM mode) using the Reg programming interface, performing reduction sum on adjacent odd-even element pairs |
 | [select](./select) | This sample implements Select operation using the Reg programming interface, selecting elements between two vectors based on mask |
-| [squeeze](./squeeze) | This sample implements Squeeze operation using the Reg programming interface, compressing a vector to a scalar |
+| [squeeze](./squeeze) | This example uses `SqueezeAndStoreUnalign` to select register elements with a mask and store them contiguously in UB. |
 | [subnormal](./subnormal) | This sample implements Div operation using the Reg programming interface, demonstrating the difference in computation results with and without subnormal support |
 | [trait](./trait) | This sample implements Div operation using the Reg programming interface, using int64_t data type to demonstrate the performance advantage of RegTensor processing 2x width data in single core |
 | [truncate](./truncate) | This sample implements Truncate operation using the Reg programming interface, truncating floating-point numbers to integer bits |
