@@ -3442,6 +3442,7 @@
             -   [SetInferShape](Utils-API/prototype_register_management/OpDef/SetInferShape.md)
             -   [SetInferShapeRange](Utils-API/prototype_register_management/OpDef/SetInferShapeRange.md)
             -   [SetInferDataType](Utils-API/prototype_register_management/OpDef/SetInferDataType.md)
+            -   [SetInferSymbol](Utils-API/prototype_register_management/OpDef/SetInferSymbol.md)
             -   [AICore](Utils-API/prototype_register_management/OpDef/AICore.md)
             -   [AICPU](Utils-API/prototype_register_management/OpDef/AICPU.md)
             -   [HostCPU](Utils-API/prototype_register_management/OpDef/HostCPU.md)

@@ -2,7 +2,7 @@
 
 ## 功能说明<a name="zh-cn_topic_0000001626329929_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-标识该输入是否为“数据依赖输入”，数据依赖输入是指在Tiling/InferShape等函数实现时依赖该输入的具体数据。该输入数据为host侧数据，开发者在Tiling函数/InferShape函数中可以通过TilingContext类的GetInputTensor/InferShapeContext类的GetInputTensor获取这个输入数据。
+标识该输入是否为“数据依赖输入”，数据依赖输入是指在Tiling/InferShape/InferSymbol等函数实现时依赖该输入的具体数据。该输入数据为host侧数据，开发者在Tiling函数/InferShape函数/InferSymbol函数中可以通过TilingContext类的GetInputTensor/InferShapeContext类的GetInputTensor/InferSymbolContext类的GetInputSymbolTensor获取这个输入数据。
 
 ## 函数原型<a name="zh-cn_topic_0000001626329929_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
@@ -18,7 +18,7 @@ OpParamDef &ValueDepend(Option value_depend, DependScope scope)
 | 参数 | 输入/输出 | 说明 |
 | --- | --- | --- |
 | `value_depend` | 输入 | `REQUIRED`：表示算子的输入必须是Const类型。在调用算子的[SetCheckSupport](../OpAICoreDef/SetCheckSupport.md)时，会校验算子的输入是否是Const类型。若校验通过，则将此输入的值下发到算子；否则报错。`OPTIONAL`：表示算子的输入可以是Const类型，也可以不是Const类型。如果输入是Const类型，则将输入的值下发到算子，否则不下发。 |
-| `scope` | 输入 | `ALL`：指在Tiling/InferShape等函数实现时都依赖该输入的具体数据，行为与调用单参数ValueDepend重载接口一致。`TILING`：指仅在Tiling时依赖Tensor的值，可以支持Tiling下沉。 |
+| `scope` | 输入 | `ALL`：指在Tiling/InferShape/InferSymbol等函数实现时都依赖该输入的具体数据，行为与调用单参数ValueDepend重载接口一致。`TILING`：指仅在Tiling时依赖Tensor的值，可以支持Tiling下沉。 |
 
 ## 返回值说明<a name="zh-cn_topic_0000001626329929_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section25791320141317"></a>
 
