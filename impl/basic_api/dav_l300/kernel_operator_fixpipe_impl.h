@@ -695,6 +695,113 @@ __aicore__ inline void FixpipeL0C2UBImpl(
     FixpipeL0C2UBImpl<DstT, SrcT, config>(dst, src, cbufWorkspace, params);
 }
 
+/* **************************************************************************************************
+ * Fixpipe                                             *
+ * ************************************************************************************************* */
+__aicore__ inline void SetFixpipeConfigImpl(uint64_t config) { set_fpc(config); }
+
+// SetFixpipePreQuantFlagImpl reuse
+
+__aicore__ inline void SetFixPipeReluAlphaImpl(uint64_t config) { set_relu_alpha(config); }
+
+__aicore__ inline void SetFixpipePostQuantFlagImpl(uint64_t config) { set_quant_post(config); }
+
+// SetFixPipeClipReluImpl reuse
+
+__aicore__ inline void SetFixpipeLoop3ParaImpl(uint64_t config) { set_loop3_para(config); }
+
+__aicore__ inline void SetFixpipeLoop4ParaImpl(uint64_t config) { set_loop4_para(config); }
+
+__aicore__ inline void SetFixpipeChannelParaImpl(uint64_t config) { set_channel_para(config); }
+
+__aicore__ inline void SetFixpipeEltAntiqImpl(uint64_t config) { set_elt_antiq_para(config); }
+
+__aicore__ inline void SetFixPipeAddrImpl(uint64_t config) { set_elt_src_para(config); }
+
+template <typename DstT, typename SrcT, const FixpipeConfig& config>
+__aicore__ inline void FixpipeL0C2L1Impl(
+    __cbuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsArch3003<config.format>& params)
+{
+    static_assert(SupportType<SrcT, half, int32_t>(), "CO1 only support half/int32_t on current device");
+
+    ASCENDC_DEBUG_ASSERT(
+        (config.format != CO2Layout::COLUMN_MAJOR),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "unsupported Fixpipe CO2Layout::COLUMN_MAJOR on current device\n"));
+    constexpr bool nz2ndEn = (config.format == CO2Layout::ROW_MAJOR) ? true : false;
+
+    if constexpr (IsSameType<DstT, int4b_t>::value) {
+        return copy_matrix_cc_to_cbuf_s4(
+            (__cbuf__ void*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    } else {
+        return copy_matrix_cc_to_cbuf(
+            (__cbuf__ DstT*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    }
+}
+
+template <typename DstT, typename SrcT, const FixpipeConfig& config>
+__aicore__ inline void FixpipeL0C2UBImpl(
+    __ubuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsArch3003<config.format>& params)
+{
+    static_assert(SupportType<SrcT, half, int32_t>(), "CO1 only support half/int32_t on current device");
+
+    ASCENDC_DEBUG_ASSERT(
+        (config.format != CO2Layout::COLUMN_MAJOR),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "unsupported Fixpipe CO2Layout::COLUMN_MAJOR on current device\n"));
+    constexpr bool nz2ndEn = (config.format == CO2Layout::ROW_MAJOR) ? true : false;
+
+    if constexpr (IsSameType<DstT, int4b_t>::value) {
+        return copy_matrix_cc_to_ub_s4(
+            (__ubuf__ void*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    } else {
+        return copy_matrix_cc_to_ub(
+            (__ubuf__ DstT*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    }
+}
+
+template <typename DstT, typename SrcT, const FixpipeConfig& config>
+__aicore__ inline void FixpipeL0C2GMImpl(
+    __gm__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsArch3003<config.format>& params)
+{
+    static_assert(SupportType<SrcT, half, int32_t>(), "CO1 only support half/int32_t on current device");
+
+    ASCENDC_DEBUG_ASSERT(
+        (config.format != CO2Layout::COLUMN_MAJOR),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "unsupported Fixpipe CO2Layout::COLUMN_MAJOR on current device\n"));
+    constexpr bool nz2ndEn = (config.format == CO2Layout::ROW_MAJOR) ? true : false;
+
+    if constexpr (IsSameType<DstT, int4b_t>::value) {
+        return copy_matrix_cc_to_gm_s4(
+            (__gm__ void*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    } else {
+        return copy_matrix_cc_to_gm(
+            (__gm__ DstT*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    }
+}
+
 } // namespace AscendC
 #endif // ASCENDC_MODULE_OPERATOR_FIXPIPE_IMPL_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_OPERATOR_FIXPIPE_IMPL_H__)

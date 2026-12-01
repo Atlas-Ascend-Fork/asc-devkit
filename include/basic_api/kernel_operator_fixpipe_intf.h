@@ -212,6 +212,49 @@ __aicore__ inline void Fixpipe(
 template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
 __aicore__ inline void Fixpipe(
     const GlobalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsV516& intriParams);
+#elif (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113)
+__aicore__ inline void SetFixpipeConfig(uint64_t config);
+// SetFixpipePreQuantFlag reuse
+__aicore__ inline void SetFixPipeReluAlpha(uint64_t config);
+__aicore__ inline void SetFixpipePostQuantFlag(uint64_t config);
+// SetFixPipeClipRelu reuse
+__aicore__ inline void SetFixpipeLoop3Para(uint64_t config);
+__aicore__ inline void SetFixpipeLoop4Para(uint64_t config);
+__aicore__ inline void SetFixpipeChannelPara(uint64_t config);
+__aicore__ inline void SetFixpipeEltAntiq(uint64_t config);
+__aicore__ inline void SetFixPipeAddr(uint64_t config);
+
+#if (__NPU_ARCH__ == 3003)
+// L1->UB/L1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3003<config.format>& intriParams);
+
+// L1->GM
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    const GlobalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3003<config.format>& intriParams);
+#elif (__NPU_ARCH__ == 3103)
+// L1->UB/L1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3103<config.format>& intriParams);
+
+// L1->GM
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    const GlobalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3103<config.format>& intriParams);
+#elif (__NPU_ARCH__ == 3113)
+// L1->UB/L1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3113<config.format>& intriParams);
+
+// L1->GM
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    const GlobalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3113<config.format>& intriParams);
+#endif
 #endif
 } // namespace AscendC
 

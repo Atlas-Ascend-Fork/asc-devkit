@@ -377,6 +377,61 @@ __aicore__ inline void Fixpipe(
 }
 #endif
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113)
+__aicore__ inline void SetFixpipeConfig(uint64_t config) { SetFixpipeConfigImpl(config); }
+
+// SetFixpipePreQuantFlag reuse
+
+__aicore__ inline void SetFixPipeReluAlpha(uint64_t config) { SetFixPipeReluAlphaImpl(config); }
+
+__aicore__ inline void SetFixpipePostQuantFlag(uint64_t config) { SetFixpipePostQuantFlagImpl(config); }
+
+// SetFixPipeClipRelu reuse
+
+__aicore__ inline void SetFixpipeLoop3Para(uint64_t config) { SetFixpipeLoop3ParaImpl(config); }
+
+__aicore__ inline void SetFixpipeLoop4Para(uint64_t config) { SetFixpipeLoop4ParaImpl(config); }
+
+__aicore__ inline void SetFixpipeChannelPara(uint64_t config) { SetFixpipeChannelParaImpl(config); }
+
+__aicore__ inline void SetFixpipeEltAntiq(uint64_t config) { SetFixpipeEltAntiqImpl(config); }
+
+__aicore__ inline void SetFixPipeAddr(uint64_t config) { SetFixPipeAddrImpl(config); }
+
+// L1->L1/UB
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(
+    const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3003<config.format>& intriParams)
+{
+    using DstPrimType = PrimT<T>;
+    using SrcPrimType = PrimT<U>;
+    CheckTensorPos(src, Hardware::L0C, "src", "CO1", "Fixpipe");
+    ASCENDC_CHECK_TPOSITION(
+        (GetPhyType((TPosition)dst.GetPosition()) == Hardware::L1) ||
+            (GetPhyType((TPosition)dst.GetPosition()) == Hardware::UB),
+        "dst", "A1", "Fixpipe", ConstDefiner::Instance().logicNameMap.at(static_cast<uint8_t>(dst.GetPosition())));
+    if (GetPhyType((TPosition)dst.GetPosition()) == Hardware::UB) {
+        FixpipeL0C2UBImpl<DstPrimType, SrcPrimType, config>(
+            (__ubuf__ DstPrimType*)dst.GetPhyAddr(), (__cc__ SrcPrimType*)src.GetPhyAddr(), intriParams);
+    } else {
+        FixpipeL0C2L1Impl<DstPrimType, SrcPrimType, config>(
+            (__cbuf__ DstPrimType*)dst.GetPhyAddr(), (__cc__ SrcPrimType*)src.GetPhyAddr(), intriParams);
+    }
+}
+
+// L1->GM
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(
+    const GlobalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3003<config.format>& intriParams)
+{
+    using DstPrimType = PrimT<T>;
+    using SrcPrimType = PrimT<U>;
+    CheckTensorPos(src, Hardware::L0C, "src", "CO1", "Fixpipe");
+    FixpipeL0C2GMImpl<DstPrimType, SrcPrimType, config>(
+        (__gm__ DstPrimType*)dst.GetPhyAddr(), (__cc__ SrcPrimType*)src.GetPhyAddr(), intriParams);
+}
+#endif
+
 } // namespace AscendC
 #endif // ASCENDC_MODULE_OPERATOR_FIXPIPE_INTERFACE_IMPL_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_OPERATOR_FIXPIPE_INTF_IMPL_H__)

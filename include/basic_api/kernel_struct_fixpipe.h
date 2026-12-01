@@ -269,6 +269,92 @@ struct FixpipeParamsC310 : FixpipeParamsArch3510<format> {
 
 using FixpipeParamsM300 = FixpipeParamsV220;
 using FixpipeParamsM310 = FixpipeParamsV220;
+
+template <CO2Layout format = CO2Layout::ROW_MAJOR>
+struct FixpipeParamsArch3003 {
+    __aicore__ FixpipeParamsArch3003() {}
+
+    __aicore__ FixpipeParamsArch3003(
+        const uint16_t nSizeIn, const uint16_t mSizeIn, const uint16_t srcStrideIn, const uint32_t dstStrideIn)
+    {
+        nSize = nSizeIn;
+        mSize = mSizeIn;
+        loop1SrcStride = srcStrideIn;
+        loop1DstStride = dstStrideIn;
+    }
+
+    __aicore__ FixpipeParamsArch3003(
+        const uint8_t sidIn, const uint16_t nSizeIn, const uint16_t mSizeIn, const uint16_t srcStrideIn,
+        const uint32_t dstStrideIn, const ClipReluMode preClipReluModeIn, const uint8_t unitFlagIn,
+        const QuantMode_t quantPreIn, const ReluMode preReluModeIn, const bool isChannelSplitIn,
+        const typename TransformParams<format>::PARAMS paramsIn, const QuantMode_post quantPostIn,
+        const ReluMode postReluModeIn, const ClipReluMode postClipReluModeIn, const bool loopEnhanceEnIn,
+        const uint8_t eltwiseOpIn, const uint8_t eltwiseAntiqCfgIn, const bool loopEnhanceMergeEnIn,
+        const bool c0PadEnIn, const bool winoPostEnIn, const bool eltwiseBroadcastEnIn)
+        : sid(sidIn),
+          nSize(nSizeIn),
+          mSize(mSizeIn),
+          loop1SrcStride(srcStrideIn),
+          loop1DstStride(dstStrideIn),
+          preClipReluMode(preClipReluModeIn),
+          unitFlag(unitFlagIn),
+          quantPre(quantPreIn),
+          preReluMode(preReluModeIn),
+          isChannelSplit(isChannelSplitIn),
+          params(paramsIn),
+          quantPost(quantPostIn),
+          postReluMode(postReluModeIn),
+          postClipReluMode(postClipReluModeIn),
+          loopEnhanceEn(loopEnhanceEnIn),
+          eltwiseOp(eltwiseOpIn),
+          eltwiseAntiqCfg(eltwiseAntiqCfgIn),
+          loopEnhanceMergeEn(loopEnhanceMergeEnIn),
+          c0PadEn(c0PadEnIn),
+          winoPostEn(winoPostEnIn),
+          eltwiseBroadcastEn(eltwiseBroadcastEnIn)
+    {}
+
+    uint8_t sid = 0;
+    union {
+        uint16_t nSize = 0;
+        uint16_t loop1Size;
+    };
+    union {
+        uint16_t mSize = 0;
+        uint16_t loop2Size;
+    };
+    union {
+        uint32_t dstStride = 0;
+        uint32_t loop1DstStride;
+        uint32_t loop2DstStride;
+    };
+    union {
+        uint16_t srcStride = 0;
+        uint16_t loop1SrcStride;
+    };
+    ClipReluMode preClipReluMode = ClipReluMode::NOCLIP_RELU;
+    uint8_t unitFlag = 0;
+    QuantMode_t quantPre = QuantMode_t::NoQuant;
+    ReluMode preReluMode = ReluMode::NO_RELU;
+    bool isChannelSplit = false;
+    typename TransformParams<format>::PARAMS params;
+    QuantMode_post quantPost = QuantMode_post::NoConv;
+    ReluMode postReluMode = ReluMode::NO_RELU;
+    ClipReluMode postClipReluMode = ClipReluMode::NOCLIP_RELU;
+    bool loopEnhanceEn = false;
+    uint8_t eltwiseOp = 0;
+    uint8_t eltwiseAntiqCfg = 0;
+    bool loopEnhanceMergeEn = false;
+    bool c0PadEn = false;
+    bool winoPostEn = false;
+    bool eltwiseBroadcastEn = false;
+};
+
+template <CO2Layout format = CO2Layout::ROW_MAJOR>
+using FixpipeParamsArch3103 = FixpipeParamsArch3003<format>;
+template <CO2Layout format = CO2Layout::ROW_MAJOR>
+using FixpipeParamsArch3113 = FixpipeParamsArch3003<format>;
+
 } // namespace AscendC
 
 #endif // ASCENDC_MODULE_STRUCT_FIXPIPE_H
