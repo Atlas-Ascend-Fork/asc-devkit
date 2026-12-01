@@ -12,7 +12,7 @@
 #   docker buildx build --network host -t ascendc:ubuntu24.04 .devcontainer/
 
 # Stage 0 — used only to copy /opt/conda into the main image
-FROM continuumio/miniconda3:latest AS conda-base
+FROM condaforge/miniforge3:26.9.4-2 AS conda-base
 
 FROM ubuntu:24.04
 
@@ -67,6 +67,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 RUN set -eu && \
     curl -fsSL ${REPO_SCRIPT_URL} -o /usr/local/bin/repo && \
     chmod a+x /usr/local/bin/repo && \
+    git lfs install --skip-repo && \
     git config --global core.autocrlf input && \
     git config --global core.editor vim && \
     git config --global color.ui auto && \
@@ -89,14 +90,11 @@ RUN set -eu && \
 # --- conda + condarc / pip.conf ---
 COPY --from=conda-base /opt/conda /opt/conda
 
-RUN set -eu && mkdir -p /etc/conda && cat > /etc/conda/.condarc <<EOF
+RUN set -eu && cat > /opt/conda/.condarc <<EOF
 channels:
-  - defaults
+  - conda-forge
+default_channels: []
 show_channel_urls: true
-default_channels:
-  - ${CONDA_MIRROR}/pkgs/main
-  - ${CONDA_MIRROR}/pkgs/r
-  - ${CONDA_MIRROR}/pkgs/msys2
 custom_channels:
   conda-forge: ${CONDA_MIRROR}/cloud
   pytorch: ${CONDA_MIRROR}/cloud
@@ -116,7 +114,7 @@ RUN --mount=type=cache,target=/root/.cache/pip,sharing=locked \
     conda create -y -n py312 python=3.12 pip && \
     conda run -n py312 pip install -r /tmp/requirements.txt && \
     conda clean -afy && \
-    find /opt/conda -follow -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true && \
+    find /opt/conda -xdev -type d -name '__pycache__' -exec rm -rf {} + && \
     rm -f /tmp/requirements.txt
 
 # --- Shell customization ---
@@ -141,4 +139,4 @@ echo "\\033[0m"
 EOF
 
 WORKDIR /root
-ENTRYPOINT ["/bin/zsh"]
+CMD ["/bin/zsh"]

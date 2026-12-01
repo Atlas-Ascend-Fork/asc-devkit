@@ -188,7 +188,7 @@ docker run -itd --name ascendc_container ascendc:ubuntu24.04
 
 | 环境名 | Python | PyTorch |
 | :--------: | :--------: | :---------: |
-| `py312` | 3.12 | 2.7.1 |
+| `py312` | 3.12 | 2.10.0 |
 
 默认激活环境为`py312`。
 

@@ -188,7 +188,7 @@ The container comes with the following conda environment pre-installed:
 
 | Environment | Python | PyTorch |
 | :--------: | :--------: | :---------: |
-| `py312` | 3.12 | 2.7.1 |
+| `py312` | 3.12 | 2.10.0 |
 
 Default active environment is `py312`.
 
