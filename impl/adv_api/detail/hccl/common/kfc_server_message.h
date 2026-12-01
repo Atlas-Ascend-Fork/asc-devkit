@@ -272,6 +272,24 @@ enum KfcAllReduceSoleNhrParamIndex : uint32_t {
     KFC_AR_SOLE_NHR_PARAM_NUM = 9,
 };
 
+// SoleNHRMultiLink（CcuSchedAllReduceSoleNHRMultiLink）单帧 xnData 布局：
+//  [0]=opId 哨兵，NHR 参数从 1 顺排（token 走 dispatch 的 ctx.token，不占槽）。
+//  分片参数为 128B 对齐的 per-rank/per-port 尺寸 + 末片尺寸；kernel 不消费的 goSize 组不占槽。
+//  isInputOutputEqual 显式占一槽（LocalCopySlices 依赖该值决定是否本地补份）。
+// AIV prepare（CcuPrepareForAllReduceSoleNhrMultiLinkM2M）写入、KFC dispatch 逐槽转发、
+// kernel 形参三处索引必须一致。
+enum KfcAllReduceSoleNhrMultiLinkParamIndex : uint32_t {
+    KFC_AR_SOLE_NHR_ML_OP_ID = 0,
+    KFC_AR_SOLE_NHR_ML_INPUT = 1,
+    KFC_AR_SOLE_NHR_ML_OUTPUT = 2,
+    KFC_AR_SOLE_NHR_ML_IS_INPUT_OUTPUT_EQUAL = 3,
+    KFC_AR_SOLE_NHR_ML_DATA_SIZE_PER_RANK = 4,
+    KFC_AR_SOLE_NHR_ML_DATA_SIZE_PER_PORT = 5,
+    KFC_AR_SOLE_NHR_ML_LAST_RANK_SLICE_SIZE = 6,
+    KFC_AR_SOLE_NHR_ML_LAST_PORT_SLICE_SIZE = 7,
+    KFC_AR_SOLE_NHR_ML_PARAM_NUM = 8,
+};
+
 // ReduceScatter 并发(Mesh+NHR)单帧 xnData 布局：mission0 读 Mesh 区间，mission1 读 NHR 区间。
 enum KfcConcurrentReduceScatterParamIndex : uint32_t {
     KFC_CONCURRENT_RS_OP_ID = 0,

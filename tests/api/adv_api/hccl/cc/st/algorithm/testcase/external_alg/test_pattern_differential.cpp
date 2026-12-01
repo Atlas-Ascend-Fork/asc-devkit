@@ -934,7 +934,7 @@ TEST(PatternDifferential, MultiLevelClosExcludeEFPaths)
 // 即被捕获。族的取舍（不确定不立）：
 //   立断言 level0Nhr+level1Nhr 双 No：RS AICPU 7 数组、AG AICPU 10 数组（两族 AICPU 多层链
 //     在实例数读点前依次设 Level1Nhr/Level0Nhr 两道门）；
-//   立断言 level1Nhr 单 No：RS CCU 5 数组、AG CCU 4 数组、AR 全 9 数组（三链无 Level0Nhr
+//   立断言 level1Nhr 单 No：RS CCU 5 数组、AG CCU 4 数组、AR 全 10 数组（三链无 Level0Nhr
 //     读点，实例数读点只由 Level1Nhr 把守）；
 //   立断言 禁止 level0Inst：A2A 13 数组 + RS DPU + RS UBX/PCIE 4 数组（链从不读实例数）；
 //   不立断言：AG DPU（kInsAllGatherMeshNhrDPUPatterns）——SelectDPUAlgo :358 读 [0]==1 前无
@@ -992,6 +992,7 @@ TEST(PatternDifferential, ChainOrderInvariants)
     INST_BELOW_L1_NHR_GATE(kAicpuAllReducePipeLinePciePatterns);
     INST_BELOW_L1_NHR_GATE(kAicpuAllReduceSoleNHRAicpuReducePatterns);
     INST_BELOW_L1_NHR_GATE(kCcuSchedAllReduceSoleMeshPatterns);
+    INST_BELOW_L1_NHR_GATE(kCcuSchedAllReduceSoleNHRMultiLinkPatterns);
 
     // A2A 全族 + RS DPU（链从不读实例数，level0Inst 条目一律禁止）
     NO_INST_CONSTRAINT(kAicpuAllToAllSoleMeshPatterns);
@@ -1012,7 +1013,7 @@ TEST(PatternDifferential, ChainOrderInvariants)
     NO_INST_CONSTRAINT(kInsReduceScatterSequenceMeshMeshDPUPatterns);
 }
 
-// 计数锚运行时复述：四族 55 数组（AG 15 / AR 9 / RS 18 / A2A 13，include 后实际清单
+// 计数锚运行时复述：四族 56 数组（AG 15 / AR 10 / RS 18 / A2A 13，include 后实际清单
 // 全列），N 与各 *alg_patterns.h 的 static_assert 一字不差。static_assert 已在本 TU 编译期
 // 把关，运行期复述的增量价值：①单一清单面——新增数组漏挂 static_assert 时本清单可见缺口；
 // ②条数与本文件模式遍历（PatternMatches 走注册表 patternCount）数值同源，防注册表侧
@@ -1036,7 +1037,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherConcurMeshNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherParallelMeshNHRMultiLinkPatterns, 1);
 
-    // AR（9 数组）
+    // AR（10 数组）
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRPatterns, 41);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceParallelMeshNHRPatterns, 7);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshOneShotPatterns, 9);
@@ -1046,6 +1047,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kAicpuAllReducePipeLinePciePatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRAicpuReducePatterns, 10);
     EXPECT_PATTERN_COUNT(kCcuSchedAllReduceSoleMeshPatterns, 10);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllReduceSoleNHRMultiLinkPatterns, 3);
 
     // RS（18 数组）
     EXPECT_PATTERN_COUNT(kInsReduceScatterNHRPatterns, 63);
@@ -1225,6 +1227,16 @@ TEST(PatternDifferential, UbxEngineFaces)
         HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::AICPU, ubxPcieNonConn, kLen64MBv, "ubx·pcnc·AR·AICPU·64MB");
     // AR·CCU：UBX 4P 小数据 SoleMesh 支
     ExpectDifferential(HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::CCU, ubxEqual4, k256KB, "ubx·eq4·AR·CCU·256KB");
+    // AR·CCU：SoleNHRMultiLink 的三面——meshEq rank>=5（矩形倍数支因 strict multiple
+    // （clos>mesh）在 meshEq 下恒 false，任意长度均落 MultiLink，8MB 大数据同证）、
+    // 矩形倍数小数据（<512KB 落 MultiLink）与矩形倍数大数据（>=512KB 走未迁移
+    // Parallel/PipeLine → 双侧空）、非整除余支（两 No 面任意长度）
+    const TopoInfoWithNetLayerDetails ubxEqual8 = MakeUbxEqualTopo(8U);
+    ExpectDifferential(HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::CCU, ubxEqual8, k256KB, "ubx·eq8·AR·CCU·256KB");
+    ExpectDifferential(HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::CCU, ubxEqual8, kLen8MBv, "ubx·eq8·AR·CCU·8MB");
+    ExpectDifferential(HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::CCU, ubxMult, k256KB, "ubx·mult·AR·CCU·256KB");
+    ExpectDifferential(HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::CCU, ubxMult, 2U * k1MB, "ubx·mult·AR·CCU·2MB");
+    ExpectDifferential(HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::CCU, ubxNonEq, k256KB, "ubx·neq·AR·CCU·256KB");
     // PCIe 全互联分发行（非赋值行，下游赋值行已各向量覆盖，此处收口分发行本身）：
     // RS AICPU ForMesh1DClos :586→:587 复用 ForMesh1D（Mesh1D 主体条目已盖）、RS CCU :346→:348
     // 复用 SelectMeshAlgoCcuScheduleMesh1D（SoleMesh 一层公式条目已盖）、AR CCU :455→:456
@@ -1555,7 +1567,7 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // 义务|L547 | CcuSchedAllReduceSoleMesh                                  | UbxFaces
 // 豁免|L552 | CcuSchedAllReduceConcurMeshNHRMultiLink(未注册)               | -
 // 豁免|L559 | CcuSchedAllReduceParallelMeshNHRMultiJetty|CcuSchedAllRedu | -
-// 豁免|L566 | CcuSchedAllReduceSoleNHRMultiLink(未注册)                     | -
+// 义务|L569 | CcuSchedAllReduceSoleNHRMultiLink                      | UbxFaces
 // ---- A2A（alltoall_auto_selector.cc）----
 // 豁免|L44  | CcuSchedAllToAllSoleMeshMultiLink(未注册)                     | -
 // 义务|L69  | CcuSchedAllToAllSoleMesh                                   | ClosA2A
@@ -1585,4 +1597,4 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // ---- Half（half_alltoallv_auto_selector.cc）----
 // 义务|L55  | CcuHalfAll2AllVMesh1D                                      | ClosA2A
 
-// 义务行合计 112，全部被差分向量覆盖 112
+// 义务行合计 113，全部被差分向量覆盖 113

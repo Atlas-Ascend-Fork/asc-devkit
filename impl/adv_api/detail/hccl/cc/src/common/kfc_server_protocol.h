@@ -43,6 +43,7 @@ constexpr char KFC_RS_SOLE_NHR_2DIE_ALG_NAME[] = "CcuSchedReduceScatterSoleNHR";
 constexpr char KFC_AG_SOLE_NHR_ALG_NAME[] = "CcuSchedAllGatherSoleNHR";
 constexpr char KFC_HALF_ALLTOALLV_ALG_NAME[] = "CcuHalfAll2AllVMesh1D";
 constexpr char KFC_AR_SOLE_NHR_ALG_NAME[] = "CcuSchedAllReduceSoleNHR";
+constexpr char KFC_AR_SOLE_NHR_MULTI_LINK_ALG_NAME[] = "CcuSchedAllReduceSoleNHRMultiLink";
 
 struct KfcNhrStepInfo {
     uint32_t step = 0;
@@ -84,7 +85,8 @@ enum class KfcServerRole : uint32_t {
     ALL_GATHER_SOLE_NHR = 10,
     ALL_REDUCE_SOLE_NHR = 11,
     ALL_TO_ALL_V_MESH = 12,
-    ALL_TO_ALL_V_CLOS = 13
+    ALL_TO_ALL_V_CLOS = 13,
+    ALL_REDUCE_SOLE_NHR_MULTI_LINK = 14
 };
 
 inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex)
@@ -126,6 +128,10 @@ inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex
     }
     if (std::strcmp(algName, KFC_AR_SOLE_NHR_ALG_NAME) == 0) {
         return KfcServerRole::ALL_REDUCE_SOLE_NHR;
+    }
+    // SoleNHRMultiLink（CcuSchedAllReduceSoleNHRMultiLink）：单 mission，role 不随 missionIndex 分叉
+    if (std::strcmp(algName, KFC_AR_SOLE_NHR_MULTI_LINK_ALG_NAME) == 0) {
+        return KfcServerRole::ALL_REDUCE_SOLE_NHR_MULTI_LINK;
     }
     return KfcServerRole::DEFAULT;
 }

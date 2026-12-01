@@ -868,8 +868,9 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
     EXPECT_EQ(algorithmMap.at("CcuSchedReduceScatterSoleNHR"), AlgorithmType::CcuSchedReduceScatterSoleNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllGatherSoleNHR"), AlgorithmType::CcuSchedAllGatherSoleNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHR"), AlgorithmType::CcuSchedAllReduceSoleNHR);
+    EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHRMultiLink"), AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink);
     EXPECT_EQ(algorithmMap.at("CcuHalfAll2AllVMesh1D"), AlgorithmType::CcuHalfAll2AllVMesh1D);
-    EXPECT_EQ(algorithmMap.size(), 21U);
+    EXPECT_EQ(algorithmMap.size(), 22U);
 }
 
 TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
@@ -897,6 +898,8 @@ TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
     // 161 已被 upstream 并发 A2AV（Concurrent）占用，MultiJetty 顺延 162
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshConcurrent), 161U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshMultiJetty), 162U);
+    // AllReduce NHR 1D MultiJetty MultiLink（本仓迁移），163
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink), 163U);
 }
 
 TEST_F(CcuMc2TestSuite, HcclAllocComResourceByTiling_CcuPath)

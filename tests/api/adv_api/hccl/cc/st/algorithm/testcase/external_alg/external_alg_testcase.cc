@@ -216,8 +216,8 @@ const HcclCMDType COLL_CMDS[] = {
 
 // 不变量：V2 注册表 ↔ AlgMetaRegistry 双向满射。本目标全量编译所有注册现场
 // （18 个 executor 文件，-DMC2_CLIENT_ENABLE_CCU=1 且无 AICPU_COMPILE 守卫裁剪），可见全部
-// 58 行 sidecar（COLL_CMDS 域内 57 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
-// AG 15 / RS 18 / AR 10 / A2A 7 / A2AV 7（含 upstream 新迁 CcuSchedAllToAllVSoleMeshMultiJetty）。 Mc2GetSupportAlgList
+// 59 行 sidecar（COLL_CMDS 域内 58 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
+// AG 15 / RS 18 / AR 11 / A2A 7 / A2AV 7（含 upstream 新迁 CcuSchedAllToAllVSoleMeshMultiJetty）。 Mc2GetSupportAlgList
 // TopoPattern 化
 TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
 {
@@ -233,13 +233,13 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
         std::sort(metaNames.begin(), metaNames.end());
         EXPECT_EQ(v2Tags, metaNames) << "cmd=" << static_cast<u32>(cmd);
     }
-    // 各 cmd 精确分布锚（AG 15 / RS 18 / AR 10 / A2A 7 / A2AV 5 + AR SoleNHR pattern 补挂 = 55），失败时定位更直接
+    // 各 cmd 精确分布锚（AG 15 / RS 18 / AR 11 / A2A 7 / A2AV 5 + AR SoleNHR pattern 补挂 = 55），失败时定位更直接
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLGATHER).size(), 15U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_REDUCE_SCATTER).size(), 18U);
-    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLREDUCE).size(), 10U);
+    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLREDUCE).size(), 11U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALL).size(), 7U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALLV).size(), 7U);
-    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：58 行精确锚（COLL_CMDS 57 + HALF 1）
+    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：59 行精确锚（COLL_CMDS 58 + HALF 1）
     size_t total = 0;
     for (HcclCMDType cmd : COLL_CMDS) {
         for (const AlgMetaRow& row : AlgMetaRegistry::Instance().GetAll()) {
@@ -248,7 +248,7 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
             }
         }
     }
-    EXPECT_EQ(total, 57U);
+    EXPECT_EQ(total, 58U);
     // 域外行（HALF_ALLTOALLV）双射锚：该 cmd 是 AllToAllvWrite 的辅助 cmd（Mc2AllToAllvWrite
     // 内部派生下发），非用户外部名域——COLL_CMDS 循环与 54 锚有意不含；其单注册行的
     // V2 tags ↔ meta registeredName 双射同样钉住（sidecar 与主注册脱离同生共死时先于计数漂移暴露）
@@ -264,7 +264,7 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
 TEST(ExtAlgSurjectivity, ExternalNameLiteralsAreCanonical)
 {
     const std::vector<AlgMetaRow> rows = AlgMetaRegistry::Instance().GetAll();
-    ASSERT_FALSE(rows.empty()); // 全量编译目标：57 行产品 sidecar（COLL_CMDS 56 + HALF_ALLTOALLV 1）+ 测试夹具
+    ASSERT_FALSE(rows.empty()); // 全量编译目标：58 行产品 sidecar（COLL_CMDS 57 + HALF_ALLTOALLV 1）+ 测试夹具
     for (const AlgMetaRow& row : rows) {
         ExternalAlgSpec spec;
         std::string errMsg;
@@ -735,6 +735,10 @@ TEST(ExtAlgResolver, GoldenAllEngines)
          "CcuSchedReduceScatterConcurMeshNHRMultiLink"},
         {HcclCMDType::HCCL_CMD_ALLREDUCE, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_CCU,
          "CcuSchedAllReduceSoleMesh"},
+        // AR·CCU·sole[nhr.multi_channel]：UBX 非全等形态（mesh 8 / clos 16 严格倍数，定名 (0,0)
+        // 哨兵跳过长度子句后命中 MultiLink 的矩形小数据条目）
+        {HcclCMDType::HCCL_CMD_ALLREDUCE, "sole[nhr.multi_channel]", &ubx, CommEngine::COMM_ENGINE_CCU,
+         "CcuSchedAllReduceSoleNHRMultiLink"},
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_CCU, "CcuSchedAllToAllSoleMesh"},
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh.multi_channel]", &ubx, CommEngine::COMM_ENGINE_CCU,
          "CcuSchedAllToAllMesh1DMultiJetty"},
@@ -993,11 +997,12 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
             }
         }
     }
-    // 覆盖数锚（限 5 个集合通信 CMD）：34 个 (op,外部名) 键（57 行归并；MultiLink
+    // 覆盖数锚（限 5 个集合通信 CMD）：35 个 (op,外部名) 键（58 行归并；MultiLink
     // 外部名修正为 sole[nhr.multi_channel]、MultiJetty 修正为 sole[mesh.multi_channel]
     // 后各自从原裸名键分立，新增这两个键；AllToAllV sole[mesh.multi_channel] 键
-    // 由 AICPU 版（upstream d1c00ab999）与 CCU 版（本迁移）双引擎共享）；
-    // 47 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
+    // 由 AICPU 版（upstream d1c00ab999）与 CCU 版（本迁移）双引擎共享；AR
+    // sole[nhr.multi_channel] 键由本次 CCU 版 CcuSchedAllReduceSoleNHRMultiLink 新立）；
+    // 48 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
     // KFC cmd 的宏验证行）影响。
     const std::set<HcclCMDType> collCmds(std::begin(COLL_CMDS), std::end(COLL_CMDS));
     size_t keyCount = 0;
@@ -1015,8 +1020,8 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
         }
         comboCount += engines.size();
     }
-    EXPECT_EQ(keyCount, 34U);
-    EXPECT_EQ(comboCount, 47U);
+    EXPECT_EQ(keyCount, 35U);
+    EXPECT_EQ(comboCount, 48U);
 }
 
 TEST(ExtAlgResolver, SpecificityOrdering)
