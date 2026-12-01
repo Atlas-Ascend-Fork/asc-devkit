@@ -305,7 +305,7 @@ HcclResult AutoSelectorBase::CheckMeshNumEqualToClosNum(
     CHK_PRT_RET(
         closItr == rankNumMap.end() || closItr->second.empty() || meshItr == rankNumMap.end() ||
             meshItr->second.empty(),
-        HCCL_ERROR("[BaseSelector][CheckMeshNumEqualToClosNum] topoInstDetailsOfLayer0 size is zero."),
+        HCCL_ERROR("[BaseSelector][CheckMeshNumEqualToClosNum] missing CLOS/1DMESH rank entry in layer0."),
         HCCL_E_INTERNAL);
 
     // 获取CLOS和1DMESH拓扑的rank数量并比较是否相等

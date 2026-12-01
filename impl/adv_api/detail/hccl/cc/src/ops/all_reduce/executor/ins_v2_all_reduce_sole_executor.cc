@@ -317,7 +317,7 @@ REGISTER_EXEC_V2(
     HcclCMDType::HCCL_CMD_ALLREDUCE, AicpuAllReduceSoleNHRAicpuReduce, InsV2AllReduceSoleExecutor, TopoMatch1D,
     InsTempAllReduceAicpuReduceNHR);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLREDUCE, AicpuAllReduceSoleNHRAicpuReduce, AlgEngine::AICPU, "sole[nhr]", COND_SPECIAL_DT,
+    HcclCMDType::HCCL_CMD_ALLREDUCE, AicpuAllReduceSoleNHRAicpuReduce, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
     kAicpuAllReduceSoleNHRAicpuReducePatterns, 0);
 
 REGISTER_EXEC_V2(

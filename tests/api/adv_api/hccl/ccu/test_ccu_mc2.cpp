@@ -50,6 +50,7 @@ extern HcclResult g_stubHcomCheckReductionOpResult;
 extern HcclResult g_stubCalcTopoInfoResult;
 extern bool g_stubTopoPcieMix;
 extern bool g_stubTopoBigClosRange;
+extern u32 g_stubTopoUserRankSize;
 extern bool g_stubHcommCcuKernelLaunchFail;
 extern uint32_t g_stubHcommCcuKernelLaunchCallCount;
 extern std::vector<std::vector<uint64_t>> g_stubHcommCcuKernelLaunchArgs;
@@ -88,11 +89,9 @@ REGISTER_ALG_META(
 // hccl_mc2.cc 的 CheckCcuAlgorithmsRegistered（非 static 自由函数，须在全局作用域声明）
 bool CheckCcuAlgorithmsRegistered(const void* ccTilingList[], uint32_t tilingNum);
 
-// Mc2GetSupportAlgList 候选可见性：查询链以 CollAlgExecRegistryV2 的 tag 在册性为候选入口
-// ：本目标不编 executor 文件，为查询用例涉足的注册名镜像落 tag（ALLGATHER/REDUCE_SCATTER）。查询只消费 tag 在册性，
-// creator 不被调用；IsRegistered/GetAlgExec 走桩与此表无关。CcuSchedAgExecutorOnly 只落
-// tag 不落元数据，验证候选 ∩ 元数据语义；LenGated 条目带 PER_RANK LE k1MB 长度子句，
-// 供查询接口 dataLen 区间语义（哨兵 (0,0) ⊇ 非空窗）用例使用；LongExternal 见其注册处注释。
+// 查询链以 tag 在册性为候选入口（本目标不编 executor 文件，在此镜像落 tag；查询只消费
+// tag，creator/GetAlgExec 不被调用）。RS 侧 tag 已摘除（全 Any 面不可挂掩码），查询面由
+// 下方 RS 镜面块承载。LenGated 带 PER_RANK LE k1MB 长度子句供 dataLen 区间用例。
 namespace mc2_ops_hccl {
 static const TopoPattern kLenGatedPatterns[] = {[] {
     TopoPattern pattern{};
@@ -122,8 +121,163 @@ static const HcclResult g_queryTagAllGatherAicpu = CollAlgExecRegistryV2::Instan
     HcclCMDType::HCCL_CMD_ALLGATHER, "InsAllGatherMesh1D", QueryTagOnlyCreator);
 static const HcclResult g_queryTagAllGatherNoMeta = CollAlgExecRegistryV2::Instance().Register(
     HcclCMDType::HCCL_CMD_ALLGATHER, "CcuSchedAgExecutorOnly", QueryTagOnlyCreator);
-static const HcclResult g_queryTagReduceScatterSoleMesh = CollAlgExecRegistryV2::Instance().Register(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "CcuSchedReduceScatterSoleMesh", QueryTagOnlyCreator);
+
+// AR 查询 E2E 镜像注册：掩码/长度面照抄产品，阈值取 8 卡解值（r²·k4MB = 256MB）；
+// CCU 面为引擎门镜面（既有全 Any meta 不可改挂掩码，另落 query 专用名）。
+// 产品 AR 门/阈值变更时须同步本镜面。
+static constexpr uint64_t kArMatrixRankSqBound = 64ULL * k4MB; // T_ar = r²·k4MB（r=8）
+static const TopoPattern kArMatrixOneShotPatterns[] = {
+    // 共用条目不带掩码：特殊类型（64bit/PROD）≤8MB 仍唯一 one_shot
+    TopoPattern().AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k8MB}),
+};
+static const TopoPattern kArMatrixTwoShotPatterns[] = {
+    // 普通类型支（非 64bit、非 PROD）：(8MB, 256MB]
+    TopoPattern()
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k8MB})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, kArMatrixRankSqBound})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
+    // 拆条 A（64bit 支）：> 8MB 无上界（特殊类型直接二分，矩阵 FP64 行）
+    TopoPattern().AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k8MB}).SetDtypeMask(kDtypeMask64Bit),
+    // 拆条 B（PROD 支）：同拓扑同长度，按规约切
+    TopoPattern()
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k8MB})
+        .SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
+};
+static const TopoPattern kArMatrixChunkPatterns[] = {
+    // chunk 普通类型支：> 256MB
+    TopoPattern()
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, kArMatrixRankSqBound})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
+};
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLREDUCE, AicpuAllReduceSoleMeshOneShot, AlgEngine::AICPU, "sole[mesh.one_shot]", COND_NONE,
+    kArMatrixOneShotPatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLREDUCE, AicpuAllReduceSoleMeshTwoShot, AlgEngine::AICPU, "sole[mesh.two_shot]", COND_NONE,
+    kArMatrixTwoShotPatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLREDUCE, AicpuAllReduceSoleMeshChunkTwoShot, AlgEngine::AICPU, "sole[mesh.two_shot.chunk]",
+    COND_NONE, kArMatrixChunkPatterns, 0);
+static const TopoPattern kArCcuEngineGatePatterns[] = {
+    // 引擎级门：非 64bit 且非 PROD（门先于拓扑分发，拓扑/长度面全 Any）
+    TopoPattern().SetDtypeMask(kDtypeMaskExcept64Bit).SetOpMask(kOpMaskExceptProd),
+};
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLREDUCE, CcuSchedAllReduceEngineGate, AlgEngine::CCU, "sole[mesh]", COND_NONE,
+    kArCcuEngineGatePatterns, 0);
+static const HcclResult g_queryTagArOneShot = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_ALLREDUCE, "AicpuAllReduceSoleMeshOneShot", QueryTagOnlyCreator);
+static const HcclResult g_queryTagArTwoShot = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_ALLREDUCE, "AicpuAllReduceSoleMeshTwoShot", QueryTagOnlyCreator);
+static const HcclResult g_queryTagArChunk = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_ALLREDUCE, "AicpuAllReduceSoleMeshChunkTwoShot", QueryTagOnlyCreator);
+static const HcclResult g_queryTagArCcuGate = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_ALLREDUCE, "CcuSchedAllReduceEngineGate", QueryTagOnlyCreator);
+
+// RS 查询 E2E 镜像注册：掩码照抄产品（多层无长度分段，点求值维度只有 dtype/op）。
+// 产品 RS 门/阈值变更时须同步本镜面。
+static const TopoPattern kRsMatrixParallelPatterns[] = {
+    // 普通多层形态：非 64bit、非 PROD
+    TopoPattern().SetDtypeMask(kDtypeMaskExcept64Bit).SetOpMask(kOpMaskExceptProd),
+};
+static const TopoPattern kRsMatrixNhrPatterns[] = {
+    // 裸名普通支：非 64bit、非 PROD
+    TopoPattern().SetDtypeMask(kDtypeMaskExcept64Bit).SetOpMask(kOpMaskExceptProd),
+};
+static const TopoPattern kRsMatrixAicpuReduceNhrPatterns[] = {
+    // 拆 A（64bit 支）：selector :441 Is64BitDataType
+    TopoPattern().SetDtypeMask(kDtypeMask64Bit),
+    // 拆 B（PROD 支）：selector :441 HCCL_REDUCE_PROD
+    TopoPattern().SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
+};
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterParallelMesh1DNHR, AlgEngine::AICPU, "parallel[mesh,nhr]",
+    COND_NONE, kRsMatrixParallelPatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterNHR, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
+    kRsMatrixNhrPatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterAicpuReduceNHR, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
+    kRsMatrixAicpuReduceNhrPatterns, 0);
+
+// RS·CCU 查询面：既有 (RS, sole[mesh]) 全 Any meta 供 resolver/GateB 不可改挂掩码 →
+// 摘除其查询 tag，由 query 专用名承载（外部名同产品）；sole[nhr] 两层支无 INT8 门只挂引擎门。
+// 产品 RS 门/阈值变更时须同步本镜面。
+static const TopoPattern kRsCcuInt8GatePatterns[] = {
+    // 一层/多实例支：非 64bit、非 PROD、非 INT8（selector :354 入口门 + :241 多实例支内门）
+    TopoPattern().SetDtypeMask(kDtypeMaskExcept64BitAndInt8).SetOpMask(kOpMaskExceptProd),
+};
+static const TopoPattern kRsCcuTwoLevelPatterns[] = {
+    // 两层支（Level1Nhr/单实例/两层 CLOS）：非 64bit、非 PROD（无 INT8 门）
+    TopoPattern().SetDtypeMask(kDtypeMaskExcept64Bit).SetOpMask(kOpMaskExceptProd),
+};
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CcuSchedReduceScatterSoleMeshInt8Gate, AlgEngine::CCU, "sole[mesh]",
+    COND_NONE, kRsCcuInt8GatePatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CcuSchedReduceScatterSoleNHRMultiLinkInt8Gate, AlgEngine::CCU,
+    "sole[nhr.multi_channel]", COND_NONE, kRsCcuInt8GatePatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CcuSchedReduceScatterConcurMeshNHRInt8Gate, AlgEngine::CCU,
+    "concur[mesh,nhr.multi_channel]", COND_NONE, kRsCcuInt8GatePatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CcuSchedReduceScatterSoleNHRTwoLevel, AlgEngine::CCU, "sole[nhr]", COND_NONE,
+    kRsCcuTwoLevelPatterns, 0);
+static const HcclResult g_queryTagRsParallel = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "InsReduceScatterParallelMesh1DNHR", QueryTagOnlyCreator);
+static const HcclResult g_queryTagRsNhr = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "InsReduceScatterNHR", QueryTagOnlyCreator);
+static const HcclResult g_queryTagRsAicpuReduceNhr = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "InsReduceScatterAicpuReduceNHR", QueryTagOnlyCreator);
+static const HcclResult g_queryTagRsCcuSoleMeshInt8 = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "CcuSchedReduceScatterSoleMeshInt8Gate", QueryTagOnlyCreator);
+static const HcclResult g_queryTagRsCcuMultiLinkInt8 = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "CcuSchedReduceScatterSoleNHRMultiLinkInt8Gate", QueryTagOnlyCreator);
+static const HcclResult g_queryTagRsCcuConcurInt8 = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "CcuSchedReduceScatterConcurMeshNHRInt8Gate", QueryTagOnlyCreator);
+static const HcclResult g_queryTagRsCcuTwoLevel = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "CcuSchedReduceScatterSoleNHRTwoLevel", QueryTagOnlyCreator);
+
+// A2A 良性共域镜像：sole[mesh] 无长度子句，SingleChannel TOTAL LE k150MB（TOTAL =
+// dataLen×r，经 g_stubTopoUserRankSize=8 注入，分界点 150MB/8 恰整除）。
+// 产品 SingleChannel 150MB 门变更时须同步本镜面。
+static const TopoPattern kA2aMatrixSoleMeshPatterns[] = {
+    TopoPattern(),
+};
+static const TopoPattern kA2aMatrixSingleChannelPatterns[] = {
+    TopoPattern().AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k150MB}),
+};
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLTOALL, AicpuAllToAllSoleMesh, AlgEngine::AICPU, "sole[mesh]", COND_NONE,
+    kA2aMatrixSoleMeshPatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLTOALL, AicpuAllToAllSoleMeshSingleChannel, AlgEngine::AICPU, "sole[mesh.single_channel]",
+    COND_NONE, kA2aMatrixSingleChannelPatterns, 0);
+static const HcclResult g_queryTagA2aSoleMesh = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_ALLTOALL, "AicpuAllToAllSoleMesh", QueryTagOnlyCreator);
+static const HcclResult g_queryTagA2aSingleChannel = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_ALLTOALL, "AicpuAllToAllSoleMeshSingleChannel", QueryTagOnlyCreator);
+
+// AG 查询 E2E 镜像注册：产品 AG 全族 pattern 无 dtype/op 掩码（all_gather_alg_patterns.h 零
+// 掩码调用），镜面按全 Any 简化——不变性用例只消费"无门"这一事实。取 3 个代表名（连同既有
+// InsAllGatherMesh1D 行构成 4 外部名）。产品 AG 掩码若加门须同步本镜面。
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherSoleNHRMultiLink, AlgEngine::AICPU, "sole[nhr.multi_channel]",
+    COND_NONE, kTestPatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherParallelMesh1DNHR, AlgEngine::AICPU, "parallel[mesh,nhr]", COND_NONE,
+    kTestPatterns, 0);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshNHR, AlgEngine::AICPU, "concur[mesh,nhr]", COND_NONE,
+    kTestPatterns, 0);
+static const HcclResult g_queryTagAgSoleNhrMultiLink = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleNHRMultiLink", QueryTagOnlyCreator);
+static const HcclResult g_queryTagAgParallelMeshNhr = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_ALLGATHER, "InsAllGatherParallelMesh1DNHR", QueryTagOnlyCreator);
+static const HcclResult g_queryTagAgConcurMeshNhr = CollAlgExecRegistryV2::Instance().Register(
+    HcclCMDType::HCCL_CMD_ALLGATHER, "AicpuAllGatherConcurMeshNHR", QueryTagOnlyCreator);
 
 // 静态注册自检（fixture 前置校验）：tag 落库失败（如重名）会静默产生空名单，
 // 后续断言随之失去意义，消费名单的用例统一先经此 helper 校验一次
@@ -134,7 +288,22 @@ static void VerifyQueryTagRegistrations()
     ASSERT_EQ(g_queryTagAllGatherLenGated, HCCL_SUCCESS);
     ASSERT_EQ(g_queryTagAllGatherAicpu, HCCL_SUCCESS);
     ASSERT_EQ(g_queryTagAllGatherNoMeta, HCCL_SUCCESS);
-    ASSERT_EQ(g_queryTagReduceScatterSoleMesh, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagArOneShot, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagArTwoShot, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagArChunk, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagArCcuGate, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagRsParallel, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagRsNhr, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagRsAicpuReduceNhr, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagRsCcuSoleMeshInt8, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagRsCcuMultiLinkInt8, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagRsCcuConcurInt8, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagRsCcuTwoLevel, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagA2aSoleMesh, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagA2aSingleChannel, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagAgSoleNhrMultiLink, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagAgParallelMeshNhr, HCCL_SUCCESS);
+    ASSERT_EQ(g_queryTagAgConcurMeshNhr, HCCL_SUCCESS);
 }
 } // namespace mc2_ops_hccl
 
@@ -176,6 +345,7 @@ static void StubCleanup()
     mc2_ops_hccl::g_stubTopoPcieMix = false;
     mc2_ops_hccl::g_stubTopoBigClosRange = false;
     mc2_ops_hccl::g_stubCcuAlgNotRegisteredName.clear();
+    mc2_ops_hccl::g_stubTopoUserRankSize = 0U;
     mc2_ops_hccl::g_stubHcommCcuKernelLaunchFail = false;
     mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount = 0U;
     mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs.clear();
@@ -858,6 +1028,11 @@ TEST_F(CcuMc2TestSuite, ForcedBridgeAlgorithmAcceptanceAndFallback)
         OpParam param{};
         param.opType = HcclCMDType::HCCL_CMD_ALLREDUCE;
         param.engine = COMM_ENGINE_AICPU_TS;
+        // resolver 定名已消费真实 (dataType, reduceType)（D20 掩码传真值）：缺省 RESERVED 会被
+        // MatchOne 值域守卫 fail-closed 拒绝；产品链 InitOpParamByTiling 恒写真值（非 reduce
+        // 恒 SUM），此处按产品形态补齐两字段
+        param.DataDes.dataType = HCCL_DATA_TYPE_FP16;
+        param.reduceType = HcclReduceOp::HCCL_REDUCE_SUM;
         std::string algName;
         auto topo = std::make_unique<TopoInfoWithNetLayerDetails>();
         bool accepted = true;
@@ -1959,10 +2134,13 @@ TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_ListSemantics)
     const std::set<std::string> aicpuUniq(aicpuList.begin(), aicpuList.end());
     EXPECT_EQ(aicpuUniq.count("sole[mesh]"), 1U); // AICPU 侧 InsAllGatherMesh1D 的外部名
 
-    // RS + AICPU_TS：该 cmd 只有 CCU 注册名 → 空名单 + SUCCESS（空名单是合法结果；
-    // 下方 RS + CCU 非空证明空名单归因于引擎对齐而非 tag 缺失）
+    // RS + AICPU_TS：RS 矩阵镜面注册后名单 = 普通多层形态两名（parallel[mesh,nhr] + 裸名 NHR
+    // 的 sole[nhr]；默认 FP16+SUM 下特殊专属拆支不命中）——旧"该 cmd 只有 CCU 注册名 → 空"的
+    // 前提已被上方 kRsMatrix* 镜面取代，引擎对齐改由名单只含 AICPU 侧外部名验证
     const std::vector<std::string> rsAicpuList = QueryAndParseAlgList(comm_, reduceScatterType, ccArgsAicpu);
-    EXPECT_TRUE(rsAicpuList.empty());
+    EXPECT_EQ(
+        std::set<std::string>(rsAicpuList.begin(), rsAicpuList.end()),
+        (std::set<std::string>{"parallel[mesh,nhr]", "sole[nhr]"}));
     const std::vector<std::string> rsCcuList = QueryAndParseAlgList(comm_, reduceScatterType, ccArgsCcu);
     EXPECT_EQ(std::set<std::string>(rsCcuList.begin(), rsCcuList.end()).count("sole[mesh]"), 1U);
 
@@ -2032,6 +2210,254 @@ TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_ZeroLowerBoundWindow)
 
     EXPECT_EQ(Mc2FreeCcArgs(ccArgs0), HCCL_SUCCESS);
     EXPECT_EQ(Mc2FreeCcArgs(ccArgs1), HCCL_SUCCESS);
+}
+
+// AR 点求值验收：同一 (dtype, op) 单点窗下名单唯一。矩阵行按上方镜像注册面的 8 卡解值
+// 逐行对应：FP16+SUM 三段、FP64 两段（特殊类型直接二分）、PROD 并入 two_shot、恰 8MB 边界含界。
+TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_ArMaskPointEvaluation)
+{
+    VerifyQueryTagRegistrations();
+    const uint8_t arType = static_cast<uint8_t>(HcclCMDType::HCCL_CMD_ALLREDUCE);
+    void* ccArgs = CreateMc2CcArgs(static_cast<uint8_t>(OpExecuteConfig::AICPU_TS), nullptr);
+    ASSERT_NE(ccArgs, nullptr);
+
+    // FP16+SUM @ 1G（>256MB）→ 唯一 chunk（多报 #1：三名字收敛为一）
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, k1GB, k1GB), HCCL_SUCCESS);
+    std::vector<std::string> list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh.two_shot.chunk]"}));
+
+    // FP16+SUM @ 32MB（(8MB,256MB] 中带）→ 唯一 two_shot
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, k32MB, k32MB), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh.two_shot]"}));
+
+    // FP16+SUM @ 恰 256MB（two_shot 上界含界 LE / chunk 下界不含 GT）→ 唯一 two_shot
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, kArMatrixRankSqBound, kArMatrixRankSqBound), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh.two_shot]"}));
+
+    // FP16+SUM @ 恰 8MB（one_shot 界上含 / two_shot GT 不含）→ 唯一 one_shot
+    // （spec 历史修复 d 项：恰 8MB 边界，新方案下自然成立）
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, k8MB, k8MB), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh.one_shot]"}));
+
+    // FP64+SUM @ 4MB → 唯一 one_shot（共用条目不带掩码：特殊类型小数据不漏 OneShot）
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP64), HCCL_SUCCESS);
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, k4MB, k4MB), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh.one_shot]"}));
+
+    // FP64+SUM @ 1G → 唯一 two_shot（拆条 A：特殊类型直接二分，无上界）
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, k1GB, k1GB), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh.two_shot]"}));
+
+    // FP16+PROD @ 1G → 唯一 two_shot（拆条 B：按规约切）
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP16), HCCL_SUCCESS);
+    ASSERT_EQ(Mc2SetCcReduceType(ccArgs, HCCL_REDUCE_PROD), HCCL_SUCCESS);
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, k1GB, k1GB), HCCL_SUCCESS); // 显式设窗，消除上一步隐式携带
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh.two_shot]"}));
+
+    // FP64+PROD @ 1G → 唯一 two_shot（拆条 A∪B 同时命中，同名去重）
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP64), HCCL_SUCCESS);
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, k1GB, k1GB), HCCL_SUCCESS); // 显式设窗，消除上一步隐式携带
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh.two_shot]"}));
+
+    EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
+}
+
+// 宽窗掩码交互（点求值的外补）：窗 [1MB, 2G] 与三段长度面均相交，(FP16,SUM) 存在量化下三名
+// 全上榜；同窗 FP64 下 chunk 的普通支被 Except64Bit 行掩码拒、two_shot 普通支同拒，收窄为特殊
+// 类型二分视图（one_shot 共用条目无掩码 + two_shot 64bit 拆条）——掩码在宽窗与点窗同口径生效
+TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_ArWideWindowMaskInteraction)
+{
+    VerifyQueryTagRegistrations();
+    const uint8_t arType = static_cast<uint8_t>(HcclCMDType::HCCL_CMD_ALLREDUCE);
+    void* ccArgs = CreateMc2CcArgs(static_cast<uint8_t>(OpExecuteConfig::AICPU_TS), nullptr);
+    ASSERT_NE(ccArgs, nullptr);
+
+    // 宽窗 + (FP16,SUM)：窗分别交 [0,8MB] / (8MB,256MB] / (256MB,∞)，一名一段全上榜
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, k1MB, 2ULL * k1GB), HCCL_SUCCESS);
+    std::vector<std::string> list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(
+        std::set<std::string>(list.begin(), list.end()),
+        (std::set<std::string>{"sole[mesh.one_shot]", "sole[mesh.two_shot]", "sole[mesh.two_shot.chunk]"}));
+
+    // 同窗 + FP64：chunk 退场（Except64Bit），one_shot/two_shot 保留——二分视图两名
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP64), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(
+        std::set<std::string>(list.begin(), list.end()),
+        (std::set<std::string>{"sole[mesh.one_shot]", "sole[mesh.two_shot]"}));
+
+    EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
+}
+
+// 过报 A 类 #1/#2（AR 侧）：CCU 引擎级门（selector :329 PROD / :335 64bit，先于拓扑分发）。
+// 基线 (FP16,SUM) 名单非空——空名单的归因才是掩码拒绝而非注册缺失；PROD/FP64 点查询空名单
+// （旧过报：引擎门未镜像时会返回将被 selector 拒绝的名字）。
+TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_ArCcuVetoMasked)
+{
+    VerifyQueryTagRegistrations();
+    const uint8_t arType = static_cast<uint8_t>(HcclCMDType::HCCL_CMD_ALLREDUCE);
+    void* ccArgs = CreateMc2CcArgs(static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED), nullptr);
+    ASSERT_NE(ccArgs, nullptr);
+
+    // 基线：引擎门面 (FP16,SUM) 可见（区分度锚：默认非空，空名单才有归因力）
+    std::vector<std::string> list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh]"}));
+
+    // PROD → 空名单（selector :329 引擎级门）
+    ASSERT_EQ(Mc2SetCcReduceType(ccArgs, HCCL_REDUCE_PROD), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_TRUE(list.empty());
+
+    // FP64 → 空名单（selector :335 引擎级门）
+    ASSERT_EQ(Mc2SetCcReduceType(ccArgs, HCCL_REDUCE_SUM), HCCL_SUCCESS);
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP64), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, arType, ccArgs);
+    EXPECT_TRUE(list.empty());
+
+    EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
+}
+
+// RS 点求值验收：FP16+SUM 名单 = 普通多层形态两名（特殊拆支不命中）；FP64 / PROD：
+// 普通名被行掩码拒，唯一 sole[nhr] 由 AicpuReduceNHR 拆支承载。
+TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_RsMaskPointEvaluation)
+{
+    VerifyQueryTagRegistrations();
+    const uint8_t rsType = static_cast<uint8_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER);
+    void* ccArgs = CreateMc2CcArgs(static_cast<uint8_t>(OpExecuteConfig::AICPU_TS), nullptr);
+    ASSERT_NE(ccArgs, nullptr);
+
+    // FP16+SUM → 普通路径两名（并集语义会把普通名与特殊专属名同报——多报 #3）
+    std::vector<std::string> list = QueryAndParseAlgList(comm_, rsType, ccArgs);
+    EXPECT_EQ(
+        std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"parallel[mesh,nhr]", "sole[nhr]"}));
+
+    // FP64 → 唯一 sole[nhr]（AicpuReduceNHR 拆 A 承载；普通两名被 Except64Bit 拒）
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP64), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, rsType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[nhr]"}));
+
+    // PROD → 唯一 sole[nhr]（拆 B 承载；普通两名被 ExceptProd 拒）
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP16), HCCL_SUCCESS);
+    ASSERT_EQ(Mc2SetCcReduceType(ccArgs, HCCL_REDUCE_PROD), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, rsType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[nhr]"}));
+
+    // FP64+PROD → 唯一 sole[nhr]（拆 A∪B 同时命中，同名去重）
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP64), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, rsType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[nhr]"}));
+
+    EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
+}
+
+// 过报 A 类 RS 侧（CCU 引擎级门 + INT8 残余门收口终态）：PROD/FP64 点查询空名单
+// （selector :198/:210 引擎门先于拓扑分发；旧过报：门未镜像时会返回将被 selector 拒绝的名字）；
+// 基线 (FP16,SUM) 非空保区分度；INT8 点：单层/多实例支（AndInt8 镜面：sole[mesh] 一层/多实例、
+// sole[nhr.multi_channel] / concur[mesh,nhr.multi_channel] 一层 UBX）全部退场，两层支
+// （Level1Nhr/单实例/两层 CLOS 无 INT8 门）保留 sole[nhr]——非空名单与引擎级门的整族空名单形成
+// 区分——INT8 过报收口的查询面终态。
+TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_RsCcuVetoMasked)
+{
+    VerifyQueryTagRegistrations();
+    const uint8_t rsType = static_cast<uint8_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER);
+    void* ccArgs = CreateMc2CcArgs(static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED), nullptr);
+    ASSERT_NE(ccArgs, nullptr);
+
+    // 基线：引擎门面 (FP16,SUM) 可见一层/多实例支与两层支（区分度锚：默认非空，空名单才有归因力）
+    std::vector<std::string> list = QueryAndParseAlgList(comm_, rsType, ccArgs);
+    EXPECT_EQ(
+        std::set<std::string>(list.begin(), list.end()),
+        (std::set<std::string>{
+            "sole[mesh]", "sole[nhr]", "sole[nhr.multi_channel]", "concur[mesh,nhr.multi_channel]"}));
+
+    // PROD → 空名单（selector :198 引擎级门）
+    ASSERT_EQ(Mc2SetCcReduceType(ccArgs, HCCL_REDUCE_PROD), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, rsType, ccArgs);
+    EXPECT_TRUE(list.empty());
+
+    // FP64 → 空名单（selector :210 引擎级门）
+    ASSERT_EQ(Mc2SetCcReduceType(ccArgs, HCCL_REDUCE_SUM), HCCL_SUCCESS);
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP64), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, rsType, ccArgs);
+    EXPECT_TRUE(list.empty());
+
+    // INT8 → 一层/多实例支全部退场，两层支保留（INT8 门非引擎级，收口后名单恰为两层支）
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_INT8), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, rsType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[nhr]"}));
+
+    EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
+}
+
+// A2A 良性共域：sole[mesh] 与 sole[mesh.single_channel]（TOTAL ≤ 150MB）在 ≤150MB 段共域
+// 且执行等价——查询接口唯一允许"单点窗返回两候选"的例外；>150MB 段名单唯一。
+// TOTAL 量纲经 g_stubTopoUserRankSize=8 注入（默认构造 topo 的 r=0
+// 会使 TOTAL LE 子句退化为恒真不可观测），分界点 dataLen = k150MB/8 = 19660800 恰整除、
+// LE 含点；+8 字节即越过分界。用例收口把注入量恢复为 0（其他用例的 TOTAL 子句保持
+// r=0 缺省恒真态）。
+TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_A2aSingleChannelCoDomain)
+{
+    VerifyQueryTagRegistrations();
+    const uint8_t a2aType = static_cast<uint8_t>(HcclCMDType::HCCL_CMD_ALLTOALL);
+    void* ccArgs = CreateMc2CcArgs(static_cast<uint8_t>(OpExecuteConfig::AICPU_TS), nullptr);
+    ASSERT_NE(ccArgs, nullptr);
+    mc2_ops_hccl::g_stubTopoUserRankSize = 8U;
+
+    // 总量 8MB 段（1MB×8）：两名字共域（#4 例外——执行等价，spec 不治理）
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, k1MB, k1MB), HCCL_SUCCESS);
+    std::vector<std::string> list = QueryAndParseAlgList(comm_, a2aType, ccArgs);
+    EXPECT_EQ(
+        std::set<std::string>(list.begin(), list.end()),
+        (std::set<std::string>{"sole[mesh]", "sole[mesh.single_channel]"}));
+
+    // 总量恰 150MB 含点（dataLen = k150MB/8）：SingleChannel 的 LE 含界仍两名字
+    const uint64_t boundary = k150MB / 8U;
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, boundary, boundary), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, a2aType, ccArgs);
+    EXPECT_EQ(
+        std::set<std::string>(list.begin(), list.end()),
+        (std::set<std::string>{"sole[mesh]", "sole[mesh.single_channel]"}));
+
+    // 总量 > 150MB（含点 +8 字节）：SingleChannel 退场，名单唯一
+    ASSERT_EQ(Mc2SetCcDataLenRange(ccArgs, boundary + 8U, boundary + 8U), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, a2aType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), (std::set<std::string>{"sole[mesh]"}));
+
+    // 恢复全局注入量（AicpuVetoYieldsEmptyList 同款收口惯例）
+    mc2_ops_hccl::g_stubTopoUserRankSize = 0U;
+    EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
+}
+
+// AG 全族掩码全 0 的查询面不变性（对照 AR/RS 掩码族的收窄行为）：AG 无 dtype/op 门，
+// (FP16,SUM) 与 (FP64,PROD) 两种查询点的 AICPU 名单恒同——全量可用名不因类型/规约收窄。
+// FP64/PROD 均为合法枚举（值域守卫放行），名单差异只能来自掩码——不变即"无门"族的行为锚
+TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_AgMaskAllZeroInvariance)
+{
+    VerifyQueryTagRegistrations();
+    const uint8_t agType = static_cast<uint8_t>(HcclCMDType::HCCL_CMD_ALLGATHER);
+    void* ccArgs = CreateMc2CcArgs(static_cast<uint8_t>(OpExecuteConfig::AICPU_TS), nullptr);
+    ASSERT_NE(ccArgs, nullptr);
+
+    // 默认 (FP16,SUM)：AG AICPU 侧全部可用名（含既有 InsAllGatherMesh1D 镜面行共 4 外部名）
+    std::vector<std::string> list = QueryAndParseAlgList(comm_, agType, ccArgs);
+    const std::set<std::string> expected{
+        "sole[mesh]", "sole[nhr.multi_channel]", "parallel[mesh,nhr]", "concur[mesh,nhr]"};
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), expected);
+
+    // (FP64,PROD)：名单不变（掩码全 0 → 类型/规约不收窄）
+    ASSERT_EQ(Mc2SetCcSrcDataType(ccArgs, HCCL_DATA_TYPE_FP64), HCCL_SUCCESS);
+    ASSERT_EQ(Mc2SetCcReduceType(ccArgs, HCCL_REDUCE_PROD), HCCL_SUCCESS);
+    list = QueryAndParseAlgList(comm_, agType, ccArgs);
+    EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), expected);
+
+    EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
 }
 
 // D18：JSON 契约——三字段两态恒定、len 不足降级、error_msg 承载错误描述（含 D19 引导语）。

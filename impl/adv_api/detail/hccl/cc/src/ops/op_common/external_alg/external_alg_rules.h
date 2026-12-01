@@ -18,17 +18,13 @@ namespace mc2_ops_hccl {
 // AlgMeta::variantCondId 取值；-1 = 无条件
 enum VariantCondId {
     COND_NONE = -1,
-    COND_Z_AXIS = 0, // 2P 大数据或总量超阈值；两层网拓扑面由 ZAxisDetour TopoPattern 承载 -> ZAxisDetour 候选
-    COND_PEER_ONLY,  // rankSize==2 且对端仅 1 条链路 -> PeerOnly 候选
-    COND_SPECIAL_DT, // 64bit dtype 或 PROD 归约 -> soft_reduce(AicpuReduce) 候选
+    COND_PEER_ONLY = 0, // rankSize==2 且对端仅 1 条链路 -> PeerOnly 候选
     VARIANT_COND_COUNT
 };
 
 using VariantCond = bool (*)(const TopoInfoWithNetLayerDetails* topo, const OpParam& opParam);
 
-bool CondZAxis(const TopoInfoWithNetLayerDetails* topo, const OpParam& opParam);
 bool CondPeerOnly(const TopoInfoWithNetLayerDetails* topo, const OpParam& opParam);
-bool CondSpecialDt(const TopoInfoWithNetLayerDetails* topo, const OpParam& opParam);
 
 bool EngineMatch(AlgEngine candEngine, const OpParam& opParam);
 

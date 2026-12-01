@@ -1524,6 +1524,24 @@ Mc2Result __attribute__((visibility("default"))) Mc2GetSupportAlgList(
     std::unique_ptr<TopoInfoWithNetLayerDetails> topoInfo = std::make_unique<TopoInfoWithNetLayerDetails>();
     CHK_RET(HcclCalcTopoInfo(comm, opParam, topoInfo));
 
+    HCCL_INFO(
+        "[Mc2GetSupportAlgList] input: opType[%u], commEngine[%u], srcDataType[%u], reduceType[%u], "
+        "lenMin[%llu], lenMax[%llu], "
+        "topo: level[%u], level0[%d], meshType[%d], rankSize[%u], "
+        "nhr0[%d], nhr1[%d], pcieMix[%d], bigClos[%d], uboe[%d], ubRtp[%d], "
+        "symm0[%d], symm1[%d], 2DieFmc[%d], inst0[%u], devPerMod[%u].",
+        ccType, args->commEngine, static_cast<uint32_t>(args->srcDataType), static_cast<uint32_t>(args->reduceType),
+        static_cast<unsigned long long>(args->dataLenMin), static_cast<unsigned long long>(args->dataLenMax),
+        topoInfo->topoLevelNums, static_cast<int>(topoInfo->level0Topo), static_cast<int>(topoInfo->level0MeshType),
+        topoInfo->userRankSize, static_cast<int>(topoInfo->Level0Nhr), static_cast<int>(topoInfo->Level1Nhr),
+        static_cast<int>(topoInfo->level0PcieMix), static_cast<int>(topoInfo->level0BigClosRange),
+        static_cast<int>(topoInfo->topLevelUboe), static_cast<int>(topoInfo->level2UbRtp),
+        static_cast<int>(topoInfo->level0Symmetric), static_cast<int>(topoInfo->level1Symmetric),
+        static_cast<int>(topoInfo->is2DieFullMesh),
+        topoInfo->netLayerDetails.localNetInsSizeOfLayer.empty() ? 0U :
+                                                                   topoInfo->netLayerDetails.localNetInsSizeOfLayer[0],
+        topoInfo->deviceNumPerModule);
+
     std::set<std::string> uniq;
     // 对齐 selector 的引擎级守卫：pcieMix+bigClosRange 双开时 AICPU 引擎整体拒绝，空名单
     if (engine == AlgEngine::AICPU && topoInfo->level0PcieMix && topoInfo->level0BigClosRange) {
@@ -1534,21 +1552,30 @@ Mc2Result __attribute__((visibility("default"))) Mc2GetSupportAlgList(
         return WriteAlgListJson(algs, len, uniq);
     }
 
-    const uint32_t dtypeSize = DATATYPE_SIZE_TABLE[args->srcDataType];
     for (const std::string& name : CollAlgExecRegistryV2::Instance().GetRegisteredTags(opType)) {
         const AlgMeta* meta = AlgMetaRegistry::Instance().Get(opType, name);
         if (meta == nullptr || meta->engine != engine ||
             !MatchAnyPattern(
-                meta->patterns, meta->patternCount, *topoInfo, args->dataLenMin, args->dataLenMax, dtypeSize)) {
+                meta->patterns, meta->patternCount, *topoInfo, args->dataLenMin, args->dataLenMax, args->srcDataType,
+                args->reduceType)) {
             continue;
         }
         uniq.insert(meta->externalName);
     }
 
+    std::string algNames;
+    for (const std::string& name : uniq) {
+        if (!algNames.empty()) {
+            algNames += ", ";
+        }
+        algNames += name;
+    }
     HCCL_INFO(
-        "[Mc2GetSupportAlgList] opType[%u], commEngine[%u], lenMin[%llu], lenMax[%llu], algNum[%zu].", ccType,
-        args->commEngine, static_cast<unsigned long long>(args->dataLenMin),
-        static_cast<unsigned long long>(args->dataLenMax), uniq.size());
+        "[Mc2GetSupportAlgList] result: opType[%u], commEngine[%u], srcDataType[%u], reduceType[%u], "
+        "lenMin[%llu], lenMax[%llu], algNum[%zu], algs[%s].",
+        ccType, args->commEngine, static_cast<uint32_t>(args->srcDataType), static_cast<uint32_t>(args->reduceType),
+        static_cast<unsigned long long>(args->dataLenMin), static_cast<unsigned long long>(args->dataLenMax),
+        uniq.size(), algNames.c_str());
     return WriteAlgListJson(algs, len, uniq);
 }
 } // extern "C"

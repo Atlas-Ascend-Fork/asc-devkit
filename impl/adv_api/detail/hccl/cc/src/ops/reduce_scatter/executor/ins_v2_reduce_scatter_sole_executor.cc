@@ -291,14 +291,18 @@ REGISTER_EXEC_V2(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterAicpuReduceNHR, InsV2ReduceScatterSoleExecutor, TopoMatch1D,
     InsTempReduceScatterAicpuReduceNHR);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterAicpuReduceNHR, AlgEngine::AICPU, "sole[nhr]",
-    COND_SPECIAL_DT, kInsReduceScatterAicpuReduceNHRPatterns, 0);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterAicpuReduceNHR, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
+    kInsReduceScatterAicpuReduceNHRPatterns, 0);
+// ZAxisDetour 与裸名 InsReduceScatterMesh1D 共用外部名 "sole[mesh]"，
+// 同名且无法按数据量区分——定名链传 (0,0) 哨兵跳过长度子句、字典序裸名居前，
+// 强制 "sole[mesh]" 恒选普通 Mesh（2P 两层网单卡 >= 4MB 原选 ZAxisDetour 的场景，
+// 查询列名与实际执行算法不一致）。需为本变体改独立对外算法名。
 REGISTER_EXEC_V2(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterMesh1DZAxisDetour, InsV2ReduceScatterSoleExecutor,
     TopoMatch1D, InsTempReduceScatterMesh1DZAxisDetour);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterMesh1DZAxisDetour, AlgEngine::AICPU, "sole[mesh]",
-    COND_Z_AXIS, kInsReduceScatterMesh1DZAxisDetourPatterns, 0);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterMesh1DZAxisDetour, AlgEngine::AICPU, "sole[mesh]", COND_NONE,
+    kInsReduceScatterMesh1DZAxisDetourPatterns, 0);
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
 REGISTER_EXEC_V2(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CcuSchedReduceScatterSoleMesh, InsV2ReduceScatterSoleExecutor, TopoMatch1D,

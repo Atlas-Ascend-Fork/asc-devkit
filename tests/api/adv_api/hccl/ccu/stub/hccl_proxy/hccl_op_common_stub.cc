@@ -70,6 +70,10 @@ HcclResult g_stubCalcTopoInfoResult = HCCL_SUCCESS;
 // 事实字段；缺省 false 与既有"不动 topoInfo"行为等价（调用方恒传默认构造的全新对象）
 bool g_stubTopoPcieMix = false;
 bool g_stubTopoBigClosRange = false;
+// 查询接口 TOTAL 量纲注入量（A2A #4 查询级 E2E）：TOTAL 子句按 len×userRankSize 求值，
+// 默认构造 topo 的 userRankSize=0 使 TOTAL LE 子句退化为恒真（topo_pattern.cc r==0 短路）；
+// 需要观测总量分界的用例经此旋钮注入 r（照 AR 镜面"8 卡"惯例取 8），缺省 0 与既有行为等价
+u32 g_stubTopoUserRankSize = 0;
 
 HcclResult GetOrCreateCcuCtx(HcclComm comm, const std::string& tag, uint64_t ctxSize, void** ctx)
 {
@@ -178,6 +182,7 @@ HcclResult HcclCalcTopoInfo(HcclComm comm, OpParam& param, std::unique_ptr<TopoI
     if (g_stubCalcTopoInfoResult == HcclResult::HCCL_SUCCESS && topoInfo != nullptr) {
         topoInfo->level0PcieMix = g_stubTopoPcieMix;
         topoInfo->level0BigClosRange = g_stubTopoBigClosRange;
+        topoInfo->userRankSize = g_stubTopoUserRankSize;
     }
     return g_stubCalcTopoInfoResult;
 }
