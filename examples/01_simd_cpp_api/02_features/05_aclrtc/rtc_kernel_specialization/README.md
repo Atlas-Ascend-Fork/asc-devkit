@@ -69,11 +69,11 @@ Kernel 执行 `C = A × B`，三个矩阵的形状均为 `[512, 512]`，采用 N
 
      本样例已在 `custom_op/CMakeLists.txt` 的 `npu_op_package` 中配置 `KERNEL_SPEC_MODE Normal`，用于生成普通 Kernel 的常量化编译资源。算子工程的编译配置方法请参见[基本流程](../../../../../docs/zh/guide/programming_guide/advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md)。
 
-     将 `ascendxxx` 替换为实际运行的 AI 处理器系列。`ASCEND_COMPUTE_UNIT` 区分大小写，请使用构建工具支持的全小写取值。
+     将 `Ascendxxx` 替换为实际运行的 AI 处理器系列，取值请参见[产品型号说明](https://www.hiascend.com/document/detail/zh/AscendFAQ/ProduTech/productform/hardwaredesc_0001.html)中的 `soc_series` 列。`ASCEND_SOC_SERIES` 不区分大小写。
 
      ```bash
      rm -rf build/operator
-     cmake -S custom_op -B build/operator -DASCEND_COMPUTE_UNIT=ascendxxx
+     cmake -S custom_op -B build/operator -DASCEND_SOC_SERIES=Ascendxxx
      cmake --build build/operator --target binary package -j8
      ```
 

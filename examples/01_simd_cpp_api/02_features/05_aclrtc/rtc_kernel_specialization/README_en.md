@@ -69,11 +69,11 @@ Run the following steps in the root directory of this example.
 
      This example sets `KERNEL_SPEC_MODE Normal` in the `npu_op_package` call in `custom_op/CMakeLists.txt` to generate specialization resources for ordinary Kernels. For operator project build configuration, see [Basic Process](../../../../../docs/zh/guide/programming_guide/advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md).
 
-     Replace `ascendxxx` with the AI processor series on which the example will run. `ASCEND_COMPUTE_UNIT` is case-sensitive; use a lowercase value supported by the build tool.
+     Replace `Ascendxxx` with the AI processor series on which the example will run. For supported values, see the `soc_series` column in [Ascend hardware product models](https://www.hiascend.com/document/detail/zh/AscendFAQ/ProduTech/productform/hardwaredesc_0001.html). `ASCEND_SOC_SERIES` is case-insensitive.
 
      ```bash
      rm -rf build/operator
-     cmake -S custom_op -B build/operator -DASCEND_COMPUTE_UNIT=ascendxxx
+     cmake -S custom_op -B build/operator -DASCEND_SOC_SERIES=Ascendxxx
      cmake --build build/operator --target binary package -j8
      ```
 
