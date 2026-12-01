@@ -45,6 +45,7 @@ version_changes:
 <!-- npu="910" id19 -->
 - Atlas训练系列产品：不支持
 <!-- end id19 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_subblock_wait_res.md#id1 -->
 
 ## 功能说明
 

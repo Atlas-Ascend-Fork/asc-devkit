@@ -56,6 +56,7 @@ version_changes:
 <!-- npu="310b" id7 -->
 - Atlas 200I/500 A2推理产品：不支持
 <!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510_res.md#id1 -->
 
 ## 功能说明
 

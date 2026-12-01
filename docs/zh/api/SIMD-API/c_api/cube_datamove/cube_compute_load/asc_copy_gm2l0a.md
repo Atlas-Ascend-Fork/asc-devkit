@@ -43,6 +43,7 @@ version_changes: []
 <!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
 <!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l0a_res.md#id1 -->
 
 ## 功能说明
 

@@ -50,6 +50,7 @@ version_changes:
 <!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
 <!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_compare/asc_ge_res.md#id1 -->
 
 ## 功能说明
 

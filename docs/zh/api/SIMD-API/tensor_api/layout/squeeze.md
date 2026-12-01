@@ -23,6 +23,7 @@
 <!-- npu="310b" id7 -->
 - Atlas 200I/500 A2推理产品：不支持
 <!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/tensor_api/layout/squeeze_res.md#id1 -->
 
 ## 功能说明
 

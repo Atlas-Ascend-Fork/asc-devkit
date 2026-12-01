@@ -23,6 +23,7 @@
 <!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
 <!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/tensor_api/deprecated_interface/tensor_engine_deprecated_res.md#id1 -->
 
 ## 功能说明
 

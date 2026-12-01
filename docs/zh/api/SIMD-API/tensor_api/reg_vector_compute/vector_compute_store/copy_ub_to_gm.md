@@ -26,6 +26,7 @@
 <!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
 <!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/tensor_api/reg_vector_compute/vector_compute_store/copy_ub_to_gm_res.md#id1 -->
 
 ## 功能说明
 

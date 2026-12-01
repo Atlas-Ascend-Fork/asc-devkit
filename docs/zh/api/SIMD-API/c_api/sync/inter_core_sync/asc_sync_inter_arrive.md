@@ -40,6 +40,7 @@ version_changes: []
 <!-- npu="910" id16 -->
 - Atlas训练系列产品：不支持
 <!-- end id16 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_inter_arrive_res.md#id1 -->
 
 ## 功能说明
 
