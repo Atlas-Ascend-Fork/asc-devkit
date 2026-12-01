@@ -9,7 +9,7 @@
 # -----------------------------------------------------------------------------------------------------------
 
 # 后续如果更新asc-comm代码需要同步更新至devkit run包需要更新change id
-set(ASC_COMM_TAG_ID cc2a082a7cb4f8d09f55bb22a676ec6841de4b32)
+set(ASC_COMM_TAG_ID 7a05cda03d0ade7c53bd405d64ea9d73c662fd28)
 
 # asc-comm 与 asc-devkit 按同级目录放置。路径以本文件所在目录(<devkit>/cmake/third_party)为锚，
 # 对于CI环境已经存在asc-comm代码, 不去拉取代码否则使用submodule方式拉取asc-comm仓代码
@@ -236,6 +236,7 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
             ${ASC_COMM_AICPU_HEADER_DIR}
             ${ASC_COMM_SOURCE_PATH}/pkg_inc/hcomm
             ${CANN_3RD_LIB_PATH}/libc_sec/include
+            ${C_SEC_INCLUDE}
             ${PROJECT_SOURCE_DIR}/../open_source/libc_sec/include
             ${PROJECT_SOURCE_DIR}/../../open_source/libc_sec/include)
         target_compile_options(asccomm_aicpu_host_stub PRIVATE -fvisibility=hidden)
