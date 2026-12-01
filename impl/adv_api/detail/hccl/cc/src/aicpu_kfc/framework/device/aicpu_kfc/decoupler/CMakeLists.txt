@@ -10,6 +10,7 @@
 set(src_list
     ${CMAKE_CURRENT_SOURCE_DIR}/comm_kfc_aicpu_server.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/comm_kfc_dispatcher.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/mc2_server_exception_state.cc
 )
 
 set(OPEN_HCCL_SRC_ROOT

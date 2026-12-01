@@ -191,3 +191,20 @@ add_custom_command(TARGET ${MESHCHUNK_TEST_TARGET} POST_BUILD
     COMMAND $<TARGET_FILE:${MESHCHUNK_TEST_TARGET}>
     COMMENT "Run isolated MeshChunk primitive and data-semantics tests")
 add_dependencies(${HCCL_CHECKER_TARGET} ${MESHCHUNK_TEST_TARGET})
+
+# MC2 server exception UT：isolated target，直编被测产物 + UT_TEST 注入缝。
+set(MC2_SERVER_EXPT_TEST_TARGET ascendc_ut_adv_api_hccl_cc_mc2_server_expt)
+add_executable(${MC2_SERVER_EXPT_TEST_TARGET} main.cc mc2_server_exception_test.cc
+    ${KFC_DECOUPLER_DIR}/mc2_server_exception_state.cc
+    ${HCCL_CC_SRC_DIR}/common/hcomm_dlsym/hcomm_exception_dl.cc
+    ${HCCL_CC_SRC_DIR}/common/hcomm_dlsym/hcomm_comm_status_dl.cc)
+target_include_directories(${MC2_SERVER_EXPT_TEST_TARGET} PRIVATE ${KFC_DECOUPLER_DIR})
+target_include_directories(${MC2_SERVER_EXPT_TEST_TARGET} PRIVATE ${HCCL_CHECKER_COMMON_INCLUDE_LIST})
+target_compile_options(${MC2_SERVER_EXPT_TEST_TARGET} PRIVATE -std=c++14 -Werror -O0 -g -D_GLIBCXX_USE_CXX11_ABI=0)
+target_compile_definitions(${MC2_SERVER_EXPT_TEST_TARGET} PRIVATE UT_TEST AICPU_COMPILE)
+get_target_property(MC2_SERVER_EXPT_TEST_LIBS ${HCCL_CHECKER_TARGET} LINK_LIBRARIES)
+target_link_libraries(${MC2_SERVER_EXPT_TEST_TARGET} PRIVATE ${MC2_SERVER_EXPT_TEST_LIBS})
+add_custom_command(TARGET ${MC2_SERVER_EXPT_TEST_TARGET} POST_BUILD
+    COMMAND $<TARGET_FILE:${MC2_SERVER_EXPT_TEST_TARGET}>
+    COMMENT "Run isolated MC2 server exception/subscribe and suspending-precheck tests")
+add_dependencies(${HCCL_CHECKER_TARGET} ${MC2_SERVER_EXPT_TEST_TARGET})

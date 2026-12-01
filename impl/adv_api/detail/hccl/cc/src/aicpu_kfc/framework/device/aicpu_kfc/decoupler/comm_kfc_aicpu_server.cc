@@ -19,6 +19,7 @@
 #include "alg_param.h"
 #include "hccl_diag.h"
 #include "hcomm_device_profiling_dl.h"
+#include "hcomm_comm_status_dl.h"
 #include "log.h"
 #include "common/aicpu_kfc_utils.h"
 #ifndef MC2_SERVER_ONLY
@@ -38,16 +39,12 @@
 #endif
 #include "hccl_common.h"
 
-// 弱符号桥接 asccomm 运行时导出的诊断 SQ dump，弱引用使两包解耦。
 extern "C" __attribute__((weak)) int32_t asccomm_diag_dump_sq(uint64_t threadHandle);
+
+std::atomic<bool> g_mc2SuccessDumpDone{false};
 
 using namespace HcclApi;
 namespace {
-// 进程级成功路径 dump 熔断（每 op 一实例，实例级熔断会每 op 触发一次 MMIO/日志
-// 风暴干扰 SQ 消费）；显式 false 初始化入 .data——AICPU 加载域函数局部 .bss
-// 零初始化不可信。匿名空间限本 TU 访问。
-std::atomic<bool> g_mc2SuccessDumpDone{false}; // process-wide fuse; atomic guards the flag itself
-
 static constexpr u64 TIMEOUT_ERROR_THRESHOLD = 960UL;
 static constexpr u32 AICPU_ORDER_DFX_INVALID_VALUE = 0xFFFFFFFFU;
 static const std::vector<HcclCMDType> SUPPORT_OP_LIST{
@@ -209,7 +206,8 @@ HcclResult BuildOpenDfxOpInfo(
     dfxOpInfo.dataCount = param.dataCount == 0U ? dfxCount : static_cast<u64>(param.dataCount);
     dfxOpInfo.root = param.root;
     dfxOpInfo.engine = param.engine;
-    dfxOpInfo.cpuTsThread = mainThread;
+    // host 主流句柄，旧 host 未填时回落 mainThread
+    dfxOpInfo.cpuTsThread = (param.hostWaitThread != 0U) ? param.hostWaitThread : mainThread;
     dfxOpInfo.cpuWaitAicpuNotifyIdx = param.aicpuRecordCpuIdx;
     dfxOpInfo.inputMemAddr = reinterpret_cast<u64>(param.inputPtr);
     dfxOpInfo.inputMemSize =
@@ -688,6 +686,28 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
             dfxRegistered = true;
         }
 
+        if (i == 0U && execCtx->resourceType == ServerExecResourceType::NEXT_AICPU) {
+            // 快恢预检：SUSPENDING → 中止本消息
+            if (commAcquired) {
+                HcclCommStatus commStatus = HcclCommStatus::HCCL_COMM_STATUS_READY;
+                HcclResult statusRet = Mc2HcclCommGetStatus(acquiredCommName.c_str(), &commStatus);
+                if (statusRet == HCCL_SUCCESS && commStatus == HcclCommStatus::HCCL_COMM_STATUS_SUSPENDING) {
+                    HCCL_ERROR(
+                        "[MC2_COMM_SUSPENDING] group %u, commName[%s], status[%u], opParamKey %#llx, msgPos %u, "
+                        "repeatIdx %u — abort message (new messages are no longer processed).",
+                        groupIdx_, acquiredCommName.c_str(), static_cast<u32>(commStatus),
+                        static_cast<unsigned long long>(opParamKey), msgPos, i);
+                    executionRet = HCCL_E_SUSPENDING;
+                    break;
+                }
+                if (statusRet != HCCL_SUCCESS) {
+                    // 查询失败不中止（预检是增益）
+                    HCCL_DEBUG(
+                        "[MC2_COMM_SUSPENDING] group %u, commName[%s], status query ret[%d] — skip precheck.",
+                        groupIdx_, acquiredCommName.c_str(), statusRet);
+                }
+            }
+        }
         UpdateProgress("BeforeWait", msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr);
         LogAicpuOrderDfxCounter(
             "BeforeWait", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
@@ -788,9 +808,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
     SetMsgPosByHandle(handle, msgPos);
     SetRepeatByHandle(handle, repeatCnt);
 
-    // 成功路径一次性 SQ dump（健康基线参照，进程级熔断，只读且失败静默，不影响算子结果）。
     if (!g_mc2SuccessDumpDone.load(std::memory_order_relaxed)) {
-        // D1 诊断行：五条件真实值，每进程必打一次（weak 0=符号未解析，type 99=null 语境义）。
         HCCL_INFO(
             "[SuccessDumpDiag] fuse[%d] weak[%d] ctx[%d] type[%u] threads[%zu] turnIdx[%u].",
             g_mc2SuccessDumpDone.load(std::memory_order_relaxed), asccomm_diag_dump_sq != nullptr,
@@ -804,9 +822,9 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
             !syncExecCtx_->resCtxHolder->threads.empty()) {
             HCCL_INFO("[MC2_SQ_DIAG][SuccessDump] group %u turnIdx %u pid-side[Orchestrate].", groupIdx_, repeatCnt);
             const auto& threads = syncExecCtx_->resCtxHolder->threads;
-            (void)asccomm_diag_dump_sq(threads[0]); // 只 dump 主线程——对照重点是 SQ65 主队列
+            (void)asccomm_diag_dump_sq(threads[0]);
         }
-        // 熔断置位在条件外：每进程恰一条诊断。
+        // 熔断置位在条件外：一次即永久
         g_mc2SuccessDumpDone.store(true, std::memory_order_relaxed);
     }
     return HCCL_SUCCESS;
@@ -1025,13 +1043,12 @@ HcclResult CommKfcAicpuServer::ErrorDfxProcess(HcclResult errorCode)
     }
 
     if (syncExecCtx_ != nullptr && syncExecCtx_->resourceType == ServerExecResourceType::NEXT_AICPU) {
-        // 先打错误码与消息区（硬要求），后做重 dump——dump 即使挂死，前者已落日志。
+        // 错误码/消息区先落盘，dump 放最后
         HCCL_ERROR(
             "Group %u: next aicpu server error process, commName[%s], errorCode[%u].", groupIdx_,
             syncExecCtx_->commName.c_str(), static_cast<u32>(errorCode));
         AicpuKfcUtils::PrintAllHcclMsgArea(msgArea_, rankNum_, errorCode != HCCL_E_AGAIN);
-        // 挂起窗口 SQ dump：只读、失败静默、不中断退避路径；遍历全部线程（从线程 SQ
-        // 是断裂链路唯一可观侧面，句柄无效由 dump 内部防护）。
+        // 卡死窗口 dump SQ：遍历全部线程
         if (asccomm_diag_dump_sq != nullptr && syncExecCtx_->resCtxHolder != nullptr &&
             !syncExecCtx_->resCtxHolder->threads.empty()) {
             const auto& threads = syncExecCtx_->resCtxHolder->threads;

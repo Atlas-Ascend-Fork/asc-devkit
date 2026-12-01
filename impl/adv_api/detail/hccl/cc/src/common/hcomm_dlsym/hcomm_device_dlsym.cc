@@ -13,6 +13,8 @@
 #include "hcomm_primitives_dl.h"
 #include "hcomm_device_profiling_dl.h"
 #include "hcomm_diag_dl.h"
+#include "hcomm_exception_dl.h"
+#include "hcomm_comm_status_dl.h"
 #include <pthread.h>
 #include <dlfcn.h>
 #include <stdio.h>
@@ -39,5 +41,7 @@ void Mc2HcommDeviceDlInit(void)
     Mc2HcommAicpuTaskCacheDlInit(gLibHandle);
     HcommDeviceProfilingDlInit(gLibHandle);
     HcommDiagDlInit(gLibHandle);
+    HcommExceptionDlInit(gLibHandle);
+    HcommCommStatusDlInit(gLibHandle);
     gInitialized = true;
 }

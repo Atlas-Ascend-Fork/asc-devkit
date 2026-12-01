@@ -713,6 +713,7 @@ struct OpParam { // 不申请ctx，每个算子单独下发
     void* resCtx = nullptr;
     ThreadHandle opThread = 0;
     u32 aicpuRecordCpuIdx = 0;              // aicpu record host的notifyIdx
+    ThreadHandle hostWaitThread = 0;        // host 主流导出句柄（device 侧 DFX 消费）
     u32 dataCount = 0;                      // 算子上报dfx的数据量
     DevAicpuOpConfig opConfig;              // 收编算子配置类变量
     bool aicpuCacheEnable = false;          // aicpu task cache开关
