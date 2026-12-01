@@ -535,6 +535,47 @@ __aicore__ inline void asc_mmad_mx(
     }
 }
 
+// Derive the MX buffer addresses from the L0A/L0B byte addresses.
+#define ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(AType, BType)                                                           \
+    __aicore__ inline void asc_mmad_mx(                                                                                \
+        __cc__ float* c_matrix, __ca__ AType* a_matrix, __cb__ BType* b_matrix, uint16_t m, uint16_t k, uint16_t n,    \
+        asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val)            \
+    {                                                                                                                  \
+        constexpr uint64_t scale_address_divisor = 16;                                                                 \
+        asc_mmad_mx(                                                                                                   \
+            c_matrix, a_matrix, reinterpret_cast<uint64_t>(a_matrix) / scale_address_divisor, b_matrix,                \
+            reinterpret_cast<uint64_t>(b_matrix) / scale_address_divisor, m, k, n, unit_flag_mode, disable_gemv,       \
+            c_matrix_source, c_matrix_init_val);                                                                       \
+    }                                                                                                                  \
+    __aicore__ inline void asc_mmad_mx(                                                                                \
+        __cc__ float* c_matrix, __ca__ AType* a_matrix, __cb__ BType* b_matrix, uint64_t bias, uint16_t m, uint16_t k, \
+        uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv)                                              \
+    {                                                                                                                  \
+        constexpr uint64_t scale_address_divisor = 16;                                                                 \
+        asc_mmad_mx(                                                                                                   \
+            c_matrix, a_matrix, reinterpret_cast<uint64_t>(a_matrix) / scale_address_divisor, b_matrix,                \
+            reinterpret_cast<uint64_t>(b_matrix) / scale_address_divisor, bias, m, k, n, unit_flag_mode,               \
+            disable_gemv);                                                                                             \
+    }
+
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp4x2_e1m2_t, fp4x2_e1m2_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp4x2_e1m2_t, fp4x2_e2m1_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp4x2_e2m1_t, fp4x2_e1m2_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp4x2_e2m1_t, fp4x2_e2m1_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e4m3fn_t, fp8_e4m3fn_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e4m3fn_t, fp8_e5m2_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e5m2_t, fp8_e4m3fn_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e5m2_t, fp8_e5m2_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(hif4x2_t, hif4x2_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e4m3fn_t, hif4x2_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e4m3fn_t, fp4x2_e2m1_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(half, fp4x2_e2m1_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(half, hif4x2_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(bfloat16_t, fp4x2_e2m1_t)
+ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(bfloat16_t, hif4x2_t)
+
+#undef ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE
+
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_mmad_mx)
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp4x2_e2m1_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint16_t left_height,

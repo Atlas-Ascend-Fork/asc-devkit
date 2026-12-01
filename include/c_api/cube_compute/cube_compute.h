@@ -166,7 +166,7 @@ __aicore__ inline void asc_disable_hf32();
  * fp4x2_e1m2_t B operands into a float L0C tile, with UnitFlag and GEMV controls.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf4e1m2x2_PCBf4e1m2x2_u16_u16_u16_unitflag_b_b_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp4x2_e1m2_t in L0A Buffer, aligned to 512 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -195,7 +195,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp4x2_e2m1_t B operands into a float L0C tile, with UnitFlag and GEMV controls.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf4e1m2x2_PCBf4e2m1x2_u16_u16_u16_unitflag_b_b_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp4x2_e1m2_t in L0A Buffer, aligned to 512 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -224,7 +224,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp4x2_e1m2_t B operands into a float L0C tile, with UnitFlag and GEMV controls.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf4e2m1x2_PCBf4e1m2x2_u16_u16_u16_unitflag_b_b_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp4x2_e2m1_t in L0A Buffer, aligned to 512 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -253,7 +253,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp4x2_e2m1_t B operands into a float L0C tile, with UnitFlag and GEMV controls.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf4e2m1x2_PCBf4e2m1x2_u16_u16_u16_unitflag_b_b_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp4x2_e2m1_t in L0A Buffer, aligned to 512 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -282,7 +282,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp8_e4m3fn_t B operands into a float L0C tile, with UnitFlag and GEMV controls.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf8e4m3_PCBf8e4m3_u16_u16_u16_unitflag_b_b_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp8_e4m3fn_t in L0A Buffer, aligned to 1024 bytes;
  * the ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -311,7 +311,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp8_e5m2_t B operands into a float L0C tile, with UnitFlag and GEMV controls.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf8e4m3_PCBf8e5m2_u16_u16_u16_unitflag_b_b_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp8_e4m3fn_t in L0A Buffer, aligned to 1024 bytes;
  * the ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -340,7 +340,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp8_e4m3fn_t B operands into a float L0C tile, with UnitFlag and GEMV controls.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf8e5m2_PCBf8e4m3_u16_u16_u16_unitflag_b_b_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp8_e5m2_t in L0A Buffer, aligned to 1024 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -369,7 +369,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp8_e5m2_t B operands into a float L0C tile, with UnitFlag and GEMV controls.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf8e5m2_PCBf8e5m2_u16_u16_u16_unitflag_b_b_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp8_e5m2_t in L0A Buffer, aligned to 1024 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -995,7 +995,7 @@ __aicore__ inline void asc_mmad(
  * fp4x2_e1m2_t B operands, initializing the float L0C result from a BiasTable row addressed by bias.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf4e1m2x2_PCBf4e1m2x2_u64_u16_u16_u16_unitflag_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp4x2_e1m2_t in L0A Buffer, aligned to 512 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -1023,7 +1023,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp4x2_e2m1_t B operands, initializing the float L0C result from a BiasTable row addressed by bias.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf4e1m2x2_PCBf4e2m1x2_u64_u16_u16_u16_unitflag_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp4x2_e1m2_t in L0A Buffer, aligned to 512 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -1051,7 +1051,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp4x2_e1m2_t B operands, initializing the float L0C result from a BiasTable row addressed by bias.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf4e2m1x2_PCBf4e1m2x2_u64_u16_u16_u16_unitflag_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp4x2_e2m1_t in L0A Buffer, aligned to 512 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -1079,7 +1079,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp4x2_e2m1_t B operands, initializing the float L0C result from a BiasTable row addressed by bias.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf4e2m1x2_PCBf4e2m1x2_u64_u16_u16_u16_unitflag_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp4x2_e2m1_t in L0A Buffer, aligned to 512 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -1107,7 +1107,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp8_e4m3fn_t B operands, initializing the float L0C result from a BiasTable row addressed by bias.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf8e4m3_PCBf8e4m3_u64_u16_u16_u16_unitflag_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp8_e4m3fn_t in L0A Buffer, aligned to 1024 bytes;
  * the ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -1135,7 +1135,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp8_e5m2_t B operands, initializing the float L0C result from a BiasTable row addressed by bias.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf8e4m3_PCBf8e5m2_u64_u16_u16_u16_unitflag_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp8_e4m3fn_t in L0A Buffer, aligned to 1024 bytes;
  * the ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -1163,7 +1163,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp8_e4m3fn_t B operands, initializing the float L0C result from a BiasTable row addressed by bias.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf8e5m2_PCBf8e4m3_u64_u16_u16_u16_unitflag_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp8_e5m2_t in L0A Buffer, aligned to 1024 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -1191,7 +1191,7 @@ __aicore__ inline void asc_mmad_mx(
  * fp8_e5m2_t B operands, initializing the float L0C result from a BiasTable row addressed by bias.
  *
  * @override_id asc_mmad_mx__PCCf32_PCAf8e5m2_PCBf8e5m2_u64_u16_u16_u16_unitflag_b
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] c_matrix Start address of the result matrix C in L0C Buffer, of type float and 1024-byte aligned.
  * @param [in] a_matrix Start address of the left matrix A of type fp8_e5m2_t in L0A Buffer, aligned to 1024 bytes; the
  * ScaleA tile is read from L0A_MX Buffer at this address divided by 16.
@@ -1214,6 +1214,56 @@ __aicore__ inline void asc_mmad_mx(
     uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv);
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+// Implicit-scale MmadMx overloads for the additional 9201 type combinations.
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ hif4x2_t* a_matrix, __cb__ hif4x2_t* b_matrix, uint16_t m, uint16_t k, uint16_t n,
+    asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val);
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ hif4x2_t* a_matrix, __cb__ hif4x2_t* b_matrix, uint64_t bias, uint16_t m, uint16_t k,
+    uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv);
+
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ hif4x2_t* b_matrix, uint16_t m, uint16_t k,
+    uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val);
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ hif4x2_t* b_matrix, uint64_t bias, uint16_t m,
+    uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv);
+
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint16_t m, uint16_t k,
+    uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val);
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint64_t bias, uint16_t m,
+    uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv);
+
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ half* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint16_t m, uint16_t k, uint16_t n,
+    asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val);
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ half* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint64_t bias, uint16_t m, uint16_t k,
+    uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv);
+
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ half* a_matrix, __cb__ hif4x2_t* b_matrix, uint16_t m, uint16_t k, uint16_t n,
+    asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val);
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ half* a_matrix, __cb__ hif4x2_t* b_matrix, uint64_t bias, uint16_t m, uint16_t k,
+    uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv);
+
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ bfloat16_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint16_t m, uint16_t k,
+    uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val);
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ bfloat16_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint64_t bias, uint16_t m,
+    uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv);
+
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ bfloat16_t* a_matrix, __cb__ hif4x2_t* b_matrix, uint16_t m, uint16_t k, uint16_t n,
+    asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val);
+__aicore__ inline void asc_mmad_mx(
+    __cc__ float* c_matrix, __ca__ bfloat16_t* a_matrix, __cb__ hif4x2_t* b_matrix, uint64_t bias, uint16_t m,
+    uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv);
+
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ half* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint16_t m, uint16_t k, uint16_t n,
     asc_unit_flag_mode unit_flag_mode, bool disable_gemv, bool c_matrix_source, bool c_matrix_init_val);
