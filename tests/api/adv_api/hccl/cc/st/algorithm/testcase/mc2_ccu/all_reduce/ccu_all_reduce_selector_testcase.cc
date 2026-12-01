@@ -9,8 +9,9 @@
  */
 
 // AllReduce CCU selector 行为用例：对齐 hccl SelectCcuScheduleAlgo 分支框架。
-// 已注册算法（CcuSchedAllReduceSoleMesh / CcuSchedAllReduceSoleNHR）MATCH；未注册算法设名后 NOT_MATCH，
-// CCU 上下文（KFC）无法运行 AICPU 算法，选不到直接失败，不降级。不依赖 SimWorld 设备仿真。
+// 已注册算法（CcuSchedAllReduceSoleMesh / CcuSchedAllReduceSoleNHR / CcuSchedAllReduceSoleNHRMultiLink）
+// MATCH；未注册算法设名后 NOT_MATCH，CCU 上下文（KFC）无法运行 AICPU 算法，选不到直接失败，不降级。
+// 不依赖 SimWorld 设备仿真。
 
 #include "all_reduce_auto_selector.h"
 
@@ -260,6 +261,42 @@ TEST_F(CcuStAllReduceSelector, Selector_UbxRectangular_LargeData_Unregistered_No
     TopoInfoWithNetLayerDetails topo = MakeUbxTopo(8U, 4U, 8U); // clos 数为 mesh 数 2 倍的矩形
     OpParam param = MakeCcuSchedParam(ONE_MB / 4U);
     ExpectCcuNotMatch(param, topo);
+}
+
+// ===== CcuSchedAllReduceSoleNHRMultiLink（UBX 兜底分支，已注册）MATCH =====
+
+TEST_F(CcuStAllReduceSelector, Selector_UbxMeshEqOver4P_MatchSoleNHRMultiLink)
+{
+    // mesh==clos 且 rank>=5：同组 4P 分流不进入（rank>4），矩形倍数支因 strict multiple
+    // （clos>mesh）在 meshEq 下恒 false，任意长度均落 MultiLink
+    TopoInfoWithNetLayerDetails topo = MakeUbxTopo(8U, 8U, 8U);
+    OpParam param = MakeCcuSchedParam(FOUR_KB / 4U);
+    ExpectCcuMatch(param, topo, "CcuSchedAllReduceSoleNHRMultiLink");
+}
+
+TEST_F(CcuStAllReduceSelector, Selector_UbxMeshEqOver4P_LargeData_MatchSoleNHRMultiLink)
+{
+    // meshEq rank>=5 大数据同落 MultiLink（矩形大数据支在 meshEq 下不可达）
+    TopoInfoWithNetLayerDetails topo = MakeUbxTopo(8U, 8U, 8U);
+    OpParam param = MakeCcuSchedParam(ONE_MB / 4U);
+    ExpectCcuMatch(param, topo, "CcuSchedAllReduceSoleNHRMultiLink");
+}
+
+TEST_F(CcuStAllReduceSelector, Selector_UbxRectangular_SmallData_MatchSoleNHRMultiLink)
+{
+    // clos 严格倍数（clos>mesh）矩形小数据（<512KB）：矩形大数据走未注册 Parallel/PipeLine，
+    // 小数据落 MultiLink
+    TopoInfoWithNetLayerDetails topo = MakeUbxTopo(8U, 4U, 8U);
+    OpParam param = MakeCcuSchedParam(FOUR_KB / 4U); // FP32 4KB < 512KB
+    ExpectCcuMatch(param, topo, "CcuSchedAllReduceSoleNHRMultiLink");
+}
+
+TEST_F(CcuStAllReduceSelector, Selector_UbxNonDivisible_MatchSoleNHRMultiLink)
+{
+    // mesh/clos 数量关系均不成立的其余场景：任意长度兜底落 MultiLink
+    TopoInfoWithNetLayerDetails topo = MakeUbxTopo(8U, 3U, 8U); // 8 % 3 != 0
+    OpParam param = MakeCcuSchedParam(FOUR_KB / 4U);
+    ExpectCcuMatch(param, topo, "CcuSchedAllReduceSoleNHRMultiLink");
 }
 
 TEST_F(CcuStAllReduceSelector, Selector_SingleLevelClos_MatchSoleNHR)

@@ -1084,5 +1084,53 @@ static_assert(
     sizeof(kCcuSchedAllReduceSoleNHRPatterns) / sizeof(TopoPattern) == PATTERN_NUM_CCU_SCHED_ALL_REDUCE_SOLE_NHR,
     "AR CcuSoleNHR count drift");
 
+// CcuSchedAllReduceSoleNHRMultiLink：镜像 selector SelectCcuScheduleLevel0UBXAlgo 的兜底分支
+// （单层 MESH_1D_CLOS 非 pcieMix）：(1) mesh==clos 且 rank>=5——同组 4P（rank<=4）小/大数据已分流
+// SoleMesh/Concur，矩形倍数支因 strict multiple（clos > mesh）在 meshEq 下恒 false，任意长度均
+// 落本算法；(2) clos 严格倍数且单卡 < 512KB（矩形大数据走未迁移 Parallel/PipeLine → NOT_MATCH）；
+// (3) 两种数量关系都不成立的其余场景。全条目拒 PROD/64bit（selector 前置门）与 INT8
+// （selector UBX 入口 INT8 门），rank 上限 64 与 selector 的 AR_CCU_MAX_RANK_SIZE 容量门一致。
+static const TopoPattern kCcuSchedAllReduceSoleNHRMultiLinkPatterns[] = {
+    // mesh == clos 且 rank >= 5（rank <= 4 已走 SoleMesh/Concur）
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetMeshEqClos(Tri::Yes)
+        .SetClosMultipleOfMesh(Tri::No)
+        .SetRankSize({5, 64})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
+    // clos 严格倍数且单卡 < 512KB（>= 512KB 矩形大数据走未迁移 Parallel/PipeLine）
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetMeshEqClos(Tri::No)
+        .SetClosMultipleOfMesh(Tri::Yes)
+        .SetRankSize({0, 64})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k512KB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
+    // 两种数量关系都不成立（如 mesh=3/clos=8 不整除）
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetMeshEqClos(Tri::No)
+        .SetClosMultipleOfMesh(Tri::No)
+        .SetRankSize({0, 64})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
+};
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_REDUCE_SOLE_NHR_MULTI_LINK = 3;
+static_assert(
+    sizeof(kCcuSchedAllReduceSoleNHRMultiLinkPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_CCU_SCHED_ALL_REDUCE_SOLE_NHR_MULTI_LINK,
+    "AR CcuSoleMultiLink count drift");
+
 } // namespace mc2_ops_hccl
 #endif // ALL_REDUCE_ALG_PATTERNS_H

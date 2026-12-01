@@ -557,11 +557,18 @@ SelectorStatus AllReduceAutoSelector::SelectCcuScheduleLevel0UBXAlgo(
             "[AllReduceAutoSelector][%s] algo[%s] not registered, not supported.", __func__, selectAlgName.c_str());
         return SelectorStatus::NOT_MATCH;
     }
-    // 其他场景，用1d NHR算法（asc-devkit 未注册）
+    // UBX 兜底分支超容量 rank 数不做 CCU 选路（CcuKernelArgBase 的 channels 为
+    // CCU_MAX_RANK_SIZE 定长数组，越 rank 会越界），回退上层降级路径
+    CHK_PRT_RET(
+        topoInfo->userRankSize > AR_CCU_MAX_RANK_SIZE,
+        HCCL_DEBUG(
+            "[AllReduceAutoSelector][%s] userRankSize[%u] exceeds CCU capacity[%u], fallback.", __func__,
+            topoInfo->userRankSize, AR_CCU_MAX_RANK_SIZE),
+        SelectorStatus::NOT_MATCH);
+    // 其他场景，用1d NHR算法（asc-devkit 已注册）
     selectAlgName = "CcuSchedAllReduceSoleNHRMultiLink";
-    HCCL_WARNING(
-        "[AllReduceAutoSelector][%s] algo[%s] not registered, not supported.", __func__, selectAlgName.c_str());
-    return SelectorStatus::NOT_MATCH;
+    HCCL_DEBUG("[AllReduceAutoSelector][%s] Algo match [%s]", __func__, selectAlgName.c_str());
+    return SelectorStatus::MATCH;
 }
 
 REGISTER_SELECTOR_BY_OPTYPE(HcclCMDType::HCCL_CMD_ALLREDUCE, 18, AllReduceAutoSelector);

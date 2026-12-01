@@ -77,6 +77,12 @@ set(HCCL_SELECTOR_PRODUCT_SOURCES
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_mesh1d_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/ccu_temp_kfc_all_reduce_nhr_1d_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_nhr1d_mem2mem.cc
+    ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/ccu_temp_kfc_all_reduce_nhr_1d_multi_jetty_mem2mem.cc
+    ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_nhr1d_multi_jetty_mem2mem.cc
+    # SoleNHRMultiLink 的 A6 版 kernel 与 A5 形参完全同构，ST 桩世界 asc::ccu 经 using 别名到
+    # AscendC::ccu（Variable 亦为 variable 的别名），两 TU mangled name 相同：编入 _a6.cc 会重复
+    # 定义，A5 定义即可同时满足 kfc_server.cc / kfc_server_a6.cc 的 dispatch 调用（区别于上方
+    # AG A6 kernel 因"较 A5 少形参"须单列的形态）。
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/aicpu/ins_temp_all_reduce_mesh_1D_two_shot.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/aicpu/ins_temp_all_reduce_mesh_1D_one_shot.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/aicpu/ins_temp_all_reduce_aicpu_reduce_nhr.cc

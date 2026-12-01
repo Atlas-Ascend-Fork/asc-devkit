@@ -28,6 +28,8 @@ static_assert(
     KFC_RS_SOLE_NHR_2DIE_PARAM_NUM <= CCU_USED_XN_NUM, "Sole NHR 2Die ReduceScatter parameters exceed XN capacity");
 static_assert(KFC_AG_SOLE_NHR_PARAM_NUM <= CCU_USED_XN_NUM, "SoleNHR AllGather parameters exceed XN capacity");
 static_assert(KFC_AR_SOLE_NHR_PARAM_NUM <= CCU_USED_XN_NUM, "SoleNHR AllReduce parameters exceed XN capacity");
+static_assert(
+    KFC_AR_SOLE_NHR_ML_PARAM_NUM <= CCU_USED_XN_NUM, "SoleNHRMultiLink AllReduce parameters exceed XN capacity");
 static_assert(KFC_CONCURRENT_A2A_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent AllToAll parameters exceed XN capacity");
 static_assert(KFC_CONCURRENT_A2AV_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent AllToAllV parameters exceed XN capacity");
 static_assert(KFC_CONCURRENT_RS_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent ReduceScatter parameters exceed XN capacity");
@@ -460,6 +462,52 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         "d0Last=0x%llx, d1Last=0x%llx, eq=%llu\n",
         sliceSize, die0Size, die1Size, die0SliceSize, die1SliceSize, die0LastSliceSize, die1LastSliceSize,
         isInputOutputEqual);
+}
+
+// SoleNHRMultiLink（CcuSchedAllReduceSoleNHRMultiLink）的 AIV prepare：
+// sole executor 单趟（repeatNum=1、双 stride=0、baseOff=0）的分片参数计算（128B 向下对齐）：
+// per-port 元素量 = count/(rankNum*jetty)/alignCnt*alignCnt，dataCountPerRank = perPort*jetty，
+// 末 rank 片 = count - perRank*(rankNum-1)，末 port 片 = 末 rank 片 - perPort*(jetty-1)。
+// 布局见 KfcAllReduceSoleNhrMultiLinkParamIndex，与 KFC dispatch、kernel 形参逐槽一致。
+template <const auto& config>
+__aicore__ inline void
+HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::CcuPrepareForAllReduceSoleNhrMultiLinkM2M(
+    __gm__ CommonPrepareParamCcu* commParam)
+{
+    constexpr uint64_t hcclMinSliceAlign = 128U; // 最小分片对齐 128B
+    constexpr uint64_t nhrJettyNum = 1U;         // jetty 数固定为 1
+    const uint64_t dataTypeSize = GetHcclDataTypeSize(commParam->dataType);
+    const uint64_t dataCount = commParam->count; // 每 rank 全量数据（AllReduce，sole 单趟）
+    const uint64_t sliceSize = dataCount * dataTypeSize;
+    const uint64_t repeatOffset = sliceSize * ccuParam_.repeatIndex;
+    const uint64_t inputBase = reinterpret_cast<uint64_t>(commParam->sendBuf) + repeatOffset;
+    const uint64_t outputBase = reinterpret_cast<uint64_t>(commParam->recvBuf) + repeatOffset;
+    const uint64_t isInputOutputEqual = (inputBase == outputBase) ? 1U : 0U;
+
+    // per-port / per-rank / 末 rank / 末 port 尺寸（jetty=1 展开）
+    const uint64_t sliceDivisor = ccuParam_.rankNum * nhrJettyNum;
+    const uint64_t sliceAlignCount = hcclMinSliceAlign / dataTypeSize;
+    const uint64_t dataCountPerPort = dataCount / sliceDivisor / sliceAlignCount * sliceAlignCount;
+    const uint64_t dataCountPerRank = dataCountPerPort * nhrJettyNum;
+    const uint64_t dataSizePerPort = dataCountPerPort * dataTypeSize;
+    const uint64_t dataSizePerRank = dataSizePerPort * nhrJettyNum;
+    const uint64_t lastRankSliceCount = dataCount - dataCountPerRank * (ccuParam_.rankNum - 1U);
+    const uint64_t lastPortSliceCount = lastRankSliceCount - dataCountPerPort * (nhrJettyNum - 1U);
+
+    xnData_[KFC_AR_SOLE_NHR_ML_OP_ID] = GetOpId(commParam);
+    xnData_[KFC_AR_SOLE_NHR_ML_INPUT] = inputBase;
+    xnData_[KFC_AR_SOLE_NHR_ML_OUTPUT] = outputBase;
+    xnData_[KFC_AR_SOLE_NHR_ML_IS_INPUT_OUTPUT_EQUAL] = isInputOutputEqual;
+    xnData_[KFC_AR_SOLE_NHR_ML_DATA_SIZE_PER_RANK] = dataSizePerRank;
+    xnData_[KFC_AR_SOLE_NHR_ML_DATA_SIZE_PER_PORT] = dataSizePerPort;
+    xnData_[KFC_AR_SOLE_NHR_ML_LAST_RANK_SLICE_SIZE] = lastRankSliceCount * dataTypeSize;
+    xnData_[KFC_AR_SOLE_NHR_ML_LAST_PORT_SLICE_SIZE] = lastPortSliceCount * dataTypeSize;
+    KERNEL_LOG(
+        KERNEL_INFO,
+        "AR sole-NHR-multilink prepare: slice=0x%llx, perRank=0x%llx, perPort=0x%llx, lastRank=0x%llx, "
+        "lastPort=0x%llx, eq=%llu\n",
+        sliceSize, dataSizePerRank, dataSizePerPort, xnData_[KFC_AR_SOLE_NHR_ML_LAST_RANK_SLICE_SIZE],
+        xnData_[KFC_AR_SOLE_NHR_ML_LAST_PORT_SLICE_SIZE], isInputOutputEqual);
 }
 
 template <const auto& config>

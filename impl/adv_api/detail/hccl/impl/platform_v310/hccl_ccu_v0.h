@@ -306,6 +306,9 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHR)) {
             ccuUsedXnNum_ = KFC_AR_SOLE_NHR_PARAM_NUM;
             CcuPrepareForAllReduceSoleNhrM2M(&handleParamGM_[handleId]);
+        } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink)) {
+            ccuUsedXnNum_ = KFC_AR_SOLE_NHR_ML_PARAM_NUM;
+            CcuPrepareForAllReduceSoleNhrMultiLinkM2M(&handleParamGM_[handleId]);
         } else {
             ccuUsedXnNum_ = 26;
             CcuPrepareForAllReduceM2M(&handleParamGM_[handleId]);

@@ -19,6 +19,7 @@
 #include "../../../../all_gather/template/ccu/kernel/ccu_kernel_kfc_all_gather_nhr1d_mem2mem_a6.h"
 #include "../../../../all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_mesh1d_mem2mem_a6.h"
 #include "../../../../all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_nhr1d_mem2mem_a6.h"
+#include "../../../../all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_nhr1d_multi_jetty_mem2mem_a6.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem_a6.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem_peer_only_a6.h"
 #include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_mesh1d_a6.h"
@@ -40,6 +41,9 @@ static_assert(
 static_assert(
     KFC_AR_SOLE_NHR_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
     "SoleNHR AllReduce parameters exceed the KFC server load width");
+static_assert(
+    KFC_AR_SOLE_NHR_ML_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
+    "SoleNHRMultiLink AllReduce parameters exceed the KFC server load width");
 static_assert(
     KFC_AG_SOLE_NHR_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
     "SoleNHR AllGather parameters exceed the KFC server load width");
@@ -316,10 +320,27 @@ static CcuResult DispatchAllReduceSoleNhrKernel(ccu::Array<ccu::Variable>& param
         ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
 }
 
+// SoleNHRMultiLink（CcuSchedAllReduceSoleNHRMultiLink）单帧布局见
+// KfcAllReduceSoleNhrMultiLinkParamIndex（[0]=opId 哨兵，[1..7] 为 NHR 分片参数；token 走 ctx.token）。
+static CcuResult DispatchAllReduceSoleNhrMultiLinkKernel(ccu::Array<ccu::Variable>& param, KfcServerContext& ctx)
+{
+    return CcuKernelKfcAllReduceNHR1DMultiJettyMem2MemKernel(
+        param[KFC_AR_SOLE_NHR_ML_INPUT], param[KFC_AR_SOLE_NHR_ML_OUTPUT], ctx.token,
+        param[KFC_AR_SOLE_NHR_ML_IS_INPUT_OUTPUT_EQUAL], param[KFC_AR_SOLE_NHR_ML_DATA_SIZE_PER_RANK],
+        param[KFC_AR_SOLE_NHR_ML_DATA_SIZE_PER_PORT], param[KFC_AR_SOLE_NHR_ML_LAST_RANK_SLICE_SIZE],
+        param[KFC_AR_SOLE_NHR_ML_LAST_PORT_SLICE_SIZE], ctx.arg->channels, ctx.arg->channelCount,
+        static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum, ctx.arg->opParam.DataDes.dataType,
+        ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType, ctx.arg->nhrStepInfoVector,
+        ctx.arg->nhrRank2ChannelIdx);
+}
+
 static CcuResult DispatchAllReduceSubKernel(ccu::Array<ccu::Variable>& param, KfcServerContext& ctx)
 {
     if (ctx.arg->role == KfcServerRole::ALL_REDUCE_SOLE_NHR) {
         return DispatchAllReduceSoleNhrKernel(param, ctx);
+    }
+    if (ctx.arg->role == KfcServerRole::ALL_REDUCE_SOLE_NHR_MULTI_LINK) {
+        return DispatchAllReduceSoleNhrMultiLinkKernel(param, ctx);
     }
     return CcuKfcAllReduceMesh1DMem2MemKernel(
         param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3], param[HBM_PARAM_IDX_4],
