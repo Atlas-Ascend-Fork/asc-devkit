@@ -14,4 +14,6 @@ add_executable(demo main.cpp)
 target_compile_options(demo PRIVATE -Wall -Wextra -Werror)
 target_include_directories(demo PRIVATE $ENV{ASCEND_HOME_PATH}/include)
 target_link_directories(demo PRIVATE $ENV{ASCEND_HOME_PATH}/lib64)
-target_link_libraries(demo PRIVATE acl_rtc ascendcl acl_rt tiling_api platform register unified_dlog c_sec)
+target_link_libraries(demo PRIVATE
+    acl_rtc ascendcl acl_rt tiling_api platform register unified_dlog c_sec ${CMAKE_DL_LIBS}
+)
