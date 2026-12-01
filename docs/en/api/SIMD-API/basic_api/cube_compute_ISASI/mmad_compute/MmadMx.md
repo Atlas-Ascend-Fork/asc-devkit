@@ -79,7 +79,7 @@ The computation formula of MmadMx is C=(scaleA⊗A)*(scaleB⊗B)+Bias, where "�
 - **Bias** is the matrix multiplication bias with shape [1,N]. This **Bias** is applied to each row of the result matrix of (scaleA⊗A)*(scaleB⊗B).
 
 **Figure 1** MmadMx API matrix multiplication fractal diagram<a id="zh_cn_topic_mmadmx_section2_figure1"></a>
-![MmadMx API matrix multiplication fractal diagram](../../../../figures/mxmmad_demo_a5.png "MmadMx API matrix multiplication fractal diagram")
+![MmadMx API matrix multiplication fractal diagram](../../../../figures/mxmmad_demo_950.png "MmadMx API matrix multiplication fractal diagram")
 
 **Table 1** Explanation of matrices A, B, and C in matrix computation
 

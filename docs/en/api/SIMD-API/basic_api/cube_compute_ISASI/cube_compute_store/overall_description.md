@@ -19,7 +19,7 @@ The overall flow of the copy-out of matrix computation is shown in the following
 <!-- npu="950" id3 -->
 **Figure 2** Overall flow of the copy-out of matrix computation ([NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md))
 
-![](../../../../figures/fixpipe_execution_flow_a5.png)
+![](../../../../figures/fixpipe_execution_flow_950.png)
 <!-- end id3 -->
 
 The memory layout of the Fixpipe Buffer under different quantization modes is as follows:

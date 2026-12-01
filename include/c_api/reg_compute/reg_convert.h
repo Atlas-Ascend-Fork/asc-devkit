@@ -15132,7 +15132,7 @@ __simd_callee__ inline void asc_round(vector_float& dst, vector_float src, vecto
  *
  * @override_id asc_trunc__vf16_vb
  * @archs 3510
- * @param [in] src Source vector_half holding the floating-point elements to truncat; it is read only and left
+ * @param [in] src Source vector_half holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
  * excludes it and zeroes that output element.
@@ -15146,7 +15146,7 @@ __simd_callee__ inline vector_half asc_trunc(vector_half src, vector_bool mask);
  *
  * @override_id asc_trunc__vbf16_vb
  * @archs 3510
- * @param [in] src Source vector_bfloat16_t holding the floating-point elements to truncat; it is read only and left
+ * @param [in] src Source vector_bfloat16_t holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
  * excludes it and zeroes that output element.
@@ -15160,7 +15160,7 @@ __simd_callee__ inline vector_bfloat16_t asc_trunc(vector_bfloat16_t src, vector
  *
  * @override_id asc_trunc__vf32_vb
  * @archs 3510
- * @param [in] src Source vector_float holding the floating-point elements to truncat; it is read only and left
+ * @param [in] src Source vector_float holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
  * excludes it and zeroes that output element.
@@ -15176,7 +15176,7 @@ __simd_callee__ inline vector_float asc_trunc(vector_float src, vector_bool mask
  * @archs 3510
  * @param [out] dst Destination vector_half: it receives the toward-zero truncated value (TRUNC)s and unselected lanes
  * are zeroed; it is not read as an input.
- * @param [in] src Source vector_half holding the floating-point elements to truncat; it is read only and left
+ * @param [in] src Source vector_half holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
  * excludes it and zeroes that output element.
@@ -15192,7 +15192,7 @@ __simd_callee__ inline void asc_trunc(vector_half& dst, vector_half src, vector_
  * @archs 3510
  * @param [out] dst Destination vector_bfloat16_t: it receives the toward-zero truncated value (TRUNC)s and unselected
  * lanes are zeroed; it is not read as an input.
- * @param [in] src Source vector_bfloat16_t holding the floating-point elements to truncat; it is read only and left
+ * @param [in] src Source vector_bfloat16_t holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
  * excludes it and zeroes that output element.
@@ -15208,7 +15208,7 @@ __simd_callee__ inline void asc_trunc(vector_bfloat16_t& dst, vector_bfloat16_t 
  * @archs 3510
  * @param [out] dst Destination vector_float: it receives the toward-zero truncated value (TRUNC)s and unselected lanes
  * are zeroed; it is not read as an input.
- * @param [in] src Source vector_float holding the floating-point elements to truncat; it is read only and left
+ * @param [in] src Source vector_float holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
  * excludes it and zeroes that output element.

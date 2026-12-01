@@ -18,9 +18,9 @@ import numpy as np
 
 def gen_golden_data_simple():
     inner = 256
-    outter = 256
+    outer = 256
     data_type = np.float32
-    src = np.ones([outter, inner]).astype(data_type)
+    src = np.ones([outer, inner]).astype(data_type)
     golden = np.copy(src)
     golden = golden + src
     os.makedirs("input", exist_ok=True)

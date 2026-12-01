@@ -93,7 +93,7 @@ __simd_vf__ inline void VecUnaryLevel2ImplFloat(__ubuf__ T* dst, __ubuf__ T* src
      * e = s + x*t;
      * y = y + y*e*0.5;
      * if (p)
-     * y = y*4096.0f; // y = y*2**12, 返回input是subnorma的结果
+     * y = y*4096.0f; // y = y*2**12, 返回input是subnormal的结果
      * return y;
      */
     Reg::RegTensor<T> regZero;

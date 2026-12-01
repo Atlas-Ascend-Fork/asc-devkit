@@ -346,7 +346,7 @@ Kirin9020处理器系列产品，支持数据类型：int4b_t、int8_t、uint8_t
     - dstGap = 1，表示相邻迭代间，目的操作数前一个迭代第一个分形的结束地址到下一个迭代第一个分形起始地址的间隔为1（单位：512字节）；
     - dstFracGap = 0，表示每个迭代内目的操作数前一个分形的结束地址与后一个分形起始地址的间隔为0（单位：512字节）。
 
-    ![](../../../../figures/loaddatawithtrans_l12l0a_set_strat_pos.png)
+    ![](../../../../figures/loaddatawithtrans_l12l0a_set_start_pos.png)
 
 ### 非连续搬入<a id="zh-cn_topic_0000002543851571_section1750533101219"></a>
 

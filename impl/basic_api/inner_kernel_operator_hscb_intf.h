@@ -80,7 +80,7 @@ __aicore__ inline void RedAtomic(uint64_t phyAddr, T value)
 {
     static_assert(
         (op == AtomicOp::Add || op == AtomicOp::Min || op == AtomicOp::Max),
-        "inlpace atomic support add, max, min only");
+        "inplace atomic support add, max, min only");
     if constexpr (op == AtomicOp::Add) {
         AtomicAddImpl(phyAddr, value);
     } else if constexpr (op == AtomicOp::Max) {

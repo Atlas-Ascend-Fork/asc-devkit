@@ -45,7 +45,7 @@ __simd_callee__ inline void ReduceSumImpl(S& dstReg, V srcReg, MaskReg mask)
             Tuple<ActualDstRegT, ActualSrcRegT>, Tuple<int32_t, int16_t>, Tuple<uint32_t, uint16_t>,
             Tuple<uint32_t, uint32_t>, Tuple<int32_t, int32_t>, Tuple<half, half>, Tuple<float, float>,
             Tuple<uint64_t, uint64_t>, Tuple<int64_t, int64_t>>()),
-        "Reduce unsupport this datatype on current device");
+        "Reduce does not support this datatype on current device");
     static_assert(
         SupportEnum<mode, MaskMergeMode::ZEROING>(),
         "current Reduce api only supported Mode ZEROING on current device!");
@@ -109,7 +109,7 @@ __simd_callee__ inline void ReduceMaxImpl(U& dstReg, U srcReg, MaskReg mask)
     static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
     static_assert(
         (SupportType<ActualT, uint16_t, int16_t, uint32_t, int32_t, float, half, uint64_t, int64_t>()),
-        "Reduce unsupport this datatype on current device");
+        "Reduce does not support this datatype on current device");
     static_assert(
         SupportEnum<mode, MaskMergeMode::ZEROING>(),
         "current Reduce api only supported Mode ZEROING on current device!");
@@ -180,7 +180,7 @@ __simd_callee__ inline void ReduceMinImpl(U& dstReg, U srcReg, MaskReg mask)
     static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
     static_assert(
         (SupportType<ActualT, uint16_t, int16_t, uint32_t, int32_t, float, half, uint64_t, int64_t>()),
-        "Reduce unsupport this datatype on current device");
+        "Reduce does not support this datatype on current device");
     static_assert(
         SupportEnum<mode, MaskMergeMode::ZEROING>(),
         "current Reduce api only supported Mode ZEROING on current device!");
@@ -257,7 +257,7 @@ __simd_callee__ inline void ReduceSumWithDataBlockImpl(S& dstReg, V srcReg, Mask
         (SupportType<
             Tuple<ActualDstRegT, ActualSrcRegT>, Tuple<int32_t, int16_t>, Tuple<uint32_t, uint16_t>,
             Tuple<uint32_t, uint32_t>, Tuple<int32_t, int32_t>, Tuple<half, half>, Tuple<float, float>>()),
-        "ReduceDataBlock unsupport this datatype on current device");
+        "ReduceDataBlock does not support this datatype on current device");
     static_assert(
         SupportEnum<mode, MaskMergeMode::ZEROING>(),
         "current ReduceDataBlock api only supported Mode ZEROING on current device!");
@@ -272,7 +272,7 @@ __simd_callee__ inline void ReduceSumWithDataBlockImpl(U& dstReg, U srcReg, Mask
     static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
     static_assert(
         (SupportType<ActualT, uint16_t, int16_t, uint32_t, int32_t, float, half>()),
-        "ReduceDataBlock unsupport this datatype on current device");
+        "ReduceDataBlock does not support this datatype on current device");
     static_assert(
         SupportEnum<mode, MaskMergeMode::ZEROING>(),
         "current ReduceDataBlock api only supported Mode ZEROING on current device!");
@@ -287,7 +287,7 @@ __simd_callee__ inline void ReduceMaxWithDataBlockImpl(U& dstReg, U srcReg, Mask
     static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
     static_assert(
         (SupportType<ActualT, uint16_t, int16_t, uint32_t, int32_t, float, half>()),
-        "ReduceDataBlock unsupport this datatype on current device");
+        "ReduceDataBlock does not support this datatype on current device");
     static_assert(
         SupportEnum<mode, MaskMergeMode::ZEROING>(),
         "current ReduceDataBlock api only supported Mode ZEROING on current device!");
@@ -302,7 +302,7 @@ __simd_callee__ inline void ReduceMinWithDataBlockImpl(U& dstReg, U srcReg, Mask
     static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
     static_assert(
         (SupportType<ActualT, uint16_t, int16_t, uint32_t, int32_t, float, half>()),
-        "ReduceDataBlock unsupport this datatype on current device");
+        "ReduceDataBlock does not support this datatype on current device");
     static_assert(
         SupportEnum<mode, MaskMergeMode::ZEROING>(),
         "current ReduceDataBlock api only supported Mode ZEROING on current device!");
@@ -315,7 +315,8 @@ __simd_callee__ inline void PairReduceSumImpl(U& dstReg, U srcReg, MaskReg mask)
 {
     using ActualT = typename U::ActualT;
     static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
-    static_assert((SupportType<ActualT, float, half>()), "PairReduceElem unsupport this datatype on current device");
+    static_assert(
+        (SupportType<ActualT, float, half>()), "PairReduceElem does not support this datatype on current device");
     static_assert(
         SupportEnum<mode, MaskMergeMode::ZEROING>(),
         "current PairReduceElem api only supported Mode ZEROING on current device!");

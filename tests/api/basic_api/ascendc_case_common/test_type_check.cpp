@@ -25,7 +25,7 @@ void TestFuncCompositeTypes()
 {
     static_assert(
         SupportType<Tuple<T, U>, Tuple<int8_t, half>, Tuple<float, int32_t>>(),
-        "input types must be one of the pair amongs (int8_t, half), (float, int32_t).");
+        "input types must be one of the pair among (int8_t, half), (float, int32_t).");
 }
 
 TEST(TestAscendCTypeCheck, testSingleType)

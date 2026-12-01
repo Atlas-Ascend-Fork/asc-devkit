@@ -1203,7 +1203,7 @@ __simd_callee__ inline void DivIEEE754FloatImpl(
     Compare<float, CMPMODE::LT>(maskSrc0Subnormal, src0Abs, minNormal, mask);
     // negating for normal positions
     MaskNot(maskSrc0Normal, maskSrc0Subnormal, mask);
-    // normalizatoin
+    // normalization
     Muls(src0Subnormal, src0, normalizeScaleEnlarge.f, maskSrc0Subnormal);
 
     // normalize subnormal elements of src1
@@ -1302,7 +1302,7 @@ __simd_callee__ inline void DivImpl(U& dstReg, U& srcReg0, U& srcReg1, MaskReg& 
     if constexpr (sprMode.precisionMode) {
         static_assert(
             SupportType<ActualT, float, complex64>(),
-            "only float and complex64 data type is supported in precsion mode.");
+            "only float and complex64 data type is supported in precision mode.");
     }
     if constexpr (sprMode.algo == DivAlgo::PRECISION_1ULP_FTZ_FALSE) {
         static_assert(

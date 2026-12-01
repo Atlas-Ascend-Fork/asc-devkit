@@ -23,7 +23,7 @@ The overall flow of cube computation move-out is shown in the following figure:
 <!-- npu="950" id3 -->
 **Figure 2** Overall flow of cube computation move-out ([NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md))
 
-![](../../../../figures/fixpipe_execution_flow_a5.png)
+![](../../../../figures/fixpipe_execution_flow_950.png)
 <!-- end id3 -->
 
 Among them, the memory layout corresponding to different quantization modes of the Fixpipe Buffer is as follows:

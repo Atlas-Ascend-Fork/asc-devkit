@@ -130,7 +130,7 @@ struct DumpMessageHead {
     uint32_t addr = 0;     // Dumptensor address, DumpScalar:0
     uint32_t dataType = 0; // data type: int32_t/half/...
     uint32_t desc = 0;     // for usr to add info or tag
-    uint32_t bufferId = 0; // DumpScalar: Blockid, DumpTensor: UB adddr ()
+    uint32_t bufferId = 0; // DumpScalar: Blockid, DumpTensor: UB addr ()
     uint32_t position = 0; // DumpScalar: 0: MIX, 1: AIC 2: AIV; DumpTensor: 1:UB, 2:L1
     uint32_t dumpSize = 0; // actual dump size
 };

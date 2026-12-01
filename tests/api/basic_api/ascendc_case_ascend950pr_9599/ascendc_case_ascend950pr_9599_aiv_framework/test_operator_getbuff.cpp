@@ -48,7 +48,7 @@ public:
         }
     }
 
-    // 模拟Enque & Deque & Alloc & Free & 使能double buffer
+    // 模拟EnQue & DeQue & Alloc & Free & 使能double buffer
     __aicore__ inline void ProcessFull()
     {
         constexpr int32_t loopCount = 8;

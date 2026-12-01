@@ -268,7 +268,7 @@ struct Conv3DForwardConfigParams {
     uint32_t diStartPos;
     uint32_t mStartPos;
     uint32_t ciStartPos;
-    uint32_t res[10]; // Reserved，for 120Byte ailgn
+    uint32_t res[10]; // Reserved，for 120Byte align
 };
 
 struct MatmulUserDefInfo {
@@ -396,7 +396,7 @@ __aicore__ inline void ClearWorkspaceImpl(__gm__ uint8_t* workspace)
         *(ubMsg + i) = 0;
     };
 
-    // 硬件时间类型需修改为 S_MTE3
+    // 硬件事件类型需修改为 S_MTE3
     SetFlag<HardEvent::S_MTE3>(EVENT_ID0);
     WaitFlag<HardEvent::S_MTE3>(EVENT_ID0);
 

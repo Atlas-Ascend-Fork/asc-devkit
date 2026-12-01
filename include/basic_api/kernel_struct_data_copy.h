@@ -114,7 +114,7 @@ struct NdDmaConfig {
     bool isNearestValueMode = false;
     uint16_t loopLpSize = unsetPad; // Left padding size of all dimensions, must be less than 256.
     uint16_t loopRpSize = unsetPad; // Right padding size of all dimensions, must be less than 256.
-    bool ascOptimize = false;       // used for AscendC optimization on special senario.
+    bool ascOptimize = false;       // used for AscendC optimization on special scenario.
 };
 using MultiCopyConfig = NdDmaConfig; // reserve old name
 constexpr NdDmaConfig kDefaultNdDmaConfig = {false, NdDmaConfig::unsetPad, NdDmaConfig::unsetPad, false};
@@ -125,7 +125,7 @@ template <uint8_t dim>
 struct MultiCopyLoopInfo {
     static_assert(dim >= 1 && dim <= 5, "MultiCopy Dims must be between 1 and 5.");
 
-    // Index [0, dim) represents lowerest dimension to highest dimension accordingly.
+    // Index [0, dim) represents lowest dimension to highest dimension accordingly.
     uint64_t loopSrcStride[dim] = {0}; // src stride info per loop.
     uint32_t loopDstStride[dim] = {0}; // dst stride info per loop.
     uint32_t loopSize[dim] = {0};      // Loop size per loop.

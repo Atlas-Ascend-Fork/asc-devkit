@@ -220,7 +220,7 @@ AscendC::LoadData(a2Local, a1Local[srcAddr], loadDataParams);
 
 This reduces MTE1 instruction count per base slice from multiple `LoadData2D` to 1 `LoadData3D`, reducing MTE1 queue usage. For non-transposed B matrix input, transposed transfer is also completed through `LoadData3DParamsV2` with `enTranspose = true` configuration.
 
-> **Notice**: Atlas A5 chip provides the `LoadData2DParamsV2` interface, completing transfer with a single instruction without needing LoadData3D. Therefore, this example uses `__NPU_ARCH__` conditional compilation to distinguish LoadData implementations for the two architectures.
+> **Notice**: Ascend 950 chip provides the `LoadData2DParamsV2` interface, completing transfer with a single instruction without needing LoadData3D. Therefore, this example uses `__NPU_ARCH__` conditional compilation to distinguish LoadData implementations for the two architectures.
 
 #### 7. Constant Tiling
 

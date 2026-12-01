@@ -97,7 +97,7 @@ __aicore__ inline void Sort32(
  * @param [out] dst output LocalTensor
  * @param [in] src input LocalTensor
  * @param [in] repeatTime repeat times
- * @param [in] modeNumbe Position parameter
+ * @param [in] modeNumber Position parameter
  */
 template <typename T>
 __aicore__ inline void ProposalConcat(
@@ -110,7 +110,7 @@ __aicore__ inline void ProposalConcat(
  * @param [out] dst output LocalTensor
  * @param [in] src input LocalTensor
  * @param [in] repeatTime repeat times
- * @param [in] modeNumbe Position parameter
+ * @param [in] modeNumber Position parameter
  */
 template <typename T>
 __aicore__ inline void ProposalExtract(
@@ -178,7 +178,7 @@ __aicore__ inline void Sort(
 /*
  * @ingroup GetSortOffset
  * @brief get sort offset in the sorted struct
- * @param [in] elemOffset element number offer
+ * @param [in] elemOffset element number offset
  */
 template <typename T>
 __aicore__ inline uint32_t GetSortOffset(const uint32_t elemOffset);

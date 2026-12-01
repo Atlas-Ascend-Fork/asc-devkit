@@ -66,7 +66,7 @@ AscendC::TPipe tpipe;
 // 第一次执行流程
 op.Init(x, z, srcSize, &tpipe);
 op.Process();
-tpipe.Destroy();  // 重复使用需要先Destory，再进行Init
+tpipe.Destroy();  // 重复使用需要先Destroy，再进行Init
 
 // 第二次执行流程：复用算子对象和tpipe管道对象
 tpipe.Init();

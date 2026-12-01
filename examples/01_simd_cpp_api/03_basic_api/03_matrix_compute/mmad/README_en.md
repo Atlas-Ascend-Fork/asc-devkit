@@ -208,7 +208,7 @@ Taking b16 input type as an example, the Mmad instruction reads data continuousl
 Figure 3: bfloat16 type, Zz layout on L0A, Mmad data layout diagram
 </p>
 <p align="center">
-  <img src="figures/mmad_f16_A5.png" width="900">
+  <img src="figures/mmad_f16_950.png" width="900">
 </p>
 <p align="center">
 Figure 4: bfloat16 type, Nz layout on L0A, Mmad data layout diagram

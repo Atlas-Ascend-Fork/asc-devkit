@@ -580,3 +580,4 @@ The monitoring results are saved in the `OPPROF_<timestamp>/` directory. Key met
 |--------|---------|-------------|
 | `aiv_vec_ldu_cflt_ratio` | Vector Load unit conflict ratio | The proportion of time read operations are blocked due to bank conflicts. Higher values indicate more severe read conflicts |
 | `aiv_vec_stu_cflt_ratio` | Vector Store unit conflict ratio | The proportion of time write operations are blocked due to bank conflicts. Higher values indicate more severe write conflicts |
+

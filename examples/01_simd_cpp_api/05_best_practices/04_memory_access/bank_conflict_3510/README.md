@@ -506,7 +506,7 @@ Ascend 950PR&950DT系列产品的UB 18位地址采用**低位交织**编码规�
 ```text
 ├── bank_conflict.asc             // 算子host + device代码
 ├── CMakeLists.txt                // 编译工程
-├── config.h                      // 14个Case的地址/数据类型类型配置
+├── config.h                      // 14个Case的地址/数据类型配置
 ├── data_utils.h                  // 数据读写工具
 ├── figures/                      // 各Case UB内存分布图
 │   ├── ub_arch.png               // UB架构图
