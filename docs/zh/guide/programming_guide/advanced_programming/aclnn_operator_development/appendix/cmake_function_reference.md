@@ -259,6 +259,15 @@ npu_op_kernel_options(<target_name> <op_type> [COMPUTE_UNIT <soc_version>... | S
   - `--cce-auto-sync`：开启毕昇编译器自动同步，由编译器自动插入部分同步指令。自定义算子开发工程默认开启auto-sync（`--cce-auto-sync=on`），无需重复设置；可通过`--cce-auto-sync=off`关闭。
   - `--cce-auto-sync-log=<file>`：将编译器自动插入同步指令的信息输出到指定文件。需同时设置`-g`，以获取对应的源码行号。
 
+**重复调用：**
+
+本函数可多次调用，选项的生效范围由`<op_type>`与`COMPUTE_UNIT`/`SOC_SERIES`共同决定。
+
+- 生效范围相同的多次调用，选项按调用顺序累加，不会互相覆盖。`-O2`与`-O0`这类互斥选项由编译器按后者生效。
+- 生效范围不同的多次调用互不影响。`ALL`与具体算子类型的选项同时生效，`ALL`的选项排在前面。
+- 同一个宏在多次调用中赋不同值（如`-DTILE=8`与`-DTILE=16`）会触发编译器的宏重定义告警，请合并到一次调用中按需取值。
+- `--impl-mode`按算子类型与目标 SoC 分别保存；同一生效范围重复设置时按最后一次生效，后续不包含该选项的调用不会清除已设置的模式。具体算子的模式优先于`ALL`；在同一算子范围内，当前 SoC 的专用模式优先于未指定目标的通用模式。没有匹配配置时使用空模式，不会继承其他 SoC 的设置。
+
 **示例：**
 
 ```cmake
@@ -330,6 +339,8 @@ npu_op_kernel_sources(ascendc_kernels
     KERNEL_FILE add_custom_v310.cpp
 )
 ```
+
+多次调用的生效优先级：当前构建目标的专用实现优先，未指定`SOC_SERIES`/`COMPUTE_UNIT`的实现作为所有目标的兜底。因此可以先用一次调用配置兜底实现，再为个别目标追加专用实现，两者的书写顺序不影响结果。同一算子在同一目标上重复配置时按最后一次生效。
 
 ### npu_op_device_tiling_library
 

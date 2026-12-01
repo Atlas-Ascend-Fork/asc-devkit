@@ -13,8 +13,8 @@
 import configparser
 import argparse
 import os
-import stat
 import hashlib
+import tempfile
 
 from opdesc_parser import _trans_short_soc_to_soc_version
 
@@ -48,35 +48,54 @@ def is_relative_path(path):
     return not os.path.isabs(path)
 
 
+def _normalize_compute_units(value):
+    return tuple(sorted(unit.strip().lower() for unit in value.split(",") if unit.strip()))
+
+
+def _source_scope(config, section):
+    compute_units = config.get(section, "compute_unit", fallback="")
+    return section[65:], _normalize_compute_units(compute_units)
+
+
+def _write_source_config(path, section, values):
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(path)
+    new_scope = (section[65:], _normalize_compute_units(values.get("compute_unit", "")))
+    for old_section in list(config.sections()):
+        if _source_scope(config, old_section) == new_scope:
+            config.remove_section(old_section)
+    config[section] = values
+
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=os.path.dirname(path), prefix=os.path.basename(path) + ".", delete=False
+        ) as temp_file:
+            temp_path = temp_file.name
+            config.write(temp_file, space_around_delimiters=False)
+        os.replace(temp_path, path)
+    finally:
+        if temp_path is not None and os.path.exists(temp_path):
+            os.unlink(temp_path)
+
+
 def gen_custom_source_files(args):
     gen_file_path = os.path.join(args.auto_gen_path, args.target_name + "_custom_source_files.ini")
-    src_ini_config = None
-    if os.path.exists(gen_file_path):
-        src_ini_config = configparser.ConfigParser()
-        src_ini_config.read(gen_file_path)
-    flags = os.O_WRONLY | os.O_CREAT
-    modes = stat.S_IWUSR | stat.S_IRUSR
     try:
-        with os.fdopen(os.open(gen_file_path, flags, modes), "a") as fd:
-            hash_value = hashlib.sha256(
-                (args.op_type + str(args.op_kernel_file) + str(args.op_kernel_dir) + str(args.compute_unit)).encode(
-                    "utf-8"
-                )
-            ).hexdigest()
-            if src_ini_config is not None and hash_value + "_" + args.op_type in src_ini_config.sections():
-                return True
-            fd.write("[" + hash_value + "_" + args.op_type + "]" + "\n")
-            if args.op_kernel_dir is not None:
-                flag = is_relative_path(args.op_kernel_dir)
-                if not flag:
-                    print("[ERROR] op kernel dir should be relative path to kernel base dir")
-                    return flag
-                fd.write("kernel_dir=" + args.op_kernel_dir + "\n")
-            if args.op_kernel_file is not None:
-                fd.write("kernel_file=" + args.op_kernel_file + "\n")
-            if args.compute_unit is not None:
-                tmp_compute_unit = ",".join(x.strip() for x in args.compute_unit[0].strip().split())
-                fd.write("compute_unit=" + tmp_compute_unit + "\n")
+        values = {}
+        if args.op_kernel_dir is not None:
+            if not is_relative_path(args.op_kernel_dir):
+                print("[ERROR] op kernel dir should be relative path to kernel base dir")
+                return False
+            values["kernel_dir"] = args.op_kernel_dir
+        if args.op_kernel_file is not None:
+            values["kernel_file"] = args.op_kernel_file
+        if args.compute_unit is not None:
+            values["compute_unit"] = ",".join(x.strip() for x in args.compute_unit[0].strip().split())
+        hash_value = hashlib.sha256(
+            (args.op_type + str(args.op_kernel_file) + str(args.op_kernel_dir) + str(args.compute_unit)).encode("utf-8")
+        ).hexdigest()
+        _write_source_config(gen_file_path, hash_value + "_" + args.op_type, values)
     except Exception:
         print("write custom source files ini failed")
         return False

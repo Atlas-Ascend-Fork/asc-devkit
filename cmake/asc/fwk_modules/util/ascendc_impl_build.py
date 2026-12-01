@@ -26,6 +26,7 @@ from opdesc_parser import _trans_soc_ver_to_short
 
 PYF_PATH = os.path.dirname(os.path.realpath(__file__))
 
+
 IMPL_HEAD = '''#!/usr/bin/env python
 # -*- coding: UTF-8 -*-
 """
@@ -137,6 +138,15 @@ def get_shortsoc_compile_option(compile_option_list: list, shortsoc:str):
         compile_options.extend(compile_option_list['__ALLSOC__'])
     return compile_options
 
+def get_shortsoc_impl_mode(op_modes: dict, all_modes: dict, shortsoc: str):
+    if shortsoc in op_modes:
+        return op_modes[shortsoc]
+    if '__ALLSOC__' in op_modes:
+        return op_modes['__ALLSOC__']
+    if shortsoc in all_modes:
+        return all_modes[shortsoc]
+    return all_modes.get('__ALLSOC__', '')
+
 def get_src_file_from_dict(src_file_dict, shortsoc):
     src_file = ""
     if shortsoc in src_file_dict:
@@ -204,6 +214,11 @@ def {}({}, kernel_name="{}"{}):
 
     options.append("-I" + os.path.join(asc_path, "..", "ascendc", "act"))
     options.append("-I" + os.path.join(PYF_PATH, "..", "ascendc", "common"))
+    soc_version = get_soc_spec("SOC_VERSION")
+    soc_short = get_soc_spec("SHORT_SOC_VERSION").lower()
+    custom_compile_options = {},
+    custom_all_compile_options = {},
+{impl_mode_runtime}
     if "impl_mode" in locals():
         if impl_mode == "high_performance":
             options.append("-DHIGH_PERFORMANCE=1")
@@ -215,10 +230,6 @@ def {}({}, kernel_name="{}"{}):
         options.append("-DDETERMINISTIC_MODE=1")
     else:
         options.append("-DDETERMINISTIC_MODE=0")
-    custom_compile_options = {},
-    custom_all_compile_options = {},
-    soc_version = get_soc_spec("SOC_VERSION")
-    soc_short = get_soc_spec("SHORT_SOC_VERSION").lower()
     custom_compile_options_soc = get_shortsoc_compile_option(custom_compile_options[0], soc_short)
     custom_all_compile_options_soc = get_shortsoc_compile_option(custom_all_compile_options[0], soc_short)
     options += custom_all_compile_options_soc
@@ -648,12 +659,19 @@ class AdpBuilder(opdesc_parser.OpDesc):
             else:
                 self.impl_mode = ", impl_mode ='" + op_compile_options["impl_mode"] + "'"
                 self.impl_mode_op_info = ", impl_mode ='" + op_compile_options["impl_mode"] + "'"
-        elif len(self.impl_mode_str) == 0:
-            self.impl_mode = ', impl_mode = ""'
-            self.impl_mode_op_info = ", impl_mode = impl_mode"
+            self.impl_mode_runtime = ""
         else:
-            self.impl_mode = f", impl_mode = {self.impl_mode_str}"
             self.impl_mode_op_info = ", impl_mode = impl_mode"
+            self.impl_mode_runtime = ""
+            if self.custom_impl_modes or self.custom_all_impl_modes:
+                self.impl_mode = ", impl_mode = None"
+                self.impl_mode_runtime = (
+                    "    if impl_mode is None:\n"
+                    f"        impl_mode = get_shortsoc_impl_mode({self.custom_impl_modes!r}, "
+                    f"{self.custom_all_impl_modes!r}, soc_short)"
+                )
+            else:
+                self.impl_mode = ', impl_mode = ""'
 
     def _write_src_file_dict_impl(self: any, src_ini_config=None):
         src_file_dict = {}
@@ -725,6 +743,7 @@ class AdpBuilder(opdesc_parser.OpDesc):
                 optype_snake(self.op_type),
                 src_file_dict,
                 src,
+                impl_mode_runtime=self.impl_mode_runtime,
             )
         )
 

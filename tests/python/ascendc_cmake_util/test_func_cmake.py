@@ -188,6 +188,78 @@ npu_op_code_gen(SRC unused.cpp PACKAGE demo OUT_DIR "${{custom_out}}/.")
         )
 
 
+def test_codegen_initialization_drops_stale_source_files(tmp_path):
+    # npu_op_kernel_sources appends to these, a stale section would outrank the current configuration
+    (tmp_path / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.16)
+project(codegen_sources NONE)
+include("{FWK_MODULES_DIR / "func.cmake"}")
+set(CUSTOM_COMPILE_OPTIONS custom_compile_options.ini)
+set(CUSTOM_OPC_OPTIONS custom_opc_options.ini)
+set(custom_out "${{CMAKE_BINARY_DIR}}/autogen")
+file(MAKE_DIRECTORY "${{custom_out}}")
+file(WRITE "${{custom_out}}/kernel_custom_source_files.ini" "[stale]\\nkernel_file=old.cpp\\n")
+file(WRITE "${{custom_out}}/other_custom_source_files.ini" "[stale]\\nkernel_file=old.cpp\\n")
+_ascendc_initialize_codegen_options("${{custom_out}}")
+_ascendc_initialize_codegen_options("${{custom_out}}/.")
+'''
+    )
+    build = tmp_path / "build"
+    result = subprocess.run(["cmake", "-S", str(tmp_path), "-B", str(build)], text=True, capture_output=True)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert sorted(path.name for path in (build / "autogen").iterdir()) == [
+        "custom_compile_options.ini",
+        "custom_opc_options.ini",
+    ]
+
+
+@pytest.mark.parametrize("generator", ["Unix Makefiles", "Ninja"])
+def test_copy_kernel_source_reacts_to_manifest_change(tmp_path, generator):
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "a.cpp").write_text("A", encoding="utf-8")
+    (source / "b.cpp").write_text("B", encoding="utf-8")
+    (tmp_path / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.16)
+project(source_switch NONE)
+set(ASCENDC_CMAKE_SCRIPTS_PATH "{FWK_MODULES_DIR.as_posix()}")
+set(ASCEND_PYTHON_EXECUTABLE "python3")
+set(ASCEND_AUTOGEN_PATH "${{CMAKE_BINARY_DIR}}/autogen")
+set_property(GLOBAL PROPERTY ASCENDC_AUTO_GEN_PATH "${{CMAKE_BINARY_DIR}}/autogen")
+file(MAKE_DIRECTORY "${{CMAKE_BINARY_DIR}}/autogen")
+include("{(FWK_MODULES_DIR / "func.cmake").as_posix()}")
+set(CUSTOM_COMPILE_OPTIONS custom_compile_options.ini)
+set(CUSTOM_OPC_OPTIONS custom_opc_options.ini)
+_ascendc_initialize_codegen_options("${{CMAKE_BINARY_DIR}}/autogen")
+if(KERNEL_FILE)
+  npu_op_kernel_sources(kernels OP_TYPE AddCustom KERNEL_FILE "${{KERNEL_FILE}}")
+endif()
+ascend_copy_kernel_source_file(TARGET copy_target PACKAGE_TARGET kernels
+    KERNEL_BASE_DIR "${{CMAKE_CURRENT_SOURCE_DIR}}/src"
+    DST_DIR "${{CMAKE_BINARY_DIR}}/kernels/binary/dynamic")
+''',
+        encoding="utf-8",
+    )
+    build = tmp_path / "build"
+    for kernel_file in ("a.cpp", "b.cpp", ""):
+        configure = subprocess.run(
+            ["cmake", "-G", generator, "-S", str(tmp_path), "-B", str(build), f"-DKERNEL_FILE={kernel_file}"],
+            text=True,
+            capture_output=True,
+        )
+        assert configure.returncode == 0, configure.stdout + configure.stderr
+        compile_result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "copy_target"], text=True, capture_output=True
+        )
+        assert compile_result.returncode == 0, compile_result.stdout + compile_result.stderr
+
+        expected = [kernel_file] if kernel_file else ["a.cpp", "b.cpp"]
+        assert sorted(path.name for path in (build / "kernels/binary/dynamic").iterdir()) == expected
+        for name in expected:
+            assert (build / "kernels/binary/dynamic" / name).read_text(encoding="utf-8") == name[0].upper()
+
+
 @pytest.mark.parametrize("cross_compile,skip_failed", [(False, False), (False, True), (True, False), (True, True)])
 @pytest.mark.parametrize("use_ccache", [False, True])
 def test_kernel_spec_parameters_reach_compile_command_directly(tmp_path, cross_compile, skip_failed, use_ccache):
