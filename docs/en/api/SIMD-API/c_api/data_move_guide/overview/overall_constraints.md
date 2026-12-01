@@ -31,7 +31,7 @@ The architectural baseline is not the final constraint for all prototypes. For e
 
 Data movement parameters commonly use the following units:
 
-- `size` is usually in bytes, but APIs such as `asc_copy_ub2ub`, `asc_copy_ub2l1`, `asc_copy_l12bt`, and `asc_copy_l12fb` process data in 32-byte granularity, and unaligned portions may be truncated downward.
+- `size` is usually in bytes, but APIs such as `asc_copy_ub2ub`, `asc_copy_ub2l1`, `asc_copy_l12bt` process data in 32-byte granularity, and unaligned portions may be truncated downward.
 - `burst_len` and `len_burst` may be in bytes, 32-byte DataBlocks, 64-byte units, or 512-byte fractals.
 - `src_stride` and `dst_stride` may represent the distance between the **start addresses** of adjacent data blocks; `src_gap` and `dst_gap` usually represent the interval from the **end address of the previous data block to the start address of the next data block**.
 - In L1 to L0A/L0B two-dimensional data movement, the row/column start positions and strides may be in units of 16 elements, 32 bytes, or 512-byte fractals.

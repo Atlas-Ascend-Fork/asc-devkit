@@ -562,7 +562,7 @@ __aicore__ inline void asc_set_l0c_copy_lrelu_alpha(float scalar_relu_pre_alpha)
  * data.
  * @param [in] src Start address of the source L1 buffer (__cbuf__ (L1)).
  * @param [in] n_burst Number of consecutive transfer blocks to copy, range [1, 4095].
- * @param [in] len_burst Length of each consecutive transfer block, range [1, 65535], in units of DataBlock (32 bytes).
+ * @param [in] len_burst Length of each consecutive transfer block, range [1, 65535], in units of 64 bytes.
  * @param [in] src_gap_size Gap between adjacent source blocks (end of one block to the start of the next), in units of
  * DataBlock (32 bytes).
  * @param [in] dst_gap_size Gap between adjacent destination blocks (end of one block to the start of the next), in
@@ -582,7 +582,7 @@ __aicore__ inline void asc_copy_l12fb(
  * @param [out] dst Destination Fixpipe Buffer start address (__fbuf__ void*) that receives the copied data; the sample
  * passes the destination pointer divided by 16.
  * @param [in] src Start address of the source L1 buffer (__cbuf__ (L1)) whose data is copied.
- * @param [in] size Number of bytes to copy; the doc requires 32-byte alignment for this flat form.
+ * @param [in] size Number of bytes to copy; the doc requires 64-byte alignment for this flat form.
  */
 __aicore__ inline void asc_copy_l12fb(__fbuf__ void* dst, __cbuf__ void* src, uint32_t size);
 

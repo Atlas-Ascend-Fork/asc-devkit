@@ -90,7 +90,7 @@ For the encoding of each column of quantization parameters and the Scalar/Vector
 | len_burst | Input | Length of each consecutive data block, in units of 64 bytes. Value range: [1, 65535]. For the real-time quantization scenario, the value must be a multiple of 2. |
 | src_gap_size | Input | Stride coefficient between two adjacent copies on the source side (L1 Buffer), from the end position of the previous copy to the start position of the next copy, in units of 32 bytes. Value range: [0, 65535]. |
 | dst_gap_size | Input | Stride coefficient between two adjacent copies on the destination side (Fixpipe Buffer), from the end position of the previous copy to the start position of the next copy, in units of 32 bytes. Value range: [0, 65535]. For the real-time quantization scenario, the value must be a multiple of 2. |
-| size | Input | Total size of the data to be copied, in bytes.<br>**Note: size must be 32-byte aligned. If it is not aligned, the copy amount is rounded down to 32-byte alignment.** |
+| size | Input | Total size of the data to be copied, in bytes.<br>**Note: size must be 64-byte aligned. If it is not aligned, the copy amount is rounded down to 64-byte alignment.** |
 
 ## Return Value
 

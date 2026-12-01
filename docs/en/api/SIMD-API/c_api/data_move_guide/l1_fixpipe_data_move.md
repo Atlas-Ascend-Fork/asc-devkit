@@ -29,7 +29,7 @@ __aicore__ inline void asc_copy_l12fb(__fbuf__ void* dst,
                                       uint32_t size)
 ```
 
-- `size` is in bytes and must be 32-byte aligned. If not aligned, the actual amount of data moved is rounded down to a multiple of 32 bytes.
+- `size` is in bytes and must be 64-byte aligned. If not aligned, the actual amount of data moved is rounded down to a multiple of 64 bytes.
 - When `size` is 0, no data movement is performed.
 - The source L1 address must be 32-byte aligned, and the destination address must satisfy 64-byte or 128-byte alignment according to the parameter space.
 

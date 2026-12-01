@@ -45,7 +45,7 @@ void copy_cbuf_to_fbuf_size_Stub(
     __fbuf__ void* dst = reinterpret_cast<__fbuf__ void*>(1);
     __cbuf__ void* src = reinterpret_cast<__cbuf__ void*>(2);
     uint16_t n_burst = 1;
-    uint16_t len_burst = 44 / ASC_C_API_ONE_DATABLOCK_SIZE;
+    uint16_t len_burst = 2;
     uint16_t src_gap_size = 0;
     uint16_t dst_gap_size = 0;
     EXPECT_EQ(dst, dst_in);
@@ -79,7 +79,7 @@ TEST_F(TestCubeDmamoveCopyL12FbCAPI, c_api_asc_copy_l12fb_size_Succ)
 {
     __fbuf__ void* dst = reinterpret_cast<__fbuf__ void*>(1);
     __cbuf__ void* src = reinterpret_cast<__cbuf__ void*>(2);
-    uint32_t size = 44;
+    uint32_t size = 128;
 
     MOCKER(copy_cbuf_to_fbuf, void(__fbuf__ void*, __cbuf__ void*, uint16_t, uint16_t, uint16_t, uint16_t))
         .times(1)
