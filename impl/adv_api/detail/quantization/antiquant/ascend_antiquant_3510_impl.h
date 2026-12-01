@@ -251,7 +251,7 @@ __simd_vf__ inline void AscendAntiQuantNoTranspose(
     for (uint16_t i = 0; i < repeatTimes; i++) {
         for (uint16_t j = 0; j < ANTIQUANT_FP4_PERGROUP_SIZE; j++) {
             uint16_t srcAddrCount = i * ANTIQUANT_FP4_PERGROUP_SIZE * n + j * n;
-            if constexpr (SupportType<SrcType, fp4x2_e1m2_t, fp4x2_e2m1_t>) {
+            if constexpr (SupportType<SrcType, fp4x2_e1m2_t, fp4x2_e2m1_t>()) {
                 srcAddrCount = srcAddrCount / 2;
             }
             AntiQuantProcessByLine<SrcType, OutputDataType>(
