@@ -72,6 +72,15 @@ SelectorStatus AllGatherAutoSelector::SelectCcuScheduleUBXAlgo(
     const TopoInfoWithNetLayerDetails* topoInfo, std::string& selectAlgName, const u64 dataSize) const
 {
     if (topoInfo->level0PcieMix) {
+        if (IsLayerAllConnetedWithTopo(topoInfo, 0, CommTopo::COMM_TOPO_1DMESH)) {
+            selectAlgName = "CcuSchedAllGatherSoleMesh";
+            HCCL_INFO(
+                "[KFC][AllGather][Select] pcie mix with full-mesh interconnect, algorithm[%s], "
+                "level0Topo[%u], userRankSize[%u]",
+                selectAlgName.c_str(), static_cast<uint32_t>(topoInfo->level0Topo), topoInfo->userRankSize);
+            return SelectorStatus::MATCH;
+        }
+        HCCL_WARNING("[AllGatherAutoSelector] pcie mixed topo is not supported yet for ccu schedule mode.");
         return SelectorStatus::NOT_MATCH;
     }
     bool meshNumEqualsClosNum = false;

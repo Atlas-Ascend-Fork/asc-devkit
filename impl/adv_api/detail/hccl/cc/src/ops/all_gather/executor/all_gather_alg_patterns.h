@@ -368,8 +368,15 @@ static const TopoPattern kCcuSchedAllGatherSoleMeshPatterns[] = {
         .SetMeshEqClos(Tri::No)
         .SetClosMultipleOfMesh(Tri::No)
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k512KB}),
+    // 一层 MESH_1D_CLOS，PCIe 混插且 layer0 mesh 全互联：SoleMesh 只走 mesh 通道，
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::Yes)
+        .SetLevel2UbRtp(Tri::No)
+        .SetMeshFullConnect(Tri::Yes),
 };
-constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_GATHER_SOLE_MESH = 6;
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_GATHER_SOLE_MESH = 7;
 static_assert(
     sizeof(kCcuSchedAllGatherSoleMeshPatterns) / sizeof(TopoPattern) == PATTERN_NUM_CCU_SCHED_ALL_GATHER_SOLE_MESH,
     "AG CcuSoleMesh count drift");
