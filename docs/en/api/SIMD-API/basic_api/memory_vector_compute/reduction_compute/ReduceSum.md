@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceSum_res.md#id1 -->
 
 ## Description
@@ -112,12 +106,6 @@ The supported data types are as follows:
 <!-- npu="910" id15 -->
 - Atlas Training products support half.
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- Kirin X90 Processor products support half and float.
-<!-- end id16 -->
-<!-- npu="9030" id17 -->
-- Kirin 9030 Processor products support half and float.
-<!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceSum_res.md#id2 -->
 
 ## Return Value
@@ -149,7 +137,7 @@ None
 
 - The value range of `srcRepStride` is [0, $2^{16}-1$]. It must be used in combination with the actual UB size to avoid out-of-bounds access.
 
-<!-- npu="950,910,310p,310b,x90,9030" id23 -->
+<!-- npu="950,910,310p,310b" id23 -->
 - For the following models, the `isSetMask` template parameter does not take effect. Keep its default value:
   <!-- npu="950" id24 -->
   - Ascend 950PR&950DT products
@@ -163,12 +151,6 @@ None
   <!-- npu="910" id27 -->
   - Atlas training products
   <!-- end id27 -->
-  <!-- npu="x90" id28 -->
-  - Kirin X90 Processor products
-  <!-- end id28 -->
-  <!-- npu="9030" id29 -->
-  - Kirin 9030 Processor products
-  <!-- end id29 -->
 <!-- end id23 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceSum_res.md#id3 -->
 
@@ -221,12 +203,6 @@ The `ReduceSum` API performs summation within each repeat using binary tree accu
 <!-- npu="910" id35 -->
 - Atlas training products use Method Two.
 <!-- end id35 -->
-<!-- npu="x90" id36 -->
-- Kirin X90 processor products use method 2.
-<!-- end id36 -->
-<!-- npu="9030" id37 -->
-- Kirin 9030 processor products use method 2.
-<!-- end id37 -->
 
 ## Example
 

@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90 processor products: not supported
-<!-- end id8 -->
-<!-- npu="9020" id9 -->
-- Kirin9020 processor products: not supported
-<!-- end id9 -->
-<!-- npu="9030" id10 -->
-- Kirin9030 processor products: not supported
-<!-- end id10 -->
-<!-- npu="9050" id11 -->
-- Kirin9050 processor products: supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute_aux_config/SetMmadStridePara_res.md#id1 -->
 
 ## Function Description<a name="section618mcpsimp"></a>

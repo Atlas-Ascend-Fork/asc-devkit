@@ -27,12 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id1 -->
 
 ### Prototype with bias passed in
@@ -58,12 +52,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id2 -->
 
 ## Description
@@ -266,25 +254,6 @@ Atlas A2 products
 | half | half | float |
 
 <!-- end id26 -->
-
-<!-- npu="x90" id27 -->
-**Table 11** Supported precision type combinations of dst, fm, filter, and bias (Kirin X90 processor products)
-
-| left matrix fm type | right matrix filter type | bias type | result matrix dst type |
-| --- | --- | --- | --- |
-| int8_t | int8_t | int32_t | int32_t |
-| half | half | half | half |
-
-<!-- end id27 -->
-
-<!-- npu="9030" id28 -->
-**Table 12** Supported precision type combinations of dst, fm, filter, and bias (Kirin 9030 processor products)
-
-| left matrix fm type | right matrix filter type | bias type | result matrix dst type |
-| --- | --- | --- | --- |
-| half | half | half | half |
-
-<!-- end id28 -->
 
 ## Return Value
 

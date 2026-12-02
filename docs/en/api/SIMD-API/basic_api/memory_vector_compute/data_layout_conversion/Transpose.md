@@ -25,24 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
-<!-- npu="9050" id10 -->
-- Kirin 9050 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin1" id11 -->
-- KirinDev0001 processor products: Supported
-<!-- end id11 -->
-<!-- npu="kirin2" id12 -->
-- KirinDev0002 processor products: Supported
-<!-- end id12 -->
-<!-- npu="kirin3" id13 -->
-- KirinDev0003 processor products: Supported
-<!-- end id13 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/Transpose_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -175,30 +157,6 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 
 <!-- end id14 -->
 
-<!-- npu="x90" id15 -->
-
-**Table**  Memory required by sharedTmpBuffer for Kirin X90 processor products<a id="table4"></a>
-
-| transposeType | Size required by sharedTmpBuffer |
-| :-- | :-- |
-| TRANSPOSE_ND2ND_B16 | No temporary buffer is required. |
-| TRANSPOSE_NCHW2NHWC | The size of the temporary buffer is calculated according to the following calculation rule (pseudocode).<br>auto h0 = 16; // When the bit width of the data type is 8, h0 = 32; otherwise, h0 = 16.<br/>auto w0 = 32 / sizeof(type);  // type represents the data type.<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type); |
-| TRANSPOSE_NHWC2NCHW | The size of the temporary buffer is calculated according to the following calculation rule (pseudocode).<br>auto h0 = 16; // When the bit width of the data type is 8, h0 = 32; otherwise, h0 = 16.<br/>auto w0 = 32 / sizeof(type);  // type represents the data type.<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type); |
-
-<!-- end id15 -->
-
-<!-- npu="9030" id16 -->
-
-**Table**  Memory required by sharedTmpBuffer for Kirin 9030 processor products<a id="table4"></a>
-
-| transposeType | Size required by sharedTmpBuffer |
-| :-- | :-- |
-| TRANSPOSE_ND2ND_B16 | No temporary buffer is required. |
-| TRANSPOSE_NCHW2NHWC | The size of the temporary buffer is calculated according to the following calculation rule (pseudocode).<br>auto h0 = 16; // When the bit width of the data type is 8, h0 = 32; otherwise, h0 = 16.<br/>auto w0 = 32 / sizeof(type);  // type represents the data type.<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type); |
-| TRANSPOSE_NHWC2NCHW | The size of the temporary buffer is calculated according to the following calculation rule (pseudocode).<br>auto h0 = 16; // When the bit width of the data type is 8, h0 = 32; otherwise, h0 = 16.<br/>auto w0 = 32 / sizeof(type);  // type represents the data type.<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type); |
-
-<!-- end id16 -->
-
 ## Data Types
 
 - Normal transpose:
@@ -226,30 +184,6 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
   <!-- npu="910" id22 -->
   Atlas training products support the following operand data types: int16_t, uint16_t, half.
   <!-- end id22 -->
-
-  <!-- npu="x90" id23 -->
-  For the Kirin X90 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id23 -->
-
-  <!-- npu="9030" id24 -->
-  For the Kirin 9030 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id24 -->
-
-  <!-- npu="9050" id36 -->
-  For the Kirin 9050 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id36 -->
-
-  <!-- npu="kirin1" id37 -->
-  For the KirinDev0001 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id37 -->
-
-  <!-- npu="kirin2" id38 -->
-  For the KirinDev0002 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id38 -->
-
-  <!-- npu="kirin3" id39 -->
-  For the KirinDev0003 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id39 -->
 
 - Enhanced transpose:
   - transposeType is TRANSPOSE\_ND2ND\_B16:
@@ -292,29 +226,6 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
     For the Atlas inference products AI Core, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
     <!-- end id33 -->
 
-    <!-- npu="x90" id34 -->
-    For the Kirin X90 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id34 -->
-
-    <!-- npu="9030" id35 -->
-    For the Kirin 9030 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id35 -->
-
-    <!-- npu="9050" id40 -->
-    For the Kirin 9050 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id40 -->
-
-    <!-- npu="kirin1" id41 -->
-    For the KirinDev0001 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id41 -->
-
-    <!-- npu="kirin2" id42 -->
-    For the KirinDev0002 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id42 -->
-
-    <!-- npu="kirin3" id43 -->
-    For the KirinDev0003 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id43 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/Transpose_res.md#id2 -->
 
 ## Return Value

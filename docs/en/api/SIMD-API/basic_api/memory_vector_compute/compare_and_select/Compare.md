@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 Processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 Processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compare_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -142,14 +136,6 @@ Supports multiple comparison modes:
 - For Atlas training products, this parameter is reserved and the setting is invalid.
 <!-- end id16 -->
 
-<!-- npu="x90" id17 -->
-- For Kirin X90 Processor products, the reserved parameter is set invalid.
-<!-- end id17 -->
-
-<!-- npu="9030" id18 -->
-- For Kirin 9030 Processor products, the reserved parameter is set invalid.
-<!-- end id18 -->
-
 ## Data Type
 
 <!-- npu="950" id19 -->
@@ -188,17 +174,6 @@ Supports multiple comparison modes:
     - Supported data types for U: int8_t, uint8_t.
 <!-- end id24 -->
 
-<!-- npu="x90" id25 -->
-- For the Kirin X90 processor products
-    - T supports the following data types: half (all CMPMODE modes are supported), float (all CMPMODE modes are supported), and int32_t (only supports CMPMODE::EQ).
-    - U supports the following data type: uint8_t.
-<!-- end id25 -->
-
-<!-- npu="9030" id26 -->
-- For the Kirin 9030 processor products
-    - T supports the following data types: half (all CMPMODE modes are supported), float (all CMPMODE modes are supported), and int32_t (only supports CMPMODE::EQ).
-    - U supports the following data type: uint8_t.
-<!-- end id26 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compare_res.md#id2 -->
 
 ## Return Value<a name="section128671456102513"></a>

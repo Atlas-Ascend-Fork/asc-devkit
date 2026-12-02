@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_highdim_split_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002566658905_section106841136114319"></a>
@@ -100,14 +94,6 @@ For the AI Core of Atlas inference products, the supported data types are: int8_
 <!-- npu="910" id14 -->
 For Atlas training products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t, half, float, double.
 <!-- end id14 -->
-
-<!-- npu="x90" id15 -->
-For Kirin X90 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t, half, float, double.
-<!-- end id15 -->
-
-<!-- npu="9030" id16 -->
-For Kirin 9030 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t, half, float, double.
-<!-- end id16 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_highdim_split_res.md#id2 -->
 

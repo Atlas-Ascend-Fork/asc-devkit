@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/FusedMulAdd_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -109,13 +103,6 @@ Atlas 200I/500 A2 inference products: the supported data types are half and floa
 Atlas inference products AI Core: the supported data types are half and float.
 <!-- end id14 -->
 
-<!-- npu="x90" id15 -->
-Kirin X90 processor products support the following data types: half and float.
-<!-- end id15 -->
-
-<!-- npu="9030" id16 -->
-Kirin 9030 processor products support the following data types: half and float.
-<!-- end id16 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/FusedMulAdd_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>

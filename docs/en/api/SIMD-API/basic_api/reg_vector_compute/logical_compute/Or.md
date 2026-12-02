@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 Processor Family Product Line: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 Processor Family Product Line: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 Processor Family Product Line: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 Processor Family Product Line: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/logical_compute/Or_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>

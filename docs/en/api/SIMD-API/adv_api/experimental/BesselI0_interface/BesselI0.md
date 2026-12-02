@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: not supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: not supported
-<!-- end id2 -->
 
 ## Description
 

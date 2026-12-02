@@ -23,9 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll_res.md#id1 -->
 
 ## Description
@@ -68,7 +65,7 @@ None
 ## Constraints
 
 -   The address space size of the input C cube must be no smaller than singleCoreM \* singleCoreN elements.
-<!-- npu="950,A3,910b,310p,310b,x90" id18 -->
+<!-- npu="950,A3,910b,310p,310b" id18 -->
 -   Supported data types<a id="li12616155731720"></a>
 
     <!-- npu="950" id9 -->
@@ -90,10 +87,6 @@ None
     <!-- npu="310b" id13 -->
     For Atlas 200I/500 A2 inference products, the supported data types are: half, float, bfloat16_t, int32_t.
     <!-- end id13 -->
-
-    <!-- npu="x90" id2 -->
-    For Kirin X90 processor products, the supported data types are: half, int8_t, and int32_t.
-    <!-- end id2 -->
 
 <!-- end id18 -->
 

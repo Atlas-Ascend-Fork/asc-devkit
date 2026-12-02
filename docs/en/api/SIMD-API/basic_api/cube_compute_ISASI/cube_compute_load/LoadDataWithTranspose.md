@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor family products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithTranspose_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002543851571_section106841136114319"></a>
@@ -139,10 +133,6 @@ Atlas A2 products:
 <!-- npu="310b" id17 -->
 For Atlas 200I/500 A2 inference products, the supported data types are: int4b_t, int8_t, uint8_t, half, bfloat16_t, int32_t, uint32_t, float.
 <!-- end id17 -->
-
-<!-- npu="x90" id18 -->
-Kirin X90 processor family products, supported data types: int8_t, half.
-<!-- end id18 -->
 
 ## Return Value<a id="zh-cn_topic_0000002543851571_section640mcpsimp"></a>
 

@@ -25,24 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
-<!-- npu="9050" id10 -->
-- Kirin 9050 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin1" id11 -->
-- KirinDev0001 processor products: Supported
-<!-- end id11 -->
-<!-- npu="kirin2" id12 -->
-- KirinDev0002 processor products: Supported
-<!-- end id12 -->
-<!-- npu="kirin3" id13 -->
-- KirinDev0003 processor products: Supported
-<!-- end id13 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/TransDataTo5HD_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000001521260417_section618mcpsimp"></a>
@@ -130,29 +112,6 @@ For the Atlas inference products AI Core, the supported data types are: int8_t, 
 Atlas training products support the following data types: int8_t, uint8_t, int16_t, uint16_t, and half.
 <!-- end id15 -->
 
-<!-- npu="x90" id16 -->
-For the Kirin X90 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id16 -->
-
-<!-- npu="9030" id17 -->
-For the Kirin 9030 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id17 -->
-
-<!-- npu="9050" id18 -->
-For the Kirin 9050 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id18 -->
-
-<!-- npu="kirin1" id19 -->
-For the KirinDev0001 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id19 -->
-
-<!-- npu="kirin2" id20 -->
-For the KirinDev0002 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id20 -->
-
-<!-- npu="kirin3" id21 -->
-For the KirinDev0003 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id21 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/TransDataTo5HD_res.md#id2 -->
 
 ## Constraints<a name="zh-cn_topic_0000001521260417_section633mcpsimp"></a>

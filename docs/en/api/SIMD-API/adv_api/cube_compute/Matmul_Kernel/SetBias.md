@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetBias_res.md#id1 -->
 
 ## Description
@@ -62,7 +59,7 @@ None
 <!-- npu="950" id13 -->
 -   For Ascend 950PR&950DT products, when the memory logical position of the Bias cube is TSCM and the data type is float or int32\_t, the LocalTensor space of the Bias cube must be 64-byte aligned.
 <!-- end id13 -->
-<!-- npu="950,A3,910b,310p,310b,x90" id14 -->
+<!-- npu="950,A3,910b,310p,310b" id14 -->
 -   Supported data types<a id="li12616155731720"></a>
 
     <!-- npu="950" id8 -->
@@ -84,10 +81,6 @@ None
     <!-- npu="310b" id12 -->
     Atlas 200I/500 A2 inference products support the following data types: half, float, and int32_t. Only when the data types of A and B are int8_t can the data type of Bias be set to int32_t.
     <!-- end id12 -->
-
-    <!-- npu="x90" id15 -->
-    Kirin X90 processor products support the following data types: half and int32_t. Only when the data types of A and B are int8_t can the data type of Bias be set to int32_t.
-    <!-- end id15 -->
 
 <!-- end id14 -->
 

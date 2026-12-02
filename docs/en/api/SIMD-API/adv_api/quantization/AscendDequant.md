@@ -23,12 +23,6 @@
 <!-- npu="910" id12 -->
 - Atlas training products: Not supported
 <!-- end id12 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/quantization/AscendDequant_res.md#id1 -->
 
 ## Description
@@ -327,14 +321,6 @@ None
     - Atlas inference products AI Core supports the following data types: half, float.
     <!-- end id16 -->
 
-    <!-- npu="x90" id3 -->
-    - For KirinX90 processor products, the supported data types are: half and float.
-    <!-- end id3 -->
-
-    <!-- npu="9030" id4 -->
-    - For Kirin9030 processor products, the supported data types are: half and float.
-    <!-- end id4 -->
-
 -   Data types supported by deqScale in the non-PER\_TOKEN/PER\_GROUP scenario<a id="li189021550175211"></a>
 
     <!-- npu="950" id17 -->
@@ -352,14 +338,6 @@ None
     <!-- npu="310p" id20 -->
     - For the AI Core of Atlas inference products, when deqScale is a vector, the supported data types are: uint64\_t and float; when deqScale is a scalar, the supported data type is float.
     <!-- end id20 -->
-
-    <!-- npu="x90" id5 -->
-    - For KirinX90 processor products, when deqScale is a vector, the supported data types are: uint64\_t and float; when deqScale is a scalar, the supported data type is float.
-    <!-- end id5 -->
-
-    <!-- npu="9030" id6 -->
-    - For Kirin9030 processor products, when deqScale is a vector, the supported data types are: uint64\_t and float; when deqScale is a scalar, the supported data type is float.
-    <!-- end id6 -->
 
 ## Examples
 

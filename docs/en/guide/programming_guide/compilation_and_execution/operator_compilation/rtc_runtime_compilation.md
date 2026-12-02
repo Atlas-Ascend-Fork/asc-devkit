@@ -7,13 +7,13 @@ RTC is the Ascend C runtime compilation library. Through the [aclrtc](../../../.
 The runtime compilation library provides the following core APIs:
 -   **aclrtcCreateProg**: Creates an **aclrtcProg** program instance based on input parameters (such as Ascend C source code expressed as a string).
 -   **aclrtcAddNameExpr** (optional): registers the name expression of the kernel function to be exported, supporting template parameters (such as "kernel function ::add_custom\<float\>""). This step can be skipped for non-template kernel functions.
--   **aclrtcCompileProg**: compiles the given program and supports user-defined compilation options, such as specifying the [NPU architecture version](../../language_extension/simd_builtin_keywords.md#npu-arch): --npu-arch=dav-2201. For supported compilation options, see [Bisheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/compiler/BishengCompiler/atlas_bisheng_10_0001.html).
+-   **aclrtcCompileProg**: compiles the given program and supports user-defined compilation options, such as specifying the [NPU architecture version](../../language_extension/simd_builtin_keywords.md#npu-arch): --npu-arch=dav-2201. For supported compilation options, see [Bisheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/930beta2/compiler/BishengCompiler/atlas_bisheng_10_0001.html).
 -   **aclrtcGetBinDataSize**: Obtains the size of the compiled device-side binary data.
 -   **aclrtcGetBinData**: Obtains the compiled device-side binary data.
 -   **aclrtcGetLoweredName** (optional): obtains the mangled name of the compiled kernel function, which is used to find the kernel function handle through **aclrtBinaryGetFunction**. This step can be skipped for non-template kernel functions.
 -   **aclrtcDestroyProg**: Destroys the given program after the compilation and execution process ends.
 
-After compilation, call the following APIs (only the core APIs are listed) to load and execute the kernel function. For the complete process and detailed API descriptions, see [Runtime API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md).
+After compilation, call the following APIs (only the core APIs are listed) to load and execute the kernel function. For the complete process and detailed API descriptions, see [Runtime API](https://gitcode.com/cann/runtime/blob/9.3.0-beta.2/docs/en/api_ref/README.md).
 1.  Call **aclInit**, **aclrtSetDevice**, and other APIs to initialize the runtime environment and specify the device.
 2.  Parse the operator binary data obtained by **aclrtcGetBinData** through **aclrtBinaryLoadFromData**. When loading, you can specify the binary type through **ACL_RT_BINARY_LOAD_OPT_MAGIC**, such as **ACL_RT_BINARY_MAGIC_ELF_AICORE**.
 3.  Call **aclrtBinaryGetFunction** to obtain the kernel function handle.

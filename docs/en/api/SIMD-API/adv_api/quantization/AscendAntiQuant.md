@@ -23,12 +23,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: Not supported
 <!-- end id16 -->
-<!-- npu="x90" id1 -->
-- KirinX90 products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/quantization/AscendAntiQuant_res.md#id1 -->
 
 ## Description
@@ -368,14 +362,6 @@ None
     - The AI Core of Atlas inference products supports the following data types: half.
     <!-- end id20 -->
 
-    <!-- npu="x90" id3 -->
-    - KirinX90 processor products: Supported data types: half.
-    <!-- end id3 -->
-
-    <!-- npu="9030" id4 -->
-    - Kirin9030 processor products: Supported data types: half.
-    <!-- end id4 -->
-
 -   Data types supported by src in non-PER\_TOKEN/PER\_GROUP b8/float4 scenarios<a id="li13336025165520"></a>
 
     <!-- npu="950" id21 -->
@@ -393,14 +379,6 @@ None
     <!-- npu="310p" id24 -->
     - AI Core of Atlas inference products support the following data types: int8\_t.
     <!-- end id24 -->
-
-    <!-- npu="x90" id5 -->
-    - KirinX90 processor products: Supported data types: int8\_t.
-    <!-- end id5 -->
-
-    <!-- npu="9030" id6 -->
-    - Kirin9030 processor products: Supported data types: int8\_t.
-    <!-- end id6 -->
 
 -   Data types supported by offset in non-PER\_TOKEN/PER\_GROUP b8/float4 scenarios<a id="li5382122225718"></a>
 
@@ -420,14 +398,6 @@ None
     - The AI Core of Atlas inference products supports the following data types: half.
     <!-- end id28 -->
 
-    <!-- npu="x90" id7 -->
-    - KirinX90 processor products: Supported data types: half.
-    <!-- end id7 -->
-
-    <!-- npu="9030" id8 -->
-    - Kirin9030 processor products: Supported data types: half.
-    <!-- end id8 -->
-
 -   Data types supported by scale in non-PER\_TOKEN/PER\_GROUP b8/float4 scenarios<a id="li103341450906"></a>
 
     <!-- npu="950" id29 -->
@@ -445,14 +415,6 @@ None
     <!-- npu="310p" id32 -->
     - The AI Core of Atlas inference products supports the following data types: half.
     <!-- end id32 -->
-
-    <!-- npu="x90" id9 -->
-    - KirinX90 processor products: Supported data types: half.
-    <!-- end id9 -->
-
-    <!-- npu="9030" id10 -->
-    - Kirin9030 processor products: Supported data types: half.
-    <!-- end id10 -->
 
 ## Examples
 

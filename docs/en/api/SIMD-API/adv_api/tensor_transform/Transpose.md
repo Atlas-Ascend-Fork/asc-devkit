@@ -23,18 +23,6 @@
 <!-- npu="910" id6 -->
 - Atlas training products: Not supported
 <!-- end id6 -->
-<!-- npu="9050" id7 -->
-- Kirin 9050 processor products: Supported
-<!-- end id7 -->
-<!-- npu="kirin1" id8 -->
-- KirinDev0001 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin2" id9 -->
-- KirinDev0002 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin3" id10 -->
-- KirinDev0003 processor products: Supported
-<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/tensor_transform/Transpose_res.md#id1 -->
 
 ## Description

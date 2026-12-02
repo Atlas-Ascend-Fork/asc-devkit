@@ -75,4 +75,4 @@ The call of a kernel function is asynchronous. After the kernel function call en
 
 ## More Advanced Runtime Features
 
-For more Runtime programming methods and APIs, see [Application Development](https://gitcode.com/cann/docs/blob/master/docs/zh/app-dev/README.md).
+For more Runtime programming methods and APIs, see [Application Development](https://gitcode.com/cann/docs/blob/9.3.0-beta.2/docs/zh/app-dev/README.md).

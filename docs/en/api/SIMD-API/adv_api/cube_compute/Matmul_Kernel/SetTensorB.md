@@ -23,12 +23,6 @@
 <!-- npu="910" id12 -->
 - Atlas training products: Not supported
 <!-- end id12 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorB_res.md#id1 -->
 
 ## Description
@@ -81,7 +75,7 @@ None
 ## Constraints
 
 -   The address space size of the passed-in TensorB must be no less than singleK \* singleN.
-<!-- npu="950,A3,910b,310p,310b,x90,9030" id25 -->
+<!-- npu="950,A3,910b,310p,310b" id25 -->
 -   Data types supported by gm and rightMatrix<a id="li12616155731720"></a>
 
     <!-- npu="950" id15 -->
@@ -104,14 +98,6 @@ None
     For Atlas 200I/500 A2 inference products, the supported data types are half, bfloat16_t, int8_t, and float.
     <!-- end id19 -->
 
-    <!-- npu="x90" id3 -->
-    For Kirin X90 processor products, the supported data types are half and int8_t.
-    <!-- end id3 -->
-
-    <!-- npu="9030" id4 -->
-    For Kirin 9030 processor products, the supported data type is half.
-    <!-- end id4 -->
-
 -   Data types supported by bScalar<a id="li12616155731723"></a>
 
     <!-- npu="950" id20 -->
@@ -133,14 +119,6 @@ None
     <!-- npu="310b" id24 -->
     For Atlas 200I/500 A2 inference products, this parameter is not supported.
     <!-- end id24 -->
-
-    <!-- npu="x90" id5 -->
-    For Kirin X90 processor products, the supported data type is half.
-    <!-- end id5 -->
-
-    <!-- npu="9030" id6 -->
-    For Kirin 9030 processor products, the supported data type is half.
-    <!-- end id6 -->
 
 <!-- end id25 -->
 

@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC_res.md#id1 -->
 
 ## Description
@@ -105,7 +99,7 @@ __aicore__ inline void GetTensorC(const LocalTensor<DstT>& c, uint8_t enAtomic =
 
 | Parameter | Description |
 | --- | --- |
-| sync | Set synchronous or asynchronous mode: in synchronous mode, set to true; in asynchronous mode, set to false.<!-- npu="950" id9 --><br><br>Ascend 950PR&950DT products support asynchronous mode.<!-- end id9 --><!-- npu="A3" id10 --><br><br>Atlas A3 products support asynchronous mode.<!-- end id10 --><!-- npu="910b" id11 --><br><br>Atlas A2 products support asynchronous mode.<!-- end id11 --><!-- npu="310p" id12 --><br><br>The AI Core of Atlas inference products does not support asynchronous mode.<!-- end id12 --><!-- npu="310b" id13 --><br><br>Atlas 200I/500 A2 inference products do not support asynchronous mode.<!-- end id13 --><!-- npu="x90" id29 --><br><br>Kirin X90 processor products support asynchronous mode.<!-- end id29 --> |
+| sync | Set synchronous or asynchronous mode: in synchronous mode, set to true; in asynchronous mode, set to false.<!-- npu="950" id9 --><br><br>Ascend 950PR&950DT products support asynchronous mode.<!-- end id9 --><!-- npu="A3" id10 --><br><br>Atlas A3 products support asynchronous mode.<!-- end id10 --><!-- npu="910b" id11 --><br><br>Atlas A2 products support asynchronous mode.<!-- end id11 --><!-- npu="310p" id12 --><br><br>The AI Core of Atlas inference products does not support asynchronous mode.<!-- end id12 --><!-- npu="310b" id13 --><br><br>Atlas 200I/500 A2 inference products do not support asynchronous mode.<!-- end id13 --> |
 
 **Table 2** API parameters
 
@@ -133,7 +127,7 @@ None
 -   The address space size of the input C cube must be no smaller than baseM \* baseN.
 -   In asynchronous scenarios, a temporary space is required to cache the Iterate computation results. When GetTensorC is called, the cube slice of C is obtained from this temporary space. The temporary space is set through the [SetWorkspace](SetWorkspace.md) API. The SetWorkspace API must be called before the Iterate API.
 -   When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
-<!-- npu="950,A3,910b,310p,310b,x90,9030" id28 -->
+<!-- npu="950,A3,910b,310p,310b" id28 -->
 -   Supported data types<a id="li12616155731720"></a>
 
     <!-- npu="950" id14 -->
@@ -155,14 +149,6 @@ None
     <!-- npu="310b" id18 -->
     For Atlas 200I/500 A2 inference products, the supported data types are: half, float, bfloat16_t, int32_t.
     <!-- end id18 -->
-
-    <!-- npu="x90" id30 -->
-    Kirin X90 processor products support the following data types: half, int8_t, and int32_t.
-    <!-- end id30 -->
-
-    <!-- npu="9030" id31 -->
-    Kirin 9030 processor products support the following data type: half.
-    <!-- end id31 -->
 
 -   Supported data format<a id="li12616155731721"></a>
 

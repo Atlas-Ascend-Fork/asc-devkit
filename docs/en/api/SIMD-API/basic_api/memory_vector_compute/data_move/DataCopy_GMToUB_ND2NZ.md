@@ -25,12 +25,6 @@
 <!-- npu="910" id22 -->
 - Atlas training products: not supported
 <!-- end id22 -->
-<!-- npu="x90" id23 -->
-- Kirin X90 products: Not supported
-<!-- end id23 -->
-<!-- npu="9030" id24 -->
-- Kirin 9030 products: Not supported
-<!-- end id24 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMToUB_ND2NZ_res.md#id1 -->
 
 ## Description<a name="section12840195813362"></a>

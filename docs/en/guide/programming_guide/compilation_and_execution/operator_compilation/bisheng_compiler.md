@@ -28,4 +28,4 @@ The source files and header files supported by BiSheng Compiler are as follows:
 |.asc | Ascend C source file| Device code, host code, host/device mixed code |
 
 -   For programming-related constraints in heterogeneous compilation scenarios, see [Constraints](constraints.md).
--   For more basic knowledge about BiSheng Compiler, see [BiSheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/compiler/BishengCompiler/atlas_bisheng_10_0001.html).
+-   For more basic knowledge about BiSheng Compiler, see [BiSheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/930beta2/compiler/BishengCompiler/atlas_bisheng_10_0001.html).

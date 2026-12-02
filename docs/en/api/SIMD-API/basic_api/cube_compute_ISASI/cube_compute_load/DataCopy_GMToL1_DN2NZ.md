@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_DN2NZ_res.md#id1 -->
 
 ## Description<a id="section474617392321"></a>

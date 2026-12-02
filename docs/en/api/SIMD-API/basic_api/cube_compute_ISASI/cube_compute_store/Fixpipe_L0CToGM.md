@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002542828493_section106841136114319"></a>
@@ -222,26 +216,6 @@ For the Atlas 200I/500 A2 inference products, the Fixpipe API supports the follo
 | int32_t | int8_t, uint8_t, half, int32_t. |
 
 <!-- end id22 -->
-
-<!-- npu="x90" id23 -->
-For Kirin X90 processor products, the data type combinations supported by the Fixpipe API are as follows:
-
-| source matrix (L0C Buffer) | Destination Matrix (GM) |
-| ---------- | ---------- |
-| float | int8_t, half. |
-| int32_t | int8_t, half, int32_t. |
-
-<!-- end id23 -->
-
-<!-- npu="9030" id24 -->
-For Kirin 9030 processor products, the data type combinations supported by the Fixpipe API are as follows:
-
-| source matrix (L0C Buffer) | Destination Matrix (GM) |
-| ---------- | ---------- |
-| float | half |
-| int32_t | half |
-
-<!-- end id24 -->
 
 ## Return Value
 

@@ -27,12 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll_res.md#id1 -->
 
 ### hard synchronization (specified pipeline not supported) Prototype
@@ -58,12 +52,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Supported
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll_res.md#id2 -->
 
 ### Hard Synchronization (Supports Config-Specified Pipeline) Prototype
@@ -89,12 +77,6 @@
 <!-- npu="910" id25 -->
 - Atlas training products: not supported
 <!-- end id25 -->
-<!-- npu="x90" id26 -->
-- Kirin X90 processor products: Not supported
-<!-- end id26 -->
-<!-- npu="9030" id27 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id27 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll_res.md#id3 -->
 
 ## Description<a id="section618mcpsimp"></a>
@@ -183,7 +165,7 @@ The internal implementations of the **SyncAll** hardware synchronization and sof
         - ≥ 2 concurrent operators use the inter-core synchronization function.
 
         Specifically, in a multi-stream scenario, the inter-core synchronization operator of a stream is assigned to n physical cores, but only n-m cores may be scheduled and executed first, while the remaining m cores have not yet started because they are preempted by inter-core synchronization operators of other streams. The n-m cores that start first wait for the remaining m cores to complete when they reach the inter-core synchronization point, while the remaining m cores cannot be released because they are occupied by inter-core synchronization operators of other streams, resulting in a deadlock.
-        In the kernel direct invocation scenario, set the batchmode mode through the [\_\_schedmode\_\_\(mode\)](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) qualifier. In the engineering operator development scenario, set the batchmode mode through the SetScheduleMode API of TilingContext. For details, see [*Basic Data Structures and APIs*](https://gitcode.com/cann/metadef/blob/master/docs/zh/api/README.md).
+        In the kernel direct invocation scenario, set the batchmode mode through the [\_\_schedmode\_\_\(mode\)](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) qualifier. In the engineering operator development scenario, set the batchmode mode through the SetScheduleMode API of TilingContext. For details, see [*Basic Data Structures and APIs*](https://gitcode.com/cann/metadef/blob/9.3.0-beta.2/docs/zh/api/README.md).
     - The internal implementation of the SyncAll hardware synchronization API uses [CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md) for inter-core synchronization control. Therefore, when developers use CrossCoreSetFlag (or CrossCoreWaitFlag) together with the SyncAll hardware synchronization API, they must avoid flagId conflicts. For a complete description of the flagId usage of each API, see [Inter-core Synchronization flagId Usage](key_features.md#inter_core_sync_flagid_usage).
 
 - Common constraints of the hardware synchronization API and the software synchronization API: When this API is used for multi-core control, the number of logical AI Core cores **numBlocks** specified during operator invocation must not be greater than the number of AI processor cores that actually run the operator. Otherwise, the framework inserts abnormal synchronization during multi-round scheduling, causing the kernel function (Kernel) to "hang".

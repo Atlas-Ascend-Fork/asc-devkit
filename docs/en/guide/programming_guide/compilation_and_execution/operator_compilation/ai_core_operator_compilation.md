@@ -163,7 +163,7 @@ The basic compilation process of AI Core SIMT is as follows: the host code is co
 >- For Ascend 950PR&950DT products, the following compilation options are supported: **--cce-ftz**, **--cce-prec-div**, **--cce-prec-sqrt**, and **--cce-use-fast-math**.
 ><!-- end id19 -->
 
-For more compilation commands and usage, see [BiSheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/compiler/BishengCompiler/atlas_bisheng_10_0001.html).
+For more compilation commands and usage, see [BiSheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/930beta2/compiler/BishengCompiler/atlas_bisheng_10_0001.html).
 
 >[!NOTE] Note<a id="note-reference"></a>
 ><!-- npu="910b,910,310p,310b" id1 -->

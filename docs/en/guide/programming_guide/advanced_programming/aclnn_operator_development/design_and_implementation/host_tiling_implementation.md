@@ -192,7 +192,7 @@ In the standard C++ structure mode, the host side obtains the structure pointer 
 <!-- npu="950" id1 -->
 > [!NOTE] Dynamic UB Configuration in SIMD and SIMT Hybrid Scenarios
 >
-> When SIMD and SIMT hybrid programming is enabled, at least 32 KB of Data Cache must be reserved for SIMT. The host-side tiling must determine the dynamic UB size based on the static UB used by the kernel function, the reserved space, and the Data Cache size, and call [`SetDynUBufSize`](https://gitcode.com/cann/metadef/blob/master/docs/en/api/gert_namespace/tilingcontext/SetDynUBufSize.md) to set it. You can call [`GetDynUBufSize`](https://gitcode.com/cann/metadef/blob/master/docs/en/api/gert_namespace/tilingcontext/GetDynUBufSize.md) to query the dynamic UB size that has been set.
+> When SIMD and SIMT hybrid programming is enabled, at least 32 KB of Data Cache must be reserved for SIMT. The host-side tiling must determine the dynamic UB size based on the static UB used by the kernel function, the reserved space, and the Data Cache size, and call [`SetDynUBufSize`](https://gitcode.com/cann/metadef/blob/9.3.0-beta.2/docs/en/api/gert_namespace/tilingcontext/SetDynUBufSize.md) to set it. You can call [`GetDynUBufSize`](https://gitcode.com/cann/metadef/blob/9.3.0-beta.2/docs/en/api/gert_namespace/tilingcontext/GetDynUBufSize.md) to query the dynamic UB size that has been set.
 >
 > Assume that TilingFunc has computed `dynUBufSize` based on the actual requirements of the kernel function. The call example is as follows:
 >

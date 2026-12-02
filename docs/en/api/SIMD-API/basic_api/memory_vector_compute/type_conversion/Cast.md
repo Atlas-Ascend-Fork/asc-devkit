@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -323,33 +317,6 @@ Different data type conversions support different rounding modes. For details, s
 
 <!-- end id15 -->
 
-<!-- npu="x90" id16 -->
-
-**Table**  Supported data type combinations for Kirin X90 processor products
-
-| src data type | dst data type | supported roundMode |
-| :---------- | :---------- | :-------------- |
-| half | uint8_t | CAST_CEIL |
-| half | int32_t | CAST_FLOOR |
-| int32_t | float | CAST_CEIL |
-| float | bfloat16_t | CAST_ROUND |
-| bfloat16_t | float | CAST_NONE |
-
-<!-- end id16 -->
-
-<!-- npu="9030" id17 -->
-
-**Table**  Supported data type combinations for Kirin 9030 processor products
-
-| src data type | dst data type | supported roundMode |
-| :---------- | :---------- | :-------------- |
-| half | uint8_t | CAST_CEIL |
-| half | int32_t | CAST_FLOOR |
-| int32_t | float | CAST_CEIL |
-| float | bfloat16_t | CAST_ROUND |
-| bfloat16_t | float | CAST_NONE |
-
-<!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast_res.md#id2 -->
 
 ## Return Value

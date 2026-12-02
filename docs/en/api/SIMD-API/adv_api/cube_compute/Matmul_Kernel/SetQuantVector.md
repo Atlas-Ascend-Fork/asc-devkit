@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector_res.md#id1 -->
 
 ## Description
@@ -56,9 +53,6 @@ Matmul quantization scenario: During Matmul computation, the input of the left a
     <!-- npu="310p" id9 -->
     -   The AI Core of Atlas inference products does not support storing the quantization parameter in L1 Buffer.
     <!-- end id9 -->
-    <!-- npu="x90" id10 -->
-    -   The Kirin X90 processor products do not support storing quantization parameters in the L1 Buffer.
-    <!-- end id10 -->
 
 ## Parameters
 

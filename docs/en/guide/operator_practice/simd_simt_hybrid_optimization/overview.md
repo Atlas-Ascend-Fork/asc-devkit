@@ -16,7 +16,7 @@ The core of performance analysis is to first establish a theoretical baseline, a
 
 2. Actual data measurement
 
-   Actual data measurement is used to observe the GM access behavior during operator execution and the proportion of SIMT VF in the AIV core execution time. You can use the msOpProf tool in [Operator Development Tools](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md) to collect performance data:
+   Actual data measurement is used to observe the GM access behavior during operator execution and the proportion of SIMT VF in the AIV core execution time. You can use the msOpProf tool in [Operator Development Tools](https://gitcode.com/Ascend/msopprof/blob/26.2.0/docs/en/user_guide/msopprof_user_guide.md) to collect performance data:
    - View the overall GM read/write bandwidth and read/write data volume of the AIV core through `Memory.csv`. The related performance data fields are: `aiv_main_mem_read_bw`, `aiv_main_mem_write_bw`, `read_main_memory_datas`, `write_main_memory_datas`.
    - View the execution time of the operator on the AIV core and the cycle ratio of SIMT VF instructions through `ArithmeticUtilization.csv`. The related performance data fields are: `aiv_time`, `aiv_vec_simt_vf_ratio`.
 

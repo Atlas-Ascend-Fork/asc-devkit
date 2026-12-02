@@ -23,12 +23,6 @@
 <!-- npu="910" id10 -->
 - Atlas training products: Not supported
 <!-- end id10 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_template_params_res.md#id1 -->
 
 ## Description
@@ -40,7 +34,7 @@ When creating a Matmul object, the following must be passed in:
 
     <!-- npu="310b" id11 -->For Atlas 200I/500 A2 inference products, only the default Norm template is currently supported.<!-- end id11 -->
 
-<!-- npu="950,A3,910b,310p,310b,x90" id20 -->
+<!-- npu="950,A3,910b,310p,310b" id20 -->
 <a id="matmul-callback-func"></a>
 
 -   **MatmulCallBackFunc** callback function information (optional), used to configure custom functions for copying cube A from GM to the L1 Buffer (A1), cube B from GM to the L1 Buffer (B1), and the computation result from the L0C Buffer (CO1) to GM. The following product models are currently supported:
@@ -54,9 +48,6 @@ When creating a Matmul object, the following must be passed in:
     <!-- npu="910b" id14 -->
     Atlas A2 products
     <!-- end id14 -->
-    <!-- npu="x90" id3 -->
-    Kirin X90 processor products
-    <!-- end id3 -->
 
 -   **MatmulPolicy** information (optional), used to configure the Matmul extensible module policy. If not configured, the default template policy is used. The following product models are currently supported:
 
@@ -75,9 +66,6 @@ When creating a Matmul object, the following must be passed in:
     <!-- npu="310p" id19 -->
     AI Core of Atlas inference products
     <!-- end id19 -->
-    <!-- npu="x90" id4 -->
-    Kirin X90 processor products
-    <!-- end id4 -->
 <!-- end id20 -->
 
 ## Prototype

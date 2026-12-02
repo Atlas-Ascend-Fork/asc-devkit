@@ -163,6 +163,6 @@ To view the specific performance analysis results:
 cat ./OPPROF_*/PipeUtilization.csv
 ```
 
-For details, see the operator tuning (msOpProf) content in [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md).
+For details, see the operator tuning (msOpProf) content in [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/26.2.0/docs/en/user_guide/msopprof_user_guide.md).
 
 For the complete performance tuning process, see [Add performance tuning example](../../../../../../../examples/01_simd_cpp_api/05_best_practices/00_vector_compute/add_high_performance).

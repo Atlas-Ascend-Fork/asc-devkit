@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90 processor products: not support
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030 processor products: not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/tuning_interface/assert_res.md#id1 -->
 
 The support of each programming scenario on different products is shown in the following table.
@@ -134,7 +128,7 @@ None
 ### SIMD Programming Scenario
 
 - During CPU-domain debugging, a multi-parameter call only checks the assertion condition and does not print the custom error information specified by `fmt` and `args`, behaving the same as a single-parameter call.
-- The total amount of data printed by a single call to this API must not exceed the printing size limit, which defaults to 30 KB. When the limit is exceeded, the assertion failure message will not be printed, but the API still triggers an exception. This can be configured through the `simd_printf_fifo_size_per_core` field in the [aclInit APIs](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range of `[1 KB, 64 MB]`. This configuration is not supported in PyTorch calls and operator graph compilation scenarios.
+- The total amount of data printed by a single call to this API must not exceed the printing size limit, which defaults to 30 KB. When the limit is exceeded, the assertion failure message will not be printed, but the API still triggers an exception. This can be configured through the `simd_printf_fifo_size_per_core` field in the [aclInit APIs](https://gitcode.com/cann/runtime/blob/9.3.0-beta.2/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range of `[1 KB, 64 MB]`. This configuration is not supported in PyTorch calls and operator graph compilation scenarios.
 
 ### SIMD VF Programming Scenario
 

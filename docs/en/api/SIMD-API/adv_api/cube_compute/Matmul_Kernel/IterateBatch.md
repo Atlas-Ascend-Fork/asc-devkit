@@ -23,9 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateBatch_res.md#id1 -->
 
 ## Description
@@ -154,7 +151,7 @@ None
 -   On the AI Core of Atlas inference products, Bias does not support reuse, and the shape of Bias must be **Batch** \* **N**.
 <!-- end id12 -->
 -   When using this API, cube A and cube B do not support int4b\_t type input, that is, **BatchMatmul** does not support int4b\_t type cube input.
-<!-- npu="950,A3,910b,310p,x90" id17 -->
+<!-- npu="950,A3,910b,310p" id17 -->
 -   Supported data types<a id="li12616155731722"></a>
 
     <!-- npu="950" id13 -->
@@ -173,9 +170,6 @@ None
     For the AI Core of Atlas inference products, the supported data types are: half, bfloat16_t, int32_t, and float.
     <!-- end id16 -->
 
-    <!-- npu="x90" id2 -->
-    Kirin X90 processor products support the following data types: half and int32_t.
-    <!-- end id2 -->
 <!-- end id17 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateBatch_res.md#id2 -->

@@ -15,7 +15,7 @@ The following figure shows the complete development process. The specific steps 
 
 1.  Set up the environment.
     1.  For CANN software installation, see [Environment Setup](../../../getting_started/environment_setup.md).
-    2.  To install the framework plugin package, see the "Environment Setup \> Installing the Framework Plugin Package" section in *TensorFlow 1.15 Model Porting Guide* or *TensorFlow 2.6.5 Model Porting Guide* in [TensorFlow Model Migration](https://www.hiascend.com/document/detail/en/TensorFlowCommunity/latest/index/index.html) for detailed installation steps of the framework plugin package.
+    2.  To install the framework plugin package, see the "Environment Setup \> Installing the Framework Plugin Package" section in *TensorFlow 1.15 Model Porting Guide* or *TensorFlow 2.6.5 Model Porting Guide* in [TensorFlow Model Migration](https://www.hiascend.com/document/detail/en/TensorFlowCommunity/920/index/index.html) for detailed installation steps of the framework plugin package.
     3.  <a name="li123241091016"></a>[Create an operator project](../aclnn_operator_development/aclnn_quick_start.md#create-project). Use the msOpGen tool to create an operator development project. In the TensorFlow framework operator adaptation scenario, specify the target framework as tf or tensorflow through the framework parameter, and the tool automatically generates the framework adaptation code. Taking the custom CANN operator AddCustom as an example, the specific command for creating an operator development project using the msOpGen tool is as follows:
 
         ```

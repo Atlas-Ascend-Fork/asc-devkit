@@ -23,12 +23,6 @@
 <!-- npu="910" id14 -->
 - Atlas training products: Not supported
 <!-- end id14 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/ReGlu_interface/ReGlu_res.md#id1 -->
 
 ## Description
@@ -110,14 +104,6 @@ None
     <!-- npu="310p" id8 -->
     Atlas inference products AI Core supports the following data types: half, float.
     <!-- end id8 -->
-
-    <!-- npu="x90" id3 -->
-    KirinX90 processor products support the following data types: half and float.
-    <!-- end id3 -->
-
-    <!-- npu="9030" id4 -->
-    Kirin9030 processor products support the following data types: half and float.
-    <!-- end id4 -->
 
 ## Examples
 

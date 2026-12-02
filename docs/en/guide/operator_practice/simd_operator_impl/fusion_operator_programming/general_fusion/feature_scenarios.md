@@ -35,11 +35,11 @@ The conditions for enabling retry are as follows:
     add_ops_compile_options(ALL OPTIONS -DAICORE_EXCEPTION_RESTART)
     ```
 
--   Configure the HCCL retry environment variable **HCCL\_OP\_RETRY\_ENABLE** to enable the retry detection and reporting capability. For details about this environment variable, see [HCCL\_OP\_RETRY\_ENABLE](https://gitcode.com/cann/hccl/blob/master/docs/en/user_guide/hccl_env/HCCL_OP_RETRY_ENABLE.md). Set this environment variable before executing the operator. The specific configuration is as follows:
+-   Configure the HCCL retry environment variable **HCCL\_OP\_RETRY\_ENABLE** to enable the retry detection and reporting capability. For details about this environment variable, see [HCCL\_OP\_RETRY\_ENABLE](https://gitcode.com/cann/hccl/blob/9.3.0-beta.2/docs/en/user_guide/hccl_env/HCCL_OP_RETRY_ENABLE.md). Set this environment variable before executing the operator. The specific configuration is as follows:
 
     ```
     # L1 between servers must be set to 1. Cross-supernode is not supported. L2 is set to 0.
     export HCCL_OP_RETRY_ENABLE="L1:1, L2:0" 
     ```
 
-    Note that after retry is enabled, if the communication is interrupted after the AI Core delivers the communication task for the first time, retry is performed only once by default. To modify the number of retries or the retransmission interval, see [HCCL\_OP\_RETRY\_PARAMS](https://gitcode.com/cann/hccl/blob/master/docs/en/user_guide/hccl_env/HCCL_OP_RETRY_PARAMS.md).
+    Note that after retry is enabled, if the communication is interrupted after the AI Core delivers the communication task for the first time, retry is performed only once by default. To modify the number of retries or the retransmission interval, see [HCCL\_OP\_RETRY\_PARAMS](https://gitcode.com/cann/hccl/blob/9.3.0-beta.2/docs/en/user_guide/hccl_env/HCCL_OP_RETRY_PARAMS.md).

@@ -25,13 +25,6 @@
 <!-- npu="910" id9 -->
 - Atlas training products: Not supported
 <!-- end id9 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: not supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: not supported
-<!-- end id2 -->
-
 
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/SuperKernel/SK_BIND_res.md#id1 -->
 

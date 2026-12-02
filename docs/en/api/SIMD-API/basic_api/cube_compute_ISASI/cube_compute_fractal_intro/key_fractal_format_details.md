@@ -6,7 +6,7 @@ A matrix fractal storage format describes the data arrangement of a multidimensi
 
 To adapt to the physical read path of the matrix computation unit, different product forms have different format requirements:
 
-<!-- npu="910b,A3,310b,310p,910,x90,9030" id1 -->
+<!-- npu="910b,A3,310b,310p,910" id1 -->
 - Zz × Zn = Nz (A × B = C) combination  
   The matrix multiplication A × B = C requires that the left matrix A use the Zz format, the right matrix B use the Zn format, and the result matrix C use the Nz format, as shown in Figure 1. This fractal format combination applies to:
   <!-- npu="910b" id2 -->
@@ -24,12 +24,6 @@ To adapt to the physical read path of the matrix computation unit, different pro
   <!-- npu="910" id6 -->
   - Atlas training products
   <!-- end id6 -->
-  <!-- npu="x90" id7 -->
-  - Kirin X90 processor products
-  <!-- end id7 -->
-  <!-- npu="9030" id8 -->
-  - Kirin 9030 processor products
-  <!-- end id8 -->
 
   **Figure 1** Data formats involved in the matrix multiplication scenario<a name="zh-cn_topic_0000002545089965_fig18172115901518"></a>  
   ![](../../../../figures/fractals_involved_in_matrix_calculation_a2a3.png "Data formats involved in the matrix multiplication scenario")
@@ -77,7 +71,7 @@ In a specific matrix multiplication scenario, the detailed definitions and physi
 - Conversion example: For Ascend 950PR&950DT products, you can use the [matrix load-in DataCopy DN2NZ API](../cube_compute_load/DataCopy_GMToL1_DN2NZ.md) to convert it to the Nz format to adapt to the Cube unit.
 <!-- end id20 -->
 
-<!-- npu="910b,A3,310b,310p,910,x90,9030" id10 -->
+<!-- npu="910b,A3,310b,310p,910" id10 -->
 
 ## Zz Format (FRACTAL_Zz)<a name="zh-cn_topic_0000002545089965_section1798516571585"></a>
 

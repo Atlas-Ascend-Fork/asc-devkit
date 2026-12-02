@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_GMToL1_2D_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002567745223_section106841136114319"></a>
@@ -93,14 +87,6 @@ For Atlas inference products AI Core, the supported data types are: uint8_t, int
 <!-- npu="910" id15 -->
 For Atlas training products, the supported data types are: uint8_t, int8_t, uint16_t, int16_t, and half.
 <!-- end id15 -->
-
-<!-- npu="x90" id16 -->
-For Kirin X90 processor products, the supported data types are int8_t and half.
-<!-- end id16 -->
-
-<!-- npu="9030" id17 -->
-For Kirin 9030 processor products, the supported data type is half.
-<!-- end id17 -->
 
 ## Return Value
 

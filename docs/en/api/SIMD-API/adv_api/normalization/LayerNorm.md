@@ -23,15 +23,6 @@
 <!-- npu="910" id6 -->
 - Atlas training products: Not supported
 <!-- end id6 -->
-<!-- npu="kirin1" id14 -->
-- KirinDev0001 processor products: Supported
-<!-- end id14 -->
-<!-- npu="kirin2" id15 -->
-- KirinDev0002 processor products: Supported
-<!-- end id15 -->
-<!-- npu="kirin3" id16 -->
-- KirinDev0003 processor products: Supported
-<!-- end id16 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/normalization/LayerNorm_res.md#id1 -->
 
 ## Description

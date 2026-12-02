@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceRepeat_res.md#id1 -->
 
 ## Description
@@ -109,12 +103,6 @@ When computing the maximum or minimum value, the corresponding index can be retu
 <!-- npu="910" id15 -->
 - Atlas Training products support half.
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- Kirin X90 processor products support half and float.
-<!-- end id16 -->
-<!-- npu="9030" id17 -->
-- Kirin 9030 processor products support half and float.
-<!-- end id17 -->
 
 <!-- npu="950" id18 -->
 **For Ascend 950PR&950DT products:**
@@ -131,7 +119,7 @@ When computing the maximum or minimum value, the corresponding index can be retu
 
 <!-- end id18 -->
 
-<!-- npu="A3,910b,910,310p,310b,x90,9030" id19 -->
+<!-- npu="A3,910b,910,310p,310b" id19 -->
 **For the following models, the data types of the destination operand and the source operand must be consistent.**
 
 <!-- npu="A3" id20 -->
@@ -149,12 +137,6 @@ When computing the maximum or minimum value, the corresponding index can be retu
 <!-- npu="910" id24 -->
 - Atlas training products
 <!-- end id24 -->
-<!-- npu="x90" id25 -->
-- Kirin X90 processor products
-<!-- end id25 -->
-<!-- npu="9030" id26 -->
-- Kirin 9030 processor products
-<!-- end id26 -->
 <!-- end id19 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceRepeat_res.md#id2 -->
 
@@ -233,12 +215,6 @@ None
     <!-- npu="910" id38 -->
     - Atlas training products support `ORDER_VALUE_INDEX`.
     <!-- end id38 -->
-    <!-- npu="x90" id39 -->
-    - Kirin X90 processor products support `ORDER_VALUE_INDEX` and `ORDER_INDEX_VALUE`.
-    <!-- end id39 -->
-    <!-- npu="9030" id40 -->
-    - Kirin 9030 processor products support `ORDER_VALUE_INDEX` and `ORDER_INDEX_VALUE`.
-    <!-- end id40 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceRepeat_res.md#id3 -->
 
 ## Key Features

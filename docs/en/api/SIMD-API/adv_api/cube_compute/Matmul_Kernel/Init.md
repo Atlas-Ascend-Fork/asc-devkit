@@ -25,12 +25,6 @@
 <!-- npu="910" id10 -->
 - Atlas training products: Not supported
 <!-- end id10 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Init_res.md#id2 -->
 
 ### API for Passing Tiling Parameters via GM Address
@@ -54,12 +48,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: Not supported
 <!-- end id16 -->
-<!-- npu="x90" id3 -->
-- Kirin X90 processor products: Supported
-<!-- end id3 -->
-<!-- npu="9030" id4 -->
-- Kirin 9030 processor products: Supported
-<!-- end id4 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Init_res.md#id1 -->
 
 ## Description

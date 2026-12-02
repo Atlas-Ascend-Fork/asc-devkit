@@ -25,24 +25,6 @@
 <!-- npu="910" id22 -->
 - Atlas training products: supported
 <!-- end id22 -->
-<!-- npu="x90" id23 -->
-- Kirin X90 processor products: Not supported
-<!-- end id23 -->
-<!-- npu="9030" id24 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id24 -->
-<!-- npu="9050" id25 -->
-- Kirin 9050 processor products: Supported
-<!-- end id25 -->
-<!-- npu="kirin1" id26 -->
-- KirinDev0001 processor products: Supported
-<!-- end id26 -->
-<!-- npu="kirin2" id27 -->
-- KirinDev0002 processor products: Supported
-<!-- end id27 -->
-<!-- npu="kirin3" id28 -->
-- KirinDev0003 processor products: Supported
-<!-- end id28 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_continuous_res.md#id1 -->
 
 ## Description<a name="section474617392321"></a>
@@ -109,19 +91,6 @@ The source operand and destination operand support the same data types, as follo
 - Atlas training products: supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
 <!-- end id5 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_continuous_res.md#id2 -->
-
-<!-- npu="9050" id6 -->
-- For the Kirin 9050 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id6 -->
-<!-- npu="kirin1" id7 -->
-- KirinDev0001 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id7 -->
-<!-- npu="kirin2" id8 -->
-- KirinDev0002 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id8 -->
-<!-- npu="kirin3" id9 -->
-- KirinDev0003 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id9 -->
 
 ## Return Value<a name="section44801012174220"></a>
 

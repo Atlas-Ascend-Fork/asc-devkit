@@ -161,7 +161,7 @@ None
     - ≥ 2 concurrent operators use the inter-core synchronization function.
 
     Specifically, in a multi-stream scenario, although the inter-core synchronization operator of a stream is assigned to n physical cores, only n-m cores may be scheduled and executed first, while the remaining m cores have not yet started because they are preempted by inter-core synchronization operators of other streams. When the n-m cores that started first reach the inter-core synchronization point, they wait for the remaining m cores to complete, but the remaining m cores cannot be released because they are occupied by inter-core synchronization operators of other streams, resulting in a deadlock.
-    In the kernel function (Kernel) direct invocation scenario, set the batchmode mode through the [\_\_schedmode\_\_\(mode\)](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) qualifier. In the engineering operator development scenario, set the batchmode mode through the SetScheduleMode API of TilingContext. For details, see *[Basic Data Structures and APIs](https://gitcode.com/cann/metadef/blob/master/docs/zh/api/README.md)*.
+    In the kernel function (Kernel) direct invocation scenario, set the batchmode mode through the [\_\_schedmode\_\_\(mode\)](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) qualifier. In the engineering operator development scenario, set the batchmode mode through the SetScheduleMode API of TilingContext. For details, see *[Basic Data Structures and APIs](https://gitcode.com/cann/metadef/blob/9.3.0-beta.2/docs/zh/api/README.md)*.
 
 ## Example<a id="section837496171220"></a>
 

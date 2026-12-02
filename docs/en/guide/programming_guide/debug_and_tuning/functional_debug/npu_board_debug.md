@@ -59,7 +59,7 @@ The msSanitizer tool is an exception detection tool based on the AI processor. I
 -   Uninitialized detection: The tool helps you locate dirty data read issues that may be caused by uninitialized memory.
 -   Synchronization detection: The tool helps you locate the issue where a subsequent operator fails to synchronize due to unpaired synchronization instructions in a preceding operator.
 
-For details about how to use the tool, see [msSanitizer User Guide](https://gitcode.com/Ascend/mssanitizer/blob/master/docs/en/user_guide/mssanitizer_user_guide.md).
+For details about how to use the tool, see [msSanitizer User Guide](https://gitcode.com/Ascend/mssanitizer/blob/26.2.0/docs/en/user_guide/mssanitizer_user_guide.md).
 
 **Compiling the exception detection program**
 
@@ -187,4 +187,4 @@ Use msDebug to parse the core file:
 msdebug --core output2/extra-info/data-dump/0/xxx.core add_custom
 ```
 
-For more details, see [msDebug User Guide](https://gitcode.com/Ascend/msdebug/blob/master/docs/en/user_guide/msdebug_user_guide.md).
+For more details, see [msDebug User Guide](https://gitcode.com/Ascend/msdebug/blob/26.2.0/docs/en/user_guide/msdebug_user_guide.md).

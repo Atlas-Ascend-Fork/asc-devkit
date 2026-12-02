@@ -18,7 +18,7 @@ uint32_t SetCommEngine(uint8_t commEngine)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| commEngine | Input | Communication engine. The value is of the uint8_t type. For the value range, see the description of the hcclOpExpansionMode parameter in [HcclCommConfig](https://gitcode.com/cann/hcomm/blob/master/docs/en/api_ref/comm_mgr_c/data_type_definition/HcclCommConfig.md#parameters). |
+| commEngine | Input | Communication engine. The value is of the uint8_t type. For the value range, see the description of the hcclOpExpansionMode parameter in [HcclCommConfig](https://gitcode.com/cann/hcomm/blob/9.3.0-beta.2/docs/en/api_ref/comm_mgr_c/data_type_definition/HcclCommConfig.md#parameters). |
 
 ## Return Value
 

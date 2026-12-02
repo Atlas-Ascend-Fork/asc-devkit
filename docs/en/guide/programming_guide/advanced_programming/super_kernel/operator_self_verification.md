@@ -89,7 +89,7 @@ if __name__ == "__main__":
 ### Key Point Description
 
 - `torch.npu.super_kernel_scope_begin(scope_name)`/`torch.npu.super_kernel_scope_end(scope_name)`: These two APIs must be used in pairs, and the paired `scope_name` values must be identical. The same `scope_name` represents the same fusion scope, which is controlled by the user. If `None` is passed in, the operators within this scope are not fused into a SuperKernel.
-- `torch.compile(model, backend="npugraph_ex", options={...}, dynamic=False)`: The graph is delivered through the npugraph_ex backend, which supports only static graphs (`dynamic=False`). `super_kernel_optimize=True` is the mandatory switch for enabling SuperKernel fusion optimization. For other fusion optimization and debugging parameters (such as `super_kernel_optimize_options` and `super_kernel_debug_options`), see [SuperKernel](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/npugraph_ex/advanced/superkernel.md).
+- `torch.compile(model, backend="npugraph_ex", options={...}, dynamic=False)`: The graph is delivered through the npugraph_ex backend, which supports only static graphs (`dynamic=False`). `super_kernel_optimize=True` is the mandatory switch for enabling SuperKernel fusion optimization. For other fusion optimization and debugging parameters (such as `super_kernel_optimize_options` and `super_kernel_debug_options`), see [SuperKernel](https://gitcode.com/Ascend/torchair/blob/26.2.0/docs/zh/npugraph_ex/advanced/superkernel.md).
 - **Full-core scenario verification**: The number of startup cores of a SuperKernel is determined by the maximum number of startup cores among its internal sub-operators. In an actual full-network scenario, many operators are fused, so a SuperKernel usually starts with full cores (for example, 24 Cube + 48 Vector). However, during single operator verification, the number of startup cores of a single operator may be far below the full-core count, causing the SuperKernel not to start with full cores either. As a result, the core-count-related constraints described in the operator adaptation instructions (such as full-core synchronization and hard synchronization) cannot be fully verified. To address this, the npugraph_ex backend can enable the single-operator full-core verification mode through the `debug_per_op_max_core_num` option in `super_kernel_debug_options`. After this mode is enabled, each operator within the fusion scope becomes an independent SuperKernel and runs with the maximum number of cores on the device (both Cube and Vector start with the maximum number of cores). An example is as follows:
 
   ```python
@@ -106,7 +106,7 @@ if __name__ == "__main__":
   )
   ```
 
-  For details about `debug_per_op_max_core_num`, see [SuperKernel](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/npugraph_ex/advanced/superkernel.md).
+  For details about `debug_per_op_max_core_num`, see [SuperKernel](https://gitcode.com/Ascend/torchair/blob/26.2.0/docs/zh/npugraph_ex/advanced/superkernel.md).
 
 ## GE Graph Mode Verification Example
 
@@ -177,7 +177,7 @@ if __name__ == "__main__":
 
 ### Key Point Description
 
-- `torchair.scope.super_kernel(scope, options)`: Uses a `with` statement block to mark the SuperKernel fusion scope. `scope` indicates the name of the SuperKernel into which the operators within this scope are fused. The same scope represents the same range and is controlled by the user. If `None` is passed, the operators within this scope are not fused into a SuperKernel. `options` indicates the compilation options for fusing the SuperKernel, in the format `"<option1>=<value1>:<option2>=<value2>"`, with multiple options separated by colons. For details about the compilation options, see [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md).
+- `torchair.scope.super_kernel(scope, options)`: Uses a `with` statement block to mark the SuperKernel fusion scope. `scope` indicates the name of the SuperKernel into which the operators within this scope are fused. The same scope represents the same range and is controlled by the user. If `None` is passed, the operators within this scope are not fused into a SuperKernel. `options` indicates the compilation options for fusing the SuperKernel, in the format `"<option1>=<value1>:<option2>=<value2>"`, with multiple options separated by colons. For details about the compilation options, see [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/26.2.0/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md).
 - `torch.compile(model, backend=npu_backend, dynamic=False)`: Delivers the graph through GE graph mode, which supports only static graphs (`dynamic=False`).
 - **Full-core scenario verification**: The number of cores launched by a SuperKernel is determined by the maximum number of cores launched by its internal sub-operators. In a real network scenario, many operators are fused, so a SuperKernel usually launches with full cores (for example, 24 Cube + 48 Vector). However, during single operator verification, the number of cores launched by a single operator may be far below the full-core count, causing the SuperKernel not to launch with full cores either. As a result, the core-count-related constraints (such as full-core synchronization and hard synchronization) described in [Operator Adaptation](operator_adaptation.md) cannot be fully verified. To address this, you can use the `debug-aic-num` and `debug-aiv-num` options in `options` to forcibly specify the number of cores launched by the SuperKernel, simulating a full-core scenario for verification. For example, force the SuperKernel to launch with 24 Cube + 48 Vector:
 
@@ -187,7 +187,7 @@ if __name__ == "__main__":
       y = torch_npu.my_custom_op(x)
   ```
 
-  For details about `debug-aic-num` and `debug-aiv-num`, see [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md).
+  For details about `debug-aic-num` and `debug-aiv-num`, see [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/26.2.0/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md).
 
 ## Multi-Operator Fusion Verification
 

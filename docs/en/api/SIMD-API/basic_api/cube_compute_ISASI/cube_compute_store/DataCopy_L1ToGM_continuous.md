@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor family products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L1ToGM_continuous_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000002540198372_section106841136114319"></a>
@@ -79,14 +73,6 @@ For Atlas A3 products, the supported data types are: int8_t, uint8_t, int16_t, u
 <!-- npu="910b" id11 -->
 For Atlas A2 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t, double.
 <!-- end id11 -->
-
-<!-- npu="x90" id12 -->
-For Kirin X90 processor family products, supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-<!-- end id12 -->
-
-<!-- npu="9030" id13 -->
-For Kirin 9030 processor family products, supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-<!-- end id13 -->
 
 ## Return Value
 

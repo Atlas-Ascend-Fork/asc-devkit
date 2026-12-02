@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/debug_interface/onboard_print/DumpTensor_res.md#id1 -->
 
 ## Description<a name="section259105813316"></a>
@@ -112,10 +106,6 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
 - Atlas 200I/500 A2 inference product, the supported data types for T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id104 -->
 <!-- npu="310p" id105 -->
 - On the AI Core of Atlas inference products, the supported data types for T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id105 -->
-<!-- npu="x90" id107 -->
-- Kirin X90 processor products, the supported data types of T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id107 -->
-<!-- npu="9030" id108 -->
-- Kirin 9030 processor products, the supported data types of T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id108 -->
 
 ## Constraints<a name="section794123819592"></a>
 
@@ -131,7 +121,7 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
   - Fixpipe Buffer stores hardware parameter bit fields, so the print result may not be bitwise identical to the original data in L1 Buffer. For the preceding Quant parameters, every 8 bytes retain bit[7:0], bit[31:13], and bit[46:37], with the expected value of `input & 0x00007fe0ffffe0ffULL`; for the preceding ReLU parameters, every 4 bytes retain bit[31:13], with the expected value of `word & 0xffffe000U`.
 <!-- end id113 --> 
 - For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- In SIMD scenarios, the total amount of data printed by a single call to this API must not exceed the print size limit, which defaults to 30KB. Note that if this limit is exceeded, the data will not be printed. You can configure this through the "simd\_printf\_fifo\_size\_per\_core" field in the [aclInit API](https://gitcode.com/cann/runtime/blob/master/docs/zh/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range from a minimum of 1KB to a maximum of 64MB. Note that if this limit is exceeded, the data will not be printed.
+- In SIMD scenarios, the total amount of data printed by a single call to this API must not exceed the print size limit, which defaults to 30KB. Note that if this limit is exceeded, the data will not be printed. You can configure this through the "simd\_printf\_fifo\_size\_per\_core" field in the [aclInit API](https://gitcode.com/cann/runtime/blob/9.3.0-beta.2/docs/zh/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range from a minimum of 1KB to a maximum of 64MB. Note that if this limit is exceeded, the data will not be printed.
 
 ## Example<a name="section82241477610"></a>
 

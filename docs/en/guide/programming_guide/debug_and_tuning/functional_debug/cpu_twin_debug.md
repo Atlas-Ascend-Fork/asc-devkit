@@ -6,7 +6,7 @@ This section describes the methods for CPU domain debugging: verifying kernel fu
 
 > [!NOTE] Note
 > During CPU debugging, configure log-related environment variables to record the program execution process and exception information, which helps developers perform functional debugging.
-> For usage constraints and detailed descriptions of environment variables, see [Log-Related Environment Variables](https://gitcode.com/cann/docs/blob/master/docs/en/env-vars/_dump_log.md).
+> For usage constraints and detailed descriptions of environment variables, see [Log-Related Environment Variables](https://gitcode.com/cann/docs/blob/9.3.0-beta.2/docs/en/env-vars/_dump_log.md).
 
 ## Verifying Kernel Functions on the CPU Side<a name="section1227643165914"></a>
 

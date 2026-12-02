@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor family products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMin_res.md#id1 -->
 
 ## Description
@@ -114,12 +108,6 @@ The supported data types are as follows:
 <!-- npu="910" id15 -->
 - Atlas Training products support half.
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- Kirin X90 processor family products support half and float.
-<!-- end id16 -->
-<!-- npu="9030" id17 -->
-- Kirin 9030 processor family products support half and float.
-<!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMin_res.md#id2 -->
 
 ## Return Value
@@ -158,7 +146,7 @@ None
 - For Ascend 950PR&950DT products, because the internal algorithm implementation differs, `sharedTmpBuffer` is not required. You can directly pass `src` or a `sharedTmpBuffer` of any size.
 <!-- end id23 -->
 
-<!-- npu="A3,910b,910,310p,310b,x90,9030" id24 -->
+<!-- npu="A3,910b,910,310p,310b" id24 -->
 - For the following models, `sharedTmpBuffer` is required.
   <!-- npu="A3" id25 -->
   - Atlas A3 products
@@ -175,12 +163,6 @@ None
   <!-- npu="910" id29 -->
   - Atlas training products
   <!-- end id29 -->
-  <!-- npu="x90" id30 -->
-  - Kirin X90 processor family products
-  <!-- end id30 -->
-  <!-- npu="9030" id31 -->
-  - Kirin 9030 processor family products
-  <!-- end id31 -->
 <!-- end id24 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMin_res.md#id3 -->
 

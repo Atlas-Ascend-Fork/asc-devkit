@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_aux_config/SetFixpipeNz2ndFlag_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002516209232_section618mcpsimp"></a>
@@ -85,24 +79,6 @@ For Ascend 950PR&950DT products:
 | dstNdStride | Input | Offset between adjacent destination nd matrices (head-to-head). The value range is **dstNdStride** ∈ [1, 2^32-1], and the unit is element. |
 
 <!-- end id15 -->
-
-<!-- npu="x90,9030" id16 -->
-For the following product models, see the following table for parameter descriptions:
-<!-- npu="x90" id17 -->
-Kirin X90 products 
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-Kirin 9030 products 
-<!-- end id18 -->
-**Table 3** Parameter description
-
-| Parameter | Input/Output | Meaning |
-| ---------- | ---------- | ---------- |
-| ndNum | Input | Number of nd matrices, with a value range of [1, 65535]. (See the [NZ2ND feature section](../cube_store_key_features/NZ2ND.md) for the specific meaning illustration.) |
-| srcNdStride | Input | Source stride in units of fractal size, the offset between adjacent source nz matrices (head-to-head). When **ndNum** is configured as 1, **srcNdStride** can be configured as 0, in which case it does not take effect. The value range is [0, 65535], and the unit is C0_SIZE. |
-| dstNdStride | Input | Offset between adjacent destination nd matrices (head-to-head). The value range is [0, 65535], and the unit is elements. |
-
-<!-- end id16 -->
 
 ## Data Types
 

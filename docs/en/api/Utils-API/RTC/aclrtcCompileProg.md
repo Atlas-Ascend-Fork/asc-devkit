@@ -71,7 +71,7 @@ aclError aclrtcCompileProg(aclrtcProg prog, int numOptions, const char **options
 <td class="cellrowborder" valign="top" width="15.559999999999999%" headers="mcps1.2.4.1.2 "><p id="p107431119474"><a name="p107431119474"></a><a name="p107431119474"></a>Input</p>
 </td>
 <td class="cellrowborder" valign="top" width="66.86%" headers="mcps1.2.4.1.3 "><p id="p2743311144712"><a name="p2743311144712"></a><a name="p2743311144712"></a>Array of compilation options, which stores specific compilation options (-std=c++17 is added by default).</p>
-<p id="li196189152610p0"><a name="li196189152610p0"></a><a name="li196189152610p0"></a>For supported compilation options, see [*Bisheng Compiler*](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/compiler/BishengCompiler/atlas_bisheng_10_0001.html).</p>
+<p id="li196189152610p0"><a name="li196189152610p0"></a><a name="li196189152610p0"></a>For supported compilation options, see [*Bisheng Compiler*](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/930beta2/compiler/BishengCompiler/atlas_bisheng_10_0001.html).</p>
 </td>
 </tr>
 </tbody>

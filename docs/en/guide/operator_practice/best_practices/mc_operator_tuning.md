@@ -8,7 +8,7 @@ The performance gain of the MC<sup>2</sup> computation-communication fusion oper
 
 ![](../../figures/fig_1_84.png)
 
-This case describes how to analyze the performance gain of the MC<sup>2</sup> operator and how to design a proper data tiling strategy. For complete examples of the MC<sup>2</sup> operator, see the [MatmulAllReduce example](https://gitcode.com/cann/ops-transformer/tree/master/mc2/matmul_all_reduce), [MatmulReduceScatter example](https://gitcode.com/cann/ops-transformer/tree/master/mc2/matmul_reduce_scatter_v2), and [AllGatherMatmul example](https://gitcode.com/cann/ops-transformer/tree/master/mc2/all_gather_matmul_v2).
+This case describes how to analyze the performance gain of the MC<sup>2</sup> operator and how to design a proper data tiling strategy. For complete examples of the MC<sup>2</sup> operator, see the [MatmulAllReduce example](https://gitcode.com/cann/ops-transformer/tree/9.3.0-beta.2/mc2/matmul_all_reduce), [MatmulReduceScatter example](https://gitcode.com/cann/ops-transformer/tree/9.3.0-beta.2/mc2/matmul_reduce_scatter_v2), and [AllGatherMatmul example](https://gitcode.com/cann/ops-transformer/tree/9.3.0-beta.2/mc2/all_gather_matmul_v2).
 
 ## Obtaining Performance Data<a name="section4647105095111"></a>
 

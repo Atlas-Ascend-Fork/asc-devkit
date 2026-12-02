@@ -25,6 +25,3 @@ Developers are advised to adopt the following practices:
 - If extended features in specific domains are involved, isolate them on the device side through the [`__NPU_ARCH__` compilation macro](../programming_guide/language_extension/simd_builtin_keywords.md), and on the host side through `SocVersion`.
 - Use `<<<>>>` direct call or [Tiling template programming](../programming_guide/advanced_programming/aclnn_operator_development/design_and_implementation/multi_branch_strategy.md).
 
-<!-- npu="x90,9030" id2 -->
-> 💡 For details about how to migrate operators developed on the Ascend platform to the Kirin platform, see the [Ascend C-to-Kirin Compatibility Porting Guide](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/cannkit-ascend-kirin-compatibility).
-<!-- end id2 -->

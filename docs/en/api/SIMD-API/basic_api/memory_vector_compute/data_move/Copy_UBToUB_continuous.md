@@ -25,12 +25,6 @@
 <!-- npu="910" id17 -->
 - Atlas training products: not supported
 <!-- end id17 -->
-<!-- npu="x90" id18 -->
-- Kirin X90 processor products: not supported
-<!-- end id18 -->
-<!-- npu="9030" id19 -->
-- Kirin 9030 processor products: not supported
-<!-- end id19 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/Copy_UBToUB_continuous_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000002567699435_section106841136114319"></a>

@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TQue/AllocTensor_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -119,12 +113,7 @@ Allocates a Tensor from the Que. The size occupied by the Tensor is the per-bloc
     <!-- npu="910" id16 -->
     - Atlas training products, not exceeding 4.
     <!-- end id16 -->
-    <!-- npu="x90" id17 -->
-    - Kirin X90 processor products, not exceeding 8.
-    <!-- end id17 -->
-    <!-- npu="9030" id18 -->
-    - Kirin 9030 processor products, not exceeding 8.
-    <!-- end id18 -->    
+    
 -   The Tensor content allocated by the non-inplace API may contain random values.
 -   For the non-inplace API, set the depth template parameter of TQueBind to a non-zero value; for the inplace API, set the depth template parameter of TQueBind to 0.
 

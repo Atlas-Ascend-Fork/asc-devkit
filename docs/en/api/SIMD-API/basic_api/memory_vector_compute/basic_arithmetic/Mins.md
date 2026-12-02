@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Mins_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -128,12 +122,6 @@ When dst and src use the [TensorTrait](../../aux_data_structures/TensorTrait/Ten
 <!-- npu="310p" id17 -->
 - For Atlas inference products (AI Core), the data types supported by T and U are int16_t, half, int32_t, and float.
 <!-- end id17 -->
-<!-- npu="x90" id18 -->
-- For Kirin X90 processor products, the data types supported by T and U are int16_t, half, int32_t, and float.
-<!-- end id18 -->
-<!-- npu="9030" id19 -->
-- For Kirin 9030 processor products, the data types supported by T and U are int16_t, half, int32_t, and float.
-<!-- end id19 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Mins_res.md#id2 -->
 
 ## Return Value<a name="section194321251175110"></a>

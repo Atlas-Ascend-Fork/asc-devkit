@@ -27,12 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Reciprocal_res.md#id1 -->
 
 ### Prototype with config
@@ -58,12 +52,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Not supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Reciprocal_res.md#id2 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -165,12 +153,6 @@ $dst_i = \frac{1}{src_i}$
 <!-- npu="910" id25 -->
 - For Atlas training products, T supports the following data types: half and float.
 <!-- end id25 -->
-<!-- npu="x90" id26 -->
-- For Kirin X90 processor products, the supported data types of T are half and float.
-<!-- end id26 -->
-<!-- npu="9030" id27 -->
-- For Kirin 9030 processor products, the supported data types of T are half and float.
-<!-- end id27 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Reciprocal_res.md#id3 -->
 
 ## Return Value<a name="section15227195416231"></a>

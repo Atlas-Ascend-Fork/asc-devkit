@@ -23,9 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetSelfDefineData_res.md#id1 -->
 
 ## Description
@@ -49,10 +46,6 @@ Atlas A3 products do not support the SetSelfDefineData\(T dataPtr\) API prototyp
 <!-- npu="910b" id10 -->
 Atlas A2 products do not support the SetSelfDefineData\(T dataPtr\) API prototype.
 <!-- end id10 -->
-
-<!-- npu="x90" id2 -->
-Kirin X90 processor products do not support the SetSelfDefineData\(T dataPtr\) API prototype.
-<!-- end id2 -->
 
 ## Parameters
 

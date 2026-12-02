@@ -28,12 +28,6 @@
 <!-- npu="910" id27 -->
 - Atlas training products: Supported, but only compilation compatibility is guaranteed, and the actual functionality does not take effect.
 <!-- end id27 -->
-<!-- npu="x90" id28 -->
-- Kirin X90 processor products: Supported, only compilation compatibility is guaranteed, and the actual functionality does not take effect.
-<!-- end id28 -->
-<!-- npu="9030" id29 -->
-- Kirin 9030 processor products: Supported, only compilation compatibility is guaranteed, and the actual functionality does not take effect.
-<!-- end id29 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_task_sync/SetNextTaskStart_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -53,7 +47,7 @@ SuperKernel is a binary fusion technology for operators. Unlike source-level fus
 
 ## Prototype<a name="section620mcpsimp"></a>
 
-<!-- npu="950,A3,910b,310b,x90,9030" id10 -->
+<!-- npu="950,A3,910b,310b" id10 -->
 - This prototype supports the following product models:
 
     <!-- npu="950" id1 -->
@@ -71,14 +65,6 @@ SuperKernel is a binary fusion technology for operators. Unlike source-level fus
     <!-- npu="310b" id4 -->
     Atlas 200I/500 A2 inference products 
     <!-- end id4 -->
-
-    <!-- npu="x90" id5 -->
-    Kirin X90 processor products 
-    <!-- end id5 -->
-
-    <!-- npu="9030" id6 -->
-    Kirin 9030 processor products 
-    <!-- end id6 -->
 
     ```cpp
     template<pipe_t AIV_PIPE = PIPE_MTE3, pipe_t AIC_PIPE = PIPE_FIX, bool FORCE = false>
@@ -126,7 +112,7 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- This API applies to the TorchAir graph mode development scenario and takes effect only after the SuperKernel feature is enabled. For details, refer to [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md).
+- This API applies to the TorchAir graph mode development scenario and takes effect only after the SuperKernel feature is enabled. For details, refer to [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/26.2.0/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md).
 - During operator execution, ensure that this API is called on every core, and that it is called only once on each core.
 - If a TilingKey branch of a sub-kernel function (Kernel) calls this API, the developer must ensure that all TilingKeys that the current operator may run also call this API. Otherwise, the execution may hang due to a mismatch in the number of synchronization instructions.
 - The internal implementation of this API occupies an inter-core synchronization flagId. If it is used together with CrossCoreSetFlag/CrossCoreWaitFlag, avoid flagId conflicts. For details, see [Inter-Core Synchronization flagId Usage](../inter_core_sync/key_features.md#inter_core_sync_flagid_usage).

@@ -27,7 +27,7 @@ The parameters supported by ExtendCfgInfo are as follows:
 
 | Parameter | Description |
 |:-------|:---------|
-| aclnnSupport.value | - support_aclnn: In this mode, the operator is executed through model sinking in static shape scenarios, while in dynamic shape scenarios, the fallback function is called on the host side to dispatch the operator. This mode is used by default if [EnableFallBack](../OpDef/EnableFallBack.md) is called.<br>- aclnn_only: In this mode, the operator is dispatched in fallback form in both dynamic and static shape scenarios. You are not advised to use this mode, as it will be deprecated in later versions.<br>For details about dispatching operators through fallback, see [*Graph Development*](https://gitcode.com/cann/ge/blob/master/docs/zh/user_guides/graph_dev/README.md). |
+| aclnnSupport.value | - support_aclnn: In this mode, the operator is executed through model sinking in static shape scenarios, while in dynamic shape scenarios, the fallback function is called on the host side to dispatch the operator. This mode is used by default if [EnableFallBack](../OpDef/EnableFallBack.md) is called.<br>- aclnn_only: In this mode, the operator is dispatched in fallback form in both dynamic and static shape scenarios. You are not advised to use this mode, as it will be deprecated in later versions.<br>For details about dispatching operators through fallback, see [*Graph Development*](https://gitcode.com/cann/ge/blob/9.3.0-beta.2/docs/zh/user_guides/graph_dev/README.md). |
 
 Example of using support_aclnn:
 

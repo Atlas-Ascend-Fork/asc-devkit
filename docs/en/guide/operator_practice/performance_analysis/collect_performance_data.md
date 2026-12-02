@@ -17,11 +17,11 @@ The following example shows some sample performance data files:
 **Figure 1**  Sample PipeUtilization.csv file (time proportion of the compute unit and the copy unit)<a name="fig10602164732915"></a>  
 ![](../../figures/pipe_util.png "Sample PipeUtilization.csv file (time proportion of the compute unit and the copy unit)")
 
-For detailed field descriptions and specific usage of the performance analysis tool, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md).
+For detailed field descriptions and specific usage of the performance analysis tool, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/26.2.0/docs/en/user_guide/msopprof_user_guide.md).
 
 ## Operator Simulation Pipeline Diagram<a name="section17259539153513"></a>
 
-The operator tuning tool msOpProf supports performance data collection and automatic parsing in the simulation environment. For details about how to use msOpProf to obtain the simulation pipeline diagram, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md).
+The operator tuning tool msOpProf supports performance data collection and automatic parsing in the simulation environment. For details about how to use msOpProf to obtain the simulation pipeline diagram, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/26.2.0/docs/en/user_guide/msopprof_user_guide.md).
 
 The following two visualization methods are supported:
 
@@ -37,4 +37,4 @@ The following two visualization methods are supported:
     ![](../../figures/timeline.png "Timeline interface")
 
 >[!NOTE] Note 
->The operator simulation pipeline diagrams shown in some examples in this document are inconsistent with the two visualization methods described above, but the meanings of the key fields are corresponding for the two methods. For details about the meanings of specific fields, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md).
+>The operator simulation pipeline diagrams shown in some examples in this document are inconsistent with the two visualization methods described above, but the meanings of the key fields are corresponding for the two methods. For details about the meanings of specific fields, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/26.2.0/docs/en/user_guide/msopprof_user_guide.md).

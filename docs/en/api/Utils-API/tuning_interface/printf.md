@@ -23,12 +23,6 @@
 <!-- npu="910" id6 -->
 - Atlas training products: Not supported
 <!-- end id6 -->
-<!-- npu="x90" id7 -->
-- KirinX90 processor products: not supported
-<!-- end id7 -->
-<!-- npu="9030" id8 -->
-- Kirin9030 processor products: not supported
-<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/tuning_interface/printf_res.md#id1 -->
 
 ## Description
@@ -92,9 +86,9 @@ None
     - Atlas A2 products: Not supported.
       <!-- end id13 -->
 <!-- end id14 -->
--   In SIMT, printf requires additional Global Memory space for data caching. The default cache space size is 2 MB. You can configure it through the "simt\_printf\_fifo\_size" field in the [aclInit API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range of `[1MB,64MB]`. When the amount of printed data is large, increase the cache space.
+-   In SIMT, printf requires additional Global Memory space for data caching. The default cache space size is 2 MB. You can configure it through the "simt\_printf\_fifo\_size" field in the [aclInit API](https://gitcode.com/cann/runtime/blob/9.3.0-beta.2/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range of `[1MB,64MB]`. When the amount of printed data is large, increase the cache space.
 -   In SIMT, using the printf API increases the operator runtime. Control the amount of printed data to avoid operator timeout. It is recommended to check the thread ID in the code and print debugging information only in some threads to reduce duplicate output, which facilitates debugging.
--   In the SIMD scenario, the total amount of data printed by a single call to this API must not exceed the print size limit, which defaults to 30 KB. Note that if this limit is exceeded, the data will not be printed. You can configure it through the "simd\_printf\_fifo\_size\_per\_core" field in the [aclInit API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range of `[1KB,64MB]`. When the amount of printed data is large, it is recommended to increase the cache space. This configuration is not supported in the PyTorch call and operator graph compilation scenarios.
+-   In the SIMD scenario, the total amount of data printed by a single call to this API must not exceed the print size limit, which defaults to 30 KB. Note that if this limit is exceeded, the data will not be printed. You can configure it through the "simd\_printf\_fifo\_size\_per\_core" field in the [aclInit API](https://gitcode.com/cann/runtime/blob/9.3.0-beta.2/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range of `[1KB,64MB]`. When the amount of printed data is large, it is recommended to increase the cache space. This configuration is not supported in the PyTorch call and operator graph compilation scenarios.
 -   To use printing in the "AscendC::printf" form, you must additionally include the "kernel\_operator.h" header file, as shown in the following example.
 
     ```cpp

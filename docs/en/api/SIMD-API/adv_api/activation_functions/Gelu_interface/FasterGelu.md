@@ -23,12 +23,6 @@
 <!-- npu="910" id9 -->
 - Atlas training products: Not supported
 <!-- end id9 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/Gelu_interface/FasterGelu_res.md#id1 -->
 
 ## Description

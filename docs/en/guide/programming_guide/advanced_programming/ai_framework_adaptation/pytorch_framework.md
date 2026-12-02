@@ -5,8 +5,8 @@
 When training and inferring models through the PyTorch framework, many operators are invoked for computation. If developers need to integrate and deploy their custom operators into the PyTorch framework, the following methods are available:
 
 -   Kernel function direct call: By adapting torch.library or Pybind to register custom operators, the PyTorch framework can invoke operator kernel function programs.
--   Single-operator API call: For the adaptation plugin development process and specific examples in this mode, see [OpPlugin-Based Operator Adaptation Development](https://gitcode.com/Ascend/pytorch/blob/master/docs/en/developer_notes/custom_operator_adaptation/opplugin_operator_adaptation/adaptation_overview_opplugin.md).
--   Graph mode call: For guidance on adapting custom operators in PyTorch graph mode, see [Custom Operator Graph Integration](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/custom_op_graph/overview.md).
+-   Single-operator API call: For the adaptation plugin development process and specific examples in this mode, see [OpPlugin-Based Operator Adaptation Development](https://gitcode.com/Ascend/pytorch/blob/v2.14.0-26.2.0/docs/en/developer_notes/custom_operator_adaptation/opplugin_operator_adaptation/adaptation_overview_opplugin.md).
+-   Graph mode call: For guidance on adapting custom operators in PyTorch graph mode, see [Custom Operator Graph Integration](https://gitcode.com/Ascend/torchair/blob/26.2.0/docs/zh/custom_op_graph/overview.md).
 
 **Figure 1**  PyTorch framework deployment methods<a name="fig1969201074516"></a>  
 ![](../../../figures/pytorch_deploy.png "PyTorch framework deployment methods")
@@ -30,7 +30,7 @@ The following code uses add\_custom (the Add custom operator) as an example to d
 
 2.  Implement the custom operator on the NPU.
 
-    This includes the operator kernel function implementation, and uses the <<<\>\>\> API to call the operator kernel function to complete the specified computation. The [c10\_npu::getCurrentNPUStream](https://gitcode.com/Ascend/op-plugin/blob/master/docs/en/custom_APIs/cpp/(beta)c10_npu-getCurrentNPUStream.md) API in the sample is used to obtain the current NPU stream, and its return value type is NPUStream.
+    This includes the operator kernel function implementation, and uses the <<<\>\>\> API to call the operator kernel function to complete the specified computation. The [c10\_npu::getCurrentNPUStream](https://gitcode.com/Ascend/op-plugin/blob/26.2.0/docs/en/custom_APIs/cpp/(beta)c10_npu-getCurrentNPUStream.md) API in the sample is used to obtain the current NPU stream, and its return value type is NPUStream.
 
     Note that the memory for the inputs x and y in this sample is allocated in the outer Python call script.
 

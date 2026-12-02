@@ -27,12 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_3D_res.md#id1 -->
 
 ### LoadData (convolution data movement) v2 API and LoadData (convolution data movement) v2 Pro API
@@ -58,12 +52,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_3D_res.md#id2 -->
 
 ## Description<a id="zh-cn_topic_0000002512171652_section106841136114319"></a>
@@ -201,7 +189,7 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 <!-- end id21 -->
 <!-- end id19 -->
 
-<!-- npu="950,A3,910b,310b,310p,x90" id22 -->
+<!-- npu="950,A3,910b,310b,310p" id22 -->
 **LoadData (convolution data movement) v2 API and LoadData (convolution data movement) v2 Pro API:**
 
 <!-- npu="950" id23 -->
@@ -230,11 +218,6 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 - Atlas inference products AI Core supports the following data types: int4b_t, int8_t, uint8_t, half.
 <!-- end id27 -->
 
-<!-- npu="x90" id28 -->
-- Kirin X90 processor products:
-    - When TPosition is A1/A2, the supported data types are int8_t and half.
-    - When TPosition is B1/B2, the supported data types are int8_t and half.
-<!-- end id28 -->
 <!-- end id22 -->
 
 ## Return Value<a id="zh-cn_topic_0000002512171652_section640mcpsimp"></a>
@@ -289,7 +272,7 @@ None
     - For the AI Core of Atlas inference products: for **half**, **channelSize** can be 4, 8, 16, N\*16+4, N\*16+8; for **int8_t**/**uint8_t**, **channelSize** can be 4, 8, 16, 32, N\*32+4, N\*32+8, N\*32+16; for **int4b_t**, **channelSize** can be 8, 16, 32, N\*64, N\*64+8, N\*64+16, N\*64+32. N is a positive integer.
     <!-- end id36 -->
 
-    <!-- npu="950,A3,910b,310b,x90" id37 -->
+    <!-- npu="950,A3,910b,310b" id37 -->
     - For Ascend 950PR&950DT products, Atlas A3 products, Atlas A2 products, Atlas 200I/500 A2 inference products, and Kirin X90 processor products: for uint32_t/int32_t/float, channelSize can be 4, N\*8, N\*8+4; for half/bfloat16, channelSize can be 4, 8, N\*16, N\*16 + 4, N\*16+8; for int8_t/uint8_t, channelSize can be 4, 8, 16, 32\*N, N\*32+4, N\*32+8, N\*32+16; for int4b_t, channelSize can be 8, 16, 32, N\*64, N\*64+8, N\*64+16, N\*64+32. N is a positive integer.
     <!-- end id37 -->
 

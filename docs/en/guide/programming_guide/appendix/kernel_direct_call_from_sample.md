@@ -172,7 +172,7 @@ The following code uses the add\_custom operator with a fixed shape as an exampl
     >```
     >- **kernel\_name**: name of the operator kernel function.
     >- **numBlocks**: specifies the number of cores on which the kernel function will be executed. Each core that executes the kernel function is assigned a logical ID, namely **block\_idx**, which can be obtained by calling [GetBlockIdx](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetBlockIdx.md) in the implementation of the kernel function.
-    >- **stream**, of the type aclrtStream, is used to maintain the execution order of some asynchronous operations, ensuring that they are executed on the device in the call order of the code in the application. For stream creation and other management APIs, see [Runtime API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md).
+    >- **stream**, of the type aclrtStream, is used to maintain the execution order of some asynchronous operations, ensuring that they are executed on the device in the call order of the code in the application. For stream creation and other management APIs, see [Runtime API](https://gitcode.com/cann/runtime/blob/9.3.0-beta.2/docs/en/api_ref/README.md).
     >- **argument list**: parameter list, which must be consistent with the parameter list of the kernel function.
 
 ## Writing the CMake Compilation Configuration File<a name="section185111259496"></a>

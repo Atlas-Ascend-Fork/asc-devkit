@@ -23,12 +23,6 @@
 <!-- npu="910" id18 -->
 - Atlas training products: Not supported
 <!-- end id18 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/sort_operations/TopK_res.md#id1 -->
 
 ## Description
@@ -91,14 +85,6 @@ TopK provides two different sorting algorithms, the MERGE\_SORT algorithm and th
             Atlas inference products use method 2.
             <!-- end id32 -->
 
-            <!-- npu="x90" id3 -->
-            Kirin X90 processor products adopt method 1.
-            <!-- end id3 -->
-
-            <!-- npu="9030" id4 -->
-            Kirin 9030 processor products adopt method 1.
-            <!-- end id4 -->
-
             -   Method 1: Use **CreateVecIndex** to generate indices from 0 to inner - 1.
             -   Method 2: Use **Arange** to generate indices from 0 to inner - 1.
 
@@ -120,14 +106,6 @@ TopK provides two different sorting algorithms, the MERGE\_SORT algorithm and th
             <!-- npu="310p" id36 -->
             Atlas inference products use method 2.
             <!-- end id36 -->
-
-            <!-- npu="x90" id5 -->
-            Kirin X90 processor products adopt method 1.
-            <!-- end id5 -->
-
-            <!-- npu="9030" id6 -->
-            Kirin 9030 processor products adopt method 1.
-            <!-- end id6 -->
 
             Method 1:
 
@@ -165,14 +143,6 @@ TopK provides two different sorting algorithms, the MERGE\_SORT algorithm and th
             <!-- npu="310p" id40 -->
             Atlas inference products use method 2.
             <!-- end id40 -->
-
-            <!-- npu="x90" id7 -->
-            Kirin X90 processor products adopt method 1.
-            <!-- end id7 -->
-
-            <!-- npu="9030" id8 -->
-            Kirin 9030 processor products adopt method 1.
-            <!-- end id8 -->
 
             -   Method 1: Use **CreateVecIndex** to generate indices from 0 to inner - 1.
             -   Method 2: Use **Arange** to generate indices from 0 to inner - 1.
@@ -249,7 +219,7 @@ Because the internal implementation of this API involves complex logical computa
 | T | Data type of the data to be sorted. For the data types supported by different models, see [Supported Data Types](#li197551749192811). |
 | isInitIndex | Whether to pass in the index of the input data.<br>**true** indicates that the index is passed in. When set to **true**, the index of the input data must be passed in through the **srcIndexLocal** parameter. For details, see the **srcIndexLocal** parameter description in Table 2.<br>**false** indicates that the index is not passed in, and the index output by the TopK API is unavailable. |
 | isHasfinish | The TopK API allows developers to specify, through the **finishLocal** parameter, that the sorting of certain rows is invalid. This template parameter controls whether to enable the above feature. **true** indicates enabled, and **false** indicates disabled.<br>Supported values in Normal mode: **true** / **false**.<br>Supported value in Small mode: **false**.<br>For the combined usage of the **isHasfinish** parameter and **finishLocal**, see the **finishLocal** parameter description in Table 2.<!-- npu="950" id19 --><br><br>For Ascend 950PR&950DT products, for the RADIX_SELECT algorithm, this parameter is reserved and not yet enabled. It is retained for future feature extension. Keep the default value.<!-- end id19 --> |
-| isReuseSrc | Whether the source operand is allowed to be modified. The default value is false.<!-- npu="950" id20 --><br>For Ascend 950PR&950DT products, this parameter takes effect only when the input data type is float. The values are as follows:<br>true: You allow the source operand to be overwritten. You can set this parameter to true to enable it. After it is enabled, the memory space of srcTensor is reused during internal computation of this API, saving some memory space.<br>false: The memory space of srcTensor is not reused during internal computation of this API.<!-- end id20 --><!-- npu="A3" id21 --><br>For Atlas A3 products, this parameter is reserved. Pass the default value false.<!-- end id21 --><!-- npu="910b" id22 --><br>For Atlas A2 products, this parameter is reserved. Pass the default value false.<!-- end id22 --><!-- npu="310p" id23 --><br>For the AI Core of Atlas inference products, this parameter is reserved. Pass the default value false.<!-- end id23 --><!-- npu="x90" id9 --><br>For Kirin X90 processor products, this parameter is reserved. Pass the default value false.<!-- end id9 --><!-- npu="9030" id10 --><br>For Kirin 9030 processor products, this parameter is reserved. Pass the default value false.<!-- end id10 --> |
+| isReuseSrc | Whether the source operand is allowed to be modified. The default value is false.<!-- npu="950" id20 --><br>For Ascend 950PR&950DT products, this parameter takes effect only when the input data type is float. The values are as follows:<br>true: You allow the source operand to be overwritten. You can set this parameter to true to enable it. After it is enabled, the memory space of srcTensor is reused during internal computation of this API, saving some memory space.<br>false: The memory space of srcTensor is not reused during internal computation of this API.<!-- end id20 --><!-- npu="A3" id21 --><br>For Atlas A3 products, this parameter is reserved. Pass the default value false.<!-- end id21 --><!-- npu="910b" id22 --><br>For Atlas A2 products, this parameter is reserved. Pass the default value false.<!-- end id22 --><!-- npu="310p" id23 --><br>For the AI Core of Atlas inference products, this parameter is reserved. Pass the default value false.<!-- end id23 --> |
 | topkMode | TopK mode selection. The values are as follows:<br>**TopKMode::TOPK_NORMAL**: Normal mode.<br>**TopKMode::TOPK_NSMALL**: Small mode. |
 | config | <!-- npu="950" id24 -->This parameter is supported only on Ascend 950PR&950DT products.<br><br><!-- end id24 -->Configuration related to TopK computation, including algorithm selection, obtaining maximum or minimum values, and whether to sort the results. This parameter is optional and of the **TopKConfig** type. Its specific definition is shown in the following code:<br>**algo**: The sorting algorithm to be selected. The default is the MERGE_SORT algorithm. Currently only the RADIX_SELECT algorithm is supported, and the user must explicitly specify **algo** as **TopKAlgo::RADIX_SELECT**.<br>**order**: Indicates whether to obtain the top k maximum values or the top k minimum values. The values are as follows: **UNSET**: Default value, implemented according to the configuration of the function parameter **isLargest**. When **isLargest** is **true**, the top k maximum values and their corresponding indices are obtained; when **isLargest** is **false**, the top k minimum values and their corresponding indices are obtained. **LARGEST**: Indicates obtaining the top k maximum values and their corresponding indices. When the value is **LARGEST**, the configuration of the function parameter **isLargest** does not take effect. **SMALLEST**: Indicates obtaining the top k minimum values and their corresponding indices. When the value is **SMALLEST**, the configuration of the function parameter **isLargest** does not take effect.<br>**sorted**: Indicates whether to sort the output results. When the value is **true**, the output results are sorted; when the value is **false**, the output results are not sorted.<br><br>The default value, **defaultTopKConfig**, of this parameter is **TopKAlgo::MERGE_SORT**, **TopKOrder::UNSET**, **true**. |
 
@@ -321,14 +291,6 @@ None
     <!-- npu="310p" id28 -->
     For the AI Core of Atlas inference products, the supported data types are half and float.
     <!-- end id28 -->
-
-    <!-- npu="x90" id11 -->
-    For Kirin X90 processor products, the supported data type is half.
-    <!-- end id11 -->
-
-    <!-- npu="9030" id12 -->
-    For Kirin 9030 processor products, the supported data type is half.
-    <!-- end id12 -->
 
 ## Examples<a name="section94691236101419"></a>
 

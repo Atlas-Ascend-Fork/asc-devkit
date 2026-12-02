@@ -27,18 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90 processor products: not supported
-<!-- end id8 -->
-<!-- npu="9020" id9 -->
-- Kirin9020 processor products: not supported
-<!-- end id9 -->
-<!-- npu="9030" id10 -->
-- Kirin9030 processor products: not supported
-<!-- end id10 -->
-<!-- npu="9050" id11 -->
-- Kirin9050 processor products: supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id1 -->
 
 ### Prototype With bias
@@ -64,18 +52,6 @@
 <!-- npu="910" id18 -->
 - Atlas training products: Not supported
 <!-- end id18 -->
-<!-- npu="x90" id19 -->
-- KirinX90 processor products: not supported
-<!-- end id19 -->
-<!-- npu="9020" id20 -->
-- Kirin9020 processor products: not supported
-<!-- end id20 -->
-<!-- npu="9030" id21 -->
-- Kirin9030 processor products: not supported
-<!-- end id21 -->
-<!-- npu="9050" id22 -->
-- Kirin9050 processor products: supported
-<!-- end id22 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id2 -->
 
 ## Function Description
@@ -89,21 +65,6 @@ The MmadFix API implements cube computation capabilities. Its mathematical expre
 $$
 C = A \times B + Bias
 $$
-
-<!-- npu="9050" id23 -->
-For Kirin9050 processor products:
-
-**Table 1** Description of cubes A, B, and C in cube computation
-
-| Cube computation logic | Physical location of cube computation | Dimension | Input/output data format | Data Type |
-| --- | --- | --- | --- | --- |
-| A | L1 Buffer | M x K | Nz | <a href="#zh_cn_topic_mmadfix_section5">Data type</a> |
-| B | L0B Buffer | K x N | Zn | <a href="#zh_cn_topic_mmadfix_section5">Data type</a> |
-| C | L1 Buffer | M x N, can be initialized with the bias cube Bias | Nz | <a href="#zh_cn_topic_mmadfix_section5">Data type</a> |
-
-The M and K dimensions of the matrix multiplication are configured through the SetMatrixPara API (MatrixParaParams parameter), and the N dimension is passed in via the n field of the mmadFixParams parameter. The computation result of the MmadFix API is written directly to the L1 Buffer, eliminating the process of moving the result out of the L0C Buffer in traditional matrix multiplication.
-<!-- end id23 -->
-
 
 ## Prototype
 

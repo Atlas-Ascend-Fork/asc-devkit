@@ -56,7 +56,7 @@
 
 头文件路径为：`"basic_api/kernel_operator_macro_intf.h"`。
 
-MmadFix接口是Ascend C面向昇腾AI芯片、Kirin处理器产品的矩阵乘核心计算接口，专为高性能算子开发设计，封装了矩阵乘计算能力，并支持量化（Quant）、激活（ReLU）、eltwise等后处理功能的融合，广泛用于神经网络层（如全连接层）、量化推理场景的算子开发。
+MmadFix接口是Ascend C面向AI处理器的矩阵乘核心计算接口，专为高性能算子开发设计，封装了矩阵乘计算能力，并支持量化（Quant）、激活（ReLU）、eltwise等后处理功能的融合，广泛用于神经网络层（如全连接层）、量化推理场景的算子开发。
 
 MmadFix接口实现矩阵乘计算能力，其数学表达式为：
 
@@ -170,7 +170,7 @@ __aicore__ inline MmadFixBitModeParams(const MmadFixParams& mmadFixParams);
 
 ## 数据类型<a id="zh_cn_topic_mmadfix_section5"></a>
 
-**表6** dst、left、right、bias支持的精度类型组合（Kirin9050处理器系列产品）
+**表6** dst、left、right、bias支持的精度类型组合
 
 | 左矩阵left type | 右矩阵right type | bias type | 结果矩阵dst type |
 | --- | --- | --- | --- |
@@ -190,51 +190,3 @@ __aicore__ inline MmadFixBitModeParams(const MmadFixParams& mmadFixParams);
 - 开启量化、激活、eltwise等后处理功能时，需配合SetFixPipeConfig等MacroCube系列接口完成对应参数（如量化参数地址、ReLU参数地址等）的配置。
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id4 -->
 
-## 调用示例
-
-```cpp
-// Kirin9050处理器系列产品矩阵乘示例：C = A x B + Bias
-// 输入：int8_t类型的左矩阵A（M x K）和右矩阵B（K x N），int32_t类型的Bias（1 x N）
-// 输出：int32_t类型的结果矩阵C（M x N）
-constexpr uint16_t m = 16;    // 左矩阵Height（M维度）
-constexpr uint16_t k = 128;   // 左矩阵Width、右矩阵Height（K维度）
-constexpr uint16_t n = 64;    // 右矩阵Width（N维度）
-
-// 左矩阵A位于L1 Buffer（A1），右矩阵B位于L0B Buffer（B2），
-// 结果矩阵C位于L1 Buffer（C1），Bias矩阵位于BT Buffer（C2）
-AscendC::TBuf<AscendC::TPosition::A1> leftBuf;
-AscendC::TBuf<AscendC::TPosition::B2> rightBuf;
-AscendC::TBuf<AscendC::TPosition::C1> dstBuf;
-AscendC::TBuf<AscendC::TPosition::C2> biasBuf;
-
-// 1. 配置矩阵乘的M/K维度信息（N维度通过MmadFixParams的n字段传入）
-AscendC::MatrixParaParams matrixParaParams(m, k, 0 /* groupK */);
-AscendC::SetMatrixPara(matrixParaParams);
-
-// 2. 配置MmadFix计算参数
-AscendC::MmadFixParams mmadFixParams;
-mmadFixParams.n = n;
-mmadFixParams.biasMatrixInitVal = true;    // 结果矩阵初始化为0
-mmadFixParams.biasMatrixBroadcast = true;  // Bias位于BT Buffer，沿M方向广播
-
-// 3. 执行矩阵乘：C = A x B + Bias
-AscendC::MmadFix(dstBuf.Get<int32_t>(), leftBuf.Get<int8_t>(), rightBuf.Get<int8_t>(),
-                 biasBuf.Get<int32_t>(), mmadFixParams);
-```
-
-使用MmadFixBitModeParams的调用方式（适用于scalar流水成为性能优化瓶颈的场景）：
-
-```cpp
-// 方式一：直接使用MmadFixParams对象构造MmadFixBitModeParams
-AscendC::MmadFixBitModeParams mmadFixBitModeParams(mmadFixParams);
-
-// 方式二：使用Set函数逐项配置参数（与方式一二选一）
-// AscendC::MmadFixBitModeParams mmadFixBitModeParams;
-// mmadFixBitModeParams.SetN(n);
-// mmadFixBitModeParams.SetBiasMatrixInitVal(true);
-// mmadFixBitModeParams.SetBiasMatrixBroadcast(true);
-
-AscendC::MmadFix(dstBuf.Get<int32_t>(), leftBuf.Get<int8_t>(), rightBuf.Get<int8_t>(),
-                 biasBuf.Get<int32_t>(), mmadFixBitModeParams);
-```
-<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id5 -->

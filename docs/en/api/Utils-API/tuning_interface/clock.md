@@ -23,12 +23,6 @@
 <!-- npu="910" id6 -->
 - Atlas training products: Not supported
 <!-- end id6 -->
-<!-- npu="x90" id7 -->
-- KirinX90 processor products: not supported
-<!-- end id7 -->
-<!-- npu="9030" id8 -->
-- Kirin9030 processor products: not supported
-<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/tuning_interface/clock_res.md#id1 -->
 
 ## Description

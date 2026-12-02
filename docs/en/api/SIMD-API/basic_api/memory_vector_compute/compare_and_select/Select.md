@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Select_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -82,14 +76,6 @@ Atlas inference products AI Core supports modes 0, 1, and 2.
 <!-- npu="910" id22 -->
 Atlas training products support only mode 0.
 <!-- end id22 -->
-
-<!-- npu="x90" id23 -->
-Kirin X90 processor products support modes 0, 1, and 2.
-<!-- end id23 -->
-
-<!-- npu="9030" id24 -->
-Kirin 9030 processor products support modes 0, 1, and 2.
-<!-- end id24 -->
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -204,14 +190,6 @@ Kirin 9030 processor products support modes 0, 1, and 2.
   <!-- npu="910" id30 -->
   - Atlas training products: the supported data types are half/float.
   <!-- end id30 -->
-    
-  <!-- npu="x90" id31 -->
-  - Kirin X90 processor products support the following data types: int8_t/uint8_t/int16_t/uint16_t/half/int32_t/uint32_t/float.
-  <!-- end id31 -->
-    
-  <!-- npu="9030" id32 -->
-  - Kirin 9030 processor products support the following data types: int8_t/uint8_t/int16_t/uint16_t/half/int32_t/uint32_t/float.
-    <!-- end id32 -->
 
 - The supported data types of U are: uint8_t, uint16_t, uint32_t, and uint64_t.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Select_res.md#id2 -->

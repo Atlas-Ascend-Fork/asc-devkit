@@ -254,7 +254,7 @@ The following provides some specific examples. Assume that address 0x10000 is on
 
 >[!NOTE] Note 
 >You can use the msOpProf tool to collect performance data related to the resource conflict ratio.
->For details about how to use the tool and the description of the resource conflict ratio performance data file, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md).
+>For details about how to use the tool and the description of the resource conflict ratio performance data file, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/26.2.0/docs/en/user_guide/msopprof_user_guide.md).
 
 ## How to Avoid Bank Conflicts<a name="section12501642143515"></a>
 

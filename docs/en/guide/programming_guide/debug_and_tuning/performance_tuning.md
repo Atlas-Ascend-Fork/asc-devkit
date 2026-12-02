@@ -6,7 +6,7 @@
 
 After an executable program is generated through compilation with the BiSheng Compiler, use the msOpProf tool to collect the performance data of Ascend C operators executed on the AI processor for fine-grained performance tuning.
 
-The [msOpProf tool](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md) provides two usage modes, msopprof and msopprof simulator, to help you locate anomalies in operator memory, operator code, and operator instructions, enabling comprehensive operator tuning. For details about the two usage modes, see Table 1.
+The [msOpProf tool](https://gitcode.com/Ascend/msopprof/blob/26.2.0/docs/en/user_guide/msopprof_user_guide.md) provides two usage modes, msopprof and msopprof simulator, to help you locate anomalies in operator memory, operator code, and operator instructions, enabling comprehensive operator tuning. For details about the two usage modes, see Table 1.
 
 **Table 1** Function description of msopprof and msopprof simulator
 
@@ -232,4 +232,4 @@ On non-Ascend devices, an executable program is generated after simulation compi
 | visualize_data.bin | File that visually presents information such as simulation pipeline diagrams and simulation hotspot functions.
 |trace.json | Simulation instruction pipeline diagram file, including the subfile of each core and the summary file of all cores. For details, see the instruction pipeline diagram and memory path throughput waveform diagram. |
 
-For more details, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md).
+For more details, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/26.2.0/docs/en/user_guide/msopprof_user_guide.md).

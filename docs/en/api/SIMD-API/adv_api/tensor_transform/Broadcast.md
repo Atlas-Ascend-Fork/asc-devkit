@@ -23,12 +23,6 @@
 <!-- npu="910" id10 -->
 - Atlas training products: Not supported
 <!-- end id10 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/tensor_transform/Broadcast_res.md#id1 -->
 
 ## Description
@@ -190,12 +184,6 @@ None
     <!-- npu="310p" id18 -->
     For the AI Core of Atlas inference products, the supported data types are int8\_t, uint8\_t, half, and float.
     <!-- end id18 -->
-    <!-- npu="x90" id3 -->
-    For Kirin X90 processor products, the supported data types are int8\_t, uint8\_t, half, and float.
-    <!-- end id3 -->
-    <!-- npu="9030" id4 -->
-    For Kirin 9030 processor products, the supported data types are int8\_t, uint8\_t, half, and float.
-    <!-- end id4 -->
 
 ## Examples
 

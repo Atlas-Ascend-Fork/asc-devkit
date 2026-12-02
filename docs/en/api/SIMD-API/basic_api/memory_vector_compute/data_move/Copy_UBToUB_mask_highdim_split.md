@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/Copy_UBToUB_mask_highdim_split_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000002567699435_section106841136114319"></a>
@@ -120,18 +114,6 @@ The supported data types of the source operand and the destination operand must 
 - Atlas 200I/500 A2 inference products, the supported data types are: int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float.
 
 <!-- end id13 -->
-
-<!-- npu="x90" id14 -->
-
-- Kirin X90 processor products support the following data types: int16_t, uint16_t, half, int32_t, uint32_t, and float.
-
-<!-- end id14 -->
-
-<!-- npu="9030" id15 -->
-
-- Kirin 9030 processor products support the following data types: int16_t, uint16_t, half, int32_t, uint32_t, and float.
-
-<!-- end id15 -->
 
 ## Return Value
 

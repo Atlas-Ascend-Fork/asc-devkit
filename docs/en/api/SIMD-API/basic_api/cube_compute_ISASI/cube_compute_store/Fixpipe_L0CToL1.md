@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToL1_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002511188540_section106841136114319"></a>
@@ -179,26 +173,6 @@ For the Atlas A2 products, the supported data type combinations are as follows:
 | int32_t | int8_t, uint8_t, half. |
 
 <!-- end id24 -->
-
-<!-- npu="x90" id25 -->
-For Kirin X90 processor products, the supported data type combinations are as follows:
-
-| source matrix (L0C Buffer) | destination matrix (L1 Buffer) |
-| ---------- | ---------- |
-| float | int8_t, half. |
-| int32_t | int8_t, half. |
-
-<!-- end id25 -->
-
-<!-- npu="9030" id26 -->
-For Kirin 9030 processor products, the supported data type combinations are as follows:
-
-| source matrix (L0C Buffer) | destination matrix (L1 Buffer) |
-| ---------- | ---------- |
-| float | half |
-| int32_t | half |
-
-<!-- end id26 -->
 
 ## Return Value
 

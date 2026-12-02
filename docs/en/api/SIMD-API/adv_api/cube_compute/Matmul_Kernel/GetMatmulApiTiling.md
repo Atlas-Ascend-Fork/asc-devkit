@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetMatmulApiTiling_res.md#id1 -->
 
 ## Description
@@ -60,7 +57,7 @@ __aicore__ constexpr MatmulApiStaticTiling GetMatmulApiTiling(const MatmulConfig
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| mmCFG | Input | The obtained [MatmulConfig](MatmulConfig.md#matmulconfig-params) template. <!-- npu="950" id8 --><br><br>For Ascend 950PR&950DT products, all templates support constantization: Norm, IBShare, and MDL templates. <!-- end id8 --><!-- npu="A3" id9 --><br><br>For Atlas A3 products, the templates that support constantization are: Norm and MDL templates. <!-- end id9 --><!-- npu="910b" id10 --><br><br>For Atlas A2 products, the templates that support constantization are: Norm and MDL templates. <!-- end id10 --><!-- npu="x90" id11 --><br><br>For Kirin X90 processor products, the templates that support constantization are: Norm and MDL templates. <!-- end id11 --> |
+| mmCFG | Input | The obtained [MatmulConfig](MatmulConfig.md#matmulconfig-params) template. <!-- npu="950" id8 --><br><br>For Ascend 950PR&950DT products, all templates support constantization: Norm, IBShare, and MDL templates. <!-- end id8 --><!-- npu="A3" id9 --><br><br>For Atlas A3 products, the templates that support constantization are: Norm and MDL templates. <!-- end id9 --><!-- npu="910b" id10 --><br><br>For Atlas A2 products, the templates that support constantization are: Norm and MDL templates. <!-- end id10 --> |
 | l1Size | Input | Available L1 size. The default value is L1_SIZE. |
 
 ## Return Value

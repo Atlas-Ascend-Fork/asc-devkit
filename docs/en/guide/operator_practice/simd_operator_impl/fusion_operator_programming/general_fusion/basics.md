@@ -3,7 +3,7 @@
 <!-- md-trans-meta sourceCommit=b6142b1cb0ae3dfa4b9063f8bd59db99b19fc426 translatedAt=2026-11-09T10:28:48.456Z pushedAt=2026-11-19T06:32:19.728Z nl=2 -->
 
 > [!NOTE] Note 
-> This section describes the theoretical background and development guidance of the MC² operator. Before learning this section, ensure that you have mastered the relevant knowledge in [Cube Programming](../../matrix_advanced_api/basics.md) and [HCCL Collective Communication Library](https://gitcode.com/cann/hccl/blob/master/docs/en/user_guide/README.md).
+> This section describes the theoretical background and development guidance of the MC² operator. Before learning this section, ensure that you have mastered the relevant knowledge in [Cube Programming](../../matrix_advanced_api/basics.md) and [HCCL Collective Communication Library](https://gitcode.com/cann/hccl/blob/9.3.0-beta.2/docs/en/user_guide/README.md).
 > The MC² operator generally supports the following products:
 >    <!-- npu="950" id1 -->
 >    - Ascend 950PR&950DT products

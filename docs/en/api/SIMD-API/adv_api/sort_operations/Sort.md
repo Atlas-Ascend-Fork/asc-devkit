@@ -23,12 +23,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: Not supported
 <!-- end id16 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/sort_operations/Sort_res.md#id1 -->
 
 ## Description
@@ -52,14 +46,6 @@
     <!-- npu="310p" id27 -->
     The AI Core of Atlas inference products adopts method 2.
     <!-- end id27 -->
-
-    <!-- npu="x90" id3 -->
-    Kirin X90 processor products adopt method 1.
-    <!-- end id3 -->
-
-    <!-- npu="9030" id4 -->
-    Kirin 9030 processor products adopt method 1.
-    <!-- end id4 -->
 
 -   Layout method 1:
 
@@ -183,7 +169,7 @@
 
     | Parameter | Description |
     | --- | --- |
-    | T | Data type of the operand. Supported data types: half, float. <!-- npu="x90" id5 --><br>    <br>Kirin X90 processor products support the data type half. <!-- end id5 --><!-- npu="9030" id6 --><br>    <br>Kirin 9030 processor products support the data type half. <!-- end id6 --> |
+    | T | Data type of the operand. Supported data types: half, float.  |
     | isFullSort | Whether to enable full sort mode. Full sort mode sorts all inputs in descending order. In non-full sort mode, refer to the repeatTime description in Table 2 for the sorting method. |
 
     **Table 2**  Parameters
@@ -194,7 +180,7 @@
     | concat | Input | Source operand, that is, score in the API description, with shape [n].<br>    <br>Type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and supported TPosition values are VECIN/VECCALC/VECOUT.<br>    <br>The start address of LocalTensor must be 32-byte aligned.<br>    <br>The data type of this source operand needs to be consistent with that of the destination operand. |
     | index | Input | Source operand, with shape [n].<br>    <br>Type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and supported TPosition values are VECIN/VECCALC/VECOUT.<br>    <br>The start address of LocalTensor must be 32-byte aligned.<br>    <br>This source operand is fixed as the uint32_t data type. |
     | tmp | Input | Temporary space. It is used to store intermediate variables during complex internal computations of the API and is provided by the developer. For how to obtain the temporary space size BufferSize, see [GetSortTmpSize](GetSortTmpSize.md). The data type is consistent with that of the source operand.<br>    <br>Type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and supported TPosition values are VECIN/VECCALC/VECOUT.<br>    <br>The start address of LocalTensor must be 32-byte aligned. |
-    | repeatTime | Input | Number of repeated iterations, of the int32_t type.<!-- npu="950" id17 --><br>    Ascend 950PR&950DT products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id17 --><!-- npu="A3" id18 --><br>    Atlas A3 products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id18 --><!-- npu="910b" id19 --><br> Atlas A2 products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id19 --><!-- npu="310p" id20 --><br>AI Core of Atlas inference products: Each iteration sorts 16 region proposals. In the next iteration, concat and dst each skip 16 region proposals. Value range: repeatTime∈[0,255].<!-- end id20 --><!-- npu="x90" id7 --><br>Kirin X90 processor products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id7 --><!-- npu="9030" id8 --><br>Kirin 9030 processor products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id8 --> |
+    | repeatTime | Input | Number of repeated iterations, of the int32_t type.<!-- npu="950" id17 --><br>    Ascend 950PR&950DT products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id17 --><!-- npu="A3" id18 --><br>    Atlas A3 products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id18 --><!-- npu="910b" id19 --><br> Atlas A2 products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id19 --><!-- npu="310p" id20 --><br>AI Core of Atlas inference products: Each iteration sorts 16 region proposals. In the next iteration, concat and dst each skip 16 region proposals. Value range: repeatTime∈[0,255].<!-- end id20 --> |
 
 -   Corresponding to the function prototype with SortConfig.
 
@@ -264,14 +250,6 @@ None
     <!-- npu="A3" id23 -->
     Atlas A3 products
     <!-- end id23 -->
-
-    <!-- npu="x90" id9 -->
-    Kirin X90 processor products
-    <!-- end id9 -->
-
-    <!-- npu="9030" id10 -->
-    Kirin 9030 processor products
-    <!-- end id10 -->
 
     ```
     // sortedLocal: Sort result.

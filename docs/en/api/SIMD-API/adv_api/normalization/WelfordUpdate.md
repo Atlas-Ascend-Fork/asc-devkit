@@ -23,15 +23,6 @@
 <!-- npu="910" id6 -->
 - Atlas training products: Not supported
 <!-- end id6 -->
-<!-- npu="kirin1" id12 -->
-- KirinDev0001 processor products: Supported
-<!-- end id12 -->
-<!-- npu="kirin2" id13 -->
-- KirinDev0002 processor products: Supported
-<!-- end id13 -->
-<!-- npu="kirin3" id14 -->
-- KirinDev0003 processor products: Supported
-<!-- end id14 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/normalization/WelfordUpdate_res.md#id1 -->
 
 ## Description
