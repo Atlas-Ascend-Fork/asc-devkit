@@ -72,6 +72,7 @@ set(CCU_INCLUDE_LIST
     ${HCCL_CC_SRC_DIR}/ops/all_gather/template
     ${HCCL_CC_SRC_DIR}/ops/all_gather/template/ccu
     ${HCCL_CC_SRC_DIR}/ops/all_reduce
+    ${HCCL_CC_SRC_DIR}/ops/all_reduce/executor
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/selector
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu
@@ -128,6 +129,9 @@ add_executable(${CCU_UT_TARGET}
     # Source under test (minimal impl dependencies)
     ${HCCL_CC_SRC_DIR}/common/hccl_mc2.cc
     ${HCCL_CC_SRC_DIR}/common/hccl_alloc_ctx_res.cc
+    # Shared resource allocation references the NHR symmetric-memory helper.
+    ${HCCL_CC_SRC_DIR}/ops/all_reduce/executor/all_reduce_nhr_multilink_utils.cc
+    ${HCCL_CC_SRC_DIR}/ops/op_common/executor/channel/channel_request.cc
     # external_alg 链：hccl_alloc_ctx_res 改造后引用 parser/resolver 符号；
     # topo_pattern.cc 的 kMatchSelectorBase 需要 AutoSelectorBase 的 vtable（key function Select 在
     # auto_selector_base.cc）

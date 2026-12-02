@@ -66,6 +66,10 @@ set(HCCL_SELECTOR_PRODUCT_SOURCES
     # executor 注册项经 vtable 急切实例化引用 sliced 模板 out-of-line 虚函数符号，必须编入
     ${HCCL_CC_SRC_DIR}/ops/all_to_all_v/template/ccu/ccu_temp_all_to_all_mesh1d_multi_jetty.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/selector/all_reduce_auto_selector.cc
+    ${HCCL_CC_SRC_DIR}/ops/all_reduce/executor/ins_v2_all_reduce_nhr_multilink_executor.cc
+    ${HCCL_CC_SRC_DIR}/ops/all_reduce/executor/topo_match_all_reduce_nhr_multilink.cc
+    ${HCCL_CC_SRC_DIR}/ops/all_reduce/executor/all_reduce_nhr_multilink_utils.cc
+    ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/aicpu/ins_temp_all_reduce_nhr_multilink.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/executor/ins_v2_all_reduce_sole_executor.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/ccu_temp_kfc_all_reduce_mesh_1D_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_mesh1d_mem2mem.cc

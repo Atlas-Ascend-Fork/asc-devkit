@@ -8,6 +8,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 target_sources(mc2_client PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/ins_temp_all_reduce_nhr_multilink.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/ins_temp_all_reduce_mesh_1D_two_shot.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/ins_temp_all_reduce_mesh_1D_one_shot.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/ins_temp_all_reduce_aicpu_reduce_nhr.cc

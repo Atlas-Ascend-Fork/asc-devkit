@@ -148,6 +148,27 @@ std::set<std::string> SelectorPicks(
 // 特定 r 自然掏空的忠实转录（AR TwoShot r=1 档 (8MB,4MB]、RS Chunk 相交支 r≥19 档（r³·256KB>
 // 1536MB 分界；r≥32 是 AR ChunkTwoShot 的 4GB 分界），见各数组注释），单点 topo
 // 断真会误伤；"全 r 皆空"的病态合取由 RegisteredLenConjunctionsSatisfiableSomewhere 守门
+// MultiLink metadata describes forced executable eligibility. Project it onto the normal
+// selector window here; test the broader forced eligibility separately below.
+bool AllReduceNhrMultiLinkDefaultWindow(const TopoInfoWithNetLayerDetails& topo)
+{
+    if (topo.hostDpuOnly) {
+        return false;
+    }
+    if (topo.topoLevelNums == 1) {
+        return true;
+    }
+    constexpr u32 pipelineModuleDevices = 8;
+    constexpr u32 threeLevels = 3;
+    const bool symmetric = topo.level0Symmetric && topo.level1Symmetric;
+    if (symmetric && topo.topLevelUboe &&
+        (topo.deviceNumPerModule == pipelineModuleDevices || topo.topoLevelNums == threeLevels)) {
+        return false;
+    }
+    return !topo.Level1Nhr && !topo.netLayerDetails.localNetInsSizeOfLayer.empty() &&
+           topo.netLayerDetails.localNetInsSizeOfLayer[0] != 1;
+}
+
 std::set<std::string> PatternMatches(
     HcclCMDType cmd, AlgEngine engine, const TopoInfoWithNetLayerDetails& topo, u64 dataLen, HcclDataType dataType,
     HcclReduceOp reduceOp)
@@ -155,6 +176,9 @@ std::set<std::string> PatternMatches(
     std::set<std::string> hits;
     for (const AlgMetaRow& row : AlgMetaRegistry::Instance().GetAll()) {
         if (row.cmd != cmd || row.meta.engine != engine || kHandwrittenVariants.count(row.registeredName) != 0) {
+            continue;
+        }
+        if (row.registeredName == "AicpuAllReduceSoleNHRMultiLink" && !AllReduceNhrMultiLinkDefaultWindow(topo)) {
             continue;
         }
         bool anyHit = false;
@@ -942,6 +966,8 @@ TEST(PatternDifferential, MultiLevelClosExcludeEFPaths)
 //     与链不符（该链的实例数读点不经 Nhr 门，属"从无门可漏写"形态）。
 TEST(PatternDifferential, ChainOrderInvariants)
 {
+    // New AR metadata is forced eligibility: it deliberately has no normal-priority instance gate.
+    NO_INST_CONSTRAINT(kAicpuAllReduceSoleNHRMultiLinkPatterns);
     // RS AICPU（reduce_scatter_auto_selector.cc :433 → :436 → :439/:460）
     INST_BELOW_BOTH_NHR_GATES(kInsReduceScatterNHRPatterns);
     INST_BELOW_BOTH_NHR_GATES(kInsReduceScatterParallelMesh1DNHRPatterns);
@@ -1013,7 +1039,7 @@ TEST(PatternDifferential, ChainOrderInvariants)
     NO_INST_CONSTRAINT(kInsReduceScatterSequenceMeshMeshDPUPatterns);
 }
 
-// 计数锚运行时复述：四族 56 数组（AG 15 / AR 10 / RS 18 / A2A 13，include 后实际清单
+// 计数锚运行时复述：四族 57 数组（AG 15 / AR 11 / RS 18 / A2A 13，include 后实际清单
 // 全列），N 与各 *alg_patterns.h 的 static_assert 一字不差。static_assert 已在本 TU 编译期
 // 把关，运行期复述的增量价值：①单一清单面——新增数组漏挂 static_assert 时本清单可见缺口；
 // ②条数与本文件模式遍历（PatternMatches 走注册表 patternCount）数值同源，防注册表侧
@@ -1037,7 +1063,8 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherConcurMeshNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherParallelMeshNHRMultiLinkPatterns, 1);
 
-    // AR（10 数组）
+    // AR（11 数组，包含 AICPU、CCU 两个 MultiLink 数组）
+    EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRPatterns, 41);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceParallelMeshNHRPatterns, 7);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshOneShotPatterns, 9);
@@ -1270,8 +1297,7 @@ TEST(PatternDifferential, OneLevelClosAndA2AFaces)
     const TopoInfoWithNetLayerDetails ubxEqual8 = MakeUbxEqualTopo(8U);
     const TopoInfoWithNetLayerDetails ubxPcieConn = MakeUbxCountTopo(4U, 4U, 4U, true);
 
-    // 单层 CLOS：四族 AICPU/CCU 的 CLOS 支（AR AICPU 普通点 NOT_MATCH 双空、特殊点
-    // 只剩 special 的 AicpuReduce——SoleNHRMultiLink 未迁移）
+    // 单层 CLOS：AR 普通点命中新增 MultiLink，特殊点继续命中既有 AicpuReduce。
     ExpectDifferential(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::CCU, clos1, k256KB, "clos1·RS·CCU·256KB");
     ExpectDifferential(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::AICPU, clos1, k256KB, "clos1·RS·AICPU·256KB");
     ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, clos1, k256KB, "clos1·AG·CCU·256KB");
@@ -1333,6 +1359,36 @@ const std::set<std::string> kTestFixtureNames = {
 // 表是手写 switch 映射，新增注册维度若漏改任一函数，差分矩阵该维度将静默双空集
 // （expected == actual == {} 恒绿假象）——本 TEST 把遗漏从恒绿假象升级为对账报错，与
 // 分派表注释区的更新义务锚互为印证
+TEST(PatternDifferential, AllReduceNhrMultiLinkEligibilityAndSelectorPriority)
+{
+    constexpr char target[] = "AicpuAllReduceSoleNHRMultiLink";
+    const auto* meta = AlgMetaRegistry::Instance().Get(HCCL_CMD_ALLREDUCE, target);
+    ASSERT_NE(meta, nullptr);
+    TopoInfoWithNetLayerDetails topo = MakeOneLevelClosTopo(8U);
+    const TopoPattern& eligible = kAicpuAllReduceSoleNHRMultiLinkPatterns[0];
+    for (u32 levels : {1U, 2U, 3U}) {
+        topo.topoLevelNums = levels;
+        EXPECT_TRUE(MatchOne(eligible, topo, k256KB, k256KB, HCCL_DATA_TYPE_FP32, HCCL_REDUCE_SUM));
+        EXPECT_FALSE(MatchOne(eligible, topo, k256KB, k256KB, HCCL_DATA_TYPE_INT64, HCCL_REDUCE_SUM));
+        EXPECT_FALSE(MatchOne(eligible, topo, k256KB, k256KB, HCCL_DATA_TYPE_UINT64, HCCL_REDUCE_SUM));
+        EXPECT_FALSE(MatchOne(eligible, topo, k256KB, k256KB, HCCL_DATA_TYPE_FP64, HCCL_REDUCE_SUM));
+        EXPECT_FALSE(MatchOne(eligible, topo, k256KB, k256KB, HCCL_DATA_TYPE_FP32, HCCL_REDUCE_PROD));
+    }
+    topo.topoLevelNums = 4;
+    EXPECT_FALSE(MatchOne(eligible, topo, k256KB, k256KB, HCCL_DATA_TYPE_FP32, HCCL_REDUCE_SUM));
+    topo.topoLevelNums = 2;
+    topo.Level1Nhr = true;
+    // Level1Nhr affects normal priority, while explicit MultiLink remains eligible.
+    EXPECT_TRUE(MatchOne(eligible, topo, k256KB, k256KB, HCCL_DATA_TYPE_FP32, HCCL_REDUCE_SUM));
+    const auto picked = SelectorPicks(
+        HCCL_CMD_ALLREDUCE, AlgEngine::AICPU, topo, k256KB / sizeof(float), HCCL_DATA_TYPE_FP32, HCCL_REDUCE_SUM);
+    EXPECT_EQ(picked.count("AicpuAllReduceSoleNHR"), 1U);
+    EXPECT_EQ(picked.count(target), 0U);
+    topo.Level1Nhr = false;
+    topo.level0PcieMix = true;
+    EXPECT_FALSE(MatchOne(eligible, topo, k256KB, k256KB, HCCL_DATA_TYPE_FP32, HCCL_REDUCE_SUM));
+}
+
 TEST(PatternDifferential, DispatchTableCoversRegisteredDimensions)
 {
     std::set<HcclCMDType> cmds;
@@ -1547,20 +1603,17 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // 义务|L244 | AicpuAllReduceSoleMeshOneShot                              | ErrataAr2L,ErrataArMesh
 // 义务|L254 | AicpuAllReduceSoleMeshChunkTwoShot                         | EngineLenCombos,ErrataAr2L,ErrataArMesh
 // 义务|L256 | AicpuAllReduceSoleMeshTwoShot                              | EngineLenCombos,ErrataAr2L,ErrataArMesh
-// 义务|L260 | AicpuAllReduceSoleNHRAicpuReduce                           | ClosA2A
-// 义务|L271 | AicpuAllReduceSoleMeshOneShot|AicpuAllReduceSoleMeshTwoSho | UbxFaces
-// 义务|L274 | AicpuAllReduceSoleMeshOneShot                              | UbxFaces
-// 义务|L276 | AicpuAllReduceSoleMeshChunkTwoShot                         | UbxFaces
-// 义务|L278 | AicpuAllReduceSoleMeshTwoShot                              | UbxFaces
-// 义务|L290 | AicpuAllreduceParallelMeshNHRPcie|AicpuAllReducePipeLinePc | UbxFaces
-// 豁免|L350 | CcuSchedAllReduceSoleNHR(未注册)                              | -
-// 豁免|L360 | CcuSchedAllReduceSoleNHR(未注册)                              | -
-// 豁免|L372 | CcuSchedAllReduceSequenceMeshMesh(未注册)                     | RankScan
-// 豁免|L381 | CcuSchedAllReduceSequenceMeshMesh(未注册)                     | RankScan
-// 义务|L391 | CcuSchedAllReduceSoleMesh                                  | RankScan
-// 豁免|L398 | CcuSchedAllReduceSequenceMeshMesh(未注册)                     | -
-// 豁免|L414 | CcuSchedAllReduceParallelMeshNHR(未注册)                      | -
-// 豁免|L425 | CcuSchedAllReduceSoleNHR(未注册)                              | -
+// 义务|新增 CLOS 两支 | AicpuAllReduceSoleNHRMultiLink |
+// ClosEF,ClosA2A,AllReduceNhrMultiLinkEligibilityAndSelectorPriority 义务|L260 | AicpuAllReduceSoleNHRAicpuReduce |
+// ClosA2A 义务|L271 | AicpuAllReduceSoleMeshOneShot|AicpuAllReduceSoleMeshTwoSho | UbxFaces 义务|L274 |
+// AicpuAllReduceSoleMeshOneShot                              | UbxFaces 义务|L276 | AicpuAllReduceSoleMeshChunkTwoShot
+// | UbxFaces 义务|L278 | AicpuAllReduceSoleMeshTwoShot                              | UbxFaces 义务|L290 |
+// AicpuAllreduceParallelMeshNHRPcie|AicpuAllReducePipeLinePc | UbxFaces 豁免|L350 | CcuSchedAllReduceSoleNHR(未注册) |
+// - 豁免|L360 | CcuSchedAllReduceSoleNHR(未注册)                              | - 豁免|L372 |
+// CcuSchedAllReduceSequenceMeshMesh(未注册)                     | RankScan 豁免|L381 |
+// CcuSchedAllReduceSequenceMeshMesh(未注册)                     | RankScan 义务|L391 | CcuSchedAllReduceSoleMesh |
+// RankScan 豁免|L398 | CcuSchedAllReduceSequenceMeshMesh(未注册)                     | - 豁免|L414 |
+// CcuSchedAllReduceParallelMeshNHR(未注册)                      | - 豁免|L425 | CcuSchedAllReduceSoleNHR(未注册) | -
 // 豁免|L479 | CcuSchedAllReduceSoleNHR(未注册)                              | -
 // 豁免|L515 | CcuSchedAllReduceSoleMesh2Die|CcuSchedAllReduceSequenceMes | -
 // 义务|L524 | CcuSchedAllReduceSoleMesh                                  | EngineLenCombos,ErrataCcu,UbxFaces

@@ -11,6 +11,7 @@
 #include <cstring>
 
 #include "hccl_alloc_ctx_res.h"
+#include "all_reduce_nhr_multilink_utils.h"
 #include "adapter_acl.h"
 #include "mc2_server_debug_config.h"
 #include "external_alg_resolver.h"
@@ -1005,6 +1006,9 @@ HcclResult GetOpParamResCtx(
     CHK_PTR_NULL(topoInfo);
     CHK_PTR_NULL(resCtxOut);
     *resCtxOut = nullptr;
+    if (opParam.opType == HcclCMDType::HCCL_CMD_ALLREDUCE && algName == "AicpuAllReduceSoleNHRMultiLink") {
+        CHK_RET(RefreshAllReduceNHRMultiLinkSymmetricMemory(opParam, *topoInfo));
+    }
     bool useCannResCtx = UseCannBridge(opParam);
     std::unique_ptr<InsCollAlgBase> executor = nullptr;
     if (useCannResCtx) {

@@ -254,6 +254,10 @@ if(PRODUCT_SIDE STREQUAL "device")
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/template/aicpu/ins_temp_all_to_all_v_pairwise.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/template/aicpu/ins_temp_ubx_all_to_all_v_mesh_1D.cc
 
+        ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_reduce/executor/ins_v2_all_reduce_nhr_multilink_executor.cc
+        ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_reduce/executor/topo_match_all_reduce_nhr_multilink.cc
+        ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_reduce/executor/all_reduce_nhr_multilink_utils.cc
+        ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_reduce/template/aicpu/ins_temp_all_reduce_nhr_multilink.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_reduce/executor/ins_v2_all_reduce_sole_executor.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_reduce/executor/ins_v2_all_reduce_parallel_executor.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_reduce/executor/ins_v2_all_reduce_omnipipe_executor.cc
@@ -300,6 +304,7 @@ if(PRODUCT_SIDE STREQUAL "device")
     target_link_libraries(mc2_server PRIVATE
         -Wl,--no-as-needed
         mc2_kernel_compat
+        dl
         mmpa
         $<BUILD_INTERFACE:acl_rt_headers>
         $<BUILD_INTERFACE:error_manager_headers>
@@ -385,6 +390,7 @@ if(NOT KERNEL_MODE AND PRODUCT_SIDE STREQUAL "host")
         $<BUILD_INTERFACE:runtime_headers>
         $<BUILD_INTERFACE:error_manager_headers>
         acl_rt
+        dl
     )
 
 
