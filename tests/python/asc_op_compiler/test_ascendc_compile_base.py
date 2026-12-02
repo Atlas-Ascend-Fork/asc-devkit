@@ -81,13 +81,16 @@ class TestAscendCCompileBase(unittest.TestCase):
             subprocess, "run", return_value=result
         ) as mock_run, mock.patch.object(
             os, "listdir", return_value=["sk_z.o", "notes.txt", "sk_a.o"]
-        ), mock.patch.object(os, "makedirs"), mock.patch.object(os, "getpid", return_value=123):
+        ), mock.patch.object(os, "makedirs"), mock.patch.object(os, "getpid", return_value=123), mock.patch.object(
+            CommonUtility, "is_v220", return_value=False
+        ):
             link_sk_norm_combine("kernel.o", "norm.o", "sk_bind.o", "meta_info.o", "compile.log")
 
         relocatable_link_cmd = mock_run.call_args_list[1].args[0]
+        self.assertIn("--HiIPU-disable-vf-reorder", relocatable_link_cmd)
         self.assertEqual(relocatable_link_cmd.count("meta_info.o"), 1)
         self.assertEqual(
-            relocatable_link_cmd[4:],
+            relocatable_link_cmd[5:],
             ["norm.o", "sk_bind.o", "temp_extract_123/sk_a.o", "temp_extract_123/sk_z.o", "meta_info.o"],
         )
 
@@ -97,10 +100,13 @@ class TestAscendCCompileBase(unittest.TestCase):
             subprocess, "run", return_value=result
         ) as mock_run, mock.patch.object(
             os, "listdir", return_value=["sk_z.o", "notes.txt", "sk_a.o"]
-        ), mock.patch.object(os, "makedirs"), mock.patch.object(os, "getpid", return_value=123):
+        ), mock.patch.object(os, "makedirs"), mock.patch.object(os, "getpid", return_value=123), mock.patch.object(
+            CommonUtility, "is_v220", return_value=True
+        ):
             link_sk_norm_combine("kernel.o", "norm.o", "sk_bind.o", "", "compile.log")
 
         relocatable_link_cmd = mock_run.call_args_list[1].args[0]
+        self.assertNotIn("--HiIPU-disable-vf-reorder", relocatable_link_cmd)
         self.assertEqual(
             relocatable_link_cmd[4:], ["norm.o", "sk_bind.o", "temp_extract_123/sk_a.o", "temp_extract_123/sk_z.o"]
         )

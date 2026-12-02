@@ -229,6 +229,8 @@ def link_sk_norm_combine(sk_bin_file, norm_bin_file, sk_bind_dst_file, meta_file
         # Step 2: 将解压的 .o 文件、norm_bin_file、sk_bind_dst_file 和可选的 meta_file_path 合并
         merged_obj = os.path.join(temp_extract_dir, "merged_sk_norm_bind.o")
         link_cmd = [CCECInfo.get_exe("ld.lld"), "-r", "-o", merged_obj]
+        if not CommonUtility.is_v220():
+            link_cmd.append("--HiIPU-disable-vf-reorder")
         link_cmd.extend([norm_bin_file, sk_bind_dst_file])
         link_cmd.extend(extracted_objs)
         if meta_file_path:
