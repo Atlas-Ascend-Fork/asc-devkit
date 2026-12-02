@@ -1097,3 +1097,61 @@
 - [asc_mrgsort4_sync（废弃）](../SIMD-API/c_api/deprecated_interface/asc_mrgsort4_sync_deprecated.md)接口
 
     `asc_mrgsort4_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/vector_compute/vector_sort/asc_mrgsort4.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
+
+## 高阶API
+
+### AIN通信类
+
+AIN通信类接口命名已调整，命名空间由`AscendC`调整为`asc`，原接口名后续版本会废弃，请使用对应新接口。
+
+- `Ain（废弃）`类
+
+    `Ain`类后续版本会废弃，请使用[ain](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/ain.md)类。
+
+- `Put（废弃）`接口
+
+    此接口后续版本会废弃，请使用[put](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/put.md)接口。
+
+- `PutValue（废弃）`接口
+
+    此接口后续版本会废弃，请使用[put_value](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/put_value.md)接口。
+
+- `Get（废弃）`接口
+
+    此接口后续版本会废弃，请使用[get](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/get.md)接口。
+
+- `Flush（废弃）`接口
+
+    此接口后续版本会废弃，请使用[flush](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/flush.md)接口。
+
+- `FlushAsync（废弃）`接口
+
+    此接口后续版本会废弃，请使用[flush_async](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/flush_async.md)接口。
+
+- `Wait（废弃）`接口
+
+    此接口后续版本会废弃，请使用[wait](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/wait.md)接口。
+
+- `Signal（废弃）`接口
+
+    此接口后续版本会废弃，请使用[signal](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/signal.md)接口。
+
+- `ReadSignal（废弃）`接口
+
+    此接口后续版本会废弃，请使用[read_signal](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/read_signal.md)接口。
+
+- `WaitSignal（废弃）`接口
+
+    此接口后续版本会废弃，请使用[wait_signal](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/wait_signal.md)接口。
+
+- `AinBarrierSession（废弃）`类
+
+    `AinBarrierSession`类后续版本会废弃，请使用[ain_barrier_session](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/ain_barrier_session.md)类。
+
+- `Sync（废弃）`接口
+
+    此接口后续版本会废弃，请使用[sync](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/sync.md)接口。
+
+- `GetPeerPointer（废弃）`接口
+
+    此接口后续版本会废弃，请使用[get_peer_pointer](https://gitcode.com/cann/asc-comm/blob/9.3.0-beta.2/docs/zh/api/aicore/ain/get_peer_pointer.md)接口。
