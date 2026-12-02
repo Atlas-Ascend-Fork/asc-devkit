@@ -76,6 +76,8 @@ constexpr uint8_t ASC_L3D_RPT_B_DST_STRIDE_K_SHIFT = 32;
 
 constexpr uint8_t ASC_L3D_RPT_B_DST_START_POS_M_SHIFT = 48;
 
+constexpr uint8_t ASC_COPY_L12FB_BURST_SIZE_BYTES = 64;
+
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ bfloat16_t* dst, __cbuf__ bfloat16_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
     uint16_t m_start_pt, uint8_t stride_w, uint8_t stride_h, uint8_t filter_w, uint8_t filter_h,
@@ -1076,7 +1078,7 @@ __aicore__ inline void asc_copy_l12fb(
 
 __aicore__ inline void asc_copy_l12fb(__fbuf__ void* dst, __cbuf__ void* src, uint32_t size)
 {
-    asc_copy_l12fb(dst, src, 1, size / ASC_C_API_ONE_DATABLOCK_SIZE, 0, 0);
+    asc_copy_l12fb(dst, src, 1, size / ASC_COPY_L12FB_BURST_SIZE_BYTES, 0, 0);
 }
 
 __aicore__ inline void asc_copy_l12bt(

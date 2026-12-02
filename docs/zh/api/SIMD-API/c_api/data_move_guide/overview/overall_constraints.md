@@ -29,7 +29,7 @@ NPU架构版本3510各存储单元的架构基线对齐如下表所示。
 
 数据搬运参数常见以下单位：
 
-- `size`通常以字节为单位，但`asc_copy_ub2ub`、`asc_copy_ub2l1`、`asc_copy_l12bt`和`asc_copy_l12fb`等接口会按32字节粒度处理，不对齐部分可能被向下截断。
+- `size`通常以字节为单位，但`asc_copy_ub2ub`、`asc_copy_ub2l1`、`asc_copy_l12bt`等接口会按32字节粒度处理，不对齐部分可能被向下截断。
 - `burst_len`、`len_burst`可能以字节、32字节DataBlock、64字节或512字节分形为单位。
 - `src_stride`、`dst_stride`可能表示相邻数据块**起始地址之间**的距离；`src_gap`、`dst_gap`通常表示前一数据块**结束地址到下一数据块起始地址**的间隔。
 - L1到L0A/L0B二维搬运中的行列起始位置和步长分别可能以16个元素、32字节或512字节分形为单位。
