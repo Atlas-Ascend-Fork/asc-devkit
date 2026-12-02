@@ -158,7 +158,7 @@
 | dump文件夹 | 原始仿真生成的dump数据存放文件夹。 |
 | core*_code_exe.csv | 代码行耗时，*代表0~n核，以便用户快速确定编写的代码中最耗时的部分，可参考代码行耗时数据文件。 |
 | core*_instr_exe.csv|  代码指令详细信息，*代表0~n核，以便用户快速确定最耗时的指令，可参考代码指令信息文件。 |
-| visualize_data.bin | 仿真流水图和仿真热点函数等信息可视化呈现文件。
+| visualize_data.bin | 仿真流水图和仿真热点函数等信息可视化呈现文件。 |
 |trace.json | 仿真指令流水图文件，包括每个核的子文件以及全部核的汇总文件，可参考指令流水图和内存通路吞吐率波形图。 |
 
 更多详细的信息可以参考[《msOpProf用户指南》](https://gitcode.com/Ascend/msopprof/blob/master/docs/zh/user_guide/msopprof_user_guide.md)。
