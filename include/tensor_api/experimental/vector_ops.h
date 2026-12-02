@@ -21,6 +21,9 @@
 #define INCLUDE_TENSOR_API_EXPERIMENTAL_VECTOR_OPS_H
 
 #include "tensor_api/tensor.h"
+#include "version/asc_devkit_version.h"
+
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 #include "tensor_api/experimental/arch/vector/defs/reg_enum.h"
 #include "tensor_api/experimental/arch/vector/defs/register_tensor.h"
 #include "tensor_api/experimental/arch/vector/memory/register_load.h"
@@ -39,6 +42,28 @@
 #include "tensor_api/experimental/arch/vector/compute/register_histogram.h"
 #include "tensor_api/experimental/arch/vector/compute/register_index.h"
 #include "tensor_api/experimental/arch/vector/control/register_sync.h"
+#else
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#include "tensor_api/experimental/arch/vector/defs/reg_enum.h"
+#include "tensor_api/experimental/arch/vector/defs/register_tensor.h"
+#include "tensor_api/experimental/arch/vector/memory/register_load.h"
+#include "tensor_api/experimental/arch/vector/memory/register_store.h"
+#include "tensor_api/experimental/arch/vector/compute/register_copy.h"
+#include "tensor_api/experimental/arch/vector/compute/register_arith.h"
+#include "tensor_api/experimental/arch/vector/compute/register_logic.h"
+#include "tensor_api/experimental/arch/vector/compute/register_compare.h"
+#include "tensor_api/experimental/arch/vector/compute/register_fused.h"
+#include "tensor_api/experimental/arch/vector/compute/register_convert.h"
+#include "tensor_api/experimental/arch/vector/compute/register_broadcast.h"
+#include "tensor_api/experimental/arch/vector/compute/register_permute_select.h"
+#include "tensor_api/experimental/arch/vector/compute/register_gather.h"
+#include "tensor_api/experimental/arch/vector/compute/register_mask.h"
+#include "tensor_api/experimental/arch/vector/compute/register_reduce.h"
+#include "tensor_api/experimental/arch/vector/compute/register_histogram.h"
+#include "tensor_api/experimental/arch/vector/compute/register_index.h"
+#include "tensor_api/experimental/arch/vector/control/register_sync.h"
+#endif
+#endif
 
 #endif // INCLUDE_TENSOR_API_EXPERIMENTAL_VECTOR_OPS_H
 

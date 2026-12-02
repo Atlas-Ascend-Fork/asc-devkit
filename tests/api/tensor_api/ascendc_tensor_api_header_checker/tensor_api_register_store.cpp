@@ -13,9 +13,9 @@
 #endif
 #include "tensor_api/experimental/arch/vector/memory/register_store.h"
 
-#if defined(__NPU_ARCH__) && \
+#if defined(__NPU_ARCH__) &&                                                                    \
     ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201 && ASC_DEVKIT_VERSION_NUM >= 90300000)) && \
-    !defined(IMPL_TENSOR_API_EXPERIMENTAL_ARCH_VECTOR_REGISTER_STORE_ALIGN_IMPL_H)
+    !defined(IMPL_TENSOR_API_EXPERIMENTAL_ARCH_VECTOR_MEMORY_REGISTER_STORE_ALIGN_IMPL_H)
 #error register data store implementation is missing for the target architecture
 #endif
 

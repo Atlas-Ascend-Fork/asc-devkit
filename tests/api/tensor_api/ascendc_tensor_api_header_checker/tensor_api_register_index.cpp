@@ -14,7 +14,7 @@
 #include "tensor_api/experimental/arch/vector/compute/register_index.h"
 
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) && \
-    !defined(IMPL_TENSOR_API_EXPERIMENTAL_ARCH_VECTOR_REGISTER_INDEX_IMPL_H)
+    !defined(IMPL_TENSOR_API_EXPERIMENTAL_ARCH_VECTOR_COMPUTE_REGISTER_INDEX_IMPL_H)
 #error register index implementation is missing for the target architecture
 #endif
 
