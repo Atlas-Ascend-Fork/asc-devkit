@@ -45,6 +45,7 @@ __aicore__  inline uint8_t GetSubBlockIdx()
 
 ## 约束说明
 
+-   本接口仅支持在纯Cube模式（只有矩阵计算）下调用。
 -   该接口仅支持在分离架构下使用，否则返回随机值。
 -   在分离架构中，AIV核的ID会在[REGIST\_MATMUL\_OBJ\(\)](REGIST_MATMUL_OBJ.md)接口内部自动初始化和赋值。因此，需要在调用REGIST\_MATMUL\_OBJ\(\)接口之后，再调用本接口，以获取正确的ID。
 -   若在算子程序中调用[SetSubBlockIdx\(\)](SetSubBlockIdx.md)后， GetSubBlockIdx\(\)接口将返回由SetSubBlockIdx接口设置的ID值。
