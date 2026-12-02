@@ -149,14 +149,16 @@ __aicore__ inline void CreateVecIndexCalc(LocalTensor<int64_t> dstLocal, const i
     __ubuf__ int64_t* dstLocalAddr = (__ubuf__ int64_t*)dstLocal.GetPhyAddr();
     __VEC_SCOPE__
     {
-        Reg::RegTensor<int64_t, Reg::RegTraitNumTwo> vreg0;
+        using RegType = Reg::RegTensor<int64_t, Reg::RegTraitNumTwo>;
+        RegType vreg0;
         uint32_t sreg = (uint32_t)calCount;
         Reg::MaskReg preg;
-        uint32_t sregLower = (uint32_t)64;
-        uint16_t repeatTime = CeilDivision(calCount, 64);
+        constexpr uint32_t sregLower =
+            static_cast<uint32_t>(VECTOR_REG_WIDTH / sizeof(int64_t) * RegType::trait.REG_NUM);
+        uint16_t repeatTime = CeilDivision(calCount, sregLower);
         for (uint16_t i = 0; i < repeatTime; ++i) {
             preg = Reg::UpdateMask<int64_t, Reg::RegTraitNumTwo>(sreg);
-            int64_t offset = static_cast<int64_t>(firstValue + i * 64);
+            int64_t offset = static_cast<int64_t>(firstValue + i * sregLower);
             Reg::Arange(vreg0, offset);
             Reg::StoreAlign(dstLocalAddr + i * sregLower, vreg0, preg);
         }

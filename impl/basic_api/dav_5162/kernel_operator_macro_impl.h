@@ -297,6 +297,17 @@ __aicore__ inline void CheckCubeFixSupportTypes(__cbuf__ DstT* c, __cbuf__ Src0T
         "MmadFix dst type or src type is not supported on current device!");
 }
 
+template <typename DstT, typename Src0T, typename Src1T>
+__aicore__ inline void CheckCubeMxFixSupportTypes(__cbuf__ DstT* c, __cbuf__ Src0T* a, __cb__ Src1T* b)
+{
+    static_assert(
+        ((IsSameType<Src0T, fp8_e4m3fn_t>::value && IsSameType<Src1T, fp8_e4m3fn_t>::value) ||
+         (IsSameType<Src0T, fp8_e4m3fn_t>::value && IsSameType<Src1T, int4b_t>::value) ||
+         (IsSameType<Src0T, half>::value && IsSameType<Src1T, fp8_e4m3fn_t>::value) ||
+         (IsSameType<Src0T, hifloat4x2_t>::value && IsSameType<Src1T, int4b_t>::value)),
+        "MmadMxFix dst type or src type is not supported on current device!");
+}
+
 __aicore__ inline void GenConvFixConfig(const ConvFixParams& params, uint64_t& config)
 {
     constexpr uint8_t POS_BIAS_MATRIX_INIT = 0;
@@ -487,6 +498,7 @@ template <typename DstT, typename Src0T, typename Src1T>
 __aicore__ inline void MmadFixCal(
     __cbuf__ DstT* dst, __cbuf__ Src0T* left, __cb__ Src1T* right, const MmadFixBitModeParams& mmadFixParams)
 {
+    CheckCubeFixSupportTypes<DstT, Src0T, Src1T>(dst, left, right);
     matmul(dst, left, right, (__cbuf__ int32_t*)get_imm(0), (uint64_t)0, mmadFixParams.GetConfig0());
 }
 
@@ -494,6 +506,7 @@ template <typename DstT, typename Src0T, typename Src1T>
 __aicore__ inline void MmadFixCal(
     __cbuf__ DstT* dst, __cbuf__ Src0T* left, __cb__ Src1T* right, const MmadFixParams& mmadFixParams)
 {
+    CheckCubeFixSupportTypes<DstT, Src0T, Src1T>(dst, left, right);
     uint64_t config0 = EncodeMmadFixConfig0Dav5162(mmadFixParams);
 
     matmul(dst, left, right, (__cbuf__ int32_t*)get_imm(0), (uint64_t)0, config0);
@@ -504,6 +517,7 @@ __aicore__ inline void MmadFixCal(
     __cbuf__ DstT* dst, __cbuf__ Src0T* left, __cb__ Src1T* right, uint64_t bias,
     const MmadFixBitModeParams& mmadFixParams)
 {
+    CheckCubeFixSupportTypes<DstT, Src0T, Src1T>(dst, left, right);
     if (mmadFixParams.GetBiasMatrixBroadcast()) {
         matmul(dst, left, right, (__cbuf__ int32_t*)get_imm(0), bias, mmadFixParams.GetConfig0());
     } else {
@@ -515,6 +529,7 @@ template <typename DstT, typename Src0T, typename Src1T, typename BiasT>
 __aicore__ inline void MmadFixCal(
     __cbuf__ DstT* dst, __cbuf__ Src0T* left, __cb__ Src1T* right, uint64_t bias, const MmadFixParams& mmadFixParams)
 {
+    CheckCubeFixSupportTypes<DstT, Src0T, Src1T>(dst, left, right);
     uint64_t config0 = EncodeMmadFixConfig0Dav5162(mmadFixParams);
 
     if (mmadFixParams.biasMatrixBroadcast) {
@@ -528,6 +543,7 @@ template <typename DstT, typename Src0T, typename Src1T>
 __aicore__ inline void MmadMxFixCal(
     __cbuf__ DstT* dst, __cbuf__ Src0T* left, __cb__ Src1T* right, const MmadFixBitModeParams& mmadFixParams)
 {
+    CheckCubeMxFixSupportTypes<DstT, Src0T, Src1T>(dst, left, right);
     matmul_mx_to_cbuf(dst, left, right, (__cbuf__ int32_t*)get_imm(0), (uint64_t)0, mmadFixParams.GetConfig0());
 }
 
@@ -535,6 +551,7 @@ template <typename DstT, typename Src0T, typename Src1T>
 __aicore__ inline void MmadMxFixCal(
     __cbuf__ DstT* dst, __cbuf__ Src0T* left, __cb__ Src1T* right, const MmadFixParams& mmadFixParams)
 {
+    CheckCubeMxFixSupportTypes<DstT, Src0T, Src1T>(dst, left, right);
     uint64_t config0 = EncodeMmadFixConfig0Dav5162(mmadFixParams);
 
     matmul_mx_to_cbuf(dst, left, right, (__cbuf__ int32_t*)get_imm(0), (uint64_t)0, config0);
@@ -545,6 +562,7 @@ __aicore__ inline void MmadMxFixCal(
     __cbuf__ DstT* dst, __cbuf__ Src0T* left, __cb__ Src1T* right, uint64_t bias,
     const MmadFixBitModeParams& mmadFixParams)
 {
+    CheckCubeMxFixSupportTypes<DstT, Src0T, Src1T>(dst, left, right);
     if (mmadFixParams.GetBiasMatrixBroadcast()) {
         matmul_mx_to_cbuf(dst, left, right, (__cbuf__ int32_t*)get_imm(0), bias, mmadFixParams.GetConfig0());
     } else {
@@ -556,6 +574,7 @@ template <typename DstT, typename Src0T, typename Src1T, typename BiasT>
 __aicore__ inline void MmadMxFixCal(
     __cbuf__ DstT* dst, __cbuf__ Src0T* left, __cb__ Src1T* right, uint64_t bias, const MmadFixParams& mmadFixParams)
 {
+    CheckCubeMxFixSupportTypes<DstT, Src0T, Src1T>(dst, left, right);
     uint64_t config0 = EncodeMmadFixConfig0Dav5162(mmadFixParams);
 
     if (mmadFixParams.biasMatrixBroadcast) {

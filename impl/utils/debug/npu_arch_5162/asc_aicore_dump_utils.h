@@ -37,8 +37,13 @@ template <typename T>
 __aicore__ inline uint32_t mem_copy_l1buf_to_gm_impl(__gm__ T* dst, __cbuf__ T* src, const uint32_t alignDumpBytes)
 {
     fixp_trans_mode_t transMode = fixp_trans_mode_t::NORMAL_DMA;
-    fix_cbuf_to_gm((__gm__ T*)(dst), (__cbuf__ T*)(src), 1, alignDumpBytes, 0, 0, 0, transMode);
-    return 1;
+    // fix_cbuf_to_gm on this device takes a trailing sid, and only accepts b8/b16 element types.
+    // The dump payload is a raw byte image, so both sides are viewed as uint8_t to cover any tensor dtype.
+    constexpr uint8_t sid = 5;
+    fix_cbuf_to_gm(
+        reinterpret_cast<__gm__ uint8_t*>(dst), reinterpret_cast<__cbuf__ uint8_t*>(src), 1,
+        static_cast<uint16_t>(alignDumpBytes), 0, 0, 0, transMode, sid);
+    return 0;
 }
 
 template <typename T>

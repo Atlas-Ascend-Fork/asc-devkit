@@ -187,12 +187,34 @@ __simd_callee__ inline void SoftCastF322S64Impl(RegTensor<int64_t>& dstReg, RegT
     vcvt(tF, h1, maskFull, roundRintValue, modeValue);
     vadds((RegTensor<uint32_t>&)tF, (RegTensor<uint32_t>&)tF, expBias48, maskFull);
     vsub(remF, selF, tF, maskFull, modeValue);
+    // remF == 0（|v| 为 2^48 的整数倍，如 |v| = 2^48/2^60/2^62）时，下面的指数偏置乘法对 +0.0 失效：
+    // 0.0 的指数域为 0，加负偏置 expNegBias32 会把符号位顶起来 → 得到 -2^105 级伪值，
+    // h0 随之饱和到 INT32_MIN，hiS 被污染成 (h1<<16)|0x80000000，低段又被反推成 INT32_MAX。
+    // 原实现只为「|v| == 0」加了 zeroAbsMask 兜底，漏了这个中间量为 0 的路径。
+    MaskReg remZeroMask;
+    vcmps_eq(remZeroMask, (RegTensor<uint32_t>&)remF, static_cast<uint32_t>(0), maskFull);
     vadds((RegTensor<uint32_t>&)tF, (RegTensor<uint32_t>&)remF, expNegBias32, maskFull);
     vcvt(h0, tF, maskFull, roundTruncValue, satModeValue, modeValue);
+    vsel(h0, zeroS, h0, remZeroMask); // remF == 0 → 该段恒为 0，不吃伪值
     vcvt(tF, h0, maskFull, roundRintValue, modeValue);
     vadds((RegTensor<uint32_t>&)tF, (RegTensor<uint32_t>&)tF, expBias32, maskFull);
     vsub(tF, remF, tF, maskFull, modeValue);
-    vcvt(loS, tF, maskFull, roundTruncValue, satModeValue, modeValue);
+    // 低段 tF 落在 [0, 2^32)，但 VCVTFI.f322s32 对 >=2^31 的输入**饱和**到 INT32_MAX
+    // (v516 CAModel 实测: 2^31/2^32/1e10/2^40 全部得 2147483647，与 NO_SAT 修饰无关；
+    //  且 ISA 无 f32->u32 转换形态可用)。直接转换会使 |v|>=2^31 的结果整体错误
+    // (实测 [2^31,2^32) 区间恒得 ±2147483647，更大值与高位段拼出错值)。
+    // 修法: 先把 >=2^31 的低段减去 2^31 落入 [0,2^31) 再转换，最后按模 2^32 加回 0x80000000。
+    {
+        RegTensor<float> bias31F;
+        RegTensor<int32_t> highBitS;
+        MaskReg ge31Mask;
+        vbr(bias31F, 2147483648.0f); // 2^31
+        vcmp_ge(ge31Mask, tF, bias31F, maskFull);
+        vsub(tF, tF, bias31F, ge31Mask, mergingValue);
+        vcvt(loS, tF, maskFull, roundTruncValue, satModeValue, modeValue);
+        vbr(highBitS, static_cast<int32_t>(0x80000000)); // 位模式即 2^31，模 2^32 加法补回
+        vadd(loS, loS, highBitS, ge31Mask, mergingValue);
+    }
     vshls(h1, h1, static_cast<int16_t>(16), maskFull, modeValue);
     vadd(hiS, h1, h0, maskFull, modeValue);
     // ==== FLOOR/CEIL 后调整: 小数非零时按方向对绝对值 +1 ====
@@ -420,7 +442,11 @@ __simd_callee__ inline void SoftCastS642F32Impl(RegTensor<float>& dstReg, RegTen
     vshl(maskHi, oneU, ksB32, maskFull, modeValue);
     vsub((RegTensor<int32_t>&)maskHi, (RegTensor<int32_t>&)maskHi, oneS, maskFull, modeValue);
     vsel(maskLo, maskLo, allOnes, kSelLt32);
-    vsel(maskHi, maskHi, (RegTensor<uint32_t>&)zeroS, kSelLt32);
+    // maskHi 的选择原先写反了: k>=32 时被置 0, 导致 dropped 的高 32 位恒为 0。
+    // 后果: k>=33(即 |v|>=2^56) 时 dropped 恒小于 half, 进位判定(dGtH/dEqH)与 dNZ 全部失效,
+    //       RINT/NONE/ROUND/ODD 退化为截断, FLOOR(负)/CEIL(正) 漏加 1。
+    // 正确语义: k<32 时高位掩码为 0(低段已覆盖全部 dropped 位), k>=32 时用 (1<<(k-32))-1。
+    vsel(maskHi, (RegTensor<uint32_t>&)zeroS, maskHi, kSelLt32);
     RegTensor<uint32_t> dropLo, dropHi;
     vand(dropLo, maskLo, (RegTensor<uint32_t>&)mLo, maskFull, modeValue);
     vand(dropHi, maskHi, (RegTensor<uint32_t>&)mHi, maskFull, modeValue);

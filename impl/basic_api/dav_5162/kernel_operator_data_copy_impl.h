@@ -1437,10 +1437,18 @@ template <typename T>
 __aicore__ inline void DataCopyL12FBImpl(uint64_t dst, __cbuf__ T* src, const DataCopyParams& intriParams)
 {
     constexpr uint8_t POS_DST_MEM_BLOCK = 16;
+#if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
+    // CPU 调试桩为 8 参（post_proc_buf_block、group_mode_en 分立）形态；5162 设备侧将 postProcBufBlock 折入 dst bit16+
+    // 走 7 参
+    copy_cbuf_to_fbuf_v2(
+        (__fbuf__ void*)dst, (__cbuf__ void*)src, intriParams.postProcBufBlock, false, intriParams.blockCount,
+        intriParams.blockLen, intriParams.srcStride, intriParams.dstStride);
+#else
     dst |= static_cast<uint64_t>(intriParams.postProcBufBlock) << POS_DST_MEM_BLOCK;
     copy_cbuf_to_fbuf_v2(
         (__fbuf__ void*)dst, (__cbuf__ void*)src, false, intriParams.blockCount, intriParams.blockLen,
         intriParams.srcStride, intriParams.dstStride);
+#endif
 }
 
 template <typename T>

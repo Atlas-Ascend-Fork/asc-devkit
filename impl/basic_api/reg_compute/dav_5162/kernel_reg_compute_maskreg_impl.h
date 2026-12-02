@@ -116,10 +116,14 @@ __simd_callee__ inline void MaskGenWithRegTensorImpl(MaskReg& dst, U& srcReg)
     static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
     static_assert(SupportBytes<ActualT, 2, 4>(), "MaskGenWithRegTensor only support type b16/b32 on current device");
     if constexpr (sizeof(ActualT) == 2) {
-        static_assert((offset >= 0) && (offset <= 15), "MaskGenWithRegTensor offset must be in 0~15 when T is b16");
+        static_assert(
+            (offset >= 0) && (offset <= static_cast<int16_t>(GetVecLen()) / 16 - 1),
+            "MaskGenWithRegTensor offset must be in 0~(VL/16-1) when T is b16");
         movvp(dst, (RegTensor<uint16_t>&)srcReg, offset);
     } else if constexpr (sizeof(ActualT) == 4) {
-        static_assert((offset >= 0) && (offset <= 31), "MaskGenWithRegTensor offset must be in 0~31 when T is b32");
+        static_assert(
+            (offset >= 0) && (offset <= static_cast<int16_t>(GetVecLen()) / 8 - 1),
+            "MaskGenWithRegTensor offset must be in 0~(VL/8-1) when T is b32");
         movvp(dst, (RegTensor<uint32_t>&)srcReg, offset);
     }
 }
