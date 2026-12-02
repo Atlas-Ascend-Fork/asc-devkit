@@ -1099,7 +1099,7 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>&
         if (dstHWPos == Hardware::UB) {
             repeatParams.blockLen = count / AscendCUtils::GetC0Count(sizeof(PrimType));
         } else if (dstHWPos == Hardware::BIAS) {
-#if (__NPU_ARCH__ == 3510)
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)
             repeatParams.blockLen = count / (32 / sizeof(PrimType)); // BT blockLen is in unit of 32B
 #else
             repeatParams.blockLen = count / (64 / sizeof(PrimType)); // BT blockLen is in unit of 64B
