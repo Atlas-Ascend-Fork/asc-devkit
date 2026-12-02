@@ -911,6 +911,12 @@ def is_enable_sanitizer(compile_options):
     return True
 
 
+def is_mix_aic_1_2_tiling_key(compile_info, tiling_key) -> bool:
+    """判断tiling key的kernel类型是否为mix(1,2)，未显式注册类型的key回退到default类型."""
+    kernel_type = compile_info.tiling_key_kernel_type.get(str(tiling_key), compile_info.default_kernel_type)
+    return kernel_type == KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2
+
+
 def is_enable_build_log():
     """
     get build log path from env

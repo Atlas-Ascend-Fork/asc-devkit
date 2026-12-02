@@ -50,15 +50,17 @@
 inline __gm__ void* g_sysFftsAddr = nullptr;
 namespace AscendC {
 
+constexpr int64_t COMPATIBLE_MODE_TASK_RATIO = 2;
+
 __aicore__ inline bool IsCompatibleTo3510()
 {
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
     ASCEND_OP_COMPATIBILITY_MODE == 1
-    if (__get_mix_vector_num() == 2) {
-        return true;
-    } else {
-        return false;
-    }
+#if defined(ASCENDC_ACLNN_COMPILE) && ASCENDC_ACLNN_COMPILE == 1
+    return true;
+#else
+    return __get_mix_vector_num() == COMPATIBLE_MODE_TASK_RATIO;
+#endif
 #else
     return false;
 #endif

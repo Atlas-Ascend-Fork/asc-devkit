@@ -106,6 +106,7 @@ from .ascendc_compile_base import (
     SingleTilingKeyCompileParams,
     get_actual_kernel_type,
     compile_pre_process,
+    trim_compatibility_mode_options,
     link_relocatable_meta_file,
     link_sk_norm_combine,
 )
@@ -391,10 +392,7 @@ def gen_kernel_fun(
         gen_func_attributes = gen_func_align_attribute(align_size)
         gen_func_attributes += " __sk__"
     else:
-        if global_var_storage.get_variable("ascendc_op_compatibility_mode") is True:
-            gen_func_attributes += " __mix__(1,2)"
-        else:
-            gen_func_attributes += " [aicore]"
+        gen_func_attributes += " [aicore]"
 
     kernel_func_dec = f'extern "C" {gen_func_attributes} void {auto_gen_kernel_func}('
     compile_info.global_kernel_attribute = gen_func_attributes
@@ -1168,6 +1166,8 @@ def compile_op_common_part(
             f"Filtered tilingkey list is {{{filtered_keys}}} while kernel_name={op_info.kernel_name}.",
             AscendCLogLevel.LOG_INFO,
         )
+
+    trim_compatibility_mode_options(compile_info, compile_option_tuple)
 
     kernel_spec = KernelSpecCompilation.create(compile_info, compile_option_tuple, tiling_info)
 

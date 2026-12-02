@@ -29,8 +29,6 @@
 
 namespace AscendC {
 
-constexpr int64_t COMPATIBLE_MODE_TASK_RATIO = 2;
-
 __aicore__ inline int64_t GetSubBlockIdxImpl()
 {
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1

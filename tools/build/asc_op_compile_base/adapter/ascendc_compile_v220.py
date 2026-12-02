@@ -44,6 +44,7 @@ from .ascendc_compile_base import (
     _kernel_type_for_key,
     get_compile_core_types,
     add_op_system_run_cfg_option,
+    remove_compatibility_mode_options_for_tiling_key,
 )
 from .ascendc_compile_dfx import DFXSectionGenerator
 from .super_kernel_sub_op_compile import gen_sub_kernel_name
@@ -650,6 +651,7 @@ def compile_single_tiling_v220(param: SingleTilingKeyCompileParams):
     )
     compile_cmd += [f"-Dauto_gen_{param.compile_info.origin_func_name}_kernel={kernel_func_name}"]
     set_dynamic_sub_func_names_of_super_kernel(param.tiling_key, param.compile_info, param.sub_arch, kernel_func_name)
+    remove_compatibility_mode_options_for_tiling_key(compile_cmd, param.compile_info, param.tiling_key)
     return compile_cmd, kernel_func_name
 
 
@@ -766,6 +768,7 @@ def call_bisheng_v220(
             sub_arch,
             definition_key=tiling_info.tiling_key,
         )
+        remove_compatibility_mode_options_for_tiling_key(compile_cmd, compile_info, tiling_info.tiling_key)
         CommonUtility.run_cmd_inner(compile_cmd, CompileStage.COMPILE, compile_info.compile_log_path)
         return [f"{tiling_info.tiling_key}"]
     else:
@@ -855,15 +858,14 @@ def get_ktype_section_head(variable_name: str):
 
 
 def check_9201_compile_mode(kernel_meta_type: KernelMetaType):
-    if CommonUtility.is_920r1():
-        if kernel_meta_type == KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2:
-            if not global_var_storage.get_variable("ascendc_op_compatibility_mode"):
-                raise Exception(
-                    "mix(1,2) type kernel must be compiled with -DASCEND_OP_COMPATIBILITY_MODE=1 on current device!"
-                )
-        else:
-            if global_var_storage.get_variable("ascendc_op_compatibility_mode"):
-                raise Exception("-DASCEND_OP_COMPATIBILITY_MODE=1 compile option only support mix(1,2) type kernel!")
+    if (
+        CommonUtility.is_920r1()
+        and kernel_meta_type == KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2
+        and not global_var_storage.get_variable("ascendc_op_compatibility_mode")
+    ):
+        raise Exception(
+            "mix(1,2) type kernel must be compiled with -DASCEND_OP_COMPATIBILITY_MODE=1 on current device!"
+        )
 
 
 def get_ktype_section_variable(variable_name: str, section_func_name: str, kernel_meta_type: KernelMetaType):
@@ -1218,6 +1220,7 @@ def _get_compile_cmd_and_section_content(
         ]
     else:
         compile_cmd += [f"-D{compile_info.origin_func_name}={compile_info.origin_func_name}_{tiling_key}_tilingkey"]
+    remove_compatibility_mode_options_for_tiling_key(compile_cmd, compile_info, tiling_key)
     section_content = _generate_section_content(current_kernel_name, tiling_key, kernel_type, tiling_info, compile_info)
     if global_var_storage.get_variable("ascendc_sk_double_compile") is True:
         compile_info.global_kernel_symbols.append(current_kernel_name)

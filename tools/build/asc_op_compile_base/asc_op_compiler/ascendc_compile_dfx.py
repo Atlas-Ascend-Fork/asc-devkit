@@ -15,7 +15,12 @@ ascendc compile dfx
 
 import enum
 from functools import reduce
-from .ascendc_common_utility import CommonUtility, CompileInfo, get_kernel_fun_name_with_tiling_key_and_kernel_type
+from .ascendc_common_utility import (
+    CommonUtility,
+    CompileInfo,
+    get_kernel_fun_name_with_tiling_key_and_kernel_type,
+    is_mix_aic_1_2_tiling_key,
+)
 from .get_op_tiling import OpInfo, TilingInfo
 from asc_op_compile_base.common.buildcfg import get_current_build_config
 from asc_op_compile_base.common.error_mgr import TBE_DEFAULT_PYTHON_ERROR_CODE
@@ -364,8 +369,9 @@ class DFXSectionGenerator:
         section_var += f'((used, section (".ascend.meta.{kernel_name}"))) = '
         section_var += f"{{{{F_TYPE_FUNCTION_ENTRY_INFO, 12}}, 0, {tiling_key}UL}};\n"
 
-        # compatibility mode
-        if global_var_storage.get_variable("ascendc_op_compatibility_mode") is True:
+        if global_var_storage.get_variable("ascendc_op_compatibility_mode") is True and is_mix_aic_1_2_tiling_key(
+            compile_info, tiling_key
+        ):
             section_var += "static const struct FuncMetaCompatibilityMode "
             section_var += f"{kernel_name}_kernel_metainfo_compat_mode_section __attribute__ "
             section_var += f'((used, section (".ascend.meta.{kernel_name}"))) = '

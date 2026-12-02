@@ -34,6 +34,7 @@ from .ascendc_common_utility import (
     is_enable_ascendc_cov,
     is_enable_build_log,
     is_enable_sanitizer,
+    is_mix_aic_1_2_tiling_key,
 )
 from .global_storage import global_var_storage
 from .log_utils import AscendCLogLevel, CompileStage
@@ -85,6 +86,7 @@ def compile_pre_process(op_info: OpInfo, compile_options: list):
     global_var_storage.set_variable(
         "ascendc_op_compatibility_mode", "-DASCEND_OP_COMPATIBILITY_MODE=1" in compile_options
     )
+    compile_options.append("-DASCENDC_ACLNN_COMPILE=1")
     if global_var_storage.get_variable("ascendc_op_compatibility_mode") and not CommonUtility.is_920r1():
         raise Exception(
             "ASCEND_OP_COMPATIBILITY_MODE only support NPU_ARCH=9201, current soc version: {} is not supported".format(
@@ -95,6 +97,26 @@ def compile_pre_process(op_info: OpInfo, compile_options: list):
         compile_options.append("-g")
     global_ascendc_kernel_feature_manager.init_available_and_enable_features()
     return compile_options
+
+
+def trim_compatibility_mode_options(compile_info: CompileInfo, compile_option_tuple):
+    """aclnn工程兼容模式编译：仅mix(1,2)类型算子透传兼容模式编译选项，其余类型算子剥离该选项并复位全局标记."""
+    if not global_var_storage.get_variable("ascendc_op_compatibility_mode"):
+        return
+    kernel_types = set(compile_info.tiling_key_kernel_type.values())
+    if KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2 in kernel_types:
+        return
+    CommonUtility.remove_options(compile_option_tuple.compile_options, ["-DASCEND_OP_COMPATIBILITY_MODE=1"])
+    global_var_storage.set_variable("ascendc_op_compatibility_mode", False)
+
+
+def remove_compatibility_mode_options_for_tiling_key(compile_cmd: list, compile_info: CompileInfo, tiling_key):
+    """兼容模式编译：混合类型算子中非mix(1,2)的tiling key，从其编译命令中剔除兼容模式相关宏."""
+    if not global_var_storage.get_variable("ascendc_op_compatibility_mode"):
+        return
+    if is_mix_aic_1_2_tiling_key(compile_info, tiling_key):
+        return
+    CommonUtility.remove_options(compile_cmd, ["-DASCEND_OP_COMPATIBILITY_MODE=1"])
 
 
 def get_actual_kernel_type(tiling_key, compile_info, need_ffts, kernel_name):
