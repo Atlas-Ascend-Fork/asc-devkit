@@ -9,6 +9,7 @@
  */
 #include "hccl_host_comm_dl.h"
 #include "hcomm_dlsym.h"
+#include "hccl_alloc_ctx_res.h"
 #include "load_kernel.h"
 #include "log.h"
 
@@ -78,10 +79,25 @@ HcclResult LaunchCacheEvictKernel(const HcclComm comm)
 HcclResult Mc2TaskCacheCommStateCallback(const HcclComm comm, int32_t state, void* args)
 {
     (void)args;
-    if (state != COMM_STATE_DESTROY_POST && state != COMM_STATE_RESUME_POST) {
+    if (state != COMM_STATE_RESUME_POST && state != COMM_STATE_DESTROY_POST) {
         return HCCL_SUCCESS;
     }
     HCCL_INFO("[MC2_TASK_CACHE][CommState] comm[%p], state[%d].", comm, state);
+    if (state == COMM_STATE_RESUME_POST) {
+        // 恢复后由 owner 清理 workspace 协议区，失败传导给 HcclCommResume。
+        const HcclResult clearRet = ClearMc2Workspaces(comm);
+        CHK_PRT_RET(
+            clearRet != HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[MC2_TASK_CACHE][CommState] workspace cleanup failed, comm[%p], state[%d], ret[%d].", comm, state,
+                clearRet),
+            clearRet);
+    } else {
+        // 销毁时反登记 workspace 记录（best-effort）。
+        UnregisterMc2Workspaces(comm);
+    }
+
+    // 清理 kernel 同进程失效 task cache 与 open resource cache（best-effort，不传导）。
     const HcclResult ret = LaunchCacheEvictKernel(comm);
     if (ret != HCCL_SUCCESS) {
         HCCL_ERROR(

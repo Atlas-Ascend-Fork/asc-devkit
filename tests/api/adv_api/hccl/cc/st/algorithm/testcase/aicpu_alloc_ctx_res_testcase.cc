@@ -73,6 +73,33 @@ TEST_F(AicpuAllocCtxResTest, UnfoldContextIsSharedAcrossAlgorithms)
     EXPECT_EQ(HcclEngineCtxGet(comm_, "allgather_unfold", COMM_ENGINE_CPU_TS, &ctx, &size), HCCL_E_NOT_FOUND);
 }
 
+TEST_F(AicpuAllocCtxResTest, SaveMainThreadInfoOverwritesExistingContext)
+{
+    OpParam param{};
+    param.engine = COMM_ENGINE_AICPU_TS;
+    strcpy_s(param.commName, sizeof(param.commName), "comm");
+    strcpy_s(param.algTag, sizeof(param.algTag), "allgather");
+    ASSERT_EQ(SaveMainThreadInfo(comm_, param, 111U, 3U), HCCL_SUCCESS);
+    EXPECT_EQ(SaveMainThreadInfo(comm_, param, 222U, 5U), HCCL_SUCCESS);
+
+    ThreadHandle thread = 0;
+    uint32_t notifyNum = 0;
+    ASSERT_EQ(GetMainThreadInfo(comm_, param, thread, notifyNum), HCCL_SUCCESS);
+    EXPECT_EQ(thread, 222U);
+    EXPECT_EQ(notifyNum, 5U);
+}
+
+TEST_F(AicpuAllocCtxResTest, SaveMainThreadInfoRejectsMalformedExistingContext)
+{
+    OpParam param{};
+    param.engine = COMM_ENGINE_AICPU_TS;
+    strcpy_s(param.commName, sizeof(param.commName), "comm");
+    strcpy_s(param.algTag, sizeof(param.algTag), "allgather");
+    void* ctx = nullptr;
+    ASSERT_EQ(HcclEngineCtxCreate(comm_, param.algTag, COMM_ENGINE_CPU_TS, 1U, &ctx), HCCL_SUCCESS);
+    EXPECT_EQ(SaveMainThreadInfo(comm_, param, 111U, 3U), HCCL_E_PARA);
+}
+
 TEST_F(AicpuAllocCtxResTest, ExistingUnfoldThreadIsNotOverwrittenByResourceAllocation)
 {
     OpParam param{};

@@ -1218,10 +1218,27 @@ HcclResult HcclGetThread(
 
 HcclResult SaveMainThreadInfo(HcclComm comm, const OpParam& param, ThreadHandle thread, u32 notifyNum)
 {
-    uint64_t size = sizeof(ThreadHandle) + sizeof(u32);
+    constexpr uint64_t size = sizeof(ThreadHandle) + sizeof(u32);
     void* ctx = nullptr;
-    // 申请一块host类型内存，保存主流信息
-    CHK_RET(HcclEngineCtxCreate(comm, param.algTag, CommEngine::COMM_ENGINE_CPU_TS, size, &ctx));
+    uint64_t ctxSize = 0;
+    // 复用同 algTag 的 CPU_TS ctx 并覆盖最新值，避免重复 Create 因同 key 返回 HCCL_E_PARA。
+    const HcclResult getRet = HcclEngineCtxGet(comm, param.algTag, CommEngine::COMM_ENGINE_CPU_TS, &ctx, &ctxSize);
+    CHK_PRT_RET(
+        getRet != HCCL_SUCCESS && getRet != HCCL_E_NOT_FOUND,
+        HCCL_ERROR(
+            "[SaveMainThreadInfo] get existing CPU_TS context failed, algTag[%s], ret[%d]", param.algTag, getRet),
+        getRet);
+    if (getRet == HCCL_SUCCESS) {
+        CHK_PRT_RET(
+            ctxSize != size,
+            HCCL_ERROR(
+                "[SaveMainThreadInfo] invalid existing context size, algTag[%s], size[%llu], expected[%llu]",
+                param.algTag, static_cast<unsigned long long>(ctxSize), static_cast<unsigned long long>(size)),
+            HCCL_E_PARA);
+    } else {
+        // 申请一块host类型内存，保存主流信息
+        CHK_RET(HcclEngineCtxCreate(comm, param.algTag, CommEngine::COMM_ENGINE_CPU_TS, size, &ctx));
+    }
     CHK_PTR_NULL(ctx);
     // 填充主流handle信息
     ThreadHandle* threadPtr = reinterpret_cast<ThreadHandle*>(ctx);

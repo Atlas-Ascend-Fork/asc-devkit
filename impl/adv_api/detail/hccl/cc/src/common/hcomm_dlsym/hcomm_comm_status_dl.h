@@ -24,6 +24,7 @@ HcclResult Mc2HcclCommGetStatus(const char* commId, HcclCommStatus* status);
 void HcommCommStatusDlInit(void* libHcommHandle);
 
 #ifdef UT_TEST
+// UT 注入缝：注入假 HcclCommGetStatus；nullptr = 模拟接口缺失的降级路径。
 void Mc2HcommCommStatusSetTestFunctions(HcclResult (*getStatus)(const char*, HcclCommStatus*));
 void Mc2HcommCommStatusResetTestFunctions(void);
 #endif

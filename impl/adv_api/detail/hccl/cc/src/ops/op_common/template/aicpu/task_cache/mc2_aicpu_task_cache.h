@@ -91,6 +91,8 @@ HcclResult RunWithAsccommBinaryCache(
     const OpParam& param, const AlgResourceCtxSerializable& resCtx, const std::function<HcclResult()>& execute);
 HcclResult ClearAsccommBinaryCapture(void* comm);
 
+extern "C" __attribute__((visibility("default"))) uint32_t Mc2AicpuTaskCacheClearKernel(void** comm);
+
 class Mc2AicpuTaskCacheManager {
 public:
     static Mc2AicpuTaskCacheManager& Instance();

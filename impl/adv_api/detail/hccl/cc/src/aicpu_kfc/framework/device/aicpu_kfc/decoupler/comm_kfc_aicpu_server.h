@@ -69,6 +69,10 @@ public:
     HcclResult IsAllTaskFinished(u32 msgPos, bool& isFinish);
     HcclResult InterGroupSync(const CommKfcAicpuServer& otherServer, HcclHandle handle);
     HcclResult CheckTimeOut(u32 msgPos);
+    // 空闲轮询层挂起检查：遍历本组 execCtx 通信域查 SUSPENDING，命中返回 HCCL_E_SUSPENDING。
+    HcclResult CheckSuspending(u32 msgPos, u32 repeatIdx) const;
+    // 挂起协作退出前毒化本组 commitTurnCnt（0xFF + dsb st），阻断在飞 client 继续提交 turn。
+    void PoisonCommitTurnCountersOnSuspend();
     HcclResult ErrorDfxProcess(HcclResult errorCode);
     HcclResult LaunchOpenCcorePost(const ServerExecCtx& execCtx, u64 recordAddr, u32 turnNum, u64 turnNumsAddr);
     HcclResult LaunchOpenCcoreWait(
@@ -94,6 +98,8 @@ private:
     bool IsTimeout() const { return GetCurCpuTimestamp() - lastMsgTimestamp_ >= timeout_ * KFC_NSEC_PER_SEC; }
     void SetMsgPosByHandle(HcclHandle handle, u32 msgPos) { handleIdToMsgPos_[handle] = msgPos; }
     void SetRepeatByHandle(HcclHandle handle, u32 repeat) { handleIdToRepeat_[handle] = repeat; }
+    // 挂起命中时落中止诊断日志，仅 server 内部使用。
+    void AbortCurrentMessage(HcclHandle handle, u32 msgPos, u32 repeatIdx, const char* stage);
 
 private:
     std::unordered_map<uintptr_t, void*> ctxToOpHandle_{};

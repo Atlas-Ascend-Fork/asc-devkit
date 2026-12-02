@@ -644,6 +644,33 @@ TEST_F(AicpuMc2Test, AllocOpResCtxSingleParamReusesTagMemory)
     EXPECT_EQ(firstCtx->workSpace, secondCtx->workSpace);
 }
 
+TEST_F(AicpuMc2Test, ClearMc2WorkspacesClearsRegisteredMessageArea)
+{
+    OpParam opParam{};
+    opParam.opType = HcclCMDType::HCCL_CMD_ALLGATHER;
+    void* opResCtxPtr = nullptr;
+    ASSERT_EQ(
+        HcclAllocOpResCtx(comm_, "aicpu_workspace_clear", opParam, COMM_ENGINE_AICPU, &opResCtxPtr), HCCL_SUCCESS);
+    ASSERT_NE(opResCtxPtr, nullptr);
+
+    // workSpace 是 512B 对齐的 HcclMsgArea 基址，清理必须覆盖同一区域。
+    const auto* opResCtx = static_cast<const OpResCtx*>(opResCtxPtr);
+    auto* msgArea = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(opResCtx->workSpace));
+    ASSERT_NE(msgArea, nullptr);
+    std::fill(msgArea, msgArea + sizeof(HcclApi::HcclMsgArea), 0xABU);
+
+    EXPECT_EQ(ClearMc2Workspaces(comm_), HCCL_SUCCESS);
+    const auto* cleared = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(opResCtx->workSpace));
+    const bool allCleared =
+        std::all_of(cleared, cleared + sizeof(HcclApi::HcclMsgArea), [](uint8_t value) { return value == 0U; });
+    EXPECT_TRUE(allCleared);
+}
+
+TEST_F(AicpuMc2Test, ClearMc2WorkspacesWithoutRegistrationSucceeds)
+{
+    EXPECT_EQ(ClearMc2Workspaces(comm_), HCCL_SUCCESS);
+}
+
 TEST_F(AicpuMc2Test, AllocOpResCtxSingleParamRejectsInvalidInput)
 {
     OpParam opParam{};

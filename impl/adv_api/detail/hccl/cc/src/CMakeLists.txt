@@ -72,6 +72,8 @@ set(INCLUDE_LIST
     ${CMAKE_CURRENT_SOURCE_DIR}/common/hcomm_dlsym
     ${CMAKE_CURRENT_SOURCE_DIR}/common/hcomm_dlsym/ccu
 
+    ${CMAKE_CURRENT_SOURCE_DIR}/aicpu_kfc/framework/device/aicpu_kfc/decoupler
+
     ${CMAKE_CURRENT_SOURCE_DIR}/ops
     ${CMAKE_CURRENT_SOURCE_DIR}/ops/op_common
     ${CMAKE_CURRENT_SOURCE_DIR}/ops/op_common/inc

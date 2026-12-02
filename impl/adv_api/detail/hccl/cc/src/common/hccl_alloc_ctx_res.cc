@@ -21,6 +21,10 @@
 #include "../ops/kfc_server/template/ccu/kernel/ccu_kernel_kfc_server.h"
 
 #include <limits>
+#include <map>
+#include <mutex>
+#include <string>
+#include <vector>
 
 using namespace mc2_ops_hccl;
 using namespace hcomm::CcuRep;
@@ -35,6 +39,126 @@ std::unordered_map<HcclCMDType, OpParamPrepareFunc> opParamPrepareFuncMap = {
     {HcclCMDType::HCCL_CMD_ALLTOALLV, PrepareParamForAlltoAllV},
     {HcclCMDType::HCCL_CMD_HALF_ALLTOALLV, PrepareParamForHalfAlltoAllV},
 };
+
+namespace {
+// MC2 workspace 登记表：登记 (comm, ctxTag)，只存 tag 不存地址，清理时 HcclEngineCtxGet
+// 现查现清，避免 workspace 重建后地址悬垂。comm 裸指针仅作 opaque key、全程不解引用：
+// DESTROY_POST 时 hcclComm 对象已释放，名字反查会踩 use-after-free。
+struct Mc2WorkspaceRecord {
+    std::string tag;
+    CommEngine engine{CommEngine::COMM_ENGINE_RESERVED};
+};
+
+std::mutex g_mc2WorkspaceMutex;
+std::map<const void*, std::vector<Mc2WorkspaceRecord>> g_mc2WorkspaceRegistry;
+
+// HcclMsgArea 落在 512B 对齐基址上：host 侧按偏移读写必须换算到对齐基址，否则与
+// device 侧（server/client）错位。
+uint64_t GetMsgAreaOffsetInCtx(const void* workSpacePtr)
+{
+    constexpr uint64_t alignMask = 0x1ffULL;
+    const uint64_t rawAddr = reinterpret_cast<uint64_t>(workSpacePtr);
+    return ((rawAddr + alignMask) & ~alignMask) - rawAddr;
+}
+
+std::vector<Mc2WorkspaceRecord> GetRegisteredWorkspaces(const HcclComm comm)
+{
+    std::lock_guard<std::mutex> lock(g_mc2WorkspaceMutex);
+    const auto iter = g_mc2WorkspaceRegistry.find(comm);
+    return iter == g_mc2WorkspaceRegistry.end() ? std::vector<Mc2WorkspaceRecord>{} : iter->second;
+}
+
+// best-effort：登记失败仅降级为"该 comm 恢复时不清理"，不阻断正常分配路径。
+void RegisterMc2Workspace(const HcclComm comm, const std::string& tagWorkSpace, CommEngine engine)
+{
+    if (comm == nullptr || tagWorkSpace.empty() || engine == CommEngine::COMM_ENGINE_RESERVED) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(g_mc2WorkspaceMutex);
+    auto& records = g_mc2WorkspaceRegistry[comm];
+    for (const auto& record : records) {
+        if (record.engine == engine && record.tag == tagWorkSpace) {
+            return; // 幂等：Get 命中复用分支的重复调用不产生重复条目
+        }
+    }
+    records.push_back({tagWorkSpace, engine});
+    HCCL_INFO(
+        "[RegisterMc2Workspace] registered, comm[%p], tag[%s], engine[%d], count[%zu].", comm, tagWorkSpace.c_str(),
+        static_cast<int32_t>(engine), records.size());
+}
+
+HcclResult GetRegisteredWorkspace(
+    const HcclComm comm, const Mc2WorkspaceRecord& record, void** workSpacePtr, uint64_t* memSize)
+{
+    *workSpacePtr = nullptr;
+    *memSize = 0U;
+    const HcclResult getRet = HcclEngineCtxGet(comm, record.tag.c_str(), record.engine, workSpacePtr, memSize);
+    if (getRet == HCCL_E_NOT_FOUND) {
+        HCCL_INFO(
+            "[GetRegisteredWorkspace] workspace is already destroyed, tag[%s], comm[%p].", record.tag.c_str(), comm);
+        return HCCL_E_NOT_FOUND;
+    }
+    CHK_PRT_RET(
+        getRet != HCCL_SUCCESS,
+        HCCL_ERROR("[GetRegisteredWorkspace] get workspace failed, tag[%s], ret[%d].", record.tag.c_str(), getRet),
+        getRet);
+    return HCCL_SUCCESS;
+}
+} // namespace
+
+void UnregisterMc2Workspaces(const HcclComm comm)
+{
+    if (comm == nullptr) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(g_mc2WorkspaceMutex);
+    g_mc2WorkspaceRegistry.erase(comm);
+    HCCL_INFO("[UnregisterMc2Workspaces] unregistered, comm[%p].", comm);
+}
+
+HcclResult ClearMc2Workspaces(const HcclComm comm)
+{
+    CHK_PTR_NULL(comm);
+
+    const auto workspaces = GetRegisteredWorkspaces(comm);
+    if (workspaces.empty()) {
+        HCCL_INFO("[ClearMc2Workspaces] no registered workspace, comm[%p].", comm);
+        return HCCL_SUCCESS;
+    }
+
+    // 全量清理：从 512B 对齐基址清零 HcclMsgArea，不残留旧代协议状态。
+    const uint64_t clearSize = sizeof(HcclApi::HcclMsgArea);
+    const std::vector<uint8_t> zeroArea(clearSize, 0U);
+    for (const auto& workspace : workspaces) {
+        void* workSpacePtr = nullptr;
+        uint64_t memSize = 0U;
+        const HcclResult getRet = GetRegisteredWorkspace(comm, workspace, &workSpacePtr, &memSize);
+        if (getRet == HCCL_E_NOT_FOUND) {
+            continue;
+        }
+        CHK_RET(getRet);
+
+        CHK_PRT_RET(
+            workSpacePtr == nullptr, HCCL_ERROR("[ClearMc2Workspaces] null workspace, tag[%s].", workspace.tag.c_str()),
+            HCCL_E_PTR);
+        const uint64_t msgAreaOffset = GetMsgAreaOffsetInCtx(workSpacePtr);
+        CHK_PRT_RET(
+            memSize < msgAreaOffset + clearSize,
+            HCCL_ERROR(
+                "[ClearMc2Workspaces] invalid workspace, tag[%s], addr[%p], size[%llu], required[%llu].",
+                workspace.tag.c_str(), workSpacePtr, static_cast<unsigned long long>(memSize),
+                static_cast<unsigned long long>(msgAreaOffset + clearSize)),
+            HCCL_E_MEMORY);
+        CHK_RET(HcclEngineCtxCopy(
+            comm, workspace.engine, workspace.tag.c_str(), zeroArea.data(), clearSize, msgAreaOffset));
+        HCCL_INFO(
+            "[ClearMc2Workspaces] workspace message area cleared, tag[%s], addr[%p], msgAreaOffset[%llu], "
+            "size[%llu].",
+            workspace.tag.c_str(), workSpacePtr, static_cast<unsigned long long>(msgAreaOffset),
+            static_cast<unsigned long long>(clearSize));
+    }
+    return HCCL_SUCCESS;
+}
 
 CommEngine OpExecuteConfigToCommEngine(uint8_t commEngine)
 {
@@ -309,6 +433,7 @@ HcclResult AllocWorkspaceMemory(HcclComm comm, const std::string& ctxTag, CommEn
 
     uint64_t memSize = workspaceSize;
     const std::string tagWorkSpace = ctxTag + "_workSpace";
+    RegisterMc2Workspace(comm, tagWorkSpace, commEngine);
     void* workSpacePtr = nullptr;
 
     if (HcclEngineCtxGet(comm, tagWorkSpace.c_str(), commEngine, &workSpacePtr, &memSize) == HCCL_SUCCESS) {
@@ -317,15 +442,16 @@ HcclResult AllocWorkspaceMemory(HcclComm comm, const std::string& ctxTag, CommEn
             "Reuse MC2 workspace, tag[%s], addr[%p], size[%llu]", tagWorkSpace.c_str(), workSpacePtr,
             static_cast<unsigned long long>(memSize));
     } else {
+        // 首次建区清零与 ClearMc2Workspaces 同口径（512B 对齐基址起清零）。
         // 在创建前准备好 Host 零缓冲，避免将大消息结构放在栈上。
         const std::vector<uint8_t> zeroMsgArea(msgAreaSize, 0U);
 
         CHK_RET(HcclEngineCtxCreate(comm, tagWorkSpace.c_str(), commEngine, workspaceSize, &workSpacePtr));
 
-        // 首次使用前初始化消息槽、controlMsg 和同步计数器。
         // 使用已有的 Context Copy 接口，复用其 capture 适配逻辑。
+        const uint64_t msgAreaOffset = GetMsgAreaOffsetInCtx(workSpacePtr);
         const HcclResult ret =
-            HcclEngineCtxCopy(comm, commEngine, tagWorkSpace.c_str(), zeroMsgArea.data(), msgAreaSize, 0U);
+            HcclEngineCtxCopy(comm, commEngine, tagWorkSpace.c_str(), zeroMsgArea.data(), msgAreaSize, msgAreaOffset);
         if (ret != HCCL_SUCCESS) {
             // 防止下次 Get 命中一个创建成功但初始化失败的 context。
             const HcclResult destroyRet = HcclEngineCtxDestroy(comm, tagWorkSpace.c_str(), commEngine);
@@ -338,9 +464,10 @@ HcclResult AllocWorkspaceMemory(HcclComm comm, const std::string& ctxTag, CommEn
         }
 
         HCCL_INFO(
-            "Initialized MC2 message area, tag[%s], addr[%p], workspaceSize[%llu], msgAreaSize[%llu]",
+            "Initialized MC2 message area, tag[%s], addr[%p], workspaceSize[%llu], msgAreaOffset[%llu], "
+            "msgAreaSize[%llu]",
             tagWorkSpace.c_str(), workSpacePtr, static_cast<unsigned long long>(workspaceSize),
-            static_cast<unsigned long long>(msgAreaSize));
+            static_cast<unsigned long long>(msgAreaOffset), static_cast<unsigned long long>(msgAreaSize));
     }
 
     CHK_PRT_RET(
