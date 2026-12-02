@@ -159,7 +159,7 @@ __aicore__ inline void CopyCbufToGmAlignV2(
         // ISA/API: Is the ND matrix number to be moved
         uint64_t ndNum = 1;
         // ISA/API: unit of element
-        uint16_t loop2Size = burstLength / sizeof(T);
+        uint32_t loop2SizeFull = static_cast<uint32_t>(burstLength / sizeof(T));
         // ISA/API: unit of element
         uint32_t loop3Size = blockCount;
         // ISA: loop2SrcStride = 1, and does not to be set by programmer.
@@ -177,9 +177,21 @@ __aicore__ inline void CopyCbufToGmAlignV2(
         uint64_t config = ndNum | (loop4SrcStride << 16) | (loop4DstStride << 32);
         set_fixp_nz_para(config);
 
-        fix_cbuf_to_gm(
-            dst, src, loop3Size, loop2Size, loop2DstStride, loop3SrcStride, loop2SrcStride,
-            fixp_trans_mode_t::NORMAL_DMA, sid);
+        constexpr uint16_t MAX_LOOP2_SIZE = 0xffff;
+        if (likely(loop2SizeFull <= MAX_LOOP2_SIZE)) {
+            fix_cbuf_to_gm(
+                dst, src, loop3Size, (uint16_t)loop2SizeFull, loop2DstStride, loop3SrcStride, loop2SrcStride,
+                fixp_trans_mode_t::NORMAL_DMA, sid);
+        } else {
+            uint64_t numChunks = DivCeil(loop2SizeFull, MAX_LOOP2_SIZE);
+            for (uint64_t i = 0; i < numChunks; i++) {
+                uint16_t chunkLoop2Size =
+                    (uint16_t)((i == numChunks - 1) ? (loop2SizeFull - i * MAX_LOOP2_SIZE) : MAX_LOOP2_SIZE);
+                fix_cbuf_to_gm(
+                    dst + i * MAX_LOOP2_SIZE, src + i * MAX_LOOP2_SIZE, loop3Size, chunkLoop2Size, loop2DstStride,
+                    loop3SrcStride, loop2SrcStride, fixp_trans_mode_t::NORMAL_DMA, sid);
+            }
+        }
     } else {
         ASSERT(false && "fix copy only support type b8/b16 on current device");
     }
@@ -287,8 +299,10 @@ __aicore__ inline void DataCopyL12BTImpl(
 template <typename T>
 __aicore__ inline void DataCopyL12FBImpl(uint64_t dst, __cbuf__ T* src, const DataCopyParams& intriParams)
 {
+    dst &= static_cast<uint64_t>(0xFFFF);
     constexpr uint8_t POS_DST_MEM_BLOCK = 16;
-    dst |= static_cast<uint64_t>(intriParams.postProcBufBlock) << POS_DST_MEM_BLOCK;
+    dst |= static_cast<uint64_t>(intriParams.postProcBufBlock & 0x7) << POS_DST_MEM_BLOCK;
+
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
     copy_cbuf_to_fbuf_v2(
         (__fbuf__ void*)dst, (__cbuf__ void*)src, intriParams.blockCount, intriParams.blockLen, intriParams.srcStride,
@@ -986,7 +1000,7 @@ __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, cons
         // ISA/API: Is the ND matrix number to be moved
         uint64_t ndNum = 1;
         // ISA/API: unit of element
-        uint16_t loop2Size = intriParams.blockLen / sizeof(T);
+        uint32_t loop2SizeFull = static_cast<uint32_t>(intriParams.blockLen / sizeof(T));
         // ISA/API: unit of element
         uint32_t loop3Size = intriParams.blockCount;
         // ISA: loop2SrcStride = 1, and does not to be set by programmer.
@@ -1004,9 +1018,21 @@ __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, cons
         uint64_t config = ndNum | (loop4SrcStride << 16) | (loop4DstStride << 32);
         set_fixp_nz_para(config);
 
-        fix_cbuf_to_gm(
-            dst, src, loop3Size, loop2Size, loop2DstStride, loop3SrcStride, loop2SrcStride,
-            fixp_trans_mode_t::NORMAL_DMA, intriParams.sid);
+        constexpr uint16_t MAX_LOOP2_SIZE = 0xffff;
+        if (likely(loop2SizeFull <= MAX_LOOP2_SIZE)) {
+            fix_cbuf_to_gm(
+                dst, src, loop3Size, (uint16_t)loop2SizeFull, loop2DstStride, loop3SrcStride, loop2SrcStride,
+                fixp_trans_mode_t::NORMAL_DMA, intriParams.sid);
+        } else {
+            uint64_t numChunks = DivCeil(loop2SizeFull, MAX_LOOP2_SIZE);
+            for (uint64_t i = 0; i < numChunks; i++) {
+                uint16_t chunkLoop2Size =
+                    (uint16_t)((i == numChunks - 1) ? (loop2SizeFull - i * MAX_LOOP2_SIZE) : MAX_LOOP2_SIZE);
+                fix_cbuf_to_gm(
+                    dst + i * MAX_LOOP2_SIZE, src + i * MAX_LOOP2_SIZE, loop3Size, chunkLoop2Size, loop2DstStride,
+                    loop3SrcStride, loop2SrcStride, fixp_trans_mode_t::NORMAL_DMA, intriParams.sid);
+            }
+        }
 
     } else {
         ASSERT(false && "fix copy only support type b8/b16 on current device");
@@ -1041,7 +1067,7 @@ __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, cons
         // ISA/API: Is the ND matrix number to be moved
         uint64_t ndNum = 1;
         // ISA/API: unit of element
-        uint16_t loop2Size = intriParams.blockLen / sizeof(T);
+        uint32_t loop2SizeFull = static_cast<uint32_t>(intriParams.blockLen / sizeof(T));
         // ISA/API: unit of element
         uint32_t loop3Size = intriParams.blockCount;
         // ISA: loop2SrcStride = 1, and does not to be set by programmer.
@@ -1059,9 +1085,21 @@ __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, cons
         uint64_t config = ndNum | (loop4SrcStride << 16) | (loop4DstStride << 32);
         set_fixp_nz_para(config);
 
-        fix_cbuf_to_gm(
-            dst, src, loop3Size, loop2Size, loop2DstStride, loop3SrcStride, loop2SrcStride,
-            fixp_trans_mode_t::NORMAL_DMA, intriParams.sid);
+        constexpr uint16_t MAX_LOOP2_SIZE = 0xffff;
+        if (likely(loop2SizeFull <= MAX_LOOP2_SIZE)) {
+            fix_cbuf_to_gm(
+                dst, src, loop3Size, (uint16_t)loop2SizeFull, loop2DstStride, loop3SrcStride, loop2SrcStride,
+                fixp_trans_mode_t::NORMAL_DMA, intriParams.sid);
+        } else {
+            uint64_t numChunks = DivCeil(loop2SizeFull, MAX_LOOP2_SIZE);
+            for (uint64_t i = 0; i < numChunks; i++) {
+                uint16_t chunkLoop2Size =
+                    (uint16_t)((i == numChunks - 1) ? (loop2SizeFull - i * MAX_LOOP2_SIZE) : MAX_LOOP2_SIZE);
+                fix_cbuf_to_gm(
+                    dst + i * MAX_LOOP2_SIZE, src + i * MAX_LOOP2_SIZE, loop3Size, chunkLoop2Size, loop2DstStride,
+                    loop3SrcStride, loop2SrcStride, fixp_trans_mode_t::NORMAL_DMA, intriParams.sid);
+            }
+        }
     } else {
         ASSERT(false && "fix copy only support type b8/b16 on current device");
     }

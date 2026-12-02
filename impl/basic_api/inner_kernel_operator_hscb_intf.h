@@ -27,6 +27,8 @@
 #include "dav_9201/kernel_operator_hscb_impl.h"
 #elif (__NPU_ARCH__ == 9202)
 #include "dav_9202/kernel_operator_hscb_impl.h"
+#elif (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5163)
+#include "dav_5161/kernel_operator_hscb_impl.h"
 #endif
 
 namespace AscendC {

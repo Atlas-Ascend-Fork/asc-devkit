@@ -56,7 +56,7 @@
 #include "kernel_operator_set_atomic_intf_impl.h"
 #include "kernel_prof_trace_intf_impl.h"
 #include "kernel_operator_atomic_intf_impl.h"
-#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5163)
 #include "inner_kernel_operator_hscb_intf.h"
 #include "kernel_operator_gqm_intf_impl.h"
 #endif

@@ -359,7 +359,6 @@ __simd_callee__ inline void DataCopyUnAlignPostImpl(__ubuf__ T* dstAddr, Unalign
     }
 }
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
 template <typename T = DefaultType, typename U>
 __simd_callee__ inline void StoreImpl(__ubuf__ T* dstAddr, U& srcReg, uint32_t count)
 {
@@ -378,8 +377,6 @@ __simd_callee__ inline void StoreImpl(__ubuf__ T* dstAddr, U& srcReg)
     constexpr uint32_t count = GetVecLen() / sizeof(T);
     StoreImpl(dstAddr, srcReg, count);
 }
-#endif
-
 } // namespace Reg
 } // namespace AscendC
 #endif // ASCENDC_MODULE_REG_COMPUTE_DATACOPY_STORE_IMPL_H

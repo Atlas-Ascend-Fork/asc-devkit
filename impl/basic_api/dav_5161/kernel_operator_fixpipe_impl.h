@@ -97,6 +97,26 @@ __aicore__ inline void FixpipeL0C2UBImpl(
     ASCENDC_REPORT_NOT_SUPPORT(false, "Fixpipe L0C to UB");
 }
 
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void FixpipeL0C2L1Impl(__cbuf__ T* dst, __cc__ U* src, const FixpipeParamsV220& intriParams)
+{
+    (void)(dst);
+    (void)(src);
+    (void)(intriParams);
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Fixpipe L0C to L1");
+}
+
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void FixpipeL0C2L1Impl(
+    __cbuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsV220& intriParams)
+{
+    (void)(dst);
+    (void)(src);
+    (void)(cbufWorkspace);
+    (void)(intriParams);
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Fixpipe L0C to L1");
+}
+
 template <typename DstT, typename SrcT, const FixpipeConfig& config>
 __aicore__ inline void FixpipeL0C2GMImpl(__gm__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsV220& intriParams)
 {

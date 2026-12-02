@@ -414,7 +414,6 @@ __simd_callee__ inline void NegImpl(U& dstReg, U& srcReg, MaskReg& mask)
     vneg(dstReg, srcReg, mask, modeValue);
 }
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
 template <MaskMergeMode mode = MaskMergeMode::ZEROING>
 __simd_callee__ inline void LogXImpl(
     RegTensor<half>& dstReg, RegTensor<half>& srcReg, MaskReg& mask, const float lnXReciprocal)
@@ -456,6 +455,7 @@ __simd_callee__ inline void LogXImpl(
     vdintlv(f16RegHigh, tmpReg, tmpReg, f16RegHigh);
     vsel(dstReg, f16RegLow, f16RegHigh, selMask);
 }
+
 template <typename T = DefaultType, auto mode = MaskMergeMode::ZEROING, typename U>
 __simd_callee__ inline void Log2Impl(U& dstReg, U& srcReg, MaskReg& mask)
 {
@@ -476,6 +476,7 @@ __simd_callee__ inline void Log2Impl(U& dstReg, U& srcReg, MaskReg& mask)
         vmuls(dstReg, dstReg, ln2Reciprocal, mask, modeValue);
     }
 }
+
 template <typename T = DefaultType, auto mode = MaskMergeMode::ZEROING, typename U>
 __simd_callee__ inline void Log10Impl(U& dstReg, U& srcReg, MaskReg& mask)
 {
@@ -496,6 +497,7 @@ __simd_callee__ inline void Log10Impl(U& dstReg, U& srcReg, MaskReg& mask)
         vmuls(dstReg, dstReg, ln10Reciprocal, mask, modeValue);
     }
 }
+
 template <typename T = DefaultType, MaskMergeMode mode = MaskMergeMode::ZEROING, typename U>
 __simd_callee__ inline void NotImpl(U& dstReg, U& srcReg, MaskReg& mask)
 {
@@ -508,7 +510,6 @@ __simd_callee__ inline void NotImpl(U& dstReg, U& srcReg, MaskReg& mask)
     constexpr auto modeValue = GetMaskMergeMode<mode>();
     vnot(dstReg, srcReg, mask, modeValue);
 }
-#endif
 } // namespace Reg
 } // namespace AscendC
 #endif // ASCENDC_MODULE_REG_COMPUTE_VEC_UNARY_IMPL_H

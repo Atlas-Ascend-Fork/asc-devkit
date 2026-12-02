@@ -70,12 +70,12 @@ __simd_callee__ inline void MaskUnPackImpl(MaskReg& dst, MaskReg& src)
     punpack(dst, src, partValue);
 }
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
 template <typename RegT>
 __simd_callee__ inline void MaskGenWithRegTensorImpl(MaskReg& dstMask, RegT& srcReg, int16_t bitOffset)
 {
     ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "MaskGenWithRegTensor is not supported on current device!"); });
 }
+
 template <typename T = DefaultType, int16_t Offset, typename RegT>
 __simd_callee__ inline void MaskGenWithRegTensorImpl(MaskReg& dstMask, RegT& srcReg)
 {
@@ -95,22 +95,27 @@ __simd_callee__ inline void MaskNotImpl(MaskReg& dstMask, MaskReg& srcMask, Mask
 {
     pnot(dstMask, srcMask, mask);
 }
+
 __simd_callee__ inline void MaskAndImpl(MaskReg& dstMask, MaskReg& srcMask0, MaskReg& srcMask1, MaskReg& mask)
 {
     pand(dstMask, srcMask0, srcMask1, mask);
 }
+
 __simd_callee__ inline void MaskOrImpl(MaskReg& dstMask, MaskReg& srcMask0, MaskReg& srcMask1, MaskReg& mask)
 {
     por(dstMask, srcMask0, srcMask1, mask);
 }
+
 __simd_callee__ inline void MaskXorImpl(MaskReg& dstMask, MaskReg& srcMask0, MaskReg& srcMask1, MaskReg& mask)
 {
     pxor(dstMask, srcMask0, srcMask1, mask);
 }
+
 __simd_callee__ inline void MaskMovImpl(MaskReg& dstMask, MaskReg& srcMask, MaskReg& mask)
 {
     pmov(dstMask, srcMask, mask);
 }
+
 __simd_callee__ inline void MaskMovImpl(MaskReg& dstMask, MaskReg& srcMask) { pmov(dstMask, srcMask); }
 template <typename T>
 __simd_callee__ inline void MaskInterleaveImpl(
@@ -125,6 +130,7 @@ __simd_callee__ inline void MaskInterleaveImpl(
         pintlv_b32(dstMask0, dstMask1, srcMask0, srcMask1);
     }
 }
+
 template <typename T>
 __simd_callee__ inline void MaskDeInterleaveImpl(
     MaskReg& dstMask0, MaskReg& dstMask1, MaskReg& srcMask0, MaskReg& srcMask1)
@@ -138,6 +144,7 @@ __simd_callee__ inline void MaskDeInterleaveImpl(
         pdintlv_b32(dstMask0, dstMask1, srcMask0, srcMask1);
     }
 }
+
 __simd_callee__ inline void MaskSelImpl(MaskReg& dstMask, MaskReg& srcMask0, MaskReg& srcMask1, MaskReg& mask)
 {
     psel(dstMask, srcMask0, srcMask1, mask);
@@ -154,7 +161,6 @@ __simd_callee__ inline MaskReg MoveMaskImpl()
         return movp_b32();
     }
 }
-#endif
 } // namespace Reg
 } // namespace AscendC
 #endif // ASCENDC_MODULE_REG_COMPUTE_MASKREG_IMPL_H
