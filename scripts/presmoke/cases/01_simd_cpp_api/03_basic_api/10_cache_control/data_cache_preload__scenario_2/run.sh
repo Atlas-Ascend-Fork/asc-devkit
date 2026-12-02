@@ -12,6 +12,10 @@
 set -euo pipefail
 
 CASE_REL=01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload
+SKIP_REASON='msprof requires device profiling data, which is unavailable in CPU mode'
+
+SKIP_MODES=(cpu)
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../../../../_case_entry.sh"
 presmoke_case_init "$CASE_REL"

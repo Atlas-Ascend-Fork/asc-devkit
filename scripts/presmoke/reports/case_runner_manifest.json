@@ -1613,16 +1613,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -1648,16 +1642,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -1682,16 +1670,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -1718,16 +1701,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -1753,16 +1730,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=5 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -1967,16 +1938,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -2002,16 +1967,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -2037,16 +1996,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -2072,16 +2025,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -2107,16 +2054,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=5 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -2142,16 +2083,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=6 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -2348,16 +2283,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -2382,16 +2312,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -3201,16 +3126,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -4235,16 +4154,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake .. -DSCENARIO_NUM=2 -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -8016,7 +7929,7 @@
     "case": "01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload__scenario_1",
     "runner": "scripts/presmoke/cases/01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload__scenario_1/run.sh",
     "source": "readme",
-    "confidence": "low",
+    "confidence": "high",
     "source_case": "01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload",
     "supported_archs": [
       "dav-2201",
@@ -8029,11 +7942,14 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "",
-    "skip_modes": [],
+    "skip_reason": "msprof requires device profiling data, which is unavailable in CPU mode",
+    "skip_modes": [
+      "cpu"
+    ],
     "skip_archs": [],
     "reasons": [
-      "shell_variable_reference"
+      "shell_variable_reference",
+      "partial_mode_skip"
     ],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201 -DSCENARIO_NUM=1",
@@ -8047,7 +7963,7 @@
     "case": "01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload__scenario_2",
     "runner": "scripts/presmoke/cases/01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload__scenario_2/run.sh",
     "source": "readme",
-    "confidence": "low",
+    "confidence": "high",
     "source_case": "01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload",
     "supported_archs": [
       "dav-2201",
@@ -8060,11 +7976,14 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "",
-    "skip_modes": [],
+    "skip_reason": "msprof requires device profiling data, which is unavailable in CPU mode",
+    "skip_modes": [
+      "cpu"
+    ],
     "skip_archs": [],
     "reasons": [
-      "shell_variable_reference"
+      "shell_variable_reference",
+      "partial_mode_skip"
     ],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201 -DSCENARIO_NUM=2",
@@ -9821,16 +9740,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "accuracy mismatch on A5 only (CompareResult failed / test failed in the run log while the sample still exits 0); the same cases pass on A2; skipped by presmoke pending a fix from the sample owner",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -9939,16 +9852,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "accuracy mismatch on A5 only (CompareResult failed / test failed in the run log while the sample still exits 0); the same cases pass on A2; skipped by presmoke pending a fix from the sample owner",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -10001,16 +9908,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "accuracy mismatch on A5 only (CompareResult failed / test failed in the run log while the sample still exits 0); the same cases pass on A2; skipped by presmoke pending a fix from the sample owner",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -10091,16 +9992,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -10125,16 +10020,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -10243,16 +10132,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -10278,16 +10161,11 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "shell_variable_reference",
-      "partial_mode_skip"
+      "shell_variable_reference"
     ],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -10369,16 +10247,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -10403,16 +10275,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -10437,16 +10303,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -10471,16 +10331,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake -DSCENARIO=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -10505,16 +10359,10 @@
     ],
     "target_runnable": true,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
-    "reasons": [
-      "partial_mode_skip"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
@@ -13859,16 +13707,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -13980,17 +13823,12 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
       "shell_variable_reference",
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=0 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -14015,17 +13853,12 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
       "shell_variable_reference",
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -14050,17 +13883,12 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
       "shell_variable_reference",
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -14085,17 +13913,12 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
       "shell_variable_reference",
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -14120,16 +13943,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=0 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -14154,16 +13972,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -14188,16 +14001,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -14222,16 +14030,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -15197,16 +15000,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DCANN_ASC_USE_EXPERIMENTAL=ON .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -15231,16 +15029,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -15294,16 +15087,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -15328,16 +15116,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16056,16 +15839,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16090,16 +15868,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16124,16 +15897,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16158,16 +15926,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16192,16 +15955,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=5 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16226,16 +15984,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=6 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16260,16 +16013,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=7 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16294,16 +16042,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=8 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16328,16 +16071,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=9 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16362,16 +16100,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=10 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16396,16 +16129,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16430,16 +16158,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16464,16 +16187,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16498,16 +16216,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16532,16 +16245,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16566,16 +16274,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16600,16 +16303,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16634,16 +16332,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16668,16 +16361,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16702,16 +16390,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=5 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16736,16 +16419,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=6 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16770,16 +16448,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16804,16 +16477,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16838,16 +16506,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16872,16 +16535,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16906,16 +16564,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=5 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16940,16 +16593,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=6 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -16974,16 +16622,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -17008,16 +16651,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -17042,16 +16680,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -17076,16 +16709,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -17110,16 +16738,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=5 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -17144,16 +16767,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=6 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -17178,16 +16796,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=7 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -17212,16 +16825,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -17246,16 +16854,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
@@ -17280,16 +16883,11 @@
     ],
     "target_runnable": false,
     "skip": false,
-    "skip_reason": "temporarily excluded from dav-3510 NPU presmoke",
-    "skip_modes": [
-      "npu"
-    ],
-    "skip_archs": [
-      "dav-3510"
-    ],
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
     "reasons": [
-      "unsupported_on_target_arch_or_mode",
-      "partial_mode_skip"
+      "unsupported_on_target_arch_or_mode"
     ],
     "commands": [
       "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",

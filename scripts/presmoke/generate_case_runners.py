@@ -82,17 +82,12 @@ MS_SANITIZER_SKIP_REASON = "msSanitizer is a MindStudio tool sample; temporarily
 NEGATIVE_SCENARIO_REASON = (
     "troubleshooting sample: this scenario fails by design (see the scenario table in README.md); skipped by presmoke"
 )
-# 下面三条是「缺陷待修」，和上面那些「按设计/缺环境」不同性质：它们本来应该通过，是在 A5 CI
+# 下面几条是「缺陷待修」，和上面那些「按设计/缺环境」不同性质：它们本来应该通过，是在 A5 CI
 # 节点上才坏。以前这类用例是用清单里的 # 注释掉的，结果在报告里彻底消失、理由只活在注释里；
 # 改成 SKIP_CONFIG 之后每轮都会带着理由出现在 ALL_CASE_TIMINGS.tsv 和 JUnit 里。
 A5_MATMUL_28CORE_SKIP_REASON = (
     "wrong results only on the 28-core A5 CI runner (Ascend950PR_9579); passes on 20 and 36 "
     "cores; skipped by presmoke pending a fix from the sample owner"
-)
-A5_ACCURACY_SKIP_REASON = (
-    "accuracy mismatch on A5 only (CompareResult failed / test failed in the run log while the "
-    "sample still exits 0); the same cases pass on A2; skipped by presmoke pending a fix from "
-    "the sample owner"
 )
 A5_SIMT_HYBRID_HANG_SKIP_REASON = (
     "hangs silently during teardown on the A5 CI runner after the compute itself succeeded "
@@ -147,81 +142,8 @@ class _SkipResult:
 
 
 SKIP_CONFIG = {
-    # Temporarily exclude these cases from dav-3510 NPU presmoke.
-    "01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_gm2l1": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_l0c2gm": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_ub2l1": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/03_basic_api/01_memory_vector_compute/element_wise_compound_compute__scenario_2": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/03_basic_api/01_memory_vector_compute/transpose__scenario_2": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/04_advanced_api/05_sort/sort": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/04_advanced_api/05_sort/topk": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/04_advanced_api/08_transpose/add_broadcast": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/04_advanced_api/08_transpose/broadcast": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/04_advanced_api/08_transpose/transdata": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/04_advanced_api/08_transpose/transpose": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/07_tensor_api/batch_matmul_tensor_api": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/07_tensor_api/copy_in_tensor_api": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/07_tensor_api/copy_out_tensor_api": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/07_tensor_api/matmul_bias_fusion": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/07_tensor_api/matmul_mxfp4_tensor_api_high_performance": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/07_tensor_api/matmul_tensor_api": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/07_tensor_api/mmad_tensor_api": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "02_simd_c_api/02_features/02_matrix_compute/01_mmad_direction": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "02_simd_c_api/02_features/02_matrix_compute/03_matmul_mx": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "02_simd_c_api/03_c_api/00_data_movement/data_copy_gm2l1": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "02_simd_c_api/03_c_api/00_data_movement/data_copy_l0c2gm": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "02_simd_c_api/03_c_api/00_data_movement/data_copy_l0c2l1": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "02_simd_c_api/03_c_api/00_data_movement/data_copy_l0c2ub": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
-    ),
-    "02_simd_c_api/03_c_api/00_data_movement/data_copy_ub2l1": SkipConfig(
-        reason="temporarily excluded from dav-3510 NPU presmoke", modes=["npu"], archs=["dav-3510"]
+    "01_simd_cpp_api/03_basic_api/10_cache_control/data_cache_preload": SkipConfig(
+        reason="msprof requires device profiling data, which is unavailable in CPU mode", modes=["cpu"]
     ),
     "01_simd_cpp_api/01_utilities/02_dump/experimental/python_exception_dump": SkipConfig(
         reason=PYTHON_EXCEPTION_DUMP_SKIP_REASON, modes=["npu"]
@@ -299,16 +221,6 @@ SKIP_CONFIG = {
     ),
     "01_simd_cpp_api/04_advanced_api/00_matmul/matmul_tscm_src_vecout": SkipConfig(
         reason=A5_MATMUL_28CORE_SKIP_REASON, modes=["npu"], archs=["dav-3510"]
-    ),
-    # 三个 A5 精度不符，A2 上都是 success，所以必须 arch 限定。
-    "01_simd_cpp_api/04_advanced_api/03_quantization/quant": SkipConfig(
-        reason=A5_ACCURACY_SKIP_REASON, modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/04_advanced_api/03_quantization/antiquant": SkipConfig(
-        reason=A5_ACCURACY_SKIP_REASON, modes=["npu"], archs=["dav-3510"]
-    ),
-    "01_simd_cpp_api/04_advanced_api/02_normalization/layernorm": SkipConfig(
-        reason=A5_ACCURACY_SKIP_REASON, modes=["npu"], archs=["dav-3510"]
     ),
     # teardown 静默挂死的定位证据（2026-11-09，同一份 4 卡分片，只差这几个的启用状态）：
     # - 两条已排除的归因，别再往那查：① 工具链看到的核数 —— 把 9599 的 ini 改成 28 核不复现；
