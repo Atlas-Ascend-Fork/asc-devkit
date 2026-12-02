@@ -32,8 +32,8 @@ public:
     template <typename DataType>
     __aicore__ inline static void data_copy(
         __ubuf__ DataType* dst, __gm__ DataType* src, const uint16_t block_count, const uint32_t block_len,
-        const uint8_t left_padding_count, const uint8_t right_padding_count, const bool enable_constant_pad,
-        const asc_load_l2_cache_mode cache_mode, const int64_t src_stride, const int64_t dst_stride)
+        const gm_to_ub_params& params, const asc_load_l2_cache_mode cache_mode, const int64_t src_stride,
+        const int64_t dst_stride)
     {
         using PaddingElementType = Std::conditional_t<(sizeof(DataType) > sizeof(uint32_t)), uint32_t, DataType>;
         TENSOR_API_DEBUG_CHECK(
@@ -43,34 +43,27 @@ public:
         TENSOR_API_DEBUG_CHECK(
             debug_check_gm2ub_stride, dst_stride, block_len, block_count, "copy_gm_to_ub instruction");
         TENSOR_API_DEBUG_CHECK(
-            debug_check_gm2ub_padding<PaddingElementType>, left_padding_count, right_padding_count, dst_stride,
-            block_len, block_count, "copy_gm_to_ub instruction");
+            debug_check_gm2ub_padding<PaddingElementType>, params.left_padding_count, params.right_padding_count,
+            dst_stride, block_len, block_count, "copy_gm_to_ub instruction");
 
-        if constexpr (sizeof(DataType) == 1) {
-            asc_copy_gm2ub_align(
-                reinterpret_cast<__ubuf__ uint8_t*>(dst), reinterpret_cast<__gm__ uint8_t*>(src), block_count,
-                block_len, left_padding_count, right_padding_count, enable_constant_pad, cache_mode, src_stride,
-                dst_stride);
-        } else if constexpr (sizeof(DataType) == 2) {
-            asc_copy_gm2ub_align(
-                reinterpret_cast<__ubuf__ uint16_t*>(dst), reinterpret_cast<__gm__ uint16_t*>(src), block_count,
-                block_len, left_padding_count, right_padding_count, enable_constant_pad, cache_mode, src_stride,
-                dst_stride);
-        } else if constexpr (sizeof(DataType) == 4) {
-            asc_copy_gm2ub_align(
-                reinterpret_cast<__ubuf__ uint32_t*>(dst), reinterpret_cast<__gm__ uint32_t*>(src), block_count,
-                block_len, left_padding_count, right_padding_count, enable_constant_pad, cache_mode, src_stride,
-                dst_stride);
-        } else if constexpr (sizeof(DataType) == 8) {
-            asc_copy_gm2ub_align(
-                reinterpret_cast<__ubuf__ uint32_t*>(dst), reinterpret_cast<__gm__ uint32_t*>(src), block_count,
-                block_len, left_padding_count, right_padding_count, enable_constant_pad, cache_mode, src_stride,
-                dst_stride);
-        } else {
-            static_assert(
-                sizeof(DataType) == 1 || sizeof(DataType) == 2 || sizeof(DataType) == 4 || sizeof(DataType) == 8,
-                "Unsupported data type size for CopyGmToUbufAlignV2");
-        }
+        static_assert(
+            sizeof(DataType) == 1 || sizeof(DataType) == 2 || sizeof(DataType) == 4 || sizeof(DataType) == 8,
+            "Unsupported data type size for CopyGmToUbufAlignV2");
+        using CopyType = Std::conditional_t<
+            sizeof(DataType) == 1, uint8_t, Std::conditional_t<sizeof(DataType) == 2, uint16_t, uint32_t>>;
+        auto copy_dst = reinterpret_cast<__ubuf__ CopyType*>(dst);
+        auto copy_src = reinterpret_cast<__gm__ CopyType*>(src);
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+        constexpr bool enable_retry = false;
+        asc_copy_gm2ub_align(
+            copy_dst, copy_src, block_count, block_len, params.left_padding_count, params.right_padding_count,
+            params.enable_constant_pad, params.enable_pre_load_ignore_sync, cache_mode, src_stride, dst_stride,
+            enable_retry);
+#else
+        asc_copy_gm2ub_align(
+            copy_dst, copy_src, block_count, block_len, params.left_padding_count, params.right_padding_count,
+            params.enable_constant_pad, cache_mode, src_stride, dst_stride);
+#endif
     }
 };
 

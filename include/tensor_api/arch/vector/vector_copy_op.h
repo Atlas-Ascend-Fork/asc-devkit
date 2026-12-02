@@ -38,6 +38,9 @@ struct gm_to_ub_params {
     uint8_t left_padding_count = 0;
     uint8_t right_padding_count = 0;
     bool enable_constant_pad = true;
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+    bool enable_pre_load_ignore_sync = false;
+#endif
 };
 
 struct copy_gm_to_ub {

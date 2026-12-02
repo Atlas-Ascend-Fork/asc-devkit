@@ -101,7 +101,6 @@ foreach(product_type ${ASCENDC_UT_PRODUCT_TYPE_LIST})
         ../common/k3_pvwrap.cpp
         ${ASCENDC_UT_${product_type}_CASE_SRC}
     )
-
     target_compile_definitions(ascendc_ut_c_api_${product_type} PRIVATE
         UT_TEST
         ASCENDC_OOM=1

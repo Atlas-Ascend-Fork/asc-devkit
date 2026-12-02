@@ -17,6 +17,7 @@ add_subdirectory(ascendc_tensor_api_header_checker)
 set(ASCENDC_UT_PRODUCT_TYPE_LIST
     NPU_ARCH_3510_AIC
     NPU_ARCH_3510_AIV
+    NPU_ARCH_9201_AIV
 )
 
 set(ASCENDC_UT_HEADER
@@ -54,6 +55,10 @@ file(GLOB ASCENDC_UT_NPU_ARCH_3510_AIV_CASE_SRC
     npu_arch_3510/aiv/*.cpp
 )
 
+file(GLOB ASCENDC_UT_NPU_ARCH_9201_AIV_CASE_SRC
+    npu_arch_9201/aiv/*.cpp
+)
+
 foreach(product_type ${ASCENDC_UT_PRODUCT_TYPE_LIST})
     add_executable(ascendc_ut_tensor_api_${product_type}
         ${ASCENDC_DIR}/tests/main.cpp
@@ -68,6 +73,7 @@ foreach(product_type ${ASCENDC_UT_PRODUCT_TYPE_LIST})
         ASCENDC_DUMP=0
         $<$<STREQUAL:${product_type},NPU_ARCH_3510_AIC>:__NPU_ARCH__=3510>
         $<$<STREQUAL:${product_type},NPU_ARCH_3510_AIV>:__NPU_ARCH__=3510>
+        $<$<STREQUAL:${product_type},NPU_ARCH_9201_AIV>:__NPU_ARCH__=9201;__DAV_920R1__;__DAV_VEC__>
         __disable_kernel_type_autoinfer__=
         __callee__=
     )
@@ -88,6 +94,7 @@ foreach(product_type ${ASCENDC_UT_PRODUCT_TYPE_LIST})
         $<BUILD_INTERFACE:intf_llt_pub_basic>
         $<$<STREQUAL:${product_type},NPU_ARCH_3510_AIC>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},NPU_ARCH_3510_AIV>:tikicpulib::ascend950pr_9599>
+        $<$<STREQUAL:${product_type},NPU_ARCH_9201_AIV>:tikicpulib::ascend950pr_9599>
         -Wl,--no-as-needed
         error_manager
         mmpa

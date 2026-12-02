@@ -61,7 +61,12 @@ def main():
         for path in [ROOT, ROOT / "include", ROOT / "include/basic_api", ROOT / "include/utils", generated]:
             includes += ["-iquote", str(path)]
         flags = [str(compiler), "-x", "cce", "--npu-arch=dav-9201", "-std=c++17", *includes]
-        units = [("reg_reduce", []), ("reg_cast", []), ("reg_datacopy", ["-DASCENDC_REG_SYNC_TEST_UB_SIZE_FIXTURE"])]
+        units = [
+            ("reg_reduce", []),
+            ("reg_cast", []),
+            ("reg_datacopy", ["-DASCENDC_REG_SYNC_TEST_UB_SIZE_FIXTURE"]),
+            ("tensor_copy", ["-iquote", str(Path(cann) / "include")]),
+        ]
         units += [
             (unit, [f"--cce-ftz={ftz}"])
             for unit in ["unary_reg", "unary_membase", "div_reg"]
