@@ -29,7 +29,7 @@
 
 头文件路径为：`tensor_api/tensor.h`。
 
-获取当前AI Core的编号。一个AI Core中包含1个AIC和若干个AIV，本接口获取的是一个AI Core相对其余AI Core的索引。该接口常用于按核编号对任务进行划分，使不同的AI Core处理不同的数据分片。
+获取当前AI Core的编号。一个AI Core中包含1个AIC和若干个AIV，本接口获取的是一个AI Core相对其余AI Core的索引。
 
 ## 函数原型
 
