@@ -1,4 +1,4 @@
-# PostFakeMsg<a name="ZH-CN_TOPIC_0000001960384800"></a>
+# PostMessage<a name="ZH-CN_TOPIC_0000001996945145"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
@@ -23,29 +23,45 @@
 <!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
 <!-- end id7 -->
-<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_communication/CubeResGroupHandle/PostFakeMsg_res.md#id1 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/inter_core_communication/CubeResGroupHandle/PostMessage_res.md#id1 -->
 
 
 ## 功能说明<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
-通过AllocMessage接口获取到消息空间地址后，AIV发送假消息，刷新消息状态msgState为FAKE。
-
-当多个AIV的消息内容一致时，AIC仅需要读取一次位置靠前的第一个消息，通过将消息结构体中自定义的参数skipCnt设置为n，通知AIC后续n条消息无需处理，直接跳过，被跳过的AIV需要使用本接口发送假消息，这被称之为消息合并机制或消息合并场景。
-
-如下图所示，假设Queue1、2、3的第0条消息与Queue0的第0条消息相同，在消息合并场景中，从AIC视角来看，Queue0\(0\)，Queue4\(0\)的消息会被处理，并根据用户自定义的消息内容完成相应的AIC上的计算。Queue1\(0\), Queue2\(0\), Queue3\(0\)由于发了假消息，AIC将不会读取消息内容进行计算，直接释放消息。
-
-**图1**  PostFakeMessage示意图<a name="fig6289195515216"></a>  
-![](../../../../../figures/postfakemessage_diagram.png "PostFakeMessage示意图")
+通过AllocMessage接口获取到消息空间地址msg后，构造消息结构体[CubeMsgType](CubeResGroupHandle_usage.md#table189051237164018)，发送该消息。
 
 ## 函数原型<a name="section765814724715"></a>
 
 ```
-__aicore__ inline uint16_t PostFakeMsg(__gm__ CubeMsgType* msg)
+template <PipeMode pipeMode = PipeMode::SCALAR_MODE>
+__aicore__ inline uint16_t PostMessage(__gm__ CubeMsgType* msg, CubeMsgType& msgInput)
 ```
 
 ## 参数说明<a name="zh-cn_topic_0000001526206862_section129451113125413"></a>
 
-**表1**  接口参数说明
+**表1**  模板参数说明
+
+<a name="table1436511617117"></a>
+<table><thead align="left"><tr id="row4365369115"><th class="cellrowborder" valign="top" width="12.82%" id="mcps1.2.3.1.1"><p id="p236526181117"><a name="p236526181117"></a><a name="p236526181117"></a>参数名</p>
+</th>
+<th class="cellrowborder" valign="top" width="87.18%" id="mcps1.2.3.1.2"><p id="p236514615117"><a name="p236514615117"></a><a name="p236514615117"></a>描述</p>
+</th>
+</tr>
+</thead>
+<tbody><tr id="row14365116121111"><td class="cellrowborder" valign="top" width="12.82%" headers="mcps1.2.3.1.1 "><p id="p23653641116"><a name="p23653641116"></a><a name="p23653641116"></a>pipeMode</p>
+</td>
+<td class="cellrowborder" valign="top" width="87.18%" headers="mcps1.2.3.1.2 "><p id="p1213214123127"><a name="p1213214123127"></a><a name="p1213214123127"></a>用于配置发送消息的执行单元。PipeMode类型，其定义如下：</p>
+<a name="screen11132212171216"></a><a name="screen11132212171216"></a><pre class="screen" codetype="Cpp" id="screen11132212171216">enum class PipeMode : uint8_t { 
+  SCALAR_MODE = 0, // Scalar执行单元往GM上写消息。
+  MTE3_MODE = 1, // 使用MTE3单元往GM上写消息。
+  MAX 
+}</pre>
+</td>
+</tr>
+</tbody>
+</table>
+
+**表2**  接口参数说明
 
 <a name="zh-cn_topic_0000001526206862_zh-cn_topic_0000001389783361_table111938719446"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000001526206862_zh-cn_topic_0000001389783361_row6223476444"><th class="cellrowborder" valign="top" width="9.09%" id="mcps1.2.4.1.1"><p id="zh-cn_topic_0000001526206862_zh-cn_topic_0000001389783361_p10223674448"><a name="zh-cn_topic_0000001526206862_zh-cn_topic_0000001389783361_p10223674448"></a><a name="zh-cn_topic_0000001526206862_zh-cn_topic_0000001389783361_p10223674448"></a>参数</p>
@@ -63,6 +79,13 @@ __aicore__ inline uint16_t PostFakeMsg(__gm__ CubeMsgType* msg)
 <td class="cellrowborder" valign="top" width="82.98%" headers="mcps1.2.4.1.3 "><p id="zh-cn_topic_0000001526206862_zh-cn_topic_0000001389783361_p2684123934216"><a name="zh-cn_topic_0000001526206862_zh-cn_topic_0000001389783361_p2684123934216"></a><a name="zh-cn_topic_0000001526206862_zh-cn_topic_0000001389783361_p2684123934216"></a>该CubeResGroupHandle中某个任务的消息空间地址。</p>
 </td>
 </tr>
+<tr id="zh-cn_topic_0000001526206862_row1239183183016"><td class="cellrowborder" valign="top" width="9.09%" headers="mcps1.2.4.1.1 "><p id="p16720185325117"><a name="p16720185325117"></a><a name="p16720185325117"></a>msgInput</p>
+</td>
+<td class="cellrowborder" valign="top" width="7.93%" headers="mcps1.2.4.1.2 "><p id="zh-cn_topic_0000001526206862_p7239938308"><a name="zh-cn_topic_0000001526206862_p7239938308"></a><a name="zh-cn_topic_0000001526206862_p7239938308"></a>输入</p>
+</td>
+<td class="cellrowborder" valign="top" width="82.98%" headers="mcps1.2.4.1.3 "><p id="p8307185573018"><a name="p8307185573018"></a><a name="p8307185573018"></a>需要发送的消息内容。</p>
+</td>
+</tr>
 </tbody>
 </table>
 
@@ -77,7 +100,9 @@ __aicore__ inline uint16_t PostFakeMsg(__gm__ CubeMsgType* msg)
 ## 调用示例<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
 
 ```
-hanndle.AssignQueue(queIdx);  
+handle.AssignQueue(queIdx);  
 auto msgPtr = handle.AllocMessage();        // 获取消息空间指针msgPtr
-auto offset = handle.PostFakeMsg(msgPtr);           // 在msgPtr指针位置，发送假消息
+AscendC::CubeGroupMsgHead headA = {AscendC::CubeMsgState::VALID, 0};
+AscendC::CubeMsgBody msgA = {headA, 1, 0, 0, false, false, false, false, 0, 0, 0, 0, 0, 0, 0, 0};
+auto offset = handle.PostMessage(msgPtr, msgA);           // 在msgPtr指针位置，填充用户自定义的消息结构体，并发送
 ```
