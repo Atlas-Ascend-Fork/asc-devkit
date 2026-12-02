@@ -1,3 +1,13 @@
+# ----------------------------------------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------------------------------------
+
 cmake_minimum_required(VERSION 3.16)
 project(HeaderChecker)
 
@@ -200,6 +210,21 @@ create_check_targets("ON" "" "${NORMAL_DEFINES}")
 
 # 模式 4: NPU 单一头文件模式
 create_check_targets("ON" "_single" "${SINGLE_DEFINES}")
+
+find_program(ASCENDC_TEST_PYTHON NAMES python3 python)
+if(NOT ASCENDC_TEST_PYTHON)
+    message(FATAL_ERROR "Python interpreter not found")
+endif()
+
+add_custom_target(ascendc_check_basic_api_package_layout
+    COMMAND ${ASCENDC_TEST_PYTHON} ${ASCENDC_DIR}/tests/package/test_basic_api_package_layout.py
+    COMMENT "Checking basic_api header layout against the packaged header layout"
+    VERBATIM
+    USES_TERMINAL
+)
+
+add_dependencies(ascendc_run_all_header_checks_npu ascendc_check_basic_api_package_layout)
+add_dependencies(ascendc_run_all_header_checks_npu_single ascendc_check_basic_api_package_layout)
 
 add_custom_target(ascendc_run_all_header_checks ALL
     DEPENDS
