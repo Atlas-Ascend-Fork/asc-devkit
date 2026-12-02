@@ -28,6 +28,72 @@
 #pragma begin_pipe(V)
 namespace AscendC {
 namespace Internal {
+template <bool isMaskBitMode, bool repeatMode, uint32_t microIdx, typename T>
+__simd_callee__ inline void BilinearMicroCompute(
+    __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ uint32_t* src0Offset, __ubuf__ T* src1, const uint8_t hRepeat,
+    uint16_t dstBlkStride, uint16_t vROffset, uint32_t i, Reg::MaskReg maskReg, Reg::MaskReg maskFull)
+{
+    constexpr uint32_t LANES = GetVecLen() / sizeof(T);
+    constexpr uint32_t BLKS_PER_MICRO = GetVecLen() / GetDataBlockSizeInBytes();
+    Reg::RegTensor<T> dstReg;
+    Reg::RegTensor<T> srcReg0;
+    Reg::RegTensor<T> srcReg1;
+    Reg::RegTensor<T> tmpReg;
+    Reg::RegTensor<uint32_t> indexReg;
+    Reg::Duplicate(dstReg, static_cast<T>(0), maskFull);
+    for (uint16_t j = 0; j < static_cast<uint16_t>(hRepeat); ++j) {
+        __ubuf__ uint32_t* idxAddr =
+            src0Offset + i * hRepeat * DEFAULT_REPEAT_STRIDE + j * DEFAULT_REPEAT_STRIDE + microIdx * BLKS_PER_MICRO;
+        if constexpr (microIdx == 0) {
+            Reg::LoadAlign(indexReg, idxAddr);
+        } else {
+            Reg::Load(indexReg, idxAddr);
+        }
+        Reg::GatherB(srcReg0, src0, indexReg, maskFull);
+        if constexpr (repeatMode) {
+            Reg::LoadAlign<T, Reg::LoadDist::DIST_E2B_B16>(
+                srcReg1, src1 + i * hRepeat * DEFAULT_BLK_NUM + j * DEFAULT_BLK_NUM + microIdx * BLKS_PER_MICRO);
+        } else {
+            Reg::LoadAlign<T, Reg::LoadDist::DIST_BRC_B16>(srcReg1, src1 + i * hRepeat + j);
+        }
+        Reg::Mul(tmpReg, srcReg0, srcReg1, maskReg);
+        Reg::Add(dstReg, tmpReg, dstReg, maskReg);
+    }
+    Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(
+        dst + i * vROffset + microIdx * LANES * dstBlkStride, dstReg, dstBlkStride, maskReg);
+}
+
+template <bool isMaskBitMode, uint32_t microIdx, typename T>
+__simd_callee__ inline Reg::MaskReg BilinearMicroMask(__ubuf__ uint64_t* maskBuf, uint32_t count, uint32_t maskCount)
+{
+    constexpr uint32_t LANES = GetVecLen() / sizeof(T);
+    if constexpr (isMaskBitMode) {
+        uint32_t cntDummy = 0;
+        return VecLogicalGetMicroMaskReg<T, true, true, true, microIdx>(maskBuf, cntDummy);
+    } else {
+        uint32_t cntM =
+            count > microIdx * LANES ? (count - microIdx * LANES > LANES ? LANES : count - microIdx * LANES) : 0;
+        (void)maskCount;
+        return VecMicroGetMaskReg<T, true, true, false>(maskBuf, cntM);
+    }
+}
+
+template <bool isMaskBitMode, bool repeatMode, uint32_t microIdx, typename T>
+__simd_callee__ inline void BilinearMicroStep(
+    __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ uint32_t* src0Offset, __ubuf__ T* src1, const uint8_t hRepeat,
+    uint16_t dstBlkStride, uint16_t vROffset, uint32_t i, uint32_t count, uint32_t maskCount,
+    __ubuf__ uint64_t* maskBuf, Reg::MaskReg maskFull)
+{
+    constexpr uint32_t MICRO_NUM = DEFAULT_BLK_NUM / (GetVecLen() / GetDataBlockSizeInBytes());
+    Reg::MaskReg maskReg = BilinearMicroMask<isMaskBitMode, microIdx, T>(maskBuf, count, maskCount);
+    BilinearMicroCompute<isMaskBitMode, repeatMode, microIdx, T>(
+        dst, src0, src0Offset, src1, hRepeat, dstBlkStride, vROffset, i, maskReg, maskFull);
+    if constexpr (microIdx + 1 < MICRO_NUM) {
+        BilinearMicroStep<isMaskBitMode, repeatMode, microIdx + 1, T>(
+            dst, src0, src0Offset, src1, hRepeat, dstBlkStride, vROffset, i, count, maskCount, maskBuf, maskFull);
+    }
+}
+
 template <bool isMaskBitMode, typename T>
 __simd_vf__ inline void BilinearInterpolationRepeatModeLevel0VFImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ uint32_t* src0Offset, __ubuf__ T* src1,
@@ -36,27 +102,10 @@ __simd_vf__ inline void BilinearInterpolationRepeatModeLevel0VFImpl(
 {
     uint32_t count = VecMicroGetCount<true, true, isMaskBitMode>(maskArrayStruct.maskArray, maskCount, maskBuf);
     Reg::MaskReg maskFull = Reg::CreateMask<T>();
-    ;
-    Reg::MaskReg maskReg = VecMicroGetMaskReg<T, true, true, isMaskBitMode>(maskBuf, count);
-    Reg::RegTensor<T> dstReg;
-    Reg::RegTensor<T> srcReg0;
-    Reg::RegTensor<T> srcReg1;
-    Reg::RegTensor<T> tmpReg;
-    Reg::RegTensor<uint32_t> indexReg;
-
+    const uint32_t maskCountU = static_cast<uint32_t>(maskCount);
     for (uint16_t i = 0; i < static_cast<uint16_t>(vRepeat); ++i) {
-        Reg::Duplicate(dstReg, static_cast<T>(0), maskFull);
-        for (uint16_t j = 0; j < static_cast<uint16_t>(hRepeat); ++j) {
-            Reg::LoadAlign(indexReg, src0Offset + i * hRepeat * DEFAULT_REPEAT_STRIDE + j * DEFAULT_REPEAT_STRIDE);
-            Reg::GatherB(srcReg0, src0, indexReg, maskFull);
-
-            Reg::LoadAlign<T, Reg::LoadDist::DIST_E2B_B16>(
-                srcReg1, src1 + i * hRepeat * DEFAULT_BLK_NUM + j * DEFAULT_BLK_NUM);
-
-            Reg::Mul(tmpReg, srcReg0, srcReg1, maskReg);
-            Reg::Add(dstReg, tmpReg, dstReg, maskReg);
-        }
-        Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(dst + i * vROffset, dstReg, dstBlkStride, maskReg);
+        BilinearMicroStep<isMaskBitMode, true, 0, T>(
+            dst, src0, src0Offset, src1, hRepeat, dstBlkStride, vROffset, i, count, maskCountU, maskBuf, maskFull);
     }
 }
 
@@ -68,24 +117,10 @@ __simd_vf__ inline void BilinearInterpolationNoRepeatModeLevel0VFImpl(
 {
     uint32_t count = VecMicroGetCount<true, true, isMaskBitMode>(maskArrayStruct.maskArray, maskCount, maskBuf);
     Reg::MaskReg maskFull = Reg::CreateMask<T>();
-    Reg::MaskReg maskReg = VecMicroGetMaskReg<T, true, true, isMaskBitMode>(maskBuf, count);
-    Reg::RegTensor<T> dstReg;
-    Reg::RegTensor<T> srcReg0;
-    Reg::RegTensor<T> srcReg1;
-    Reg::RegTensor<T> tmpReg;
-    Reg::RegTensor<uint32_t> indexReg;
-
+    const uint32_t maskCountU = static_cast<uint32_t>(maskCount);
     for (uint16_t i = 0; i < static_cast<uint16_t>(vRepeat); ++i) {
-        Reg::Duplicate(dstReg, static_cast<T>(0), maskFull);
-        for (uint16_t j = 0; j < static_cast<uint16_t>(hRepeat); ++j) {
-            Reg::LoadAlign(indexReg, src0Offset + i * hRepeat * DEFAULT_REPEAT_STRIDE + j * DEFAULT_REPEAT_STRIDE);
-            Reg::GatherB(srcReg0, src0, indexReg, maskFull);
-
-            Reg::LoadAlign<T, Reg::LoadDist::DIST_BRC_B16>(srcReg1, src1 + i * hRepeat + j);
-            Reg::Mul(tmpReg, srcReg0, srcReg1, maskReg);
-            Reg::Add(dstReg, tmpReg, dstReg, maskReg);
-        }
-        Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(dst + i * vROffset, dstReg, dstBlkStride, maskReg);
+        BilinearMicroStep<isMaskBitMode, false, 0, T>(
+            dst, src0, src0Offset, src1, hRepeat, dstBlkStride, vROffset, i, count, maskCountU, maskBuf, maskFull);
     }
 }
 
@@ -103,15 +138,21 @@ __aicore__ inline void VecBilinearInterpolationLevel0Template(
         ASCENDC_ASSERT(maskArray == nullptr, "maskArray must be nullptr when isMaskBitMode is false.");
     }
 
+    __ubuf__ uint64_t* maskBuf = nullptr;
     if constexpr (isMaskBitMode) {
-        SetVectorMask<T>(maskArray[1], maskArray[0]); // set mask to SPR.MASK, movp in VF
+        uint64_t maskArr[MASK_ARRAY_SIZE] = {maskArray[0], maskArray[1]};
+        maskBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 8);
+        Internal::ExpandBitMaskToUB<T>(maskArr, maskBuf);
     }
     if (!repeatMode) {
         BilinearInterpolationNoRepeatModeLevel0VFImpl<isMaskBitMode, T>(
-            dst, src0, src0Offset, src1, maskArrayStruct, maskCount, hRepeat, vRepeat, dstBlkStride, vROffset, nullptr);
+            dst, src0, src0Offset, src1, maskArrayStruct, maskCount, hRepeat, vRepeat, dstBlkStride, vROffset, maskBuf);
     } else {
         BilinearInterpolationRepeatModeLevel0VFImpl<isMaskBitMode, T>(
-            dst, src0, src0Offset, src1, maskArrayStruct, maskCount, hRepeat, vRepeat, dstBlkStride, vROffset, nullptr);
+            dst, src0, src0Offset, src1, maskArrayStruct, maskCount, hRepeat, vRepeat, dstBlkStride, vROffset, maskBuf);
+    }
+    if constexpr (isMaskBitMode) {
+        AscendCUtils::FreeTemporaryBuffer<uint64_t>(maskBuf);
     }
 }
 } // namespace Internal
@@ -123,7 +164,15 @@ __aicore__ inline void BilinearInterpolationCalc(
     const LocalTensor<T>& src1Local, uint64_t mask, uint8_t hRepeat, bool repeatMode, uint16_t dstBlkStride,
     uint16_t vROffset, uint8_t vRepeat, const LocalTensor<uint8_t>& sharedTmpBuffer)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported BilinearInterpolation"); });
+    using PrimType = PrimT<T>;
+    static_assert(SupportType<PrimType, half>(), "BilinearInterpolation api only support half on current device");
+
+    __ubuf__ PrimType* dst = (__ubuf__ PrimType*)dstLocal.GetPhyAddr();
+    __ubuf__ PrimType* src0 = (__ubuf__ PrimType*)src0Local.GetPhyAddr();
+    __ubuf__ uint32_t* src0Offset = (__ubuf__ uint32_t*)src0OffsetLocal.GetPhyAddr();
+    __ubuf__ PrimType* src1 = (__ubuf__ PrimType*)src1Local.GetPhyAddr();
+    Internal::VecBilinearInterpolationLevel0Template<false>(
+        dst, src0, src0Offset, src1, nullptr, mask, hRepeat, vRepeat, repeatMode, dstBlkStride, vROffset);
 }
 
 // BilinearInterpolation level-0 bitwise
@@ -133,7 +182,15 @@ __aicore__ inline void BilinearInterpolationCalc(
     const LocalTensor<T>& src1Local, uint64_t mask[], uint8_t hRepeat, bool repeatMode, uint16_t dstBlkStride,
     uint16_t vROffset, uint8_t vRepeat, const LocalTensor<uint8_t>& sharedTmpBuffer)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported BilinearInterpolation"); });
+    using PrimType = PrimT<T>;
+    static_assert(SupportType<PrimType, half>(), "BilinearInterpolation api only support half on current device");
+
+    __ubuf__ PrimType* dst = (__ubuf__ PrimType*)dstLocal.GetPhyAddr();
+    __ubuf__ PrimType* src0 = (__ubuf__ PrimType*)src0Local.GetPhyAddr();
+    __ubuf__ uint32_t* src0Offset = (__ubuf__ uint32_t*)src0OffsetLocal.GetPhyAddr();
+    __ubuf__ PrimType* src1 = (__ubuf__ PrimType*)src1Local.GetPhyAddr();
+    Internal::VecBilinearInterpolationLevel0Template<true>(
+        dst, src0, src0Offset, src1, mask, 0, hRepeat, vRepeat, repeatMode, dstBlkStride, vROffset);
 }
 } // namespace AscendC
 #pragma end_pipe
