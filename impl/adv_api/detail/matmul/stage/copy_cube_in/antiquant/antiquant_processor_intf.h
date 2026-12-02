@@ -46,7 +46,7 @@ public:
      */
     __aicore__ inline void SetAntiQuantScalar(const TransT offsetScalar, const TransT scaleScalar)
     {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Do not support set anti-quant mode."); });
+        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Do not support setting anti-quant mode."); });
     }
 
     /**
@@ -58,7 +58,7 @@ public:
     __aicore__ inline void SetAntiQuantVector(
         const LocalTensor<TransT>& offsetTensor, const LocalTensor<TransT>& scaleTensor)
     {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Do not support set anti-quant mode."); });
+        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Do not support setting anti-quant mode."); });
     }
 
     /**
@@ -72,7 +72,7 @@ public:
     __aicore__ inline void AntiQuantCompute(
         const LocalTensor<TransT>& quantOut, const LocalTensor<SrcT>& quantIn, bool isBankConflict, bool isTranspose)
     {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Do not support set anti-quant mode."); });
+        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Do not support setting anti-quant mode."); });
     }
 };
 } // namespace Detail

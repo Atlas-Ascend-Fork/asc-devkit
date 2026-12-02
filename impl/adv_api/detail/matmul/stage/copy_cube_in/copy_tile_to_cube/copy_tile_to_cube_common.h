@@ -149,7 +149,7 @@ public:
         int32_t tileHeight, int32_t tileWidth)
     {
         ASCENDC_ASSERT(IsTranspose<IS_INTRA_BLOCK>(), {
-            KERNEL_LOG(KERNEL_ERROR, "SparseMatmul only support B matrix transpose is true.");
+            KERNEL_LOG(KERNEL_ERROR, "SparseMatmul only supports B matrix transpose being true.");
         });
         int32_t baseHeight = MATMUL_MODULE(CopyCubeInParams)->template GetBaseHeight<true>();
         int32_t baseWidth = MATMUL_MODULE(CopyCubeInParams)->template GetBaseWidth<true>() >> 3;
@@ -469,7 +469,11 @@ private:
             qtable0 = MATMUL_MODULE(QtableProcessor)->GetQtable(2 * qtableIndex);
             qtable1 = MATMUL_MODULE(QtableProcessor)->GetQtable(2 * qtableIndex + 1);
         } else {
-            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Unsupported Decompression Mode."); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "Unsupported Decompression Mode. Decompression mode is %d.",
+                    static_cast<int32_t>(DecompMode(MM_CFG)));
+            });
         }
     }
 #endif
@@ -532,7 +536,11 @@ private:
         } else if constexpr (INPUT_TYPE::format == CubeFormat::SCALAR) {
             return;
         } else {
-            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Unsupported Matmul format type."); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "Unsupported Matmul format type. Matmul format is %d.",
+                    static_cast<int32_t>(INPUT_TYPE::format));
+            });
         }
     }
 
@@ -571,10 +579,10 @@ private:
             return;
         } else {
             ASCENDC_ASSERT(
-                false, { KERNEL_LOG(KERNEL_ERROR, "MatmulApi only support input format ND/NZ/VECTOR/SCALAR."); });
+                false, { KERNEL_LOG(KERNEL_ERROR, "MatmulApi only supports input format ND/NZ/VECTOR/SCALAR."); });
         }
 #else
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "CopyTileToCubeFromUB only support input from UB."); });
+        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "CopyTileToCubeFromUB only supports input from UB."); });
 #endif
     }
 };

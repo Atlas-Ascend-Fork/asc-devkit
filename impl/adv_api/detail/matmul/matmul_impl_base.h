@@ -618,8 +618,9 @@ template <
 __aicore__ inline void MatmulImplBase<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, MM_CB, MATMUL_POLICY>::SetBias(
     const GlobalTensor<BiasT>& biasGlobal)
 {
-    ASCENDC_ASSERT(
-        (!ToMatmulConfig(MM_CFG).isPartialOutput), { KERNEL_LOG(KERNEL_ERROR, "PartialOutput not support bias."); });
+    ASCENDC_ASSERT((!ToMatmulConfig(MM_CFG).isPartialOutput), {
+        KERNEL_LOG(KERNEL_ERROR, "PartialOutput does not support bias.");
+    });
     MATMUL_MODULE(BiasScheduler)->SetInput(biasGlobal);
     MATMUL_MODULE(BiasScheduler)->SetBias(true);
     MATMUL_MODULE(Scheduler)->Reset();
@@ -631,8 +632,9 @@ template <
 __aicore__ inline void MatmulImplBase<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, MM_CB, MATMUL_POLICY>::SetBias(
     const LocalTensor<BiasT>& inputBias)
 {
-    ASCENDC_ASSERT(
-        (!ToMatmulConfig(MM_CFG).isPartialOutput), { KERNEL_LOG(KERNEL_ERROR, "PartialOutput not support bias."); });
+    ASCENDC_ASSERT((!ToMatmulConfig(MM_CFG).isPartialOutput), {
+        KERNEL_LOG(KERNEL_ERROR, "PartialOutput does not support bias.");
+    });
     MATMUL_MODULE(BiasScheduler)->SetInput(inputBias);
     MATMUL_MODULE(BiasScheduler)->SetBias(true);
     MATMUL_MODULE(Scheduler)->Reset();

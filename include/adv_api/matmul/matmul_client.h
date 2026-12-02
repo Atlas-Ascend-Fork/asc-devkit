@@ -1688,8 +1688,8 @@ public:
             KERNEL_LOG(
                 KERNEL_ERROR,
                 "For mxMatmul ub position input in ND format,"
-                " scaleA/scaleB requires at latest %d Byte of temporary space.",
-                minUbNd2NzTmpSize);
+                " scaleA/scaleB requires at least %d Byte of temporary space, current size is %u Byte.",
+                minUbNd2NzTmpSize, localWorkspace_.GetSize());
         });
 #endif
 #endif

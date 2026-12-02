@@ -132,7 +132,9 @@ public:
         const int32_t height, const int32_t width, const int32_t gCol, bool kAlignToC0Size = false)
     {
         ASCENDC_ASSERT(gCol >= width, {
-            KERNEL_LOG(KERNEL_ERROR, "Copy ND block ub->L1 width larger than origin matrix width.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "Copy ND block ub->L1 width larger than origin matrix width. width is %d, gCol is %d.",
+                width, gCol);
         });
         int32_t calcWidth = width / c0Size_; // cube block numbers that do not need to be pad zero
         int32_t dstOffset = 0;
@@ -141,7 +143,7 @@ public:
 
 #if __NPU_ARCH__ == 5102
         ASCENDC_ASSERT(gCol % c0Size_ == 0 && width % c0Size_ == 0, {
-            KERNEL_LOG(KERNEL_ERROR, "When ND from UB, C0Size must be able to divisible by width and tile width.");
+            KERNEL_LOG(KERNEL_ERROR, "When ND comes from UB, gCol and width must be divisible by C0Size.");
         });
         int32_t calcHeightExr = 0;
         if (kAlignToC0Size) {

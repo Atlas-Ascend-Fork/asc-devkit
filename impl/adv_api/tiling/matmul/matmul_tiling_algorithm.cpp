@@ -2556,7 +2556,7 @@ MultiCoreScenario MatmulTilingAlgorithm::GetMultiCoreScenario(const MatmulRunPar
 {
     if (tilingIns_->socVersion != platform_ascendc::SocVersion::ASCEND910B &&
         tilingIns_->socVersion != platform_ascendc::SocVersion::ASCEND950 &&
- 	    tilingIns_->socVersion != platform_ascendc::SocVersion::ASCEND350) {
+        tilingIns_->socVersion != platform_ascendc::SocVersion::ASCEND350) {
         return MultiCoreScenario::OTHERS;
     }
     if (tilingIns_->enableSplitK_ || tilingIns_->singleM != -1 || tilingIns_->singleN != -1) {
@@ -2899,7 +2899,7 @@ bool MatmulTilingAlgorithm::CalcNBuffer33Dims(
         coreStatus.kDim = 1;
         if (MathUtil::CeilDivision(GetSingleK(), baseBlock.baseK) > N_BUFFER_33_FACTOR) {
             TILING_LOG_WARNING(
-                "MatmulApi Tiling : SingleCoreK %d and baseK %d does not satisfy NBuffer33 requirements. "
+                "MatmulApi Tiling : SingleCoreK %d and baseK %d do not satisfy NBuffer33 requirements. "
                 "Suggest use EnableMultiCoreSplitK to turn on multi core K split.",
                 GetSingleK(), baseBlock.baseK);
             return false;
@@ -2927,7 +2927,7 @@ bool MatmulTilingAlgorithm::CalcNBuffer33Dims(
     std::sort(results.begin(), results.end());
     for (const auto& res : results) {
         TILING_LOG_DEBUG(
-            "intent:%f, cycle: %f, band: %f, mDim: %d, nDim: %d\n", res.avgIntensity, res.computeCycle, res.bandRatio,
+            "intent:%f, cycle: %f, band: %f, mDim: %d, nDim: %d", res.avgIntensity, res.computeCycle, res.bandRatio,
             res.dimFactor.first, res.dimFactor.second);
     }
     coreStatus.nDim = results[0].dimFactor.second;
@@ -2947,7 +2947,7 @@ void MatmulTilingAlgorithm::CalcMultiCoreDims(
     std::sort(results.begin(), results.end());
     for (auto v : results) {
         TILING_LOG_DEBUG(
-            "intent:%f, cycle: %f, band: %f, mDim: %d, nDim: %d\n", v.avgIntensity, v.computeCycle, v.bandRatio,
+            "intent:%f, cycle: %f, band: %f, mDim: %d, nDim: %d", v.avgIntensity, v.computeCycle, v.bandRatio,
             v.dimFactor.first, v.dimFactor.second);
     }
     coreStatus.batchDim = 1;
@@ -2997,7 +2997,7 @@ void MatmulTilingAlgorithm::CalcMultiCoreDimsSmallShape(
         std::sort(results.begin(), results.end());
         for (auto v : results) {
             TILING_LOG_DEBUG(
-                "memory:%f, intent:%f, cycle: %f, band: %f, mDim: %d, nDim: %d\n", v.memoryTraffic, v.avgIntensity,
+                "memory:%f, intent:%f, cycle: %f, band: %f, mDim: %d, nDim: %d", v.memoryTraffic, v.avgIntensity,
                 v.computeCycle, v.bandRatio, v.dimFactor.first, v.dimFactor.second);
         }
         coreStatus.batchDim = 1;
@@ -3262,18 +3262,19 @@ bool MatmulTilingAlgorithm::CheckFinalParams(const CoreStatusPack& coreStatus) c
     const int32_t uBSize = tilingIns_->tiling_.get_shareUbSize();
 
     if (stepM == 0 || stepN == 0 || depthA1 == 0 || depthB1 == 0) {
-        TILING_LOG_WARNING("MatmulApi Tiling : stepM/N  depthA1/B1 should greater then zeros");
+        TILING_LOG_WARNING("MatmulApi Tiling : stepM/N, depthA1/B1 should be greater than zero.");
         return false;
     }
 
     if (stepM > depthA1 || stepN > depthB1) {
-        TILING_LOG_WARNING("MatmulApi Tiling : stepM/N should less then depthA1/B1");
+        TILING_LOG_WARNING("MatmulApi Tiling : stepM/N should be less than or equal to depthA1/B1.");
         return false;
     }
 
     if (l1Size > tilingIns_->bufferPool_.l1Size || l0CSize > tilingIns_->bufferPool_.l0CSize ||
         uBSize > tilingIns_->bufferPool_.ubSize) {
-        TILING_LOG_WARNING("MatmulApi Tiling : L1/L0C/UB used size should less then L1Size/L0CSize/UbSize");
+        TILING_LOG_WARNING(
+            "MatmulApi Tiling : L1/L0C/UB used size should be less than or equal to L1Size/L0CSize/UbSize.");
         return false;
     }
 
@@ -3287,7 +3288,7 @@ bool MatmulTilingAlgorithm::CheckFinalParams(const CoreStatusPack& coreStatus) c
                  tilingIns_->tiling_.get_BatchNum() * dateDtypeSize / BITS_PER_BYTE +
              biasL1Size >
          tilingIns_->bufferPool_.l1Size)) {
-        TILING_LOG_WARNING("MatmulApi Tiling : a/b matrix size of batch mm should less then L1Size");
+        TILING_LOG_WARNING("MatmulApi Tiling : a/b matrix size of batch mm should be less than or equal to L1Size.");
         return false;
     }
 
@@ -3791,8 +3792,8 @@ bool MatmulTilingAlgorithm::CheckSingleShape(int32_t singleCoreM, int32_t single
         // ub only can process with 32B aligned, if format is ND, and D non-aligned output can't pad
         if (tilingIns_->cType_.pos == TPosition::VECCALC && tilingIns_->cType_.type == CubeFormat::ND &&
             (singleCoreN * DTYPE_BYTE_TAB.at(tilingIns_->cType_.dataType)) % C0_BYTE_SIZE != 0) {
-            TILING_LOG_INFO("For ascend310p/ascend910, when matrix c pos is VECCACL and singleCoreN is not 32B "
-                            "aligned, matrix c not support ND format.");
+            TILING_LOG_INFO("For ascend310p/ascend910, when matrix c pos is VECCALC and singleCoreN is not 32B "
+                            "aligned, matrix c does not support ND format.");
             return false;
         }
     }
@@ -4056,7 +4057,7 @@ bool MatmulTilingAlgorithm::AdjustNBuffer33L1Factors(
     const CoreStatusPack& coreStatus, SingleCoreStatus& singleCoreStatus) const
 {
     if (tilingIns_->scheduleType != ScheduleType::N_BUFFER_33) {
-        TILING_LOG_DEBUG("No need to adjust L1Factors for non-nbuffer33 scanario.");
+        TILING_LOG_DEBUG("No need to adjust L1Factors for non-nbuffer33 scenario.");
         return true;
     }
 
@@ -4113,7 +4114,7 @@ int64_t MatmulTilingAlgorithm::Process()
 {
     PreprocessL0DB();
     if (!CheckBaseMN()) {
-        TILING_LOG_WARNING("MatmulApi Tiling : check baseM/baseN not success.");
+        TILING_LOG_WARNING("MatmulApi Tiling : check baseM/baseN failed.");
         return -1;
     }
     enableSingleShape_ = false;
@@ -4152,7 +4153,7 @@ int64_t MatmulTilingAlgorithm::Process()
 
     if (numOfBlock_ != 1 && tilingIns_->bType_.pos == TPosition::TSCM) {
         if (!splitCoreFlag_) {
-            TILING_LOG_WARNING("MatmulApi Tiling : Multi core split B TSCM full loaded is not success.");
+            TILING_LOG_WARNING("MatmulApi Tiling : multi-core split B TSCM fully loaded is not successful.");
             return 1;
         }
     }
@@ -4165,7 +4166,7 @@ int64_t MatmulTilingAlgorithm::Process()
     }
     if (singleCoreStatus.l0Status.mL0 == 0 || singleCoreStatus.l0Status.nL0 == 0 ||
         singleCoreStatus.l0Status.kL0 == 0) {
-        TILING_LOG_WARNING("MatmulApi Tiling : ml0/nl0/kl0 is zero.");
+        TILING_LOG_WARNING("MatmulApi Tiling : at least one of ml0/nl0/kl0 is zero.");
         return -1;
     }
     GetL1Factors(opType, param, coreStatus, singleCoreStatus.l0Status, singleCoreStatus.l1Status);
@@ -4337,7 +4338,7 @@ bool MatmulTilingAlgorithm::EnableL1BankConflictOptimise() const
 {
     // mdl
     if (tilingIns_->mmConfigType != 1) {
-        TILING_LOG_WARNING("MatmulApi Tiling : L1BankConflictOptimise only support mdl");
+        TILING_LOG_WARNING("MatmulApi Tiling : L1BankConflictOptimise only supports MDL.");
         return false;
     }
 
@@ -4346,7 +4347,7 @@ bool MatmulTilingAlgorithm::EnableL1BankConflictOptimise() const
         (tilingIns_->aType_.hasSetScaleType && tilingIns_->aType_.scalePos != TPosition::GM) ||
         (tilingIns_->bType_.hasSetScaleType && tilingIns_->bType_.scalePos != TPosition::GM) ||
         (tilingIns_->isBias && tilingIns_->biasType_.pos != TPosition::GM)) {
-        TILING_LOG_WARNING("MatmulApi Tiling : L1BankConflictOptimise only support gm in");
+        TILING_LOG_WARNING("MatmulApi Tiling : L1BankConflictOptimise only supports GM input.");
         return false;
     }
 

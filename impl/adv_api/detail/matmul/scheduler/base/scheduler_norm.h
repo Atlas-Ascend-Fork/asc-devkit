@@ -99,7 +99,13 @@ public:
             (MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetSingleCoreM() % MM_CFG.basicM == 0 &&
              MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetSingleCoreN() % MM_CFG.basicN == 0),
             {
-                KERNEL_LOG(KERNEL_ERROR, "The BasicBlock template only supports conditions without tail basic blocks.");
+                KERNEL_LOG(
+                    KERNEL_ERROR,
+                    "The BasicBlock template only supports conditions without tail basic blocks. SingleCoreM is %d, "
+                    "basicM "
+                    "is %d, SingleCoreN is %d, basicN is %d.",
+                    MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetSingleCoreM(), MM_CFG.basicM,
+                    MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetSingleCoreN(), MM_CFG.basicN);
             });
         static_assert(
             SupportType<typename A_TYPE::T, half, bfloat16_t, float>() &&

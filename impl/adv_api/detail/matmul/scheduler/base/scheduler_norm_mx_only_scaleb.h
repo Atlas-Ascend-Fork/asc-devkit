@@ -158,7 +158,10 @@ protected:
             ASCENDC_ASSERT(
                 (MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetStepN() >= MATMUL_MODULE(NLoop)->GetTotalIter()), {
                     KERNEL_LOG(
-                        KERNEL_ERROR, "When iterateOrder is orderM and B is IBShare, stepN >= nIter is required");
+                        KERNEL_ERROR,
+                        "When iterateOrder is orderM and B is IBShare, stepN >= nIter is required. stepN is %d, "
+                        "nIter is %d.",
+                        MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetStepN(), MATMUL_MODULE(NLoop)->GetTotalIter());
                 });
         }
         // when N inner loop is finished, clear left matrix's data in L1 buffer, and restart N inner loop

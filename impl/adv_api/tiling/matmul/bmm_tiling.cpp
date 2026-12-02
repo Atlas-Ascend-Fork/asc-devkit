@@ -99,7 +99,7 @@ int64_t MultiCoreMatmulTiling::GetTiling(AscendC::tiling::TCubeTiling& tiling)
 int64_t MultiCoreMatmulTiling::Compute()
 {
     if (!CheckSetParam()) {
-        TILING_LOG_INFO("Tiling compute params check don't pass.");
+        TILING_LOG_INFO("Tiling compute params check does not pass.");
         return -1;
     }
     MatmulTilingAlgorithm algoIns(this);
@@ -183,7 +183,7 @@ int64_t BatchMatmulTiling::GetTiling(AscendC::tiling::TCubeTiling& tiling)
 int64_t BatchMatmulTiling::Compute()
 {
     if (!CheckSetParam()) {
-        TILING_LOG_INFO("Tiling compute params check don't pass.");
+        TILING_LOG_INFO("Tiling compute params check does not pass.");
         return -1;
     }
     MatmulTilingAlgorithm algoIns(this);
