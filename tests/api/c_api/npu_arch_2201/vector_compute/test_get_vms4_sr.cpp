@@ -17,8 +17,8 @@
 
 class TestVectorComputeGetVms4Sr : public testing::Test {
 protected:
-    void SetUp() {}
-    void TearDown() {}
+    void SetUp() override {}
+    void TearDown() override {}
 };
 
 TEST_F(TestVectorComputeGetVms4Sr, get_vms4_sr_uint16_t_array_Succ)
@@ -34,5 +34,18 @@ TEST_F(TestVectorComputeGetVms4Sr, get_vms4_sr_uint16_t_array_Succ)
     EXPECT_EQ(8738, val1);
     EXPECT_EQ(13107, val2);
     EXPECT_EQ(17476, val3);
+    GlobalMockObject::verify();
+}
+
+TEST_F(TestVectorComputeGetVms4Sr, get_vms4_sr_misaligned_array_Succ)
+{
+    uint16_t storage[5] = {0xBEEF, 0xBEEF, 0xBEEF, 0xBEEF, 0xBEEF};
+    MOCKER(get_vms4_sr, int64_t(void)).times(1).will(returnValue(int64_t(0x4444333322221111LL)));
+    asc_get_vms4_sr(&storage[1]);
+    EXPECT_EQ(0xBEEF, storage[0]);
+    EXPECT_EQ(4369, storage[1]);
+    EXPECT_EQ(8738, storage[2]);
+    EXPECT_EQ(13107, storage[3]);
+    EXPECT_EQ(17476, storage[4]);
     GlobalMockObject::verify();
 }

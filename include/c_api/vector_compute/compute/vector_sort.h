@@ -31,9 +31,9 @@
  * @brief Retrieves, for each of the four merge queues, how many Region Proposals asc_mrgsort4 has already processed.
  *
  * @override_id asc_get_vms4_sr__Amrgu16
- * @archs 2201
+ * @archs 2201 3510
  * @param [out] sorted_num Array of four uint16_t values (ASC_C_API_MRGSORT_ELEMENT_LEN = 4) that receives the number of
- * processed Region Proposals per queue.
+ * processed Region Proposals per queue; sorted_num[0] to sorted_num[3] correspond to src[0] to src[3] of asc_mrgsort4.
  */
 __aicore__ inline void asc_get_vms4_sr(uint16_t sorted_num[4]);
 
