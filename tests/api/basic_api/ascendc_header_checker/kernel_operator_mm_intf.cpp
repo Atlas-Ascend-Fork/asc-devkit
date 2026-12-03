@@ -156,6 +156,8 @@ extern "C" __global__ __aicore__ void KernelTestLoadDataWithTranspose2()
     AscendC::LoadDataWithTranspose(dst, src, loadDataParams);
 }
 
+// The 5102 CPU stub declares an extra mad overload that makes the f16*f16->f32 path ambiguous.
+#if !(defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1 && __NPU_ARCH__ == 5102)
 // __aicore__ inline void Mmad(const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const
 // MmadParams& mmadParams);
 extern "C" __global__ __aicore__ void KernelTestMmad1()
@@ -178,6 +180,7 @@ extern "C" __global__ __aicore__ void KernelTestMmad2()
     AscendC::MmadParams mmadParams;
     AscendC::Mmad(dst, fm, filter, bias, mmadParams);
 }
+#endif
 
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 // __aicore__ inline void Mmad(const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const

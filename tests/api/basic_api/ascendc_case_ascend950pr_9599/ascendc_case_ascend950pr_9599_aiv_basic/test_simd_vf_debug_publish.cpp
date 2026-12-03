@@ -19,7 +19,7 @@
 // Keep CPU stub types/core selection, but include the real device debug implementation.
 // float8_e5m2_t/float8_e4m3_t/float8_e8m0_t/float4_e1m2x2_t are aliased by the CPU stub;
 // float4_e2m1x2_t is only referenced by uninstantiated traits in the included header.
-struct float4_e2m1x2_t;
+using float4_e2m1x2_t = fp4x2_e2m1_t;
 namespace __cce_scalar {
 using ::copy_ubuf_to_ubuf;
 }

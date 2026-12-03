@@ -13,7 +13,7 @@
 #include "impl/utils/common_types.h"
 
 // Use the device debug utilities with the existing CPU instruction stubs.
-struct float4_e2m1x2_t;
+using float4_e2m1x2_t = fp4x2_e2m1_t;
 namespace __cce_scalar {
 using ::copy_ubuf_to_ubuf;
 }

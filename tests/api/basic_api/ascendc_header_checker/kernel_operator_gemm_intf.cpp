@@ -14,6 +14,8 @@
 #include "kernel_operator_gemm_intf.h"
 #endif
 
+// The 5102 CPU stub declares an extra mad overload that makes the f16*f16->f32 path ambiguous.
+#if !(defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1 && __NPU_ARCH__ == 5102)
 // __aicore__ inline __inout_pipe__(V) void Gemm(const LocalTensor<T>& dst, const LocalTensor<U>& src0, const
 // LocalTensor<S>& src1, const uint32_t m, const uint32_t k, const uint32_t n, GemmTiling tiling, bool partialsum =
 // true, int32_t initValue = 0);
@@ -30,3 +32,4 @@ extern "C" __global__ __aicore__ void KernelTestGemm1()
     int32_t initValue = 0;
     AscendC::Gemm(dst, src0, src1, m, k, n, tiling, true, 0);
 }
+#endif
