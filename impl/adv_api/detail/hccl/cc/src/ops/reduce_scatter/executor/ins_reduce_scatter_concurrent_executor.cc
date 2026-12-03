@@ -139,8 +139,10 @@ HcclResult InsReduceScatterConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, Ins
         resourceRequest.channels[0].insert(
             resourceRequest.channels[0].end(), channelDescs1.begin(), channelDescs1.end());
     } else {
-        HCCL_ERROR("[InsReduceScatterConcurrentExecutor][CalcRes] the communication engine is not supported currently"
-                   ", please check");
+        HCCL_ERROR(
+            "[InsReduceScatterConcurrentExecutor][CalcRes] communication engine[%d] is not supported currently, "
+            "supported engines are COMM_ENGINE_CCU, COMM_ENGINE_AICPU and COMM_ENGINE_AICPU_TS.",
+            static_cast<int>(param.engine));
         return HCCL_E_PARA;
     }
     HCCL_INFO("[InsReduceScatterConcurrentExecutor::CalRes] CalRes success!");

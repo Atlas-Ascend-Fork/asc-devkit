@@ -30,7 +30,9 @@ HcclResult TopoMatch1D::MatchTopo(
 #else
     if (topoInfo->deviceType != DevType::DEV_TYPE_910_95) {
 #endif
-        HCCL_ERROR("[CollAlgFactory] [TopoMatchMesh] Rank [%d], deviceType not supported yet.", myRank_);
+        HCCL_ERROR(
+            "[CollAlgFactory] [TopoMatchMesh] Rank [%u], deviceType[%d] not supported yet.", myRank_,
+            static_cast<int>(topoInfo->deviceType));
     }
 
     CHK_PRT_RET(
@@ -43,8 +45,9 @@ HcclResult TopoMatch1D::MatchTopo(
         CHK_PRT_RET(
             (topoType != COMM_TOPO_CUSTOM && topoType != CommTopo::COMM_TOPO_CLOS),
             HCCL_ERROR(
-                "[CollAlgFactory] [TopoMatchMesh1D] netLayer [%d], topoType not COMM_TOPO_CUSTOM or COMM_TOPO_CLOS.",
-                netLayerIdx),
+                "[CollAlgFactory] [TopoMatchMesh1D] netLayer [%u], topoType[%u] not COMM_TOPO_CUSTOM or "
+                "COMM_TOPO_CLOS.",
+                netLayerIdx, topoType),
             HcclResult::HCCL_E_PARA);
     }
 

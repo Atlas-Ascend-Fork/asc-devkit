@@ -395,7 +395,8 @@ SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoCcuScheduleMesh1D(
     u64 dataSize = opParam.DataDes.count * perDataSize;
     double ratio; // 以8卡为基线确定ratio，用来表示不同卡数对下发的影响系数
     if (topoInfo->userRankSize == 0) {
-        HCCL_WARNING("[ReduceScatterAutoSelector]the selector is not set topoInfo->userRankSize]");
+        HCCL_WARNING(
+            "[ReduceScatterAutoSelector] userRankSize[%u] is invalid, expect at least 1.", topoInfo->userRankSize);
         ratio = 1;
     } else {
         ratio = DEFAULT_RANK_SIZE / topoInfo->userRankSize;

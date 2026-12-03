@@ -71,7 +71,9 @@ HcclResult TopoMatchUBX::TopoForLayer1(
     CHK_RET(HcclRankGraphGetTopoInstsByLayer(comm, 1, &topoInsts, &topoInstNum));
     CHK_PRT_RET(
         (topoInstNum != NET_INST_NUM_1),
-        HCCL_ERROR("[TopoMatchUBX::MeshNHRTopoForLayer1] layer1 topoInstNum [%d], Invalid topo.", topoInstNum),
+        HCCL_ERROR(
+            "[TopoMatchUBX::MeshNHRTopoForLayer1] layer1 topoInstNum [%u] is invalid, expect [%d].", topoInstNum,
+            NET_INST_NUM_1),
         HcclResult::HCCL_E_PARA);
     uint32_t* ranks;
     uint32_t rankNum;
@@ -137,7 +139,9 @@ HcclResult TopoMatchUBX::MatchTopo(
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_910_95,
 #endif
-        HCCL_ERROR("[CollAlgFactory] [TopoMatchUBX] Rank [%d], deviceType not supported yet.", myRank),
+        HCCL_ERROR(
+            "[CollAlgFactory] [TopoMatchUBX] Rank [%u], deviceType[%d] not supported yet.", myRank,
+            static_cast<int>(topoInfo->deviceType)),
         HcclResult::HCCL_E_PARA);
     // 1.获取并校验通信层数
     uint32_t* netLayers;

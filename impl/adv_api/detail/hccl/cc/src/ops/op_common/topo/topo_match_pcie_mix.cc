@@ -28,11 +28,17 @@ HcclResult TopoMatchPcieMix::MatchTopo(
 #ifdef MACRO_DEV_TYPE_NEW
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_950 && topoInfo->deviceType != DevType::DEV_TYPE_960,
-        HCCL_ERROR("[TopoMatchPcieMix] Rank [%d], deviceType not supported yet.", myRank), HcclResult::HCCL_E_PARA);
+        HCCL_ERROR(
+            "[TopoMatchPcieMix] Rank [%u], deviceType[%d] not supported yet.", myRank,
+            static_cast<int>(topoInfo->deviceType)),
+        HcclResult::HCCL_E_PARA);
 #else
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_910_95,
-        HCCL_ERROR("[TopoMatchPcieMix] Rank [%d], deviceType not supported yet.", myRank), HcclResult::HCCL_E_PARA);
+        HCCL_ERROR(
+            "[TopoMatchPcieMix] Rank [%u], deviceType[%d] not supported yet.", myRank,
+            static_cast<int>(topoInfo->deviceType)),
+        HcclResult::HCCL_E_PARA);
 #endif
 
     // 获取通信网络层数

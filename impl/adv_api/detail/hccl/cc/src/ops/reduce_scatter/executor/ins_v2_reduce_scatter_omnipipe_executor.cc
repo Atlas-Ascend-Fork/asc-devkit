@@ -374,8 +374,8 @@ InsV2ReduceScatterOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate
         !std::isfinite(eqBw0) || !std::isfinite(eqBw1) || !std::isfinite(eqBw2) || eqBw0 <= 0 || eqBw1 <= 0 ||
             eqBw2 <= 0,
         HCCL_ERROR(
-            "[InsV2ReduceScatterOmniPipeExecutor][OrchestrateLoop] invalid endpoint bandwidth, eqBw0[%f], "
-            "eqBw1[%f], eqBw2[%f].",
+            "[InsV2ReduceScatterOmniPipeExecutor][OrchestrateLoop] invalid endpoint bandwidth, eqBw0[%f GB/s], "
+            "eqBw1[%f GB/s], eqBw2[%f GB/s].",
             eqBw0, eqBw1, eqBw2),
         HCCL_E_PARA);
 

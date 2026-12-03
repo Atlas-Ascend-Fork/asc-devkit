@@ -39,7 +39,9 @@ HcclResult TopoMatchUBX1d::MatchTopo(
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_910_95,
 #endif
-        HCCL_ERROR("[CollAlgFactory] [TopoMatchUBX] Rank [%d], deviceType not supported yet.", myRank),
+        HCCL_ERROR(
+            "[CollAlgFactory] [TopoMatchUBX] Rank [%u], deviceType[%d] not supported yet.", myRank,
+            static_cast<int>(topoInfo->deviceType)),
         HcclResult::HCCL_E_PARA);
     // 1.获取并校验通信层数
     uint32_t* netLayers;

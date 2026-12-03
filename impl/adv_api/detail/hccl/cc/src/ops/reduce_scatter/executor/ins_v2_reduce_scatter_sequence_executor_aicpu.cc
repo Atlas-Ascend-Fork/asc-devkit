@@ -67,8 +67,8 @@ HcclResult InsV2ReduceScatterSequenceExecutorAicpu<AlgTopoMatch, InsAlgTemplate0
     InitCommInfo(param, topoInfo, algHierarchyInfo);
     if (algHierarchyInfo.infos.size() != SEQUENCE_EXECUTOR_LEVEL_NUM) {
         HCCL_ERROR(
-            "[InsV2ReduceScatterSequenceExecutorAicpu] algHierarchyInfo size should be %u",
-            SEQUENCE_EXECUTOR_LEVEL_NUM);
+            "[InsV2ReduceScatterSequenceExecutorAicpu] algHierarchyInfo size[%zu] should be %u",
+            algHierarchyInfo.infos.size(), SEQUENCE_EXECUTOR_LEVEL_NUM);
         return HCCL_E_INTERNAL;
     }
 

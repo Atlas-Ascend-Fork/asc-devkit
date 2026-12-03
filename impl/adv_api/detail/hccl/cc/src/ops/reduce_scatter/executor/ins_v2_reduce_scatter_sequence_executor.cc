@@ -70,7 +70,8 @@ HcclResult InsV2ReduceScatterSequenceExecutor<AlgTopoMatch, InsAlgTemplate0, Ins
     // 初始化一些基本成员变量
     InitCommInfo(param, topoInfo, algHierarchyInfo);
     if (algHierarchyInfo.infos.size() != SEQUENCE_EXECUTOR_LEVEL_NUM) {
-        HCCL_ERROR("algHierarchyInfo size should be %u", SEQUENCE_EXECUTOR_LEVEL_NUM);
+        HCCL_ERROR(
+            "algHierarchyInfo size[%zu] should be %u", algHierarchyInfo.infos.size(), SEQUENCE_EXECUTOR_LEVEL_NUM);
         return HCCL_E_INTERNAL;
     }
     std::shared_ptr<InsAlgTemplate0> interTempAlg =

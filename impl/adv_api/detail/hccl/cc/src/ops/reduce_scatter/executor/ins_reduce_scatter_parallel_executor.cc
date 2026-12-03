@@ -429,7 +429,10 @@ HcclResult InsReduceScatterParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
         }
         CHK_PRT_RET(
             dataCountPerLoopAixs0 + dataCountPerLoopAixs1 == 0,
-            HCCL_ERROR("[InsReduceScatterParallelExecutor][OrchestrateLoop] currCount is 0"),
+            HCCL_ERROR(
+                "[InsReduceScatterParallelExecutor][OrchestrateLoop] currCount is 0, "
+                "dataCountPerLoopAixs0[%llu], dataCountPerLoopAixs1[%llu]",
+                dataCountPerLoopAixs0, dataCountPerLoopAixs1),
             HcclResult::HCCL_E_INTERNAL);
 
         u64 dataOffset0 = processedCount * dataTypeSize_;

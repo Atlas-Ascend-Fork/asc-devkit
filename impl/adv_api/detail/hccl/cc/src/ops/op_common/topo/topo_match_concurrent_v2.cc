@@ -31,7 +31,7 @@ HcclResult TopoMatchConcurrentV2::MatchTopo(
 
     const auto& topoInstDetails = topoInfo->topoInstDetailsOfLayer;
     if (topoInstDetails.empty()) {
-        HCCL_INFO("[TopoMatchConcurrentV2] Rank [%u], topoInstDetailsOfLayer is empty, not support.", myRank);
+        HCCL_ERROR("[TopoMatchConcurrentV2] Rank [%u], topoInstDetailsOfLayer is empty, not support.", myRank);
         return HcclResult::HCCL_E_NOT_SUPPORT;
     }
     const auto& rankNumMap = topoInstDetails[0].rankNumForTopoType;
@@ -39,14 +39,14 @@ HcclResult TopoMatchConcurrentV2::MatchTopo(
     auto meshItr = rankNumMap.find(CommTopo::COMM_TOPO_1DMESH);
     if (closItr == rankNumMap.end() || closItr->second.empty() || meshItr == rankNumMap.end() ||
         meshItr->second.empty()) {
-        HCCL_INFO(
+        HCCL_ERROR(
             "[TopoMatchConcurrentV2] Rank [%u], layer0 lacks MESH/CLOS topo instance, not support for concurrent "
             "algo.",
             myRank);
         return HcclResult::HCCL_E_NOT_SUPPORT;
     }
     if (closItr->second[0] != meshItr->second[0]) {
-        HCCL_INFO(
+        HCCL_ERROR(
             "[TopoMatchConcurrentV2] Rank [%u], mesh inst size[%u] != clos inst size[%u], comm domain must satisfy "
             "meshNum == closNum for concurrent algo.",
             myRank, meshItr->second[0], closItr->second[0]);

@@ -529,7 +529,10 @@ HcclResult CalculateServersPerSuperPod(
     std::vector<uint32_t>& serversPerSuperPod)
 {
     if (l0Sizes.empty() || l1Sizes.empty()) {
-        HCCL_ERROR("[CalculateServersPerSuperPod]l0Sizes.size[%u], l1Sizes.size[%u]", l0Sizes.size(), l1Sizes.size());
+        HCCL_ERROR(
+            "[CalculateServersPerSuperPod]Invalid input, l0Sizes or l1Sizes is empty, l0Sizes.size[%zu], "
+            "l1Sizes.size[%zu]",
+            l0Sizes.size(), l1Sizes.size());
         return HCCL_E_PARA;
     }
 
@@ -589,12 +592,16 @@ HcclResult CalcLevel0TopoShape(const HcclComm comm, TopoInfoWithNetLayerDetails*
     u32 netLayer = 0;
     CHK_PRT_RET(
         topoInfo->topoInstDetailsOfLayer.size() <= netLayer,
-        HCCL_ERROR("[BaseSelector][CalcLevel0TopoShape] topoInstNumOfLayer size[%u] <= netLayer[%u]", netLayer),
+        HCCL_ERROR(
+            "[BaseSelector][CalcLevel0TopoShape] topoInstDetailsOfLayer size[%zu] <= netLayer[%u]",
+            topoInfo->topoInstDetailsOfLayer.size(), netLayer),
         HCCL_E_INTERNAL);
     TopoInstDetails& level0TopoInstDetails = topoInfo->topoInstDetailsOfLayer[netLayer];
     CHK_PRT_RET(
         topoInfo->netLayerDetails.localNetInsSizeOfLayer.size() <= netLayer,
-        HCCL_ERROR("[BaseSelector][CalcLevel0TopoShape] localNetInsSizeOfLayer size[%u] <= netLayer[%u]", netLayer),
+        HCCL_ERROR(
+            "[BaseSelector][CalcLevel0TopoShape] localNetInsSizeOfLayer size[%zu] <= netLayer[%u]",
+            topoInfo->netLayerDetails.localNetInsSizeOfLayer.size(), netLayer),
         HCCL_E_INTERNAL);
     u32 level0LocalRankSize = topoInfo->netLayerDetails.localNetInsSizeOfLayer[netLayer];
 
@@ -886,8 +893,9 @@ HcclResult ExtractTopoDetails(HcclComm comm, TopoInfoWithNetLayerDetails* topoIn
             CHK_PRT_RET(
                 ret != HCCL_SUCCESS,
                 HCCL_ERROR(
-                    "[BaseSelector][ExtractTopoDetails] GetTopoType failed, netLayerIdx[%u], topoInstId[%u]",
-                    netLayerIdx, topoInstId),
+                    "[BaseSelector][ExtractTopoDetails] GetTopoType failed, ret[%d], netLayerIdx[%u], "
+                    "topoInstId[%u]",
+                    ret, netLayerIdx, topoInstId),
                 ret);
 
             // 获取拓扑实例中包含的rank
@@ -900,8 +908,9 @@ HcclResult ExtractTopoDetails(HcclComm comm, TopoInfoWithNetLayerDetails* topoIn
             CHK_PRT_RET(
                 ret != HCCL_SUCCESS,
                 HCCL_ERROR(
-                    "[BaseSelector][ExtractTopoDetails] GetRanksByTopoInst failed, netLayerIdx[%u], topoInstId[%u]",
-                    netLayerIdx, topoInstId),
+                    "[BaseSelector][ExtractTopoDetails] GetRanksByTopoInst failed, ret[%d], netLayerIdx[%u], "
+                    "topoInstId[%u]",
+                    ret, netLayerIdx, topoInstId),
                 ret);
 
             // 将topoInstId按照topoType进行归类
@@ -943,7 +952,7 @@ HcclResult Is2DieFullMesh(HcclComm comm, TopoInfoWithNetLayerDetails* topoInfo)
         CHK_PTR_NULL(links);
         CHK_PRT_RET(
             linkNum == 0,
-            HCCL_INFO(
+            HCCL_ERROR(
                 "[Topo][Is2DieFullMesh], Can not find path from Local[%u] to Rmt[%u], in netLayer %u. "
                 "Topo is not mesh",
                 myRank, ranks[rankIdx], netLayer),
@@ -1059,7 +1068,7 @@ HcclResult IsLevel0PcieMix(HcclComm comm, TopoInfoWithNetLayerDetails* topoInfo)
         CHK_PTR_NULL(links);
         CHK_PRT_RET(
             linkNum == 0,
-            HCCL_INFO(
+            HCCL_ERROR(
                 "[Topo][IsLevel0PcieMix] Can not find path from Local[%u] to Rmt[%u], in netLayer %u. "
                 "Topo is not mesh",
                 myRank, ranks[rankIdx], netLayer),
