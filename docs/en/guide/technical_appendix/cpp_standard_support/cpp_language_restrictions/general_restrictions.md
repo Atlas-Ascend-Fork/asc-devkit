@@ -389,13 +389,7 @@ SIMT VF functions marked with \_\_simt\_vf\_\_ must comply with the following co
 
 -   \_\_simt\_vf\_\_ The function itself does not support indirect invocation through a function pointer. When invoked through `asc_vf_call()`, the template arguments are determined at compile time. The \_\_simt\_callee\_\_ helper functions inside the VF can use a function pointer carrying the callee identifier. For details, see [Taking the Address of a Device Function](#taking-the-address-of-a-device-function).
 -   The inline behavior of a function is determined by the compiler. The added always\_inline or noinline is ignored.
--   Structures must not be used as parameters. The following is an incorrect example.
-
-    ```cpp
-    __simt_vf__ __launch_bounds__(1024) inline void foo(__gm__ int* a, __gm__ int* b, __gm__ int* c, struct S s) {
-        // error: s represents a struct parameter and is not allowed to be used
-    }
-    ```
+-   Only POD structures are supported as parameters. Non-POD structures are not supported.
 
 ### Recursion
 
