@@ -114,8 +114,8 @@ private:
     {
         // Calculate batch outer loop offset
         // the parameter false means don't need to use constant parameters
-        int64_t batchOffset =
-            outerIdx * GetSingleSize<IS_TRANS, false>() * MATMUL_MODULE(BatchCopyCubeInParams)->GetBatchMainBlock();
+        int64_t batchOffset = outerIdx * (matrixStride != 0 ? matrixStride : GetSingleSize<IS_TRANS, false>()) *
+                              MATMUL_MODULE(BatchCopyCubeInParams)->GetBatchMainBlock();
 
         // Calculate iter numbers by line of BSNGD layout
         int32_t batchNum = MATMUL_MODULE(BatchCopyCubeInParams)->GetBatchNum(); // batchA_ or batchB_
@@ -186,8 +186,8 @@ private:
     {
         // Calculate batch outer loop offset
         // the parameter false means don't need to use constant parameters
-        int64_t batchOffset =
-            outerIdx * GetSingleSize<IS_TRANS, false>() * MATMUL_MODULE(BatchCopyCubeInParams)->GetBatchNum();
+        int64_t batchOffset = outerIdx * (matrixStride != 0 ? matrixStride : GetSingleSize<IS_TRANS, false>()) *
+                              MATMUL_MODULE(BatchCopyCubeInParams)->GetBatchNum();
 
         // Calculate iter numbers by line of BSNGD layout
         auto batchNum = MATMUL_MODULE(BatchLoop)->template GetBatchNumBySplitIdx<INPUT_TYPE::TAG>(splitIdx);

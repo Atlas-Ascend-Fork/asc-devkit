@@ -128,6 +128,11 @@ private:
     __aicore__ inline void CalcBatchNum(
         int32_t layoutBatchNumA, int32_t layoutBatchNumB, int32_t batchNumA, int32_t batchNumB)
     {
+        BASE_MODULE::batchOuter_ = 1;
+        BASE_MODULE::inputBatchNum_ = 0;
+        outerLoop_ = 1;
+        oddAndLargerThanL1_ = false;
+        mainBatchInner_ = 0;
         BASE_MODULE::totalBatchNum_ = batchNumA > batchNumB ? batchNumA : batchNumB;
 
         ASSERT(
