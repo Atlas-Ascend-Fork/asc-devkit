@@ -33,6 +33,13 @@ __aicore__ inline void LGammaFloor(const LocalTensor<float>& dst, const LocalTen
         dst, src, RoundMode::CAST_FLOOR, MASK_PLACEHOLDER, 1, {1, 1, DEFAULT_REPEAT_STRIDE, DEFAULT_REPEAT_STRIDE});
     PipeBarrier<PIPE_V>();
 }
+
+__aicore__ inline void LGammaRound(const LocalTensor<float>& dst, const LocalTensor<float>& src)
+{
+    Cast<float, float, false>(
+        dst, src, RoundMode::CAST_ROUND, MASK_PLACEHOLDER, 1, {1, 1, DEFAULT_REPEAT_STRIDE, DEFAULT_REPEAT_STRIDE});
+    PipeBarrier<PIPE_V>();
+}
 } // namespace AscendC
 #endif
 #endif // IMPL_MATH_LGAMMA_LGAMMA_V220_IMPL_H
