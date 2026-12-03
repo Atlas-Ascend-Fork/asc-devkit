@@ -55,7 +55,7 @@ aclError aclrtcKernelSpecialization(const aclrtcKernelSpecRequest *request, cons
 | :--- | :--- |
 | resourceId | 常量化编译资源标识，取资源Manifest中的`resource_id`，须精确匹配，不能为空指针或空字符串。Manifest为构建算子包时生成的常量化编译资源清单，获取方式请参见[生成Kernel Spec常量化编译资源](../../../guide/programming_guide/advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#kernel-spec)。 |
 | kernelEntry | 待常量化Kernel的原始入口名称，取资源Manifest中的`kernel_name`，须精确匹配。不能为空指针或空字符串。 |
-| outputKernelEntry | 指出编译产物中的Kernel入口名称。传入`nullptr`或空字符串时，沿用`kernelEntry`。指定名称不得包含逗号或ASCII控制字符，且不能以`mix_aic`或`mix_aiv`结尾。 |
+| outputKernelEntry | 可选参数，指出编译产物中的Kernel入口名称。传入`nullptr`或空字符串时，沿用`kernelEntry`。指定名称不得包含逗号或ASCII控制字符，且不能以`mix_aic`或`mix_aiv`结尾。 |
 | argsCount | `argsAddr`的元素个数，包含用`nullptr`占位的元素。每个待常量化参数的下标均须小于此值。 |
 | argsAddr | 数据地址数组，按`kernelEntry`指定的核函数（Kernel）的参数顺序填写，下标从0开始。对Manifest指定的待常量化参数，填写其实际数据在Host上的地址；其余位置可填`nullptr`。 |
 | argsBytes | 数据长度数组，单位为字节，顺序与`argsAddr`一致。待常量化参数在Manifest中的`arg_type`为`struct`（默认值）时，填写实际数据长度，且须大于0；为`pointer`时，长度由Manifest指定。若所有待常量化参数的`arg_type`均为`pointer`，本参数可传入`nullptr`。 |
@@ -83,7 +83,7 @@ aclError为int类型变量，详细说明请参考[RTC错误码](RTC_error_code.
 
 ## 调用示例
 
-以下片段展示MatmulCustom样例的常量化编译请求配置。MatmulCustom有5个Kernel参数，仅将第5个参数`tiling`作为常量参数。调用前按样例准备编译资源，从其Manifest获取`resource_id`和`kernel_name`，分别传入`resourceId`和`kernelEntry`；使用Matmul Tiling API为`M = N = K = 512`生成Tiling参数，并通过`SaveToBuffer`写入Host侧的`tiling`缓冲区。示例通过`options`分别传入`-g`和`-fno-ident`，用于生成调试信息并禁止生成编译器标识信息。
+以下片段展示MatmulCustom样例的常量化编译请求配置。MatmulCustom有5个Kernel参数，仅将第5个参数`tiling`作为常量参数。调用前按样例准备编译资源，从其Manifest获取`resource_id`和`kernel_name`，分别传入`resourceId`和`kernelEntry`；使用Matmul Tiling API为`M = N = K = 512`生成Tiling参数，并通过`SaveToBuffer`写入Host侧的`tiling`缓冲区。示例通过`options`分别传入`-g`和`-fno-ident`，用于生成调试信息并禁止生成编译器标识信息。`outputKernelEntry`将生成的ELF入口命名为`matmul_custom_specialized`。加载该ELF后，通过`aclrtBinaryGetFunction`按这个名称获取Kernel函数。
 
 ```cpp
 #include "acl/acl.h"
@@ -103,6 +103,7 @@ aclError SpecializeMatmulCustom(const char* resourceId, const char* kernelEntry,
     aclrtcKernelSpecRequest request{};
     request.resourceId = resourceId;
     request.kernelEntry = kernelEntry;
+    request.outputKernelEntry = "matmul_custom_specialized";
     request.argsCount = 5;
     request.argsAddr = argsAddr;
     request.argsBytes = argsBytes;
