@@ -15,10 +15,12 @@
 import os
 import numpy as np
 
+np.random.seed(9)
+
 
 def gen_golden_data_simple():
     dtype = np.float32
-    input_x = np.random.uniform(1, 1, [2048]).astype(dtype)
+    input_x = np.random.uniform(1, 10, [4096]).astype(dtype)
     golden = np.zeros(32).astype(dtype)
     golden[0] = np.sum(input_x)
 
