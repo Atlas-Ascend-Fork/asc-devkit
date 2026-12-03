@@ -128,6 +128,15 @@ TEST_F(TestConv3dInputTiling, Input_Shape_Check)
     conv3dDx_Input_Shape.SetInputShape(1, 512, 5, 32, 32);
 }
 
+TEST_F(TestConv3dInputTiling, Input_Channel_Check)
+{
+    Conv3DBpInputTiling conv3dDx;
+    ASSERT_TRUE(conv3dDx.SetWeightShape(1, 0, 1, 1, 1));
+    ASSERT_TRUE(conv3dDx.SetInputShape(1, 0, 1, 1, 1));
+    ASSERT_TRUE(conv3dDx.SetGradOutputShape(1, 1, 1, 1, 1));
+    EXPECT_FALSE(conv3dDx.CheckInputShape());
+}
+
 TEST_F(TestConv3dInputTiling, Invalid_attrs)
 {
     optiling::Conv3DBackpropInputTilingData tilingData;

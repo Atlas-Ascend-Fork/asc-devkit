@@ -300,6 +300,11 @@ bool Conv3DBpInputTilingBase::CheckInputShape()
         return false;
     }
 
+    if (this->shapeInfo.orgCi <= 0) {
+        TILING_LOG_ERROR("Illegal org featureMap shapes have set: Ci=%ld which must > 0.", this->shapeInfo.orgCi);
+        return false;
+    }
+
     if (this->shapeInfo.orgN <= 0 || this->shapeInfo.orgCo <= 0 || this->shapeInfo.orgHo <= 0 ||
         this->shapeInfo.orgWo <= 0 || this->shapeInfo.orgDo <= 0) {
         TILING_LOG_ERROR(
