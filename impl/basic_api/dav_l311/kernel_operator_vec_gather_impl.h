@@ -151,7 +151,7 @@ __aicore__ inline void GatherImpl(
     __ubuf__ T* dst, __ubuf__ T* src, __ubuf__ uint32_t* srcOffset, const uint32_t srcLength,
     const uint32_t srcBaseAddr, const uint64_t mask, const uint8_t repeatTime, const uint16_t& dstRepStride)
 {
-    static_assert(SupportBytes<T, 2, 4>(), "Gather only support type b16/b32 on current device");
+    static_assert(SupportBytes<T, 2, 4>(), "Gather only supports type b16/b32 on current device");
 
     uint8_t newRepeatTimes = repeatTime;
     bool isNormalMode = !Internal::IsCounterMode();
@@ -192,7 +192,7 @@ __aicore__ inline void GatherImpl(
     __ubuf__ T* dst, __ubuf__ T* src, __ubuf__ uint32_t* srcOffset, const uint32_t srcLength,
     const uint32_t srcBaseAddr, const uint64_t mask[], const uint8_t repeatTime, const uint16_t& dstRepStride)
 {
-    static_assert(SupportBytes<T, 2, 4>(), "Gather only support type b16/b32 on current device");
+    static_assert(SupportBytes<T, 2, 4>(), "Gather only supports type b16/b32 on current device");
 
     uint8_t newRepeatTimes = repeatTime;
     bool isNormalMode = !Internal::IsCounterMode();

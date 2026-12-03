@@ -397,19 +397,18 @@ __aicore__ inline void InterleaveImpl(
     ASCENDC_ASSERT((dst0Addr != dst1Addr), {
         KERNEL_LOG(
             KERNEL_ERROR, "Interleave does not support dst0 tensor and "
-                          "dst1 tensor having same addr!\n");
+                          "dst1 tensor having same addr!");
     });
     ASCENDC_ASSERT(
         ((calCountBytes <= oneRepeatVecLen) ||
          ((dst0Addr != src0Addr) && (dst0Addr != src1Addr) && (dst1Addr != src0Addr) && (dst1Addr != src1Addr))),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "Interleave does not support "
-                              "src0/src1 tensor and dst0/dst1 tensor having same addr when calCount is greater than "
-                              "GetVecLen() / sizeof(T) "
-                              "if data type is not int64_t/uint64_t, or calCount is greater than (GetVecLen() * 2) / "
-                              "sizeof(T) if data type "
-                              "is int64_t/uint64_t!");
+                KERNEL_ERROR,
+                "Interleave requires distinct source and destination addresses above %u bytes. "
+                "Got %u bytes. Address matches (dst0/src0, dst0/src1, dst1/src0, dst1/src1): %d, %d, %d, %d",
+                oneRepeatVecLen, calCountBytes, dst0Addr == src0Addr, dst0Addr == src1Addr, dst1Addr == src0Addr,
+                dst1Addr == src1Addr);
         });
 #endif
     if constexpr (sizeof(T) != 8) {

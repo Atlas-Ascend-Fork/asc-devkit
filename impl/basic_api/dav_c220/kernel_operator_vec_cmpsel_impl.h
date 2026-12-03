@@ -266,8 +266,10 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t");
+            "Failed to check dtype in Select, the supported dtype combination is dst, "
+            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t. "
+            "Instantiation: %s",
+            __PRETTY_FUNCTION__);
     });
     if ASCEND_IS_AIV {
         VselIntrinsicsImplPre(selMask, selMode);
@@ -286,8 +288,10 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t");
+            "Failed to check dtype in Select, the supported dtype combination is dst, "
+            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t. "
+            "Instantiation: %s",
+            __PRETTY_FUNCTION__);
     });
     if ASCEND_IS_AIV {
         VselIntrinsicsImplPre(selMask, selMode);
@@ -306,8 +310,10 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t");
+            "Failed to check dtype in Select, the supported dtype combination is dst, "
+            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t. "
+            "Instantiation: %s",
+            __PRETTY_FUNCTION__);
     });
     if ASCEND_IS_AIV {
         VselIntrinsicsImplPre(src1Local);
@@ -326,8 +332,10 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t");
+            "Failed to check dtype in Select, the supported dtype combination is dst, "
+            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t. "
+            "Instantiation: %s",
+            __PRETTY_FUNCTION__);
     });
     if ASCEND_IS_AIV {
         VselIntrinsicsImplPre(src1Local);

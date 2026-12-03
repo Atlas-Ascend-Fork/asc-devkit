@@ -34,8 +34,11 @@ __aicore__ inline void GatherbImpl(
     if ASCEND_IS_AIV {
         ASCENDC_ASSERT((SupportType<T, uint16_t, uint32_t>()), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in "
-                              "Gatherb, current api support dtype combination is src and dst both: uint16_t, uint32_t");
+                KERNEL_ERROR,
+                "Failed to check dtype in "
+                "Gatherb, the supported dtype combination is src and dst both: uint16_t, uint32_t. "
+                "Instantiation: %s",
+                __PRETTY_FUNCTION__);
         });
         ResetMask();
         uint16_t dstRptStd = repeatParams.dstRepStride;
@@ -60,7 +63,9 @@ __aicore__ inline void GatherImpl(
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "Failed to check dtype in Gather, current api support dtype combination "
-                "is src and dst both: half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t.\n"));
+                "is src and dst both: half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t. "
+                "Instantiation: %s",
+                __PRETTY_FUNCTION__));
         uint32_t offsetAddr = (uint64_t)srcLocal + srcBaseOffset;
 #if ASCENDC_CPU_DEBUG
         uint64_t cpuAddr = (uint64_t)srcLocal + srcBaseOffset;
@@ -86,7 +91,9 @@ __aicore__ inline void GatherImpl(
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "Failed to check dtype in Gather, current api support dtype combination "
-                "is src and dst both: half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t.\n"));
+                "is src and dst both: half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t. "
+                "Instantiation: %s",
+                __PRETTY_FUNCTION__));
         uint32_t offsetAddr = (uint64_t)srcLocal + srcBaseOffset;
 #if ASCENDC_CPU_DEBUG
         uint64_t cpuAddr = (uint64_t)srcLocal + srcBaseOffset;

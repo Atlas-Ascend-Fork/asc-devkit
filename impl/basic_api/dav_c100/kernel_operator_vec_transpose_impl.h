@@ -227,7 +227,7 @@ __aicore__ inline void TransDataTo5HDImpl(
 {
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half>()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current api support dtype combination is "
+            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, the supported dtype combination is "
                           "src and dst both: int8_t, uint8_t, int16_t, uint16_t, half");
     });
     SetVaReg(dstList, srcList);
@@ -241,7 +241,7 @@ __aicore__ inline void TransDataTo5HDImpl(
 {
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half>()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current api support dtype combination is "
+            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, the supported dtype combination is "
                           "src and dst both: int8_t, uint8_t, int16_t, uint16_t, half");
     });
     SetVaReg(dstList, srcList);

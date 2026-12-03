@@ -197,8 +197,9 @@ __aicore__ inline void VselIntrinsicsImpl(
             repeatParams.src1BlkStride, repeatParams.dstRepStride, repeatParams.src0RepStride,
             repeatParams.src1RepStride);
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !");
+        });
     }
 }
 
@@ -212,8 +213,9 @@ __aicore__ inline void SelectCal(
             repeatParams.src1BlkStride, repeatParams.dstRepStride, repeatParams.src0RepStride,
             repeatParams.src1RepStride);
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !");
+        });
     }
 }
 
@@ -222,7 +224,7 @@ __aicore__ inline void SelectCal(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, int32_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
     ASCENDC_ASSERT(
-        false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        false, { KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !"); });
 }
 
 /* ***************************************************************************************
@@ -237,7 +239,7 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
+            "Failed to check dtype in Select, the supported dtype combination is dst, "
             "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t "
             "Current template types: %s",
             __PRETTY_FUNCTION__);
@@ -298,7 +300,7 @@ __aicore__ inline void VselImpl(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, T src1, SELMODE selMode, uint32_t count)
 {
     ASCENDC_ASSERT(
-        false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        false, { KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !"); });
 }
 
 // select mode: 0/1/2
@@ -310,7 +312,7 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
+            "Failed to check dtype in Select, the supported dtype combination is dst, "
             "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t "
             "Current template types: %s",
             __PRETTY_FUNCTION__);
@@ -328,7 +330,7 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
+            "Failed to check dtype in Select, the supported dtype combination is dst, "
             "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t "
             "Current template types: %s",
             __PRETTY_FUNCTION__);
@@ -344,7 +346,7 @@ __aicore__ inline void VselImpl(
     const uint64_t mask[], const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
     ASCENDC_ASSERT(
-        false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        false, { KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !"); });
 }
 
 // select mode: 1
@@ -354,7 +356,7 @@ __aicore__ inline void VselImpl(
     const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
     ASCENDC_ASSERT(
-        false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        false, { KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !"); });
 }
 
 template <typename T>

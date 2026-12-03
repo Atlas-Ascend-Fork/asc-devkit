@@ -154,7 +154,10 @@ typename std::enable_if_t<
     !std::is_same<T, float>::
         value> __aicore__ inline DuplicateImpl(__ubuf__ T* dstLocal, const T scalarValue, const int32_t& calCount)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Duplicate does not support the supplied data types. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T>
@@ -260,7 +263,9 @@ __aicore__ inline void InterleaveImpl(
     static_assert(
         SupportType<T, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current data type is not supported on current device!");
-    ASCENDC_ASSERT((calCount % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "calCount % 2 = 0!"); });
+    ASCENDC_ASSERT((calCount % 2 == 0), {
+        KERNEL_LOG(KERNEL_ERROR, "calCount must be even, got %d", static_cast<int>(calCount));
+    });
     if (calCount * sizeof(T) / 2 % ONE_BLOCK_SIZE == 0) {
         InterleaveImplNormal<T, false>(dst0Local, dst1Local, src0Local, src1Local, calCount);
     } else {
@@ -338,7 +343,9 @@ __aicore__ inline void DeInterleaveImpl(
     static_assert(
         SupportType<T, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float, uint64_t, int64_t>(),
         "current data type is not supported on current device!");
-    ASCENDC_ASSERT((calCount % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "calCount % 2 = 0!"); });
+    ASCENDC_ASSERT((calCount % 2 == 0), {
+        KERNEL_LOG(KERNEL_ERROR, "calCount must be even, got %d", static_cast<int>(calCount));
+    });
     if (calCount * sizeof(T) / 2 % ONE_BLOCK_SIZE == 0) {
         DeInterleaveImplNormal<T, false>(dst0Local, dst1Local, src0Local, src1Local, calCount);
     } else {
@@ -353,7 +360,9 @@ __aicore__ inline void DeInterleaveImpl(
     static_assert(
         SupportType<T, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current data type is not supported on current device!");
-    ASCENDC_ASSERT((srcCount % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "srcCount % 2 = 0!"); });
+    ASCENDC_ASSERT((srcCount % 2 == 0), {
+        KERNEL_LOG(KERNEL_ERROR, "srcCount must be even, got %d", static_cast<int>(srcCount));
+    });
     // no unalign problem
     DeInterleaveImplNormal<T, false, false>(dst0Local, dst1Local, srcLocal, nullptr, srcCount);
 }
