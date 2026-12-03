@@ -146,6 +146,9 @@ static void test_host_kernel_reg_compute_datacopy_intf()
     using AscendC::Reg::StoreUnalign;
     using AscendC::Reg::StoreUnAlignPost;
     using AscendC::Reg::StoreUnalignPost;
+#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)) || (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
+    using AscendC::Reg::StoreAlignSqueezeStatus;
+#endif
 }
 
 static void test_host_kernel_reg_compute_gather_mask_intf()
@@ -153,6 +156,11 @@ static void test_host_kernel_reg_compute_gather_mask_intf()
     using AscendC::Reg::ClearSpr;
     using AscendC::Reg::Gather;
     using AscendC::Reg::GetSpr;
+#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)) || (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
+    using AscendC::Reg::SqueezeAndStoreUnalign;
+    using AscendC::Reg::SqueezeAndStoreUnalignFinalize;
+    using AscendC::Reg::SqueezeAndStoreUnalignInit;
+#endif
     using AscendC::Reg::Squeeze;
     using AscendC::Reg::Unsqueeze;
 }

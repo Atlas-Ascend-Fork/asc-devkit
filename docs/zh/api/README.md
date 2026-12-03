@@ -1512,6 +1512,7 @@
       - [Reg数据搬出](SIMD-API/basic_api/reg_vector_compute/reg_data_store/reg_data_store.md)
         - [连续对齐搬出（StoreAlign）](SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreAlign_continuous.md)
         - [非连续对齐搬出（StoreAlign）](SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreAlign_noncontinuous.md)
+        - [StoreAlignSqueezeStatus](SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreAlignSqueezeStatus.md)
         - [连续非对齐搬出（StoreUnalign）](SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreUnalign_continuous.md)
         - [MaskReg搬出（StoreAlign）](SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreAlign_MaskReg.md)
         - [MaskReg非对齐搬出（StoreUnalign）](SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreUnalign_MaskReg.md)
@@ -1580,6 +1581,9 @@
         - [Compares](SIMD-API/basic_api/reg_vector_compute/compare_and_select/Compares.md)
         - [Select](SIMD-API/basic_api/reg_vector_compute/compare_and_select/Select.md)
         - [Squeeze](SIMD-API/basic_api/reg_vector_compute/compare_and_select/Squeeze.md)
+        - [SqueezeAndStoreUnalign](SIMD-API/basic_api/reg_vector_compute/compare_and_select/SqueezeAndStoreUnalign.md)
+        - [SqueezeAndStoreUnalignInit](SIMD-API/basic_api/reg_vector_compute/compare_and_select/SqueezeAndStoreUnalignInit.md)
+        - [SqueezeAndStoreUnalignFinalize](SIMD-API/basic_api/reg_vector_compute/compare_and_select/SqueezeAndStoreUnalignFinalize.md)
 
       - [类型转换](SIMD-API/basic_api/reg_vector_compute/type_conversion/type_conversion.md)
         - [Cast](SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md)
@@ -1862,6 +1866,7 @@
         - [设置核函数（Kernel）类型](SIMD-API/basic_api/tool_interface/execution_mode/set_Kernel_type.md)
 
     - [特殊寄存器访问](SIMD-API/basic_api/special_register_access/special_register_access.md)
+      - [GetSqueezeStatus](SIMD-API/basic_api/special_register_access/GetSqueezeStatus.md)
       - [GetSpr](SIMD-API/basic_api/special_register_access/GetSpr.md)
       - [ClearSpr](SIMD-API/basic_api/special_register_access/ClearSpr.md)
       - [SetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/SetCtrlSpr_ISASI.md)

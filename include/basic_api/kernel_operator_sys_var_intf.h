@@ -59,6 +59,10 @@ __aicore__ inline int64_t GetSystemCycle();
 template <SpecialPurposeReg spr>
 __aicore__ inline int64_t GetSpr();
 
+#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)) || (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
+__aicore__ inline int64_t GetSqueezeStatus();
+#endif
+
 template <SpecialPurposeReg spr>
 __aicore__ inline void ClearSpr();
 

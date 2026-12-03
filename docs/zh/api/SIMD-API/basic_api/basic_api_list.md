@@ -307,6 +307,7 @@
 | [连续对齐搬出](reg_vector_compute/reg_data_store/StoreAlign_continuous.md) | Reg矢量计算数据搬运接口，适用于从RegTensor连续对齐搬出到UB。 |
 | [非连续对齐搬入](reg_vector_compute/reg_data_load/LoadAlign_noncontinuous.md) | Reg矢量计算数据搬运接口，适用于从UB非连续对齐搬入RegTensor（以DataBlock为单位）。 |
 | [非连续对齐搬出](reg_vector_compute/reg_data_store/StoreAlign_noncontinuous.md) | Reg矢量计算数据搬运接口，适用于从RegTensor非连续对齐搬出到UB（以DataBlock为单位）。 |
+| [StoreAlignSqueezeStatus](reg_vector_compute/reg_data_store/StoreAlignSqueezeStatus.md) | 将AR寄存器中记录的累计有效数据字节数以一个`uint32_t`值写入UB。 |
 | [连续非对齐搬入](reg_vector_compute/reg_data_load/LoadUnalign_continuous.md) | Reg矢量计算数据搬运接口，适用于从UB非32B对齐地址起始连续搬入RegTensor。 |
 | [连续非对齐搬出](reg_vector_compute/reg_data_store/StoreUnalign_continuous.md) | Reg矢量计算数据搬运接口，适用于从RegTensor连续非对齐搬出到UB。 |
 | [MaskReg搬入](reg_vector_compute/reg_data_load/LoadAlign_MaskReg.md) | Reg矢量计算数据搬运接口，适用于从UB或RegTensor搬入MaskReg。 |
@@ -386,6 +387,9 @@
 | [Compares](reg_vector_compute/compare_and_select/Compares.md) | 逐元素比较一个Tensor中的元素和另一个scalar的大小，如果比较后的结果为真，则输出结果的对应比特位为1，否则为0。 |
 | [Select](reg_vector_compute/compare_and_select/Select.md) | 给定两个源操作数srcReg0和srcReg1，根据mask的比特位值选取元素，得到目的操作数dstReg。选择的规则为：当mask的比特位是1时，从srcReg0中选取对应位置的数，比特位是0时从srcReg1选取对应位置的数。 |
 | [Squeeze](reg_vector_compute/compare_and_select/Squeeze.md) | 将传入的srcReg中被mask选择的有效元素依次复制到dstReg中，有效元素在dstReg中从低到高连续排列。dstReg中剩余位置元素置为0。 |
+| [SqueezeAndStoreUnalign](reg_vector_compute/compare_and_select/SqueezeAndStoreUnalign.md) | 将srcReg中被mask选中的有效元素压缩到dstReg，并将这些元素连续搬出到Unified Buffer（UB）。 |
+| [SqueezeAndStoreUnalignInit](reg_vector_compute/compare_and_select/SqueezeAndStoreUnalignInit.md) | 开始一组连续非对齐搬出操作，将AR特殊寄存器清零。 |
+| [SqueezeAndStoreUnalignFinalize](reg_vector_compute/compare_and_select/SqueezeAndStoreUnalignFinalize.md) | 结束一组连续非对齐搬出操作，将暂存在非对齐寄存器中的尾块写入Unified Buffer（UB）。 |
 
 ### 类型转换
 
@@ -626,6 +630,7 @@
 
 | 接口名 | 功能描述 |
 | --- | --- |
+| [GetSqueezeStatus](special_register_access/GetSqueezeStatus.md) | 读取AR特殊寄存器中保存的squeeze有效数据长度，单位为字节。 |
 | [SetCtrlSpr(ISASI)](special_register_access/SetCtrlSpr_ISASI.md) | 对CTRL寄存器（控制寄存器）的特定比特位进行设置。 |
 | [GetCtrlSpr(ISASI)](special_register_access/GetCtrlSpr_ISASI.md) | 读取CTRL寄存器（控制寄存器）特定比特位上的值。 |
 | [ResetCtrlSpr(ISASI)](special_register_access/ResetCtrlSpr_ISASI.md) | 重置CTRL寄存器（控制寄存器）的特定比特位。 |

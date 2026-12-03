@@ -43,6 +43,7 @@
 #include "../../basic_api/reg_compute/dav_9202/kernel_reg_compute_gather_mask_impl.h"
 #else
 #include "../../basic_api/reg_compute/dav_3510/kernel_reg_compute_gather_mask_impl.h"
+#include "../../basic_api/reg_compute/kernel_reg_compute_datacopy_intf_impl.h"
 #endif
 #endif
 
@@ -62,6 +63,24 @@ __aicore__ inline int64_t GetSpr()
 #else
     return 0;
 #endif
+}
+#endif
+
+#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)) || (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
+__simd_callee__ inline void SqueezeAndStoreUnalignInit() { ClearSprImpl<SpecialPurposeReg::AR>(); }
+
+template <typename T, typename U>
+__simd_callee__ inline void SqueezeAndStoreUnalign(
+    __ubuf__ T* dstAddr, U& dstReg, UnalignRegForStore& ureg, U& srcReg, MaskReg& mask)
+{
+    GatherMaskImpl<T, GatherMaskMode::STORE_REG, U>(dstReg, srcReg, mask);
+    DataCopyUnAlignImpl<T, PostLiteral::POST_MODE_UPDATE, U>(dstAddr, dstReg, ureg);
+}
+
+template <typename T>
+__simd_callee__ inline void SqueezeAndStoreUnalignFinalize(__ubuf__ T* dstAddr, UnalignRegForStore& ureg)
+{
+    DataCopyUnAlignPostImpl(dstAddr, ureg);
 }
 #endif
 

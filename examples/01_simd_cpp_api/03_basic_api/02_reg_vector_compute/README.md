@@ -23,7 +23,7 @@
 | [reduce_block](./reduce_block) | 本样例基于Reg编程接口实现ReduceDataBlock运算（SUM模式），对每个DataBlock(32B)内元素归约                      |
 | [reduce_pair](./reduce_pair) | 本样例基于Reg编程接口实现PairReduceElem运算（SUM模式），对相邻奇偶元素对进行归约求和                             |
 | [select](./select)　　　　　　 | 本样例基于Reg编程接口实现Select运算，根据掩码在两个向量之间选取元素　　　　                                     |
-| [squeeze](./squeeze)　　　　　　 | 本样例基于Reg编程接口实现Squeeze运算，将向量压缩为标量　　　　                                               |
+| [squeeze](./squeeze) | 本样例使用`SqueezeAndStoreUnalign`按掩码筛选寄存器元素，并将结果连续搬出到UB。 |
 | [subnormal](./subnormal)　　　　　　 | 本样例基于Reg编程接口实现Div运算，演示支持subnormal与不支持subnormal计算结果差异                         |
 | [trait](./trait)　　　　　　 | 本样例基于Reg编程接口实现Div运算，使用int64_t类型数据，演示单核情况下RegTensor位2倍宽数据处理性能优势　　　　       |
 | [truncate](./truncate)　　　　 | 本样例基于Reg编程接口实现Truncate运算，将浮点数截断到整数位                                                   |
