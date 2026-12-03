@@ -28,7 +28,7 @@
 
 头文件路径为：`"basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h"`。
 
-在AIV上将AR寄存器中记录的累计有效数据字节数以一个`uint32_t`值写入UB。AR值由[SqueezeAndStoreUnalign](../compare_and_select/SqueezeAndStoreUnalign.md)在连续搬出过程中累加。
+在AIV上将AR寄存器中记录的累计有效数据字节数以一个`uint32_t`值写入UB。AR值由[SqueezeAndStoreUnalign](../compare_and_select/SqueezeAndStoreUnalign.md)在连续搬出过程中累加。如需在VF外直接读取该值，可使用[GetSqueezeStatus](../../special_register_access/GetSqueezeStatus.md)。
 
 ## 函数原型
 

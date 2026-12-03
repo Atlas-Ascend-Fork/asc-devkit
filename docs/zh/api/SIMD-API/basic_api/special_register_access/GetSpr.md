@@ -31,6 +31,8 @@
 
 获取指定特殊寄存器的值。当前支持[表SpecialPurposeReg模板参数说明](#table37531617424)。
 
+读取squeeze操作保存的有效数据字节数时，也可使用语义更明确的[GetSqueezeStatus](GetSqueezeStatus.md)接口。
+
 ## 函数原型<a name="section113251712205"></a>
 
 ```cpp

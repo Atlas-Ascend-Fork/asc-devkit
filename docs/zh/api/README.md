@@ -1876,6 +1876,7 @@
         - [设置核函数（Kernel）类型](SIMD-API/basic_api/tool_interface/execution_mode/set_Kernel_type.md)
 
     - [特殊寄存器访问](SIMD-API/basic_api/special_register_access/special_register_access.md)
+      - [GetSqueezeStatus](SIMD-API/basic_api/special_register_access/GetSqueezeStatus.md)
       - [GetSpr](SIMD-API/basic_api/special_register_access/GetSpr.md)
       - [ClearSpr](SIMD-API/basic_api/special_register_access/ClearSpr.md)
       - [SetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/SetCtrlSpr_ISASI.md)

@@ -1,5 +1,7 @@
 # 特殊寄存器访问
 
+- **[GetSqueezeStatus](GetSqueezeStatus.md)**
+
 - **[GetSpr](GetSpr.md)**  
 
 - **[ClearSpr](ClearSpr.md)**

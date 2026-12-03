@@ -33,7 +33,7 @@
 
 将源操作数`srcReg`中被`mask`选中的有效元素压缩到目的寄存器`dstReg`，有效元素在`dstReg`中从低位到高位连续排列，其余位置置为0，并将这些元素连续搬出到Unified Buffer（UB）。
 
-本接口使用AR特殊寄存器记录当前连续搬出的有效数据总字节数。每组首次调用本接口前，需调用[SqueezeAndStoreUnalignInit](SqueezeAndStoreUnalignInit.md)清零AR寄存器。接口执行前，AR寄存器中的值表示相对于`dstAddr`的写入偏移，单位为字节。接口执行后，本次选中元素的总字节数会累加到AR寄存器中。连续调用本接口并保持`dstAddr`和`ureg`不变，可将多组筛选结果连续写入UB，无需手动更新地址。AR寄存器中的值可通过[GetSpr](../../special_register_access/GetSpr.md)接口获取。
+本接口使用AR特殊寄存器记录当前连续搬出的有效数据总字节数。每组首次调用本接口前，需调用[SqueezeAndStoreUnalignInit](SqueezeAndStoreUnalignInit.md)清零AR寄存器。接口执行前，AR寄存器中的值表示相对于`dstAddr`的写入偏移，单位为字节。接口执行后，本次选中元素的总字节数会累加到AR寄存器中。连续调用本接口并保持`dstAddr`和`ureg`不变，可将多组筛选结果连续写入UB，无需手动更新地址。AR寄存器中的值可在VF执行完成并通过`V_S`事件同步后，通过[GetSqueezeStatus](../../special_register_access/GetSqueezeStatus.md)接口在标量侧获取。
 
 接口将可完整组成32B的主块写入UB，未满32B的尾块暂存在非对齐寄存器`ureg`中。完成一次或多次连续搬出后，需调用[SqueezeAndStoreUnalignFinalize](SqueezeAndStoreUnalignFinalize.md)将尾块写入UB。
 

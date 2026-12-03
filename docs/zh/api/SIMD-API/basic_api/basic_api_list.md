@@ -630,6 +630,7 @@
 
 | 接口名 | 功能描述 |
 | --- | --- |
+| [GetSqueezeStatus](special_register_access/GetSqueezeStatus.md) | 读取AR特殊寄存器中保存的squeeze有效数据长度，单位为字节。 |
 | [SetCtrlSpr(ISASI)](special_register_access/SetCtrlSpr_ISASI.md) | 对CTRL寄存器（控制寄存器）的特定比特位进行设置。 |
 | [GetCtrlSpr(ISASI)](special_register_access/GetCtrlSpr_ISASI.md) | 读取CTRL寄存器（控制寄存器）特定比特位上的值。 |
 | [ResetCtrlSpr(ISASI)](special_register_access/ResetCtrlSpr_ISASI.md) | 重置CTRL寄存器（控制寄存器）的特定比特位。 |

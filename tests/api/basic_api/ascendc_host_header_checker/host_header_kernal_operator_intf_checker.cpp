@@ -281,6 +281,9 @@ static void test_host_kernel_operator_sys_var_intf()
     using AscendC::GetProgramCounter;
     using AscendC::GetRuntimeUBSize;
     using AscendC::GetSpr;
+#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)) || (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
+    using AscendC::GetSqueezeStatus;
+#endif
     using AscendC::GetSsbufBaseAddr;
     using AscendC::GetSubBlockIdx;
     using AscendC::GetSubBlockNum;
