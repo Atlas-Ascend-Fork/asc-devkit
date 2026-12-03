@@ -104,7 +104,7 @@ __aicore__ inline int64_t asc_get_system_clock();
 __aicore__ inline int64_t asc_get_ffts_base_addr();
 /**
  * @ingroup simd_c_api.utils.sys_var
- * @brief Returns the index of the current AI Core among the cores of the task.
+ * @brief Returns the physical ID of the current compute core (AIC or AIV).
  *
  * @override_id asc_get_core_id__z
  * @archs 2201 3510

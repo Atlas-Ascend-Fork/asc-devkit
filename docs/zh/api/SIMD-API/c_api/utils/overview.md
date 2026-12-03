@@ -29,7 +29,7 @@ description: "汇总系统初始化、系统操作以及系统资源和变量查
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
 | [asc_get_arch_ver](sys_var/asc_get_arch_ver.md) | 获取当前AI处理器架构版本号。 | `c_api/utils/sys_var.h` |
-| [asc_get_core_id](sys_var/asc_get_core_id.md) | 获取当前核的编号。 | `c_api/utils/sys_var.h` |
+| [asc_get_core_id](sys_var/asc_get_core_id.md) | 获取当前计算核的物理编号。 | `c_api/utils/sys_var.h` |
 | [asc_get_ffts_base_addr](sys_var/asc_get_ffts_base_addr.md) | 获取核间同步寄存器的基地址。 | `c_api/utils/sys_var.h` |
 | [asc_get_phy_buf_addr](sys_var/asc_get_phy_buf_addr.md) | 基于偏移量获取片上实际物理地址。 | `c_api/utils/sys_var.h` |
 | [asc_get_phy_stack_base](sys_var/asc_get_phy_stack_base.md) | 获取物理堆栈基地址。 | `c_api/utils/sys_var.h` |

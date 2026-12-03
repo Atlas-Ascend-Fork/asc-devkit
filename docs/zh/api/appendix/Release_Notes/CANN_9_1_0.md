@@ -70,7 +70,7 @@ CANN 9.1.0继续完善Ascend 950PR&950DT系列产品（3510架构）C API，新�
 - `asc_get_sub_block_num`：在分离模式下获取一个AI Core上的Cube Core或Vector Core数量。
 - `asc_get_sub_block_id`：获取AI Core上的Vector Core ID。
 - `asc_get_phy_buf_addr`：根据偏移量获取片上实际物理地址。
-- `asc_get_core_id`、`asc_get_arch_ver`：分别获取核ID和架构版本。
+- `asc_get_core_id`、`asc_get_arch_ver`：分别获取当前计算核的物理编号和架构版本。
 - `asc_get_vf_len`：获取Tensor位宽VL（Vector Length）的大小。
 - `asc_set_gm2l1_nz_para`：设置MTE2_NZ_PARA寄存器的值。
 - `asc_set_l0c2gm_channel_para`：设置通道步长参数专用寄存器的比特位。

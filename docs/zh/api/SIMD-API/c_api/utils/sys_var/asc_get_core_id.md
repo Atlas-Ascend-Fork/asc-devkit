@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "获取当前AI Core的编号，用于区分同一AI Core内的AIC与若干AIV执行单元。"
+description: "获取当前计算核的物理编号。"
 tag:
   - roles: [query]
 dependencies: []
@@ -38,9 +38,13 @@ version_changes: []
 
 头文件路径为：`"c_api/utils/sys_var.h"`。
 
-获取当前AI Core的编号。一个AI Core中包含1个AIC和若干个AIV，[内置变量](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#section199434523343)中的`block_idx`、`sub_block_idx`用于获取的是一个AI Core内部AIC或AIV的索引，而本接口获取的是一个AI Core相对其余AI Core的索引，二者层级不同。
+获取当前计算核的物理编号。根据[术语表中Core的定义](../../../../../guide/technical_appendix/concepts_and_terms/glossary.md#table276611752817)，Core是拥有独立Scalar计算单元的计算核。在AI Core分离模式下，AIC与AIV各自拥有独立的Scalar计算单元，因此均为独立的计算核。
 
-该接口常用于按核编号对任务进行划分，使不同的AI Core处理不同的数据分片，以实现多核并行。
+若将核函数的逻辑核数设置为`numBlocks`，则内置变量[block_idx](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#内置变量)表示各个AI Core的逻辑索引，其取值范围为[0, numBlocks - 1]；而`asc_get_core_id()`返回当前计算核的物理编号，其取值范围与产品规格有关，与`numBlocks`无关。
+
+<!-- npu="950" id9 -->
+以具有36个AI Core的Ascend 950PR&950DT产品为例，每个AI Core包含1个AIC和2个AIV，共有108个计算核，因此`asc_get_core_id()`返回值的取值范围为[0, 107]。
+<!-- end id9 -->
 
 ## 函数原型
 
@@ -54,7 +58,7 @@ __aicore__ inline int64_t asc_get_core_id()
 
 ## 返回值说明
 
-返回当前AI Core的编号。
+返回当前计算核的物理编号。
 
 ## 流水类型
 
@@ -75,68 +79,81 @@ PIPE_S
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
-
 ```cpp
-// 运行步骤：
-//   1. 启动 2 个 block（<<<2, 0>>>）；
-//   2. 每个 block 通过内建变量 block_idx 获取索引，并调用 asc_get_core_id() 获取
-//      物理核编号；
-//   3. 各 block 将核编号写入自身索引对应的位置；
-//   4. 校验每个 block 都成功写入了非哨兵值的有效核编号。
-
+// 示例默认启动36个逻辑核，可通过命令行参数修改为1～36。核函数使用`__mix__(1, 2)`修饰，并在AIC与AIV中分别打印`block_idx`和`asc_get_core_id()`的结果。
 #include <cstdint>
-#include <iomanip>
+#include <cstdlib>
 #include <iostream>
-#include <vector>
 #include "c_api/asc_simd.h"
+#include "utils/debug/asc_printf.h"
 #include "acl/acl.h"
 
 namespace {
-constexpr uint32_t ELEMENTS = 16;
-constexpr uint32_t BYTES = ELEMENTS * sizeof(uint64_t);
+constexpr uint32_t DEFAULT_BLOCK_NUM = 36;
 
-void PrintData(const char* label, const std::vector<uint64_t>& data)
-{
-    std::cout << label << ":";
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << data[i];
-    std::cout << " ..." << std::endl;
-}
-
-void PrintHex(const char* label, const std::vector<uint64_t>& data)
-{
-    std::cout << label << ":" << std::hex;
-    for (uint32_t i = 0; i < 4; ++i) std::cout << " 0x" << data[i];
-    std::cout << std::dec << std::endl;
-}
-
-__global__ __vector__ void AscGetCoreIdKernel(__gm__ uint64_t* output)
+// __global__标识核函数入口，__mix__(1, 2)指定AIC与AIV的配比为1:2。
+__global__ __mix__(1, 2) void AscGetCoreIdKernel()
 {
     asc_init();
-    const uint64_t index = static_cast<uint64_t>(block_idx);
-    output[index * 8] = static_cast<uint64_t>(asc_get_core_id());
-    asc_dcci_single(output + index * 8);
+    if ASC_IS_AIC {
+        printf("AIC: block_idx=%u, core_id=%lld\n",
+            static_cast<uint32_t>(block_idx), static_cast<long long>(asc_get_core_id()));
+    } else if ASC_IS_AIV {
+        printf("AIV: block_idx=%u, core_id=%lld\n",
+            static_cast<uint32_t>(block_idx), static_cast<long long>(asc_get_core_id()));
+    }
 }
-
 } // namespace
 
-int main()
+int main(int argc, char* argv[])
 {
-    std::vector<uint64_t> output(ELEMENTS, ~0ULL);
-    aclInit(nullptr);
-    aclrtSetDevice(0);
-    uint64_t* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(output_device, BYTES, output.data(), BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
-    AscGetCoreIdKernel<<<2, 0>>>(output_device);
-    aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), BYTES, output_device, BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
-    PrintData("Observed", output);
-    PrintHex("Observed hex", output);
-    const bool passed = output[0] != ~0ULL && output[8] != ~0ULL;
-    std::cout << (passed ? "[Success] asc_get_core_id passed." : "[Failed] asc_get_core_id failed.") << std::endl;
-    aclrtFree(output_device);
+    uint32_t mumBlocks = DEFAULT_BLOCK_NUM;
+    if (argc > 2) {
+        std::cerr << "Usage: ./main [block_num: 1..36]" << std::endl;
+        return 1;
+    }
+    if (argc == 2) {
+        char* end = nullptr;
+        const long value = std::strtol(argv[1], &end, 10);
+        if (end == argv[1] || *end != '\0' || value < 1 || value > DEFAULT_BLOCK_NUM) {
+            std::cerr << "block_num must be in [1, 36]." << std::endl;
+            return 1;
+        }
+        mumBlocks = static_cast<uint32_t>(value);
+    }
+    if (aclInit(nullptr) != ACL_SUCCESS) {
+        return 1;
+    }
+    if (aclrtSetDevice(0) != ACL_SUCCESS) {
+        aclFinalize();
+        return 1;
+    }
+    AscGetCoreIdKernel<<<mumBlocks, 0>>>();
+    const aclError result = aclrtSynchronizeDevice();
     aclrtResetDevice(0);
     aclFinalize();
-    return passed ? 0 : 1;
+    return result == ACL_SUCCESS ? 0 : 1;
 }
 ```
+
+<!-- npu="950" id10 -->
+以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，默认启动36个逻辑核，AIC分支打印36条记录，AIV分支打印72条记录；`block_idx`覆盖0～35，`core_id`覆盖设备的物理计算核编号范围0～107，一次实测的部分打印结果如下：
+
+```text
+[AIC Block 0/36] AIC: block_idx=0, core_id=0
+[AIV Block 0/72] AIV: block_idx=0, core_id=18
+[AIV Block 1/72] AIV: block_idx=0, core_id=19
+[AIC Block 35/36] AIC: block_idx=35, core_id=71
+[AIV Block 71/72] AIV: block_idx=35, core_id=107
+```
+
+将示例中的`DEFAULT_BLOCK_NUM`改为6并重新编译运行后，`block_idx`的取值范围缩小为0～5，但`core_id`仍返回实际执行核函数的计算核的物理编号。一次实测的部分打印结果如下：
+
+```text
+[AIC Block 0/6] AIC: block_idx=0, core_id=0
+[AIV Block 0/12] AIV: block_idx=0, core_id=18
+[AIV Block 1/12] AIV: block_idx=0, core_id=19
+[AIC Block 5/6] AIC: block_idx=5, core_id=56
+[AIV Block 11/12] AIV: block_idx=5, core_id=77
+```
+<!-- end id10 -->
