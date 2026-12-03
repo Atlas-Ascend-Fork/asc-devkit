@@ -55,25 +55,6 @@ __aicore__ inline void SetLoadDataRepeat(const LoadDataRepeatParam& repeatParams
 | repeatStride | height/width方向上的前一个迭代与后一个迭代起始地址的距离，取值范围：repeatStride∈[0, 65535]，默认值为0。<br>&nbsp;&nbsp;&nbsp;&nbsp;&bull; repeatMode为0，repeatStride的单位为16个元素。<br>&nbsp;&nbsp;&nbsp;&nbsp;&bull; repeatMode为1，repeatStride的单位和具体型号有关。下文中的data_type指LoadData（卷积数据搬运）v2中源操作数的数据类型。 |
 | repeatTime | height/width方向上的迭代次数，取值范围：repeatTime∈[0, 255]。默认值为1。 |
 | repeatMode | 控制repeat迭代的方向，取值范围：repeatMode∈[0, 1]。默认值为0。<br>&nbsp;&nbsp;&nbsp;&nbsp;&bull; 0：迭代沿height方向；<br>&nbsp;&nbsp;&nbsp;&nbsp;&bull; 1：迭代沿width方向。 |
-| dstStride | 输出矩阵K轴方向偏移，以512B分形为单位。不同的型号，dstStride的支持度不同，请参考[dstStride参数支持度说明](#dstStride参数支持度说明)。 |
-
-### dstStride参数支持度说明
-
-<!-- npu="950" id8 -->
-- 针对Ascend 950PR&950DT系列产品，新增dstStride参数，调用该接口必须配置参数dstStride。
-<!-- end id8 -->
-
-<!-- npu="910b" id9 -->
-- 针对Atlas A2系列产品，不支持该参数。
-<!-- end id9 -->
-
-<!-- npu="A3" id10 -->
-- 针对Atlas A3系列产品，不支持该参数。
-<!-- end id10 -->
-
-<!-- npu="310b" id11 -->
-- 针对Atlas 200I/500 A2推理产品，不支持该参数。
-<!-- end id11 -->
 
 ## 返回值说明
 
@@ -83,10 +64,6 @@ __aicore__ inline void SetLoadDataRepeat(const LoadDataRepeatParam& repeatParams
 
 - 迭代沿height方向时，repeatStride的单位为16个元素，迭代沿width方向时，repeatStride的单位为32/sizeof\(data\_type\)个元素。
 - repeatTime=0表示LoadData（卷积数据搬运）不执行搬运，LoadData（卷积数据搬运）接口将被视为NOP（空操作）。
-
-<!-- npu="950" id12 -->
-- 针对Ascend 950PR&950DT系列产品，调用LoadData（卷积数据搬运）指令时，必须配置本接口中dstStride参数。
-<!-- end id12 -->
 
 - 不同芯片型号，repeatStride的单位不同，具体参考如下：
     
@@ -123,7 +100,6 @@ AscendC::LoadDataRepeatParam repeatParams;
 repeatParams.repeatTime = 1;  // height/width方向上的迭代次数
 repeatParams.repeatStride = 1;  // height/width方向上前后迭代起始位置的距离
 repeatParams.repeatMode = 0;  // 迭代方向0: 迭代沿height; 1: 迭代沿width
-repeatParams.dstStride = CeilDivision(m, fractalShape[0]);  // 输出矩阵K轴方向偏移
 AscendC::SetLoadDataRepeat(repeatParams);
 
 AscendC::LoadData(a2Local, a1Local, loadDataParams);

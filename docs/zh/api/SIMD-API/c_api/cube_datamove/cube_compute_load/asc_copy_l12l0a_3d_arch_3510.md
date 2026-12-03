@@ -125,13 +125,13 @@ __aicore__ inline void asc_copy_l12l0a(__ca__ half* dst,
 | `dst` | 输出 | 目的操作数，存储位置为L0A Buffer。目的地址需512字节对齐。 |
 | `src` | 输入 | 源操作数，存储位置为L1 Buffer。源地址需32字节对齐。 |
 | `k_extension` | 输入 | 目的操作数width维度的传输长度，如果不覆盖最右侧的分形，对于b32类型，应为8的倍数，对于b16类型，应为16的倍数，对于b8类型，应为32的倍数；覆盖的情况则任何数据类型都无倍数要求。取值范围：[1, 65535]。 |
-| `m_extension` | 输入 | 目的操作数height维度的传输长度，如果不覆盖最下侧的分形，对于b8、b16类型，应为16的倍数，b32类型无要求；覆盖的情况则任何数据类型都无倍数要求。取值范围：[0, 65535]。 |
+| `m_extension` | 输入 | 目的操作数height维度的传输长度，如果不覆盖最下侧的分形，对于b8、b16、b32类型，应为16的倍数；覆盖的情况则任何数据类型都无倍数要求。取值范围：[1, 65535]。 |
 | `k_start_pt` | 输入 | 目的操作数width维度的起点，对于b32类型，应为8的倍数，对于b16类型，应为16的倍数，对于b8类型，应为32的倍数；取值范围：[0, 65535]。 |
 | `m_start_pt` | 输入 | 目的操作数height维度的起点，取值范围：[0, 32767]。 |
 | `stride_w` | 输入 | 卷积核在源操作数width维度滑动的步长，取值范围：[1, 63]。 |
 | `stride_h` | 输入 | 卷积核在源操作数height维度滑动的步长，取值范围：[1, 63]。 |
-| `filter_w` | 输入 | 卷积核width，取值范围：[1, 255]。 |
-| `filter_h` | 输入 | 卷积核height，取值范围：[1, 255]。 |
+| `filter_w` | 输入 | 卷积核width，取值范围：[0, 255]。 |
+| `filter_h` | 输入 | 卷积核height，取值范围：[0, 255]。 |
 | `dilation_filter_w` | 输入 | 卷积核width膨胀系数，取值范围：[1, 255]。 |
 | `dilation_filter_h` | 输入 | 卷积核height膨胀系数，取值范围：[1, 255]。 |
 | `filter_size_w` | 输入 | 是否在`filter_w`的基础上将卷积核width增加256个元素。<br>&nbsp;&nbsp;&bull; `true`：增加；<br>&nbsp;&nbsp;&bull; `false`：不增加。 |
@@ -165,7 +165,8 @@ PIPE_MTE1
 - 此接口需要先调用配套的寄存器设置接口[asc_set_l13d_fmatrix](../cube_load_aux_config/asc_set_l13d_fmatrix.md)与[asc_set_l12l0a_3d_padding](../cube_load_aux_config/asc_set_l12l0a_3d_padding.md)预先配置feature map描述、填充值与填充模式，否则会导致搬运接口不符合预期。如需使用repeat模式，须先调用[asc_set_l13d_rpt](../cube_load_aux_config/asc_set_l13d_rpt.md)接口配置repeat方向、次数与步长。
 - `k_extension`、`m_extension`或`channel_size`为`0`，`filter_w`为`0`且`filter_size_w`为`false`，或`filter_h`为`0`且`filter_size_h`为`false`时不执行搬运，本接口被视为NOP（空操作）。
 - 对于b32类型，`channel_size`除8的余数应当为0或4，最大值可取为65532。对于b16类型，`channel_size`除16的余数应当为0，4或8，最大值可取为65528。对于b8类型，`channel_size`除32的余数应当为0，4，8或16，最大值可取为65520。否则会导致搬运结果不符合预期。
-- `stride_w`与`stride_h`不可为0，传入0硬件按1处理。
+- `stride_w`与`stride_h`不可为0，否则会导致硬件未定义行为。
+- `dilation_filter_w`与`dilation_filter_h`不可为0，传入0硬件按1处理。
 - `stride_w`取值范围为[1, 63]，超出取值范围的值会被截断，导致搬运结果不符合预期。
 - `stride_h`取值范围为[1, 63]，超出取值范围的值会被截断，导致搬运结果不符合预期。
 

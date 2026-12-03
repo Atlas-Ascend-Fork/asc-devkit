@@ -243,10 +243,6 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 
 - 非转置场景下，L1 Buffer->L0B Buffer通路不支持。L1 Buffer->L0B Buffer通路下会自动进行转置，不需要配置enTranspose，此时enTranspose参数无效。
 
-<!-- npu="950" id29 -->
-- 针对Ascend 950PR&950DT系列产品：必须使用辅助配置接口[SetLoadDataRepeat](../cube_load_aux_config/SetLoadDataRepeat.md)配置dstStride参数，若不开启repeat模式，接口内repeat相关参数使用默认构造值。
-<!-- end id29 -->
-
 <!-- npu="A3,910b" id30 -->
 - 针对如下产品型号：
 
