@@ -27,7 +27,7 @@
 
 头文件路径为：`"simt_api/device_atomic_functions.h"`。
 
-对Unified Buffer（UB）或Global Memory上address的数值与指定数值val进行原子异或（^）操作，即将address数值异或（^）val的结果赋值到UB或Global Memory上。
+对Unified Buffer（UB）或Global Memory上address的数值与指定数值val进行原子异或（\^）操作，即将address数值异或（\^）val的结果赋值到UB或Global Memory上。
 
 ## 函数原型
 
