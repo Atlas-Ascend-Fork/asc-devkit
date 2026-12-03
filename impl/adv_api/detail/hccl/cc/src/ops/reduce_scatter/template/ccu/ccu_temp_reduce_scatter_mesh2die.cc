@@ -94,8 +94,9 @@ HcclResult CcuTempReduceScatterMesh2Die::PartitionChannels(
         CHK_PRT_RET(
             dieId >= DIE_NUM,
             HCCL_ERROR(
-                "[CcuTempReduceScatterMesh2Die][CalcRes] Rank[%d] channel to remoteRank[%d], dieId[%u] is invalid.",
-                mySubCommRank_, remoteRank, dieId),
+                "[CcuTempReduceScatterMesh2Die][CalcRes] Rank[%d] channel to remoteRank[%d], dieId[%u] is invalid, "
+                "valid range [0, %u).",
+                mySubCommRank_, remoteRank, dieId, DIE_NUM),
             HCCL_E_INTERNAL);
         HCCL_INFO(
             "[CcuTempReduceScatterMesh2Die][CalcRes] Rank[%d] channel to remoteRank[%d], insert to "
@@ -112,8 +113,8 @@ HcclResult CcuTempReduceScatterMesh2Die::PartitionChannels(
         minChannels + 1 != maxChannels,
         HCCL_ERROR(
             "[CcuTempReduceScatterMesh2Die][CalcRes] Rank[%d], Unexpected channels size, "
-            "die0 channels[%u], die1 channels[%u].",
-            mySubCommRank_, channels_[0], channels_[1]),
+            "die0 channels[%zu], die1 channels[%zu].",
+            mySubCommRank_, channels_[0].size(), channels_[1].size()),
         HcclResult::HCCL_E_PARA);
     return HcclResult::HCCL_SUCCESS;
 }

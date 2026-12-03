@@ -245,7 +245,7 @@ HcclResult InsTempUBXAllToAllVMesh1D::GetRankNumPerBoard(const TemplateResource&
     if (rankNumPerBoard_ == 1) {
         HCCL_ERROR(
             "[InsTempUBXAllToAllVMesh1D][GetRankNumPerBoard] rankNumPerBoard_ is [%u], "
-            "templateRankSize_ is [%u], only clos is not support",
+            "templateRankSize_ is [%u], only clos is not supported",
             rankNumPerBoard_, templateRankSize_);
         return HcclResult::HCCL_E_NOT_SUPPORT;
     }
@@ -280,8 +280,8 @@ HcclResult InsTempUBXAllToAllVMesh1D::CheckPathNum(const TemplateResource& templ
         HCCL_INFO("myRank is [%u], targetRank is [%u], linkNum is [%u] ", myAlgRank_, rank, linkNumSendRecv);
         if (linkNumSendRecv > maxPathNum_) {
             HCCL_ERROR(
-                "myRank is [%u], targetRank is [%u], linkNum is [%u], linkNum should not bigger than [%u]", myAlgRank_,
-                rank, linkNumSendRecv, maxPathNum_);
+                "myRank is [%u], targetRank is [%u], linkNum is [%u], linkNum should not be bigger than [%u]",
+                myAlgRank_, rank, linkNumSendRecv, maxPathNum_);
             return HcclResult::HCCL_E_NOT_SUPPORT;
         }
     }

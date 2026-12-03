@@ -85,7 +85,10 @@ HcclResult CcuTempReduceScatterNHR1DMem2Mem::CalcRes(
     CHK_RET(GetDieInfoFromChannelDescs(comm, rankIdToChannelDesc_, myRank_, enableDieNum, enableDieId));
 
     if (enableDieNum < 1 || enableDieNum > CCU_DIE_NUM_MAX_2) { // 目前只支持1个或2个die
-        HCCL_ERROR("[CcuTempReduceScatterNHR1DMem2Mem::CalcRes] get channelDescs fail");
+        HCCL_ERROR(
+            "[CcuTempReduceScatterNHR1DMem2Mem::CalcRes] enableDieNum[%u] out of range [1, %u], cannot get "
+            "channelDescs",
+            enableDieNum, CCU_DIE_NUM_MAX_2);
         return HcclResult::HCCL_E_INTERNAL;
     }
 
@@ -194,7 +197,7 @@ HcclResult CcuTempReduceScatterNHR1DMem2Mem::KernelRun(
     u32 kernelNum = templateResource.ccuKernels.size();
 
     if (templateDataParams.sliceSize == 0 && templateDataParams.tailSize == 0) {
-        HCCL_INFO("[CcuTempReduceScatterNHR1DMem2Mem] sliceSize is 0, no need do, just success.");
+        HCCL_INFO("[CcuTempReduceScatterNHR1DMem2Mem] sliceSize is 0, no need to run, return success directly.");
         return HCCL_SUCCESS;
     }
     uint64_t die0Size = 0;

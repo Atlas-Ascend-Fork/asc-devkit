@@ -327,14 +327,14 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
         // 获取Device测主thread
         ThreadHandle thread = resCtx.threads[0];
         if (asccomm_batch_mode_start(param->algTag) != HCCL_SUCCESS) {
-            HCCL_ERROR("failed set batch mode, tag is %s.", param->algTag);
+            HCCL_ERROR("failed to set batch mode, tag is %s.", param->algTag);
             return 1;
         }
 
         // 上报主流和第一个task  wait之前
         if (HcommProfilingReportKernelStartTask(thread, param->commName) != HCCL_SUCCESS) {
             HCCL_ERROR(
-                "%sfailed to report MainStream And FirstTask, thread %lu, param->commName %s.", __func__, thread,
+                "%s failed to report MainStream And FirstTask, thread %lu, param->commName %s.", __func__, thread,
                 param->commName);
             return 1;
         }
@@ -387,7 +387,7 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
         }
 
         if (asccomm_batch_mode_end(param->algTag) != HCCL_SUCCESS) {
-            HCCL_ERROR("failed set eager mode, tag is %s.", param->algTag);
+            HCCL_ERROR("failed to set eager mode, tag is %s.", param->algTag);
             return 1;
         }
     } else {
@@ -404,7 +404,7 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
         ThreadHandle exportedAicpuTsThread = resCtx->opThread;
         u32 notifyNumOnMainThread = resCtx->notifyNumOnMainThread;
         if (asccomm_batch_mode_start(param->algTag) != HCCL_SUCCESS) {
-            HCCL_ERROR("failed set batch mode, tag is %s.", param->algTag);
+            HCCL_ERROR("failed to set batch mode, tag is %s.", param->algTag);
             return 1;
         }
 
@@ -473,7 +473,7 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
             }
 
             if (asccomm_batch_mode_end(param->algTag) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed set eager mode, tag is %s.", param->algTag);
+                HCCL_ERROR("failed to set eager mode, tag is %s.", param->algTag);
                 return 1;
             }
 
@@ -489,7 +489,7 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
             }
 
             if (asccomm_batch_mode_end(param->algTag) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed set eager mode, tag is %s.", param->algTag);
+                HCCL_ERROR("failed to set eager mode, tag is %s.", param->algTag);
                 return 1;
             }
         }
@@ -510,7 +510,7 @@ HcclResult mc2_ops_hccl::RestoreVarDataBatchSendRecv(OpParam& param)
     if (param.varMemSize != itemNum * sendRecvItemSize) {
         HCCL_ERROR(
             "param.varMemSize[%lu] is not equal to itemNum[%lu] multiply [HcclSendRecvItem] size[%lu]."
-            "Failed to restore end recv info for BatchSendRecv!",
+            " Failed to restore end recv info for BatchSendRecv!",
             param.varMemSize, itemNum, sendRecvItemSize);
         return HCCL_E_PARA;
     }

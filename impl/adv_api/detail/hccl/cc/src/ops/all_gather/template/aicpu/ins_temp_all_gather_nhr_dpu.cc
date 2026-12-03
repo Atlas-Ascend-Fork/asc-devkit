@@ -60,7 +60,7 @@ HcclResult InsTempAllGatherNHRDPU::KernelRun(
 
     // 转换成eager-mode，保障AICPU指令下发执行完成
     if (asccomm_batch_mode_end(param.algTag) != HCCL_SUCCESS) {
-        HCCL_ERROR("failed set eager mode, tag is %s.", param.algTag);
+        HCCL_ERROR("failed to set eager mode, tag is %s.", param.algTag);
         return HCCL_E_INTERNAL;
     }
 
@@ -102,7 +102,7 @@ HcclResult InsTempAllGatherNHRDPU::KernelRun(
 
     // 将执行模式转换回到batch
     if (asccomm_batch_mode_start(param.algTag) != HCCL_SUCCESS) {
-        HCCL_ERROR("failed set eager mode, tag is %s.", param.algTag);
+        HCCL_ERROR("failed to set eager mode, tag is %s.", param.algTag);
         return HCCL_E_INTERNAL;
     }
 

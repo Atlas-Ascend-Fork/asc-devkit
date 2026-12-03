@@ -133,7 +133,7 @@ class IniParser(object):
                     ret = self.check_op_input_output(sec_info)
                     if not ret:
                         print(
-                            "## %s: %s should has format type or name as the key, but getting %s"
+                            "## %s: %s should have format type or name as the key, but getting %s"
                             % (op_name, op_sec, sec_info)
                         )
                         raise KeyError("bad op_sets key")
@@ -198,7 +198,7 @@ class IniParser(object):
         try:
             self.check_op_info_setting()
         except KeyError as e:
-            print("bad format key value, failed to generate json file, detail info: \n%s" % e)
+            print("bad format key value, failed to generate json file, detail info: %s" % e)
         finally:
             self.write(out_file_path)
             if self.warning_ops and self.warn_print:

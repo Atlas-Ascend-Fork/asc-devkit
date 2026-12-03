@@ -61,7 +61,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
     SendMsgToServer<HcclCMDType::HCCL_CMD_INVALID>(0U, param, srcGroupID, srcHandleID, 0UL);
     ++(curMsgPosition_[0U]);
     ASCENDC_HCCL_API_ASSERT(
-        curMsgPosition_[0U] < HCCL_MSG_CNT, { return; }, "Message amount exceeds the maximum value when sync group.");
+        curMsgPosition_[0U] < HCCL_MSG_CNT, { return; },
+        "Message amount[%u] exceeds the maximum value[%u] when sync group.", curMsgPosition_[0U], HCCL_MSG_CNT);
     if (workingFlag_) {
         UpdateControlMsgCount(hcclMsgArea_, ControlMsgType::HCCL_CMD_INTER_GROUP_SYNC);
     }
@@ -172,7 +173,8 @@ __aicore__ inline int32_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, confi
     const uint32_t opType = (static_cast<__gm__ Mc2CcTilingInner*>(ccOpTilingData))->opType;
     ASCENDC_HCCL_API_ASSERT(
         opType < static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALL), { return HCCL_FAILED; },
-        "Call SetCcTiling failed, ensure cmdType is valid");
+        "Call SetCcTiling failed, cmdType[%u] is invalid, expected less than[%u].", opType,
+        static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALL));
     KERNEL_LOG(KERNEL_INFO, "CmdType = %d, ccOpTilingData = %lu ", opType, reinterpret_cast<uint64_t>(ccOpTilingData));
     ccOpTilingDataTable_[opType] = reinterpret_cast<uint64_t>(ccOpTilingData);
     return HCCL_SUCCESS;
@@ -187,7 +189,8 @@ __aicore__ inline int32_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, confi
     const uint32_t opType = (reinterpret_cast<Mc2CcTilingInner*>(tilingBaseAddr_ + offset))->opType;
     ASCENDC_HCCL_API_ASSERT(
         opType < static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALL), { return HCCL_FAILED; },
-        "Call SetCcTiling failed, ensure cmdType is valid");
+        "Call SetCcTiling failed, cmdType[%u] is invalid, expected less than[%u].", opType,
+        static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALL));
     ccOpTilingDataTable_[opType] = offset;
     return HCCL_SUCCESS;
 }
@@ -219,7 +222,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
     SendMsgToServer<HcclCMDType::HCCL_CMD_INVALID>(queueID, param, -1, INVALID_HANDLE_ID, 0UL);
     ++(curMsgPosition_[queueID]);
     ASCENDC_HCCL_API_ASSERT(
-        curMsgPosition_[queueID] < HCCL_MSG_CNT, { return; }, "Message amount exceeds the maximum value when barrier.");
+        curMsgPosition_[queueID] < HCCL_MSG_CNT, { return; },
+        "Message amount[%u] exceeds the maximum value[%u] when barrier.", curMsgPosition_[queueID], HCCL_MSG_CNT);
     if (workingFlag_) {
         UpdateControlMsgCount(hcclMsgArea_, ControlMsgType::HCCL_CMD_BARRIER);
     }
@@ -248,7 +252,7 @@ __aicore__ inline int32_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, confi
 
     // Only for All2AllV + pairwise
     if (curSlice >= stepsPerRepeat * handleIdRepeat_[handleId]) {
-        KERNEL_LOG(KERNEL_INFO, "The step id %u for handle id %d reach the maximum.", handleId, curSlice);
+        KERNEL_LOG(KERNEL_INFO, "The step id %u for handle id %d reaches the maximum.", curSlice, handleId);
         return 0;
     }
     const uint16_t slicesPerRepeat = stepsPerRepeat;

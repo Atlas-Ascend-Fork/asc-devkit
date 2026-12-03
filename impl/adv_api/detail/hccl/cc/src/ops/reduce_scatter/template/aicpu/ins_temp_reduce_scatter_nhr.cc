@@ -85,7 +85,10 @@ HcclResult InsTempReduceScatterNHR::KernelRun(
     for (const auto& peer : templateResource.channels) {
         CHK_PRT_RET(
             peer.second.size() < channelsPerRank_,
-            HCCL_ERROR("[InsTempReduceScatterNHR] insufficient channels per peer"), HCCL_E_INTERNAL);
+            HCCL_ERROR(
+                "[InsTempReduceScatterNHR] insufficient channels per peer, actual[%zu] required[%u]",
+                peer.second.size(), channelsPerRank_),
+            HCCL_E_INTERNAL);
     }
     tempAlgParams_ = tempAlgParams;
     channels_ = templateResource.channels;
@@ -141,7 +144,10 @@ HcclResult InsTempReduceScatterNHR::KernelRun(
     for (u32 channelIdx = 0; channelIdx < channelsPerRank_; channelIdx++) {
         CHK_PRT_RET(
             channelIdx >= sizeOut_.size() || channelIdx >= elemOffset_.size(),
-            HCCL_ERROR("[InsTempReduceScatterNHR] channelIdx[%u] out of bounds", channelIdx), HCCL_E_INTERNAL);
+            HCCL_ERROR(
+                "[InsTempReduceScatterNHR] channelIdx[%u] out of bounds, sizeOut size[%zu], elemOffset size[%zu]",
+                channelIdx, sizeOut_.size(), elemOffset_.size()),
+            HCCL_E_INTERNAL);
         CHK_RET(LocalDataCopy(templateResource.threads, channelIdx));
     }
     if (templateRankSize_ <= 1) {

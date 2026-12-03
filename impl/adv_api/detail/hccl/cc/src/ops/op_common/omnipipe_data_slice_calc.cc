@@ -1051,7 +1051,7 @@ OmniPipeSliceInfo CalcAGOmniPipeSliceInfo(OmniPipeSliceParam& omniPipeSliceParam
 
         HCCL_INFO(
             "[CalcAGOmniPipeSliceInfo] "
-            "xInCornerStep=[%llu],yRanyInCornerStepkSize=[%llu],zConnerStep=[%llu],",
+            "xInCornerStep=[%llu],yInCornerStep=[%llu],zConnerStep=[%llu],",
             xInCornerStep, yInCornerStep, zConnerStep);
     } else {
         HCCL_INFO("[CalcAGOmniPipeSliceInfo] xyB<=zB");
@@ -1090,7 +1090,7 @@ OmniPipeSliceInfo CalcAGOmniPipeSliceInfo(OmniPipeSliceParam& omniPipeSliceParam
         }
         HCCL_INFO(
             "[CalcAGOmniPipeSliceInfo] "
-            "xInCornerStep=[%llu],yRanyInCornerStepkSize=[%llu],zConnerStep=[%llu],",
+            "xInCornerStep=[%llu],yInCornerStep=[%llu],zConnerStep=[%llu],",
             xInCornerStep, yInCornerStep, zConnerStep);
     }
     // z是慢轴，n-1步同轴+1步斜对角

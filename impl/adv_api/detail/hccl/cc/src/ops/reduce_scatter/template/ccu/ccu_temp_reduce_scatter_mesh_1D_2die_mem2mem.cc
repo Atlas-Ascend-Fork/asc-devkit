@@ -66,7 +66,10 @@ HcclResult CcuTempReduceScatterMeshMem2Mem1D2Die::CalcRes(
         uint32_t dieId = 0;
         CHK_RET(GetChannelDieId(comm, myRank_, channel, dieId));
         CHK_PRT_RET(
-            dieId >= DIE_NUM, HCCL_ERROR("[CcuTempAllReduceMesh1DMem2Mem2DieOneShot][CalcRes] dieId is invalid"),
+            dieId >= DIE_NUM,
+            HCCL_ERROR(
+                "[CcuTempReduceScatterMeshMem2Mem1D2Die][CalcRes] dieId[%u] is invalid, valid range [0, %u)", dieId,
+                DIE_NUM),
             HCCL_E_INTERNAL);
         channelDescsVec[dieId].push_back(channel);
         subRankGroup[dieId].push_back(channel.remoteRank);

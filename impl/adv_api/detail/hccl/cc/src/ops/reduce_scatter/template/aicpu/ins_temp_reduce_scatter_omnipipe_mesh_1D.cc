@@ -97,7 +97,7 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::DoLocalCopy(
     if (iter != subCommRanks_[0].end()) {
         rankIdx = std::distance(subCommRanks_[0].begin(), iter);
     } else {
-        HCCL_ERROR("[%s]subCommRanks_ or myRank_ is error.", __func__);
+        HCCL_ERROR("[%s]subCommRanks_ or myRank_ is invalid.", __func__);
         return HCCL_E_INTERNAL;
     }
     (void)rankIdx;
@@ -169,7 +169,7 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::PostReduce(
     if (iter != subCommRanks_[0].end()) {
         rankIdx = std::distance(subCommRanks_[0].begin(), iter);
     } else {
-        HCCL_ERROR("[InsTempReduceScatterOmniPipeMesh1D][RunReduceScatter] subCommRanks_ or myRank_ is error.");
+        HCCL_ERROR("[InsTempReduceScatterOmniPipeMesh1D][RunReduceScatter] subCommRanks_ or myRank_ is invalid.");
         return HCCL_E_INTERNAL;
     }
 
@@ -216,7 +216,7 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::RunReduceScatter(
     if (iter != subCommRanks_[0].end()) {
         myAlgRank = std::distance(subCommRanks_[0].begin(), iter);
     } else {
-        HCCL_ERROR("[InsTempReduceScatterOmniPipeMesh1D][RunReduceScatter] subCommRanks_ or myRank_ is error.");
+        HCCL_ERROR("[InsTempReduceScatterOmniPipeMesh1D][RunReduceScatter] subCommRanks_ or myRank_ is invalid.");
         return HCCL_E_INTERNAL;
     }
     HCCL_DEBUG("MT threadNum_=%u, myAlgRank=%u", threadNum_, myAlgRank);

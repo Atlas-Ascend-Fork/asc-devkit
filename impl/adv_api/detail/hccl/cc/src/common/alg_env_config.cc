@@ -171,7 +171,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse "
-            "HCCL_OP_EXPANSION_MODE failed. errorno[%d]",
+            "HCCL_OP_EXPANSION_MODE failed. errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -189,7 +189,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse "
-            "HCCL_DETERMINISTIC failed. errorno[%d]",
+            "HCCL_DETERMINISTIC failed. errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -205,7 +205,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse intra "
-            "comm type failed. errorno[%d]",
+            "comm type failed. errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -218,7 +218,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse "
-            "HCCL_ENTRY_LOG_ENABLE failed. errorno[%d]",
+            "HCCL_ENTRY_LOG_ENABLE failed. errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -232,7 +232,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse "
-            "HCCL_INTER_HCCS_DISABLE failed. errorno[%d]",
+            "HCCL_INTER_HCCS_DISABLE failed. errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -245,7 +245,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse HCCL_OP_RETRY_ENABLE failed. "
-            "errorno[%d]",
+            "errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -259,7 +259,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse HCCL_EXEC_TIMEOUT failed. "
-            "errorno[%d]",
+            "errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -274,7 +274,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse "
-            "hccl algorithm config failed. errorno[%d]",
+            "hccl algorithm config failed. errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -290,7 +290,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[InitEnvParam]errNo[0x%016llx] In init environment param, parse "
-            "HCCL_DEBUG_CONFIG failed. errorno[%d]",
+            "HCCL_DEBUG_CONFIG failed. errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -305,7 +305,7 @@ HcclResult InitEnvConfig()
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
             "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse "
-            "HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO failed. errorno[%d]",
+            "HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO failed. errno[%d]",
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
@@ -331,7 +331,7 @@ HcclResult SetHcclAlgoConfig(const std::string& hcclAlgo)
     std::string algoConfig = hcclAlgo;
     algoConfig.erase(std::remove(algoConfig.begin(), algoConfig.end(), ' '), algoConfig.end());
     if (algoConfig.empty()) {
-        HCCL_RUN_INFO("hccl algo config is empty, HCCL use built-in algo selection.");
+        HCCL_RUN_INFO("hccl algo config is empty, HCCL uses the built-in algo selection.");
         return HCCL_SUCCESS;
     }
     std::vector<std::string> algoPerOptype;
@@ -412,7 +412,7 @@ HcclResult SetSpecificAlgType(std::vector<std::string>& algos)
             std::vector<HcclAlgoType> algType;
             CHK_RET(ParseAlgoString(opStringName, remainAlgoConfig, algType));
             if (algType[0] == HcclAlgoType::HCCL_ALGO_TYPE_NULL) {
-                HCCL_ERROR("[SetSpecificAlgType] specific config level0 not support null type.");
+                HCCL_ERROR("[SetSpecificAlgType] specific config level0 does not support null type.");
                 return HCCL_E_PARA;
             }
             g_algEnvConfig.hcclAlgoConfig[optype] = algType;
@@ -660,7 +660,7 @@ HcclResult ParseIntraLinkType()
             !isEnvLenValid,
             HCCL_ERROR(
                 "[Parse][IntraLinkType]errNo[0x%016llx] Invalid INTRA_PCIE_ENABLE env len, len is bigger than "
-                "[%u]. errorno[%d]",
+                "[%u]. errNo[%d]",
                 HCCL_ERROR_CODE(HCCL_E_PARA), MAX_LEN_OF_DIGIT_ENV, HCCL_E_PARA),
             HCCL_E_PARA);
         std::string intraPcieStr(intraPcieEnv);
@@ -674,7 +674,7 @@ HcclResult ParseIntraLinkType()
             !isEnvLenValid,
             HCCL_ERROR(
                 "[Parse][IntraLinkType]errNo[0x%016llx] Invalid INTRA_ROCE_ENABLE env len, len is bigger than "
-                "[%u]. errorno[%d]",
+                "[%u]. errNo[%d]",
                 HCCL_ERROR_CODE(HCCL_E_PARA), MAX_LEN_OF_DIGIT_ENV, HCCL_E_PARA),
             HCCL_E_PARA);
         std::string intraRoceStr(intraRoceEnv);
@@ -802,12 +802,12 @@ HcclResult ParseOpExpansion()
         }
     } else if (opExpansionModeEnv == "AIV") {
         if (g_algEnvConfig.hcclDeterministic == true) {
-            HCCL_WARNING("Deterministic do not support aiv");
+            HCCL_WARNING("Deterministic does not support aiv");
         }
         g_algEnvConfig.aivMode = true;
     } else if (opExpansionModeEnv == "AIV_ONLY") {
         if (g_algEnvConfig.hcclDeterministic == true) {
-            HCCL_WARNING("Deterministic do not support aiv only");
+            HCCL_WARNING("Deterministic does not support aiv only");
         }
         g_algEnvConfig.aivMode = true;
         g_algEnvConfig.aivOnlyMode = true;
@@ -818,7 +818,7 @@ HcclResult ParseOpExpansion()
         if (deviceType == DevType::DEV_TYPE_910B) {
             g_algEnvConfig.enableFfts = false;
         } else {
-            HCCL_WARNING("deviceType[%u] do not support HOST_TS", deviceType);
+            HCCL_WARNING("deviceType[%u] does not support HOST_TS", deviceType);
         }
     } else if (opExpansionModeEnv == "AICPU_CacheDisable") {
         if (deviceType == DevType::DEV_TYPE_910) {

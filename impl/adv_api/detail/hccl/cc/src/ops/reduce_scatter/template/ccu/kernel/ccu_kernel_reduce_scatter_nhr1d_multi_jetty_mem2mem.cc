@@ -361,7 +361,7 @@ std::vector<uint64_t> CcuKernelReduceScatterNhrMutilJettyMem2Mem1D::GeneArgs(con
 
     HCCL_INFO(
         "[CcuKernelReduceScatterNhrMutilJettyMem2Mem1D] TaskArgs: inputAddr[%llu], outputAddr[%llu], "
-        "slice[%llu], inputSliceStride[%llu], outputSliceStride[%llu], sliceOneJettySize[%llu],"
+        "slice[%llu], inputSliceStride[%llu], outputSliceStride[%llu], sliceOneJettySize[%llu], "
         "sliceLastJettySize[%llu], repeatNum[%llu], inputRepeatStride[%llu], outputRepeatStride[%llu]",
         inputAddr, outputAddr, slice, inputSliceStride, outputSliceStride, sliceOneJettySize, sliceLastJettySize,
         repeatNum, inputRepeatStride, outputRepeatStride);

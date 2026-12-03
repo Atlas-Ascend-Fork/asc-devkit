@@ -178,7 +178,7 @@ HcclResult CcuAlgTemplateBase::GetDieInfoFromChannelDescs(
             }
         } else {
             HCCL_ERROR(
-                "[CcuAlgTemplateBase::GetDieNumFromChannelDescs] get channelDescs fail: there are [%u] link to rank "
+                "[CcuAlgTemplateBase::GetDieNumFromChannelDescs] get channelDescs failed: there are [%u] links to rank "
                 "[%u]",
                 channels.size(), rmtRankId);
             return HcclResult::HCCL_E_INTERNAL;
@@ -230,7 +230,7 @@ HcclResult CcuAlgTemplateBase::SelectChannelToVec(
     }
     HCCL_INFO(
         "[CcuAlgTemplateBase::SelectChannelToVec] find channel rank[%u] to rank[%u] on die[%u] succeed."
-        "Index=[%u]",
+        " Index=[%u]",
         myRankId, rmtRankId, dieId, curChannelIdx);
     return HcclResult::HCCL_SUCCESS;
 }

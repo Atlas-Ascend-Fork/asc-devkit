@@ -26,12 +26,12 @@ DEFINE_WEAK_FUNC(
 // 初始化
 void CcuLaunchDlInit(void* libHcommHandle)
 {
-    HCCL_INFO("[HcclWrapper-FPRINTF] CcuLaunchDlInit called, handle=%p\n", libHcommHandle);
+    HCCL_INFO("[HcclWrapper] CcuLaunchDlInit called, handle=%p", libHcommHandle);
 
     INIT_SUPPORT_FLAG(libHcommHandle, HcommCcuKernelRegisterStart);
     INIT_SUPPORT_FLAG(libHcommHandle, HcommCcuKernelRegister);
     INIT_SUPPORT_FLAG(libHcommHandle, HcommCcuKernelRegisterEnd);
     INIT_SUPPORT_FLAG(libHcommHandle, HcommCcuKernelLaunch);
 
-    HCCL_INFO("[HcclWrapper-FPRINTF] CcuLaunchDlInit completed.\n");
+    HCCL_INFO("[HcclWrapper] CcuLaunchDlInit completed.");
 }

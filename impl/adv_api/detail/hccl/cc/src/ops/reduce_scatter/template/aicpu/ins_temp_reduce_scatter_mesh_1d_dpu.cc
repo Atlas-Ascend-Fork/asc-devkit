@@ -38,7 +38,7 @@ HcclResult InsTempReduceScatterMesh1dDpu::CalcRes(
     resourceRequest.channels.push_back(level1Channels);
     HCCL_INFO(
         "[InsTempReduceScatterMeshSeqInter][CalcRes]slaveThreadNum[%u] notifyNumOnMainThread[%u]"
-        " level1Channels[%u].",
+        " level1Channels[%zu].",
         resourceRequest.slaveThreadNum, resourceRequest.notifyNumOnMainThread, level1Channels.size());
     return HCCL_SUCCESS;
 }
@@ -68,7 +68,7 @@ HcclResult InsTempReduceScatterMesh1dDpu::KernelRun(
 
     // 转换成eager-mode，保障AICPU指令下发执行完成
     if (asccomm_batch_mode_end(param.algTag) != HCCL_SUCCESS) {
-        HCCL_ERROR("failed set eager mode, tag is %s.", param.algTag);
+        HCCL_ERROR("failed to set eager mode, tag is %s.", param.algTag);
         return HCCL_E_INTERNAL;
     }
 
@@ -101,7 +101,7 @@ HcclResult InsTempReduceScatterMesh1dDpu::KernelRun(
     }
     // 将执行模式转换回到batch
     if (asccomm_batch_mode_start(param.algTag) != HCCL_SUCCESS) {
-        HCCL_ERROR("failed set eager mode, tag is %s.", param.algTag);
+        HCCL_ERROR("failed to set eager mode, tag is %s.", param.algTag);
         return HCCL_E_INTERNAL;
     }
     HCCL_INFO("HcommWaitResponse run over, recvMsgId[%u]", recvMsgId);
