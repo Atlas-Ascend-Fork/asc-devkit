@@ -9,7 +9,7 @@
     MTE2流水间隙较大，且M或N数值较大时。
 
 -   开启MTE2 Preload的约束条件
-    -   仅在使用MDL模板和SpecialMDL模板时，MTE2 Preload有效。
+    -   仅在使用MDL模板时，MTE2 Preload有效。
     -   开启M或N方向预加载功能时，需保证K方向数据全载，且M或N方向开启DoubleBuffer。
     -   K方向数据全载的条件是singleK <= baseK \* stepK。
     -   M方向开启DoubleBuffer的条件是depthA1 = stepM \* stepK \* 2。

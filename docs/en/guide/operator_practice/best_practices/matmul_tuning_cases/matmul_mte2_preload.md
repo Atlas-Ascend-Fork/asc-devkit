@@ -11,7 +11,7 @@ This case demonstrates the performance improvement achieved by enabling MTE2 Pre
     The MTE2 pipeline gap is large and the M or N value is large.
 
 -   Constraints for enabling MTE2 Preload
-    -   MTE2 Preload takes effect only when the MDL template and SpecialMDL template are used.
+    -   MTE2 Preload takes effect only when the MDL template is used.
     -   When the preloading function in the M or N direction is enabled, ensure that the K-direction data is fully loaded and DoubleBuffer is enabled in the M or N direction.
     -   The condition for fully loading K-direction data is singleK <= baseK \* stepK.
     -   The condition for enabling DoubleBuffer in the M direction is depthA1 = stepM \* stepK \* 2.
