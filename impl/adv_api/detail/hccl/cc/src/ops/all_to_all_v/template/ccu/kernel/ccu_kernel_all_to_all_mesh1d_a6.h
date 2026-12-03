@@ -15,7 +15,6 @@
 #define CCU_DATAPLANE_HCOMM
 #endif
 
-#include <vector>
 #include "utils.h"
 #include "ccu_kernel_utils.h"
 #include "ccu_kernel_alg_base.h"
