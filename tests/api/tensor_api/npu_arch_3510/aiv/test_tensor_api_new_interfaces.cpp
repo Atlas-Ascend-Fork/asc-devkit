@@ -116,7 +116,7 @@ int64_t get_ctrl_stub() { return static_cast<int64_t>(0x123456789ABCDEFULL); }
 
 void set_ctrl_stub(uint64_t config) { g_ctrl_value = config; }
 
-void get_arch_ver_stub(uint32_t& version) { version = 3510U; }
+void get_arch_version_stub(uint32_t& version) { version = 3510U; }
 
 uint32_t atomic_uint_stub(__gm__ uint32_t* address, uint32_t value)
 {
@@ -430,11 +430,11 @@ TEST_F(tensor_api_new_interfaces_aiv, cache_control_interfaces_forward_to_c_api)
     EXPECT_EQ(asc::te::get_icache_preload_status(), 3);
     asc::te::icache_preload(&data, 4);
     constexpr uint64_t ctrlValue = 0x123456789ABCDEFULL;
-    constexpr uint64_t scalarUbDcacheMask = 0x2000000000000ULL;
+    constexpr uint64_t scalarUbDcacheBit = uint64_t{1} << 49U;
     asc::te::enable_scalar_ub_dcache();
-    EXPECT_EQ(g_ctrl_value, ctrlValue | scalarUbDcacheMask);
+    EXPECT_EQ(g_ctrl_value, ctrlValue | scalarUbDcacheBit);
     asc::te::disable_scalar_ub_dcache();
-    EXPECT_EQ(g_ctrl_value, ctrlValue & ~scalarUbDcacheMask);
+    EXPECT_EQ(g_ctrl_value, ctrlValue & ~scalarUbDcacheBit);
 
     GlobalMockObject::verify();
 }
@@ -501,6 +501,7 @@ TEST_F(tensor_api_new_interfaces_aiv, spr_interfaces_forward_to_c_api)
     g_saturation_enable_capture = false;
     g_saturation_mode_call_count = 0;
     g_saturation_strategy_capture = asc_override_strategy::USE_GLOBAL;
+    g_ctrl_value = 0;
     MOCKER_CPP(asc_get_saturation_flag, bool(asc_saturation_mode)).times(4).will(invoke(get_saturation_flag_stub));
     MOCKER_CPP(asc_get_saturation_strategy, asc_override_strategy(void))
         .times(1)
@@ -547,7 +548,7 @@ TEST_F(tensor_api_new_interfaces_aiv, spr_interfaces_forward_to_c_api)
 
 TEST_F(tensor_api_new_interfaces_aiv, utils_interfaces_forward_to_c_api)
 {
-    MOCKER_CPP(asc_get_arch_ver, void(uint32_t&)).times(1).will(invoke(get_arch_ver_stub));
+    MOCKER_CPP(asc_get_arch_ver, void(uint32_t&)).times(1).will(invoke(get_arch_version_stub));
     MOCKER_CPP(asc_get_core_id, int64_t(void)).times(1).will(returnValue(17));
     MOCKER_CPP(asc_get_phy_stack_base, int64_t(void)).times(1).will(returnValue(18));
     MOCKER_CPP(asc_get_program_counter, int64_t(void)).times(1).will(returnValue(19));
