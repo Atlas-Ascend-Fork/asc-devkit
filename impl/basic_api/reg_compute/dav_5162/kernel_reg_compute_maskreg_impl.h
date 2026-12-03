@@ -117,12 +117,12 @@ __simd_callee__ inline void MaskGenWithRegTensorImpl(MaskReg& dst, U& srcReg)
     static_assert(SupportBytes<ActualT, 2, 4>(), "MaskGenWithRegTensor only support type b16/b32 on current device");
     if constexpr (sizeof(ActualT) == 2) {
         static_assert(
-            (offset >= 0) && (offset <= static_cast<int16_t>(GetVecLen()) / 16 - 1),
+            (offset >= 0) && (offset <= static_cast<int16_t>(VECTOR_REG_WIDTH) / 16 - 1),
             "MaskGenWithRegTensor offset must be in 0~(VL/16-1) when T is b16");
         movvp(dst, (RegTensor<uint16_t>&)srcReg, offset);
     } else if constexpr (sizeof(ActualT) == 4) {
         static_assert(
-            (offset >= 0) && (offset <= static_cast<int16_t>(GetVecLen()) / 8 - 1),
+            (offset >= 0) && (offset <= static_cast<int16_t>(VECTOR_REG_WIDTH) / 8 - 1),
             "MaskGenWithRegTensor offset must be in 0~(VL/8-1) when T is b32");
         movvp(dst, (RegTensor<uint32_t>&)srcReg, offset);
     }
