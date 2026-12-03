@@ -10,7 +10,6 @@
 #ifndef ALG_META_REGISTRY_H
 #define ALG_META_REGISTRY_H
 
-#include <cstddef>
 #include <map>
 #include <mutex>
 #include <string>

@@ -273,7 +273,7 @@ CcuResult GroupReduceV1(
 
 CcuResult GroupReduceV2(
     CcuKernelCtxBase& ctx, const size_t channels[], uint32_t channelCount, ccu::LocalAddr dst,
-    std::vector<ccu::RemoteAddr> src, ccu::LocalAddr localSrcBase, GroupOpSizeVars goSize, HcclDataType dataType,
+    std::vector<ccu::RemoteAddr> src, ccu::LocalAddr localSrc, GroupOpSizeVars goSize, HcclDataType dataType,
     HcclDataType outputDataType, HcclReduceOp opType)
 {
     GroupReduceVar var;
@@ -303,8 +303,8 @@ CcuResult GroupReduceV2(
             var.loopRemoteSrc[0][i].addr = src[i].addr;
             var.loopRemoteSrc[0][i].token = src[i].token;
         }
-        var.loopLocalSrc[0].addr = localSrcBase.addr;
-        var.loopLocalSrc[0].token = localSrcBase.token;
+        var.loopLocalSrc[0].addr = localSrc.addr;
+        var.loopLocalSrc[0].token = localSrc.token;
         var.loopDst[0].addr = dst.addr;
         var.loopDst[0].token = dst.token;
         var.loopLen[0] = sliceSize;
@@ -323,7 +323,7 @@ CcuResult GroupReduceV2(
         for (uint32_t i = 0; i < size - 1; i++) {
             src[i].addr += goSize.addrOffset;
         }
-        localSrcBase.addr += goSize.addrOffset;
+        localSrc.addr += goSize.addrOffset;
         for (uint32_t i = 0; i < expansionNum; i++) {
             dst.addr += goSize.addrOffset;
         }
@@ -335,8 +335,8 @@ CcuResult GroupReduceV2(
             var.loopRemoteSrc[0][i].token = src[i].token;
             var.loopRemoteSrc[0][i].addr = src[i].addr;
         }
-        var.loopLocalSrc[0].addr = localSrcBase.addr;
-        var.loopLocalSrc[0].token = localSrcBase.token;
+        var.loopLocalSrc[0].addr = localSrc.addr;
+        var.loopLocalSrc[0].token = localSrc.token;
         var.loopDst[0].addr = dst.addr;
         var.loopDst[0].token = dst.token;
         var.loopLen[0] = goSize.residual;
@@ -345,7 +345,7 @@ CcuResult GroupReduceV2(
         for (uint32_t i = 0; i < size - 1; i++) {
             src[i].addr += goSize.residual;
         }
-        localSrcBase.addr += goSize.residual;
+        localSrc.addr += goSize.residual;
         for (uint32_t i = 0; i < expansionNum; i++) {
             dst.addr += goSize.residual;
         }
@@ -356,8 +356,8 @@ CcuResult GroupReduceV2(
             var.loopRemoteSrc[1][i].token = src[i].token;
             var.loopRemoteSrc[1][i].addr = src[i].addr;
         }
-        var.loopLocalSrc[1].addr = localSrcBase.addr;
-        var.loopLocalSrc[1].token = localSrcBase.token;
+        var.loopLocalSrc[1].addr = localSrc.addr;
+        var.loopLocalSrc[1].token = localSrc.token;
         var.loopDst[1].addr = dst.addr;
         var.loopDst[1].token = dst.token;
         var.loopLen[1] = sliceSize;
