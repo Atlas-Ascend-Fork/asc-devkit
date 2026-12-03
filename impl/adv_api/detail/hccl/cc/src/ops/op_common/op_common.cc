@@ -419,6 +419,7 @@ HcclResult HcclExecOp(
     HcclComm comm, OpParam& param, std::unique_ptr<TopoInfoWithNetLayerDetails>& topoInfo, std::string& algName,
     const ResPackGraphMode& resPack)
 {
+    (void)resPack;
     uint64_t beginTime = HcommGetProfilingSysCycleTime();
     HCCL_INFO(
         "[asc][AlgoExecute][HcclExecOp] start, opType[%d], algName[%s], algTag[%s], engine[%d], "
