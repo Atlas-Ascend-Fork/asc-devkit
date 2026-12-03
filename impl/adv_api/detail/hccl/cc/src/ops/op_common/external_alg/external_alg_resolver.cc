@@ -133,8 +133,13 @@ const AlgCandidate* SelectCandidate(
              opParam.opType == HcclCMDType::HCCL_CMD_HALF_ALLTOALLV) ?
                 opParam.all2AllVDataDes.sendType :
                 opParam.DataDes.dataType;
+        // 非归约任务的 reduceType 为占位字段
+        const HcclReduceOp queryOp = (opParam.opType == HcclCMDType::HCCL_CMD_ALLREDUCE ||
+                                      opParam.opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER) ?
+                                         opParam.reduceType :
+                                         HcclReduceOp::HCCL_REDUCE_SUM;
         if (topoInfo == nullptr ||
-            !MatchAnyPattern(cand.patterns, cand.patternCount, *topoInfo, 0U, 0U, queryDtype, opParam.reduceType)) {
+            !MatchAnyPattern(cand.patterns, cand.patternCount, *topoInfo, 0U, 0U, queryDtype, queryOp)) {
             continue;
         }
         // 变体条件（必要条件，合取过滤）：下标双边判防注册侧笔误 OOB
