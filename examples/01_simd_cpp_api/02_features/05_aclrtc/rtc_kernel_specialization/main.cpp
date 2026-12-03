@@ -161,6 +161,7 @@ bool PrepareTiling(optiling::TCubeTiling& tiling, size_t& workspaceBytes)
 struct ProgramOptions {
     const char* resourceId = nullptr;
     const char* kernelEntry = nullptr;
+    const char* outputKernelEntry = nullptr;
     const char* outputKernelPath = nullptr;
     const char* inputKernelPath = nullptr;
     int32_t device = 0;
@@ -168,23 +169,37 @@ struct ProgramOptions {
 
 bool ParseArguments(int argc, char** argv, ProgramOptions& options)
 {
-    if ((argc != 5 && argc != 6) || !ParseDevice(argv[4], options.device) || std::strlen(argv[1]) != 64 ||
+    if (argc < 5 || !ParseDevice(argv[4], options.device) || std::strlen(argv[1]) != 64 || argv[2][0] == '\0' ||
         argv[3][0] == '\0') {
         return false;
     }
     options.resourceId = argv[1];
     options.kernelEntry = argv[2];
     options.outputKernelPath = argv[3];
-    if (argc == 6) {
-        options.inputKernelPath = argv[5];
-        std::error_code error;
-        if (!std::filesystem::is_regular_file(options.inputKernelPath, error)) {
-            std::fprintf(
-                stderr, "Input Kernel file does not exist or is not a regular file: %s\n", options.inputKernelPath);
+    int nextArgument = 5;
+    if (nextArgument < argc && std::strcmp(argv[nextArgument], "--output-kernel-entry") == 0) {
+        if (argc - nextArgument < 2) {
             return false;
         }
+        options.outputKernelEntry = argv[nextArgument + 1];
+        nextArgument += 2;
     }
-    return options.kernelEntry[0] != '\0';
+
+    // Profiling can supply an existing Kernel binary as the final argument.
+    if (nextArgument == argc) {
+        return true;
+    }
+    if (argc - nextArgument != 1) {
+        return false;
+    }
+    options.inputKernelPath = argv[nextArgument];
+    std::error_code error;
+    if (!std::filesystem::is_regular_file(options.inputKernelPath, error)) {
+        std::fprintf(
+            stderr, "Input Kernel file does not exist or is not a regular file: %s\n", options.inputKernelPath);
+        return false;
+    }
+    return true;
 }
 
 int LoadAndRunKernel(
@@ -194,7 +209,11 @@ int LoadAndRunKernel(
     const char* kernelPath = options.inputKernelPath != nullptr ? options.inputKernelPath : options.outputKernelPath;
     ASCENDC_CHECK(aclrtBinaryLoadFromFile(kernelPath, nullptr, &resources.binary));
     aclrtFuncHandle function = nullptr;
-    ASCENDC_CHECK(aclrtBinaryGetFunction(resources.binary, options.kernelEntry, &function));
+    const char* kernelEntry = options.kernelEntry;
+    if (options.outputKernelEntry != nullptr && options.outputKernelEntry[0] != '\0') {
+        kernelEntry = options.outputKernelEntry;
+    }
+    ASCENDC_CHECK(aclrtBinaryGetFunction(resources.binary, kernelEntry, &function));
 
     // Preserve the original five-parameter ABI when launching the Kernel.
     ASCENDC_CHECK(aclrtMemcpy(resources.tilingDevice, tilingBytes, tiling, tilingBytes, ACL_MEMCPY_HOST_TO_DEVICE));
@@ -219,7 +238,10 @@ int main(int argc, char** argv)
 try {
     ProgramOptions options;
     if (!ParseArguments(argc, argv, options)) {
-        std::fprintf(stderr, "Usage: demo resource_id kernel_entry output_kernel_path device_id [input_kernel_path]\n");
+        std::fprintf(
+            stderr, "Usage: demo resource_id kernel_entry output_kernel_path device_id "
+                    "[--output-kernel-entry name] [input_kernel_path]\n"
+                    "Pass input_kernel_path to load an existing binary and skip specialization.\n");
         return 1;
     }
     std::vector<float> golden(kElementCount);
@@ -251,6 +273,7 @@ try {
         aclrtcKernelSpecRequest request{};
         request.resourceId = options.resourceId;
         request.kernelEntry = options.kernelEntry;
+        request.outputKernelEntry = options.outputKernelEntry;
         request.argsCount = 5;
         request.argsAddr = argsAddr;
         request.argsBytes = argsBytes;

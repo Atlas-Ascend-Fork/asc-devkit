@@ -46,7 +46,7 @@ Kernel 执行 `C = A × B`，三个矩阵的形状均为 `[512, 512]`，采用 N
 1. 初始化 ACL、Context、Stream，为输入和输出申请普通 Host 内存及 Device 内存，并为 Tiling 申请 Device 内存。
 2. 准备矩阵 A、B 和 Host 侧参考结果，将 A、B 拷贝到 Device，调用 Matmul Tiling API 生成 Tiling 参数，并按需申请 Device workspace。
 3. 默认模式下，填充 `aclrtcKernelSpecRequest`，设置第 5 个参数的 Host 地址和字节数，通过 `options` 分别传入 `-g` 和 `-fno-ident`，用于生成调试信息并禁止生成编译器标识信息，调用 `aclrtcKernelSpecialization` 生成特化 ELF；直接传入已有二进制文件路径时跳过此步骤。
-4. 使用 `aclrtBinaryLoadFromFile` 加载指定的 Kernel 二进制，通过 `aclrtBinaryGetFunction` 获取 Kernel 函数。
+4. 使用 `aclrtBinaryLoadFromFile` 加载指定的 Kernel 二进制。提供 `--output-kernel-entry` 时，将其写入编译请求的 `outputKernelEntry`，并通过 `aclrtBinaryGetFunction` 按该名称获取 Kernel 函数。省略该选项或传入空字符串时，沿用 `kernelEntry`。
 5. 将 Tiling 数据拷贝到 Device，初始化输出缓冲区，按原始五参数顺序调用 `aclrtLaunchKernelWithArgsArray`。
 6. 同步 Stream，将输出拷贝回 Host 并校验结果。
 7. 卸载二进制，释放 Host 和 Device 内存，销毁 Stream、Context，并完成 ACL 去初始化。
@@ -121,6 +121,16 @@ Kernel 执行 `C = A × B`，三个矩阵的形状均为 `[512, 512]`，采用 N
 
      参数依次为资源 ID、Kernel 入口名、特化 ELF 输出路径和设备 ID。请将 `device_id` 设置为可用的设备 ID。
 
+     要为特化 ELF 指定新的 Kernel 入口名，追加 `--output-kernel-entry`：
+
+     ```bash
+     ./build/host/demo \
+         "$resource_id" "$kernel_entry" build/specialized_renamed.elf "$device_id" \
+         --output-kernel-entry matmul_custom_specialized
+     ```
+
+     样例仍通过 `kernel_entry` 选择原始编译资源，生成 `build/specialized_renamed.elf` 后按 `matmul_custom_specialized` 查找入口、启动并校验数值。
+
      > [!WARNING]
      > **注意**：本样例仅支持 NPU 运行模式，不支持 CPU 调试或 SIM 仿真模式。
 
@@ -174,7 +184,7 @@ Kernel 执行 `C = A × B`，三个矩阵的形状均为 `[512, 512]`，采用 N
        "$resource_id" "$kernel_entry" "$specialized_kernel_path" "$device_id" "$specialized_kernel_path"
    ```
 
-   调用格式为 `demo resource_id kernel_entry output_kernel_path device_id [input_kernel_path]`。末尾传入 `input_kernel_path` 时，直接加载该文件并跳过常量化编译，此时不使用 `output_kernel_path`。输入路径须指向已存在的普通文件，路径无效时报错退出。文件路径说明如下：
+   性能采集命令的最后一个参数 `input_kernel_path` 用于指定已有的 Kernel 二进制。样例会直接加载该文件并跳过常量化编译，命令中的 `output_kernel_path` 此时用作占位。复用改名后的 ELF 时，在最后的文件路径之前加上 `--output-kernel-entry name`，name 取该 ELF 的入口名。两个输入路径分别指向以下已存在的普通文件。
 
    - `original_kernel_path`：算子包构建生成的原始 Kernel `.o` 文件路径。
    - `specialized_kernel_path`：`aclrtcKernelSpecialization` 生成的 ELF 文件路径。若文件已重命名或移动，请将变量设置为实际路径。
