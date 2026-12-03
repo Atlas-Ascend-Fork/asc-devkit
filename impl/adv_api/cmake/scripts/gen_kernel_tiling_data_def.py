@@ -13,6 +13,7 @@
 import sys
 import os
 import re
+import tempfile
 
 
 _NAMESPACE = "AscendC::tiling"
@@ -135,5 +136,13 @@ if __name__ == "__main__":
     if not os.path.exists(generate_dir):
         os.makedirs(generate_dir, exist_ok=True)
 
-    with os.fdopen(os.open(absolute_file, os.O_RDWR | os.O_CREAT | os.O_TRUNC), "w") as ofd:
-        ofd.write(res)
+    temp_fd, temp_file = tempfile.mkstemp(dir=generate_dir, prefix=".kernel_tiling_", suffix=".tmp")
+    try:
+        with os.fdopen(temp_fd, "w") as ofd:
+            ofd.write(res)
+        os.chmod(temp_file, 0o644)
+        os.replace(temp_file, absolute_file)
+    except BaseException:
+        if os.path.exists(temp_file):
+            os.remove(temp_file)
+        raise
