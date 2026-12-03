@@ -26,7 +26,7 @@
 #include "simt_stub.h"
 #endif
 
-#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202) || (__NPU_ARCH__ == 5102)
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
 __aicore__ inline float __internal_int_as_float(const int x)

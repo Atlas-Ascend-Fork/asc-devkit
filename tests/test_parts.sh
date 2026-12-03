@@ -49,11 +49,6 @@ basic_test_one_targets=(
     ascendc_ut_tiling_utils_ascend610Lite
     ascendc_ut_tiling_utils_ascend910B1_AIC
     ascendc_ut_tiling_utils_ascend910B1_AIV
-    ascendc_ut_tiling_utils_mc62cm12aa_AIC
-    ascendc_ut_tiling_utils_mc62cm12aa_BASIC
-    ascendc_ut_tiling_utils_mc62cm12aa_FRAMEWORK
-    ascendc_ut_tiling_utils_mc62cm12aa_MICRO
-    ascendc_ut_tiling_utils_mc62cm12aa_SIMT
     ascendc_ut_tiling_utils_ascend950pr_9599_AIC
     ascendc_ut_tiling_utils_ascend950pr_9599_AIV_BASIC
     ascendc_ut_tiling_utils_ascend950pr_9599_AIV_FRAMEWORK
@@ -73,11 +68,6 @@ basic_test_two_targets=(
     ascendc_ut_basic_api_ascend910B1_AIC
     ascendc_ut_basic_api_ascend910B1_AIV
     ascendc_ut_basic_api_ascend910B1_AIV_MSTX
-    # ascendc_ut_basic_api_mc62cm12aa_AIC
-    # ascendc_ut_basic_api_mc62cm12aa_BASIC
-    # ascendc_ut_basic_api_mc62cm12aa_FRAMEWORK
-    # ascendc_ut_reg_compute_mc62cm12aa
-    # ascendc_ut_simt_api_mc62cm12aa
     ascendc_ut_basic_api_ascend950pr_9599_AIC
 )
 

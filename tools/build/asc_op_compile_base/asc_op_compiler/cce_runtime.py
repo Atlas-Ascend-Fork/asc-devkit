@@ -237,6 +237,7 @@ def build_elf_platform_metadata(core_type, task_ratio, has_ffts, short_soc=None)
     entry's platform rule must be used.
     """
     from asc_op_compile_base.common.platform import get_soc_spec
+    from asc_op_compile_base.common.platform.platform_info import MC62
     from .ascendc_common_utility import CommonUtility
     from .static_kernel_platform import compile_soc
 
@@ -250,10 +251,7 @@ def build_elf_platform_metadata(core_type, task_ratio, has_ffts, short_soc=None)
     with compile_soc(short_soc):
         if has_ffts is None:
             no_ffts = (
-                CommonUtility.is_c310()
-                or CommonUtility.is_920r1()
-                or CommonUtility.is_920r2()
-                or CommonUtility.is_m510()
+                CommonUtility.is_c310() or CommonUtility.is_920r1() or CommonUtility.is_920r2() or short_soc == MC62
             )
             has_ffts = bool(mix) and not no_ffts
         metadata.update(_add_kernel_magic(short_soc, physical_core, has_ffts, mix))

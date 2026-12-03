@@ -56,8 +56,6 @@
 #include "dav_9201/kernel_operator_sync_impl.h"
 #elif __NPU_ARCH__ == 9202
 #include "dav_9202/kernel_operator_sync_impl.h"
-#elif (__NPU_ARCH__ == 5102)
-#include "dav_m510/kernel_operator_sync_impl.h"
 #elif (__NPU_ARCH__ == 5162)
 #include "dav_5162/kernel_operator_sync_impl.h"
 #elif (__NPU_ARCH__ == 3113)
@@ -128,8 +126,8 @@ __aicore__ inline void PipeBarrier()
 
 #if defined(__NPU_ARCH__) &&                                                                                 \
     ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 3510) || \
-     (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || \
-     (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+     (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || \
+     (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <MemDsbT arg0>
 __aicore__ inline void DataSyncBarrier()
 {
@@ -151,9 +149,9 @@ __aicore__ inline void IBSet(
     int32_t eventID)
 {
     int32_t blockNum = GetBlockNum();
-#if (__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
-    (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
-#if (__NPU_ARCH__ != 5102 && __NPU_ARCH__ != 5162)
+#if (__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
+    (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ != 5162)
     if ASCEND_IS_AIC {
         return;
     }
@@ -194,9 +192,9 @@ __aicore__ inline void IBWait(
     int32_t eventID)
 {
     int32_t blockNum = GetBlockNum();
-#if (__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
-    (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
-#if (__NPU_ARCH__ != 5102 && __NPU_ARCH__ != 5162)
+#if (__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
+    (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ != 5162)
     if ASCEND_IS_AIC {
         return;
     }
@@ -250,8 +248,7 @@ __aicore__ inline void SyncAll(
 #endif
 }
 
-#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
-    (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 template <bool isAIVOnly, const SyncAllConfig& config>
 __aicore__ inline void SyncAll()
 {
@@ -277,8 +274,7 @@ __aicore__ inline void CrossCoreWaitFlag(uint16_t flagId)
     WaitEventImpl<modeId, pipe>(flagId);
 }
 
-#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
-    (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 template <pipe_t pipe, uint8_t subBlockSyncMode = 2>
 __aicore__ inline void NotifyEvent(uint16_t flagId)
 {

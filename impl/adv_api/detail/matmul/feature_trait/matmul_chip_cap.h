@@ -83,8 +83,6 @@ private:
         return CHIP_TYPE_310;
 #elif defined(__NPU_ARCH__) && __NPU_ARCH__ == 9201
         return CHIP_TYPE_920R1;
-#elif __NPU_ARCH__ == 5102
-        return CHIP_TYPE_510R2;
 #else
         static_assert("Find invalid chip type!");
         return CHIP_TYPE_100;

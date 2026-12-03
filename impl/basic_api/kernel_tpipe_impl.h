@@ -121,8 +121,8 @@ __aicore__ inline void TPipe::Init()
         SetFlag<HardEvent::M_MTE1>(static_cast<event_t>(enQueEvtID));
     }
 #elif (                                                                                             \
-    __NPU_ARCH__ == 3002 || __NPU_ARCH__ == 5102 || __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || \
-    __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5162)
+    __NPU_ARCH__ == 3002 || __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || \
+    __NPU_ARCH__ == 5162)
     auto enQueEvtID = this->AllocEventID<HardEvent::M_MTE1>();
     ASCENDC_DEBUG_ASSERT(
         (enQueEvtID == 0),
@@ -195,7 +195,7 @@ __aicore__ inline void TPipe::AllocAddrs(TBufType* ptr, const First& addr, const
     constexpr bool useAltBufId = T::config.consumerSize > 1;
     ptr->state = TBufState::FREE;
     ptr->freeBufEvt = T::freeBufEvt;
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162))
     if constexpr (UseBufIdSync<T>()) {
         ptr->bufId = AllocMutexID();
         ptr->bufIdAlt = INVALID_TBUFID;
@@ -327,7 +327,7 @@ __aicore__ inline bool TPipe::InitBuffer(T& que, uint8_t num, uint32_t len)
     for (int32_t i = 0; i < num; i++, ptr++) {
         ptr->state = TBufState::FREE;
         ptr->freeBufEvt = T::freeBufEvt;
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162))
         if constexpr (UseBufIdSync<T>()) {
             ptr->bufId = AllocMutexID();
             ptr->bufIdAlt = INVALID_TBUFID;
@@ -615,8 +615,8 @@ __aicore__ inline void TPipe::DestroyWithoutPipeAll()
         ReleaseEventID<HardEvent::M_MTE1>(2);
     }
 #elif (                                                                                             \
-    __NPU_ARCH__ == 3002 || __NPU_ARCH__ == 5102 || __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || \
-    __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5162)
+    __NPU_ARCH__ == 3002 || __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || \
+    __NPU_ARCH__ == 5162)
     WaitFlag<HardEvent::M_MTE1>(0);
     ReleaseEventID<HardEvent::M_MTE1>(0);
     WaitFlag<HardEvent::M_MTE1>(1);
@@ -624,7 +624,7 @@ __aicore__ inline void TPipe::DestroyWithoutPipeAll()
     WaitFlag<HardEvent::M_MTE1>(2);
     ReleaseEventID<HardEvent::M_MTE1>(2);
 #endif
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 5102 || __NPU_ARCH__ == 5162
+#if __NPU_ARCH__ == 5162
     Internal::g_bufId = 0;
 #endif
 }
@@ -679,14 +679,14 @@ __aicore__ inline void InitShareBufStart(
     tpipe->AuxShareBufStart(mode, shareLens, static_cast<uint8_t>(TShareBuf::ShareHard::L1), Hardware::L1, subBlockIdx);
     tpipe->AuxShareBufStart(
         mode, shareLens, static_cast<uint8_t>(TShareBuf::ShareHard::L0C), Hardware::L0C, subBlockIdx);
-#if (__NPU_ARCH__ == 1001) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162)
+#if (__NPU_ARCH__ == 1001) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 5162)
     tpipe->AuxShareBufStart(mode, shareLens, static_cast<uint8_t>(TShareBuf::ShareHard::UB), Hardware::UB, subBlockIdx);
 #endif
     tpipe->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L0A)].maxAddr = 0;
     tpipe->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L0B)].maxAddr = 0;
     // v100 Shouldn't Use Bias Table
     tpipe->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::BIAS)].maxAddr = 0;
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162))
     Internal::g_sharedEvtId = Internal::g_bufId;
 #endif
     return;
@@ -699,11 +699,11 @@ __aicore__ inline void InitShareBufEnd(TPipe* tpipe)
         tpipe->g_tpipeImpl.shareBufPool_.maxAddr[static_cast<uint8_t>(TShareBuf::ShareHard::L1)];
     tpipe->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L0C)].maxAddr =
         tpipe->g_tpipeImpl.shareBufPool_.maxAddr[static_cast<uint8_t>(TShareBuf::ShareHard::L0C)];
-#if (__NPU_ARCH__ == 1001) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162)
+#if (__NPU_ARCH__ == 1001) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 5162)
     tpipe->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::UB)].maxAddr =
         tpipe->g_tpipeImpl.shareBufPool_.maxAddr[static_cast<uint8_t>(TShareBuf::ShareHard::UB)];
 #endif
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162))
     Internal::g_bufId = Internal::g_sharedEvtId;
 #endif
     return;
@@ -1066,7 +1066,7 @@ void inline TPipe::SetBufferCtx(Hardware hard, struct BufPoolExtra* bufPool)
 
 __aicore__ inline void TPipe::InitSocState() const { AscendCUtils::InitSocStateImpl(); }
 
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 5102 || __NPU_ARCH__ == 5162
+#if __NPU_ARCH__ == 5162
 __aicore__ inline MutexID TPipe::AllocMutexID() { return ::AscendC::AllocMutexID(); }
 
 __aicore__ inline void TPipe::ReleaseMutexID(MutexID id) { ::AscendC::ReleaseMutexID(id); }
@@ -1074,7 +1074,7 @@ __aicore__ inline void TPipe::ReleaseMutexID(MutexID id) { ::AscendC::ReleaseMut
 
 __aicore__ inline void TPipe::ResetPool()
 {
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 5102 || __NPU_ARCH__ == 5162
+#if __NPU_ARCH__ == 5162
     Internal::g_bufId = 0;
 #endif
     g_tpipeImpl.tscmBufferPtr_ = TOTAL_L1_SIZE;

@@ -65,9 +65,9 @@ __aicore__ inline void ClearSpr();
 __aicore__ inline constexpr uint32_t GetUBSizeInBytes()
 {
 #if defined(__NPU_ARCH__) &&                                                                                 \
-    ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || \
-     (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || \
-     (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    ((__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 3510) || \
+     (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || \
+     (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
     return TOTAL_UB_SIZE;
 #else
     return 0;
@@ -77,9 +77,9 @@ __aicore__ inline constexpr uint32_t GetUBSizeInBytes()
 __aicore__ inline constexpr uint32_t GetVecLen()
 {
 #if defined(__NPU_ARCH__) &&                                                                                 \
-    ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || \
-     (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || \
-     (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    ((__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 3510) || \
+     (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || \
+     (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
     return VECTOR_REG_WIDTH;
 #else
     return 0;
@@ -89,9 +89,9 @@ __aicore__ inline constexpr uint32_t GetVecLen()
 __aicore__ inline uint32_t GetRuntimeUBSize()
 {
 #if defined(__NPU_ARCH__) &&                                                                                 \
-    ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || \
-     (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || \
-     (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    ((__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 3510) || \
+     (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || \
+     (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     return TOTAL_UB_SIZE;
 #else
@@ -106,9 +106,6 @@ __aicore__ inline uint32_t GetRuntimeUBSize()
 #else
     return TOTAL_UB_SIZE; // cube core not support get_shmem_sz
 #endif
-#elif defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5102))
-    constexpr uint32_t RESERVED_UB_SIZE = 8 * 1024;
-    return get_shmem_sz() - RESERVED_UB_SIZE; // m510 aicore reserve 8KB
 #elif defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162))
     constexpr uint32_t RESERVED_UB_SIZE = 8 * 1024;
     return TOTAL_UB_SIZE - RESERVED_UB_SIZE; // 5162 aicore reserve 8KB
@@ -135,8 +132,7 @@ __aicore__ inline __ssbuf__ void* GetSsbufBaseAddr()
 }
 } // namespace AscendC
 
-#if __NPU_ARCH__ == 2201 || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 9201) || \
-    (__NPU_ARCH__ == 9202)
+#if __NPU_ARCH__ == 2201 || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 __BLOCK_LOCAL__ __inline__ uint32_t g_super_kernel_early_start_config;
 #endif
 
@@ -153,8 +149,7 @@ struct SkSystemArgs {
     inline __aicore__ uint16_t SkGetTaskSyncCfg() { return skTaskSyncCfg; }
     inline __aicore__ void SkInit() const
     {
-#if __NPU_ARCH__ == 2201 || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 9201) || \
-    (__NPU_ARCH__ == 9202)
+#if __NPU_ARCH__ == 2201 || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
         g_super_kernel_early_start_config = skTaskSyncCfg;
 #endif
     }

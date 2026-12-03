@@ -40,8 +40,6 @@
 #include "dav_9201/kernel_operator_sys_var_impl.h"
 #elif __NPU_ARCH__ == 9202
 #include "dav_9202/kernel_operator_sys_var_impl.h"
-#elif (__NPU_ARCH__ == 5102)
-#include "dav_m510/kernel_operator_sys_var_impl.h"
 #elif (__NPU_ARCH__ == 5162)
 #include "dav_5162/kernel_operator_sys_var_impl.h"
 #elif __NPU_ARCH__ == 3003
@@ -85,8 +83,8 @@ __aicore__ inline void Trap() { TrapImpl(); }
 
 __aicore__ inline int64_t GetSystemCycle() { return GetSystemCycleImpl(); }
 
-#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
-    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || \
+    (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 template <SpecialPurposeReg spr>
 __aicore__ inline int64_t GetSpr()
 {

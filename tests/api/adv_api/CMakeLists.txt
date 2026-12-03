@@ -522,8 +522,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend610>:tikicpulib::ascend610>
         $<$<STREQUAL:${product_type},ascend910B1_AIC>:tikicpulib::ascend910B1>
         $<$<STREQUAL:${product_type},ascend910B1_AIV>:tikicpulib::ascend910B1>
- 	    $<$<STREQUAL:${product_type},KirinX90_AIV>:tikicpulib::KirinX90>
- 	    $<$<STREQUAL:${product_type},Kirin9030_AIV>:tikicpulib::Kirin9030>
+        $<$<STREQUAL:${product_type},KirinX90_AIV>:tikicpulib::KirinX90>
+        $<$<STREQUAL:${product_type},Kirin9030_AIV>:tikicpulib::Kirin9030>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIC>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},ascend310B1>:tikicpulib::ascend310B1>
@@ -589,8 +589,8 @@ foreach(product_type ${TILING_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIC>:__NPU_ARCH__=3510>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV>:__NPU_ARCH__=3510>
         $<$<STREQUAL:${product_type},ascend310B1>:__NPU_ARCH__=3002>
- 	    $<$<STREQUAL:${product_type},KirinX90_AIV>:__NPU_ARCH__=3003>
- 	    $<$<STREQUAL:${product_type},Kirin9030_AIV>:__NPU_ARCH__=3113>
+        $<$<STREQUAL:${product_type},KirinX90_AIV>:__NPU_ARCH__=3003>
+        $<$<STREQUAL:${product_type},Kirin9030_AIV>:__NPU_ARCH__=3113>
     )
 
     target_include_directories(ascendc_ut_adv_api_tiling_${product_type} PRIVATE

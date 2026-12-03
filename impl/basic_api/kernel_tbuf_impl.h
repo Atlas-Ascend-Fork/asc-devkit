@@ -33,7 +33,7 @@ __aicore__ inline __sync_alias__ LocalTensor<T> TBuf<pos>::Get(uint32_t len)
     uint32_t dataLen;
     if constexpr (IsSameType<PrimType, int4b_t>::value) {
         dataLen = len / INT4_TWO;
-#if (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162)
+#if (__NPU_ARCH__ == 5162)
     } else if constexpr (IsSameType<T, int2b_t>::value) {
         dataLen = len / INT2_FOUR;
     } else if constexpr (IsSameType<T, uint1b_t>::value) {
@@ -81,7 +81,7 @@ __aicore__ inline __sync_alias__ LocalTensor<T> TBuf<pos>::Get()
     using PrimType = PrimT<T>;
     if constexpr (IsSameType<PrimType, int4b_t>::value) {
         return Get<T>(bufLen * INT4_TWO);
-#if (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162)
+#if (__NPU_ARCH__ == 5162)
     } else if constexpr (IsSameType<T, int2b_t>::value) {
         return Get<T>(bufLen * INT2_FOUR);
     } else if constexpr (IsSameType<T, uint1b_t>::value) {
@@ -101,12 +101,6 @@ __aicore__ inline __sync_alias__ LocalTensor<T> TBuf<pos>::GetWithOffset(uint32_
     uint32_t dataLen;
     if constexpr (IsSameType<PrimType, int4b_t>::value) {
         dataLen = size / INT4_TWO;
-#if (__NPU_ARCH__ == 5102)
-    } else if constexpr (IsSameType<PrimType, int2b_t>::value) {
-        dataLen = size / INT2_FOUR;
-    } else if constexpr (IsSameType<PrimType, uint1b_t>::value) {
-        dataLen = size / INT1_EIGHT;
-#endif
     } else {
         dataLen = size * sizeof(PrimType);
     }

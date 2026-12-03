@@ -49,10 +49,6 @@
 #include "reg_compute/kernel_reg_compute_intf.h"
 #include "dav_9202/kernel_operator_vec_binary_continuous_impl.h"
 #include "dav_9202/kernel_operator_vec_compare_continuous_impl.h"
-#elif (__NPU_ARCH__ == 5102)
-#include "../../include/basic_api/reg_compute/kernel_reg_compute_intf.h"
-#include "dav_m510/kernel_operator_vec_binary_continuous_impl.h"
-#include "dav_m510/kernel_operator_vec_compare_continuous_impl.h"
 #elif (__NPU_ARCH__ == 5162)
 #include "../../include/basic_api/reg_compute/kernel_reg_compute_intf.h"
 #include "dav_5162/kernel_operator_vec_binary_continuous_impl.h"

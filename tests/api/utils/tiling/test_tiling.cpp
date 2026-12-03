@@ -882,17 +882,6 @@ TEST_F(TestTiling, TestPlatformCustomSocVersion)
     EXPECT_EQ(nullptr, ret4);
 }
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5102)
-extern void platfrom_stub_set_chip_version(const char* num);
-TEST_F(TestTiling, TestPlatformAscendCMC62)
-{
-    fe::PlatFormInfos platform_info;
-    auto plat = platform_ascendc::PlatformAscendC(&platform_info);
-    platfrom_stub_set_chip_version("MC62");
-    EXPECT_EQ(plat.GetSocVersion(), platform_ascendc::SocVersion::MC62);
-}
-#endif
-
 TEST_F(TestTiling, TestPlatformAscendCInitWithRuntimePlatformInfos)
 {
     const char* customSocVersion = "Ascend910B1";

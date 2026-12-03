@@ -39,8 +39,6 @@
 #include "dav_9201/kernel_operator_set_atomic_impl.h"
 #elif __NPU_ARCH__ == 9202
 #include "dav_9202/kernel_operator_set_atomic_impl.h"
-#elif (__NPU_ARCH__ == 5102)
-#include "dav_m510/kernel_operator_set_atomic_impl.h"
 #elif (__NPU_ARCH__ == 5162)
 #include "dav_5162/kernel_operator_set_atomic_impl.h"
 #elif __NPU_ARCH__ == 3003

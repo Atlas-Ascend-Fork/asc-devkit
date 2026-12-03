@@ -31,8 +31,6 @@
 #include "../../basic_api/reg_compute/dav_l311/kernel_reg_compute_histograms_impl.h"
 #elif __NPU_ARCH__ == 5101
 #include "../../basic_api/reg_compute/dav_5161/kernel_reg_compute_histograms_impl.h"
-#elif __NPU_ARCH__ == 5102
-#include "../../basic_api/reg_compute/dav_m510/kernel_reg_compute_histograms_impl.h"
 #elif __NPU_ARCH__ == 5162
 #include "../../basic_api/reg_compute/dav_5162/kernel_reg_compute_histograms_impl.h"
 #elif __NPU_ARCH__ == 9201

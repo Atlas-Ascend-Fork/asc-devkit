@@ -601,18 +601,6 @@ class CommonUtility:
         return False
 
     @staticmethod
-    def is_m510():
-        """return if current soc version is m510
-
-        Returns:
-            res: True means m510
-        """
-        short_soc_version = global_var_storage.get_variable("ascendc_short_soc_version")
-        if short_soc_version in ["MC62"]:
-            return True
-        return False
-
-    @staticmethod
     def is_516r2():
         """return if current soc version is v516
 
@@ -686,7 +674,7 @@ class CommonUtility:
 
     @staticmethod
     def get_chip_version():
-        """get chip version for (c220/c310/920r1/920r2/510r2/516r2)
+        """get chip version for (c220/c310/920r1/920r2/516r2)
 
         Returns:
             chip_version: chip version
@@ -698,8 +686,6 @@ class CommonUtility:
             chip_version = "920r1"
         elif CommonUtility.is_920r2():
             chip_version = "920r2"
-        elif CommonUtility.is_m510():
-            chip_version = "510r2"
         elif CommonUtility.is_516r2():
             chip_version = "516r2"
         return chip_version

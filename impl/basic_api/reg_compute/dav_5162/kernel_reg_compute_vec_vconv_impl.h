@@ -547,7 +547,7 @@ __simd_callee__ inline void CastOperator(RegTensor<T>& dstReg, RegTensor<U>& src
             // vcvt_if s42f16
             vcvt_s42f16(dstReg, srcReg, mask, ppModeValue, modeValue);
         } else if constexpr (SupportType<Tuple<T, U>, Tuple<bfloat16_t, int4x2_t>>()) {
-            // 516 家族无 vcvt_if s42bf16（编译器仅对 310R6/5102/9201/9202/3510 提供）。
+            // 516 家族无 vcvt_if s42bf16（编译器仅对 310R6/9201/9202/3510 提供）。
             // 两步软路径：s4->f16（无损，s4 整数值 f16 精确表示）再 f16->bf16（|s4|<=8，RN 无损）。
             RegTensor<half> midReg;
             constexpr auto zeroModeValue = GetMaskMergeMode<MaskMergeMode::ZEROING>();

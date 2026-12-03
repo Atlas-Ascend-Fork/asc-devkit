@@ -46,8 +46,6 @@
 #include "dav_9201/kernel_operator_data_copy_impl.h"
 #elif __NPU_ARCH__ == 9202
 #include "dav_9202/kernel_operator_data_copy_impl.h"
-#elif (__NPU_ARCH__ == 5102)
-#include "dav_m510/kernel_operator_data_copy_impl.h"
 #elif (__NPU_ARCH__ == 5162)
 #include "dav_5162/kernel_operator_data_copy_impl.h"
 #elif (__NPU_ARCH__ == 3003)
@@ -167,8 +165,8 @@ __aicore__ inline void DataCopyGM2L1ND2NZ(
         (__cbuf__ PrimType*)dstLocal.GetPhyAddr(), (__gm__ PrimType*)srcGlobal.GetPhyAddr(), intriParams, cacheMode,
         enablePreReadIgnoreSync);
 }
-#elif (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || \
-    (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162)
+#elif (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || \
+    (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162)
 template <typename T, bool enableSmallC0 = false>
 __aicore__ inline void DataCopyGM2L1ND2NZ(
     const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
@@ -180,9 +178,8 @@ __aicore__ inline void DataCopyGM2L1ND2NZ(
 }
 #endif
 
-#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || \
-    (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
-    (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || \
+    (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 template <typename T>
 __aicore__ inline void DataCopyGM2UBND2NZ(
     const LocalTensor<T>& dstLocal, const GlobalTensor<T>& srcGlobal, const Nd2NzParams& intriParams)

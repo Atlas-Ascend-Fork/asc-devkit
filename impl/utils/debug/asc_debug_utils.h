@@ -38,8 +38,6 @@ inline __gm__ uint8_t* __gm__ g_sysPrintFifoSpace = nullptr;
 #include "impl/utils/debug/npu_arch_9201/asc_debug_utils_impl.h"
 #elif __NPU_ARCH__ == 9202
 #include "impl/utils/debug/npu_arch_9202/asc_debug_utils_impl.h"
-#elif __NPU_ARCH__ == 5102
-#include "impl/utils/debug/npu_arch_5102/asc_debug_utils_impl.h"
 #else
 #include "impl/utils/debug/asc_debug_utils_impl_stub.h"
 #endif

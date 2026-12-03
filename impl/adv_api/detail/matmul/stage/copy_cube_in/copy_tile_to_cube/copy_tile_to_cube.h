@@ -24,7 +24,7 @@
 #define IMPL_MATMUL_STAGE_COPY_CUBE_IN_COPY_TILE_TO_CUBE_COPY_TILE_TO_CUBE_H
 
 #if (__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3113) || \
-    ((__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102)
+    ((__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201))
 #include "copy_tile_to_cube_common.h"
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
 #include "copy_tile_to_cube_mx.h"
