@@ -105,6 +105,8 @@ void GetLayerNormGradBetaMaxMinTmpSize(
     uint32_t& minValue)
 {
     CheckLayerNormGradBetaHostCommon("LayerNormGradBeta", "GetLayerNormGradBetaMaxMinTmpSize", srcShape, typeSize);
+    ASCENDC_HOST_ASSERT(
+        srcShape.GetDimNum() > LAYERNORM_GRAD_BETA_INDEX_HLENGTH, return, "srcShape must have at least 3 dims.");
     maxValue = GetLayerNormGradBetaMaxTmpSize(srcShape, typeSize, isReuseSource);
     minValue = GetLayerNormGradBetaMinTmpSize(srcShape, typeSize, isReuseSource);
 }
@@ -152,6 +154,7 @@ void GetLayerNormGradBetaNDTilingInfo(
         tilingTmp.oneCalSize = tilingTmp.bshLength;
     }
 
+    ASCENDC_HOST_ASSERT(tilingTmp.oneCalSize != 0, return, "oneCalSize must not be zero.");
     tilingTmp.loopRound = tilingTmp.bshLength / tilingTmp.oneCalSize;
     tilingTmp.inputTailSize = tilingTmp.bshLength % tilingTmp.oneCalSize;
 

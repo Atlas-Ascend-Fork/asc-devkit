@@ -131,6 +131,9 @@ bool GetBatchNormMaxMinTmpSize(
 {
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     std::vector<int64_t> oriShapeDims = originSrcShape.GetDims();
+    if (shapeDims.size() < SHAPE_DIM || oriShapeDims.empty()) {
+        return false;
+    }
     const uint32_t originalBLength = static_cast<uint32_t>(oriShapeDims[B_INDEX]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[S_INDEX]);
     const uint32_t hLength = static_cast<uint32_t>(shapeDims[H_INDEX]);
@@ -178,8 +181,14 @@ bool GetBatchNormNDTilingInfo(
     const uint32_t tmpBufSize = stackBufferByteSize / BATCHNORM_SIZEOF_FLOAT;
     uint32_t oneTmpSize = (tmpBufSize - meanVarTotalSize) / numberOfTmpBuf;
     if (typeSize != BATCHNORM_SIZEOF_FLOAT) {
+        if (originalBLength * BATCHNORM_HALF_ELE == 0) {
+            return false;
+        }
         oneTmpSize = oneTmpSize / (originalBLength * BATCHNORM_HALF_ELE) * (originalBLength * BATCHNORM_HALF_ELE);
     } else {
+        if (originalBLength * FLOAT_BLOCK_NUMBER == 0) {
+            return false;
+        }
         oneTmpSize = oneTmpSize / (originalBLength * FLOAT_BLOCK_NUMBER) * (originalBLength * FLOAT_BLOCK_NUMBER);
     }
     if (oneTmpSize > originalInputXSize) {
@@ -193,6 +202,9 @@ bool GetBatchNormNDTilingInfo(
     if (isBasicBlock && (shCurLength % BASIC_FLOAT_BLK_SHLENGTH != 0)) {
         shCurLength = shCurLengthAlign;
         oneTmpSize = shCurLength * originalBLength;
+    }
+    if (oneTmpSize == BATCHNORM_ZERO_NUMBER) {
+        return false;
     }
     const uint32_t firstTmpStartPos = meanVarTotalSize;
     const uint32_t secondTmpStartPos = firstTmpStartPos + oneTmpSize;

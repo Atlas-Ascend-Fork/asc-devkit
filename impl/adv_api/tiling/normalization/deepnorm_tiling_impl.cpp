@@ -139,6 +139,7 @@ bool GetDeepNormMaxMinTmpSize(
 {
     CheckDeepNormHostCommon("DeepNorm", "GetDeepNormMaxMinTmpSize", srcShape, typeSize, isBasicBlock);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
+    ASCENDC_HOST_ASSERT(shapeDims.size() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape must have at least 3 dims.");
     const uint32_t bLength = static_cast<uint32_t>(shapeDims[0]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[1]);
     const uint32_t hLength = static_cast<uint32_t>(shapeDims[2]);
@@ -160,6 +161,10 @@ bool GetDeepNormTilingInfo(
     const uint32_t typeSize, const bool isReuseSource, const bool isBasicBlock, optiling::DeepNormTiling& tiling)
 {
     CheckDeepNormHostCommon("DeepNorm", "GetDeepNormTilingInfo", srcShape, typeSize, isBasicBlock);
+    ASCENDC_HOST_ASSERT(
+        srcShape.GetDimNum() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape must have at least 3 dims.");
+    ASCENDC_HOST_ASSERT(
+        originSrcShape.GetDimNum() >= DEEPNORM_SRC_DIM_NUM, return false, "originSrcShape must have at least 3 dims.");
     CheckDeepNormTilingInfo("DeepNorm", "GetDeepNormTilingInfo", srcShape, originSrcShape, isBasicBlock);
     uint32_t maxSize = 0;
     uint32_t minSize = 0;

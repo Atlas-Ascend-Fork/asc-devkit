@@ -107,6 +107,8 @@ void GetLayerNormGradMaxMinTmpSize(
     CheckLayerNormGradHostCommon("LayerNormGrad", "GetLayerNormGradMaxMinTmpSize", srcShape, typeSize);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     CheckSrcShape(shapeDims);
+    ASCENDC_HOST_ASSERT(
+        shapeDims.size() >= LAYERNORM_GRAD_SRC_DIM_NUM - 1, return, "srcShape must have at least 3 dims.");
     uint32_t bLength = shapeDims[0];
     uint32_t sLength = shapeDims[1];
     uint32_t hLength = shapeDims[2];
@@ -151,10 +153,12 @@ void GetLayerNormGradNDTilingInfo(
     CheckLayerNormGradHostCommon("LayerNormGrad", "GetLayerNormGradNDTilingInfo", srcShape, typeSize);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     CheckSrcShape(shapeDims);
+    ASCENDC_HOST_ASSERT(shapeDims.size() >= LAYERNORM_GRAD_SRC_DIM_NUM, return, "srcShape must have at least 4 dims.");
     uint32_t bLength = shapeDims[0];
     uint32_t sLength = shapeDims[1];
     uint32_t hLength = shapeDims[2];
     uint32_t originalHLength = shapeDims[3];
+    ASCENDC_HOST_ASSERT(hLength != 0, return, "hLength must not be zero.");
     uint32_t inputXSize = bLength * sLength * hLength;
     uint32_t needBufferBlock = (typeSize == LAYERNORM_GRAD_B16_BYTE_SIZE) ?
                                    LAYERNORM_GRAD_HALF_BUF_NUM :

@@ -85,6 +85,7 @@ void GetPadMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
+    ASCENDC_HOST_ASSERT(shapeDims.size() >= PAD_DIM_TWO, return, "srcShape must have at least 2 dims.");
     uint32_t srcHeight = shapeDims[0];
     uint32_t srcWidth = shapeDims[1];
 
@@ -103,6 +104,8 @@ void PadTilingFunc(
     // common
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     std::vector<int64_t> oriShapeDims = oriSrcShape.GetDims();
+    ASCENDC_HOST_ASSERT(shapeDims.size() >= PAD_DIM_TWO, return, "srcShape must have at least 2 dims.");
+    ASCENDC_HOST_ASSERT(oriShapeDims.size() >= PAD_DIM_TWO, return, "oriSrcShape must have at least 2 dims.");
 
     uint32_t srcHeight = shapeDims[0];
     uint32_t srcWidth = shapeDims[1];
@@ -138,6 +141,7 @@ void PadTilingFunc(
     // width 32B unaligned
     uint32_t baseBlockLen = PAD_NCHW_CONV_ADDR_LIST_SIZE * PAD_ONE_BLK_SIZE; // Byte; x multiply 32B, for brcb
     uint32_t baseBlockSize = baseBlockLen / typeSize;                        // ele
+    ASCENDC_HOST_ASSERT(baseBlockSize != 0, return, "baseBlockSize must not be zero.");
     uint32_t tmpBuffer1BlockNum = stackBufferSize * sizeof(uint8_t) / typeSize / baseBlockSize / 2;
     uint32_t tmpBuffer2Offset = tmpBuffer1BlockNum * baseBlockSize;
     tiling.set_tmpBuffer1RowNum(PAD_NCHW_CONV_ADDR_LIST_SIZE * tmpBuffer1BlockNum);
@@ -145,6 +149,8 @@ void PadTilingFunc(
     tiling.set_tmpBuffer2Offset(tmpBuffer2Offset);
 
     uint32_t widthTiling = PAD_NCHW_CONV_ADDR_LIST_SIZE * tmpBuffer1BlockNum; // elements
+    ASCENDC_HOST_ASSERT(widthTiling != 0, return, "widthTiling must not be zero.");
+    ASCENDC_HOST_ASSERT(PAD_ONE_BLK_SIZE / typeSize != 0, return, "block size must not be zero.");
     uint32_t widthFractalTail = srcWidth % widthTiling;
     uint32_t widthFractal = srcWidth / widthTiling;
     // aligned to 8 or 16
@@ -193,6 +199,7 @@ void GetUnPadMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
+    ASCENDC_HOST_ASSERT(shapeDims.size() >= PAD_DIM_TWO, return, "srcShape must have at least 2 dims.");
     uint32_t srcHeight = shapeDims[0];
     uint32_t srcWidth = shapeDims[1];
 
@@ -217,6 +224,7 @@ void UnPadTilingFunc(
     ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
+    ASCENDC_HOST_ASSERT(shapeDims.size() >= PAD_DIM_TWO, return, "srcShape must have at least 2 dims.");
 
     uint32_t srcHeight = shapeDims[0];
     uint32_t srcWidth = shapeDims[1];
@@ -231,6 +239,7 @@ void UnPadTilingFunc(
 
     uint32_t baseBlockLen = PAD_NCHW_CONV_ADDR_LIST_SIZE * PAD_ONE_BLK_SIZE; // Byte; x multiply 32B, for brcb
     uint32_t baseBlockSize = baseBlockLen / typeSize;                        // ele
+    ASCENDC_HOST_ASSERT(baseBlockSize != 0, return, "baseBlockSize must not be zero.");
     uint32_t tmpBuffer1BlockNum = stackBufferSize * sizeof(uint8_t) / typeSize / baseBlockSize / 2;
     uint32_t tmpBuffer2Offset = tmpBuffer1BlockNum * baseBlockSize;
 
@@ -239,6 +248,7 @@ void UnPadTilingFunc(
     tiling.set_tmpBuffer2Offset(tmpBuffer2Offset);
 
     uint32_t widthTiling = PAD_NCHW_CONV_ADDR_LIST_SIZE * tmpBuffer1BlockNum; // elements
+    ASCENDC_HOST_ASSERT(widthTiling != 0, return, "widthTiling must not be zero.");
     uint32_t widthFractal = srcWidth / widthTiling;
     uint32_t widthFractalTail = srcWidth % widthTiling;
     if (widthFractalTail != 0) {
