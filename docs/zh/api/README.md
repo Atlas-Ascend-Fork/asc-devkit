@@ -521,6 +521,7 @@
         - [asc_int162float](SIMD-API/c_api/reg_compute/reg_convert/asc_int162float.md)
         - [asc_int162half](SIMD-API/c_api/reg_compute/reg_convert/asc_int162half.md)
         - [asc_int162int32](SIMD-API/c_api/reg_compute/reg_convert/asc_int162int32.md)
+        - [asc_int162int4x2](SIMD-API/c_api/reg_compute/reg_convert/asc_int162int4x2.md)
         - [asc_int162uint32](SIMD-API/c_api/reg_compute/reg_convert/asc_int162uint32.md)
         - [asc_int162uint8](SIMD-API/c_api/reg_compute/reg_convert/asc_int162uint8.md)
         - [asc_int322float](SIMD-API/c_api/reg_compute/reg_convert/asc_int322float.md)

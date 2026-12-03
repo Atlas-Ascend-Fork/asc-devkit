@@ -170,6 +170,8 @@ inline void vdintlv(vector_f8e6m2& dst0, vector_f8e6m2& dst1, vector_f8e6m2 src0
 
 using hif4x2_t = hifloat4x2_t;
 
+inline void vcvt(vector_s4x2& dst, vector_s16 src, vector_bool preg, Literal tag0, Literal tag1, Literal tag2) {}
+
 inline void vcvt(
     vector_f8e4m3& dst, vector_bf16 src, vector_bool preg, Literal tag0, Literal tag1, Literal tag2, Literal tag3)
 {}

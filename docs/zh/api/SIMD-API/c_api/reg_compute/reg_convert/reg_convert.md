@@ -36,6 +36,7 @@ okftype: reference.index
 - **[asc_int162float](asc_int162float.md)**
 - **[asc_int162half](asc_int162half.md)**
 - **[asc_int162int32](asc_int162int32.md)**
+- **[asc_int162int4x2](asc_int162int4x2.md)**
 - **[asc_int162uint32](asc_int162uint32.md)**
 - **[asc_int162uint8](asc_int162uint8.md)**
 - **[asc_int322float](asc_int322float.md)**

@@ -305,6 +305,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 | [asc_int162float](reg_convert/asc_int162float.md) | 将`int16_t`类型转换为`float`类型。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_int162half](reg_convert/asc_int162half.md) | 将`int16_t`类型转换为`half`类型。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_int162int32](reg_convert/asc_int162int32.md) | 将`int16_t`类型转换为`int32_t`类型。 | `c_api/reg_compute/reg_convert.h` |
+| [asc_int162int4x2](reg_convert/asc_int162int4x2.md) | 将`int16_t`类型转换为`int4x2_t`类型，支持饱和/非饱和模式及四分之一位置选择。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_int162uint32](reg_convert/asc_int162uint32.md) | 将`int16_t`类型转换为`uint32_t`类型。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_int162uint8](reg_convert/asc_int162uint8.md) | 将`int16_t`类型转换为`uint8_t`类型。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_int322float](reg_convert/asc_int322float.md) | 将`int32_t`类型转换为`float`类型，并支持多种舍入模式。 | `c_api/reg_compute/reg_convert.h` |

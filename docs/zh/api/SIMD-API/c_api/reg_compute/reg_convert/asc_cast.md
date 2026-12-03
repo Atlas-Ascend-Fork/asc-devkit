@@ -2395,6 +2395,7 @@ __simd_callee__ inline void asc_cast(vector_half& dst,
 | `vector_hifloat8_t` | `vector_float` | 不传入 | 不传入 | `src_pos`：四选一 |
 | `vector_fp8_e5m2_t` | `vector_float` | 不传入 | 不传入 | `src_pos`：四选一 |
 | `vector_fp8_e4m3fn_t` | `vector_float` | 不传入 | 不传入 | `src_pos`：四选一 |
+| `vector_int16_t` | `vector_int4x2_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：四选一 |
 | `vector_int16_t` | `vector_uint8_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：二选一 |
 | `vector_int16_t` | `vector_half` | `RN`、`RNA`、`RD`、`RU`、`RZ` | 不传入 | 不传入 |
 | `vector_int16_t` | `vector_int32_t` | 不传入 | 不传入 | `src_pos`：二选一 |

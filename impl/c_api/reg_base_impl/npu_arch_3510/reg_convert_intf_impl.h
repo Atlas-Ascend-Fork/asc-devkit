@@ -20,6 +20,230 @@
 
 #include "impl/c_api/reg_base_impl/utils_impl.h"
 
+__simd_callee__ inline void asc_int162int4x2(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
+        dst_quarter_pos)
+{
+    if ASC_IS_AIV {
+        vcvt(dst, src, mask, RS_DISABLE, PART_P0, MODE_ZEROING);
+    }
+}
+
+__simd_callee__ inline vector_int4x2_t asc_int162int4x2(
+    vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
+        dst_quarter_pos)
+{
+    vector_int4x2_t dst;
+    asc_int162int4x2(dst, src, mask, dst_quarter_pos);
+    return dst;
+}
+
+__simd_callee__ inline void asc_int162int4x2(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER>
+        dst_quarter_pos)
+{
+    if ASC_IS_AIV {
+        vcvt(dst, src, mask, RS_DISABLE, PART_P1, MODE_ZEROING);
+    }
+}
+
+__simd_callee__ inline vector_int4x2_t asc_int162int4x2(
+    vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER>
+        dst_quarter_pos)
+{
+    vector_int4x2_t dst;
+    asc_int162int4x2(dst, src, mask, dst_quarter_pos);
+    return dst;
+}
+
+__simd_callee__ inline void asc_int162int4x2(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER>
+        dst_quarter_pos)
+{
+    if ASC_IS_AIV {
+        vcvt(dst, src, mask, RS_DISABLE, PART_P2, MODE_ZEROING);
+    }
+}
+
+__simd_callee__ inline vector_int4x2_t asc_int162int4x2(
+    vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER>
+        dst_quarter_pos)
+{
+    vector_int4x2_t dst;
+    asc_int162int4x2(dst, src, mask, dst_quarter_pos);
+    return dst;
+}
+
+__simd_callee__ inline void asc_int162int4x2(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
+        dst_quarter_pos)
+{
+    if ASC_IS_AIV {
+        vcvt(dst, src, mask, RS_DISABLE, PART_P3, MODE_ZEROING);
+    }
+}
+
+__simd_callee__ inline vector_int4x2_t asc_int162int4x2(
+    vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
+        dst_quarter_pos)
+{
+    vector_int4x2_t dst;
+    asc_int162int4x2(dst, src, mask, dst_quarter_pos);
+    return dst;
+}
+
+__simd_callee__ inline void asc_int162int4x2_sat(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
+        dst_quarter_pos)
+{
+    if ASC_IS_AIV {
+        vcvt(dst, src, mask, RS_ENABLE, PART_P0, MODE_ZEROING);
+    }
+}
+
+__simd_callee__ inline vector_int4x2_t asc_int162int4x2_sat(
+    vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
+        dst_quarter_pos)
+{
+    vector_int4x2_t dst;
+    asc_int162int4x2_sat(dst, src, mask, dst_quarter_pos);
+    return dst;
+}
+
+__simd_callee__ inline void asc_int162int4x2_sat(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER>
+        dst_quarter_pos)
+{
+    if ASC_IS_AIV {
+        vcvt(dst, src, mask, RS_ENABLE, PART_P1, MODE_ZEROING);
+    }
+}
+
+__simd_callee__ inline vector_int4x2_t asc_int162int4x2_sat(
+    vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER>
+        dst_quarter_pos)
+{
+    vector_int4x2_t dst;
+    asc_int162int4x2_sat(dst, src, mask, dst_quarter_pos);
+    return dst;
+}
+
+__simd_callee__ inline void asc_int162int4x2_sat(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER>
+        dst_quarter_pos)
+{
+    if ASC_IS_AIV {
+        vcvt(dst, src, mask, RS_ENABLE, PART_P2, MODE_ZEROING);
+    }
+}
+
+__simd_callee__ inline vector_int4x2_t asc_int162int4x2_sat(
+    vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER>
+        dst_quarter_pos)
+{
+    vector_int4x2_t dst;
+    asc_int162int4x2_sat(dst, src, mask, dst_quarter_pos);
+    return dst;
+}
+
+__simd_callee__ inline void asc_int162int4x2_sat(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
+        dst_quarter_pos)
+{
+    if ASC_IS_AIV {
+        vcvt(dst, src, mask, RS_ENABLE, PART_P3, MODE_ZEROING);
+    }
+}
+
+__simd_callee__ inline vector_int4x2_t asc_int162int4x2_sat(
+    vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
+        dst_quarter_pos)
+{
+    vector_int4x2_t dst;
+    asc_int162int4x2_sat(dst, src, mask, dst_quarter_pos);
+    return dst;
+}
+
+__simd_callee__ inline void asc_cast(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos)
+{
+    asc_int162int4x2(dst, src, mask, dst_pos);
+}
+
+__simd_callee__ inline void asc_cast(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos)
+{
+    asc_int162int4x2(dst, src, mask, dst_pos);
+}
+
+__simd_callee__ inline void asc_cast(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos)
+{
+    asc_int162int4x2(dst, src, mask, dst_pos);
+}
+
+__simd_callee__ inline void asc_cast(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos)
+{
+    asc_int162int4x2(dst, src, mask, dst_pos);
+}
+
+__simd_callee__ inline void asc_cast(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos)
+{
+    asc_int162int4x2_sat(dst, src, mask, dst_pos);
+}
+
+__simd_callee__ inline void asc_cast(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos)
+{
+    asc_int162int4x2_sat(dst, src, mask, dst_pos);
+}
+
+__simd_callee__ inline void asc_cast(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos)
+{
+    asc_int162int4x2_sat(dst, src, mask, dst_pos);
+}
+
+__simd_callee__ inline void asc_cast(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos)
+{
+    asc_int162int4x2_sat(dst, src, mask, dst_pos);
+}
+
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2half_rd)
 __simd_callee__ inline void asc_float2half_rd(vector_half& dst, vector_float src, vector_bool mask)
 {
