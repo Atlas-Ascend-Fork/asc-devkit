@@ -94,7 +94,9 @@ __aicore__ inline void SetFixpipeNz2dnFlagImpl(
 {
     if ASCEND_IS_AIC {
         ASCENDC_ASSERT((srcNzC0Stride > 0), {
-            KERNEL_LOG(KERNEL_ERROR, "srcNzC0Stride must be greater than 0 in SetFixpipeNz2dnFlag.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "srcNzC0Stride is %u, which must be greater than 0 in SetFixpipeNz2dnFlag.",
+                static_cast<uint32_t>(srcNzC0Stride));
         });
         SetFixpipeNz2ndFlagImpl(dnNum, srcNzMatrixStride, dstDnMatrixStride);
         set_channel_para(static_cast<uint64_t>(srcNzC0Stride) << 48);

@@ -66,7 +66,10 @@ __aicore__ inline bool IsScalarQuantMode(QuantMode_t quantPre)
 
 __aicore__ inline void SetLoop3Para(const FixpipeParamsM300& intriParams)
 {
-    ASCENDC_ASSERT((intriParams.ndNum > 0), { KERNEL_LOG(KERNEL_ERROR, "ndNum must be larger than 0"); });
+    ASCENDC_ASSERT((intriParams.ndNum > 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "ndNum must be larger than 0, current value is %u", static_cast<uint32_t>(intriParams.ndNum));
+    });
     uint64_t loop3Para = static_cast<uint64_t>(intriParams.dstNdStride) << 32; // LOOP3_PARA[63:32]
     loop3Para |= static_cast<uint64_t>(intriParams.srcNdStride) << 16;         // LOOP3_PARA[31:16]
     loop3Para |= static_cast<uint64_t>(intriParams.ndNum);                     // LOOP3_PARA[15:0]
