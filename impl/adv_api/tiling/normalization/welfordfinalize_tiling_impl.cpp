@@ -29,9 +29,12 @@ void GetWelfordFinalizeMaxMinTmpSize(
     const auto npuArch = platform->GetCurNpuArch();
     if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||
         npuArch == NpuArch::DAV_5162 || npuArch == NpuArch::DAV_3003 || npuArch == NpuArch::DAV_3113) {
+        ASCENDC_HOST_ASSERT(!shapeDims.empty(), return, "srcShape must not be empty.");
         const uint32_t srcK = shapeDims.back();
         const uint32_t vecLenB32 = platform->GetVecRegLen() / sizeof(float);
+        ASCENDC_HOST_ASSERT(vecLenB32 != 0, return, "vecLenB32 must not be zero.");
         const uint32_t alignLen = vecLenB32 * 2;
+        ASCENDC_HOST_ASSERT(alignLen != 0, return, "alignLen must not be zero.");
         // next is to get the max 2^k
         uint32_t reduceK = srcK;
         reduceK |= reduceK >> 1;

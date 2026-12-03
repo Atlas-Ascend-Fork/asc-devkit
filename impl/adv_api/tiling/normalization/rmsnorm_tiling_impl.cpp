@@ -143,6 +143,9 @@ bool GetRmsNormMaxMinTmpSize(
     const bool isBasicBlock)
 {
     std::vector<int64_t> shapeDims = srcShape.GetDims();
+    if (shapeDims.size() < SHAPE_DIM) {
+        return false;
+    }
     const uint32_t bLength = static_cast<uint32_t>(shapeDims[B_INDEX]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[S_INDEX]);
     const uint32_t hLength = static_cast<uint32_t>(shapeDims[H_INDEX]);
@@ -204,6 +207,9 @@ bool GetRmsNormTilingInfo(
         bsLength = MAX_REPEAT;
     }
     oneTmpSize = bsLength * hLength;
+    if (oneTmpSize == 0) {
+        return false;
+    }
 
     tiling.set_mainBshLength(oneTmpSize);
     tiling.set_mainBsLength(bsLength);

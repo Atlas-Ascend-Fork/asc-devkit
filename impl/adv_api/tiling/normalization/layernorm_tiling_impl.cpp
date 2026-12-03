@@ -99,6 +99,7 @@ void GetLayerNormNDTilingInfoImpl(
     const bool isReuseSource, optiling::LayerNormTiling& tiling)
 {
     std::vector<int64_t> shapeDims = srcShape.GetDims();
+    ASCENDC_HOST_ASSERT(shapeDims.size() >= LAYERNORM_SRC_DIM_NUM, return, "srcShape must have at least 4 dims.");
 
     const uint32_t bLength = static_cast<uint32_t>(shapeDims[0]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[1]);
@@ -202,6 +203,8 @@ void GetLayerNormMaxMinTmpSize(
     uint32_t& minValue)
 {
     CheckLayerNormHostCommon("LayerNorm", "GetLayerNormMaxMinTmpSize", srcShape, typeSize);
+    ASCENDC_HOST_ASSERT(
+        srcShape.GetDimNum() >= LAYERNORM_SRC_DIM_NUM - 1, return, "srcShape must have at least 3 dims.");
     maxValue = GetLayerNormMaxTmpSize(srcShape, typeSize, isReuseSource);
     minValue = GetLayerNormMinTmpSize(srcShape, typeSize, isReuseSource);
 }
@@ -277,6 +280,7 @@ void GetLayerNormMaxMinTmpSize(
         npuArch == NpuArch::DAV_5162) {
         (void)isReuseSource;
         std::vector<int64_t> shapeDims = srcShape.GetDims();
+        ASCENDC_HOST_ASSERT(!shapeDims.empty(), return, "srcShape must not be empty.");
         const uint32_t vecLenB32 = platform->GetVecRegLen() / LAYERNORM_SIZEOF_FLOAT;
         const uint32_t vecLenB16 = platform->GetVecRegLen() / LAYERNORM_SIZEOF_HALF;
         ASCENDC_HOST_ASSERT(vecLenB32 != 0, return, "vecLenB32=%u can not be 0!", vecLenB32);
@@ -294,9 +298,11 @@ void GetLayerNormMaxMinTmpSize(
     } else {
         CheckLayerNormHostCommon("LayerNorm", "GetLayerNormMaxMinTmpSize", srcShape, typeSize);
         std::vector<int64_t> shapeDims = srcShape.GetDims();
+        ASCENDC_HOST_ASSERT(shapeDims.size() >= SHAPE_DIM, return, "srcShape must have at least 2 dims.");
         const uint32_t aLength = static_cast<uint32_t>(shapeDims[0]);
         const uint32_t rLength = static_cast<uint32_t>(shapeDims[1]);
         int32_t typeAignSize = 32 / typeSize;
+        ASCENDC_HOST_ASSERT(typeAignSize != 0, return, "typeAignSize must not be zero.");
         uint32_t rLengthWithPadding = (rLength + typeAignSize - 1) / typeAignSize * typeAignSize;
         uint32_t mvTmpLen = aLength * sizeof(float);
         uint32_t inputLen = aLength * rLengthWithPadding * sizeof(float);
@@ -337,8 +343,10 @@ void GetLayerNormNDTilingInfo(
     if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||
         npuArch == NpuArch::DAV_5162) {
         (void)stackBufferSize;
+        ASCENDC_HOST_ASSERT(!shapeDims.empty(), return, "srcShape must not be empty.");
         const uint32_t rLength = static_cast<uint32_t>(shapeDims.back());
         int32_t typeAignSize = 32 / typeSize;
+        ASCENDC_HOST_ASSERT(typeAignSize != 0, return, "typeAignSize must not be zero.");
         uint32_t rLengthWithPadding = (rLength + typeAignSize - 1) / typeAignSize * typeAignSize;
         uint32_t rHeadLength = platform->GetVecRegLen() / sizeof(float);
         ASCENDC_HOST_ASSERT(rHeadLength != 0, return, "rHeadLength=%u can not be 0", rHeadLength);
@@ -365,10 +373,13 @@ void GetLayerNormNDTilingInfo(
         return;
     } else {
         CheckLayerNormHostCommon("LayerNorm", "GetLayerNormNDTilingInfo", srcShape, typeSize);
+        ASCENDC_HOST_ASSERT(shapeDims.size() >= SHAPE_DIM, return, "srcShape must have at least 2 dims.");
         const uint32_t aLength = static_cast<uint32_t>(shapeDims[0]);
         const uint32_t rLength = static_cast<uint32_t>(shapeDims[1]);
         int32_t typeAignSize = 32 / typeSize;
+        ASCENDC_HOST_ASSERT(typeAignSize != 0, return, "typeAignSize must not be zero.");
         uint32_t rLengthWithPadding = (rLength + typeAignSize - 1) / typeAignSize * typeAignSize;
+        ASCENDC_HOST_ASSERT(rLengthWithPadding != 0, return, "rLengthWithPadding must not be zero.");
 
         const uint32_t inputXSize = aLength * rLengthWithPadding;
         const uint32_t meanVarSize = aLength;
