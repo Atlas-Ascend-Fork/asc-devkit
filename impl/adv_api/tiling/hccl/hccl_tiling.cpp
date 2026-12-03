@@ -168,7 +168,7 @@ uint32_t Mc2CcTilingConfig::GetTiling(::Mc2InitTiling& tiling)
          impl_.opType_ == static_cast<uint8_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER));
     ASCENDC_HOST_ASSERT(
         !reduceFlag || impl_.reduceType_ < HCCL_REDUCE_RESERVED, return EXIT_FAILURE,
-        "when opType(%u) is reduce, reduceType must be less than %u.", impl_.opType_,
+        "when opType(%u) is reduce, reduceType(%u) must be less than %u.", impl_.opType_, impl_.reduceType_,
         static_cast<uint8_t>(HCCL_REDUCE_RESERVED));
 
     impl_.initTilingAddr_ = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(&tiling));

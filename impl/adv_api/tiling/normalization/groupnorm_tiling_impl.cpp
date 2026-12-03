@@ -87,7 +87,7 @@ void CheckGroupNormHostCommon(
         srcShape.GetDimNum());
     ASCENDC_HOST_ASSERT(
         typeSize == GROUPNORM_SIZEOF_HALF || typeSize == GROUPNORM_SIZEOF_FLOAT, return,
-        "[%s][%s] Type size %u is unsupported!", apiName, hostFuncName, typeSize);
+        "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, typeSize);
     return;
 }
 } // namespace

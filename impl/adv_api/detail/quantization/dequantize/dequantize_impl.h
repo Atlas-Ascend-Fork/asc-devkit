@@ -58,7 +58,9 @@ __aicore__ inline bool IsDequantizeParamsValid(
     uint32_t alignInner = (params.n + oneBlockNum - 1) / oneBlockNum * oneBlockNum;
     uint32_t alignedNum = params.m * alignInner;
     ASCENDC_ASSERT((alignedNum <= dstTensor.GetSize()), {
-        KERNEL_LOG(KERNEL_ERROR, "dstTensor element num should be not less than %u", alignedNum);
+        KERNEL_LOG(
+            KERNEL_ERROR, "dstTensor element num is %u, which should be not less than %u", dstTensor.GetSize(),
+            alignedNum);
     });
 
     return true;
@@ -177,7 +179,9 @@ __aicore__ inline void DequantizePerGroupImpl(
         "current combination of scale dtype and dstTensor dtype is not supported, please check the document");
     static_assert(((config.kDim == 1) || (config.kDim == 0)), "Dequantize PER_GROUP only support kDim is axis 0/1!");
     ASCENDC_ASSERT((params.groupSize > 0 && params.groupSize % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0 !");
+        KERNEL_LOG(
+            KERNEL_ERROR, "groupSize is %u, which must be an integer multiple of 32 and greater than 0",
+            params.groupSize);
     });
     ASCENDC_ASSERT((params.n * sizeof(SrcT) % 32 == 0) && (params.n * sizeof(DstT) % 32 == 0), {
         KERNEL_LOG(KERNEL_ERROR, "params.n %u must be 32B aligned", params.n);

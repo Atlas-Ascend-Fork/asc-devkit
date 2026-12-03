@@ -33,9 +33,11 @@ __aicore__ inline LastAxisShapeND GetLastAxisShapeND(const ShapeInfo& shapeInfo)
         calculateSize *= shapeInfo.shape[i];
     }
 
-    ASCENDC_ASSERT((shapeInfo.shapeDim > 0), { KERNEL_LOG(KERNEL_ERROR, "shapeInfo.shapeDim must > 0"); });
+    ASCENDC_ASSERT((shapeInfo.shapeDim > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "shapeInfo.shapeDim is %u, must be greater than 0", shapeInfo.shapeDim);
+    });
     ndinfo.k = shapeInfo.shape[shapeInfo.shapeDim - 1];
-    ASCENDC_ASSERT((ndinfo.k > 0), { KERNEL_LOG(KERNEL_ERROR, "ndinfo.k must > 0"); });
+    ASCENDC_ASSERT((ndinfo.k > 0), { KERNEL_LOG(KERNEL_ERROR, "ndinfo.k is %u, must be greater than 0", ndinfo.k); });
     ndinfo.m = calculateSize / ndinfo.k;
     return ndinfo;
 }
@@ -49,10 +51,12 @@ __aicore__ inline LastAxisShapeND GetLastAxisOriginShapeND(const ShapeInfo& srcS
     }
 
     ASCENDC_ASSERT((srcShapeInfo.originalShapeDim > 0), {
-        KERNEL_LOG(KERNEL_ERROR, "shapeInfo.originalShapeDim must large than zero");
+        KERNEL_LOG(
+            KERNEL_ERROR, "srcShapeInfo.originalShapeDim is %u, must be greater than zero",
+            srcShapeInfo.originalShapeDim);
     });
     ndinfo.k = srcShapeInfo.originalShape[srcShapeInfo.originalShapeDim - 1];
-    ASCENDC_ASSERT((ndinfo.k > 0), { KERNEL_LOG(KERNEL_ERROR, "ndinfo.k must > 0"); });
+    ASCENDC_ASSERT((ndinfo.k > 0), { KERNEL_LOG(KERNEL_ERROR, "ndinfo.k is %u, must be greater than 0", ndinfo.k); });
     ndinfo.m = calculateSize / ndinfo.k;
     return ndinfo;
 }
@@ -82,7 +86,7 @@ __aicore__ inline constexpr uint32_t CalculateNDSplitM(
     return splitM;
 }
 
-};     // namespace AscendC
+}; // namespace AscendC
 #endif // IMPL_ACTIVATION_SOFTMAX_SOFTMAX_COMMON_SHAPE_PROCESS_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_SOFTMAX_COMMON_SHAPE_PROCESS_H__)
 #undef __ASCENDC_INCLUDE_INTERNAL_HEADERS__

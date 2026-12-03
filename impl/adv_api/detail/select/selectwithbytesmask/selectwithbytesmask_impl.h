@@ -55,9 +55,7 @@ __aicore__ inline __inout_pipe__(V) void SelectWithBytesMaskImpl(
 
     uint32_t bufferSize = sharedTmpBuffer.GetSize();
     ASCENDC_ASSERT((bufferSize >= MIN_REQUIRED_BUFFER), {
-        KERNEL_LOG(
-            KERNEL_ERROR,
-            "Insufficient temporary space, current operation is not enough, sharedTmpBuffer size must >= 1024B!");
+        KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer size is %u, must be >= 1024B", bufferSize);
     });
     LocalTensor<U> tmpMask = mask;
     LocalTensor<T> tmpTensor = sharedTmpBuffer.ReinterpretCast<T>();
@@ -67,10 +65,8 @@ __aicore__ inline __inout_pipe__(V) void SelectWithBytesMaskImpl(
             const uint32_t tmpMaskRequiredBuffer = ComputeMaskExtraBufSize(srcSize, sizeof(U));
             ASCENDC_ASSERT((bufferSize >= MIN_REQUIRED_BUFFER + tmpMaskRequiredBuffer), {
                 KERNEL_LOG(
-                    KERNEL_ERROR,
-                    "Insufficient temporary space, current operation is not enough, "
-                    "unaligned axis and do not reuse source must provide %d buffer",
-                    MIN_REQUIRED_BUFFER + tmpMaskRequiredBuffer);
+                    KERNEL_ERROR, "bufferSize is %u, unaligned axis and do not reuse source must provide %d buffer",
+                    bufferSize, MIN_REQUIRED_BUFFER + tmpMaskRequiredBuffer);
             });
             tmpMask = sharedTmpBuffer.template ReinterpretCast<U>();
             tmpMask.SetSize(tmpMaskRequiredBuffer / sizeof(U));

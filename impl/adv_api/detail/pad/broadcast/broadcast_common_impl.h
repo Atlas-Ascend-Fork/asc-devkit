@@ -56,7 +56,8 @@ __aicore__ inline void GetBroadcastTilingInfoImpl(
     static_assert(
         (constRank == -1) || (constRank <= 9 && constRank > 0),
         "constRank only supports -1 and the range between 1 and 9");
-    ASCENDC_ASSERT((rank <= 9 && rank > 0), { KERNEL_LOG(KERNEL_ERROR, "rank should be in range [1, 9]"); });
+    ASCENDC_ASSERT(
+        (rank <= 9 && rank > 0), { KERNEL_LOG(KERNEL_ERROR, "rank should be in range [1, 9], but got %u", rank); });
     ASCENDC_ASSERT((constRank == -1) || (constRank == rank), {
         KERNEL_LOG(KERNEL_ERROR, "constRank should be equal to rank when constRank != -1");
     });
@@ -314,8 +315,11 @@ __aicore__ inline void TwoDimBroadCastFirstDim(
 {
     const uint32_t firstDim = dstShape[0];
     const uint32_t numBlocks = dstShape[1];
-    ASCENDC_ASSERT(
-        (numBlocks * sizeof(T) % ONE_BLK_SIZE == 0), { KERNEL_LOG(KERNEL_ERROR, "Non-alignment is not supported!"); });
+    ASCENDC_ASSERT((numBlocks * sizeof(T) % ONE_BLK_SIZE == 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "size %zu is not aligned to %u bytes, which is not supported!", numBlocks * sizeof(T),
+            ONE_BLK_SIZE);
+    });
 
     constexpr uint32_t oneBlockElementNum = ONE_BLK_SIZE / sizeof(T);
     constexpr uint32_t FIRST_DIM_LOOP_LIMITE = MAX_REPEAT_NUM * oneBlockElementNum;

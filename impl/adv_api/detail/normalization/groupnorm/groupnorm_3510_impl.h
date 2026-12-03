@@ -282,13 +282,17 @@ __aicore__ inline void GroupNormImpl(
     CHECK_FUNC_HIGHLEVEL_API(
         GroupNorm, (T, isReuseSource),
         (output, outputMean, outputVariance, inputX, gamma, beta, sharedTmpBuffer, epsilon, tiling));
-    ASCENDC_ASSERT((tiling.oneTmpSize > 0), { KERNEL_LOG(KERNEL_ERROR, "tiling.oneTmpSize must > 0!"); });
+    ASCENDC_ASSERT((tiling.oneTmpSize > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "tiling.oneTmpSize (%d) must be > 0!", tiling.oneTmpSize);
+    });
 
     if ASCEND_IS_AIC {
         return;
     }
     LocalTensor<float> tmpLocal = sharedTmpBuffer.ReinterpretCast<float>();
-    ASCENDC_ASSERT((tmpLocal.GetSize() > 0), { KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer Size must > 0!"); });
+    ASCENDC_ASSERT((tmpLocal.GetSize() > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer Size (%u) must be > 0!", tmpLocal.GetSize());
+    });
 
     __ubuf__ T* outputUb = (__ubuf__ T*)output.GetPhyAddr();
     __ubuf__ T* meanUb = (__ubuf__ T*)outputMean.GetPhyAddr();

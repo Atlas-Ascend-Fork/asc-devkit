@@ -32,7 +32,7 @@
 
 namespace AscendC {
 struct LayerNormGradBetaParams {
-    __aicore__ LayerNormGradBetaParams(){};
+    __aicore__ LayerNormGradBetaParams() {};
 
     uint32_t bLength = 0;
     uint32_t sLength = 0;
@@ -206,7 +206,9 @@ __aicore__ inline void LayerNormGradBetaImpl(
     CHECK_FUNC_HIGHLEVEL_API(
         LayerNormGradBeta, (T, isReuseSource),
         (outputPdGamma, outputPdBeta, resForGamma, inputDy, sharedTmpBuffer, tiling));
-    ASCENDC_ASSERT((tiling.oneCalSize > 0), { KERNEL_LOG(KERNEL_ERROR, "tiling.oneCalSize must > 0!"); });
+    ASCENDC_ASSERT((tiling.oneCalSize > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "tiling.oneCalSize is %u, must be greater than 0.", tiling.oneCalSize);
+    });
 
     if ASCEND_IS_AIC {
         TRACE_STOP(TraceId::LayerNormGradBeta);

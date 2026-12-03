@@ -182,7 +182,9 @@ __aicore__ inline void LayerNormImpl(
     const LocalTensor<uint8_t>& sharedTmpBuffer, const T epsilon, LayerNormTiling& tiling)
 {
     TRACE_START(TraceId::LayerNorm);
-    ASCENDC_ASSERT((tiling.oneTmpSize > 0), { KERNEL_LOG(KERNEL_ERROR, "tiling.oneTmpSize must > 0!"); });
+    ASCENDC_ASSERT((tiling.oneTmpSize > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "tiling.oneTmpSize is %u, must be greater than 0.", tiling.oneTmpSize);
+    });
 
     if ASCEND_IS_AIC {
         TRACE_STOP(TraceId::LayerNorm);
@@ -194,7 +196,9 @@ __aicore__ inline void LayerNormImpl(
         (output, outputMean, outputVariance, inputX, gamma, beta, sharedTmpBuffer, epsilon, tiling));
 
     LocalTensor<float> stackBuffer = sharedTmpBuffer.ReinterpretCast<float>();
-    ASCENDC_ASSERT((stackBuffer.GetSize() > 0), { KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer size must > 0!"); });
+    ASCENDC_ASSERT((stackBuffer.GetSize() > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer size is %u, must be greater than 0.", stackBuffer.GetSize());
+    });
 
     LayerNormParams<float> params;
     GetLayerNormNDTensorInfo<T, isReuseSource>(inputX, outputMean, outputVariance, stackBuffer, tiling, params);
@@ -445,9 +449,8 @@ __aicore__ inline void WelfordUpdateComputeImpl(
 #if ASCENDC_CPU_DEBUG
     ASCENDC_ASSERT((tmpNum != 0), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "Failed to check the size of sharedTmpBuffer, the size of sharedTmpBuffer is %dB, it is smaller.",
-            sharedTmpBuffer.GetSize());
+            KERNEL_ERROR, "sharedTmpBuffer size is %uB, should be at least %uB.", sharedTmpBuffer.GetSize(),
+            ONE_REPEAT_BYTE_SIZE * tmpBufNum);
     });
 #endif
 

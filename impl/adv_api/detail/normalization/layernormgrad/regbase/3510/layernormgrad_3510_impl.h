@@ -306,7 +306,9 @@ __aicore__ inline void LayerNormGradImpl(
          shapeInfo));
 
     ASCENDC_ASSERT((tmpBuffer.GetSize() >= tiling.stackBufferSize), {
-        KERNEL_LOG(KERNEL_ERROR, "Stack buffer size not enough.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "tmpBuffer size is %u, should be not less than tiling.stackBufferSize %u.",
+            tmpBuffer.GetSize(), tiling.stackBufferSize);
     });
     ASCENDC_ASSERT(
         shapeInfo.dataFormat == DataFormat::ND, { KERNEL_LOG(KERNEL_ERROR, "Only support format ND now!"); });

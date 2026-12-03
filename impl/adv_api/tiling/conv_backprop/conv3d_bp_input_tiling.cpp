@@ -469,6 +469,12 @@ int32_t Conv3DBpInputTiling::CalFmapH(const uint32_t& mL1Size) const
 
 bool Conv3DBpInputTiling::IsStepL1Valid(const uint32_t& stepKa, const uint32_t& stepKb)
 {
+    uint64_t requiredL1Bytes = 0;
+    return TryCalculateL1Size(stepKa, stepKb, requiredL1Bytes) && requiredL1Bytes <= L1_SIZE;
+}
+
+bool Conv3DBpInputTiling::TryCalculateL1Size(uint32_t stepKa, uint32_t stepKb, uint64_t& requiredL1Bytes)
+{
     if (lenHkWkC0_ == 0) {
         return false;
     }
@@ -497,7 +503,8 @@ bool Conv3DBpInputTiling::IsStepL1Valid(const uint32_t& stepKa, const uint32_t& 
     uint64_t a1PixelNum = static_cast<uint64_t>(CalFmapH(tilingParams.stepM * tilingParams.baseM)) * shapeInfo.orgWo *
                           attrInfo.strideW * coutNum;
     uint64_t aL1Size = a1PixelNum * dtypeByte_ * tilingParams.al1Pbuffer;
-    return aL1Size + bL1Size <= L1_SIZE;
+    requiredL1Bytes = aL1Size + bL1Size;
+    return true;
 }
 
 void Conv3DBpInputTiling::InitBaseMNK()
@@ -834,7 +841,16 @@ bool Conv3DBpInputTiling::MultiCoreSplitMN()
     // L1 legality guarantee
     LegalProtection();
     if (!IsStepL1Valid(tilingParams.stepKa, tilingParams.stepKb)) {
-        TILING_LOG_ERROR("params exceed max L1 limit size");
+        uint64_t requiredL1Bytes = 0;
+        if (TryCalculateL1Size(tilingParams.stepKa, tilingParams.stepKb, requiredL1Bytes)) {
+            TILING_LOG_ERROR(
+                "Required L1 size %llu bytes exceeds the limit of %llu bytes.",
+                static_cast<unsigned long long>(requiredL1Bytes), static_cast<unsigned long long>(L1_SIZE));
+        } else {
+            TILING_LOG_ERROR(
+                "Invalid L1 tiling: stepKa=%u, stepKb=%u, baseK=%u, lenHkWkC0=%llu.", tilingParams.stepKa,
+                tilingParams.stepKb, tilingParams.baseK, static_cast<unsigned long long>(lenHkWkC0_));
+        }
         return false;
     }
 

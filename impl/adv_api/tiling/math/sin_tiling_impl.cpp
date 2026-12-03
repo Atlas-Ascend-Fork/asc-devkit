@@ -43,7 +43,7 @@ inline uint32_t GetSinMaxTmpSize(
     for (const auto dim : shapeDims) {
         inputSize *= dim;
     }
-    ASCENDC_HOST_ASSERT(inputSize > 0, return 0, "Input Shape size must be greater than 0.");
+    ASCENDC_HOST_ASSERT(inputSize > 0, return 0, "Input Shape size %u is invalid, must be greater than 0.", inputSize);
     uint32_t calcFactor = 0;
     if (typeSize == sizeof(float)) {
         calcFactor = isReuseSource ? SIN_FLOAT_REUSE_CALC_FAC : SIN_FLOAT_NOREUSE_CALC_FAC;

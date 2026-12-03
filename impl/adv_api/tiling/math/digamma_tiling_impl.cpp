@@ -76,7 +76,7 @@ void GetDigammaMaxMinTmpSize(
     uint32_t& minValue)
 {
     const uint32_t inputSize = srcShape.GetShapeSize();
-    ASCENDC_HOST_ASSERT(inputSize > 0, return, "Input Shape size must be greater than 0.");
+    ASCENDC_HOST_ASSERT(inputSize > 0, return, "Input Shape size %u must be greater than 0.", inputSize);
     ASCENDC_HOST_ASSERT(
         platform_ascendc::PlatformAscendCManager::GetInstance() != nullptr, return,
         "PlatformAscendCManager gets instance failed!");

@@ -41,7 +41,7 @@ constexpr uint32_t GROUPNORM_ONE_BLK_SIZE = 8;
 
 template <typename T>
 struct GroupNormParams {
-    __aicore__ GroupNormParams(){};
+    __aicore__ GroupNormParams() {};
     LocalTensor<T> tempTensorA;
     LocalTensor<T> tempTensorB;
     LocalTensor<T> tempTensorC;
@@ -264,7 +264,7 @@ __aicore__ inline void GroupNormExeSmallShape(
     PipeBarrier<PIPE_V>();
 
     uint32_t mask1 = GetGroupNormWholeReduceMask1(tiling);
-    ASCENDC_ASSERT((mask1 > 0), { KERNEL_LOG(KERNEL_ERROR, "mask1 must > 0!"); });
+    ASCENDC_ASSERT((mask1 > 0), { KERNEL_LOG(KERNEL_ERROR, "mask1 (%u) must be > 0!", mask1); });
 
     uint32_t repeat1 = tiling.dhwAlignSize / mask1 * tiling.meanVarRoundSize;
     uint32_t mask2 = tiling.dhwAlignSize / mask1 * GROUPNORM_MASK_SMALLEST_VAL;
@@ -373,7 +373,7 @@ __aicore__ inline void GroupNormExeSmallShape(
     Duplicate(tempTensorC, 0.0f, tiling.inputRoundSize);
     PipeBarrier<PIPE_V>();
     uint32_t mask1 = GetGroupNormWholeReduceMask1(tiling);
-    ASCENDC_ASSERT((mask1 > 0), { KERNEL_LOG(KERNEL_ERROR, "mask1 must > 0!"); });
+    ASCENDC_ASSERT((mask1 > 0), { KERNEL_LOG(KERNEL_ERROR, "mask1 (%u) must be > 0!", mask1); });
 
     uint32_t repeat1 = tiling.dhwAlignSize / mask1 * tiling.meanVarRoundSize;
     uint32_t mask2 = tiling.dhwAlignSize / mask1 * GROUPNORM_MASK_SMALLEST_VAL;
@@ -577,13 +577,17 @@ __aicore__ inline void GroupNormImpl(
     CHECK_FUNC_HIGHLEVEL_API(
         GroupNorm, (T, isReuseSource),
         (output, outputMean, outputVariance, inputX, gamma, beta, sharedTmpBuffer, epsilon, tiling));
-    ASCENDC_ASSERT((tiling.oneTmpSize > 0), { KERNEL_LOG(KERNEL_ERROR, "tiling.oneTmpSize must > 0!"); });
+    ASCENDC_ASSERT((tiling.oneTmpSize > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "tiling.oneTmpSize (%d) must be > 0!", tiling.oneTmpSize);
+    });
 
     if ASCEND_IS_AIC {
         return;
     }
     LocalTensor<float> stackBuffer = sharedTmpBuffer.ReinterpretCast<float>();
-    ASCENDC_ASSERT((stackBuffer.GetSize() > 0), { KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer Size must > 0!"); });
+    ASCENDC_ASSERT((stackBuffer.GetSize() > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer Size (%u) must be > 0!", stackBuffer.GetSize());
+    });
 
     GroupNormParams<float> params;
     GetGroupNormNDTensorInfo<isReuseSource>(inputX, outputMean, outputVariance, stackBuffer, tiling, params);

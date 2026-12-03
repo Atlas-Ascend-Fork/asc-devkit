@@ -55,14 +55,14 @@ void CheckAntiQuantHostCommon(
     AscendC::TensorDataType inputDataType)
 {
     ASCENDC_HOST_ASSERT(
-        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size must be greater than 0.", apiName,
-        hostFuncName);
+        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size is %zu, must be greater than 0.", apiName,
+        hostFuncName, static_cast<size_t>(srcShape.GetShapeSize()));
     uint32_t k = static_cast<uint32_t>(srcShape.GetDims()[1]);
     if (isTranspose) {
         ASCENDC_HOST_ASSERT(
             static_cast<int32_t>(inputDataType) * k % ASCEND_ANTIQUANT_ALIGN_K_SIZE == 0, continue,
-            "[%s][%s] When isTranspose is true, srcShape is [N, K] where the dimension K must be 32B aligned!", apiName,
-            hostFuncName);
+            "[%s][%s] When isTranspose is true, the dimension K is %u and must be 32B aligned!", apiName, hostFuncName,
+            k);
     }
     return;
 }

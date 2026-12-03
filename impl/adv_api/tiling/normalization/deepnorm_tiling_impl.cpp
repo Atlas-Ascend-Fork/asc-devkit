@@ -87,7 +87,7 @@ void CheckDeepNormHostCommon(
         hostFuncName);
     ASCENDC_HOST_ASSERT(
         typeSize == DEEPNORM_HALF_SIZE || typeSize == DEEPNORM_FLOAT_SIZE, return,
-        "[%s][%s] Type size %u is unsupported!", apiName, hostFuncName, typeSize);
+        "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, typeSize);
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() == DEEPNORM_SRC_DIM_NUM, return,
         "[%s][%s] The dims of srcShape is %zu, should be 3 (e.g. [B, S, H])!", apiName, hostFuncName,
@@ -98,18 +98,19 @@ void CheckDeepNormHostCommon(
     ASCENDC_HOST_ASSERT(
         bsLength > 0, return, "[%s][%s] The non-last axis B*S must be greater than 0!", apiName, hostFuncName);
     ASCENDC_HOST_ASSERT(
-        hLength * typeSize % DEEPNORM_ALIGN_LAST_DIM == 0, return, "[%s][%s] The last axis H must be 32B aligned!",
-        apiName, hostFuncName);
+        hLength * typeSize % DEEPNORM_ALIGN_LAST_DIM == 0, return,
+        "[%s][%s] The last axis H is %u, byte size %u, must be 32B aligned!", apiName, hostFuncName, hLength,
+        hLength * typeSize);
     ASCENDC_HOST_ASSERT(
-        hLength <= 2040, return, "[%s][%s] The value of last axis can not be greater than 2040!", apiName,
-        hostFuncName);
+        hLength <= 2040, return, "[%s][%s] The value of last axis H is %u, can not be greater than 2040!", apiName,
+        hostFuncName, hLength);
     if (isBasicBlock) {
         ASCENDC_HOST_ASSERT(
-            hLength % BASIC_BLK_HLENGTH == 0, return, "[%s][%s] The last axis H must be 64 aligned!", apiName,
-            hostFuncName);
+            hLength % BASIC_BLK_HLENGTH == 0, return, "[%s][%s] The last axis H is %u, must be 64 aligned!", apiName,
+            hostFuncName, hLength);
         ASCENDC_HOST_ASSERT(
-            bsLength % BASIC_BLK_BSLENGTH == 0, return, "[%s][%s] The non-last axis B*S must be 8 aligned!", apiName,
-            hostFuncName);
+            bsLength % BASIC_BLK_BSLENGTH == 0, return, "[%s][%s] The non-last axis B*S is %u, must be 8 aligned!",
+            apiName, hostFuncName, bsLength);
     }
     return;
 }

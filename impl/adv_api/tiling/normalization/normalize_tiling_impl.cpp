@@ -62,10 +62,10 @@ void GetNormalizeMaxMinTmpSize(
     const bool isComputeRstd, const bool isOnlyOutput, uint32_t& maxValue, uint32_t& minValue)
 {
     (void)isReuseSource;
-    ASCENDC_HOST_ASSERT(isComputeRstd == true, return, "isComputeRstd current only support true");
-    ASCENDC_HOST_ASSERT(isOnlyOutput == false, return, "isOnlyOutput current only support false");
-    ASCENDC_HOST_ASSERT(typeSizeU != 0, return, "typeSizeU can not be 0!");
-    ASCENDC_HOST_ASSERT(typeSizeT != 0, return, "typeSizeT can not be 0!");
+    ASCENDC_HOST_ASSERT(isComputeRstd == true, return, "isComputeRstd=%d current only support true", isComputeRstd);
+    ASCENDC_HOST_ASSERT(isOnlyOutput == false, return, "isOnlyOutput=%d current only support false", isOnlyOutput);
+    ASCENDC_HOST_ASSERT(typeSizeU != 0, return, "typeSizeU=%u can not be 0!", typeSizeU);
+    ASCENDC_HOST_ASSERT(typeSizeT != 0, return, "typeSizeT=%u can not be 0!", typeSizeT);
     platform_ascendc::PlatformAscendC* platform = platform_ascendc::PlatformAscendCManager::GetInstance();
     ASCENDC_HOST_ASSERT((platform != nullptr), return, "Failed to get PlatformAscendC.");
     const auto npuArch = platform->GetCurNpuArch();

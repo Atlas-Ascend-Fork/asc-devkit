@@ -42,14 +42,15 @@ void CheckQuantHostCommon(
     const char* apiName, const char* hostFuncName, const AscendC::TensorShape& srcShape, const uint32_t typeSize)
 {
     ASCENDC_HOST_ASSERT(
-        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size must be greater than 0.", apiName,
-        hostFuncName);
+        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size is %zu, must be greater than 0.", apiName,
+        hostFuncName, static_cast<size_t>(srcShape.GetShapeSize()));
     ASCENDC_HOST_ASSERT(
         srcShape.GetShapeSize() * typeSize % QUANT_ALIGN_SRC_SIZE == 0, return,
-        "[%s][%s] Input Shape size must be 32B aligned!.", apiName, hostFuncName);
+        "[%s][%s] Input Shape size is %zu (bytes), must be 32B aligned.", apiName, hostFuncName,
+        static_cast<size_t>(srcShape.GetShapeSize()) * typeSize);
     ASCENDC_HOST_ASSERT(
-        typeSize == QUANT_HALF_SIZE || typeSize == QUANT_FLOAT_SIZE, return, "[%s][%s] Type size %u is unsupported!",
-        apiName, hostFuncName, typeSize);
+        typeSize == QUANT_HALF_SIZE || typeSize == QUANT_FLOAT_SIZE, return,
+        "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, typeSize);
     return;
 }
 } // namespace

@@ -52,14 +52,20 @@ private:
             KERNEL_LOG(KERNEL_ERROR, "inner is %u, is not 32B aligned.", cumSumInfo.inner);
         });
         ASCENDC_ASSERT((srcTensor.GetSize() >= (cumSumInfo.inner * cumSumInfo.outter)), {
-            KERNEL_LOG(KERNEL_ERROR, "srcTensor size isn't enough!.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "srcTensor size %u is insufficient, should be at least %u (inner * outter).",
+                srcTensor.GetSize(), cumSumInfo.inner * cumSumInfo.outter);
         });
         ASCENDC_ASSERT(dstTensor.GetSize() >= (cumSumInfo.inner * cumSumInfo.outter), {
-            KERNEL_LOG(KERNEL_ERROR, "dstTensor size isn't enough!.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "dstTensor size %u is insufficient, should be at least %u.", dstTensor.GetSize(),
+                cumSumInfo.inner * cumSumInfo.outter);
         });
         if (config.outputLastRow) {
             ASCENDC_ASSERT((lastRowTensor.GetSize() >= cumSumInfo.inner), {
-                KERNEL_LOG(KERNEL_ERROR, "outputLastRow size isn't enough!.");
+                KERNEL_LOG(
+                    KERNEL_ERROR, "outputLastRow size %u is insufficient, should be at least %u.",
+                    lastRowTensor.GetSize(), cumSumInfo.inner);
             });
         }
     }

@@ -184,7 +184,9 @@ __aicore__ inline void AntiQuantizePerGroupImpl(
         "current combination of scale dtype and dstTensor dtype is not supported, please check the document");
     static_assert(((config.kDim == 1) || (config.kDim == 0)), "AntiQuantize PerGroup only support K is axis 0/1!");
     ASCENDC_ASSERT((params.groupSize > 0 && params.groupSize % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0 !");
+        KERNEL_LOG(
+            KERNEL_ERROR, "groupSize is %u, which must be an integer multiple of 32 and greater than 0",
+            params.groupSize);
     });
 
     if constexpr (IsSameType<SrcT, fp4x2_e1m2_t>::value || IsSameType<SrcT, fp4x2_e2m1_t>::value) {

@@ -113,7 +113,9 @@ struct ExtractIndexTypeBySize<sizeof(uint64_t)> {
 __aicore__ inline void DstShapeCheck(const uint32_t* dstShape, uint32_t dim)
 {
     for (uint16_t i = 0; i < dim; ++i) {
-        ASCENDC_ASSERT((dstShape[i] <= U16_MAX), { KERNEL_LOG(KERNEL_ERROR, "shape should be less than uint16 max"); });
+        ASCENDC_ASSERT((dstShape[i] <= U16_MAX), {
+            KERNEL_LOG(KERNEL_ERROR, "shape[%u] is %u, which should not exceed uint16 max", i, dstShape[i]);
+        });
     }
 }
 

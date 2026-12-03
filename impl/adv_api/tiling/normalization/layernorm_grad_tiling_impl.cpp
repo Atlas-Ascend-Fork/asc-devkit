@@ -29,11 +29,12 @@ void CheckSrcShape(std::vector<int64_t> shapeDims)
 {
     constexpr uint32_t LAYERNORM_GRAD_SHAPE_SIZE = 4;
     ASCENDC_HOST_ASSERT(
-        shapeDims.size() >= LAYERNORM_GRAD_SHAPE_SIZE, return, "srcShape dims must not be less than 4.");
-    ASCENDC_HOST_ASSERT(shapeDims[0] > 0, return, "srcShape[0] must be greater than 0.");
-    ASCENDC_HOST_ASSERT(shapeDims[1] > 0, return, "srcShape[1] must be greater than 0.");
-    ASCENDC_HOST_ASSERT(shapeDims[2] > 0, return, "srcShape[2] must be greater than 0.");
-    ASCENDC_HOST_ASSERT(shapeDims[3] > 0, return, "srcShape[3] must be greater than 0.");
+        shapeDims.size() >= LAYERNORM_GRAD_SHAPE_SIZE, return, "srcShape dims=%zu must not be less than 4.",
+        shapeDims.size());
+    ASCENDC_HOST_ASSERT(shapeDims[0] > 0, return, "srcShape[0]=%ld must be greater than 0.", shapeDims[0]);
+    ASCENDC_HOST_ASSERT(shapeDims[1] > 0, return, "srcShape[1]=%ld must be greater than 0.", shapeDims[1]);
+    ASCENDC_HOST_ASSERT(shapeDims[2] > 0, return, "srcShape[2]=%ld must be greater than 0.", shapeDims[2]);
+    ASCENDC_HOST_ASSERT(shapeDims[3] > 0, return, "srcShape[3]=%ld must be greater than 0.", shapeDims[3]);
 }
 
 void CheckLayerNormGradHostCommon(
@@ -41,10 +42,10 @@ void CheckLayerNormGradHostCommon(
 {
     ASCENDC_HOST_ASSERT(
         typeSize == LAYERNORM_GRAD_HALF_SIZE || typeSize == LAYERNORM_GRAD_FLOAT_SIZE, return,
-        "[%s][%s] Type size %u is unsupported!", apiName, hostFuncName, typeSize);
+        "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, typeSize);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size must be greater than 0.", apiName,
-        hostFuncName);
+        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size=%zu must be greater than 0.", apiName,
+        hostFuncName, static_cast<size_t>(srcShape.GetShapeSize()));
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() == LAYERNORM_GRAD_SRC_DIM_NUM, return,
         "[%s][%s] The dims of srcShape is %zu, should be 4 (e.g. [B, S, storageHLength, originHLength])!", apiName,
@@ -172,7 +173,9 @@ void GetLayerNormGradNDTilingInfo(
         oneCalSize = stackBufferSize * static_cast<uint32_t>(sizeof(uint8_t)) / static_cast<uint32_t>(sizeof(float)) /
                      needBufferBlock;
         oneCalSize = oneCalSize / hLength * hLength;
-        ASCENDC_HOST_ASSERT(oneCalSize > static_cast<uint32_t>(0), return, "stackBufferSize is not enough.");
+        ASCENDC_HOST_ASSERT(
+            oneCalSize > static_cast<uint32_t>(0), return,
+            "stackBufferSize=%u yields oneCalSize=%u, which must be greater than 0.", stackBufferSize, oneCalSize);
         nohCalSize = oneCalSize / hLength;
         uint32_t dataNumPerBlock = (typeSize == LAYERNORM_GRAD_B32_BYTE_SIZE) ? LAYERNORM_GRAD_B32_DATA_NUM_PER_BLOCK :
                                                                                 LAYERNORM_GRAD_B16_DATA_NUM_PER_BLOCK;

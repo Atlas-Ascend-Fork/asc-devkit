@@ -544,10 +544,14 @@ __aicore__ inline void AscendQuantImpl(
             dstTensor.GetSize());
     });
     ASCENDC_ASSERT((scaleCount > 0 && scaleCount == offsetCount), {
-        KERNEL_LOG(KERNEL_ERROR, "scaleCount must be greater than 0 and equal to offsetCount!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "scaleCount is %u, which must be greater than 0 and equal to offsetCount %u", scaleCount,
+            offsetCount);
     });
     ASCENDC_ASSERT((calCount % 32 == 0 && calCount % scaleCount == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "calCount must be an integer multiple of 32 and scaleCount!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "calCount is %u, which must be an integer multiple of 32 and scaleCount %u", calCount,
+            scaleCount);
     });
     ASCENDC_ASSERT((scaleCount == offsetCount), { KERNEL_LOG(KERNEL_ERROR, "scaleCount equal to offsetCount!"); });
     const uint32_t rowNum = calCount / scaleCount;
@@ -574,9 +578,11 @@ __aicore__ inline void AscendQuantImpl(
             KERNEL_ERROR, "calCount is %u, which should be in [0, min(%u, %u)]", calCount, srcTensor.GetSize(),
             dstTensor.GetSize());
     });
-    ASCENDC_ASSERT((scaleCount > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount must be greater than 0"); });
+    ASCENDC_ASSERT(
+        (scaleCount > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount is %u, must be greater than 0", scaleCount); });
     ASCENDC_ASSERT((calCount % 32 == 0 && calCount % scaleCount == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "calCount must be an integer multiple of 32 and scaleCount!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "calCount is %u, must be an integer multiple of 32 and scaleCount %u", calCount, scaleCount);
     });
     const uint32_t rowNum = calCount / scaleCount;
     QuantPerchannelForB8<dstT, srcT>(dstTensor, srcTensor, scaleTensor, offset, scaleCount,
@@ -605,9 +611,13 @@ __aicore__ inline void AscendQuantImpl(
             KERNEL_ERROR, "calCount is %u, which should be in [0, min(%u, %u)]", calCountReal, srcTensor.GetSize(),
             dstTensor.GetSize());
     });
-    ASCENDC_ASSERT((scaleCountReal > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount must be greater than 0"); });
+    ASCENDC_ASSERT((scaleCountReal > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "scaleCount is %u, must be greater than 0", scaleCountReal);
+    });
     ASCENDC_ASSERT((calCountReal % 32 == 0 && calCountReal % scaleCountReal == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "calCount must be an integer multiple of 32 and scaleCount!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "calCount is %u, must be an integer multiple of 32 and scaleCount %u", calCountReal,
+            scaleCountReal);
     });
     const uint32_t rowNum = calCountReal / scaleCountReal;
     QuantPerchannelForB8<int8_t, T>(
@@ -644,7 +654,9 @@ __aicore__ inline void AscendQuantImpl(
         KERNEL_LOG(KERNEL_ERROR, "scaleCount must be greater than 0 and equal to offsetCount!");
     });
     ASCENDC_ASSERT((calCountReal % 32 == 0 && calCountReal % scaleCountReal == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "calCount must be an integer multiple of 32 and scaleCount!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "calCount is %u, must be an integer multiple of 32 and scaleCount %u", calCountReal,
+            scaleCountReal);
     });
     const uint32_t rowNum = calCountReal / scaleCountReal;
     QuantPerchannelForB8<int8_t, T>(

@@ -77,7 +77,8 @@ void GetDequantizeMaxMinTmpSize(
     } else if (shapeDims.size() == 1) {
         inner = static_cast<uint32_t>(shapeDims[0]);
     } else {
-        ASCENDC_HOST_ASSERT(false, return, "srcShape should be 1-dimensional / 2-dimensional.");
+        ASCENDC_HOST_ASSERT(
+            false, return, "srcShape has %zu dims, should be 1-dimensional or 2-dimensional.", shapeDims.size());
         return;
     }
 

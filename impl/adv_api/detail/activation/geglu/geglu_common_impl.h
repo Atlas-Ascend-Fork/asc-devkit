@@ -69,7 +69,11 @@ __aicore__ inline void GeGLUImpl(
             srcTensor1.GetSize());
     });
     ret = (calCount <= srcTensor0.GetSize()) && (calCount <= dstTensor.GetSize());
-    ASCENDC_ASSERT(ret, { KERNEL_LOG(KERNEL_ERROR, "calCount must be less than or equal to src/dst tensor"); });
+    ASCENDC_ASSERT(ret, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "calCount %u exceeds src size %u / dst size %u", calCount, srcTensor0.GetSize(),
+            dstTensor.GetSize());
+    });
 
     ret = (std::is_same<T, half>::value) || (std::is_same<T, float>::value);
     ASCENDC_ASSERT(ret, { KERNEL_LOG(KERNEL_ERROR, "type must be half or float"); });

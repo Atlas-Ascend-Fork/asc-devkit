@@ -49,6 +49,7 @@ protected:
     void EqualL1MatchStepMNK(uint32_t& stepKa, uint32_t& stepKb);
     bool MultiCoreSplitMN();
     bool IsStepL1Valid(const uint32_t& stepKa, const uint32_t& stepKb);
+    bool TryCalculateL1Size(uint32_t stepKa, uint32_t stepKb, uint64_t& requiredL1Bytes);
     void InitBaseMNK();
     void AdjustBaseMNK(
         const uint32_t l0abPingPong, const uint32_t l0cPingPong, uint32_t& baseM, uint32_t& baseN, uint32_t& baseK);

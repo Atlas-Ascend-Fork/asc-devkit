@@ -45,11 +45,12 @@ void GetWelfordFinalizeMaxMinTmpSize(
         maxValue = minValue;
         return;
     } else {
-        ASCENDC_HOST_ASSERT(shapeDims.size() == 0x1, return, "srcShape dims must be 1.");
+        ASCENDC_HOST_ASSERT(shapeDims.size() == 0x1, return, "srcShape dims=%zu must be 1.", shapeDims.size());
         const uint32_t abLength = static_cast<uint32_t>(shapeDims[0]);
 
         ASCENDC_HOST_ASSERT(
-            abLength > 0 && abLength % WELFORDFINALIZE_BASIC_SIZE == 0, return, "abLength must be aligned to 32Bytes.");
+            abLength > 0 && abLength % WELFORDFINALIZE_BASIC_SIZE == 0, return,
+            "abLength=%u must be aligned to 32Bytes.", abLength);
 
         // 0x4 indicates reserving four buffers for the calculate and storage of mean and variance
         minValue = WELFORDFINALIZE_BASICBLOCK_UNIT * 0x4 * sizeof(float);

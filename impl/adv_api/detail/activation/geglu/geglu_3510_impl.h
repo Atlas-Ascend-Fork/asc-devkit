@@ -86,7 +86,9 @@ __aicore__ inline void GeGLUImpl(
     }
     static_assert(SupportType<T, half, float>(), "GeGLU only support half/float data type on current device!");
     ASCENDC_ASSERT((srcTensor0.GetSize() == srcTensor1.GetSize()), {
-        KERNEL_LOG(KERNEL_ERROR, "Input params.GetSize must be equal with each other!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "Size of src0: %u is not equal to size of src1: %u", srcTensor0.GetSize(),
+            srcTensor1.GetSize());
     });
     CheckTensorPosition(dstTensor, "dstTensor", "VECIN/VECOUT/VECCALC");
     CheckTensorPosition(srcTensor0, "srcTensor0", "VECIN/VECOUT/VECCALC");

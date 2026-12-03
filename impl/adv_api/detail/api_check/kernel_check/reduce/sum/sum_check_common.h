@@ -109,7 +109,9 @@ public:
         uint32_t repeatTimes = (sumParams.n + elementNumPerRep - 1) / elementNumPerRep;
         uint32_t finalWorkSize = (repeatTimes + elementNumPerBlk - 1) / elementNumPerBlk * elementNumPerBlk * sizeof(T);
         ASCENDC_ASSERT((sharedTmpBuffer.GetSize() >= finalWorkSize || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_ERROR, "[%s] sharedTmpBuffer must be greater than %u!", this->apiName, finalWorkSize);
+            KERNEL_LOG(
+                KERNEL_ERROR, "[%s] sharedTmpBuffer size is %u, must be greater or equal than %u!", this->apiName,
+                sharedTmpBuffer.GetSize(), finalWorkSize);
         });
         bool ans = sharedTmpBuffer.GetSize() > 0;
         ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {

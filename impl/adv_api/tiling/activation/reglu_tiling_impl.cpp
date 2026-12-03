@@ -36,7 +36,7 @@ uint32_t GetReGluMaxTmpSize(const AscendC::TensorShape& srcShape, const uint32_t
     for (const auto dim : shapeDims) {
         inputSize *= dim;
     }
-    ASCENDC_HOST_ASSERT(inputSize > 0, return 0, "Input Shape size must be greater than 0.");
+    ASCENDC_HOST_ASSERT(inputSize > 0, return 0, "Input Shape size (%u) must be greater than 0.", inputSize);
     if (typeSize == sizeof(float)) {
         return REGLU_ONE_REPEAT_BYTE_SIZE;
     }

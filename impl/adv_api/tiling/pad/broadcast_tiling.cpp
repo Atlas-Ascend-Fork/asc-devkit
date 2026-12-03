@@ -112,11 +112,12 @@ void GetBroadCastMaxMinTmpSize(
     auto npuArch = ascendcPlatform.GetCurNpuArch();
     if (npuArch == NpuArch::DAV_2201 || npuArch == NpuArch::DAV_2002) {
         ASCENDC_HOST_ASSERT(
-            (dstShapeDimNum == needDstShapeDimNum || dstShapeDimNum == 1), return, "Now only support dim = 1 or 2.");
+            (dstShapeDimNum == needDstShapeDimNum || dstShapeDimNum == 1), return,
+            "dstShapeDimNum=%zu, now only support dim = 1 or 2.", dstShapeDimNum);
     }
     ASCENDC_HOST_ASSERT(
         (srcShape.GetDimNum() == dstShapeDimNum), return, "SrcShape dim num and dstShape dim num should be same.");
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "TypeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "TypeSize=%u must be greater than 0.", typeSize);
     for (size_t i = 0; i < dstShapeDimNum; i++) {
         ASCENDC_HOST_ASSERT(
             (srcShape.GetDim(i) == dstShape.GetDim(i) || srcShape.GetDim(i) == 1), return,
@@ -124,7 +125,7 @@ void GetBroadCastMaxMinTmpSize(
     }
 
     auto srcSize = srcShape.GetShapeSize();
-    ASCENDC_HOST_ASSERT(srcSize > 0, return, "SrcSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(srcSize > 0, return, "SrcSize=%zu must be greater than 0.", static_cast<size_t>(srcSize));
 
     if (srcSize == dstShape.GetShapeSize() || srcSize == 1) {
         if (typeSize != 1) {
@@ -147,7 +148,8 @@ void GetBroadCastMaxMinTmpSize(
         if (axis == 0) {
             const uint32_t castTempBuffer = GetCastTempBuffer(srcShape, dstShape, typeSize);
             ASCENDC_HOST_ASSERT(
-                dstShape.GetDim(1) % (ONE_BLK_SIZE / typeSize) == 0, return, "dim[1] is not 32-byte aligned.");
+                dstShape.GetDim(1) % (ONE_BLK_SIZE / typeSize) == 0, return, "dim[1]=%ld is not 32-byte aligned.",
+                dstShape.GetDim(1));
             minValue = ONE_BLK_SIZE + castTempBuffer;
             maxValue = ONE_BLK_SIZE + castTempBuffer;
             return;
@@ -159,7 +161,9 @@ void GetBroadCastMaxMinTmpSize(
     } else if (npuArch == NpuArch::DAV_2002) {
         const uint32_t castTempBuffer = GetCastTempBuffer(srcShape, dstShape, typeSize);
         const uint32_t oneBlockElementNum = ONE_BLK_SIZE / typeSize;
-        ASCENDC_HOST_ASSERT(dstShape.GetDim(0) % oneBlockElementNum == 0, return, "dim[0] is not 32-byte aligned.");
+        ASCENDC_HOST_ASSERT(
+            dstShape.GetDim(0) % oneBlockElementNum == 0, return, "dim[0]=%ld is not 32-byte aligned.",
+            dstShape.GetDim(0));
         const uint32_t minTmpBufferSize =
             oneBlockElementNum * ((dstShape.GetDim(1) + BRCB_ONE_SIZE - 1) / BRCB_ONE_SIZE) * typeSize;
         minValue = ONE_BLK_SIZE + castTempBuffer + minTmpBufferSize;

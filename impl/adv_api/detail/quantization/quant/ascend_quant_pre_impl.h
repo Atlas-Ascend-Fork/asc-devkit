@@ -172,7 +172,8 @@ __aicore__ inline void AscendQuantPerChannelImpl(
     LocalTensor<half> tmpBuffer = sharedTmpBuffer.ReinterpretCast<half>();
     if constexpr (config.workLocalSize != 0 && config.scaleCount != 0) {
         constexpr uint32_t splitSize = config.workLocalSize / sizeof(half) / ONE_BLK_SIZE * ONE_BLK_SIZE;
-        ASCENDC_ASSERT((splitSize > 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize should not be zero."); });
+        ASCENDC_ASSERT(
+            (splitSize > 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize is %u, should not be zero", splitSize); });
         constexpr uint32_t loopCount = config.scaleCount / splitSize;
         constexpr uint32_t calcTail = config.scaleCount % splitSize;
         SetVectorMask<T, MaskMode::COUNTER>(0, splitSize);
@@ -191,7 +192,7 @@ __aicore__ inline void AscendQuantPerChannelImpl(
     }
 
     uint32_t splitSize = sharedTmpBuffer.GetSize() / sizeof(half) / ONE_BLK_SIZE * ONE_BLK_SIZE;
-    ASCENDC_ASSERT((splitSize > 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize should not be zero."); });
+    ASCENDC_ASSERT((splitSize > 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize is %u, should not be zero", splitSize); });
     uint32_t loopCount = calCount / splitSize;
     uint32_t calcTail = calCount % splitSize;
     SetVectorMask<T, MaskMode::COUNTER>(0, splitSize);
@@ -215,7 +216,8 @@ __aicore__ inline void AscendQuantPerChannelImpl(
     LocalTensor<half> tmpBuffer = sharedTmpBuffer.ReinterpretCast<half>();
     if constexpr (config.workLocalSize != 0 && config.scaleCount != 0) {
         constexpr uint32_t splitSize = config.workLocalSize / sizeof(half) / ONE_BLK_SIZE * ONE_BLK_SIZE;
-        ASCENDC_ASSERT((splitSize > 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize should not be zero."); });
+        ASCENDC_ASSERT(
+            (splitSize > 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize is %u, should not be zero", splitSize); });
         constexpr uint32_t calcTail = config.scaleCount % splitSize;
         constexpr uint32_t loopCount = config.scaleCount / splitSize;
         SetVectorMask<T, MaskMode::COUNTER>(0, splitSize);
@@ -234,7 +236,7 @@ __aicore__ inline void AscendQuantPerChannelImpl(
     }
 
     uint32_t splitSize = sharedTmpBuffer.GetSize() / sizeof(half) / ONE_BLK_SIZE * ONE_BLK_SIZE;
-    ASCENDC_ASSERT((splitSize > 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize should not be zero."); });
+    ASCENDC_ASSERT((splitSize > 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize is %u, should not be zero", splitSize); });
     SetVectorMask<T, MaskMode::COUNTER>(0, splitSize);
 
     uint32_t calcTail = calCount % splitSize;
@@ -360,7 +362,7 @@ __aicore__ inline void AscendQuantCalc(
     LocalTensor<half> tmpBuffer = sharedTmpBuffer.ReinterpretCast<half>();
     if constexpr (config.workLocalSize != 0 && config.calcCount != 0) {
         constexpr uint32_t splitSize = config.workLocalSize / sizeof(half) / ONE_BLK_SIZE * ONE_BLK_SIZE;
-        ASCENDC_ASSERT((splitSize != 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize should not be 0!"); });
+        ASCENDC_ASSERT((splitSize != 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize is %u, should not be 0", splitSize); });
         constexpr uint32_t loopCount = config.calcCount / splitSize;
         SetVectorMask<T, MaskMode::COUNTER>(0, splitSize);
         for (uint32_t i = 0; i < loopCount; ++i) {
@@ -376,7 +378,7 @@ __aicore__ inline void AscendQuantCalc(
         }
     } else {
         uint32_t splitSize = sharedTmpBuffer.GetSize() / sizeof(half) / ONE_BLK_SIZE * ONE_BLK_SIZE;
-        ASCENDC_ASSERT((splitSize != 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize should not be 0!"); });
+        ASCENDC_ASSERT((splitSize != 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize is %u, should not be 0", splitSize); });
         uint32_t loopCount = calCount / splitSize;
         SetVectorMask<T, MaskMode::COUNTER>(0, splitSize);
         for (uint32_t i = 0; i < loopCount; ++i) {

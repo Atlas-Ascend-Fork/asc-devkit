@@ -630,10 +630,14 @@ __aicore__ inline void PhiloxRandomImpl(
     static_assert(Rounds == 7 || Rounds == 10, "PhiloxRandom API only support 7 or 10 Rounds ");
 
     ASCENDC_ASSERT((params.stride % PhiloxInternal::PHILOX_ONCE_COUNTER_NUM == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "params.stride % 4 = 0!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "params.stride %u must be a multiple of %u.", params.stride,
+            PhiloxInternal::PHILOX_ONCE_COUNTER_NUM);
     });
     ASCENDC_ASSERT((params.column % PhiloxInternal::PHILOX_ONCE_COUNTER_NUM == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "params.column % 4 = 0!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "params.column %u must be a multiple of %u.", params.column,
+            PhiloxInternal::PHILOX_ONCE_COUNTER_NUM);
     });
     ASCENDC_ASSERT((params.stride >= params.column), { KERNEL_LOG(KERNEL_ERROR, "params.stride >= params.column!"); });
     ASCENDC_ASSERT(

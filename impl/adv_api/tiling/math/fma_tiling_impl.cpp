@@ -44,7 +44,8 @@ void GetFmaMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||
          npuArch == NpuArch::DAV_5162),
-        return, "Unsupported NpuArch of Fma API.");
+        return, "Unsupported NpuArch %d of Fma API, supported archs: DAV_3510, DAV_9201, DAV_5102, DAV_5162.",
+        static_cast<int>(npuArch));
     maxValue = 0u;
     minValue = 0u;
 }
@@ -60,7 +61,8 @@ void GetFmaTmpBufferFactorSize(
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||
          npuArch == NpuArch::DAV_5162),
-        return, "Unsupported NpuArch of Fma API.");
+        return, "Unsupported NpuArch %d of Fma API, supported archs: DAV_3510, DAV_9201, DAV_5102, DAV_5162.",
+        static_cast<int>(npuArch));
     extraBuf = 0u;
     maxLivedNodeCount = 0u;
 }

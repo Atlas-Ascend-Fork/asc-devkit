@@ -31,8 +31,10 @@ namespace AscendC {
 template <typename T>
 __aicore__ inline void DropOutBitModeInit(const LocalTensor<T>& sharedTmpBuffer)
 {
-    ASCENDC_ASSERT(
-        (sharedTmpBuffer.GetSize() > 0), { KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer.GetSize() must > 0!"); });
+    ASCENDC_ASSERT((sharedTmpBuffer.GetSize() > 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "sharedTmpBuffer.GetSize() is %u, which should be larger than 0", sharedTmpBuffer.GetSize());
+    });
 
     ResetMask();
     LocalTensor<int16_t> stackBuffer = sharedTmpBuffer.template ReinterpretCast<int16_t>();

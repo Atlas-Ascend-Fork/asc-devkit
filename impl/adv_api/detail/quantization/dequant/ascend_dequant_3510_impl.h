@@ -679,7 +679,9 @@ __aicore__ inline void AscendDequantImpl(
         static_assert(
             ((config.kDim == 0) || (config.kDim == 1)), "AscendDequant PerGroup only support kDim is axis 0/1!");
         ASCENDC_ASSERT((para.groupSize > 0 && para.groupSize % 32 == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0 !");
+            KERNEL_LOG(
+                KERNEL_ERROR, "groupSize is %u, which must be an integer multiple of 32 and greater than 0",
+                para.groupSize);
         });
         if constexpr (config.kDim == 1) {
             AscendDeQuantPerGroupForCol<dstT, srcT, scaleT, config>(

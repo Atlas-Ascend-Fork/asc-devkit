@@ -359,7 +359,8 @@ __aicore__ inline void AntiQuantPerchannelImpl(
         uint32_t n = (shapeInfo.offsetWidth == 0 ? offset.GetShapeInfo().shape[1] : shapeInfo.offsetWidth);
         if (n < 32) { // b8 input single line is not 32B aligned such as input n == 16
             if constexpr (SupportType<SrcType, int8_t>()) {
-                ASCENDC_ASSERT((k % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "input calculate size must be 32B aligned"); });
+                ASCENDC_ASSERT(
+                    (k % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "input calculate size %u must be aligned", k); });
                 AntiQuantUnalignedProcess<SrcType, OutputDataType>(dst, src, offset, scale, k, n);
             } else {
                 ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "not support int4b_t for AntiQuant when n < 32"); });
@@ -1074,8 +1075,9 @@ __aicore__ inline void AscendAntiQuantImpl(
                 KERNEL_ERROR, "calCount is %u, which should be in [0, min(%u, %u)]", para.calCount, srcTensor.GetSize(),
                 dstTensor.GetSize());
         });
-    ASCENDC_ASSERT(
-        (para.calCount % para.n == 0), { KERNEL_LOG(KERNEL_ERROR, "calCount must be an integer multiple of n!"); });
+    ASCENDC_ASSERT((para.calCount % para.n == 0), {
+        KERNEL_LOG(KERNEL_ERROR, "calCount %u must be an integer multiple of n %u!", para.calCount, para.n);
+    });
     if constexpr (policy == AscendAntiQuantPolicy::PER_TOKEN) {
         static_assert(SupportType<srcT, int8_t>(), "AscendAntiQuant PerToken only support int8_t input dtype");
         AscendAntiQuantPerToken<dstT, srcT, scaleT, config>(
@@ -1085,7 +1087,9 @@ __aicore__ inline void AscendAntiQuantImpl(
         static_assert(
             ((config.kDim == 1) || (config.kDim == 0)), "AscendAntiQuant PerGroup only support K is axis 0/1!");
         ASCENDC_ASSERT((para.groupSize > 0 && para.groupSize % 32 == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0 !");
+            KERNEL_LOG(
+                KERNEL_ERROR, "groupSize is %u, which must be an integer multiple of 32 and greater than 0",
+                para.groupSize);
         });
         if constexpr ((config.kDim == 1 && !config.isTranspose) || (config.kDim == 0 && config.isTranspose)) {
             AscendAntiQuantPerGroupForCol<dstT, srcT, scaleT, config>(

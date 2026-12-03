@@ -34,8 +34,11 @@ __aicore__ inline void GetAlignLoopNumbers200(
 {
     constexpr uint32_t oneBlockElementNum = ONE_BLK_SIZE / sizeof(T);
     tmpBufferSize -= oneBlockElementNum;
-    ASCENDC_ASSERT(
-        (tmpBufferSize > 0), { KERNEL_LOG(KERNEL_ERROR, "tmpBufferSize should bigger than oneBlockElementNum!"); });
+    ASCENDC_ASSERT((tmpBufferSize > 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "tmpBufferSize %u should be bigger than oneBlockElementNum %u!",
+            tmpBufferSize + oneBlockElementNum, oneBlockElementNum);
+    });
     const uint32_t minTmpBufferSize = oneBlockElementNum * ((numBlocks + ONE_VOR_BLOCK_DIM - 1) / ONE_VOR_BLOCK_DIM);
     ASCENDC_ASSERT((tmpBufferSize > minTmpBufferSize), {
         KERNEL_LOG(
@@ -107,7 +110,7 @@ __aicore__ inline void TwoDimBroadCastLastDim(
                 dstLocal[dstLocalOffset], srcLocal[srcLocalOffset], zeroTemp, tmpBuffer[blockSize], tailM, numBlocks);
         }
     } else {
-        KERNEL_LOG(KERNEL_ERROR, "Non-alignment is not supported.");
+        KERNEL_LOG(KERNEL_ERROR, "Size %zu is not aligned to %u bytes.", firstDim * sizeof(T), ONE_BLK_SIZE);
     }
 }
 

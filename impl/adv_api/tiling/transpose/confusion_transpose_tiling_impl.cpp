@@ -59,7 +59,7 @@ inline void GetConfusionTranspose0213TilingInfo(
     const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize,
     optiling::ConfusionTransposeTiling& tiling)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize is %u, must be greater than 0.", typeSize);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     uint32_t shapeB = shapeDims[0];
     uint32_t shapeA1 = shapeDims[1];
@@ -102,7 +102,7 @@ inline void GetConfusionTranspose0213TilingInfo(
 inline void GetConfusionTranspose2NZ012NTilingInfo(
     const AscendC::TensorShape& srcShape, const uint32_t typeSize, optiling::ConfusionTransposeTiling& tiling)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize is %u, must be greater than 0.", typeSize);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     uint32_t blockSize = ONE_BLK_SIZE / typeSize;
     uint32_t shapeB = shapeDims[0];
@@ -145,7 +145,7 @@ inline void GetConfusionTranspose2NZ012NTilingInfo(
 inline void GetConfusionTranspose2ND012NTilingInfo(
     const AscendC::TensorShape& srcShape, const uint32_t typeSize, optiling::ConfusionTransposeTiling& tiling)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize is %u, must be greater than 0.", typeSize);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     uint32_t blockSize = ONE_BLK_SIZE / typeSize;
     uint32_t shapeB = shapeDims[0];
@@ -190,7 +190,7 @@ inline void GetConfusionTranspose2ND012NTilingInfo(
 inline void GetConfusionTranspose012TilingInfo(
     const AscendC::TensorShape& srcShape, const uint32_t typeSize, optiling::ConfusionTransposeTiling& tiling)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize is %u, must be greater than 0.", typeSize);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     uint32_t blockSize = ONE_BLK_SIZE / typeSize;
     uint32_t shapeB = shapeDims[0];
@@ -230,7 +230,7 @@ void GetConfusionTransposeOnlyTilingInfo(
     const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize,
     optiling::ConfusionTransposeTiling& tiling)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize is %u, must be greater than 0.", typeSize);
     (void)stackBufferSize;
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     uint32_t blockSize = ONE_BLK_SIZE / typeSize;
@@ -262,10 +262,12 @@ inline void GetConfusionTranspose021TilingInfo(
     const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize,
     optiling::ConfusionTransposeTiling& tiling)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize is %u, must be greater than 0.", typeSize);
     (void)stackBufferSize;
     std::vector<int64_t> shapeDims = srcShape.GetDims();
-    ASCENDC_HOST_ASSERT((shapeDims.size() == 3) || (shapeDims.size() == 2), return, "srcShape must be 2 or 3 dims.");
+    ASCENDC_HOST_ASSERT(
+        (shapeDims.size() == 3) || (shapeDims.size() == 2), return, "srcShape is %zu dims, must be 2 or 3 dims.",
+        shapeDims.size());
     uint32_t dim0 = 1;
     uint32_t dim1 = shapeDims[0];
     uint32_t dim2 = shapeDims[1];
@@ -286,10 +288,10 @@ inline void GetConfusionTranspose102TilingInfo(
     const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize,
     optiling::ConfusionTransposeTiling& tiling)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize is %u, must be greater than 0.", typeSize);
     (void)stackBufferSize;
     std::vector<int64_t> shapeDims = srcShape.GetDims();
-    ASCENDC_HOST_ASSERT(shapeDims.size() == 3, return, "srcShape must be 3 dims.");
+    ASCENDC_HOST_ASSERT(shapeDims.size() == 3, return, "srcShape is %zu dims, must be 3 dims.", shapeDims.size());
     uint32_t dim0 = shapeDims[0];
     uint32_t dim1 = shapeDims[1];
     uint32_t dim2 = shapeDims[2];
@@ -304,10 +306,10 @@ inline void GetConfusionTranspose210TilingInfo(
     const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize,
     optiling::ConfusionTransposeTiling& tiling)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize is %u, must be greater than 0.", typeSize);
     (void)stackBufferSize;
     std::vector<int64_t> shapeDims = srcShape.GetDims();
-    ASCENDC_HOST_ASSERT(shapeDims.size() == 3, return, "srcShape must be 3 dims.");
+    ASCENDC_HOST_ASSERT(shapeDims.size() == 3, return, "srcShape is %zu dims, must be 3 dims.", shapeDims.size());
     uint32_t dim0 = shapeDims[0];
     uint32_t dim1 = shapeDims[1];
     uint32_t dim2 = shapeDims[2];

@@ -82,7 +82,7 @@ void GetPadMaxMinTmpSize(
     const AscendC::TensorShape& srcShape, const uint32_t typeSize, uint32_t& maxValue, uint32_t& minValue)
 {
     CheckPadMaxMinTmpSizeParams(srcShape, typeSize, "GetPadMaxMinTmpSize");
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "The parameter typeSize is %u, must be greater than 0.", typeSize);
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     uint32_t srcHeight = shapeDims[0];
@@ -99,7 +99,7 @@ void PadTilingFunc(
     const uint32_t typeSize, optiling::PadTiling& tiling)
 {
     CheckPadTilingFuncParams(srcShape, oriSrcShape, stackBufferSize, typeSize, "PadTilingFunc");
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "The parameter typeSize is %u, must be greater than 0.", typeSize);
     // common
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     std::vector<int64_t> oriShapeDims = oriSrcShape.GetDims();
@@ -190,7 +190,7 @@ void GetUnPadMaxMinTmpSize(
     const uint32_t typeSize, uint32_t& maxValue, uint32_t& minValue)
 {
     CheckGetUnPadMaxMinTmpSizeParams(srcShape, typeSize, "GetUnPadMaxMinTmpSize");
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "The parameter typeSize is %u, must be greater than 0.", typeSize);
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     uint32_t srcHeight = shapeDims[0];
@@ -214,7 +214,7 @@ void UnPadTilingFunc(
     optiling::UnPadTiling& tiling)
 {
     CheckGetUnPadMaxMinTmpSizeParams(srcShape, typeSize, "UnPadTilingFunc");
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "The parameter typeSize is %u, must be greater than 0.", typeSize);
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
 

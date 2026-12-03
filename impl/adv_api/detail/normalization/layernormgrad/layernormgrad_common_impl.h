@@ -520,7 +520,9 @@ __aicore__ inline void LayerNormGradImpl(
          tiling, shapeInfo));
 
     ASCENDC_ASSERT((sharedTmpBuffer.GetSize() >= tiling.stackBufferSize), {
-        KERNEL_LOG(KERNEL_ERROR, "Stack buffer size not enough.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "stackBuffer size is %u, should be not less than tiling.stackBufferSize %u.",
+            sharedTmpBuffer.GetSize(), tiling.stackBufferSize);
     });
 
     LocalTensor<float> stackBuffer = sharedTmpBuffer.ReinterpretCast<float>();

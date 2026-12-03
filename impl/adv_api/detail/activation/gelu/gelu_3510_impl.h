@@ -376,8 +376,11 @@ __aicore__ inline void FasterGeluImpl(
     static_assert((SupportType<T, half, float>()), "current data type is not supported on current device!");
 #if ASCENDC_CPU_DEBUG
     bool ret = (dataSize <= srcLocal.GetSize()) && (dataSize <= dstLocal.GetSize()) && (dataSize > 0);
-    ASCENDC_ASSERT(
-        ret, { KERNEL_LOG(KERNEL_ERROR, "DataSize must bigger than 0 and smaller than or equal to src&dst tensor."); });
+    ASCENDC_ASSERT(ret, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "DataSize %u must be greater than 0 and must not exceed src size %u or dst size %u.",
+            dataSize, srcLocal.GetSize(), dstLocal.GetSize());
+    });
 #endif
 
     if constexpr (highPrecision && (IsSameType<T, half>::value)) {
@@ -405,8 +408,11 @@ __aicore__ inline void FasterGeluV2Impl(
     static_assert((SupportType<T, half, float>()), "current data type is not supported on current device!");
 #if ASCENDC_CPU_DEBUG
     bool ret = (dataSize <= srcLocal.GetSize()) && (dataSize <= dstLocal.GetSize()) && (dataSize > 0);
-    ASCENDC_ASSERT(
-        ret, { KERNEL_LOG(KERNEL_ERROR, "DataSize must bigger than 0 and smaller than or equal to src&dst tensor."); });
+    ASCENDC_ASSERT(ret, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "DataSize %u must be greater than 0 and must not exceed src size %u or dst size %u.",
+            dataSize, srcLocal.GetSize(), dstLocal.GetSize());
+    });
 #endif
 
     if constexpr (highPrecision && (IsSameType<T, half>::value)) {

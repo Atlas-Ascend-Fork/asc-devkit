@@ -351,7 +351,7 @@ bool Conv3dTilingBase::CheckSingleInputInfo()
 
     if (this->shapeInfo.cinOpt <= 0 || this->shapeInfo.coutOpt <= 0) {
         TILING_LOG_ERROR(
-            "Illegal cinOpt and coutOpt have set: cinOpt=%ld, coutOpt=%ld.", this->shapeInfo.cinOpt,
+            "cinOpt=%ld, coutOpt=%ld are illegal, both must be greater than 0.", this->shapeInfo.cinOpt,
             this->shapeInfo.coutOpt);
         return false;
     }

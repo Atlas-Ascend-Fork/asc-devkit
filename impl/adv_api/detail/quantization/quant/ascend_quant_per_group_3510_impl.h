@@ -1296,8 +1296,9 @@ __aicore__ inline void AscendQuantImpl(
                 KERNEL_ERROR, "calCount is %u, which should be in [0, min(%u, %u)]", para.calCount, srcTensor.GetSize(),
                 dstTensor.GetSize());
         });
-    ASCENDC_ASSERT(
-        (para.calCount % para.n == 0), { KERNEL_LOG(KERNEL_ERROR, "calCount must be an integer multiple of n!"); });
+    ASCENDC_ASSERT((para.calCount % para.n == 0), {
+        KERNEL_LOG(KERNEL_ERROR, "calCount is %u, must be an integer multiple of n (%u)", para.calCount, para.n);
+    });
     if constexpr (policy == AscendQuantPolicy::PER_TOKEN) {
         static_assert(
             SupportType<dstT, int8_t, fp8_e4m3fn_t, fp8_e5m2_t, hifloat8_t>(),
@@ -1312,7 +1313,8 @@ __aicore__ inline void AscendQuantImpl(
         static_assert(
             ((config.kDim == 1) || (config.kDim == 0)), "AscendAntiQuant PerGroup only support K is axis 0/1!");
         ASCENDC_ASSERT((para.groupSize > 0 && para.groupSize % 32 == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0 !");
+            KERNEL_LOG(
+                KERNEL_ERROR, "groupSize is %u, must be greater than 0 and an integer multiple of 32", para.groupSize);
         });
         if constexpr (config.kDim == 1) {
             AscendQuantPerGroupForKCol<dstT, srcT, scaleT, isReuseSource, config>(
@@ -1350,8 +1352,9 @@ __aicore__ inline void AscendQuantImpl(
                 KERNEL_ERROR, "calCount is %u, which should be in [0, min(%u, %u)]", para.calCount, srcTensor.GetSize(),
                 dstTensor.GetSize());
         });
-    ASCENDC_ASSERT(
-        (para.calCount % para.n == 0), { KERNEL_LOG(KERNEL_ERROR, "calCount must be an integer multiple of n!"); });
+    ASCENDC_ASSERT((para.calCount % para.n == 0), {
+        KERNEL_LOG(KERNEL_ERROR, "calCount is %u, must be an integer multiple of n (%u)", para.calCount, para.n);
+    });
     if constexpr (policy == AscendQuantPolicy::PER_TOKEN) {
         static_assert(
             SupportType<dstT, int8_t, fp8_e4m3fn_t, fp8_e5m2_t, hifloat8_t>(),
@@ -1366,7 +1369,8 @@ __aicore__ inline void AscendQuantImpl(
         static_assert(
             ((config.kDim == 1) || (config.kDim == 0)), "AscendAntiQuant PerGroup only support K is axis 0/1!");
         ASCENDC_ASSERT((para.groupSize > 0 && para.groupSize % 32 == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0 !");
+            KERNEL_LOG(
+                KERNEL_ERROR, "groupSize is %u, must be greater than 0 and an integer multiple of 32", para.groupSize);
         });
         if constexpr (config.kDim == 1) {
             AscendQuantPerGroupForKCol<dstT, srcT, scaleT, isReuseSource, config>(
