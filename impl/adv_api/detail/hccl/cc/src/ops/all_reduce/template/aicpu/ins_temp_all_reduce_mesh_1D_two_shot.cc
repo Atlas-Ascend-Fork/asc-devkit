@@ -41,7 +41,7 @@ HcclResult InsTempAllReduceMesh1DTwoShot::CalcRes(
 
     HCCL_INFO(
         "[InsTempAllReduceMesh1DTwoShot] Calculate resource finished."
-        "resource request: threadNum[%u], main thread notifyNum[%u], channelNum[%u]",
+        " resource request: threadNum[%u], main thread notifyNum[%u], channelNum[%u]",
         resourceRequest.slaveThreadNum + 1, resourceRequest.notifyNumOnMainThread,
         resourceRequest.channels.at(0).size());
     return HCCL_SUCCESS;

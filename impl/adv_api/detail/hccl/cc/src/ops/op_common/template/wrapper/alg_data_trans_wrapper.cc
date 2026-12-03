@@ -346,14 +346,14 @@ HcclResult SendWriteReduce(const DataReduceInfo& sendInfo, const ThreadHandle& t
         CHK_PRT_RET(
             srcSlice.count_ * DATATYPE_SIZE_TABLE[sendInfo.dataType_] != srcSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] is not mate to src slice size "
+                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] does not match src slice size "
                 "[%llu], dataType is [%d].",
                 srcSlice.count_, srcSlice.size_, sendInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
         CHK_PRT_RET(
             dstSlice.count_ * DATATYPE_SIZE_TABLE[sendInfo.dataType_] != dstSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] is not mate to dst slice size "
+                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] does not match dst slice size "
                 "[%llu], dataType is [%d].",
                 dstSlice.count_, dstSlice.size_, sendInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
@@ -431,14 +431,14 @@ HcclResult SendRecvWriteReduce(const SendRecvReduceInfo& sendRecvInfo, const Thr
         CHK_PRT_RET(
             srcSlice.count_ * DATATYPE_SIZE_TABLE[sendRecvInfo.dataType_] != srcSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] is not mate to src slice size "
+                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] does not match src slice size "
                 "[%llu], dataType is [%d].",
                 srcSlice.count_, srcSlice.size_, sendRecvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
         CHK_PRT_RET(
             dstSlice.count_ * DATATYPE_SIZE_TABLE[sendRecvInfo.dataType_] != dstSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] is not mate to dst slice size "
+                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] does not match dst slice size "
                 "[%llu], dataType is [%d].",
                 dstSlice.count_, dstSlice.size_, sendRecvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
@@ -605,14 +605,14 @@ HcclResult RecvReadReduce(const DataReduceInfo& recvInfo, const ThreadHandle& th
         CHK_PRT_RET(
             srcSlice.count_ * DATATYPE_SIZE_TABLE[recvInfo.dataType_] != srcSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] is not mate to src slice size "
+                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] does not match src slice size "
                 "[%llu], dataType is [%d].",
                 srcSlice.count_, srcSlice.size_, recvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
         CHK_PRT_RET(
             dstSlice.count_ * DATATYPE_SIZE_TABLE[recvInfo.dataType_] != dstSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] is not mate to dst slice size "
+                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] does not match dst slice size "
                 "[%llu], dataType is [%d].",
                 dstSlice.count_, dstSlice.size_, recvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
@@ -680,14 +680,14 @@ HcclResult SendRecvReadReduce(const SendRecvReduceInfo& sendRecvInfo, const Thre
         CHK_PRT_RET(
             srcSlice.count_ * DATATYPE_SIZE_TABLE[sendRecvInfo.dataType_] != srcSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] is not mate to src slice size "
+                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] does not match src slice size "
                 "[%llu], dataType is [%d].",
                 srcSlice.count_, srcSlice.size_, sendRecvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
         CHK_PRT_RET(
             dstSlice.count_ * DATATYPE_SIZE_TABLE[sendRecvInfo.dataType_] != dstSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] is not mate to dst slice size "
+                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] does not match dst slice size "
                 "[%llu], dataType is [%d].",
                 dstSlice.count_, dstSlice.size_, sendRecvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
@@ -852,8 +852,8 @@ HcclResult PreSyncInterThreads(
     CHK_PRT_RET(
         subThreads.size() == 0 || notifyIdxMainToSub.size() == 0,
         HCCL_ERROR(
-            "[AlgDataTransWrapper] [PreSyncInterThreads] subThreads size: [%zu], notifyIdxMainToSub size [%zu] "
-            "0 is not correct.",
+            "[AlgDataTransWrapper] [PreSyncInterThreads] subThreads size [%zu] or notifyIdxMainToSub size [%zu] "
+            "is 0, which is not correct.",
             subThreads.size(), notifyIdxMainToSub.size()),
         HcclResult::HCCL_E_INTERNAL);
     CHK_PRT_RET(
@@ -885,8 +885,8 @@ HcclResult PostSyncInterThreads(
     CHK_PRT_RET(
         subThreads.size() == 0 || notifyIdxSubToMain.size() == 0,
         HCCL_ERROR(
-            "[AlgDataTransWrapper] [PreSyncInterThreads] subThreads size: [%zu], notifyIdxSubToMain size [%zu] "
-            "0 is not correct.",
+            "[AlgDataTransWrapper] [PreSyncInterThreads] subThreads size [%zu] or notifyIdxSubToMain size [%zu] "
+            "is 0, which is not correct.",
             subThreads.size(), notifyIdxSubToMain.size()),
         HcclResult::HCCL_E_INTERNAL);
     CHK_PRT_RET(

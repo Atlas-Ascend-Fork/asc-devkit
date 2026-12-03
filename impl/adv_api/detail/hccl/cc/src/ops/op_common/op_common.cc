@@ -563,7 +563,7 @@ HcclResult HcclExecOp(
         }
         int result = sprintf_s(param.algName, sizeof(param.algName), "%s", algName.c_str());
         if (result <= 0) {
-            HCCL_ERROR("faled to fill param.algName");
+            HCCL_ERROR("[HcclExecOp] failed to fill param.algName, ret[%d]", result);
             return HCCL_E_INTERNAL;
         }
         if (resCtxHost->slaveThreadNum > 0) {
@@ -692,7 +692,7 @@ HcclResult AicpuKernelLaunch(HcclComm comm, OpParam& param, ThreadHandle unfoldT
         ret != ACL_SUCCESS,
         HCCL_ERROR(
             "[aclrtKernelArgsAppend]errNo[0x%016llx] args append failed, append size %u,"
-            "kernelName:%s",
+            " kernelName:%s",
             ret, paramSize, kernelName.c_str()),
         HCCL_E_RUNTIME);
     ret = aclrtKernelArgsFinalize(argsHandle);
@@ -745,7 +745,7 @@ HcclResult CaptureSlaveStreams(HcclComm comm, aclrtStream mainStream, const std:
     aclmdlRICaptureStatus captureStatus = aclmdlRICaptureStatus::ACL_MODEL_RI_CAPTURE_STATUS_NONE;
     aclError ret = aclmdlRICaptureGetInfo(mainStream, &captureStatus, &rtModel);
     if (ret == ACL_ERROR_RT_FEATURE_NOT_SUPPORT) {
-        HCCL_WARNING("[%s]Stream capture not support.", __func__);
+        HCCL_WARNING("[%s]Stream capture is not supported.", __func__);
         return HCCL_SUCCESS;
     } else {
         CHK_PRT_RET(
@@ -1413,7 +1413,7 @@ HcclResult RegGraphModeBuffers(
         return HcclResult::HCCL_E_INTERNAL;
     }
 
-    HCCL_INFO("[RegGraphModeBuffers] graph mode regstry remote buuffer");
+    HCCL_INFO("[RegGraphModeBuffers] graph mode registry remote buffer");
     if (param.inputPtr != nullptr && param.inputSize != 0) {
         HcclMemHandle inputHandle = nullptr;
         CHK_RET(HcclRegstryBuff(comm, inputBuffTag, param.inputPtr, param.inputSize, &inputHandle));
@@ -2907,7 +2907,7 @@ HcclResult SetCommEngine(OpParam& param)
 HcclResult SingleRankProc(const OpParam& param)
 {
     if (param.opType == HcclCMDType::HCCL_CMD_SEND || param.opType == HcclCMDType::HCCL_CMD_RECEIVE) {
-        HCCL_WARNING("[%s] ranksize == 1 is not support BATCHSENDRECV SEND RECV", __func__);
+        HCCL_WARNING("[%s] ranksize == 1 does not support BATCHSENDRECV/SEND/RECV", __func__);
         return HcclResult::HCCL_SUCCESS;
     }
     if (param.inputPtr == param.outputPtr) {

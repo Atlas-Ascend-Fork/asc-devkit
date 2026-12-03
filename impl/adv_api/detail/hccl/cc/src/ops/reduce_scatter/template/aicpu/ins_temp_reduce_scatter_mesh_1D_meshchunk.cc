@@ -22,7 +22,9 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::CalcRes(
     HcclComm comm, const OpParam& param, const TopoInfoWithNetLayerDetails* topoInfo,
     AlgResourceRequest& resourceRequest)
 {
-    CHK_PRT_RET(templateRankSize_ < 2, HCCL_ERROR("MeshChunk requires at least two ranks"), HCCL_E_PARA);
+    CHK_PRT_RET(
+        templateRankSize_ < 2,
+        HCCL_ERROR("MeshChunk requires at least two ranks, templateRankSize_[%u]", templateRankSize_), HCCL_E_PARA);
     u32 threadNum = templateRankSize_ > 1 ? templateRankSize_ - 1 : 1;
     resourceRequest.slaveThreadNum = threadNum - 1;
     const u32 NOTIFY_NUM_PER_SLAVE_THREAD = 2;
@@ -66,7 +68,12 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::CalcSliceInfoVec(const u64& data
     CHK_PRT_RET(
         (sliceInfoVec[templateRankSize_ - 1][0].offset + sliceInfoVec[templateRankSize_ - 1][0].size !=
          dataSize * templateRankSize_),
-        HCCL_ERROR("[CollAlgFactory] Rank [%d], SliceInfo calculation error!", myRank_), HcclResult::HCCL_E_INTERNAL);
+        HCCL_ERROR(
+            "[CollAlgFactory] Rank [%d], SliceInfo calculation error, offset+size[%llu], expected[%llu]", myRank_,
+            static_cast<unsigned long long>(
+                sliceInfoVec[templateRankSize_ - 1][0].offset + sliceInfoVec[templateRankSize_ - 1][0].size),
+            static_cast<unsigned long long>(dataSize * templateRankSize_)),
+        HcclResult::HCCL_E_INTERNAL);
 
     return HcclResult::HCCL_SUCCESS;
 }
@@ -79,7 +86,11 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::KernelRun(
     count_ = tempAlgParams.count;
     dataType_ = param.DataDes.dataType;
     CHK_PRT_RET(
-        static_cast<u32>(dataType_) >= HCCL_DATA_TYPE_RESERVED, HCCL_ERROR("Invalid MeshChunk datatype"), HCCL_E_PARA);
+        static_cast<u32>(dataType_) >= HCCL_DATA_TYPE_RESERVED,
+        HCCL_ERROR(
+            "Invalid MeshChunk datatype[%u], valid range [0, %u)", static_cast<u32>(dataType_),
+            static_cast<u32>(HCCL_DATA_TYPE_RESERVED)),
+        HCCL_E_PARA);
     dataTypeSize_ = DATATYPE_SIZE_TABLE[dataType_];
     CHK_RET(PrepareSlicesAndValidate(tempAlgParams, templateResource));
     CHK_RET(GetAlgRank(myRank_, subCommRanks_[0], rankIdx_));
@@ -129,11 +140,20 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::PrepareSlicesAndValidate(
     u64 total = 0;
     for (auto size : chunkSizes_) {
         CHK_PRT_RET(
-            size % dataTypeSize_ != 0 || size > processSize_ - total, HCCL_ERROR("Invalid MeshChunk chunk size"),
+            size % dataTypeSize_ != 0 || size > processSize_ - total,
+            HCCL_ERROR(
+                "Invalid MeshChunk chunk size[%llu], dataTypeSize[%llu], remaining[%llu]",
+                static_cast<unsigned long long>(size), static_cast<unsigned long long>(dataTypeSize_),
+                static_cast<unsigned long long>(processSize_ - total)),
             HCCL_E_PARA);
         total += size;
     }
-    CHK_PRT_RET(total != processSize_, HCCL_ERROR("MeshChunk length is not conserved"), HCCL_E_PARA);
+    CHK_PRT_RET(
+        total != processSize_,
+        HCCL_ERROR(
+            "MeshChunk length is not conserved, total[%llu], expected[%llu]", static_cast<unsigned long long>(total),
+            static_cast<unsigned long long>(processSize_)),
+        HCCL_E_PARA);
 
     // Validate all address arithmetic before PreCopy or any remote task is submitted.
     auto checkSpan = [](const void* base, u64 offset, u64 stride, u64 steps, u64 size) {
@@ -163,7 +183,13 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::PrepareSlicesAndValidate(
     CHK_PRT_RET(
         !checkSpan(
             params.buffInfo.inputPtr, lastInputOffset, params.inputRepeatStride, params.repeatNum - 1, processSize_),
-        HCCL_ERROR("MeshChunk repeat offset overflow"), HCCL_E_PARA);
+        HCCL_ERROR(
+            "MeshChunk repeat offset overflow, base[%p], lastInputOffset[%llu], repeatStride[%llu], steps[%llu], "
+            "size[%llu]",
+            params.buffInfo.inputPtr, static_cast<unsigned long long>(lastInputOffset),
+            static_cast<unsigned long long>(params.inputRepeatStride),
+            static_cast<unsigned long long>(params.repeatNum - 1), static_cast<unsigned long long>(processSize_)),
+        HCCL_E_PARA);
     for (auto rank : subCommRanks_[0]) {
         if (rank == myRank_) {
             continue;

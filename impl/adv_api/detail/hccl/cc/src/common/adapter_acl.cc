@@ -80,7 +80,7 @@ HcclResult haclrtGetCaptureInfo(aclrtStream stream, aclmdlRICaptureStatus& captu
     aclmdlRI rtModel = nullptr;
     aclError ret = aclmdlRICaptureGetInfo(stream, &captureStatus, &rtModel);
     if (ret == ACL_ERROR_RT_FEATURE_NOT_SUPPORT) {
-        HCCL_WARNING("[%s]Stream capture does not support!", __func__);
+        HCCL_WARNING("[%s]Stream capture is not supported!", __func__);
         return HCCL_SUCCESS;
     } else {
         CHK_PRT_RET(
@@ -159,7 +159,7 @@ HcclResult haclrtMemcpy(void* dst, size_t destMax, const void* src, size_t count
     aclError ret = aclmdlRICaptureThreadExchangeMode(&mode);
     HCCL_DEBUG("Call aclmdlRICaptureThreadExchangeMode mode before: %d, ret: %d", mode, ret);
     if (ret == ACL_ERROR_RT_FEATURE_NOT_SUPPORT) {
-        HCCL_WARNING("[haclrtMemcpy]aclmdlRICaptureThreadExchangeMode not support!");
+        HCCL_WARNING("[haclrtMemcpy]aclmdlRICaptureThreadExchangeMode is not supported!");
     } else {
         CHK_PRT_RET(
             ret != ACL_SUCCESS,
@@ -193,7 +193,7 @@ HcclResult haclrtMemcpy(void* dst, size_t destMax, const void* src, size_t count
     ret = aclmdlRICaptureThreadExchangeMode(&mode);
     HCCL_DEBUG("Call aclmdlRICaptureThreadExchangeMode mode before: %d, ret: %d", mode, ret);
     if (ret == ACL_ERROR_RT_FEATURE_NOT_SUPPORT) {
-        HCCL_WARNING("[haclrtMemcpy]aclmdlRICaptureThreadExchangeMode not support!");
+        HCCL_WARNING("[haclrtMemcpy]aclmdlRICaptureThreadExchangeMode is not supported!");
     } else {
         CHK_PRT_RET(
             ret != ACL_SUCCESS,

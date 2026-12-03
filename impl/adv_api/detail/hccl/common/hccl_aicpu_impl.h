@@ -526,7 +526,7 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, co
     ++curMsgPosition_[0U];
     ASCENDC_HCCL_API_ASSERT(
         curMsgPosition_[0U] < HCCL_MSG_CNT, { return INVALID_HANDLE_ID; },
-        "Message amount exceeds the maximum value when prepare.");
+        "Message amount[%u] exceeds the maximum value[%u] when prepare.", curMsgPosition_[0U], HCCL_MSG_CNT);
     return handleId;
 #else
     HcclHandle handleId = ++curHandleId_;
@@ -547,7 +547,7 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, co
     ++curMsgPosition_[queId];
     ASCENDC_HCCL_API_ASSERT(
         curMsgPosition_[queId] < HCCL_MSG_CNT, { return INVALID_HANDLE_ID; },
-        "Message amount exceeds the maximum value when prepare.");
+        "Message amount[%u] exceeds the maximum value[%u] when prepare.", curMsgPosition_[queId], HCCL_MSG_CNT);
     return handleId;
 #endif
 }
@@ -598,7 +598,7 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, co
     ++(curMsgPosition_[queId]);
     ASCENDC_HCCL_API_ASSERT(
         curMsgPosition_[queId] < HCCL_MSG_CNT, { return INVALID_HANDLE_ID; },
-        "Message amount exceeds the maximum value when prepare.");
+        "Message amount[%u] exceeds the maximum value[%u] when prepare.", curMsgPosition_[queId], HCCL_MSG_CNT);
     return handleId;
 }
 
@@ -633,7 +633,7 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
             ++(curMsgPosition_[idx]);
             ASCENDC_HCCL_API_ASSERT(
                 curMsgPosition_[idx] < HCCL_MSG_CNT, { return; },
-                "Message amount exceeds the maximum value when finalize.");
+                "Message amount[%u] exceeds the maximum value[%u] when finalize.", curMsgPosition_[idx], HCCL_MSG_CNT);
         }
     }
 }
@@ -836,7 +836,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
 #endif
         ++(curMsgPosition_[0U]);
         ASCENDC_HCCL_API_ASSERT(
-            curMsgPosition_[0U] < HCCL_MSG_CNT, { return; }, "Message amount exceeds the maximum value when finalize.");
+            curMsgPosition_[0U] < HCCL_MSG_CNT, { return; },
+            "Message amount[%u] exceeds the maximum value[%u] when finalize.", curMsgPosition_[0U], HCCL_MSG_CNT);
         return;
     }
 
@@ -867,7 +868,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
         ResetFinishedTurnCnt();
         ++(curMsgPosition_[0U]);
         ASCENDC_HCCL_API_ASSERT(
-            curMsgPosition_[0U] < HCCL_MSG_CNT, { return; }, "Message amount exceeds the maximum value when finalize.");
+            curMsgPosition_[0U] < HCCL_MSG_CNT, { return; },
+            "Message amount[%u] exceeds the maximum value[%u] when finalize.", curMsgPosition_[0U], HCCL_MSG_CNT);
     }
     if (workingFlag_) {
 #if !defined(__NPU_ARCH__) || __NPU_ARCH__ != 3510

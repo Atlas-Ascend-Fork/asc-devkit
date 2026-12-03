@@ -111,7 +111,8 @@ HcclResult InsTempReduceScatterMesh1D::PostCopy(
     if (iter != subCommRanks_[0].end()) {
         rankIdx = std::distance(subCommRanks_[0].begin(), iter);
     } else {
-        HCCL_ERROR("[InsTempReduceScatterMesh1D][PostCopy] subCommRanks_ or myRank_ is error.");
+        HCCL_ERROR(
+            "[InsTempReduceScatterMesh1D][PostCopy] myRank_ is not found in subCommRanks_, myRank_[%u]", myRank_);
         return HCCL_E_INTERNAL;
     }
     // 如果是单算子模式, 并且是最后一步算子，需要将数据从 cclBuffer 拷贝到 userOut

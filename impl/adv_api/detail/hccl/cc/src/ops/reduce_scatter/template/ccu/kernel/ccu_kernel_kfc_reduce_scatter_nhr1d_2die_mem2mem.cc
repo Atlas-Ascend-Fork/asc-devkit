@@ -121,7 +121,7 @@ CcuResult DoRepeatWriteReduceSlices(
 
     auto toRankIt = ctx.rank2ChannelIdx->find(toRank);
     if (toRankIt == ctx.rank2ChannelIdx->end()) {
-        HCCL_ERROR("[CcuKfcReduceScatterNHR1D2Die] rank2ChannelIdx not find toRank key [%u]", toRank);
+        HCCL_ERROR("[CcuKfcReduceScatterNHR1D2Die] toRank key [%u] not found in rank2ChannelIdx", toRank);
         return CCU_E_PARA;
     }
     const u32& toRankIdx = toRankIt->second;
@@ -181,14 +181,15 @@ CcuResult DoRepeatReduceScatterNHRSingleStep(
 {
     auto toRankIt = ctx.rank2ChannelIdx->find(nhrStepInfo.toRank);
     if (toRankIt == ctx.rank2ChannelIdx->end()) {
-        HCCL_ERROR("[CcuKfcReduceScatterNHR1D2Die] rank2ChannelIdx not find toRank key [%u]", nhrStepInfo.toRank);
+        HCCL_ERROR("[CcuKfcReduceScatterNHR1D2Die] toRank key [%u] not found in rank2ChannelIdx", nhrStepInfo.toRank);
         return CCU_E_PARA;
     }
     const u32& toRankIdx = toRankIt->second;
 
     auto fromRankIt = ctx.rank2ChannelIdx->find(nhrStepInfo.fromRank);
     if (fromRankIt == ctx.rank2ChannelIdx->end()) {
-        HCCL_ERROR("[CcuKfcReduceScatterNHR1D2Die] rank2ChannelIdx not find fromRank key [%u]", nhrStepInfo.fromRank);
+        HCCL_ERROR(
+            "[CcuKfcReduceScatterNHR1D2Die] fromRank key [%u] not found in rank2ChannelIdx", nhrStepInfo.fromRank);
         return CCU_E_PARA;
     }
     const u32& fromRankIdx = fromRankIt->second;

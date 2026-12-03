@@ -32,11 +32,11 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::CalcRes(
     level1ChannelNumPerRank_ = level1Channels.empty() ? 0 : CalcChannelsPerRank(level1Channels);
     channelsPerRank_ = level0ChannelNumPerRank_ + level1ChannelNumPerRank_;
     std::vector<HcclChannelDesc> mergedChannels;
-    HCCL_INFO("level0Channels[%d]level1Channels[%d]\n", level0Channels.size(), level1Channels.size());
+    HCCL_INFO("level0Channels[%zu]level1Channels[%zu]", level0Channels.size(), level1Channels.size());
     mergedChannels.insert(mergedChannels.end(), level0Channels.begin(), level0Channels.end());
     mergedChannels.insert(mergedChannels.end(), level1Channels.begin(), level1Channels.end());
     resourceRequest.channels.push_back(mergedChannels);
-    HCCL_INFO("mergedChannels[%d]\n", mergedChannels.size());
+    HCCL_INFO("mergedChannels[%zu]", mergedChannels.size());
     channelsSize = mergedChannels.size();
 
     if (subCommRanks_.size() <= COMM_LEVEL0) {
@@ -69,7 +69,7 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::CalcDataSplitByPortGroup(
     std::vector<u64>& elemCountOut, std::vector<u64>& sizeOut, std::vector<u64>& elemOffset)
 {
     HCCL_INFO(
-        "[InsTempAllGatherMesh1D1DZAxisDetour][CalcDataSplitByPortGroup] Run Start[%u][%u][%f]\n",
+        "[InsTempAllGatherMesh1D1DZAxisDetour][CalcDataSplitByPortGroup] Run Start[%u][%u][%f]",
         level0ChannelNumPerRank_, level1ChannelNumPerRank_, level0DataRatio_);
     return CalcDataSplitByPortGroupZAxisDetour(
         totalDataCount, dataTypeSize, channels, elemCountOut, sizeOut, elemOffset, level0ChannelNumPerRank_,
@@ -111,15 +111,15 @@ u64 InsTempAllGatherMesh1D1DZAxisDetour::CalcSliceSizeForChannel(
     u32 myAlgRank, u32 connectedAlgRank, bool dmaRead) const
 {
     u64 sliceSize = tempAlgParams_.sliceSize;
-    HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%u]\n", sliceSize);
+    HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%u]", sliceSize);
     if (dmaRead) {
         if (tempAlgParams_.tailSize != 0 && connectedAlgRank == templateRankSize_ - 1) {
             sliceSize = tempAlgParams_.tailSize;
-            HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%u]\n", sliceSize);
+            HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%u]", sliceSize);
         }
     } else if (tempAlgParams_.tailSize != 0 && myAlgRank == templateRankSize_ - 1) {
         sliceSize = tempAlgParams_.tailSize;
-        HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%u]\n", sliceSize);
+        HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%u]", sliceSize);
     }
     return sliceSize;
 }
@@ -167,7 +167,7 @@ void InsTempAllGatherMesh1D1DZAxisDetour::BuildDataSlicesForChannel(
             myRank_, connectedRank, rpt, rxOutOffset, sizeOut_[idx], elemCountOut_[idx]);
         HCCL_DEBUG(
             "[InsTempAllGatherMesh1D1DZAxisDetour][RunAllGatherMesh] rankId [%d] connectedRank [%d] rpt [%d] "
-            "rxDrcSlices: "
+            "rxDstSlices: "
             "offset[%llu] sliceSize[%llu] count[%llu].",
             myRank_, connectedRank, rpt, rxSrcOffset, sizeOut_[idx], elemCountOut_[idx]);
     }
@@ -200,7 +200,7 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::ProcessSingleChannel(
     u32 connectedRank = mergedChannels[threadIdx].remoteRank;
     const std::vector<ChannelInfo>& curChannels = channels.at(connectedRank);
     channelsPerRank_ = curChannels.size();
-    HCCL_INFO("[RunAllGatherMesh]channelsPerRank_[%u]\n", channelsPerRank_);
+    HCCL_INFO("[RunAllGatherMesh]channelsPerRank_[%u]", channelsPerRank_);
     u32 idx = (channelsPerRank_ == 0) ? 0 : (threadIdx % channelsPerRank_);
     u32 connectedAlgRank = 0;
     CHK_RET(GetAlgRank(connectedRank, subCommRanks_[0], connectedAlgRank));
@@ -209,7 +209,7 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::ProcessSingleChannel(
         myRank_, connectedRank, connectedAlgRank);
     u64 sliceSize = CalcSliceSizeForChannel(myAlgRank, connectedAlgRank, dmaRead);
     u64 sliceCount = sliceSize / dataTypeSize;
-    HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] silceCount[%u]\n", sliceCount);
+    HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceCount[%u]", sliceCount);
     elemCountOut_.clear();
     sizeOut_.clear();
     elemOffset_.clear();
@@ -318,7 +318,7 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::RunAllGatherMesh(
          tempAlgParams_.buffInfo.outBuffType != BufferType::HCCL_BUFFER);
     std::vector<ChannelInfo> mergedChannels = PrepareMergedChannels(channels);
     u32 threadNum = mergedChannels.size();
-    HCCL_DEBUG("threadNum %u\n", threadNum);
+    HCCL_DEBUG("threadNum %u", threadNum);
     for (u32 threadIdx = 0; threadIdx < threadNum; threadIdx++) {
         CHK_RET(ProcessSingleChannel(threadIdx, myAlgRank, dmaRead, dataTypeSize, threads, channels, mergedChannels));
     }

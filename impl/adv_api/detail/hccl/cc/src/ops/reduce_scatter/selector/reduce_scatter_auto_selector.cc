@@ -403,7 +403,7 @@ SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoCcuScheduleMesh1D(
     }
     if (dataSize * ratio >= RS_M2M_1D_MAX_DATA_SIZE) {
         HCCL_DEBUG(
-            "[ReduceScatterAutoSelector] dataSize[%lu] * ratio[%f] >= MAX_DATA_SIZE[%lu].", dataSize, ratio,
+            "[ReduceScatterAutoSelector] dataSize[%lu] bytes * ratio[%f] >= MAX_DATA_SIZE[%lu] bytes.", dataSize, ratio,
             RS_M2M_1D_MAX_DATA_SIZE);
         return SelectorStatus::NOT_MATCH;
     }
@@ -502,7 +502,7 @@ SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoAicpu(
     u64 dataSize = opParam.DataDes.count * perDataSize;
     double ratio;
     if (topoInfo->userRankSize == 0) {
-        HCCL_WARNING("[ReduceScatterAutoSelector]the selector is not set userRankSize]");
+        HCCL_WARNING("[ReduceScatterAutoSelector] userRankSize is not set.");
         ratio = 1;
     } else {
         ratio = (DEFAULT_RANK_SIZE / topoInfo->userRankSize) * (DEFAULT_RANK_SIZE / topoInfo->userRankSize);

@@ -127,7 +127,7 @@ uint32_t UpdateMc2InitTiling(uint64_t initTilingAddr, uint64_t ccTilingAddr)
     ASCENDC_HOST_ASSERT(tilingInner != nullptr, return EXIT_FAILURE, "tilingInner must not be nullptr.");
     uint32_t& cnt = tilingInner->mc2HcommCnt;
     ASCENDC_HOST_ASSERT(
-        cnt < MAX_CC_TILING_NUM, return EXIT_FAILURE, "mc2HcommCnt(%u) must be less than or equal %u.", cnt + 1U,
+        cnt < MAX_CC_TILING_NUM, return EXIT_FAILURE, "mc2HcommCnt(%u) must be less than or equal to %u.", cnt + 1U,
         MAX_CC_TILING_NUM);
     tilingInner->offset[cnt] = static_cast<uint32_t>(ccTilingAddr - initTilingAddr);
     TILING_LOG_INFO(
@@ -194,13 +194,13 @@ uint32_t Mc2CcTilingConfig::GetTiling(::Mc2InitTiling& tiling)
 
 uint32_t Mc2CcTilingConfig::GetTiling(::Mc2CcTiling& tiling)
 {
-    ASCENDC_HOST_ASSERT(impl_.initTilingAddr_ != 0, return EXIT_FAILURE, "must be set Mc2InitTiling first.");
+    ASCENDC_HOST_ASSERT(impl_.initTilingAddr_ != 0, return EXIT_FAILURE, "Mc2InitTiling must be set first.");
     ASCENDC_HOST_ASSERT(
         impl_.groupName_.length() <= GROUP_NAME_SIZE, return EXIT_FAILURE,
-        "groupName(%s) must be less than or equal %u.", impl_.groupName_.c_str(), GROUP_NAME_SIZE);
+        "groupName(%s) must be less than or equal to %u.", impl_.groupName_.c_str(), GROUP_NAME_SIZE);
     ASCENDC_HOST_ASSERT(
         impl_.algConfig_.length() <= ALG_CONFIG_SIZE, return EXIT_FAILURE,
-        "algConfig(%s) must be less than or equal %u.", impl_.algConfig_.c_str(), ALG_CONFIG_SIZE);
+        "algConfig(%s) must be less than or equal to %u.", impl_.algConfig_.c_str(), ALG_CONFIG_SIZE);
     bool isValid = (0 < impl_.opType_) && (impl_.opType_ < static_cast<uint8_t>(HcclCMDType::HCCL_CMD_ALL));
     ASCENDC_HOST_ASSERT(
         isValid, return EXIT_FAILURE, "opType(%u) must be less than %u, and not 0.", impl_.opType_,
@@ -252,7 +252,7 @@ uint32_t Mc2CcTilingConfig::SetOpType(uint32_t opType)
 uint32_t Mc2CcTilingConfig::SetGroupName(const std::string& groupName)
 {
     ASCENDC_HOST_ASSERT(
-        groupName.length() <= GROUP_NAME_SIZE, return EXIT_FAILURE, "groupName(%s) must be less than or equal %u.",
+        groupName.length() <= GROUP_NAME_SIZE, return EXIT_FAILURE, "groupName(%s) must be less than or equal to %u.",
         groupName.c_str(), GROUP_NAME_SIZE);
     impl_.groupName_ = groupName;
     return EXIT_SUCCESS;
@@ -261,7 +261,7 @@ uint32_t Mc2CcTilingConfig::SetGroupName(const std::string& groupName)
 uint32_t Mc2CcTilingConfig::SetAlgConfig(const std::string& algConfig)
 {
     ASCENDC_HOST_ASSERT(
-        algConfig.length() <= ALG_CONFIG_SIZE, return EXIT_FAILURE, "algConfig(%s) must be less than or equal %u.",
+        algConfig.length() <= ALG_CONFIG_SIZE, return EXIT_FAILURE, "algConfig(%s) must be less than or equal to %u.",
         algConfig.c_str(), ALG_CONFIG_SIZE);
     impl_.algConfig_ = algConfig;
     return EXIT_SUCCESS;
@@ -300,7 +300,7 @@ uint32_t Mc2CcTilingConfig::SetStepSize(uint8_t stepSize)
 uint32_t Mc2CcTilingConfig::SetSkipLocalRankCopy(uint8_t skipLocalRankCopy)
 {
     ASCENDC_HOST_ASSERT(
-        skipLocalRankCopy <= 1, return EXIT_FAILURE, "skipLocalRankCopy(%u) must be less than or equal 1.",
+        skipLocalRankCopy <= 1, return EXIT_FAILURE, "skipLocalRankCopy(%u) must be less than or equal to 1.",
         skipLocalRankCopy);
     impl_.skipLocalRankCopy_ = skipLocalRankCopy;
     return EXIT_SUCCESS;
@@ -309,7 +309,7 @@ uint32_t Mc2CcTilingConfig::SetSkipLocalRankCopy(uint8_t skipLocalRankCopy)
 uint32_t Mc2CcTilingConfig::SetSkipBufferWindowCopy(uint8_t skipBufferWindowCopy)
 {
     ASCENDC_HOST_ASSERT(
-        skipBufferWindowCopy <= 2, return EXIT_FAILURE, "skipBufferWindowCopy(%u) must be less than or equal 2.",
+        skipBufferWindowCopy <= 2, return EXIT_FAILURE, "skipBufferWindowCopy(%u) must be less than or equal to 2.",
         skipBufferWindowCopy);
     impl_.skipBufferWindowCopy_ = skipBufferWindowCopy;
     return EXIT_SUCCESS;
@@ -318,7 +318,7 @@ uint32_t Mc2CcTilingConfig::SetSkipBufferWindowCopy(uint8_t skipBufferWindowCopy
 uint32_t Mc2CcTilingConfig::SetDebugMode(uint8_t debugMode)
 {
     bool ret = (1 <= debugMode && debugMode <= 4) || (debugMode >= 250);
-    ASCENDC_HOST_ASSERT(ret, return EXIT_FAILURE, "debugMode(%u) only support [1,4] or [250,255].", debugMode);
+    ASCENDC_HOST_ASSERT(ret, return EXIT_FAILURE, "debugMode(%u) only supports [1,4] or [250,255].", debugMode);
     impl_.debugMode_ = debugMode;
     return EXIT_SUCCESS;
 }

@@ -243,7 +243,7 @@ HcclResult AutoSelectorBase::CheckHostDPUOnly(
                     hostDPU = true;
                 } else if (endPointDesc.loc.locType == ENDPOINT_LOC_TYPE_DEVICE) {
                     HCCL_INFO(
-                        "Not using hostdpu because there is links on device in netLayer[%u] in endPointIdx[%u]",
+                        "Not using hostdpu because there are links on device in netLayer[%u] in endPointIdx[%u]",
                         netLayer, endPointIdx);
                     return HCCL_SUCCESS;
                 }
@@ -436,7 +436,7 @@ bool AutoSelectorBase::IsInputOutputOverlap(const OpParam& opParam) const
             inputStart, inputEnd, outputStart, outputEnd),
         true);
 
-    HCCL_DEBUG("[Algo][AutoSelectorBase][IsInputOutputOverlap]No overlap between input and output memory.");
+    HCCL_DEBUG("[Algo][AutoSelectorBase][IsInputOutputOverlap] No overlap between input and output memory.");
     return false;
 }
 

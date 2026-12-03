@@ -197,7 +197,7 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::I
 
     isInited_ = true;
     KERNEL_LOG(
-        KERNEL_INFO, "ApiClient InitInner rankId:%d, rankNum:%d, xnAddr:0x%llx, ckeAddr:0x%llx, ccuMsgExt:0x%llx/n",
+        KERNEL_INFO, "ApiClient InitInner rankId:%d, rankNum:%d, xnAddr:0x%llx, ckeAddr:0x%llx, ccuMsgExt:0x%llx",
         newCcuFlag_ ? hcclNewContext_->rankId : hcclContext_->rankId,
         newCcuFlag_ ? hcclNewContext_->rankSize : hcclContext_->rankNum, xnAddr, ckeAddr,
         reinterpret_cast<uint64_t>(ccuParam_.ccuMsgExt));
@@ -680,8 +680,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     handleNeedCommitCnt_[handleId]++;
     if (msgQueueIsAvailable_[globalCurResId_] == false) {
         KERNEL_LOG(
-            KERNEL_ERROR, "Call Commit failed, the %u th msg is not avaliable! handleId = %d", globalCurResId_,
-            handleId);
+            KERNEL_ERROR, "Call Commit failed, msg for globalResId %d is not available, handleId = %u.",
+            globalCurResId_, handleId);
         return;
     }
 
@@ -700,7 +700,7 @@ __aicore__ inline int32_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>
     }
     ASCENDC_HCCL_API_ASSERT(
         handleId < curHandleId_, { return HCCL_FAILED; },
-        "Call Wait failed,  handleId = %u is invalid please call Preapre Interface before Wait.", handleId);
+        "Call Wait failed,  handleId = %u is invalid please call Prepare Interface before Wait.", handleId);
     ASCENDC_HCCL_API_ASSERT(
         handleCommitCnt_[handleId] > 0, { return HCCL_FAILED; }, "Call Wait failed,  commitCnt [%u] is invalid.",
         handleCommitCnt_[handleId]);

@@ -121,7 +121,7 @@ HcclResult SetServerModuleInfo(HcclComm comm, TopoInfo* topoInfo, const std::uno
         if (moduleMap[i].size() != topoInfo->deviceNumPerModule) {
             topoInfo->multiModuleDiffDeviceNumMode = true;
         }
-        HCCL_INFO("module[%u] contains [%d]devices", i, moduleMap[i].size());
+        HCCL_INFO("module[%u] contains [%d] devices", i, moduleMap[i].size());
     }
 
     HCCL_RUN_INFO("different module contains different numbers of cards:[%d]", topoInfo->multiModuleDiffDeviceNumMode);
@@ -162,7 +162,7 @@ HcclResult SetSuperPodInfo(HcclComm comm, TopoInfo* topoInfo)
         std::vector<uint32_t> level1SizeListVector(level1SizeList, level1SizeList + level1RankListNum);
         CHK_RET(CalculateServersPerSuperPod(level0SizeListVector, level1SizeListVector, superPodToServerNum));
         for (uint32_t i = 0; i < superPodToServerNum.size(); i++) {
-            HCCL_DEBUG("[SetSuperPodInfo]superpod[%u]: severNum[%u]", i, superPodToServerNum[i]);
+            HCCL_DEBUG("[SetSuperPodInfo]superpod[%u]: serverNum[%u]", i, superPodToServerNum[i]);
         }
         topoInfo->serverNumPerSuperPod = superPodToServerNum[topoInfo->superPodIdx];
         HCCL_DEBUG(
@@ -197,7 +197,7 @@ HcclResult SetSuperPodInfo(HcclComm comm, TopoInfo* topoInfo)
         }
     }
     HCCL_RUN_INFO(
-        "[Set][SuperPodInfo]different surperPod contains different numbers of servers:[%d]",
+        "[Set][SuperPodInfo]different superPods contain different numbers of servers:[%d]",
         topoInfo->multiSuperPodDiffServerNumMode);
 
     // 跨超Server数非对称场景走NHR-HCF算法，该不存在server数不一致场景
@@ -346,7 +346,7 @@ HcclResult GetPairLinkCounter(HcclComm comm, TopoInfo* topoInfo, std::unordered_
                     // --- 在这里处理 currentLink ---
                     HCCL_DEBUG(
                         "Link[%u] found between srcRank[%u] and dstRank[%u]:"
-                        "LinkType: %u, srcEndpointDesc: %u, dstEndpointDesc: %u",
+                        " LinkType: %u, srcEndpointDesc: %u, dstEndpointDesc: %u",
                         i, srcRank, dstRank, currentLink.linkAttr.linkProtocol, currentLink.srcEndpointDesc,
                         currentLink.dstEndpointDesc);
                     // 可以将链路类型统计起来
@@ -1035,7 +1035,7 @@ HcclResult CalcLevel0MeshType(HcclComm comm, TopoInfoWithNetLayerDetails* topoIn
     }
     if (dieLinkCounter[0] == 0 || dieLinkCounter[1] == 0) {
         topoInfo->level0MeshType = Level0MeshType::SINGLE_DIE;
-        HCCL_INFO("[Topo][CalcLevel0MeshType] one of the die have 0 links. Level 0 is 1DieFullMesh.");
+        HCCL_INFO("[Topo][CalcLevel0MeshType] one of the dies has 0 links. Level 0 is 1DieFullMesh.");
         return HCCL_SUCCESS;
     }
     HCCL_INFO("[Topo][CalcLevel0MeshType] Level 0 is 2DieFullMesh.");
@@ -1079,7 +1079,7 @@ HcclResult IsLevel0PcieMix(HcclComm comm, TopoInfoWithNetLayerDetails* topoInfo)
             HCCL_INFO("[IsLevel0PcieMix]link[%u] protocol[%u]", i, srcProtocol);
             if (srcProtocol == COMM_PROTOCOL_PCIE) {
                 topoInfo->level0PcieMix = true;
-                HCCL_INFO("[IsLevel0PcieMix] Level 0 has PCIE protocal");
+                HCCL_INFO("[IsLevel0PcieMix] Level 0 has PCIE protocol");
                 return HCCL_SUCCESS;
             }
         }
