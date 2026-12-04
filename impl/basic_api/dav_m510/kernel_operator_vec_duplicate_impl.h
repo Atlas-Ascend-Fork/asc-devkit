@@ -29,7 +29,7 @@ constexpr __aicore__ inline void CheckDuplicateSupportedType()
         SupportType<
             T, bool, int8_t, uint8_t, fp4x2_e2m1_t, fp4x2_e1m2_t, hifloat8_t, fp8_e5m2_t, fp8_e4m3fn_t, fp8_e8m0_t,
             half, bfloat16_t, int16_t, uint16_t, int32_t, uint32_t, float, int64_t, uint64_t, complex32, complex64>(),
-        "Duplicate instr only support "
+        "Duplicate instr only supports "
         "bool/int8_t/uint8_t/fp4x2_e2m1_t/fp4x2_e1m2_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/"
         "fp8_e8m0_t/half/bfloat16_t/int16_t/uint16_t/int32_t/uint32_t/float/int64_t/uint64_t/complex32/"
         "complex64 type on current device");
@@ -40,7 +40,7 @@ constexpr __aicore__ inline void CheckDuplicateL0SupportedType()
 {
     static_assert(
         SupportType<T, half, bfloat16_t, int16_t, uint16_t, int32_t, uint32_t, float>(),
-        "Duplicate instr only support half/bfloat16_t/int16_t/uint16_t/int32_t/"
+        "Duplicate instr only supports half/bfloat16_t/int16_t/uint16_t/int32_t/"
         "uint32_t/float type on current device");
 }
 
@@ -77,7 +77,11 @@ __aicore__ inline void VecDupLevel0Template(
     const uint8_t repeatTime, const uint16_t dstBlockStride, const uint8_t dstRepeatStride)
 {
     if constexpr (isMaskBitMode) {
-        ASCENDC_ASSERT(maskCount == 0, "maskCount must be 0 when isMaskBitMode is true.");
+        ASCENDC_ASSERT(maskCount == 0, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "maskCount must be 0 when isMaskBitMode is true, got %llu.",
+                static_cast<unsigned long long>(maskCount));
+        });
     } else {
         ASCENDC_ASSERT(maskArray == nullptr, "maskArray must be nullptr when isMaskBitMode is false.");
     }

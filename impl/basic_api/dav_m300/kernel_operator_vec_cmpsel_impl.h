@@ -734,7 +734,13 @@ __aicore__ inline void VselImpl(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, __ubuf__ T* src1, SELMODE selMode, const uint64_t mask,
     const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Select supports half or float data and uint8_t, uint16_t, uint32_t, or uint64_t masks. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T>
@@ -832,7 +838,13 @@ __aicore__ inline void VselImpl(
     __ubuf__ T* dstLocal, __ubuf__ U* selMask, __ubuf__ T* src0Local, T src1Local, SELMODE selMode, const uint64_t mask,
     const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Select supports half or float data and uint8_t, uint16_t, uint32_t, or uint64_t masks. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T>
@@ -912,7 +924,13 @@ __aicore__ inline void VselImpl(
     __ubuf__ T* dstLocal, __ubuf__ U* selMask, __ubuf__ T* src0Local, __ubuf__ T* src1Local, SELMODE selMode,
     const uint64_t mask[], const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Select supports half or float data and uint8_t, uint16_t, uint32_t, or uint64_t masks. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T>
@@ -1031,7 +1049,13 @@ __aicore__ inline void VselImpl(
     __ubuf__ T* dstLocal, __ubuf__ U* selMask, __ubuf__ T* src0Local, T src1Local, SELMODE selMode,
     const uint64_t mask[], const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Select supports half or float data and uint8_t, uint16_t, uint32_t, or uint64_t masks. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T>
@@ -1118,21 +1142,39 @@ template <typename T, SELMODE selMode>
 __aicore__ inline void SelectCal(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, int32_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "SelectCal is unsupported on this device for all data types. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T, typename U>
 __aicore__ inline void SelectCal(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, int32_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "SelectCal is unsupported on this device for all data types. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T, typename U>
 __aicore__ inline void VselImpl(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, T src1, SELMODE selMode, uint32_t count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Select supports half or float data and uint8_t, uint16_t, uint32_t, or uint64_t masks. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T>
@@ -1224,7 +1266,13 @@ template <typename T, typename U>
 __aicore__ inline void VselImpl(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, __ubuf__ T* src1, SELMODE selMode, uint32_t count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Select supports half or float data and uint8_t, uint16_t, uint32_t, or uint64_t masks. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T>

@@ -782,7 +782,7 @@ __aicore__ inline void Transpose4DImpl(
     LocalTensor<T> stackBuffer = sharedTmpBuffer.ReinterpretCast<T>();
     ASCENDC_ASSERT((sharedTmpBuffer.GetSize() > 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "sharedTmpBuffer size must be > 0, current size is %llu",
+            KERNEL_ERROR, "sharedTmpBuffer size must be > 0, current size is %llu elements",
             static_cast<unsigned long long>(sharedTmpBuffer.GetSize()));
     });
 

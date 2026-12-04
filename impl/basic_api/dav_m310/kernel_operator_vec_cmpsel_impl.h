@@ -518,9 +518,8 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype selMask:  uint8_t / uint16_t / "
-            "uint32_t / uint64_t "
-            "Current template types: %s",
+            "Failed to check dtype in Select. Supported selMask types are uint8_t, uint16_t, uint32_t, "
+            "and uint64_t. Current template types: %s",
             __PRETTY_FUNCTION__);
     });
     uint32_t blockElm = ONE_BLK_SIZE / sizeof(half);
@@ -558,9 +557,8 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype selMask:  uint8_t / uint16_t / "
-            "uint32_t / uint64_t "
-            "Current template types: %s",
+            "Failed to check dtype in Select. Supported selMask types are uint8_t, uint16_t, uint32_t, "
+            "and uint64_t. Current template types: %s",
             __PRETTY_FUNCTION__);
     });
     uint32_t blockElm = ONE_BLK_SIZE / sizeof(float);
@@ -621,9 +619,8 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype selMask:  uint8_t / uint16_t / "
-            "uint32_t / uint64_t "
-            "Current template types: %s",
+            "Failed to check dtype in Select. Supported selMask types are uint8_t, uint16_t, uint32_t, "
+            "and uint64_t. Current template types: %s",
             __PRETTY_FUNCTION__);
     });
     __VEC_SCOPE__

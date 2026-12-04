@@ -239,8 +239,8 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, the supported dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t "
+            "Failed to check dtype in Select. The destination and both sources must share the same dtype, "
+            "half or float. The selMask dtype must be uint8_t, uint16_t, uint32_t, or uint64_t. "
             "Current template types: %s",
             __PRETTY_FUNCTION__);
     });
@@ -312,8 +312,8 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, the supported dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t "
+            "Failed to check dtype in Select. The destination and both sources must share the same dtype, "
+            "half or float. The selMask dtype must be uint8_t, uint16_t, uint32_t, or uint64_t. "
             "Current template types: %s",
             __PRETTY_FUNCTION__);
     });
@@ -330,8 +330,8 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, the supported dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t "
+            "Failed to check dtype in Select. The destination and both sources must share the same dtype, "
+            "half or float. The selMask dtype must be uint8_t, uint16_t, uint32_t, or uint64_t. "
             "Current template types: %s",
             __PRETTY_FUNCTION__);
     });

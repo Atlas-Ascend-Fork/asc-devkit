@@ -39,7 +39,13 @@ __aicore__ inline void DuplicateImpl(
     __ubuf__ T* dstLocal, const T& scalarValue, uint64_t mask, const uint8_t repeatTime, const uint16_t dstBlockStride,
     const uint8_t dstRepeatStride)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported on current device!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Duplicate supports half, float, int16_t, uint16_t, int32_t, and uint32_t. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 // Emit the original overloads with their existing vector scope and intrinsic order.
@@ -76,7 +82,13 @@ __aicore__ inline void DuplicateImpl(
     __ubuf__ T* dstLocal, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime,
     const uint16_t dstBlockStride, const uint8_t dstRepeatStride)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported on current device!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Duplicate supports half, float, int16_t, uint16_t, int32_t, and uint32_t. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_DUPLICATE_2(DataType, VectorType, MaskIntrinsic, ElementCount)                       \
@@ -113,7 +125,13 @@ ASC_M300_DEFINE_DUPLICATE_2(uint32_t, vector_u32, movp_b32, 8)
 template <typename T>
 __aicore__ inline void DuplicateImpl(__ubuf__ T* dstLocal, const T& scalarValue, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported on current device!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Duplicate supports half, float, int16_t, uint16_t, int32_t, and uint32_t. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_DUPLICATE_3(DataType, VectorType, ElementCount, MaskIntrinsic, NORM_B16Arg) \

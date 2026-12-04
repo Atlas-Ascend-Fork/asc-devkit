@@ -116,7 +116,7 @@ __aicore__ inline void Gather(
                                                      KERNEL_ERROR,
                                                      "Failed to check "
                                                      "srcBaseOffset value in Gather, it must be divisible by "
-                                                     "sizeof(T), current srcBaseOffset is %u, sizeof(T) is %u.\n",
+                                                     "sizeof(T), current srcBaseOffset is %u, sizeof(T) is %u.",
                                                      srcBaseOffset, sizeof(PrimType)));
 #endif
 #if ASCENDC_CPU_DEBUG
@@ -158,7 +158,7 @@ __aicore__ inline void Gather(
                                                      KERNEL_ERROR,
                                                      "Failed to check "
                                                      "srcBaseOffset value in Gather, it must be divisible by "
-                                                     "sizeof(T), current srcBaseOffset is %u, sizeof(T) is %u.\n",
+                                                     "sizeof(T), current srcBaseOffset is %u, sizeof(T) is %u.",
                                                      srcBaseOffset, sizeof(PrimType)));
 #endif
 #if ASCENDC_CPU_DEBUG

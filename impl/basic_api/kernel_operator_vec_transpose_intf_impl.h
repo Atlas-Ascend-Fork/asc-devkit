@@ -74,13 +74,13 @@ __aicore__ inline void CheckTransDataTo5HDParams(const TransDataTo5HDParams& nch
         (SupportType<PrimType, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float>()),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current api support dtype is "
-                          "int8_t / uint8_t / int16_t / uint16_t / half / bfloat16_t / int32_t / uint32_t / float.\n"));
+                          "int8_t / uint8_t / int16_t / uint16_t / half / bfloat16_t / int32_t / uint32_t / float."));
 #else
     ASCENDC_DEBUG_ASSERT(
         (SupportType<PrimType, int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float>()),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current api support dtype is "
-                          "int8_t / uint8_t / int16_t / uint16_t / half / int32_t / uint32_t / float.\n"));
+                          "int8_t / uint8_t / int16_t / uint16_t / half / int32_t / uint32_t / float."));
 #endif
     // dstHighHalf/srcHighHalf only valid for int8_t/uint8_t
     if constexpr (!SupportType<PrimType, int8_t, uint8_t>()) {

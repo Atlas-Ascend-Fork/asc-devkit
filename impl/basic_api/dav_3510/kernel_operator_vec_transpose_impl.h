@@ -760,7 +760,7 @@ __aicore__ inline void Transpose4DImpl(
     static_assert((SupportBytes<PrimT<T>, 1, 2, 4>()), "Transpose only supports type fp4/b8/b16/b32 on current device");
     ASCENDC_ASSERT((sharedTmpBuffer.GetSize() > 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "sharedTmpBuffer size must be > 0, current size is %llu",
+            KERNEL_ERROR, "sharedTmpBuffer size must be > 0, current size is %llu elements",
             static_cast<unsigned long long>(sharedTmpBuffer.GetSize()));
     });
     using Transpose4DType = typename ExtractTransposeTypeBySize<sizeof(PrimT<T>)>::T;

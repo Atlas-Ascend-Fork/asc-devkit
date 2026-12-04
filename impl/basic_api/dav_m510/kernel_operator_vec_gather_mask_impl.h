@@ -357,16 +357,16 @@ __aicore__ inline void GatherMaskCal(
 {
     static_assert(
         SupportType<T, half, int16_t, uint16_t, int32_t, uint32_t, float, uint8_t, int8_t, bfloat16_t>(),
-        "GatherMask only support half/int16_t/uint16_t/int32_t/uint32_t/float/bfloat16_t/int8_t/uint8_t"
+        "GatherMask only supports half/int16_t/uint16_t/int32_t/uint32_t/float/bfloat16_t/int8_t/uint8_t "
         "data type on current device");
     static_assert(
         SupportType<U, uint8_t, uint16_t, uint32_t>(),
-        "GatherMask only support uint8_t/uint16_t/uint32_t pattern type on current device");
+        "GatherMask only supports uint8_t/uint16_t/uint32_t pattern type on current device");
     static_assert(
         (sizeof(T) == 1 && IsSameType<U, uint8_t>::value) || (sizeof(T) == 2 && IsSameType<U, uint16_t>::value) ||
             (sizeof(T) == 4 && IsSameType<U, uint32_t>::value),
-        "GatherMask only support int8_t/uint8_t data type with uint8_t pattern type, or"
-        "GatherMask only support half/int16_t/uint16_t/bfloat16_t data type with uint16_t pattern type, or"
+        "GatherMask only supports int8_t/uint8_t data type with uint8_t pattern type, or "
+        "half/int16_t/uint16_t/bfloat16_t data type with uint16_t pattern type, or "
         "int32_t/uint32_t/float data type with uint32_t pattern type on current device");
     if (reduceMode) {
         GatherMaskReduce<T, U>(dst, src0, src1, mask, reducev2Params, rsvdCnt);

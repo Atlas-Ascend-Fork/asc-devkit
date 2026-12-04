@@ -25,7 +25,8 @@
 namespace AscendC {
 __aicore__ inline int64_t GetGatherMaskRemainCountImpl()
 {
-    ASCENDC_ASSERT((false), "unsupported GetGatherMaskRemainCount on current device");
+    ASCENDC_ASSERT(
+        (false), { KERNEL_LOG(KERNEL_ERROR, "GetGatherMaskRemainCount is not supported on current device."); });
     return 0;
 }
 
@@ -247,7 +248,10 @@ __aicore__ inline void GatherMaskCal(
     } else if (src1Pattern == 7) {
         GatherMaskAll(dst, src0, reduceMode, mask, reducev2Params, rsvdCnt);
     } else {
-        ASCENDC_ASSERT((false), "GatherMask Pattern can only be 1~7");
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR, "GatherMask pattern must be in [1, 7], got %u.", static_cast<unsigned int>(src1Pattern));
+        });
     }
 }
 

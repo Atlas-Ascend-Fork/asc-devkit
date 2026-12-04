@@ -410,7 +410,7 @@ __aicore__ inline void GatherImpl(
     __ubuf__ T* dst, __ubuf__ T* src, __ubuf__ uint32_t* srcOffsetLocal, const uint32_t srcLength,
     const uint32_t srcBaseOffset, const uint64_t mask, const uint8_t repeatTime, const uint16_t& dstRepStride)
 {
-    static_assert(SupportBytes<T, 2, 4, 8>(), "Gather only support type b16/b32/b64 on current device");
+    static_assert(SupportBytes<T, 2, 4, 8>(), "Gather only supports type b16/b32/b64 on current device");
 
     uint8_t newRepeatTimes = repeatTime;
     bool isNormalMode = !Internal::IsCounterMode();
@@ -460,7 +460,7 @@ __aicore__ inline void GatherImpl(
     __ubuf__ T* dst, __ubuf__ T* src, __ubuf__ uint32_t* srcOffsetLocal, const uint32_t srcLength,
     const uint32_t srcBaseOffset, const uint64_t mask[], const uint8_t repeatTime, const uint16_t& dstRepStride)
 {
-    static_assert(SupportBytes<T, 2, 4, 8>(), "Gather only support type b16/b32/b64 on current device");
+    static_assert(SupportBytes<T, 2, 4, 8>(), "Gather only supports type b16/b32/b64 on current device");
 
     uint8_t newRepeatTimes = repeatTime;
     bool isNormalMode = !Internal::IsCounterMode();
@@ -510,7 +510,7 @@ __aicore__ inline void GatherImpl(
     __ubuf__ T* dst, __ubuf__ T* src, __ubuf__ uint32_t* srcOffsetLocal, const uint32_t srcBaseOffset,
     const uint32_t count)
 {
-    static_assert(SupportBytes<T, 1, 2, 4, 8>(), "Gather only support type b8/b16/b32/b64 on current device");
+    static_assert(SupportBytes<T, 1, 2, 4, 8>(), "Gather only supports type b8/b16/b32/b64 on current device");
 
     uint32_t srcBaseIndex;
     if constexpr (sizeof(T) == 1) {
@@ -572,8 +572,8 @@ __aicore__ inline void GatherbImpl(
     (void)srcLength;
     static_assert(
         SupportBytes<T, 1, 2, 4, 8>(),
-        "Failed to check dtype in Gatherb, current api support dtype"
-        "combination is src and dst both: uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float, "
+        "Failed to check dtype in Gatherb, current api supports dtype "
+        "combination where src and dst both: uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float, "
         "bfloat16_t, uint64_t, int64_t.");
     GatherbImpl(dst, src, srcOffsetLocal, repeatTime, repeatParams);
 }
