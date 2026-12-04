@@ -83,6 +83,18 @@ def deterministic_request_context(context=None):
     return context
 
 
+def level_auto_fill_enabled(context=None):
+    """Whether binary.json's enable_level_auto_fill activates the completion rules.
+
+    The addition is written only by the offline asc_opc pipeline, so online and
+    legacy tasks default to False: untagged selectors then keep their historical
+    compatibility-product meaning.
+    """
+    context = deterministic_request_context(context)
+    addition = context.get_addition if context is not None else lambda _: None
+    return str(addition("deterministic_level_auto_fill")).strip().lower() in {"true", "1"}
+
+
 def deterministic_level_request(context=None):
     """Return context, whether probing is needed, and an explicit grade filter."""
     context = deterministic_request_context(context)

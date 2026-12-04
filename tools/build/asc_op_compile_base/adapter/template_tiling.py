@@ -17,6 +17,7 @@ from .deterministic import (
     parse_levels,
     get_level_discovery_context,
     deterministic_request_context,
+    level_auto_fill_enabled,
     offline_selection,
 )
 import ast
@@ -272,7 +273,6 @@ class TilingParamType(Enum):
     TPL_KERNEL_TYPE = auto()
     TPL_DETERMINISTIC = auto()
     TPL_DETERMINISTIC_LEVEL = auto()
-    TPL_LEGACY = auto()
     TPL_SHARED_KERNEL_TYPE = auto()
     TPL_NONE = auto()
 
@@ -340,8 +340,6 @@ class TilingTemplateParams:
                         self.macro_type, self.name
                     )
                 )
-        elif self.param_type == TilingParamType.TPL_LEGACY:
-            return
         elif self.param_type == TilingParamType.TPL_DETERMINISTIC_LEVEL:
             parse_levels(self.values)
         elif self.param_type == TilingParamType.TPL_DETERMINISTIC:
@@ -415,7 +413,6 @@ class TilingTemplateParams:
             TilingParamType.TPL_UINT: "UINT",
             TilingParamType.TPL_DETERMINISTIC: "DETERMINISTIC",
             TilingParamType.TPL_DETERMINISTIC_LEVEL: "DETERMINISTIC_LEVEL",
-            TilingParamType.TPL_LEGACY: "LEGACY",
             TilingParamType.TPL_NONE: "",
             TilingParamType.TPL_SHARED_KERNEL_TYPE: "SHARED_KERNEL_TYPE",
         }
@@ -455,9 +452,6 @@ def check_valid_select_param(tiling_param_list: List[TilingTemplateParams], name
             )
     flags = [p for p in tiling_param_list if p.param_type == TilingParamType.TPL_DETERMINISTIC]
     levels = [p for p in tiling_param_list if p.param_type == TilingParamType.TPL_DETERMINISTIC_LEVEL]
-    legacy = [p for p in tiling_param_list if p.param_type == TilingParamType.TPL_LEGACY]
-    if len(legacy) > 1 or (legacy and levels):
-        raise ValueError("A selector must not duplicate LEGACY_SEL or combine it with LEVEL_SEL")
     if len(flags) > 1 or len(levels) > 1:
         raise ValueError("duplicate deterministic metadata in template group")
     if levels:
@@ -474,7 +468,6 @@ def check_valid_select_param(tiling_param_list: List[TilingTemplateParams], name
             or tiling_param.param_type == TilingParamType.TPL_KERNEL_TYPE
             or tiling_param.param_type == TilingParamType.TPL_DETERMINISTIC
             or tiling_param.param_type == TilingParamType.TPL_DETERMINISTIC_LEVEL
-            or tiling_param.param_type == TilingParamType.TPL_LEGACY
         ):
             continue
         name = tiling_param.name
@@ -558,7 +551,6 @@ def extract_template_tiling_params(tiling_param_list: List[str], bit_map: dict =
             or sub_str.startswith("ASCENDC_TPL_KERNEL_TYPE_SEL")
             or sub_str.startswith("ASCENDC_TPL_DETERMINISTIC_SEL")
             or sub_str.startswith("ASCENDC_TPL_DETERMINISTIC_LEVEL_SEL")
-            or sub_str.startswith("ASCENDC_TPL_LEGACY_SEL")
             or sub_str.startswith("ASCENDC_TPL_SHARED_KERNEL_TYPE_SEL")
             else "DECL"
         )
@@ -578,9 +570,9 @@ def extract_template_tiling_params(tiling_param_list: List[str], bit_map: dict =
             name = "KERNEL_TYPE"
             tiling_param.append(TilingTemplateParams(name, TilingParamType.TPL_KERNEL_TYPE, format_list, 8, macro_type))
         elif sub_str.startswith("ASCENDC_TPL_LEGACY_SEL"):
-            if extract_str(tiling_param_list[i + 1]) != ["true"]:
-                raise ValueError("ASCENDC_TPL_LEGACY_SEL must be {true}")
-            tiling_param.append(TilingTemplateParams("LEGACY", TilingParamType.TPL_LEGACY, [1], 0, macro_type))
+            raise ValueError(
+                "ASCENDC_TPL_LEGACY_SEL is retired; configure enable_level_auto_fill in binary.json instead"
+            )
         elif sub_str.startswith("ASCENDC_TPL_DETERMINISTIC_LEVEL_SEL"):
             levels = list(parse_levels(extract_str(tiling_param_list[i + 1])))
             tiling_param.append(
@@ -689,11 +681,6 @@ def get_concated_tiling_key(
             data["kernelType"] = template_param.values[0]
             encode_ = ""
             tiling_args_temp = tiling_args
-        elif template_param.param_type == TilingParamType.TPL_LEGACY:
-            # Domain metadata never enters key bits, template arguments or JSON.
-            return get_concated_tiling_key(
-                template_param_list, index + 1, tiling_key, tiling_args, encode_book, data, kernel_index
-            )
         elif template_param.param_type == TilingParamType.TPL_DETERMINISTIC_LEVEL:
             data["deterministicLevels"] = template_param.values
             return get_concated_tiling_key(
@@ -772,9 +759,55 @@ def check_kernel_template_input(kernel_compile_dict_input: dict):
                 raise RuntimeError("kernel-template-input key: {} value: {} is invalid!".format(key, value))
 
 
-def declares_legacy_domain():
-    """ASCENDC_TPL_LEGACY_SEL opts untagged selectors into a separate legacy domain."""
-    return any(any(p.param_type == TilingParamType.TPL_LEGACY for p in group) for group in TILING_SELECT_MAP)
+def declares_compat_domain():
+    """Untagged selectors form the compatibility domain when auto fill is off.
+
+    The addition name is kept for pipeline compatibility; the value now means
+    "this operator still carries selectors that were never tagged with a level",
+    which is exactly the subset compiled into compatibility products.
+    """
+    if level_auto_fill_enabled():
+        return False
+    return any(
+        all(p.param_type != TilingParamType.TPL_DETERMINISTIC_LEVEL for p in group) for group in TILING_SELECT_MAP
+    )
+
+
+def _selector_dtype_domain(selectors):
+    """Datatype codes fixed by value in one selector block; None when unbounded."""
+    domain = set()
+    for param in selectors:
+        if param.param_type != TilingParamType.TPL_DATATYPE:
+            continue
+        for value in param.values:
+            if value >= ASCENDC_TPL_DATATYPE_MAX:
+                # ASCENDC_TPL_INPUT/OUTPUT index binding resolves per entry at
+                # kernel time, so the block cannot bound an offline dtype domain.
+                return None
+            domain.add(value)
+    return domain or None
+
+
+def _merge_dtype_domain(group_domains, group, domain):
+    """Union selector-block domains per level group; an unbounded block poisons it."""
+    if domain is None or (group in group_domains and group_domains[group] is None):
+        group_domains[group] = None
+    elif group in group_domains:
+        group_domains[group] |= domain
+    else:
+        group_domains[group] = set(domain)
+
+
+def _publish_dtype_domains(context, group_domains, legacy_domain):
+    """Expose per-group dtype domains so the driver can drop ghost (entry, group) batches."""
+    code_to_dtype = {v[-1]: v[0] for v in ASCENDC_COMPILE_DATATYPE_MAP.values()}
+    named = {}
+    for group, domain in group_domains.items():
+        named[group] = None if domain is None else sorted({code_to_dtype.get(code, str(code)) for code in domain})
+    legacy = None if legacy_domain is None else sorted({code_to_dtype.get(code, str(code)) for code in legacy_domain})
+    if context is not None:
+        context.add_addition("declared_deterministic_level_domains", named)
+        context.add_addition("declared_legacy_dtype_domain", legacy)
 
 
 def discover_deterministic_groups(content):
@@ -786,18 +819,38 @@ def discover_deterministic_groups(content):
         return []
     extract_template_tiling_info(declaration, selection)
     if context is not None:
-        context.add_addition("declared_legacy_selector", declares_legacy_domain())
-    return [
-        list(group)
-        for group in sorted(
-            {
-                tuple(parse_levels(param.values))
-                for selectors in TILING_SELECT_MAP
-                for param in selectors
-                if param.param_type == TilingParamType.TPL_DETERMINISTIC_LEVEL
-            }
-        )
-    ]
+        context.add_addition("declared_legacy_selector", declares_compat_domain())
+    group_domains = {}
+    legacy_domain, legacy_bounded = set(), True
+    if level_auto_fill_enabled(context):
+        # The completion rules are active: boolean-only groups are completed to
+        # their implicit level groups and join the declared split.
+        completed = set()
+        for selectors in TILING_SELECT_MAP:
+            flags = [p for p in selectors if p.param_type == TilingParamType.TPL_DETERMINISTIC]
+            levels = [p for p in selectors if p.param_type == TilingParamType.TPL_DETERMINISTIC_LEVEL]
+            group = normalize_deterministic(
+                flags[0].values[0] if flags else None, levels[0].values if levels else None
+            )[1]
+            completed.add(group)
+            _merge_dtype_domain(group_domains, group, _selector_dtype_domain(selectors))
+        groups = [list(group) for group in sorted(completed)]
+    else:
+        declared = set()
+        for selectors in TILING_SELECT_MAP:
+            levels = [p for p in selectors if p.param_type == TilingParamType.TPL_DETERMINISTIC_LEVEL]
+            domain = _selector_dtype_domain(selectors)
+            if levels:
+                group = tuple(parse_levels(levels[0].values))
+                declared.add(group)
+                _merge_dtype_domain(group_domains, group, domain)
+            elif domain is None:
+                legacy_bounded = False
+            else:
+                legacy_domain |= domain
+        groups = [list(group) for group in sorted(declared)]
+    _publish_dtype_domains(context, group_domains, legacy_domain if legacy_bounded else None)
+    return groups
 
 
 def decode_tiling(tiling_key: int = None) -> dict:
@@ -847,9 +900,6 @@ def decode_tiling(tiling_key: int = None) -> dict:
     selected, current_flag = offline_selection(context, get_current_build_config("enable_deterministic_mode"))
     if selected is not None:
         normalize_deterministic(current_flag, selected)
-    # The task controls may live on the modern asc_opc context driving this
-    # adapter; resolve both layers instead of trusting only the tbe context.
-    request_context = deterministic_request_context(context)
     # Publish declared groups before filtering; opc can discover splitting from the
     # compiled descriptor without a second opt-in in binary.json.
     declared_groups = sorted(
@@ -860,22 +910,24 @@ def decode_tiling(tiling_key: int = None) -> dict:
             if p.param_type == TilingParamType.TPL_DETERMINISTIC_LEVEL
         }
     )
+    request_context = deterministic_request_context(context)
     if request_context is not None:
         request_context.add_addition("declared_deterministic_level_groups", [list(g) for g in declared_groups])
+    # With auto fill enabled even boolean-only selectors join the level split;
+    # otherwise every untagged group stays in the compatibility domain.
+    auto_fill = level_auto_fill_enabled(request_context)
     legacy_only = bool(request_context and request_context.get_addition("deterministic_declared_legacy"))
     if legacy_only and selected is not None:
         raise RuntimeError("A legacy selector task cannot request deterministic levels")
     if legacy_only and request_context is not None:
         request_context.add_addition("declared_deterministic_level_groups", [])
-    level_aware = not legacy_only and (selected is not None or bool(declared_groups))
-    # Only an explicit operator declaration changes the untagged-default contract.
-    dual_domain = declares_legacy_domain()
-    if legacy_only and not dual_domain:
-        raise RuntimeError("A declared legacy task requires an ASCENDC_TPL_LEGACY_SEL selector")
+    level_aware = not legacy_only and (selected is not None or bool(declared_groups) or auto_fill)
     for tiling_template_select_param in TILING_SELECT_MAP:
-        legacy_tagged = any(p.param_type == TilingParamType.TPL_LEGACY for p in tiling_template_select_param)
-        # A declaration, not its boolean default, owns the grade/legacy domain.
-        if (legacy_only and not legacy_tagged) or (level_aware and dual_domain and legacy_tagged):
+        compat_group = all(
+            p.param_type != TilingParamType.TPL_DETERMINISTIC_LEVEL for p in tiling_template_select_param
+        )
+        # A declaration, not its boolean default, owns the grade/compatibility domain.
+        if (legacy_only and not compat_group) or (level_aware and not auto_fill and compat_group):
             continue
         if level_aware:
             flags = [p for p in tiling_template_select_param if p.param_type == TilingParamType.TPL_DETERMINISTIC]

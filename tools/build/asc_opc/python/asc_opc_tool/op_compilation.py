@@ -408,9 +408,44 @@ class OpCompilation:
             # delete compile result(.o\.json) files by kernel_name if necessary
             self.__del_compile_res_files(op_info)
 
-    def __auto_split_levels(self, op, op_info, idx, declared_groups, declared_legacy=False):
-        """Build grade artifacts plus independent boolean compatibility objects."""
+    def __auto_split_levels(
+        self, op, op_info, idx, declared_groups, declared_compat=False, level_domains=None, legacy_domain=None
+    ):
+        """Build grade artifacts plus, when a compatibility domain exists, boolean ones."""
         from asc_op_compile_base.common.deterministic import normalize_deterministic
+
+        # Local helpers keep this method self-contained: the offline level-split
+        # UTs exec a pruned copy of this class and only whitelisted methods (plus
+        # the module namespace they provide) are available to it.
+        def entry_dtypes(op):
+            """Dtype names carried by one binary.json entry (inputs and outputs)."""
+            dtypes = set()
+            for io_key in ("inputs", "outputs"):
+                for tensor in op.get(io_key) or []:
+                    dtype = tensor.get("dtype") if isinstance(tensor, dict) else None
+                    if dtype:
+                        dtypes.add(str(dtype))
+            if dtypes:
+                # Selector domains are published with ASCENDC_COMPILE_DATATYPE_MAP
+                # names; normalize DT_* spellings onto the same namespace lazily.
+                from asc_op_compile_base.asc_op_compiler.template_tiling import ASCENDC_COMPILE_DATATYPE_MAP
+
+                name_map = {name: v[0] for name, v in ASCENDC_COMPILE_DATATYPE_MAP.items()}
+                dtypes = {name_map.get(d, d) for d in dtypes}
+            return dtypes
+
+        def entry_in_domain(entry_dt, domain):
+            """None means the domain is unbounded (or the entry is untyped): legacy behavior.
+
+            Conservative skip: a batch is suppressed only when the entry shares no
+            dtype with the declared domain. Partial overlap (e.g. an unbound int32
+            output next to a bound float32 input) keeps the batch, matching the
+            positional semantics the template binding logic already uses."""
+            if domain is None or not entry_dt:
+                return True
+            return bool(entry_dt & set(domain))
+
+        log = globals().get("logger")
 
         if not declared_groups:
             return False
@@ -423,9 +458,23 @@ class OpCompilation:
             if occupied_levels & set(group):
                 raise ValueError("Automatic level splitting requires non-overlapping groups")
             occupied_levels.update(group)
-        if not declared_legacy:
-            raise ValueError("Automatic level splitting requires an ASCENDC_TPL_LEGACY_SEL selector")
+        entry_dt = entry_dtypes(op)
+        level_domains = level_domains or {}
+        compiled_groups = 0
         for group in groups:
+            if not entry_in_domain(entry_dt, level_domains.get(group)):
+                # Ghost batch: no selector block of this dtype declares the group,
+                # so the (entry, group) product must not be generated.
+                if log is not None:
+                    log.info(
+                        "Skip level split %s for %s: entry dtypes %s outside declared domain %s.",
+                        list(group),
+                        op.get(OpcOptions.BIN_FILENAME),
+                        sorted(entry_dt),
+                        level_domains.get(group),
+                    )
+                continue
+            compiled_groups += 1
             group_op, group_info = copy.deepcopy(op), copy.deepcopy(op_info)
             group_op[OpcOptions.BIN_FILENAME] = op[OpcOptions.BIN_FILENAME] + "_level" + "_".join(map(str, group))
             group_info[OpcOptions.DETERMINISTIC] = "false" if group == (0,) else "true"
@@ -436,9 +485,29 @@ class OpCompilation:
             self.__single_op_compile(group_op, group_info, idx)
             if self.__compile_res is not True:
                 return True
+        if compiled_groups == 0 and log is not None:
+            log.warn(
+                "No declared level group covers entry %s dtypes %s; no level artifacts are generated.",
+                op.get(OpcOptions.BIN_FILENAME),
+                sorted(entry_dt),
+            )
 
-        # Compile the explicitly declared untagged subset for old consumers;
-        # a grade object may not contain both legacy batch instances.
+        # Compile the untagged compatibility subset for old consumers only when
+        # the operator still declares one; with enable_level_auto_fill the
+        # completion rules absorb every selector and no compatibility artifacts
+        # are produced. The legacy field names are kept so the shared pipeline
+        # and decode filtering recognize this compatibility batch unchanged.
+        if not declared_compat:
+            return True
+        if not entry_in_domain(entry_dt, legacy_domain):
+            if log is not None:
+                log.info(
+                    "Skip compatibility batch for %s: entry dtypes %s outside legacy domain %s.",
+                    op.get(OpcOptions.BIN_FILENAME),
+                    sorted(entry_dt),
+                    legacy_domain,
+                )
+            return True
         legacy_op, legacy_info = copy.deepcopy(op), copy.deepcopy(op_info)
         for name in (
             OpcOptions.DETERMINISTIC_LEVEL,
@@ -606,6 +675,12 @@ class OpCompilation:
                     CompileParam.EXTRA_SETTINGS: op.get(CompileParam.EXTRA_SETTINGS, None),
                     OpcOptions.DETERMINISTIC_LEVEL: op.get(OpcOptions.DETERMINISTIC_LEVEL, ""),
                 }
+                # enable_level_auto_fill gates the level/deterministic completion
+                # rules offline; "0"/"false" (or anything invalid) keeps them off
+                # and untagged selectors stay compatibility configurations.
+                op_info["_deterministic_level_auto_fill"] = str(
+                    op.get("enable_level_auto_fill", False)
+                ).strip().lower() in {"true", "1"}
                 # The json deterministic_level stays online-channel metadata; the
                 # offline entry never routes by it. AscendC discovers capability by
                 # preprocessing, never by first compiling a large boolean compatibility object.
@@ -624,7 +699,9 @@ class OpCompilation:
                         op_info,
                         idx,
                         declared_groups or [],
-                        declared_legacy=bool(probe_info.get("_deterministic_declares_legacy")),
+                        declared_compat=bool(probe_info.get("_deterministic_declares_legacy")),
+                        level_domains=probe_info.get("_deterministic_level_domains") or {},
+                        legacy_domain=probe_info.get("_deterministic_legacy_domain"),
                     ):
                         if self.__compile_res is not True:
                             return
