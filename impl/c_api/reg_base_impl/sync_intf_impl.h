@@ -35,6 +35,8 @@ __aicore__ inline void asc_sync_notify_impl_aic(pipe_t pipe, pipe_t tpipe, event
     } else if (pipe == pipe_t::PIPE_M) {
         if (tpipe == pipe_t::PIPE_MTE1) {
             set_flag(pipe_t::PIPE_M, pipe_t::PIPE_MTE1, id);
+        } else if (tpipe == pipe_t::PIPE_MTE2) {
+            set_flag(pipe_t::PIPE_M, pipe_t::PIPE_MTE2, id);
         } else if (tpipe == pipe_t::PIPE_FIX) {
             set_flag(pipe_t::PIPE_M, pipe_t::PIPE_FIX, id);
         }
@@ -49,6 +51,8 @@ __aicore__ inline void asc_sync_notify_impl_aic(pipe_t pipe, pipe_t tpipe, event
     } else if (pipe == pipe_t::PIPE_MTE2) {
         if (tpipe == pipe_t::PIPE_S) {
             set_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_S, id);
+        } else if (tpipe == pipe_t::PIPE_M) {
+            set_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_M, id);
         } else if (tpipe == pipe_t::PIPE_MTE1) {
             set_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_MTE1, id);
         } else if (tpipe == pipe_t::PIPE_FIX) {
@@ -115,6 +119,8 @@ __aicore__ inline void asc_sync_wait_impl_aic(pipe_t pipe, pipe_t tpipe, event_t
     } else if (pipe == pipe_t::PIPE_M) {
         if (tpipe == pipe_t::PIPE_MTE1) {
             wait_flag(pipe_t::PIPE_M, pipe_t::PIPE_MTE1, id);
+        } else if (tpipe == pipe_t::PIPE_MTE2) {
+            wait_flag(pipe_t::PIPE_M, pipe_t::PIPE_MTE2, id);
         } else if (tpipe == pipe_t::PIPE_FIX) {
             wait_flag(pipe_t::PIPE_M, pipe_t::PIPE_FIX, id);
         }
@@ -129,6 +135,8 @@ __aicore__ inline void asc_sync_wait_impl_aic(pipe_t pipe, pipe_t tpipe, event_t
     } else if (pipe == pipe_t::PIPE_MTE2) {
         if (tpipe == pipe_t::PIPE_S) {
             wait_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_S, id);
+        } else if (tpipe == pipe_t::PIPE_M) {
+            wait_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_M, id);
         } else if (tpipe == pipe_t::PIPE_MTE1) {
             wait_flag(pipe_t::PIPE_MTE2, pipe_t::PIPE_MTE1, id);
         } else if (tpipe == pipe_t::PIPE_FIX) {

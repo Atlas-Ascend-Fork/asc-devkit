@@ -34,6 +34,20 @@ void asc_sync_wait_stub(pipe_t pipe, pipe_t tpipe, event_t id)
     EXPECT_EQ(event_t::EVENT_ID0, id);
 }
 
+void asc_sync_M_to_MTE2_stub(pipe_t pipe, pipe_t tpipe, event_t id)
+{
+    EXPECT_EQ(pipe_t::PIPE_M, pipe);
+    EXPECT_EQ(pipe_t::PIPE_MTE2, tpipe);
+    EXPECT_EQ(event_t::EVENT_ID3, id);
+}
+
+void asc_sync_MTE2_to_M_stub(pipe_t pipe, pipe_t tpipe, event_t id)
+{
+    EXPECT_EQ(pipe_t::PIPE_MTE2, pipe);
+    EXPECT_EQ(pipe_t::PIPE_M, tpipe);
+    EXPECT_EQ(event_t::EVENT_ID3, id);
+}
+
 void pipe_barrier_all_stub(pipe_t pipe) { EXPECT_EQ(pipe_t::PIPE_ALL, pipe); }
 
 void pipe_barrier_mte2_stub(pipe_t pipe) { EXPECT_EQ(pipe_t::PIPE_MTE2, pipe); }
@@ -101,5 +115,37 @@ TEST_F(TestSyncInstrCAPI, asc_sync_mte3_Succ)
     MOCKER_CPP(pipe_barrier, void(pipe_t)).times(1).will(invoke(pipe_barrier_mte3_stub));
 
     asc_sync_mte3(0);
+    GlobalMockObject::verify();
+}
+
+TEST_F(TestSyncInstrCAPI, c_api_sync_notify_M_to_MTE2)
+{
+    MOCKER_CPP(set_flag, void(pipe_t, pipe_t, event_t)).times(1).will(invoke(asc_sync_M_to_MTE2_stub));
+
+    asc_sync_notify_impl_aic(pipe_t::PIPE_M, pipe_t::PIPE_MTE2, event_t::EVENT_ID3);
+    GlobalMockObject::verify();
+}
+
+TEST_F(TestSyncInstrCAPI, c_api_sync_wait_M_to_MTE2)
+{
+    MOCKER_CPP(wait_flag, void(pipe_t, pipe_t, event_t)).times(1).will(invoke(asc_sync_M_to_MTE2_stub));
+
+    asc_sync_wait_impl_aic(pipe_t::PIPE_M, pipe_t::PIPE_MTE2, event_t::EVENT_ID3);
+    GlobalMockObject::verify();
+}
+
+TEST_F(TestSyncInstrCAPI, c_api_sync_notify_MTE2_to_M)
+{
+    MOCKER_CPP(set_flag, void(pipe_t, pipe_t, event_t)).times(1).will(invoke(asc_sync_MTE2_to_M_stub));
+
+    asc_sync_notify_impl_aic(pipe_t::PIPE_MTE2, pipe_t::PIPE_M, event_t::EVENT_ID3);
+    GlobalMockObject::verify();
+}
+
+TEST_F(TestSyncInstrCAPI, c_api_sync_wait_MTE2_to_M)
+{
+    MOCKER_CPP(wait_flag, void(pipe_t, pipe_t, event_t)).times(1).will(invoke(asc_sync_MTE2_to_M_stub));
+
+    asc_sync_wait_impl_aic(pipe_t::PIPE_MTE2, pipe_t::PIPE_M, event_t::EVENT_ID3);
     GlobalMockObject::verify();
 }
