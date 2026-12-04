@@ -716,11 +716,12 @@ __aicore__ inline void SetAippFunctionsImpl(
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
     static_assert(SupportType<T, uint8_t>(), "Input type T only supports uint8_t on current device.");
     static_assert(
-        SupportType<U, uint8_t, int8_t, half>(), "Input type T only supports uint8_t, int8_t, half on current device.");
+        SupportType<U, uint8_t, int8_t, half>(),
+        "Output type U only supports uint8_t, int8_t, half on current device.");
 #elif defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162))
     static_assert(
         SupportType<U, int16_t, uint8_t, int8_t, half>(),
-        "Input type T only supports uint8_t, int8_t, half on current device.");
+        "Output type U only supports int16_t, uint8_t, int8_t, half on current device.");
 #endif
 #if __NPU_ARCH__ == 3002
     SetAippFunctionsImpl0<T>(src0);
