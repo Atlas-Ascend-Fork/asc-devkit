@@ -278,7 +278,7 @@ bool ValidatePattern(
     HcclDataType dataType = HcclDataType::HCCL_DATA_TYPE_FP16);
 
 bool MatchOne(
-    const TopoPattern& pattern, const TopoInfoWithNetLayerDetails& topo, uint64_t lenMin, uint64_t lenMax,
+    const TopoPattern& p, const TopoInfoWithNetLayerDetails& topo, uint64_t lenMin, uint64_t lenMax,
     HcclDataType dataType = HcclDataType::HCCL_DATA_TYPE_FP16, HcclReduceOp reduceOp = HcclReduceOp::HCCL_REDUCE_SUM);
 bool MatchAnyPattern(
     const TopoPattern* patterns, uint32_t count, const TopoInfoWithNetLayerDetails& topo, uint64_t lenMin,
