@@ -86,6 +86,7 @@
 #if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 #include "kernel_operator_gqm_intf.h"
 #endif
+#include "kernel_operator_group_sync_intf.h"
 
 #if ((__NPU_ARCH__ != 3102) && (__NPU_ARCH__ != 3510)) && (__NPU_ARCH__ != 5102) && (__NPU_ARCH__ != 5162) && \
     (__NPU_ARCH__ != 9201) && (__NPU_ARCH__ != 9202)

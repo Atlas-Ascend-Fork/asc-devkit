@@ -35,7 +35,7 @@ namespace AscendC {
 
 namespace Hscb {
 
-enum class AtomicOp { Add, Max, Min, Exch, Cas };
+enum class AtomicOp { Add, Max, Min, Exch };
 
 template <typename T, bool async = true>
 __aicore__ inline void Store(uint64_t phyAddr, T value)
@@ -62,7 +62,7 @@ __aicore__ inline void WaitSpr(uint8_t sprID, uint16_t expectedValue)
 };
 
 template <class T, AtomicOp op>
-__aicore__ inline T Atomic(uint64_t phyAddr, T value, T compare = T())
+__aicore__ inline T AtomicFetch(uint64_t phyAddr, T value, T compare = T())
 {
     if constexpr (op == AtomicOp::Add) {
         return AtomicAddImpl<T>(phyAddr, value);
@@ -72,24 +72,28 @@ __aicore__ inline T Atomic(uint64_t phyAddr, T value, T compare = T())
         return AtomicMinImpl<T>(phyAddr, value);
     } else if constexpr (op == AtomicOp::Exch) {
         return AtomicExchImpl<T>(phyAddr, value);
-    } else if constexpr (op == AtomicOp::Cas) {
-        return AtomicCasImpl<T>(phyAddr, compare, value);
     }
 }
 
 template <class T, AtomicOp op>
-__aicore__ inline void RedAtomic(uint64_t phyAddr, T value)
+__aicore__ inline void Atomic(uint64_t phyAddr, T value)
 {
     static_assert(
         (op == AtomicOp::Add || op == AtomicOp::Min || op == AtomicOp::Max),
         "inplace atomic support add, max, min only");
     if constexpr (op == AtomicOp::Add) {
-        AtomicAddImpl(phyAddr, value);
+        RedAtomicAddImpl(phyAddr, value);
     } else if constexpr (op == AtomicOp::Max) {
-        AtomicMaxImpl(phyAddr, value);
+        RedAtomicMaxImpl(phyAddr, value);
     } else if constexpr (op == AtomicOp::Min) {
-        AtomicMinImpl(phyAddr, value);
+        RedAtomicMinImpl(phyAddr, value);
     }
+}
+
+template <class T>
+__aicore__ inline T AtomicCas(uint64_t phyAddr, T cmpValue, T value)
+{
+    return AtomicCasImpl<T>(phyAddr, cmpValue, value);
 }
 } // namespace Hscb
 } // namespace AscendC

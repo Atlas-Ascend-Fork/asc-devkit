@@ -60,6 +60,7 @@
 #include "inner_kernel_operator_hscb_intf.h"
 #include "kernel_operator_gqm_intf_impl.h"
 #endif
+#include "kernel_operator_group_sync_intf_impl.h"
 
 #endif // ASCENDC_MODULE_OPERATOR_INTERFACE_IMPL_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_OPERATOR_INTF_IMPL_H__)

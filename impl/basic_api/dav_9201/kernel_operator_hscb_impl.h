@@ -29,44 +29,48 @@ namespace Hscb {
 template <typename T, bool async = true>
 __aicore__ inline void StoreImpl(uint64_t phyAddr, T value)
 {
-    if constexpr (sizeof(T) == B8_BYTE_SIZE) {
-        __st_hscb((uint8_t)value, phyAddr, 0, static_cast<bisheng::cce::HscbReqType>(async));
-    } else if constexpr (sizeof(T) == B16_BYTE_SIZE) {
-        __st_hscb((uint16_t)value, phyAddr, 0, static_cast<bisheng::cce::HscbReqType>(async));
-    } else if constexpr (sizeof(T) == B32_BYTE_SIZE) {
-        __st_hscb((uint32_t)value, phyAddr, 0, static_cast<bisheng::cce::HscbReqType>(async));
-    } else if constexpr (sizeof(T) == B64_BYTE_SIZE) {
-        __st_hscb((uint64_t)value, phyAddr, 0, static_cast<bisheng::cce::HscbReqType>(async));
-    }
+    static_assert(
+        SupportType<T, half, float, int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t>(),
+        "current data type is not supported on current device!");
+    __st_hscb(value, phyAddr, 0, static_cast<bisheng::cce::HscbReqType>(async));
 }
 
 template <typename T>
 __aicore__ inline T LoadImpl(uint64_t phyAddr)
 {
-    if constexpr (sizeof(T) == B8_BYTE_SIZE) {
+    static_assert(
+        SupportType<T, half, float, int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t>(),
+        "current data type is not supported on current device!");
+    if constexpr (AscendC::Std::is_same<T, int8_t>::value) {
+        return (T)(__ld_hscb_s8(phyAddr, 0));
+    } else if constexpr (AscendC::Std::is_same<T, uint8_t>::value) {
         return (T)(__ld_hscb_u8(phyAddr, 0));
-    } else if constexpr (sizeof(T) == B16_BYTE_SIZE) {
+    } else if constexpr (AscendC::Std::is_same<T, int16_t>::value) {
+        return (T)(__ld_hscb_s16(phyAddr, 0));
+    } else if constexpr (AscendC::Std::is_same<T, uint16_t>::value) {
         return (T)(__ld_hscb_u16(phyAddr, 0));
-    } else if constexpr (sizeof(T) == B32_BYTE_SIZE) {
+    } else if constexpr (AscendC::Std::is_same<T, int32_t>::value) {
+        return (T)(__ld_hscb_s32(phyAddr, 0));
+    } else if constexpr (AscendC::Std::is_same<T, uint32_t>::value) {
         return (T)(__ld_hscb_u32(phyAddr, 0));
-    } else if constexpr (sizeof(T) == B64_BYTE_SIZE) {
+    } else if constexpr (AscendC::Std::is_same<T, int64_t>::value) {
         return (T)(__ld_hscb_s64(phyAddr, 0));
+    } else if constexpr (AscendC::Std::is_same<T, uint64_t>::value) {
+        return (T)(__ld_hscb_u64(phyAddr, 0));
+    } else if constexpr (AscendC::Std::is_same<T, half>::value) {
+        return (T)(__ld_hscb_f16(phyAddr, 0));
+    } else {
+        return (T)(__ld_hscb_f32(phyAddr, 0));
     }
-    return T(0);
 }
 
 template <pipe_t pipe, typename T, bool async = true>
 __aicore__ inline void SyncImpl(uint64_t phyAddr, T value)
 {
-    if constexpr (sizeof(T) == B8_BYTE_SIZE) {
-        __sync_hscb((uint8_t)value, phyAddr, pipe, static_cast<bisheng::cce::HscbReqType>(async));
-    } else if constexpr (sizeof(T) == B16_BYTE_SIZE) {
-        __sync_hscb((uint16_t)value, phyAddr, pipe, static_cast<bisheng::cce::HscbReqType>(async));
-    } else if constexpr (sizeof(T) == B32_BYTE_SIZE) {
-        __sync_hscb((uint32_t)value, phyAddr, pipe, static_cast<bisheng::cce::HscbReqType>(async));
-    } else if constexpr (sizeof(T) == B64_BYTE_SIZE) {
-        __sync_hscb((uint64_t)value, phyAddr, pipe, static_cast<bisheng::cce::HscbReqType>(async));
-    }
+    static_assert(
+        SupportType<T, half, float, int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t>(),
+        "current data type is not supported on current device!");
+    __sync_hscb(value, phyAddr, pipe, static_cast<bisheng::cce::HscbReqType>(async));
 }
 
 template <pipe_t pipe>

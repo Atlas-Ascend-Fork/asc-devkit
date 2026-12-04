@@ -37,6 +37,21 @@ namespace AscendC {
 template <int countValue>
 __aicore__ inline int64_t GetBitCount(uint64_t valueIn);
 
+template <uint8_t id>
+__aicore__ inline void SetIpcReg(uint64_t value);
+
+template <uint8_t id>
+__aicore__ inline void SetIpcShortReg(uint16_t value);
+
+template <uint8_t id>
+__aicore__ inline uint64_t GetIpcReg();
+
+template <uint8_t id>
+__aicore__ inline uint16_t GetIpcShortReg();
+
+template <pipe_t pipe>
+__aicore__ inline void WaitSpr(uint8_t scbSprId, uint16_t expValue);
+
 // ScalarGetCountOfValue has been updated, please use GetBitCount instead.
 template <int countValue>
 __aicore__ inline int64_t ScalarGetCountOfValue(uint64_t valueIn);

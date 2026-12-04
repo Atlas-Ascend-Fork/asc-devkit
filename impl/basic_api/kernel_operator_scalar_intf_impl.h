@@ -23,12 +23,59 @@
 #include "../../include/basic_api/kernel_tensor.h"
 #include "kernel_scalar.h"
 #include "kernel_scalar_convert.h"
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+#include "dav_9201/kernel_operator_scalar_impl_arch_9201.h"
+#endif
 
 namespace AscendC {
 template <int countValue>
 __aicore__ inline int64_t GetBitCount(uint64_t valueIn)
 {
     return GetBitCountImpl<countValue>(valueIn);
+}
+
+template <uint8_t id>
+__aicore__ inline void SetIpcReg(uint64_t value)
+{
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+    return SetIpcRegImpl<id>(value);
+#endif
+}
+
+template <uint8_t id>
+__aicore__ inline void SetIpcShortReg(uint16_t value)
+{
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+    return SetIpcShortRegImpl<id>(value);
+#endif
+}
+
+template <uint8_t id>
+__aicore__ inline uint64_t GetIpcReg()
+{
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+    return GetIpcRegImpl<id>();
+#else
+    return 0;
+#endif
+}
+
+template <uint8_t id>
+__aicore__ inline uint16_t GetIpcShortReg()
+{
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+    return GetIpcShortRegImpl<id>();
+#else
+    return 0;
+#endif
+}
+
+template <pipe_t pipe>
+__aicore__ inline void WaitSpr(uint8_t scbSprId, uint16_t expValue)
+{
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+    return WaitSprImpl<pipe>(scbSprId, expValue);
+#endif
 }
 
 // ScalarGetCountOfValue has been updated, please use GetBitCount instead.
