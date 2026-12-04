@@ -817,6 +817,31 @@ TEST(ExtAlgResolver, GoldenAllEngines)
     }
 }
 
+// 归约垃圾 reduceType 被拒；非归约 RESERVED 占位经调用层归一不影响解析
+TEST(ExtAlgResolver, ReduceOpValidityAtMatchBoundary)
+{
+    TopoInfoWithNetLayerDetails flat = MakeFlatMesh1DTopo();
+    TopoInfoWithNetLayerDetails singleLevelTwoLevel = MakeSingleLevelTwoLevelNetTopo();
+    ExternalAlgSpec spec;
+    std::string errMsg;
+    ASSERT_TRUE(ParseExternalAlg("sole[mesh]", spec, errMsg));
+
+    // RS（归约）+ 枚举空洞值 / RESERVED：ERROR_INVALID（golden 同夹具合法 op 时 RESOLVED）
+    for (const uint32_t bad : {100U, static_cast<uint32_t>(HcclReduceOp::HCCL_REDUCE_RESERVED)}) {
+        OpParam op = MakeResolveParam(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CommEngine::COMM_ENGINE_AICPU_TS);
+        op.reduceType = static_cast<HcclReduceOp>(bad);
+        std::string algName;
+        EXPECT_EQ(ResolveExternalAlg(op, &singleLevelTwoLevel, spec, algName, errMsg), ResolveStatus::ERROR_INVALID);
+    }
+
+    // AG（非归约）+ RESERVED 占位：归一 SUM，正常解析（golden 同组合）
+    OpParam ag = MakeResolveParam(HcclCMDType::HCCL_CMD_ALLGATHER, CommEngine::COMM_ENGINE_CCU);
+    ag.reduceType = HcclReduceOp::HCCL_REDUCE_RESERVED;
+    std::string algName;
+    EXPECT_EQ(ResolveExternalAlg(ag, &flat, spec, algName, errMsg), ResolveStatus::RESOLVED);
+    EXPECT_EQ(algName, "CcuSchedAllGatherSoleMesh");
+}
+
 TEST(ExtAlgResolver, VariantPairDisambiguation)
 {
     ExternalAlgSpec spec;

@@ -267,11 +267,9 @@ bool MatchOne(
     const TopoPattern& p, const TopoInfoWithNetLayerDetails& topo, uint64_t lenMin, uint64_t lenMax,
     HcclDataType dataType, HcclReduceOp reduceOp)
 {
-    // 非法枚举 fail-closed（含移位 UB 窗口）；合法值域随 kDtypeMaskAll/kOpMaskAll 自动维护
     if (!IsValidDtype(dataType) || !IsValidReduceOp(reduceOp)) {
         return false;
     }
-    // dtypeSize 从 dataType 派生（ELEMENT 度量除数），派生一次传下去
     const uint32_t dtypeSize = DATATYPE_SIZE_TABLE[dataType];
     if ((p.dtypeMask != 0ULL && (p.dtypeMask & kDtypeBit(dataType)) == 0ULL) ||
         (p.opMask != 0ULL && (p.opMask & kOpBit(reduceOp)) == 0ULL)) {

@@ -1552,12 +1552,17 @@ Mc2Result __attribute__((visibility("default"))) Mc2GetSupportAlgList(
         return WriteAlgListJson(algs, len, uniq);
     }
 
+    // 非归约任务的 reduceType 为占位字段
+    const HcclReduceOp queryOp =
+        (opType == HcclCMDType::HCCL_CMD_ALLREDUCE || opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER) ?
+            args->reduceType :
+            HcclReduceOp::HCCL_REDUCE_SUM;
     for (const std::string& name : CollAlgExecRegistryV2::Instance().GetRegisteredTags(opType)) {
         const AlgMeta* meta = AlgMetaRegistry::Instance().Get(opType, name);
         if (meta == nullptr || meta->engine != engine ||
             !MatchAnyPattern(
                 meta->patterns, meta->patternCount, *topoInfo, args->dataLenMin, args->dataLenMax, args->srcDataType,
-                args->reduceType)) {
+                queryOp)) {
             continue;
         }
         uniq.insert(meta->externalName);

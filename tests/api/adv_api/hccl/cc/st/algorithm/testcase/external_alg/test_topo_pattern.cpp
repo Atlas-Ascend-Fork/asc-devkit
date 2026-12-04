@@ -369,10 +369,7 @@ TEST(TopoPatternMask, MatchOneMaskMembership)
     EXPECT_FALSE(MatchOne(
         p, topo, len, len, static_cast<HcclDataType>(HcclDataType::HCCL_DATA_TYPE_RESERVED),
         HcclReduceOp::HCCL_REDUCE_SUM));
-    // 非法枚举 fail-closed（op 侧 + [19,63] fail-open 侧 + [64,254] UB 窗口侧 + 枚举空洞）
-    EXPECT_FALSE(MatchOne(
-        p, topo, len, len, HcclDataType::HCCL_DATA_TYPE_FP16,
-        static_cast<HcclReduceOp>(HcclReduceOp::HCCL_REDUCE_RESERVED)));
+    // dtype 非法枚举 fail-closed（[19,63] fail-open 侧 + [64,254] UB 窗口侧 + 枚举空洞）
     EXPECT_FALSE(
         MatchOne(p, topo, len, len, static_cast<HcclDataType>(100), HcclReduceOp::HCCL_REDUCE_SUM)); // UB 窗口 [64,254]
     EXPECT_FALSE(MatchOne(
@@ -380,6 +377,13 @@ TEST(TopoPatternMask, MatchOneMaskMembership)
     EXPECT_FALSE(MatchOne(
         p, topo, len, len, static_cast<HcclDataType>(13),
         HcclReduceOp::HCCL_REDUCE_SUM)); // 枚举空洞（INT128 与 HIF8 之间）
+    // 非归约 RESERVED 已由调用层归一，此处非法 op 必为归约垃圾值
+    EXPECT_FALSE(MatchOne(
+        p, topo, len, len, HcclDataType::HCCL_DATA_TYPE_FP16,
+        static_cast<HcclReduceOp>(HcclReduceOp::HCCL_REDUCE_RESERVED)));
+    EXPECT_FALSE(MatchOne(
+        pProd, topo, len, len, HcclDataType::HCCL_DATA_TYPE_FP16,
+        static_cast<HcclReduceOp>(HcclReduceOp::HCCL_REDUCE_RESERVED)));
 
     // MatchAnyPattern 透传（条目间 OR 承载析取）
     const TopoPattern arr[] = {p64, pProd};
