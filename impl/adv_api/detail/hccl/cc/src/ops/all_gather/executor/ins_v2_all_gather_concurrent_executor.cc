@@ -437,9 +437,9 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
             u64 dataOffsetforTemp0 = loopIndex * maxCountPerLoopforTemp0 * dataTypeSize_;
             GenTemplateAlgParams(
                 param, resCtx, dataOffsetforTemp0, currCountforTemp0, scratchOffsetforTemp0, AlgParamsforTemp0);
-            HCCL_INFO(
-                "[InsV2AllGatherConcurrentExecutor][OrchestrateLoop] loopIndex[%u], currCountforTemp0[%u], "
-                "dataOffsetforTemp0[%u]",
+            HCCL_DEBUG(
+                "[InsV2AllGatherConcurrentExecutor][OrchestrateLoop] loopIndex[%u], currCountforTemp0[%llu], "
+                "dataOffsetforTemp0[%llu bytes]",
                 loopIndex, currCountforTemp0, dataOffsetforTemp0);
             CHK_RET(algTemplate0.KernelRun(param, AlgParamsforTemp0, templateAlgResforTemp0));
         }
@@ -451,9 +451,9 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
             u64 dataOffsetforTemp1 = initOffsetforTemp1 + loopIndex * maxCountPerLoopforTemp1 * dataTypeSize_;
             GenTemplateAlgParams(
                 param, resCtx, dataOffsetforTemp1, currCountforTemp1, scratchOffsetforTemp1, AlgParamsforTemp1);
-            HCCL_INFO(
-                "[InsV2AllGatherConcurrentExecutor][OrchestrateLoop] loopIndex[%u], currCountforTemp1[%u], "
-                "dataOffsetforTemp1[%u]",
+            HCCL_DEBUG(
+                "[InsV2AllGatherConcurrentExecutor][OrchestrateLoop] loopIndex[%u], currCountforTemp1[%llu], "
+                "dataOffsetforTemp1[%llu bytes]",
                 loopIndex, currCountforTemp1, dataOffsetforTemp1);
             CHK_RET(algTemplate1.KernelRun(param, AlgParamsforTemp1, templateAlgResforTemp1));
         }

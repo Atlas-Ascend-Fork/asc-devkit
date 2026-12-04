@@ -123,7 +123,7 @@ SelectorStatus AllGatherAutoSelector::SelectCcuScheduleLevel0Algo(
         }
         selectAlgName = "CcuSchedAllGatherSoleNHR";
         HCCL_INFO(
-            "[KFC][AllGather][Select] algorithm[%s], dataSize[%llu], level0Topo[%u]", selectAlgName.c_str(),
+            "[KFC][AllGather][Select] algorithm[%s], dataSize[%llu] bytes, level0Topo[%u]", selectAlgName.c_str(),
             static_cast<unsigned long long>(dataSize), static_cast<uint32_t>(topoInfo->level0Topo));
         return SelectorStatus::MATCH;
     }
@@ -137,7 +137,7 @@ SelectorStatus AllGatherAutoSelector::SelectCcuScheduleLevel0Algo(
 
     selectAlgName = "CcuSchedAllGatherSoleMesh";
     HCCL_INFO(
-        "[KFC][AllGather][Select] algorithm[%s], dataSize[%llu], level0Topo[%u], level0MeshType[%u]",
+        "[KFC][AllGather][Select] algorithm[%s], dataSize[%llu] bytes, level0Topo[%u], level0MeshType[%u]",
         selectAlgName.c_str(), static_cast<unsigned long long>(dataSize), static_cast<uint32_t>(topoInfo->level0Topo),
         static_cast<uint32_t>(topoInfo->level0MeshType));
     HCCL_DEBUG("[AllGatherAutoSelector][%s] Algo match[%s]", __func__, selectAlgName.c_str());
@@ -176,7 +176,9 @@ SelectorStatus AllGatherAutoSelector::SelectCcuScheduleAlgo(
                 HCCL_WARNING("[Algo][AllGatherAutoSelector] ccu_sched does not support inplace allgather."),
                 SelectorStatus::NOT_MATCH);
             if (topoInfo->userRankSize > ccuMaxSize) {
-                HCCL_INFO("[AllGatherAutoSelector] ranksize > ccuMaxSize, fallback to aicpu mode.");
+                HCCL_INFO(
+                    "[AllGatherAutoSelector] userRankSize[%u] exceeds ccuMaxSize[%u], fallback to aicpu mode.",
+                    topoInfo->userRankSize, ccuMaxSize);
                 return SelectorStatus::NOT_MATCH;
             }
             // Level1Nhr 已在 CalcTopoShape 中设置（GCD==1 时为 true）
@@ -294,7 +296,10 @@ SelectorStatus AllGatherAutoSelector::SelectAicpuAlgo(
         } else if (topoInfo->level0Topo == Level0Shape::CLOS) {
             selectAlgName = "AicpuAllGatherSoleNHRMultiLink";
         } else {
-            HCCL_ERROR("[AllGatherAutoSelector] topo not match");
+            HCCL_ERROR(
+                "[AllGatherAutoSelector] no matching multi-level AICPU algorithm, level0Topo[%u], "
+                "topoLevelNums[%u].",
+                static_cast<u32>(topoInfo->level0Topo), topoInfo->topoLevelNums);
             return SelectorStatus::NOT_MATCH;
         }
     } else {

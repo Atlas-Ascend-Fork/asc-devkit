@@ -52,7 +52,9 @@ HcclResult InsTempAllGatherNHRDPU::KernelRun(
     HCCL_INFO("[InsTempAllGatherNHRDPU] Run Start");
 
     if (templateResource.threads.size() < 1) {
-        HCCL_ERROR("[InsTempAllGatherNHRDPU] Rank[%u], required thread error.", myRank_);
+        HCCL_ERROR(
+            "[InsTempAllGatherNHRDPU] Rank[%u] requires at least one thread, got %zu.", myRank_,
+            templateResource.threads.size());
         return HCCL_E_INTERNAL;
     }
 

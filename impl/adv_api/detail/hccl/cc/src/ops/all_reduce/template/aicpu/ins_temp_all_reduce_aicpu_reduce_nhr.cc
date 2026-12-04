@@ -47,8 +47,8 @@ HcclResult InsTempAllReduceAicpuReduceNHR::CalcRes(
     CHK_RET(CalcChannelRequestNhr(comm, param, topoInfo, subCommRanks_, level1Channels));
     resourceRequest.channels.push_back(level1Channels);
     HCCL_INFO(
-        "[InsTempAllReduceAicpuReduceNHR][CalcRes]slaveThreadNum[%u] notifyNumPerThread[%u] notifyNumOnMainThread[%u]"
-        " level1Channels[%u] .",
+        "[InsTempAllReduceAicpuReduceNHR][CalcRes]slaveThreadNum[%u] notifyNumPerThread[%zu] notifyNumOnMainThread[%u]"
+        " level1Channels[%zu].",
         resourceRequest.slaveThreadNum, resourceRequest.notifyNumPerThread.size(),
         resourceRequest.notifyNumOnMainThread, level1Channels.size());
     return HCCL_SUCCESS;
@@ -127,7 +127,7 @@ HcclResult InsTempAllReduceAicpuReduceNHR::KernelRun(
 
 HcclResult InsTempAllReduceAicpuReduceNHR::CalcSlice(u64 chunkSize)
 {
-    HCCL_INFO("[InsTempAllReduceAicpuReduceNHR] rank[%d] CalcSlice start", chunkSize);
+    HCCL_INFO("[InsTempAllReduceAicpuReduceNHR] rank[%u] CalcSlice start, chunkSize[%llu bytes]", myRank_, chunkSize);
     // 按 rank 切分数据
     sliceInfoVec_ = RankSliceInfo(templateRankSize_);
 
@@ -140,7 +140,7 @@ HcclResult InsTempAllReduceAicpuReduceNHR::CalcSlice(u64 chunkSize)
         u64 currChunkSize = std::min<u64>(dataSize - accumOff, chunkSize);
         sliceInfoVec_[rankIdx].emplace_back(SliceInfo{accumOff, currChunkSize});
         HCCL_DEBUG(
-            "[InsTempAllReduceAicpuReduceNHR] rankIdx [%d] CalcSlice accumOff[%u], currChunkSize[%u]", rankIdx,
+            "[InsTempAllReduceAicpuReduceNHR] rankIdx [%u] CalcSlice accumOff[%llu], currChunkSize[%llu]", rankIdx,
             accumOff, currChunkSize);
         accumOff += currChunkSize;
     }

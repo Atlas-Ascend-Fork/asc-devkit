@@ -126,7 +126,9 @@ HcclResult InsTempAllReduceNHR::KernelRun(
 
     CHK_PRT_RET(
         rankList_.size() != templateRankSize_,
-        HCCL_ERROR("[InsTempAllReduceNHR][KernelRun] rank count is invalid in rank list."),
+        HCCL_ERROR(
+            "[InsTempAllReduceNHR][KernelRun] rank[%u], rank list size[%zu], expected[%u].", myRank_, rankList_.size(),
+            templateRankSize_),
         HcclResult::HCCL_E_INTERNAL);
 
     CHK_RET(GetAlgRank(myRank_, rankList_, myRankIdx_));

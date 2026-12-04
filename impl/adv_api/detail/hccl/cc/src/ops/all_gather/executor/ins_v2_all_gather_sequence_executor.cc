@@ -176,7 +176,7 @@ HcclResult InsV2AllGatherSequenceExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
         interTempDataParams.inputRepeatStride = 0;
         interTempDataParams.outputRepeatStride = 0;
 
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[InsV2AllGatherSequenceExecutor] loop[%llu] interTempDataParams.inputSliceStride[%llu] "
             "interTempDataParams.outputSliceStride[%llu] interTempDataParams.sliceSize[%llu] "
             "interTempDataParams.buffInfo.inBuffBaseOff[%llu] interTempDataParams.buffInfo.outBuffBaseOff[%llu] "
@@ -205,7 +205,7 @@ HcclResult InsV2AllGatherSequenceExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
         intraTempDataParams.inputRepeatStride = rankStrideBytes * rankSizeLevel0_;
         intraTempDataParams.outputRepeatStride = rankStrideBytes * rankSizeLevel0_;
 
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[InsV2AllGatherSequenceExecutor] loop[%llu] intraTempDataParams.inputSliceStride[%llu] "
             "intraTempDataParams.outputSliceStride[%llu] intraTempDataParams.sliceSize[%llu] "
             "intraTempDataParams.buffInfo.inBuffBaseOff[%llu] intraTempDataParams.buffInfo.outBuffBaseOff[%llu] "

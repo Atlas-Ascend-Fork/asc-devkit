@@ -99,7 +99,9 @@ HcclResult InsTempAllReduceMesh1DTwoShot::KernelRun(
 
     CHK_PRT_RET(
         rankList_.size() != templateRankSize_,
-        HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][KernelRun] rank[%u] count is invalid in rank list.", myRank_),
+        HCCL_ERROR(
+            "[InsTempAllReduceMesh1DTwoShot][KernelRun] rank[%u], rank list size[%zu], expected[%u].", myRank_,
+            rankList_.size(), templateRankSize_),
         HcclResult::HCCL_E_INTERNAL);
 
     // 获取当前rank在rank列表中的序号

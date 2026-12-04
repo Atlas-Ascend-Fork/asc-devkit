@@ -58,7 +58,8 @@ HcclResult CcuTempKfcAllGatherNHR1DMem2Mem::CalcRes(
     CHK_RET(GetDieInfoFromChannelDescs(comm, rankIdToChannelDesc_, myRank_, dieNum, enableDieId));
     CHK_PRT_RET(
         dieNum < DIE_NUM_1 || dieNum > DIE_NUM_2,
-        HCCL_ERROR("[CcuTempKfcAllGatherNHR1DMem2Mem::CalcRes] get channelDescs fail, dieNum[%u]", dieNum),
+        HCCL_ERROR(
+            "[CcuTempKfcAllGatherNHR1DMem2Mem::CalcRes] dieNum[%u] is outside [%u, %u].", dieNum, DIE_NUM_1, DIE_NUM_2),
         HCCL_E_INTERNAL);
 
     // 双 die 时每个 die 一个 kernel 实例（KFC 下映射为双 mission，由 kfc server 模板继承调度）

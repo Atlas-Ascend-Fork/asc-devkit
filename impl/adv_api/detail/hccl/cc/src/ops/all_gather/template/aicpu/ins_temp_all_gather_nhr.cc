@@ -135,7 +135,10 @@ HcclResult InsTempAllGatherNHR::ValidateKernelRunParams(const TemplateResource& 
 {
     CHK_PRT_RET(
         dataType_ >= HcclDataType::HCCL_DATA_TYPE_RESERVED || DATATYPE_SIZE_TABLE[dataType_] == 0,
-        HCCL_ERROR("[InsTempAllGatherNHR] Rank [%u], invalid dataType [%u].", myRank_, static_cast<u32>(dataType_)),
+        HCCL_ERROR(
+            "[InsTempAllGatherNHR] Rank [%u], invalid dataType [%u], expected a value in [0, %u) "
+            "with a nonzero element size.",
+            myRank_, static_cast<u32>(dataType_), static_cast<u32>(HCCL_DATA_TYPE_RESERVED)),
         HcclResult::HCCL_E_PARA);
     const u32 checkDataTypeSize = DATATYPE_SIZE_TABLE[dataType_];
     CHK_PRT_RET(

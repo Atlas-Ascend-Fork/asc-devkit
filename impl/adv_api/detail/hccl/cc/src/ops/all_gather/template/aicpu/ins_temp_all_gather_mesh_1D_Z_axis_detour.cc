@@ -111,15 +111,15 @@ u64 InsTempAllGatherMesh1D1DZAxisDetour::CalcSliceSizeForChannel(
     u32 myAlgRank, u32 connectedAlgRank, bool dmaRead) const
 {
     u64 sliceSize = tempAlgParams_.sliceSize;
-    HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%u]", sliceSize);
+    HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%llu]", sliceSize);
     if (dmaRead) {
         if (tempAlgParams_.tailSize != 0 && connectedAlgRank == templateRankSize_ - 1) {
             sliceSize = tempAlgParams_.tailSize;
-            HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%u]", sliceSize);
+            HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%llu]", sliceSize);
         }
     } else if (tempAlgParams_.tailSize != 0 && myAlgRank == templateRankSize_ - 1) {
         sliceSize = tempAlgParams_.tailSize;
-        HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%u]", sliceSize);
+        HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceSize[%llu]", sliceSize);
     }
     return sliceSize;
 }
@@ -216,7 +216,10 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::ProcessSingleChannel(
     CHK_RET(CalcDataSplitByPortGroup(sliceCount, dataTypeSize, curChannels, elemCountOut_, sizeOut_, elemOffset_));
     CHK_PRT_RET(
         threadIdx >= threads.size() || channels.count(connectedRank) == 0 || channels.at(connectedRank).empty(),
-        HCCL_ERROR("[InsTempAllGatherMesh1D1DZAxisDetour][RankID]=%u threadIdx=%u invalid params", myRank_, threadIdx),
+        HCCL_ERROR(
+            "[InsTempAllGatherMesh1D1DZAxisDetour][RankID]=%u threadIdx=%u, threads.size=%zu, "
+            "connectedRank=%u, peerChannelCount=%zu",
+            myRank_, threadIdx, threads.size(), connectedRank, curChannels.size()),
         HcclResult::HCCL_E_INTERNAL);
     const ChannelInfo& linkRemote = channels.at(connectedRank)[idx];
     void* remoteCclBuffAddr = linkRemote.remoteCclMem.addr;

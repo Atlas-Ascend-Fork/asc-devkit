@@ -244,8 +244,10 @@ HcclResult InsTempAllGatherMesh1D::RunAllGatherMesh(
         CHK_PRT_RET(
             channels.count(connectedRank) == 0 || channels.at(connectedRank).empty(),
             HCCL_ERROR(
-                "[InsTempAllGatherMesh1D][RankID]=%u connectedRank=%d, channels.size=%zu", myRank_, connectedRank,
-                channels.size()),
+                "[InsTempAllGatherMesh1D][RankID]=%u connectedRank=%u, channels.size=%zu, %s", myRank_, connectedRank,
+                channels.size(),
+                channels.count(connectedRank) == 0 ? "peer rank missing from channel map" :
+                                                     "peer channel list is empty"),
             HcclResult::HCCL_E_INTERNAL);
 
         const std::vector<ChannelInfo>& curChannels = channels.at(connectedRank);

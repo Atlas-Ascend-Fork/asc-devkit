@@ -45,7 +45,9 @@ HcclResult SalStrToULong(const std::string str, int base, u32& val)
     try {
         u64 tmp = std::stoull(str, nullptr, base);
         if (tmp > INVALID_UINT) {
-            HCCL_ERROR("[Transform][StrToULong]stoul out of range, str[%s] base[%d] val[%llu]", str.c_str(), base, tmp);
+            HCCL_ERROR(
+                "[Transform][StrToULong]str[%s] base[%d] val[%llu] exceeds maximum[%u]", str.c_str(), base, tmp,
+                INVALID_UINT);
             return HCCL_E_PARA;
         } else {
             val = static_cast<u32>(tmp);
