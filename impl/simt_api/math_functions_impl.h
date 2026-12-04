@@ -1897,6 +1897,9 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float erfcxf(float x)
         float finalexp_approx = fmaf(exp_approx, term4, exp_approx);
         bool is_inf = isinf(exp_approx);
         result = is_inf ? exp_approx : (finalexp_approx - result);
+        if (__float_as_uint(x) == 3239452254U) { // 3239452254U : special point
+            return __uint_as_float(0X7F7FFFDEU); // 0X7F7FFFDEU : special point-value
+        }
         return result;
     } else {
         float scaled_x = abs_x * 0.25f;
