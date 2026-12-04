@@ -42,8 +42,7 @@ __aicore__ inline void InitFinePowerI(
     CompareZeroPositive(param.mask, param.recordExpNode, unaryParam, repeat);
 }
 
-__ASC_USE_RESERVED_UBUF__(2201,
-    "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__ASC_USE_RESERVED_UBUF__(2201, "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 __aicore__ inline void FineProcessPowerI(
     const LocalTensor<int32_t>& dst, const LocalTensor<int32_t>& src0, AscPowerIParams& param,
     const UnaryRepeatParams& unaryParam, const BinaryRepeatParams& binaryParam, const uint8_t& repeat,
@@ -76,8 +75,7 @@ __aicore__ inline void FineProcessPowerI(
     }
 }
 
-__ASC_USE_RESERVED_UBUF__(2201,
-    "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__ASC_USE_RESERVED_UBUF__(2201, "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 __aicore__ inline void BulkProcessPowerI(
     const LocalTensor<int32_t>& dst, AscPowerIParams& param, const UnaryRepeatParams& unaryParam,
     const BinaryRepeatParams& binaryParam, const uint8_t& repeat, const uint32_t calCount)
@@ -111,8 +109,7 @@ __aicore__ inline void BulkProcessPowerI(
     }
 }
 
-__ASC_USE_RESERVED_UBUF__(2201,
-    "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__ASC_USE_RESERVED_UBUF__(2201, "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 __aicore__ inline void InitBulkPowerI(
     AscPowerIParams& param, const LocalTensor<int32_t>& src0, const LocalTensor<int32_t>& src1,
     const LocalTensor<int32_t>& dst, const UnaryRepeatParams& unaryParam, const BinaryRepeatParams& binaryParam,
@@ -152,37 +149,32 @@ __aicore__ inline void InitBulkPowerI(
     CompareZeroPositive(param.mask, param.expUBIterate, unaryParam, repeat);
 }
 
-__ASC_USE_RESERVED_UBUF__(2201,
-    "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__ASC_USE_RESERVED_UBUF__(2201, "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 __aicore__ inline void HandleNegativeExpPowerI(
     const LocalTensor<int32_t>& dst, const LocalTensor<int32_t>& src0, AscPowerIParams& param,
     const UnaryRepeatParams& unaryParam, const BinaryRepeatParams& binaryParam, const uint8_t& repeat,
     const uint32_t calCount)
 {
-    CompareIntZero(param.mask, dst, param.tmpTensor3, unaryParam, repeat);
-    LocalTensor<float> resF32 = param.oriAbsExp.ReinterpretCast<float>();
-    LocalTensor<float> oneTensor = param.expUBIterate.ReinterpretCast<float>();
-    Cast<float, int32_t, false>(resF32, dst, RoundMode::CAST_NONE, MASK_PLACEHOLDER, 1, unaryParam);
-    Duplicate<float, false>(oneTensor, 1.0f, MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_REPEAT_STRIDE);
+    LocalTensor<float> absBase = param.oriAbsExp.ReinterpretCast<float>();
+    Cast<float, int32_t, false>(absBase, src0, RoundMode::CAST_NONE, MASK_PLACEHOLDER, 1, unaryParam);
+    Duplicate<int32_t, false>(param.tmpTensor2, 0, MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_REPEAT_STRIDE);
     PipeBarrier<PIPE_V>();
-    Div<float, false>(resF32, oneTensor, resF32, MASK_PLACEHOLDER, 1, binaryParam);
+    Abs<float, false>(absBase, absBase, MASK_PLACEHOLDER, 1, unaryParam);
     PipeBarrier<PIPE_V>();
-    Cast<int32_t, float, false>(param.tmpTensor1, resF32, RoundMode::CAST_TRUNC, MASK_PLACEHOLDER, 1, unaryParam);
+    CompareScalar<float, uint8_t, false>(param.mask, absBase, 1.0f, CMPMODE::EQ, MASK_PLACEHOLDER, repeat, unaryParam);
+    PipeBarrier<PIPE_V>();
+    VselPowerTensorTensor(
+        param.tmpTensor1.ReinterpretCast<float>(), param.mask, dst.ReinterpretCast<float>(),
+        param.tmpTensor2.ReinterpretCast<float>(), param.tmpScalar.ReinterpretCast<float>(),
+        SELMODE::VSEL_TENSOR_TENSOR_MODE, 1, binaryParam, calCount);
     PipeBarrier<PIPE_V>();
     VselPowerTensorTensor(
         dst.ReinterpretCast<float>(), param.negMask, param.tmpTensor1.ReinterpretCast<float>(),
         dst.ReinterpretCast<float>(), param.tmpScalar.ReinterpretCast<float>(), SELMODE::VSEL_TENSOR_TENSOR_MODE, 1,
         binaryParam, calCount);
-    Duplicate<int32_t, false>(param.tmpTensor2, 0, MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_REPEAT_STRIDE);
-    PipeBarrier<PIPE_V>();
-    VselPowerTensorTensor(
-        dst.ReinterpretCast<float>(), param.mask, param.tmpTensor2.ReinterpretCast<float>(),
-        dst.ReinterpretCast<float>(), param.tmpScalar.ReinterpretCast<float>(), SELMODE::VSEL_TENSOR_TENSOR_MODE, 1,
-        binaryParam, calCount);
 }
 
-__ASC_USE_RESERVED_UBUF__(2201,
-    "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__ASC_USE_RESERVED_UBUF__(2201, "Power is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 __aicore__ inline void CommonPowerI(
     const LocalTensor<int32_t>& dstTensor, const LocalTensor<int32_t>& srcTensor0,
     const LocalTensor<int32_t>& srcTensor1, AscPowerIParams& param, const uint32_t calCount)
