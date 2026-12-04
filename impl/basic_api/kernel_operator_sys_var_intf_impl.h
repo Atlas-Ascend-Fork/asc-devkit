@@ -23,6 +23,7 @@
 
 #include <cstdint>
 #include "kernel_macros.h"
+#include "kernel_utils.h"
 
 #if __NPU_ARCH__ == 1001
 #include "dav_c100/kernel_operator_sys_var_impl.h"
@@ -67,6 +68,9 @@ __aicore__ inline int64_t GetBlockNum()
 #elif defined(__SUPER_KERNEL_DYNAMIC_BLOCK_NUM__)
     return g_super_kernel_dynamic_block_num;
 #else
+    if (IsCompatibleTo3510()) {
+        return get_block_num() / COMPATIBLE_MODE_TASK_RATIO;
+    }
     return get_block_num();
 #endif
 }

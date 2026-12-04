@@ -9,9 +9,17 @@
  */
 
 #include <gtest/gtest.h>
+#include <mockcpp/mockcpp.hpp>
+#include "stub_fun.h"
 #include "kernel_operator.h"
 
 using namespace AscendC;
+
+namespace {
+int64_t g_blockNumStubVal = 0;
+
+int64_t GetBlockNumStub() { return g_blockNumStubVal; }
+} // namespace
 
 TEST(TEST_SYS_VAR, GetArchVersion)
 {
@@ -19,4 +27,30 @@ TEST(TEST_SYS_VAR, GetArchVersion)
     GetArchVersion(coreVersion);
 
     EXPECT_EQ(coreVersion, 3510U);
+}
+
+TEST(TEST_SYS_VAR, GetBlockNumNotCompatibleTo3510)
+{
+    EXPECT_FALSE(IsCompatibleTo3510());
+
+    g_blockNumStubVal = 8;
+    MOCKER_CPP(get_block_num, int64_t(void)).stubs().will(invoke(GetBlockNumStub));
+    EXPECT_EQ(GetBlockNum(), 8);
+
+    g_blockNumStubVal = 16;
+    EXPECT_EQ(GetBlockNum(), 16);
+    GlobalMockObject::verify();
+}
+
+TEST(TEST_SYS_VAR, GetBlockNumConsistentWithUnderlyingValue) { EXPECT_EQ(GetBlockNum(), get_block_num()); }
+
+TEST(TEST_SYS_VAR, GetBlockNumDividedByTaskRatioWhenCompatibleTo3510)
+{
+    MOCKER_CPP(IsCompatibleTo3510).stubs().will(returnValue(true));
+    g_blockNumStubVal = 8;
+    MOCKER_CPP(get_block_num, int64_t(void)).stubs().will(invoke(GetBlockNumStub));
+    EXPECT_EQ(GetBlockNum(), 4);
+    g_blockNumStubVal = 16;
+    EXPECT_EQ(GetBlockNum(), 8);
+    GlobalMockObject::verify();
 }
