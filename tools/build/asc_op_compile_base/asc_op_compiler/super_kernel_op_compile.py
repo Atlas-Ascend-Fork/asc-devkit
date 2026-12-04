@@ -16,17 +16,15 @@ super kernel compile
 import os
 import json
 import shutil
-import subprocess
 from dataclasses import dataclass
 from asc_op_compile_base.common.context import get_context
-from asc_op_compile_base.common.error_mgr import raise_tbe_python_err, TBE_DEFAULT_PYTHON_ERROR_CODE
 from .global_storage import global_var_storage
 from .get_op_tiling import OpInfo
 from .ascendc_compile_dfx import DFXSectionGenerator
 from .compile_op import _compile_ascendc_cce_v220_with_kernel_type_for_static, _json_post_process
 from .ascendc_constants import CompileOptionTuple, KernelMetaType
 from .ascendc_common_utility import CommonUtility, CompileInfo
-from .ascendc_compile_base import fatbin_objs, link_relocatable, compile_pre_process
+from .ascendc_compile_base import fatbin_objs, link_relocatable, compile_pre_process, localize_symbols
 from asc_op_compile_base.common.utils.log_utils import CompileStage
 from .get_op_tiling import TilingInfo
 from .super_kernel_constants import SuperKernelLinkMode, CALL_INSTS, ERR_CODE
@@ -317,33 +315,19 @@ def split_spk_kernel_objs(sub_objs: list, split_mode, kernel_type, compile_log_p
     return sub_objs, _sk_new
 
 
-def localization_sub_op_func_sym(dst_file: str, sub_op_kernel_info):
+def localization_sub_op_func_sym(dst_file: str, sub_op_kernel_info, compile_log_path=None):
     symbols = []
     for sub_op in sub_op_kernel_info:
-        sub_symbols = sub_op.get("sub_kernel_names", [])
-        symbols += sub_symbols
-    try:
-        unique_symbols = list(dict.fromkeys(symbols))
-        length_symbols = len(unique_symbols)
-        for i in range(0, length_symbols, 256):
-            end_idx = min(i + 256, length_symbols)
-            localization_symbols_cmd = (
-                ["llvm-objcopy"] + [f"--localize-symbol={symbol}" for symbol in unique_symbols[i:end_idx]] + [dst_file]
-            )
-            subprocess.run(localization_symbols_cmd)
-    except Exception as err:
-        raise_tbe_python_err(TBE_DEFAULT_PYTHON_ERROR_CODE, ("localize sub op func sym failed", err))
+        symbols.extend(sub_op.get("sub_kernel_names", []))
+    localize_symbols(dst_file, symbols, compile_log_path)
 
 
 def localize_symbol_of_sk(split_mode, sks, spk_dst_file, compile_log_path):
-    for i in range(0, split_mode):
-        for _sk_n in sks:
-            if i == 0:
-                _sk_sym = _sk_n
-            else:
-                _sk_sym = f"{_sk_n}_{i}"
-            local_synbol_cmds = ["llvm-objcopy", "--localize-symbol={}".format(_sk_sym), "{}".format(spk_dst_file)]
-            run_local_cmd(local_synbol_cmds, compile_log_path)
+    symbols = []
+    for index in range(split_mode):
+        for name in sks:
+            symbols.append(name if index == 0 else f"{name}_{index}")
+    localize_symbols(spk_dst_file, symbols, compile_log_path)
 
 
 def compile_super_kernel(kernel_info, compile_log_path, enable_features: dict = None):
@@ -394,7 +378,7 @@ def compile_super_kernel(kernel_info, compile_log_path, enable_features: dict = 
     fatbin_objs(sub_objs, compile_info.dst_file, compile_info.is_debug, compile_info.compile_log_path)
     op_info = OpInfo()
     link_relocatable(compile_info.dst_file, compile_info.compile_log_path)
-    localization_sub_op_func_sym(compile_info.dst_file, kernel_info["sub_operator"])
+    localization_sub_op_func_sym(compile_info.dst_file, kernel_info["sub_operator"], compile_info.compile_log_path)
     _json_post_process(compile_info, op_info, tiling_info, True, True, compile_info.compile_log_path)
     localize_symbol_of_sk(kernel_info["split_mode"], _sk_new, compile_info.dst_file, compile_info.compile_log_path)
 

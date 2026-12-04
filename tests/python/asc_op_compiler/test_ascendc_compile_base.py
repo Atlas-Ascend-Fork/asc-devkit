@@ -77,15 +77,22 @@ class TestAscendCCompileBase(unittest.TestCase):
 
     def test_link_sk_norm_combine_with_meta_file(self):
         result = mock.Mock(returncode=0, stderr="")
+        calls = mock.Mock()
         with mock.patch.object(CCECInfo, "get_exe", return_value="ld.lld"), mock.patch.object(
             subprocess, "run", return_value=result
-        ) as mock_run, mock.patch.object(
-            os, "listdir", return_value=["sk_z.o", "notes.txt", "sk_a.o"]
-        ), mock.patch.object(os, "makedirs"), mock.patch.object(os, "getpid", return_value=123), mock.patch.object(
-            CommonUtility, "is_v220", return_value=False
-        ):
+        ) as mock_run, mock.patch.object(os, "listdir", return_value=["sk_z.o", "notes.txt", "sk_a.o"]), mock.patch(
+            "asc_op_compile_base.asc_op_compiler.ascendc_compile_base.localize_weak_func_symbols"
+        ) as mock_localize, mock.patch.object(os, "makedirs"), mock.patch.object(
+            os, "getpid", return_value=123
+        ), mock.patch.object(CommonUtility, "is_v220", return_value=False):
+            calls.attach_mock(mock_run, "run")
+            calls.attach_mock(mock_localize, "localize")
             link_sk_norm_combine("kernel.o", "norm.o", "sk_bind.o", "meta_info.o", "compile.log")
 
+        mock_localize.assert_called_once_with(["temp_extract_123/sk_a.o", "temp_extract_123/sk_z.o"], "compile.log")
+        self.assertEqual([call[0] for call in calls.mock_calls], ["run", "localize", "run", "run"])
+        self.assertEqual(mock_run.call_args_list[0].args[0], ["ar", "x", "kernel.o"])
+        self.assertEqual(mock_run.call_args_list[1].args[0][1], "-r")
         relocatable_link_cmd = mock_run.call_args_list[1].args[0]
         self.assertIn("--HiIPU-disable-vf-reorder", relocatable_link_cmd)
         self.assertEqual(relocatable_link_cmd.count("meta_info.o"), 1)
@@ -96,15 +103,22 @@ class TestAscendCCompileBase(unittest.TestCase):
 
     def test_link_sk_norm_combine_without_meta_file(self):
         result = mock.Mock(returncode=0, stderr="")
+        calls = mock.Mock()
         with mock.patch.object(CCECInfo, "get_exe", return_value="ld.lld"), mock.patch.object(
             subprocess, "run", return_value=result
-        ) as mock_run, mock.patch.object(
-            os, "listdir", return_value=["sk_z.o", "notes.txt", "sk_a.o"]
-        ), mock.patch.object(os, "makedirs"), mock.patch.object(os, "getpid", return_value=123), mock.patch.object(
-            CommonUtility, "is_v220", return_value=True
-        ):
+        ) as mock_run, mock.patch.object(os, "listdir", return_value=["sk_z.o", "notes.txt", "sk_a.o"]), mock.patch(
+            "asc_op_compile_base.asc_op_compiler.ascendc_compile_base.localize_weak_func_symbols"
+        ) as mock_localize, mock.patch.object(os, "makedirs"), mock.patch.object(
+            os, "getpid", return_value=123
+        ), mock.patch.object(CommonUtility, "is_v220", return_value=True):
+            calls.attach_mock(mock_run, "run")
+            calls.attach_mock(mock_localize, "localize")
             link_sk_norm_combine("kernel.o", "norm.o", "sk_bind.o", "", "compile.log")
 
+        mock_localize.assert_called_once_with(["temp_extract_123/sk_a.o", "temp_extract_123/sk_z.o"], "compile.log")
+        self.assertEqual([call[0] for call in calls.mock_calls], ["run", "localize", "run", "run"])
+        self.assertEqual(mock_run.call_args_list[0].args[0], ["ar", "x", "kernel.o"])
+        self.assertEqual(mock_run.call_args_list[1].args[0][1], "-r")
         relocatable_link_cmd = mock_run.call_args_list[1].args[0]
         self.assertNotIn("--HiIPU-disable-vf-reorder", relocatable_link_cmd)
         self.assertEqual(
@@ -134,18 +148,21 @@ class TestAscendCCompileBase(unittest.TestCase):
                                 self.assertEqual(sub_objs[0], "./sk_0.o")
 
     def test_localize_symbol_of_sk(self):
-        with mock.patch("builtins.open", new_callable=mock.mock_open, read_data="{}") as mock_open:
-            s = "unsupported API".encode("utf-8")
-            with mock.patch.object(CommonUtility, "run_cmd_ascendc", return_value=[s, 0]):
-                with mock.patch.object(CommonUtility, "dump_build_log", return_value=[s, 0]):
-                    with mock.patch.object(CommonUtility, "dump_compile_log", return_value=[s, 0]):
-                        with mock.patch("os.path.exists", return_value=False):
-                            split_mode = 4
-                            sks = ["_sk_mix_aic"]
-                            spk_dst_file = "./te_superkernel_1_mix_aic.o"
-                            compile_log_path = "./"
-                            localize_symbol_of_sk(split_mode, sks, spk_dst_file, compile_log_path)
-                            self.assertEqual(len(sks), 1)
+        result = mock.Mock(returncode=0, stderr="")
+        with mock.patch("subprocess.run", return_value=result) as run, mock.patch(
+            "shutil.which", return_value="/toolchain/bin/ld.lld"
+        ), mock.patch("os.path.isfile", return_value=True):
+            localize_symbol_of_sk(4, ["_sk_mix_aic"], "kernel.o", "compile.log")
+        self.assertEqual(
+            run.call_args.args[0][1:],
+            [
+                "--localize-symbol=_sk_mix_aic",
+                "--localize-symbol=_sk_mix_aic_1",
+                "--localize-symbol=_sk_mix_aic_2",
+                "--localize-symbol=_sk_mix_aic_3",
+                "kernel.o",
+            ],
+        )
 
     def test_sp_add_sub_op_block_num_macro(self):
         compile_option_tuple = CompileOptionTuple([], [])
@@ -644,9 +661,12 @@ const static uint64_t L0A_SIZE = 65536 * get_block_idx();
 
     def test_localization_sub_op_func_sym(self):
         dst_file = "test.o"
-        sub_op_kernel_info = [{"sub_kernel_names": "a"}, {"sub_kernel_names": "b"}]
-        with mock.patch("subprocess.run"):
+        sub_op_kernel_info = [{"sub_kernel_names": ["a", "b"]}, {"sub_kernel_names": ["b"]}]
+        with mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)) as run, mock.patch(
+            "shutil.which", return_value="/toolchain/bin/ld.lld"
+        ), mock.patch("os.path.isfile", return_value=True):
             localization_sub_op_func_sym(dst_file, sub_op_kernel_info)
+        self.assertEqual(run.call_args.args[0][1:], ["--localize-symbol=a", "--localize-symbol=b", dst_file])
 
     def test_sp_add_sub_op_feed_sync_all_macro(self):
         compile_option_tuple = CompileOptionTuple([], [])
