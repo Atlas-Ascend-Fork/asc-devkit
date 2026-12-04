@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: under the 3510 architecture, asc_uint322int16 and its _sat, _v2, and _sat_v2 forms perform narrowing conversion from uint32_t vectors to int16_t. The suffixes control whether data is written to odd- or even-indexed positions and optionally enable saturation mode. It is recommended to use the explicit position parameter overload instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "The vector data register and mask register are defined according to their data type definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_uint322int16.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires using the explicit position parameter overload to replace the prototypes whose suffixes control positions"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: requires
-    condition: "To enable saturated or unsaturated mode, configure the ctrl register first."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.2.0 lists the overloads in Reg type conversion that control positions through suffixes or implicit rules as deprecated, replaced by explicit position parameter overloads; the four prototypes on this page remain available."
----
 # asc_uint322int16 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:16:25.935Z pushedAt=2026-11-18T03:12:16.693Z nl=2 -->

@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Performs bitwise OR on two vector data registers or two mask registers according to a mask. The result can be output through the function return value or a destination parameter. The vector form supports six integer types from int8_t to uint32_t. Output bits whose mask bit is 0 are written as 0."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_or]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "Must comply with the general constraints of Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added function-return-value overloads (returning vector_<dtype> or vector_bool). The reference-parameter output forms are retained. The CANN_9_2_0 Enhancements section lists asc_or among the logic APIs supplemented with return-value forms. In the include directory, return-value forms and reference forms appear in pairs (7 each)."
----
 # asc_or
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.118372+00:00 pushedAt=2026-11-16T02:10:56.790Z nl=2 -->

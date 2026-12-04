@@ -1,38 +1,3 @@
----
-okftype: reference.api
-description: "从32字节对齐的UB地址按DataBlock步长非连续搬入8个32字节块到矢量数据寄存器，搬入后按repeat_stride自动更新源指针；掩码按块控制读取，无效块对应寄存器位置置零。"
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer, datablock_granularity, post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "遵循Reg矢量计算C API通用约束"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_mask/asc_create_mask.md
-    kind: requires
-    condition: "dtype为int64_t时先生成b32掩码"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_unpack.md
-    kind: requires
-    condition: "dtype为int64_t时使用asc_unpack_lower将b32掩码展开为b64掩码"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "与其他指令存在数据依赖时需要插入同步指令"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "需要自动更新的UB源指针参数修正为指针引用，使调用后的地址更新对调用方可见。"
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "overload:asc_loadalign_postupdate__Rvi4x2_RPUi4x2_u16_u16_vb"
-    scope_basis: resolved
-    note: "修复int4b_t非连续Post Update搬入仅更新局部指针副本的问题，确保源地址更新可回写调用方。"
----
 # asc_loadalign_postupdate（非连续对齐搬入）
 
 ## 产品支持情况

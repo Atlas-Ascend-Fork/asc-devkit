@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Ends a sequence of continuous asc_squeeze_and_storeunalign store-out operations and writes the tail block temporarily held in the unaligned register to the Unified Buffer. This API takes effect only on the AI Vector."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md
-    kind: related
-    condition: "This API is used to end the continuous store-out sequence started by this API"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_init.md
-    kind: related
-    condition: "The starting clear API of the same store-out sequence"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "Synchronization is required when accessing the same Unified Buffer address as preceding and following Reg data movement APIs with dependencies"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_squeeze_and_storeunalign_finalize
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.210582+00:00 pushedAt=2026-11-16T02:10:56.970Z nl=2 -->

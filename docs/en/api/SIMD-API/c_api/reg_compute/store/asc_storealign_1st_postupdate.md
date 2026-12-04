@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Stores the first element of a vector data register out to the Unified Buffer aligned to dtype, and automatically updates the destination address pointer after the write, facilitating consecutive calls within a hardware loop."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [aligned_transfer, post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The main text describes vector data registers/mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Destination pointer changed to pass-by-reference: The CANN 9.1.0 Release Notes record that the UB destination pointer parameters that require automatic updates in APIs such as asc_storealign_1st_postupdate were corrected to pointer references, ensuring that address changes after the call are visible to the caller (corresponding to __ubuf__ <dtype>*& dst in the main text)."
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "UB destination address changed to pass-by-reference: The CANN 9.2.0 Release Notes again record that the UB destination address of asc_storealign_1st_postupdate was changed to pass-by-reference, ensuring that the updated result after API execution can be written back to the caller."
----
 # asc_storealign_1st_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.310720+00:00 pushedAt=2026-11-16T02:10:57.194Z nl=2 -->

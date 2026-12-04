@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "Converts a float scalar to int32_t on the scalar pipeline using the specified rounding mode and returns it. Supports four rounding suffixes: rd, rn, rna, and ru."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode, saturation_mode, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: requires
-    condition: "Saturation or non-saturation mode requires configuring the CTRL register"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_float2int32
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.453260+00:00 pushedAt=2026-11-16T02:10:57.496Z nl=2 -->

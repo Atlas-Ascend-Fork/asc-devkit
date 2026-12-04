@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Sets the source address stride and destination L1 address stride of adjacent iteration data blocks in the outer loop of the asc_copy_gm2l1_align Loop Fill mode. It works together with the inner stride and loop count, and takes effect only on the AIC."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md
-    kind: configures
-    condition: "Used only in Loop Fill mode, and this mode does not support left/right fill"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop1_stride.md
-    kind: related
-    condition: "The inner loop stride must be configured to match it"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop_size.md
-    kind: related
-    condition: "The two-level loop count must be configured to match it, and reset after the data movement"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_gm2l1_loop2_stride
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:30:19.926Z pushedAt=2026-11-18T08:15:34.324Z nl=2 -->

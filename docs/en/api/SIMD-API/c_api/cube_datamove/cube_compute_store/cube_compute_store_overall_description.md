@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Overall description of cube computation move-out, introducing the move-out process from L0C Buffer to Global Memory, L1 Buffer, and UB, real-time quantization, real-time ReLU, real-time format conversion, and channel split and merge capabilities, and providing the Fixpipe Buffer quantization mode layout diagram."
----
 # Cube Computation Move-Out Overview
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:19:38.801Z pushedAt=2026-11-18T08:15:34.308Z nl=2 -->

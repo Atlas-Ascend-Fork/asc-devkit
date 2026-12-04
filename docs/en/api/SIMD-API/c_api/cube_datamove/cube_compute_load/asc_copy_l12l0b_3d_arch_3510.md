@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "On the AIC, performs 3D img2col expansion on an NC1HWC0-format Feature Map and moves it from the L1 Buffer to the L0B Buffer. Supports configuration by convolution stride, kernel size, and dilation coefficient, and can also be used for 2D movement."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, img2col]
-  - traits: [datablock_granularity, high_dimensional, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0b_3d_padding.md
-    kind: requires
-    condition: "The padding value and padding mode must be configured first."
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_fmatrix_b.md
-    kind: requires
-    condition: "In 3D mode, the right cube Feature Map attribute description must be preconfigured"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_rpt_b.md
-    kind: requires
-    condition: "When using repeat mode, the repeat parameters must be preconfigured"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_copy_l12l0b (NPU Architecture Version 3510, 3D Cube Movement)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:53:09.135Z pushedAt=2026-11-18T08:15:34.281Z nl=2 -->

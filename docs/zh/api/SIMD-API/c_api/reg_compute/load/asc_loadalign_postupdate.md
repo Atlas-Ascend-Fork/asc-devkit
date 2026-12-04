@@ -1,37 +1,3 @@
----
-okftype: reference.api
-description: "从32字节对齐的UB当前地址连续搬入矢量数据寄存器或掩码寄存器，搬入后按offset自动更新源指针；矢量数据的偏移单位为元素，掩码数据的偏移单位为字节。"
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer, post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "遵循Reg矢量计算C API通用约束"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "与其他指令存在数据依赖时需要插入同步指令"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "需要自动更新的UB源指针参数修正为指针引用，使调用后的地址更新对调用方可见。"
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_loadalign_postupdate__Rvb_RPUu32_i32"
-    scope_basis: resolved
-    note: "新增搬入vector_bool掩码寄存器的重载。"
-  - since: "9.2.0"
-    kind: parameter_added
-    scope: "overload:asc_loadalign_postupdate__Rvb_RPUu32_i32"
-    scope_basis: resolved
-    note: "为vector_bool掩码寄存器重载补齐offset参数，使公开声明与实现一致。"
----
 # asc_loadalign_postupdate
 
 ## 产品支持情况

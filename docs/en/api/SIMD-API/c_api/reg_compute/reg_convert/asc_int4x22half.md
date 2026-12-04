@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Converts int4x2_t elements in the vector data register according to the mask using the 1:4 read rule (one group per 4 src storage units), converting to half, supporting both reference parameter and function return value output forms."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, split_high_low]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "page"
-    scope_basis: kind_default
-    note: "CANN 9.2.0 Release Notes item 61 specifies that asc_int4x22int16, asc_int4x22half, and others add explicit quarter position label overloads; the explicit label overloads combining the four position values of asc_position_quarter_mode with the reference/return value output forms on this page are completed in 9.2.0, while 9.0.0 has only position mode overloads."
----
 # asc_int4x22half
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.902572+00:00 pushedAt=2026-11-16T02:10:56.359Z nl=2 -->

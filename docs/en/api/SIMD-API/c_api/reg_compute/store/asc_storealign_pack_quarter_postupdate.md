@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Compresses and moves the low 8 bits of each 32-bit valid element of a vector data register out to the Unified Buffer according to the mask, and automatically updates the destination address pointer by element offset after writing."
-tag:
-  - roles: [data_movement]
-  - operations: [compression, store]
-  - traits: [post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body explains vector data registers and unaligned registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_storealign_pack_quarter_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.346794+00:00 pushedAt=2026-11-16T02:10:57.254Z nl=2 -->

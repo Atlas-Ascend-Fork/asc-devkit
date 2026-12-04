@@ -1,6 +1,3 @@
----
-okftype: reference.index
----
 # Mmad Compute Auxiliary Configuration Interface
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:19:16.142Z pushedAt=2026-11-18T08:15:34.228Z nl=2 -->

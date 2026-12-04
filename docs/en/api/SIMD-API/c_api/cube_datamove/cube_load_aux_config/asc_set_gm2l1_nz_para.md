@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Configures the destination address layout required for ND2Nz or DN2Nz format conversion from GM to L1, including the cube count, adjacent row stride, adjacent Z fractal stride, and adjacent Nz cube stride, for use by subsequent copy interfaces."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md
-    kind: configures
-    condition: "After configuration is complete, it is used by this copy interface during format conversion."
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md
-    kind: configures
-    condition: "After configuration is complete, it is used by this copy interface during format conversion."
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_set_gm2l1_nz_para__u16_u16_u16_u16"
-    scope_basis: resolved
-    note: "9.2.0 adds a 4-parameter overload that passes matrix_num, dst_nz_n_stride, dst_nz_c0_stride, and dst_nz_matrix_stride individually (9.1.0 only has uint64_t config). Release Notes CANN_9_2_0 states that this overload supports only the Ascend 950PR&950DT products, and callers no longer need to assemble the 64-bit configuration value themselves. The original uint64_t config overload is retained, and the @archs of both overloads are 3510."
----
 # asc_set_gm2l1_nz_para
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:31:04.099Z pushedAt=2026-11-18T08:15:34.330Z nl=2 -->

@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector natural exponential synchronous interface that computes e raised to the power of src element-wise and waits for PIPE_V completion. It supports both half and float source types. The replacement is asc_exp combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [exponential]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-synchronous interface, call asc_sync to complete synchronization."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_arith/asc_exp.md
-    kind: replaced_by
-    condition: "The non-synchronous exponential interface replaces the synchronous interface on this page."
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks both the half and float overloads with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_exp and asc_sync). The CANN_9_2_0 Release Notes deprecation table covers this type of *_sync composite interface. The interface is retained and available only on 2201."
----
 # asc_exp_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:57:21.702Z pushedAt=2026-11-18T03:12:16.478Z nl=2 -->

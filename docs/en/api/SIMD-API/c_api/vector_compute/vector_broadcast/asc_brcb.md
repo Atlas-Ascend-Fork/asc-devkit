@@ -1,14 +1,3 @@
----
-okftype: reference.api
-description: "Broadcasts each of the 8 numbers in the input vector to fill 8 DataBlocks in the result vector, with each number corresponding to one 32-byte DataBlock. The source and destination must not be the same buffer."
-tag:
-  - roles: [compute]
-  - operations: [broadcast]
-  - traits: [datablock_granularity]
-dependencies: []
-version: ">=8.5.0"
-version_changes: []
----
 # asc_brcb
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.711077+00:00 pushedAt=2026-11-16T02:10:58.296Z nl=2 -->

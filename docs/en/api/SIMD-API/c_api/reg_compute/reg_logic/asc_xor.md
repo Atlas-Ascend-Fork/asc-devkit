@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Performs bitwise XOR on two vector data registers or two mask registers with masking. The result can be output through the function return value or a destination parameter. The vector form supports six integer types from int8_t to uint32_t. Unselected positions are set to 0."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_xor]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "Must comply with the general constraints of Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Adds overloads in function return value form (returning vector_<dtype> or vector_bool); the reference parameter output form is retained. history_probe shows that vector_int8_t asc_xor(vector_int8_t src0, vector_int8_t src1, vector_bool mask) first appeared in 9.2.0 in impl/c_api/reg_base_impl/reg_logic_intf_impl.h:790. The CANN_9_2_0 enhancements section lists this batch of return value form overloads."
----
 # asc_xor
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.147452+00:00 pushedAt=2026-11-16T02:10:56.840Z nl=2 -->

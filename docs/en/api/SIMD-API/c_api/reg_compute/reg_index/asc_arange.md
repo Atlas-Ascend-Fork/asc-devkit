@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Generates an increasing or decreasing index sequence in a vector data register starting from scalar value. Supports int8_t, int16_t, half, int32_t, and float. Integer results that exceed the representable range are handled by wraparound."
-tag:
-  - roles: [compute]
-  - operations: [fill]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "Must comply with the general constraints of Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: parameter_changed
-    scope: "param:value"
-    scope_basis: resolved
-    note: "The scalar parameter name in the public header declaration was unified from index to value (include/c_api/reg_compute/reg_vector.h in 9.0.0 uses index, and value is used from 9.1.0 onward). The signature type and semantics are unchanged. This rename is recorded in the CANN_9_1_0 Bug Fixes section."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added function-return-value overloads for asc_arange and asc_arange_descend (returning vector_<dtype>). The reference-output forms are retained. history_probe shows that return-value forms such as vector_int32_t asc_arange(int32_t value) first appeared in impl/c_api/reg_base_impl/reg_index_intf_impl.h:107 in 9.2.0. The CANN_9_2_0 Enhancements section lists this batch of return-value overloads."
----
 # asc_arange
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.100323+00:00 pushedAt=2026-11-16T02:10:56.755Z nl=2 -->

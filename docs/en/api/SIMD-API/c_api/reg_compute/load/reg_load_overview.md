@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Summarizes the applicable modes and address alignment requirements of Reg data load APIs by vector data register, mask register, and unaligned load categories, and provides a comparison of the four address maintenance methods for aligned contiguous loads and an explanation of b64 data movement."
----
 # Overview
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.445552+00:00 pushedAt=2026-11-16T02:10:55.610Z nl=2 -->

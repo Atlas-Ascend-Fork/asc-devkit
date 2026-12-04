@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: the 3D overload of asc_copy_l12l0b_sync under the 3510 architecture expands the NC1HWC0 Feature Map via img2col and transfers it to the L0B Buffer. During writing, automatic transpose is performed and the transpose parameter is invalid. The fmatrix_b, padding, and repeat registers must be preconfigured. It is recommended to use the non-sync interface plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [img2col, load, transpose]
-  - traits: [aligned_transfer, high_dimensional]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-sync 3D interface and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0b_3d_padding.md
-    kind: requires
-    condition: "Padding value and padding mode must be configured before 3D transfer"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_fmatrix_b.md
-    kind: requires
-    condition: "Before 3D img2col, configure the Feature Map description and surrounding padding of the right matrix"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l3d_rpt_b.md
-    kind: requires
-    condition: "dst_stride must be configured first. When using repeat mode, also configure the direction, count and step"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks ASC_DEPRECATED(9.2.0) before the asc_copy_l12l0b_sync declaration. The replacement path is the non-sync 3D interface plus asc_sync; the interface is not removed."
----
 # asc_copy_l12l0b_sync (NPU architecture version 3510, 3D matrix transfer, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:23:09.752Z pushedAt=2026-11-18T03:12:16.436Z nl=2 -->

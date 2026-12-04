@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Writes the tail block temporarily stored in the non-aligned register to the Unified Buffer and automatically updates the destination address after writing, for finalizing contiguous non-aligned movement with automatic address maintenance."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [post_update, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body explains vector data registers and unaligned registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/store/asc_storeunalign_postupdate.md
-    kind: related
-    condition: "Use its immediate offset mode to complete finalization."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: capability_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added int4b_t and vector_int4x2_t data overloads: CANN 9.1.0 Release Notes explicitly list new low-precision overloads for asc_storeunalign_post_postupdate, corresponding to int4b_t in the dtype list in the body."
----
 # asc_storeunalign_post_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.380605+00:00 pushedAt=2026-11-16T02:10:57.317Z nl=2 -->

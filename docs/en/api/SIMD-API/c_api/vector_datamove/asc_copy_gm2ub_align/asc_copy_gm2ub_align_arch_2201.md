@@ -1,37 +1,3 @@
----
-okftype: reference.api
-description: "On the 2201 architecture, moves GM data into the UB at a length that is not an integer multiple of 32 bytes and pads it to 32 bytes, supporting the first n data and high-dimensional slicing in Normal mode, with manual or automatic padding."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [padding, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: related
-    condition: "The main text references storage units accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: related
-    condition: "Insert synchronization instructions according to this page when data dependencies exist"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_copy_pad_val.md
-    kind: related
-    condition: "Call it first to configure the padding value when padding manually"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_gm2ub_loop1_stride.md
-    kind: related
-    condition: "Inner loop step configuration in loop movement mode"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_gm2ub_loop2_stride.md
-    kind: related
-    condition: "Outer loop step configuration in loop movement mode"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_gm2ub_loop_size.md
-    kind: related
-    condition: "Iteration count configuration in loop movement mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added a simplified overload that takes only dst, src, and size: CANN 9.1.0 Release Notes record that asc_copy_gm2ub_align (including _sync) added a simplified overload, corresponding to the (dst, src, uint32_t size) form for moving the first n data in the body."
----
 # asc_copy_gm2ub_align (NPU architecture version 2201)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.062797+00:00 pushedAt=2026-11-16T02:10:59.427Z nl=2 -->

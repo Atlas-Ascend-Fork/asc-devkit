@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Multiplies two source vectors element-wise, adds the result to the destination vector, and writes the result back to the destination vector, covering half same-type, half source with float destination, and float same-type, providing two forms: computation on the first n elements and high-dimensional slicing computation."
-tag:
-  - roles: [compute]
-  - operations: [fused_multiply_add]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_fma
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.866968+00:00 pushedAt=2026-11-16T02:10:58.794Z nl=2 -->

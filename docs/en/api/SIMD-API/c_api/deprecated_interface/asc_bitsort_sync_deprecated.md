@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated bitonic sort synchronous interface. Each iteration sorts 32 elements, with scores stored in src0 and indexes stored in src1. It writes scores and indexes in pairs to dst in descending order of scores. The replacement is asc_bitsort combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [sort, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_sort/asc_bitsort.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added 3510 (Ascend 950PR&950DT) implementation: history_probe shows that asc_bitsort_sync in npu_arch_3510/vector_compute_impl.h has appeared since 9.1.0, and CANN_9_1_0 \"New Features\" lists this interface for 3510; in 9.0.0 only 2201 (Atlas A2/A3) was available."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite interface is deprecated; use asc_bitsort and asc_sync instead. Both declarations in include/c_api/composite/vector_compute_composite.h:177,192 carry ASC_DEPRECATED(9.2.0)."
----
 # asc_bitsort_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:22:09.128Z pushedAt=2026-11-18T03:12:16.372Z nl=2 -->

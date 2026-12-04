@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous type conversion interface that converts half data to int32_t using RINT, ROUND, FLOOR, CEIL, or TRUNC rounding and writes the result to dst. Only the 2201 architecture is supported. Use asc_half2int32 together with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode, widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Replaces the original synchronous wait semantics of this interface"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_half2int32.md
-    kind: replaced_by
-    condition: "Replaces the capability of this interface to convert to int32_t by rounding mode; synchronization must be inserted separately"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_half2int32_rna_sync, asc_half2int32_ru_sync, asc_half2int32_rd_sync, asc_half2int32_rn_sync, and asc_half2int32_rz_sync in include/c_api/composite/vector_compute_composite.h (starting at lines 1317-1369) are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_half2int32_* and asc_sync). The main text now uses the non-sync interfaces with asc_sync. The declaration is still retained in 9.3.0-beta.1, which is deprecated rather than removed."
----
 # asc_half2int32_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:29:25.254Z pushedAt=2026-11-18T03:12:16.526Z nl=2 -->

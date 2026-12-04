@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous image load interface that moves image data from Global Memory into L1 Buffer and supports padding in the top, bottom, left, and right directions. It provides two destination type overloads, int8_t and half. The replacement is asc_load_image_to_cbuf combined with asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_load_image_to_cbuf.md
-    kind: replaced_by
-    condition: "The asynchronous interface that replaces this synchronous image load interface"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For storage unit space and alignment requirements, and operand address overlap constraints, see the corresponding section on that page"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Works with the non-synchronous interface to complete synchronization"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Both destination-type overloads carry the ASC_DEPRECATED(9.2.0, 2027/09/07, asc_load_image_to_cbuf and asc_sync) marker (the macro line before the corresponding @override_id in include/c_api/composite/cube_datamove_composite.h). The replacement is the non-synchronous interface asc_load_image_to_cbuf plus asc_sync. All prototypes on this page fall within the deprecation scope, which is page-level deprecation, and no usable upper limit is imposed."
----
 # asc_load_image_to_cbuf_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:05:51.349Z pushedAt=2026-11-18T03:12:16.589Z nl=2 -->

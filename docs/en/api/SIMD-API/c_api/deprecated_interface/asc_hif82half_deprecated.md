@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg position suffix prototype description. Converts the even or odd indexed elements of the hifloat8 source to half under the half bit-width ratio and writes them to the destination register. Use the explicit position parameter overload of asc_hif82half instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body text explains the vector data register and mask register accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_hif82half.md
-    kind: replaced_by
-    condition: "Use the overload with explicit position parameters to replace the position suffix prototype"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from include/c_api/reg_compute/reg_convert.h:20598, asc_hif82half and asc_hif82half_v2 have no explicit position parameter declaration marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_hif82half), replaced by the icposeven/icposodd explicit position overloads; the declaration is still retained in 9.3.0-beta.1, which is deprecated rather than removed."
----
 # asc_hif82half (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:40:12.884Z pushedAt=2026-11-18T03:12:16.540Z nl=2 -->

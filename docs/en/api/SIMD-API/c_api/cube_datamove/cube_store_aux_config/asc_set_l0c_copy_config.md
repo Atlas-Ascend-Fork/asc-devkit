@@ -1,35 +1,3 @@
----
-okftype: reference.api
-description: "Sets the starting address index of the inline tensor quantization and activation parameters in the Fixpipe Buffer when the L0C Buffer is moved out, and can initialize the UnitFlag global state. The three configurations are overwritten together on each call and take effect only on the AIC."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_key_features/UnitFlag.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb.md
-    kind: requires
-    condition: "tensor quantization and activation parameters must first be moved into the Fixpipe Buffer by this interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: configures
-    condition: "This interface must be called first when the move-out interface enables inline quantization or activation"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: configures
-    condition: "The move-out interface must first call this interface when real-time quantization or activation is enabled"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: configures
-    condition: "This interface must be called first when real-time quantization or activation is enabled on the move-out interface."
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md
-    kind: related
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Renamed from asc_set_l0c2gm_config (provided in 9.0.0) and adjusted the parameter names to relu_pre_addr, quant_pre_addr, and is_clean_unit_flag (recorded as "function name and parameter name adjustment" in the Release Notes CANN_9_2_0 renaming table); the old name is retained as a deprecated_interface page, and the three parameters on this page are overwritten together on each call."
----
 # asc_set_l0c_copy_config
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:48:33.292Z pushedAt=2026-11-18T08:15:34.351Z nl=2 -->

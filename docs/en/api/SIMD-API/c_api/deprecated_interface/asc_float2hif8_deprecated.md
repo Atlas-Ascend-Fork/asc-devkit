@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated float to hifloat8_t register interface that supports ROUND and HYBRID rounding modes and saturation or non-saturation mode, writes the result to the destination register by index 0 to 3, and is replaced by the explicit positional parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_float2hif8.md
-    kind: replaced_by
-    condition: "The explicit positional parameter overload replaces the deprecated prototype without positional parameters"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: requires
-    condition: "The ctrl register must be configured before enabling saturation or non-saturation mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Prototypes without explicit positional parameters (including _sat and _v2/_v3/_v4 index suffixes) entered the deprecation period starting from 9.2.0. The include header marks asc_float2hif8_rna, _rna_sat, _rh, _rh_sat and their index variants with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_float2hif8_<mode>); the CANN_9_2_0 Release Notes deprecation table covers Reg type conversion positional suffix overloads; the interface is retained, not removed."
----
 # asc_float2hif8 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:09:40.748Z pushedAt=2026-11-18T03:12:16.495Z nl=2 -->

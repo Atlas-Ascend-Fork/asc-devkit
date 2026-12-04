@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Fused multiply-add ReLU API that computes element-wise using the formula src0 multiplied by dst plus src1, then takes the larger value with 0, and writes the result back to the destination vector. Supports half and float, and provides two forms: computation on the first n elements and high-dimensional slicing computation."
-tag:
-  - roles: [compute]
-  - operations: [fused_multiply_add, relu]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_mul_add_relu
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.877499+00:00 pushedAt=2026-11-16T02:10:58.842Z nl=2 -->

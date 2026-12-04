@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Explains that the cube computing unit uses 16x16 block computation. Under a linear row-major order or column-major order layout, reading a rectangular data block requires collecting addresses row by row across non-contiguous locations, resulting in low memory access efficiency. Therefore, a fractal storage format is introduced to make each computation block contiguous in physical memory. It also defines a naming convention in which the capital Y represents the arrangement order between fractals and the lowercase x represents the element order within a fractal, providing a terminology foundation for the detailed format descriptions that follow."
----
 # Background and Core Concepts
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:58:59.952Z pushedAt=2026-11-18T08:15:34.209Z nl=2 -->

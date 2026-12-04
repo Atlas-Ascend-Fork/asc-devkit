@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated address register initialization interface family that creates address registers capable of storing 1 to 4 offsets by b8, b16, and b32 bit widths, for multi-dimensional iteration addressing within loops. The replacement is asc_update_addr_reg."
-tag:
-  - roles: [configuration]
-  - traits: [high_dimensional]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Page containing the type definition and call examples of the address register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: replaced_by
-    condition: "The replacement interface declared in the body, corresponding to b8/b16/b32 respectively"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: capability_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.1.0, the address register initialization interfaces of the three bit-width versions are extended from a single offset to supporting 1 to 4 offset parameters (this extension is recorded in Release Notes CANN_9_1_0), to adapt to loop addressing of 1- to 4-dimensional Tensors; 9.0.0 only has the single-parameter form."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, include marks the three bit-width overloads one by one with ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_update_addr_reg_b32/b16/b8). The replacement relationship table in Release Notes CANN_9_2_0 states that the address register type and initialization interfaces are uniformly renamed to addr_reg and asc_update_addr_reg_b8/b16/b32; the declarations are retained, and this is deprecated rather than removed."
----
 # asc_create_iter_reg (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:41:12.571Z pushedAt=2026-11-18T03:12:16.455Z nl=2 -->

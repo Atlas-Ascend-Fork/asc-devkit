@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Query API that obtains the number of remaining elements after an asc_reduce operation. It has no parameters, returns int64_t, must be called after asc_reduce execution completes and synchronization, and has pipeline type PIPE_S."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_reduce.md
-    kind: related
-    condition: "Reads the number of remaining elements after this data collection API executes"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_rsvd_count
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.974057+00:00 pushedAt=2026-11-16T02:10:59.229Z nl=2 -->

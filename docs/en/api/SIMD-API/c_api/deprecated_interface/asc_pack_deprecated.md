@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg pack interface that takes the low 8, 16, or 32 bits of source operand elements and writes them to the lower half or upper half of the destination register, covering 5 groups of types such as vector_uint8_t, with asc_pack_to_low and asc_pack_to_high as replacements."
-tag:
-  - roles: [compute]
-  - operations: [bit_manipulation]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_pack_to_high.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_pack_to_low.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_pack and asc_pack_v2 are deprecated; use asc_pack_to_low and asc_pack_to_high instead. The 10 declarations starting from include/c_api/reg_compute/compute/reg_permute_sel.h:2709 all carry ASC_DEPRECATED(9.2.0), same source as line 124 of the CANN_9_2_0 deprecation table."
----
 # asc_pack (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:34:33.254Z pushedAt=2026-11-18T03:12:16.634Z nl=2 -->

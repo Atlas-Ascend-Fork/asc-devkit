@@ -1,18 +1,3 @@
----
-okftype: reference.macro
-description: "A macro that adds a C++ deprecation attribute to C API declarations. It accepts three parameters: the starting deprecation version, the planned removal date, and the replacement API. It causes the compiler to emit a warning containing the replacement suggestion for code that calls the marked API, but it neither prevents compilation nor automatically removes the API."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/deprecated_interface/asc_muls_deprecated.md
-    kind: related
-    condition: "The call example uses this macro to mark the API declaration"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_fused/asc_mul_scalar_float2half_rn.md
-    kind: related
-    condition: "In the example, this is the recommended replacement API for the marked API"
-version: ">=9.2.0"
-version_changes: []
----
 # ASC_DEPRECATED
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:14:49.984Z pushedAt=2026-11-18T08:15:34.408Z nl=2 -->

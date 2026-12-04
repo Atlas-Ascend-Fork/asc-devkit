@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the block-by-block address relationship and configurable parameters of Nz2ND format conversion: Atlas A3/A2 enables it via nz2nd_en of asc_copy_l0c2gm and configures the cube count and interval via asc_set_l0c_copy_params; Ascend 950PR&950DT configures it via enable_nz2nd and asc_set_l0c_copy_nz_para. Parameter units of different architectures cannot be directly reused."
----
 # NZ2ND
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:02:50.847Z pushedAt=2026-11-18T08:15:34.376Z nl=2 -->

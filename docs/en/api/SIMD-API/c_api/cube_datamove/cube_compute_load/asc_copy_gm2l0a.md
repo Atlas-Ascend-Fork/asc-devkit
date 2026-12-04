@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Moves fractal cube data from Global Memory to the L0A Buffer, using base_idx to specify the starting fractal and repeat to specify the number of iterations. src_stride and dst_gap control the address interval between adjacent iterations in units of 512 bytes. Available only on the Atlas A2 and A3 products."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md
-    kind: requires
-    condition: "Source data must be arranged in fractal format before being moved in"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-    condition: "Address alignment and transfer granularity requirements"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "storage unit space size and alignment requirements, generic address overlap constraint"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_copy_gm2l0a
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:25:31.179Z pushedAt=2026-11-18T08:15:34.242Z nl=2 -->

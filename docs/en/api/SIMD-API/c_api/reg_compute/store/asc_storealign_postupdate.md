@@ -1,38 +1,3 @@
----
-okftype: reference.api
-description: "Stores vector or mask register data contiguously and in an aligned manner to the Unified Buffer and automatically advances the destination address pointer after the store. The vector scenario supports immediate offset and non-contiguous DataBlock modes; the mask scenario updates by byte offset."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [aligned_transfer, post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body explains vector data registers and unaligned registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Destination pointer changed to pass-by-reference: CANN 9.1.0 Release Notes record that the Unified Buffer destination pointer parameter requiring automatic update in APIs such as asc_storealign_postupdate is corrected to a pointer reference, ensuring that the address change after the call is visible to the caller (corresponding to __ubuf__ <dtype>*& dst in the body)."
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added vector_bool output overload: CANN 9.1.0 Release Notes explicitly list asc_storealign_postupdate as adding a vector_bool output overload, corresponding to the mask register immediate offset movement mode in the body."
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Unified Buffer destination address changed to pass-by-reference: CANN 9.2.0 Release Notes again record that the Unified Buffer destination address of asc_storealign_postupdate is changed to pass-by-reference, ensuring that the updated result after API execution can be written back to the caller."
----
 # asc_storealign_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.352323+00:00 pushedAt=2026-11-16T02:10:57.266Z nl=2 -->

@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Computes the element-wise sum of two source vectors and takes the maximum with 0, supporting destination type conversions such as s162s8, f322f16, and f162s8, providing two computation forms: computation on the first n elements and high-dimensional slicing computation, covering half, float, int16_t, and int8_t."
-tag:
-  - roles: [compute]
-  - operations: [add, relu]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_add_relu
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.852798+00:00 pushedAt=2026-11-16T02:10:58.760Z nl=2 -->

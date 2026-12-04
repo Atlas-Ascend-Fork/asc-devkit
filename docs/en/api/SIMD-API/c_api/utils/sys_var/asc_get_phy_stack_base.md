@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Obtains the physical stack base address, commonly used to locate the stack of the current core in physical memory during debugging."
-tag:
-  - roles: [query]
-dependencies: []
-version: ">=9.1.0"
-version_changes: []
----
 # asc_get_phy_stack_base
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.616087+00:00 pushedAt=2026-11-16T02:10:57.957Z nl=2 -->

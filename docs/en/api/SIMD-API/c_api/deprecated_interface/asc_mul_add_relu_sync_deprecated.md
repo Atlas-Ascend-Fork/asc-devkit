@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated fused multiply-add ReLU synchronous interface that computes element-wise using the formula of src0 multiplied by dst plus src1, then takes the maximum with 0. It supports half and float. The replacement is asc_mul_add_relu combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [fused_multiply_add, relu, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_mul_add_relu.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite interface is deprecated; use asc_mul_add_relu and asc_sync instead. Both declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_mul_add_relu_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:23:50.459Z pushedAt=2026-11-18T03:12:16.614Z nl=2 -->

@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: Under the 2201 architecture, asc_copy_l0c2l1_sync processes the result according to the quantization mode after matrix computation and synchronously moves it to the L1 Buffer. It supports 9 quantization modes and int4b_t quantization combinations. It is recommended to use the asynchronous asc_copy_l0c2l1 together with asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [conversion, store]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_2201.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding asynchronous interface and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The space size and alignment requirements of each storage unit follow its storage unit description"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "The alternative solution handles synchronous waiting"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this 2201 synchronous interface with ASC_DEPRECATED(9.2.0). The alternative path is the non-synchronous asc_copy_l0c2l1 plus asc_sync. The interface has not been removed."
----
 # asc_copy_l0c2l1_sync (NPU Architecture Version 2201, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:55:34.715Z pushedAt=2026-11-18T03:12:16.413Z nl=2 -->

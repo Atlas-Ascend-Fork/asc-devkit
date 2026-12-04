@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Configures the NZ-to-ND conversion parameters for Atlas A3 and Atlas A2 products when moving data from the L0C Buffer to GM or the L1 Buffer, including the number of ND cubes, the offset between adjacent source NZ cubes, and the offset between adjacent destination ND cubes."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_2201.md
-    kind: configures
-    condition: "Used together with the L0C-to-GM move-out interface corresponding to Atlas A3/A2"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_2201.md
-    kind: configures
-    condition: "Used together with the L0C-to-L1 move-out interface corresponding to Atlas A3/A2"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_nz_para.md
-    kind: related
-    condition: "Ascend 950PR&950DT uses this interface instead of the current one, and the parameter units are subject to its description"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/NZ2ND.md
-    kind: related
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_l0c_copy_params
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:51:28.322Z pushedAt=2026-11-18T08:15:34.355Z nl=2 -->

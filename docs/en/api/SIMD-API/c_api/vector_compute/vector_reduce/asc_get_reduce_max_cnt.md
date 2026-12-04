@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Query API that obtains the maximum value and the index of the first maximum value from the asc_repeat_reduce_max computation result. It provides half and float overloads, must be called after synchronization, and has pipeline type PIPE_S."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_repeat_reduce_max.md
-    kind: related
-    condition: "Must be used with this verification reduction API and read its result"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_get_reduce_max_cnt
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.968531+00:00 pushedAt=2026-11-16T02:10:59.205Z nl=2 -->

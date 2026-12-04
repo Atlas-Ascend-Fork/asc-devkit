@@ -1,6 +1,3 @@
----
-okftype: reference.index
----
 # Cube Move-out Auxiliary Configuration Interfaces
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:54:37.631Z pushedAt=2026-11-18T08:15:34.358Z nl=2 -->

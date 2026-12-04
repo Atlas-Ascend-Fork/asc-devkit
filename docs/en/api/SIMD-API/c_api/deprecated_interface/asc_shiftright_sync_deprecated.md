@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: On the 2201 architecture, asc_shiftright_sync and asc_shiftright_round_sync right shift vector elements by value bits. Signed types perform arithmetic right shift, and unsigned types perform logical right shift. The round form additionally rounds. It is recommended to use the corresponding non-sync interface plus asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_shift]
-  - traits: [elementwise, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The address overlap constraint follows its generic address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles synchronization waiting in the alternative solution"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_logic/asc_shiftright.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-sync interface and explicitly call asc_sync"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks ASC_DEPRECATED(9.2.0) before the asc_shiftright_sync declaration, and Release Notes 9.2.0 lists the _sync composite interfaces as deprecated as a whole; the interface has not been removed."
----
 # asc_shiftright_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:57:51.436Z pushedAt=2026-11-18T03:12:16.672Z nl=2 -->

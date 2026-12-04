@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Disables the HiF8 mode of Mmad computation. When both the left cube A and the right cube B are fp8_e4m3fn_t, the L0A Buffer and L0B Buffer data are no longer converted to hifloat8_t, but instead directly participate in cube multiplication as FP8; must be called before asc_mmad, and is supported only on 950PR/950DT."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: constrained_by
-    condition: "Must be called before the cube multiply-accumulate instruction is executed"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md
-    kind: constrained_by
-    condition: "Must be called before the cube multiply-accumulate instruction is executed"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_enable_hif8.md
-    kind: related
-    condition: "Has the opposite effect; to re-enable the HiF8 mode, call the counterpart interface"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "The parameterless interface asc_disable_hif8 with clear semantics replaces asc_enable_fp8, which was deprecated in 9.2.0: both implementations clear HIF8_MODE_BIT (bit 45 of the control register), and both signatures are parameterless with no return value; the basis is the impl comparison and ASC_DEPRECATED(9.2.0, ..., asc_disable_hif8)."
----
 # asc_disable_hif8
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:10:28.570Z pushedAt=2026-11-18T08:15:34.219Z nl=2 -->

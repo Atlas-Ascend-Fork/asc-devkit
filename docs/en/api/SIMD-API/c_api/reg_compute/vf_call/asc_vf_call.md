@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Launches a Vector Function subtask in a Kernel in the SIMD C API scenario, uses the template parameter funcPtr to specify the entry function decorated with __simd_vf__ and passes arguments through variadic parameters, the entry function can call Reg vector computation APIs, and it takes effect only on Ascend 950PR&950DT."
-tag:
-  - roles: [control]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "Insert this synchronization API when UB address overlap or cross-pipeline dependencies exist in the Vector Function"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: related
-    condition: "The example uses this instruction to synchronize with the MTE2 and MTE3 pipelines before and after launching the Vector Function"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align.md
-    kind: related
-    condition: "The example uses this API to move GM data into the UB before launching the Vector Function"
-version: ">=9.0.0"
-version_changes: []
----
 # asc\_vf\_call
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.417637+00:00 pushedAt=2026-11-16T02:10:57.391Z nl=2 -->

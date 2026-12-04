@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Configures the padding value for GM-to-L1 high-dimensional tiling data movement, supporting direct scalar input by dtype from int8_t to float or a 64-bit configuration register. This value is also used by the left-matrix 3D movement."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md
-    kind: configures
-    condition: "The padding mode of high-dimensional tiling movement uses the value set by this API"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
-    kind: related
-    condition: "Because the register is shared, the value set by this API is also the padding value used by this 3D cube movement"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0a_3d_padding.md
-    kind: related
-    condition: "The two APIs use the same register at the underlying level, and the values set by each overwrite the other"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_set_gm2l1_padding
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:32:55.732Z pushedAt=2026-11-18T08:15:34.332Z nl=2 -->

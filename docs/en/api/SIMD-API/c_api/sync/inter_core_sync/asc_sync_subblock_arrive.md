@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Arrival-side API for synchronization within all AI Vector groups in the same AI Core. Paired with asc_sync_subblock_wait to implement mode 1 synchronization: callable only by AI Vector. After the preceding instructions of the specified pipeline are completed, notifies the scheduling module to increment the flag_id counter of each AI Vector by 1."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_subblock_wait.md
-    kind: requires
-    condition: "Must be used in pairs with the wait side and the flag_id must be exactly the same; otherwise, undefined behavior occurs"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: related
-    condition: "General description of the four inter-core synchronization modes and mode 1"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_sync_subblock_arrive
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.517762+00:00 pushedAt=2026-11-16T02:10:57.711Z nl=2 -->

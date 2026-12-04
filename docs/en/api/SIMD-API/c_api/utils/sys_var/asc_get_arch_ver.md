@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Gets the architecture version number of the current AI processor. Different product models return different architecture values, for example, 950 corresponds to 3510."
-tag:
-  - roles: [query]
-dependencies: []
-version: ">=9.0.0"
-version_changes: []
----
 # asc_get_arch_ver
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.602564+00:00 pushedAt=2026-11-16T02:10:57.914Z nl=2 -->

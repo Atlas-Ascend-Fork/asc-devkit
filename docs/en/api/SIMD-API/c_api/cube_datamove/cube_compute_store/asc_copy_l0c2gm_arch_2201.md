@@ -1,36 +1,3 @@
----
-okftype: reference.api
-description: "Stores the quantized cube result from the L0C Buffer to Global Memory on Atlas A3 and Atlas A2 products, covering 9 associated quantization modes, with optional associated ReLU and F32 channel splitting, and enabling NZ2ND format conversion as needed."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_key_features/UnitFlag.md
-    kind: constrained_by
-    condition: "The unit_flag_mode value must coordinate with the unit_flag setting of MMAD instructions"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_2201.md
-    kind: requires
-    condition: "Loads the Quantization Parameter into the Fixpipe Buffer during associated Vector Quantization, only for Atlas A3 products and Atlas A2 products"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config.md
-    kind: requires
-    condition: "Configure the quantization parameter start address index during vector quantization"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_params.md
-    kind: requires
-    condition: "Configure the cube count and cube interval when NZ2ND is enabled"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_prequant.md
-    kind: requires
-    condition: "Set the quantization parameter during associated scalar quantization"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/NZ2ND.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space and alignment, generic address overlap constraint"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_copy_l0c2gm (NPU Architecture Version 2201)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:08:59.718Z pushedAt=2026-11-18T08:15:34.296Z nl=2 -->

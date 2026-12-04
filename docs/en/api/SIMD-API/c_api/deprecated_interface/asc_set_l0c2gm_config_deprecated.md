@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: asc_set_l0c2gm_config sets the parameters for in-line quantization in the vectorization process using the three parameters relu_pre, quant_pre start address, and enable_unit_flag. Quantization parameters cannot be inf or NaN. It is recommended to use asc_set_l0c_copy_config instead."
-tag:
-  - roles: [configuration]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: configures
-    condition: "This configuration is consumed by the copy-out interface during in-line quantization"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires using the new interface with adjusted function name and parameter name"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists asc_set_l0c2gm_config as deprecated, replaced by asc_set_l0c_copy_config; the interface remains available."
----
 # asc_set_l0c2gm_config (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:49:26.057Z pushedAt=2026-11-18T03:12:16.661Z nl=2 -->

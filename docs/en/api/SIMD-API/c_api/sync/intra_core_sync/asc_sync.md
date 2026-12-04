@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Used for full synchronization across all pipelines within the same core. Blocks subsequent instructions of all pipelines after the call point until all preceding instructions of all prior pipelines are complete."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_pipe.md
-    kind: related
-    condition: "Use asc_sync_pipe instead when only a single pipeline needs to be blocked"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_sync
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.539847+00:00 pushedAt=2026-11-16T02:10:57.765Z nl=2 -->

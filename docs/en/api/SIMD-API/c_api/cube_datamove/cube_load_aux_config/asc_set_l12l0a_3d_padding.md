@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Sets the padding value used for im2col expansion when transferring the left cube in 3D fractal cube transfer. Supports passing a scalar by dtype or a 64-bit configuration register, for use by asc_copy_l12l0a when f_matrix_ctrl is false."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
-    kind: configures
-    condition: "This value is used only when the f_matrix_ctrl parameter of the 3D transfer is false"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_padding.md
-    kind: related
-    condition: "The two interfaces use the same register at the underlying level, and the values they set overwrite each other"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, renamed from asc_set_l13d_padding (provided since 9.0.0, the old name is now marked ASC_DEPRECATED(9.2.0) corresponding to the deprecated_interface page) to asc_set_l12l0a_3d_padding. The rename table in Release Notes CANN_9_2_0 records it as 'interface rename'; the rename also expands the parameter form to 10 overloads consisting of 9 dtype scalars plus a uint64_t config."
----
 # asc_set_l12l0a_3d_padding
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:34:16.700Z pushedAt=2026-11-18T08:15:34.334Z nl=2 -->

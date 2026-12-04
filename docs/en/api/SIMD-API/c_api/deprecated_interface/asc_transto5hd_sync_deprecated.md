@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: asc_transto5hd_b8_sync, b16_sync, and b32_sync convert NCHW data to NC1HWC0 layout by address register sequence. A single repeat processes 512 bytes and can be used for 2D matrix transpose. It is recommended to use asc_transto5hd plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [layout_transform, transpose]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Alignment, address overlap, and repeatStride descriptions follow their general constraints"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles synchronization wait in the alternative"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_permute_sel/asc_set_va_reg.md
-    kind: requires
-    condition: "You must first use this interface to associate the preceding and following 8 address sequences with the address registers"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_permute_sel/asc_transto5hd.md
-    kind: replaced_by
-    condition: "It is recommended to use the asc_transto5hd interface instead and explicitly call asc_sync"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.2.0 lists the _sync composite interfaces such as vector data movement as deprecated. The replacement path is asc_transto5hd plus asc_sync. The interface has not been removed."
----
 # asc_transto5hd_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:13:08.701Z pushedAt=2026-11-18T03:12:16.689Z nl=2 -->

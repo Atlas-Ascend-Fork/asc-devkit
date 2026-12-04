@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Parameterless query API that reads the system cycle counter and returns an int64_t microsecond time value after conversion based on the chip clock frequency. Ascend 950PR&950DT converts by dividing 1 GHz by 1000, and Atlas A3 and Atlas A2 convert by dividing 50 MHz by 50."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/utils/sys_var/asc_get_system_cycle.md
-    kind: related
-    condition: "Both read the same underlying counter, and this API performs the frequency conversion internally"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_get_system_clock
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.639183+00:00 pushedAt=2026-11-16T02:10:58.028Z nl=2 -->

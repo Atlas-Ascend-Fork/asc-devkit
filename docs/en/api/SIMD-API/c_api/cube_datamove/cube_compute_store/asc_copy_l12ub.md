@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Moves L1 Buffer data to Unified Buffer by the number of consecutive data blocks, block length, and source/destination stride. The destination Vector Core can be specified. The format and content remain unchanged during the move, and it executes only on the AIC."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: requires
-    condition: "When data dependencies exist with other instructions, synchronization instructions must be inserted to serialize execution."
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: parameter_changed
-    scope: "param:sub_blockid"
-    scope_basis: resolved
-    note: "sub_blockid changed from bool to int8_t, where value 0 selects AIV0 and 1 selects AIV1. This change applies only to the Ascend 950PR&950DT prototype; the bool form from 9.1.0 no longer appears in the current include declaration."
-  - since: "9.2.0"
-    kind: parameter_changed
-    scope: "param:burst_count"
-    scope_basis: resolved
-    note: "Copy parameter names and meanings aligned: n_burst in 9.1.0 is changed to burst_count, and len_burst is changed to burst_len (the unit remains 32 bytes); the parameter types and value ranges remain unchanged. Release Notes CANN_9_2_0 records this as \"the names of the other copy parameters are synchronously adjusted to burst_count and burst_len, which are consistent with their functional meanings.\""
----
 # asc_copy_l12ub
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:18:08.867Z pushedAt=2026-11-18T08:15:34.306Z nl=2 -->

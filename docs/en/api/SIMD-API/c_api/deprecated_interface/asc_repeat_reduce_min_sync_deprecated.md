@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated family of synchronous interfaces for computing the minimum per iteration, including four result layouts: index_value, value_index, only_value, and only_index. Returns the minimum and its index, supports half and float. The replacement is asc_repeat_reduce_min combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [minimum, reduction, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_get_reduce_min_cnt.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_repeat_reduce_min.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The four min reduce sync interfaces (index_value, value_index, only_value, only_index) are deprecated. Use asc_repeat_reduce_min and asc_sync instead. The 8 declarations in include/c_api/composite/vector_compute_composite.h all carry ASC_DEPRECATED(9.2.0)."
----
 # asc_repeat_reduce_min_sync (deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:40:08.547Z pushedAt=2026-11-18T03:12:16.643Z nl=2 -->

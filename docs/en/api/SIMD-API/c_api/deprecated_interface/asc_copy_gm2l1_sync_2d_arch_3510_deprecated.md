@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: the 2D overload of asc_copy_gm2l1_sync on the 3510 architecture uses a 512-byte fractal as the minimum granularity, cuts out fractal matrices from GM by row/column start positions and strides, and copies them to the L1 Buffer. No format conversion is performed during the copy, it takes effect only on the AIC, and it is recommended to use the non-synchronous asc_copy_gm2l1 plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous 2D API and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "When the destination address overlaps with other instructions, a synchronization instruction must be inserted to serialize them"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "When the destination address overlaps with other instructions, a synchronization instruction must be inserted for serialization"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this 3510 2D sync overload with ASC_DEPRECATED(9.2.0). The alternative path is the non-sync 2D interface plus asc_sync; the interface has not been removed."
----
 # asc_copy_gm2l1_sync (NPU architecture version 3510, 2D matrix copy mode, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:40:37.556Z pushedAt=2026-11-18T03:12:16.396Z nl=2 -->

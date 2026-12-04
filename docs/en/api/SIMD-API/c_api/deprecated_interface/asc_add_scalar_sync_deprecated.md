@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector-scalar addition synchronization interface that adds the scalar value to the source vector element by element and writes the result to the destination vector. It provides four same-type forms: int16_t, half, int32_t, and float. The replacement is asc_add_scalar used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [add, synchronization]
-  - traits: [scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_arith/asc_add_scalar.md
-    kind: replaced_by
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The composite sync interface family is deprecated. Use asc_add_scalar and asc_sync instead. All 4 declarations in include/c_api/composite/vector_compute_composite.h:87-129 carry ASC_DEPRECATED(9.2.0)."
----
 # asc_add_scalar_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:00:10.995Z pushedAt=2026-11-16T09:22:44.193Z nl=2 -->

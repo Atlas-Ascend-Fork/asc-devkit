@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Writes integer scalar data to global memory without going through DCache, avoiding random overwrites caused by multi-core cache-line reads and writes. After writing, cache coherence requirements must be handled."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [aligned_transfer, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_dcci.md
-    kind: requires
-    condition: "Clean/invalidate cache lines when other paths access the same GM address through cache"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_data_barrier.md
-    kind: requires
-    condition: "Guarantee the execution order and data visibility of related memory access operations"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_store_dev
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.461782+00:00 pushedAt=2026-11-16T02:10:57.546Z nl=2 -->

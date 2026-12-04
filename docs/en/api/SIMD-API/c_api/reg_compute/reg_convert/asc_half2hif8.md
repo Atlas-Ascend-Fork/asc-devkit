@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Converts a half vector to hifloat8_t using rna or rh rounding and saturation or non-saturation mode, writes to even or odd index positions according to the dst_pos tag and clears the remaining positions, can also return the result as the return value, and takes effect only on AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_flag.md
-    kind: requires
-    condition: "Saturation or non-saturation mode requires configuration through the asc_set_saturation_flag API before use"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: parameter_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added an explicit compile-time position tag dst_pos (std::integral_constant<asc_position_mode, EVEN/ODD>) that selects writing to even or odd index positions at a 2:1 bit-width ratio and clears other positions. The original position-suffix prototypes are deprecated since 9.2.0; see the corresponding deprecated_interface page."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added overloads that return the result through the function return value (returning vector_hifloat8_t). In 9.2.0, the two forms total 16 declarations (2 rounding modes × saturation and non-saturation × 2 positions × 2 result forms)."
----
 # asc_half2hif8
 
 <!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:02.799629+00:00 pushedAt=2026-11-16T02:10:56.149Z nl=2 -->

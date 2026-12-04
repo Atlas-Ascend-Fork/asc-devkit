@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Quantizes the int32_t source vector element-wise according to the scale set by asc_set_deq_scale and converts it to half, providing two forms: computation on the first n elements and high-dimensional slicing computation. Must be used with the non-vector mode of this API."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_set_deq_scale.md
-    kind: requires
-    condition: "Must be used with the non-vector mode of this API to set quantization parameters"
-version: ">=9.0.0"
-version_changes: []
----
 
 # asc_deq_int322half
 

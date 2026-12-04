@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Retrieves the comparison result of a Compare operation from the register and writes it to the UB destination address. Must be used together with a comparison operation. Each element comparison result occupies 1 bit."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: related
-    condition: "Address overlap and general constraint scope are consistent with the same family."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_eq.md
-    kind: related
-    condition: "The description requires use with the Compare operation, with asc_eq as the family representative."
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_cmp_mask
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.730656+00:00 pushedAt=2026-11-16T02:10:58.364Z nl=2 -->

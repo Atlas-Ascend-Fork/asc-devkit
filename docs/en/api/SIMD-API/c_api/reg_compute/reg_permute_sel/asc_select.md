@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Selects elements from two source vector data registers element by element according to a mask. When the mask bit is 1, src0 is selected; when the mask bit is 0, src1 is selected. The result is written to the destination register or returned as the return value."
-tag:
-  - roles: [compute]
-  - operations: [selection]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "In 9.2.0, function return value overloads were added for the 13 dtypes of asc_select (bool/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float). In 9.0.0/9.1.0, only the reference output form exists; the current include contains 26 declarations (13 reference + 13 return)."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location was unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_permute_sel.h (starting from 9.2.0)."
----
 # asc_select
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.194077+00:00 pushedAt=2026-11-16T02:10:56.941Z nl=2 -->

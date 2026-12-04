@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Mmad mode switching interface. After invocation, it enables FP8 mode and disables HiF8 mode, so that FP8 data in L0A and L0B is no longer converted to hifloat8_t before participating in matrix multiply-accumulate. The replacement is asc_disable_hif8."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_disable_hif8.md
-    kind: replaced_by
-    condition: "Disable HiF8 mode with a semantically explicit parameterless interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_enable_hif8.md
-    kind: constrained_by
-    condition: "The two have opposite effects and do not take effect simultaneously"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header is marked with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_disable_hif8); the CANN_9_2_0 Release Notes deprecation table entry also states to use asc_disable_hif8 instead; the interface is still retained in 3510 and has not been removed."
----
 # asc_enable_fp8 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:51:43.456Z pushedAt=2026-11-18T03:12:16.470Z nl=2 -->

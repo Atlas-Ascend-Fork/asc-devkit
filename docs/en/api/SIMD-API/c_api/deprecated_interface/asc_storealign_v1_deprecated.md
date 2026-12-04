@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: asc_storealign_pack_v2, in its no-offset form, compresses the lower 8 bits of the 32-bit elements selected by mask and moves them out to a 32-byte aligned UB address. The destination address must be updated by the user. It is recommended to use asc_storealign_pack_quarter instead."
-tag:
-  - roles: [data_movement]
-  - operations: [compression, store]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "The vector data register and the mask register are defined according to their data type definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/store/asc_storealign_pack_quarter.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires using this interface to express the quarter-width pack mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists asc_storealign_pack_v2 as deprecated, replaced by asc_storealign_pack_quarter and asc_storealign_pack_quarter_postupdate; the interface has not been removed."
----
 # asc_storealign_pack_v2 (No Offset, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:01:17.430Z pushedAt=2026-11-18T03:12:16.678Z nl=2 -->

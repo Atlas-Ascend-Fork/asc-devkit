@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated FP8 conversion API: divides the vector_fp8_e5m2_t source operand into four parts by 256B, reads one part at a time and converts it to vector_float written to the destination operand. The replacement is the explicit positional parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "vector data register and mask register definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_e5m22float.md
-    kind: replaced_by
-    condition: "explicit positional parameter overloads replace the deprecated prototype without positional parameters"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The prototype without explicit position parameters and the _v2/_v3/_v4 position suffix forms entered the deprecation period starting from 9.2.0. The include header marks all 4 overloads with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_e5m22float). The CANN_9_2_0 Release Notes deprecation table covers the Reg type conversion position suffix overloads. The interface is retained and not removed."
----
 # asc_e5m22float (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:51:35.991Z pushedAt=2026-11-18T03:12:16.472Z nl=2 -->

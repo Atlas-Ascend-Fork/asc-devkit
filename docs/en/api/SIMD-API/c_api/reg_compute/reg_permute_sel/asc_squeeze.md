@@ -1,32 +1,3 @@
----
-okftype: reference.api
-description: "Compactly arranges the elements selected by the mask in the source vector data register into the low bits in their original order, writes 0 to the remaining positions, and writes the result to the destination register or returns it as the return value. The AR register is not written."
-tag:
-  - roles: [compute]
-  - operations: [compact]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md
-    kind: related
-    condition: "Use this API instead when valid elements need to be moved out to the Unified Buffer contiguously"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "In 9.2.0, function return value overloads were added for the 13 dtypes of asc_squeeze (int8_t/uint8_t/hifloat8_t/fp8_e8m0_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float). In 9.0.0/9.1.0, only the reference output form exists; the current include contains 26 declarations (13 reference + 13 return)."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location was unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_permute_sel.h (starting from 9.2.0)."
----
 # asc_squeeze
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.199077+00:00 pushedAt=2026-11-16T02:10:56.951Z nl=2 -->

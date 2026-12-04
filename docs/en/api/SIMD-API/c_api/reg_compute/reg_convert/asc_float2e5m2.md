@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Converts a float vector to fp8_e5m2_t using RINT rounding and saturation or non-saturation mode, and writes the result to discrete quarter positions such as indices 0, 4, 8 or 1, 5, 9 according to the dst_quarter_pos tag, with the remaining positions cleared to zero. The result can also be returned as the return value. This API takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_flag.md
-    kind: requires
-    condition: "Saturation or non-saturation mode requires configuration through the asc_set_saturation_flag API before use"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added an overload that returns the result through the function return value (returning vector_fp8_e5m2_t). In 9.2.0, the two forms total 16 declarations (RINT rounding × saturation and non-saturation × 4 discrete positions × 2 result forms)."
-  - since: "9.3.0-beta.1"
-    kind: parameter_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "The write position is changed to the explicit compile-time tag dst_quarter_pos (std::integral_constant<asc_position_quarter_mode,...> with four discrete positions); the original position suffix prototypes are deprecated since 9.2.0. See the corresponding deprecated_interface page."
----
 # asc_float2e5m2
 
 <!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:02.749356+00:00 pushedAt=2026-11-16T02:10:56.058Z nl=2 -->

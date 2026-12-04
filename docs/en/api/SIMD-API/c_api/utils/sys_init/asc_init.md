@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Restores the control state that may be left by preceding operators on the current AI Core to the initial state specified by the API. Only initializes the control state and does not clear user data."
-tag:
-  - roles: [control]
-dependencies: []
-version: ">=8.5.0"
-version_changes: []
----
 # asc_init
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.589437+00:00 pushedAt=2026-11-16T02:10:57.875Z nl=2 -->

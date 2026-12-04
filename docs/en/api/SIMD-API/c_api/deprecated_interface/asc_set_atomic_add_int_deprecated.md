@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated atomic add configuration interface. Enables int32_t atomic add for subsequent data movement from UB, L0C, or L1 to Global Memory. The replacement is asc_set_atomic_add_int32, which has clear semantics and a data type suffix."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [add]
-  - traits: [atomic]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_disable_dma_atomic.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_set_atomic_add.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added 3510 (Ascend 950PR&950DT) implementation: history_probe shows that asc_set_atomic_add_int in npu_arch_3510/atomic_impl.h has appeared since 9.1.0, and the CANN_9_1_0 enhancement section lists asc_set_atomic_add_int; in 9.0.0, only 2201 (Atlas A2/A3) was available."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The interface is deprecated. Use asc_set_atomic_add_int32 with an explicit data type suffix instead; the declaration starting from include/c_api/atomic/datamove_atomic.h:194 carries ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table has the same source."
----
 # asc_set_atomic_add_int (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:44:43.192Z pushedAt=2026-11-18T03:12:16.651Z nl=2 -->

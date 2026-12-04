@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Key features of inter-core synchronization: describes the counter increment/decrement and blocking release principles for AI Core-to-AI Core, AI Vector-to-AI Vector, AI Cube-to-AI Vector, and AI Cube-to-single AI Vector synchronization in modes 0, 1, 2, and 4 respectively, provides the arrive and wait pairing constraints, and explains the effective scope of the pipe parameter on the 2201 and 3510 architectures and the architectural limitations of mode 4."
----
 # Key Feature Description<a id="inter_core_sync_key_features"></a>
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.526296+00:00 pushedAt=2026-11-16T02:10:57.743Z nl=2 -->

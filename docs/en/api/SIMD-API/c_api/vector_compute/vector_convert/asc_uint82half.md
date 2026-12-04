@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Converts uint8_t data to half, without rounding modes, with two overloads: first-n-data computation and high-dimensional slicing computation."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "General address overlap constraints and 32-byte start address alignment requirements."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location moved from include/c_api/vector_compute/vector_compute.h (9.1.0 and earlier) to include/c_api/vector_compute/compute/vector_convert.h (9.2.0 and later), consistent with the header file path in the description."
----
 # asc_uint82half
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.848792+00:00 pushedAt=2026-11-16T02:10:58.741Z nl=2 -->

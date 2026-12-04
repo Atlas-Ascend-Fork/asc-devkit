@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Gathers data blocks from the source vector into the destination vector according to the DataBlock-granularity address offsets given by src_offset. Supports uint16_t and uint32_t, and provides only the high-dimensional slicing computation form."
-tag:
-  - roles: [data_movement]
-  - operations: [gather]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_gather_datablock
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.904535+00:00 pushedAt=2026-11-16T02:10:58.963Z nl=2 -->

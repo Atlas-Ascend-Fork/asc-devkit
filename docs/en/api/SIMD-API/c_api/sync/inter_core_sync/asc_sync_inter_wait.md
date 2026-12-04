@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Wait-side API for synchronization across AI Cores. Paired with asc_sync_inter_arrive to implement mode 0 synchronization among all AI Cubes or all AI Vectors: blocks subsequent instructions of the pipeline until the flag_id counter is non-zero and decremented by 1. On the 2201 architecture, pipe does not take effect and all pipelines are blocked."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_inter_arrive.md
-    kind: requires
-    condition: "Must be used in pairs with the arrival side and the flag_id must be exactly the same; otherwise, undefined behavior occurs"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: related
-    condition: "General description of the four inter-core synchronization modes and mode 0"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_sync_inter_wait
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.504163+00:00 pushedAt=2026-11-16T02:10:57.678Z nl=2 -->

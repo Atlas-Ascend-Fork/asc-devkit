@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Converts a float vector to int16_t using rn, rna, rd, ru, or rz rounding and saturation or non-saturation mode, and writes the result to even or odd index positions of the destination register according to the dst_pos tag, with the remaining positions cleared to zero. The result can also be returned as the return value. This API takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_flag.md
-    kind: requires
-    condition: "Saturation or non-saturation mode requires configuration through the asc_set_saturation_flag API before use"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: parameter_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added the explicit compile-time position tag dst_pos (std::integral_constant<asc_position_mode, EVEN/ODD>), which selects writing to even or odd index positions of the destination under the 2:1 bit-width ratio, with other positions cleared to zero; the original position suffix form is deprecated since 9.2.0. See the corresponding deprecated_interface page."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added overloads that return the result through the function return value (returning vector_int16_t). In 9.2.0, the two forms total 40 declarations (5 rounding modes × saturation and non-saturation × 2 positions × 2 result forms)."
----
 # asc_float2int16
 
 <!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:02.765797+00:00 pushedAt=2026-11-16T02:10:56.087Z nl=2 -->

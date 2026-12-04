@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Multiplies two half source vectors element-wise, rounds the result according to RINT, applies overflow saturation, converts the result to uint8_t, and writes it to the destination vector. Provides two computation forms: first n elements and high-dimensional slicing."
-tag:
-  - roles: [compute]
-  - operations: [conversion, multiply]
-  - traits: [rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-version: ">=9.0.0"
-version_changes: []
----
 
 # asc_mul_cast_half2uint8
 

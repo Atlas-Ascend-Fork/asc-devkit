@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated high-dimensional split movement legacy overload. Moves GM data to the L1 Buffer by data block count and length, and inserts or removes 32-byte granularity padding through the uint8 pad_func_mode. The replacement uses the asc_channel_pad_mode enum overload."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [high_dimensional, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_padding.md
-    kind: constrained_by
-    condition: "When pad_func_mode is fill mode, the padding value must be configured first"
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_channel_pad_mode.md
-    kind: related
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The old high-dimensional split overload using uint8_t pad_func_mode and the corresponding _sync overload are deprecated. Use asc_copy_gm2l1_highdim_split_arch_3510 with asc_channel_pad_mode pad_mode instead. Both declarations, include/c_api/cube_datamove/cube_datamove.h (asc_copy_gm2l1) and include/c_api/composite/cube_datamove_composite.h (asc_copy_gm2l1_sync), carry ASC_DEPRECATED(9.2.0)."
----
 # asc_copy_gm2l1 (NPU architecture version 3510, high-dimensional split data movement, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:33:25.069Z pushedAt=2026-11-18T03:12:16.389Z nl=2 -->

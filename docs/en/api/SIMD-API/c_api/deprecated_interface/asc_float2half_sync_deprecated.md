@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated float-to-half synchronous interface, including the form without a rounding suffix and six rounding forms: RINT, ROUND, FLOOR, CEIL, TRUNC, and ODD. It converts a float vector to half and waits for PIPE_V. The replacement is the corresponding non-synchronous interface used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-synchronous interface, you must call asc_sync yourself to complete synchronization"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_float2half.md
-    kind: replaced_by
-    condition: "The non-synchronous conversion interface replaces the synchronous interface on this page"
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks ASC_DEPRECATED(9.2.0, 2027/09/07, asc_float2half_<mode> and asc_sync) for asc_float2half_sync without a rounding suffix and the six synchronous overloads rn/rna/rd/ru/rz/ro one by one; the CANN_9_2_0 Release Notes deprecation table covers this type of *_sync composite interface; the interface is retained and available only on 2201."
----
 # asc_float2half_sync (deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:09:33.550Z pushedAt=2026-11-18T03:12:16.493Z nl=2 -->

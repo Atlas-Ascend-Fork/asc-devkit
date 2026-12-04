@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Configuration API for setting the source and destination data block strides of the inner loop loop1 in the loop movement mode of asc_copy_gm2ub_align. The source stride ranges up to 2 to the 40th power minus 1, and the destination stride up to 2 to the 21st power minus 1 and must be 32-byte aligned. It takes effect only on AI Vector."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_gm2ub_loop2_stride.md
-    kind: requires
-    condition: "Loop movement requires configuring the outer loop stride simultaneously"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_gm2ub_loop_size.md
-    kind: requires
-    condition: "Loop movement requires configuring the iteration counts of both loops simultaneously"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_gm2ub_loop1_stride
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.123050+00:00 pushedAt=2026-11-16T02:10:59.560Z nl=2 -->

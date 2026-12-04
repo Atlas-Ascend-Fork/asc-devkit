@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Configures the stride, count, direction, and destination position parameters required for the right cube repeat mode in 3D img2col copy, for use by asc_copy_l12l0b when f_matrix_ctrl is true. It takes effect only on AIC."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md
-    kind: configures
-    condition: "This configuration is used only when the f_matrix_ctrl parameter of the 3D copy is true"
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_l13d_repeat_direction.md
-    kind: requires
-    condition: "Used to select the repeat direction in the M or K direction"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_set_l13d_rpt_b
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:41:07.776Z pushedAt=2026-11-18T08:15:34.339Z nl=2 -->

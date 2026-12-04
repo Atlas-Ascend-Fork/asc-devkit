@@ -1,34 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated prototype description for uint8_t to uint16_t vector conversion. The old position suffix form is replaced by an overload of the same name with an explicit position parameter tag. The source and destination bit-width ratio is 1:2, read by even or odd index."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_uint82uint16.md
-    kind: replaced_by
-    condition: "Migrate to the explicit position parameter overload"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_uint82uint16__Rvu16_vu8_vb_icposeven"
-    scope_basis: resolved
-    note: "Added an explicit position parameter overload (fourth parameter asc_position_mode::EVEN), replacing the prototype without a position suffix."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_uint82uint16__Rvu16_vu8_vb_icposodd"
-    scope_basis: resolved
-    note: "Added an explicit position parameter overload (asc_position_mode::ODD), replacing the _v2 position suffix prototype."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The header file marks the prototypes without a position suffix and the _v2 prototype with ASC_DEPRECATED(9.2.0); the replacement is to remove the position suffix and pass the position constant as the fourth parameter. Deprecated only, not removed, with no availability limit set."
----
 # asc_uint82uint16 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:21:09.652Z pushedAt=2026-11-18T03:12:16.701Z nl=2 -->

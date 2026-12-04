@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Reduction C API that sums all elements in each DataBlock. Pairwise addition within a block uses a binary tree method and saturates when the intermediate result exceeds 65504. It provides two computation forms, supports half and float, and has pipeline type PIPE_V."
-tag:
-  - roles: [compute]
-  - operations: [reduction]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address overlap constraints, see the general address overlap constraints section on this page."
-version: ">=8.5.0"
-version_changes: []
----
 # asc_datablock_reduce_sum
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.965530+00:00 pushedAt=2026-11-16T02:10:59.194Z nl=2 -->

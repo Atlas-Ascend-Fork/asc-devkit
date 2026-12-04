@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Sets the padding value used for im2col expansion when performing 3D fractal cube copy on the right cube. Supports passing a scalar by dtype or a 64-bit configuration register, for use by asc_copy_l12l0b when f_matrix_ctrl is true."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md
-    kind: configures
-    condition: "This value is used only when the f_matrix_ctrl parameter of the 3D copy is true"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, the name was adjusted from asc_set_l12l0_padding_val (provided in 9.1.0, the old name is now marked ASC_DEPRECATED(9.2.0) and retained on the deprecated_interface page) to the current name. Release Notes CANN_9_2_0 records this as \"function name adjustment\"; the old-name overload is still retained in the implementation in 9.2.0."
----
 # asc_set_l12l0b_3d_padding
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:36:24.399Z pushedAt=2026-11-18T08:15:34.333Z nl=2 -->

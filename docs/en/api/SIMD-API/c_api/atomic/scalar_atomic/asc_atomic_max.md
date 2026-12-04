@@ -1,37 +1,3 @@
----
-okftype: reference.api
-description: "Performs an atomic maximum operation on a single element pointed to by address in Global Memory, compares the old value with the input scalar val, writes the larger value back to that address, and returns the old value; it is not affected by the data movement in-line atomic configuration. For the float type, whether the return value is used affects performance."
-tag:
-  - roles: [compute]
-  - operations: [maximum]
-  - traits: [atomic, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_set_atomic_max.md
-    kind: related
-    condition: "This interface is not affected by the data movement in-line atomic setting, nor does it affect subsequent data movement instructions"
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_dcci.md
-    kind: requires
-    condition: "When the interface accesses GM, it bypasses DCache; when other paths access the same GM address through the cache, the corresponding Cache Line must be cleaned or invalidated"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_data_barrier.md
-    kind: requires
-    condition: "After cleaning or invalidating the Cache Line, ensure the execution order of related memory access operations and data visibility"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "When PIPE_MTE2/PIPE_MTE3 moves the same GM address and the order affects the result, use asc_sync_wait to ensure the execution order"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_pipe.md
-    kind: requires
-    condition: "When accessing the same GM address across pipelines and the execution order affects the result, insert according to the actual dependency"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "Used in pair with asc_sync_notify to wait for the move pipeline to complete"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "In CANN_9_2_0, the public header files are split by module. The finest-grained public header file path for the interface on this page is migrated from c_api/scalar_compute/scalar_compute.h to c_api/atomic/scalar_atomic.h; the interface signature and the 5 overload sets remain unchanged"
----
 # asc_atomic_max
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:37:01.311Z pushedAt=2026-11-18T08:15:34.178Z nl=2 -->

@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Summarizes the general descriptions and constraints of the C API, including the usage of storage units at each level and the capacity and alignment considerations under different products, the general address overlap rules of high-dimensional slicing computation APIs, the iterative configuration meanings of repeatTime, dataBlockStride, and repeatStride, the bit width value range of mask and the note on the 2201 architecture where the computation on the first n elementss rewrite the Mask, as well as the usage restrictions and counterexamples of allocating memory in array form."
----
 # General Description and Constraints
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.280849+00:00 pushedAt=2026-11-16T02:10:55.390Z nl=2 -->

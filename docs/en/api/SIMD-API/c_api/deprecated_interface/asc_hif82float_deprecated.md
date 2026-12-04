@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg prototype description without an explicit position parameter. Converts the hifloat8 source register to float and writes it to the destination register by selecting the index position of a quarter VL according to the _v2 to _v4 suffix. Use the overload with an explicit position parameter instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body text describes the vector data register and the mask register accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_hif82float.md
-    kind: replaced_by
-    condition: "Use the overload with an explicit position parameter to replace the position-suffix prototype"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_hif82float and the _v2/_v3/_v4 declarations without explicit position parameters in include/c_api/reg_compute/reg_convert.h (starting at lines 21027-21066) are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_hif82float), replaced by explicit position overloads such as icposqfirst/icposqsecond; the declarations are still retained in 9.3.0-beta.1, which is deprecation rather than removal."
----
 # asc_hif82float (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:38:14.761Z pushedAt=2026-11-18T03:12:16.538Z nl=2 -->

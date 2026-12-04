@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Compares each element of a vector data register with the scalar value according to a mask and takes the larger value; the result can be written to the destination data register or returned as the function return value, and elements with a mask of 0 are set to zero."
-tag:
-  - roles: [compute]
-  - operations: [maximum]
-  - traits: [elementwise, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "9.2.0 adds 9 function-return-value overloads for asc_max_scalar (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t/half/bfloat16_t/float); 9.0.0/9.1.0 only have the reference-output forms of the same name; Release Notes CANN_9_2_0 states that this version adds function-return-value forms for Reg APIs."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location is unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_arith.h (starting from 9.2.0), consistent with the header file path in the body."
----
 # asc_max_scalar
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.524466+00:00 pushedAt=2026-11-16T02:10:55.703Z nl=2 -->

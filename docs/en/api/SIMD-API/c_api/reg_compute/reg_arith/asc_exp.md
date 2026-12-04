@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Computes the natural exponential of vector register elements element-wise according to the mask, that is, with e as the base and the source element as the exponent. The result is written to the destination register or returned by the function return value. Only half and float are supported."
-tag:
-  - roles: [compute]
-  - operations: [exponential]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers and mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "New function return value overload: the CANN 9.2.0 Release Notes explicitly list that asc_exp adds a function return value overload; the probed inline vector_* asc_exp first appears in reg_base_impl/reg_arith_intf_impl.h:1261 of 9.2.0, corresponding to the vector_<dtype> asc_exp(vector_<dtype> src, vector_bool mask) in the text."
----
 # asc_exp
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.504893+00:00 pushedAt=2026-11-16T02:10:55.677Z nl=2 -->

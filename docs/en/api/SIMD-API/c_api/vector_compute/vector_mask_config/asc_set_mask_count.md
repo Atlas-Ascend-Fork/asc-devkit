@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Configuration API that sets the Mask mode to Counter mode. In this mode, there is no need to perceive the iteration count or process unaligned tail blocks; the actual iteration count is automatically inferred by the Vector Compute unit. APIs for computation on the first n elements set this internally and automatically. Must be used together with asc_set_vector_mask, with pipeline type PIPE_S."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_mask_config/asc_set_vector_mask.md
-    kind: related
-    condition: "The Counter mode set by this API must be used together with the mask value setting API."
-version: ">=8.5.0"
-version_changes: []
----
 # asc_set_mask_count
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.924577+00:00 pushedAt=2026-11-16T02:10:59.052Z nl=2 -->

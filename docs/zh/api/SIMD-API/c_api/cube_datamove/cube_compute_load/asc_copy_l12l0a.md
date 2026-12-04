@@ -1,6 +1,3 @@
----
-okftype: reference.index
----
 # asc_copy_l12l0a
 
 - **[asc_copy_l12l0a（NPU架构版本2201）](asc_copy_l12l0a_arch_2201.md)**

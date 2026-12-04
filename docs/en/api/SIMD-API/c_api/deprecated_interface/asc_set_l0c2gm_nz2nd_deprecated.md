@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: Under the 3510 architecture, asc_set_l0c2gm_nz2nd configures the parameters required for the follow-up Nz-to-ND conversion during L0C copy-out using the number of ND matrices and the source/destination ND strides. It must be called before the copy-out API and takes effect only on AIC. It is recommended to use asc_set_l0c_copy_nz_para instead."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: configures
-    condition: "This API must be called to configure before enabling follow-up Nz-to-ND conversion"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: configures
-    condition: "This API must be called to configure before enabling follow-up Nz-to-ND conversion"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: configures
-    condition: "This API must be called to configure before enabling follow-up Nz-to-ND conversion"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_nz_para.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires switching to the strongly typed overload that passes parameters individually"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.2.0 deprecation table lists asc_set_l0c2gm_nz2nd as deprecated, replaced by asc_set_l0c_copy_nz_para; the interface remains available."
----
 # asc_set_l0c2gm_nz2nd (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:51:55.291Z pushedAt=2026-11-18T03:12:16.663Z nl=2 -->

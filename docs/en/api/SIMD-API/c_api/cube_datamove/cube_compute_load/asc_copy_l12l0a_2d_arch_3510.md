@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Loads a 2D cube from the L1 Buffer into the L0A Buffer on the AIC in units of 512-byte fractals, supporting both non-transpose and transpose modes, covering multiple data types from b4 to b32."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, transpose]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-version: ">=9.1.0"
-version_changes: []
----
 # asc_copy_l12l0a (NPU Architecture Version 3510, 2D Cube Copy)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:42:26.374Z pushedAt=2026-11-18T08:15:34.270Z nl=2 -->

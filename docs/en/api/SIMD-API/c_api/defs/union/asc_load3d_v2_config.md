@@ -1,15 +1,3 @@
----
-okftype: reference.union
-description: "Union for setting repeat iteration parameters for the 3D load interface. The bitfields rpt_stride, rpt_time, and rpt_mode respectively describe the distance between the start addresses of adjacent iterations in the height or width direction, the number of iterations, and the iteration direction. The default config value is 0x0000000000010000."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [copy]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_rpt.md
-    kind: related
-version: ">=9.0.0"
-version_changes: []
----
 # asc_load3d_v2_config
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:18:15.593Z pushedAt=2026-11-18T08:15:34.416Z nl=2 -->

@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Computes the square root element-wise for half or float vectors. Supports two prototypes: computing the first n data elements and high-dimensional slicing with repeat and DataBlock strides. The result is written to the destination vector and requires 32-byte address alignment."
-tag:
-  - roles: [compute]
-  - operations: [sqrt]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_sqrt
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.699818+00:00 pushedAt=2026-11-16T02:10:58.253Z nl=2 -->

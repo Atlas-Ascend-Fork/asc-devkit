@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector broadcast synchronization interface. Each time, it takes 8 elements of the source vector and fills them into the 8 32-byte DataBlocks of the destination respectively. It supports uint16_t and uint32_t and requires passing the block stride, repeat stride, and repeat count item by item."
-tag:
-  - roles: [compute]
-  - operations: [broadcast, synchronization]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_broadcast/asc_brcb.md
-    kind: replaced_by
-version: ">=8.5.0"
-version_changes:
-  - since: "9.0.0"
-    kind: parameter_changed
-    scope: "page"
-    scope_basis: kind_default
-    note: "The parameter form changed from const asc_brcb_config& config in 8.5.0 to passing uint16_t dst_block_stride, uint16_t dst_repeat_stride, and uint8_t repeat item by item; history_probe shows that the asc_brcb_config& form no longer appears after 8.5.0, and the item-by-item parameter declarations have appeared in the public header since 9.0.0-beta.1."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite interface is deprecated; use asc_brcb and asc_sync instead. Both item-by-item parameter declarations in include/c_api/composite/vector_compute_composite.h:143,160 carry ASC_DEPRECATED(9.2.0)."
----
 # asc_brcb_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:22:23.889Z pushedAt=2026-11-18T03:12:16.373Z nl=2 -->

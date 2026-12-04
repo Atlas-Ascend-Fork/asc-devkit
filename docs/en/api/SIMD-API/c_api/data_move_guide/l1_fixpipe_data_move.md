@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes parameter loading from L1 to Fixpipe Buffer on 3510: contiguous and high-dimensional slicing prototypes of asc_copy_l12fb, independent address space selection, alignment, and capacity limits for quantization and ReLU parameters, and the PIPE_FIX synchronization requirement that parameter loading must be completed before L0C data is stored."
----
 # L1 to Fixpipe Buffer Data Movement
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.245277+00:00 pushedAt=2026-11-16T02:10:55.326Z nl=2 -->

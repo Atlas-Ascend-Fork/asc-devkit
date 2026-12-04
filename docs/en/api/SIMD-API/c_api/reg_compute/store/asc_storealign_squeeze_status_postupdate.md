@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Writes the valid data length saved in the AR special register after asc_squeeze_and_storeunalign to the Unified Buffer, and automatically updates the destination address pointer by byte offset after writing."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body explains vector data registers and unaligned registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md
-    kind: requires
-    condition: "Before the call, the squeeze operation must be completed by this API to generate the valid length in AR."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_storealign_squeeze_status_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.364583+00:00 pushedAt=2026-11-16T02:10:57.286Z nl=2 -->

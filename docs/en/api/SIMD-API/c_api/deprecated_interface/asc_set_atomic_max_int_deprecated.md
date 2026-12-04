@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated atomic compare-and-max configuration interface. Enables the int32_t atomic maximum operation for subsequent data movement, performing element-wise maximum between the data to be transferred and the existing data in GM. The replacement is asc_set_atomic_max_int32."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [maximum]
-  - traits: [atomic]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_disable_dma_atomic.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_set_atomic_max.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added 3510 (Ascend 950PR&950DT) implementation: history_probe shows that asc_set_atomic_max_int in npu_arch_3510/atomic_impl.h has appeared since 9.1.0; in 9.0.0 only 2201 (Atlas A2/A3) was available."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The API is deprecated. Use asc_set_atomic_max_int32 with an explicit data type suffix instead; the declaration in include/c_api/atomic/datamove_atomic.h carries ASC_DEPRECATED(9.2.0, asc_set_atomic_max_int32), and the CANN_9_2_0 deprecation table has the same source."
----
 # asc_set_atomic_max_int (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:44:52.075Z pushedAt=2026-11-18T03:12:16.653Z nl=2 -->

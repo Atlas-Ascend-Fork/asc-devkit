@@ -1,37 +1,3 @@
----
-okftype: reference.api
-description: "An unaligned store API that moves vector data registers out to the Unified Buffer. The destination address is aligned to dtype. It supports two modes: storing the entire VL contiguously and storing only the first count elements."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The main text describes vector data registers/mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: capability_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "New int4b_t and vector_int4x2_t data overloads: The CANN 9.1.0 Release Notes explicitly list the new low-precision overloads for asc_store, corresponding to int4b_t (corresponding to vector_int4x2_t) in the dtype list in the main text."
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Fixed address post-processing for unaligned stores: The CANN 9.2.0 Release Notes record the fix for the issue on the 3510 architecture where asc_store did not perform address Post Update post-processing during unaligned stores, resulting in incorrect store results."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added a public overload with half and the count parameter: The CANN 9.2.0 Release Notes record that asc_store added a public overload with the half data type and the count parameter, corresponding to the __ubuf__ <dtype>* dst + vector_<dtype> src + uint32_t count form with the store count mode in the main text."
----
 # asc_store
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.287414+00:00 pushedAt=2026-11-16T02:10:57.160Z nl=2 -->

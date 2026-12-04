@@ -1,13 +1,3 @@
----
-okftype: reference.api
-description: "Sets a specified bit of a 64-bit unsigned integer to 1 and returns the modified integer, leaving all other bits unchanged. When idx is outside 0 to 63, idx is taken modulo 64 and then its absolute value is used. The input data itself is not modified."
-tag:
-  - roles: [compute]
-  - operations: [bit_manipulation]
-dependencies: []
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_nthbit
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.438220+00:00 pushedAt=2026-11-16T02:10:57.439Z nl=2 -->

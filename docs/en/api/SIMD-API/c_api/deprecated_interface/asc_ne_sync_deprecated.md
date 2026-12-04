@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector not-equal comparison synchronous interface that determines element by element whether two source vectors are not equal. The result can be written bitwise to the destination address or output to the comparison mask register. It supports half and float, and the replacement is asc_ne combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [comparison, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_get_cmp_mask.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_ne.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_set_cmp_mask.md
-    kind: related
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous comparison composite interface is deprecated; use asc_ne and asc_sync instead. All 4 declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_ne_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:29:54.989Z pushedAt=2026-11-18T03:12:16.629Z nl=2 -->

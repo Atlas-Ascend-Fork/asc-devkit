@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous DN to Nz format copy interface that copies GM data into the L1 Buffer and converts it to Nz layout, including the l2_cache_ctl integer parameter and the smallc0_en switch. The replacement is asc_copy_gm2l1_dn2nz used with asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, layout_transform, synchronization]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_nz_para.md
-    kind: requires
-    condition: "Before copying, the destination Nz matrix stride and the DN matrix copy count must be configured."
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous DN2Nz copy interface is deprecated. Use asc_copy_gm2l1_dn2nz with asc_load_l2_cache_mode and additionally call asc_sync. All 12 declarations in include/c_api/composite/cube_datamove_composite.h carry ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table lists the corresponding _sync overloads."
----
 # asc_copy_gm2l1_dn2nz_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:31:13.328Z pushedAt=2026-11-18T03:12:16.385Z nl=2 -->

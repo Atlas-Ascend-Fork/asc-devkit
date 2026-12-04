@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous vector equality comparison API that compares corresponding elements of two half, float, or int32_t vectors and writes the result bits to a register or dst. The register form always processes 256B and must be used with asc_get_cmp_mask to read the result. The replacement is asc_eq used with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-synchronous API, you must call asc_sync yourself to complete synchronization"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_eq.md
-    kind: replaced_by
-    condition: "The non-synchronous comparison API replaces the synchronous API on this page"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_get_cmp_mask.md
-    kind: requires
-    condition: "When the result is stored in registers, this interface must be used to read the comparison result"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_set_cmp_mask.md
-    kind: related
-    condition: "Used when the comparison result register needs to be initialized"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header uniformly marks the 5 overloads with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_eq and asc_sync); the CANN_9_2_0 Release Notes deprecation table covers this class of *_sync composite interfaces; the interface is retained and available only on 2201."
----
 # asc_eq_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:55:26.791Z pushedAt=2026-11-18T03:12:16.476Z nl=2 -->

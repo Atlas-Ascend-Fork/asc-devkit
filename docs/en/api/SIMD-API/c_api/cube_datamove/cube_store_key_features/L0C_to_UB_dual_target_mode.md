@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the L0C Buffer to UB dual-target mode on the 3510: an M×N cube is split into two halves along the M or N direction and written to the UB of two Vector Cores respectively, with the first half written to SUB BLOCK0 and the second half written to SUB BLOCK1. The split direction is selected via asc_dual_dst_mode of asc_copy_l0c2ub, and the row/column multiple constraints must be satisfied."
----
 # L0C Buffer to UB Dual-Target Mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:01:43.185Z pushedAt=2026-11-18T08:15:34.374Z nl=2 -->

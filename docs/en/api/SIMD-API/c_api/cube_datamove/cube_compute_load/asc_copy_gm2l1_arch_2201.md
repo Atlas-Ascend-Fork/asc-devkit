@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Transfers cube data from Global Memory to the L1 Buffer on Atlas A2 and A3 products, including three overloads: normal transfer, normal and high-dimensional split transfer with eight pad modes, and 2D transfer iterated by fractal."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [datablock_granularity, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md
-    kind: requires
-    condition: "Source data must be arranged in fractal format before transfer"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-    condition: "Address alignment and transfer granularity requirements"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: requires
-    condition: "When there is a data dependency with other instructions, a synchronization instruction must be inserted"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_copy_gm2l1__PL1bf16_PGbf16_u16_u8_u16_u16"
-    scope_basis: resolved
-    note: "9.1.0 adds a 2D transfer mode overload (parameters base_idx, repeat, src_stride, dst_gap, with base_idx and stride in units of 512B). The same form covers 7 dtypes in total: half, float, int32_t, int8_t, uint32_t, and uint8_t. Available only on the 2201 architecture."
----
 # asc_copy_gm2l1 (NPU Architecture Version 2201)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:27:55.489Z pushedAt=2026-11-18T08:15:34.248Z nl=2 -->

@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Configures the Feature Map attributes of the right cube in 3D img2col transfer, including width, height, and padding sizes on all four sides. It supports two forms: per-parameter or bit-field struct, for use by asc_copy_l12l0b when f_matrix_ctrl is true."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md
-    kind: configures
-    condition: "This configuration is used only when the f_matrix_ctrl parameter of the 3D transfer is true"
-  - path: docs/zh/api/SIMD-API/c_api/defs/union/asc_l13d_fmatrix_config.md
-    kind: requires
-    condition: "The bit-field parameter form requires this struct to be passed in"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_set_l13d_fmatrix_b__u16_u16_u8_u8_u8_u8"
-    scope_basis: resolved
-    note: "9.2.0 adds the per-parameter overload asc_set_l13d_fmatrix_b(uint16_t fmatrix_w, uint16_t fmatrix_h, uint8_t pad_left, uint8_t pad_right, uint8_t pad_top, uint8_t pad_bottom); 9.1.0 only has the asc_l13d_fmatrix_config& bit-field form. Release Notes CANN_9_2_0 records that this parameterized overload supports both A2/A3 and 950PR&950DT, and the @archs of the two included overloads are both 2201 3510."
----
 # asc_set_l13d_fmatrix_b
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:37:56.752Z pushedAt=2026-11-18T08:15:34.336Z nl=2 -->

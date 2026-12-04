@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous 2D data movement interface with transpose, targeting 4/8/16/32-bit data types on Ascend 950PR&950DT, which transposes L1 data and writes it to L0B. The replacement is asc_copy_l12l0b_trans plus asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [load, transpose]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510.md
-    kind: replaced_by
-    condition: "The replacement non-synchronous interface declared in the body"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "The synchronization part of the replacement"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, the 3510 group declaration in include is also marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_copy_l12l0b_trans and asc_sync); the interface declaration is retained, indicating deprecation rather than removal, and the page does not set an availability upper limit."
----
 # asc_copy_l12l0b_trans_sync (NPU architecture version 3510, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:28:09.141Z pushedAt=2026-11-18T03:12:16.440Z nl=2 -->

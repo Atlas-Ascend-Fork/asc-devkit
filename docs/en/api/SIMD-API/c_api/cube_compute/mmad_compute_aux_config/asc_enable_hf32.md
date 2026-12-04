@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Enables HF32 mode for Mmad computation. FP32 data in the L0A Buffer and L0B Buffer is rounded to HF32 before participating in cube multiply-accumulate, improving FP32 computation performance while results are still output as FP32. It must be called before asc_mmad, and the rounding mode is configured by asc_set_hf32_round_mode."
-tag:
-  - roles: [configuration]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: constrained_by
-    condition: "must be called before the cube multiply-accumulate instruction executes"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_disable_hf32.md
-    kind: related
-    condition: "to disable HF32 mode, call the counterpart interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_set_hf32_round_mode.md
-    kind: related
-    condition: "must be called after this interface to configure the rounding mode"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_key_features/HF32.md
-    kind: related
-    condition: "Description of HF32 format, rounding mode, and precision impact"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "9.0.0 is declared and implemented only in the 2201 branch; 9.1.0 adds a declaration and implementation with the same signature in the __NPU_ARCH__==3510 branch of include and in impl/c_api/instr_impl/npu_arch_3510/cube_compute_impl.h. Ascend 950PR&950DT (dav-3510) is available since 9.1.0, with unchanged interface semantics and signature."
----
 # asc_enable_hf32
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:10:56.248Z pushedAt=2026-11-18T08:15:34.220Z nl=2 -->

@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated DataBlock-granularity gather synchronization interface. It gathers a uint16_t or uint32_t input vector into the target vector in 32-byte blocks according to the address offset given by src_offset and waits for PIPE_V. The alternative is asc_gather_datablock combined with asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [gather]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-synchronization interface, you must call asc_sync yourself to complete synchronization."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_gather/asc_gather_datablock.md
-    kind: replaced_by
-    condition: "The non-synchronization gather interface replaces the synchronization interface on this page."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header uniformly marks the two overloads for uint16_t and uint32_t as ASC_DEPRECATED(9.2.0, 2027/09/07, asc_gather_datablock and asc_sync); the CANN_9_2_0 Release Notes deprecation table covers this class of *_sync composite interfaces; the interface is retained and available only on 2201."
----
 # asc_gather_datablock_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:16:51.862Z pushedAt=2026-11-18T03:12:16.509Z nl=2 -->

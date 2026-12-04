@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Reads integer scalar data directly from global memory without going through DCache. It is used in scenarios where multiple cores access GM addresses that cannot be aligned to cache lines, avoiding cache-line-granularity overwrites."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [scalar_operand, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_dcci.md
-    kind: related
-    condition: "Clean/invalidate cache lines when sharing GM addresses with other paths"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_load_dev
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.457778+00:00 pushedAt=2026-11-16T02:10:57.520Z nl=2 -->

@@ -1,38 +1,3 @@
----
-okftype: reference.api
-description: "Sets the Mmad computation to generate result fractals on the L0C Buffer column by column, so that the result generation order matches the data move-out order to improve performance; it only changes the fractal generation order and does not change the computation result, the number of multiply-accumulate operations, or the output format. It must be called before asc_mmad."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: constrained_by
-    condition: "Must be called before the cube multiply-accumulate instruction is executed"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md
-    kind: constrained_by
-    condition: "Must be called before the cube multiply-accumulate instruction is executed"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_set_mmad_direction_n.md
-    kind: related
-    condition: "To switch to row-by-row generation, call the counterpart interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_key_features/UnitFlag.md
-    kind: related
-    condition: "Coordination between compute direction and result move-out order"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/NZ2DN.md
-    kind: related
-    condition: "Move-out layout difference reference"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/NZ2ND.md
-    kind: related
-    condition: "Move-out layout difference reference"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/NZ2NZ.md
-    kind: related
-    condition: "Move-out layout difference reference"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "9.0.0 is declared and implemented only in the 2201 branch; starting from 9.1.0, the same signature appears in the included 3510 branch and in impl/c_api/instr_impl/npu_arch_3510/cube_compute_impl.h. Ascend 950PR&950DT are available from 9.1.0, and the direction configuration semantics remain unchanged."
----
 # asc_set_mmad_direction_m
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:17:38.781Z pushedAt=2026-11-18T08:15:34.226Z nl=2 -->

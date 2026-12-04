@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Reads VL/16 length data from a 16-byte aligned address in UB, repeats each bit twice to obtain a VL/8 length 2x upsampled result, and returns the mask register through the function return value."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign_upsample.md
-    kind: related
-    condition: "Prototype whose destination is a mask register in the aligned load mode; this API is its return value form"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints of Reg vector compute C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "Insert this synchronization instruction when there is a data dependency with other instructions"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_loadalign_mask_upsample
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.378110+00:00 pushedAt=2026-11-16T02:10:55.530Z nl=2 -->

@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Performs synchronization control within the same pipeline. When PIPE_ALL is passed, it is equivalent to asc_sync. When another valid pipeline is passed, it blocks only subsequent instructions of that pipeline."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Functionally equivalent when PIPE_ALL is used"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_sync_pipe
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.559362+00:00 pushedAt=2026-11-16T02:10:57.808Z nl=2 -->

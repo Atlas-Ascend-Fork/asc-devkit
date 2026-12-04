@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Performs element-wise addition with carry of two vector registers and the input carry carry_src according to the mask. The sum is written to the destination register, and the carry of each element is written to the destination mask register. Only int32 and uint32 are supported."
-tag:
-  - roles: [compute]
-  - operations: [add]
-  - traits: [carry_input, elementwise, supports_carry_output]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers and mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_arith/asc_add.md
-    kind: related
-    condition: "Key features use the comparison of applicable scenarios between asc_add and asc_addc as an example"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: related
-    condition: "The text states that this operation is not affected by this saturation configuration"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_addc
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.493649+00:00 pushedAt=2026-11-16T02:10:55.663Z nl=2 -->

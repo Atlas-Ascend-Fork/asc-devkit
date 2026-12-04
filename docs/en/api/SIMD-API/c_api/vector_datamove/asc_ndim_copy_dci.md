@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "A no-parameter cache maintenance API used to flush the NDDMA DataCache to prevent multiple cores from hitting stale data when reading the same GM address. It should be called before asc_ndim_copy_gm2ub, takes effect only on AI Vector, and returns directly when called from non-AI Vector."
-tag:
-  - roles: [control]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub.md
-    kind: requires
-    condition: "When multiple cores may read the same GM address and the data may be updated by other cores, call this movement API after this API"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_ndim_copy_dci
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.109000+00:00 pushedAt=2026-11-16T02:10:59.531Z nl=2 -->

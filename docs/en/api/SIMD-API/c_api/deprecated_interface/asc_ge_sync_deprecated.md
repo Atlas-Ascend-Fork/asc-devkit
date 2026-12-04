@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous comparison interface that compares two vectors element-wise to determine whether src0 is greater than or equal to src1. The result can be written bitwise to dst or retained in the comparison register. Supported only on the 2201 architecture. Use asc_ge together with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Replaces the original synchronous wait semantics of this interface"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_ge.md
-    kind: replaced_by
-    condition: "Replaces the inter-vector comparison capability of this interface; synchronization must be inserted separately"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_get_cmp_mask.md
-    kind: related
-    condition: "Used to read the comparison result when the result is stored in the register form"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_set_cmp_mask.md
-    kind: related
-    condition: "Use this when you need to initialize or set the comparison mask"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The four overloads in include/c_api/composite/vector_compute_composite.h are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_ge and asc_sync), and the body text uses asc_ge plus asc_sync instead; the declarations still exist in 9.3.0-beta.1, which means they are deprecated rather than removed, with no version upper limit set."
----
 # asc_ge_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:19:07.186Z pushedAt=2026-11-18T03:12:16.512Z nl=2 -->

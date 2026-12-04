@@ -1,14 +1,3 @@
----
-okftype: reference.enum
-description: "Type alias for the type conversion or quantization mode when L0C Buffer data is moved out, equivalent to QuantMode_t provided by the compiler. It serves as the type of the quant_pre_mode parameter of the cube move-out interface. The available values vary by product model and specific interface."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [conversion]
-  - traits: [quantization]
-dependencies: []
-version: ">=9.2.0"
-version_changes: []
----
 # asc_quant_mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:12:47.132Z pushedAt=2026-11-18T08:15:34.398Z nl=2 -->

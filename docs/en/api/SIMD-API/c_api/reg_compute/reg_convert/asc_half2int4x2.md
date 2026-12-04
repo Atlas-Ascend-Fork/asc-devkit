@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Converts half elements in the vector data register to int4x2_t elements according to the mask, packing two consecutive half values into the same int4x2_t storage unit (1 byte), mas."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode, saturation_mode, split_high_low]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "page"
-    scope_basis: kind_default
-    note: "CANN 9.2.0 Release Notes item 61 adds explicit quarter-position tag overloads for asc_half2int4x2 (asc_position_quarter_mode with four position values, combined with 5 rounding modes and saturation/non-saturation for a total of 80 declarations, all with archs=3510). 9.0.0 has only the position-mode overload, with unchanged parameter and return value forms."
----
 # asc_half2int4x2
 
 <!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:02.816156+00:00 pushedAt=2026-11-16T02:10:56.183Z nl=2 -->

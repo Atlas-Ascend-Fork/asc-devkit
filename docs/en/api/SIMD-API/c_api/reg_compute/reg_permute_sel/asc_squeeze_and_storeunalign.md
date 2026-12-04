@@ -1,32 +1,3 @@
----
-okftype: reference.api
-description: "Packs the elements selected by squeeze_mask in the source vector register into the destination register and moves them out to the Unified Buffer contiguously and unaligned. Full 32B main blocks are written directly, and unaligned tail blocks smaller than 32B are temporarily stored in the src0 unaligned register to wait for finalize to finish. The AR register records the number of bytes already moved out as the offset for the next write. This API takes effect only on the AI Vector."
-tag:
-  - roles: [data_movement]
-  - operations: [compact, store]
-  - traits: [post_update, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of vector data registers, mask registers, and AR registers"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_finalize.md
-    kind: related
-    condition: "Call this API to write the tail block when ending a continuous store-out sequence"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_init.md
-    kind: requires
-    condition: "Use this API to clear the AR register before the first call"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "Synchronization is required when accessing the same Unified Buffer address as preceding and following Reg data movement APIs with dependencies"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_get_squeeze_status.md
-    kind: related
-    condition: "Used to read the accumulated number of bytes stored out in the AR register"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_squeeze_and_storeunalign
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.204581+00:00 pushedAt=2026-11-16T02:10:56.960Z nl=2 -->

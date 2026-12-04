@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "C API that compresses a source vector into a shorter vector according to a comparison mask and writes it to the destination address. It provides uint16_t and uint32_t overloads, controls high-dimensional slicing computation through repeat and 6 stride parameters, and has pipeline type PIPE_V."
-tag:
-  - roles: [compute]
-  - operations: [compact]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address overlap constraints, see the general address overlap constraints section on this page."
-version: ">=9.1.0"
-version_changes: []
----
 # asc_squeeze
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.943907+00:00 pushedAt=2026-11-16T02:10:59.121Z nl=2 -->

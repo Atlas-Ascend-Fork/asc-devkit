@@ -1,36 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg prototype description without explicit position parameters, converting half to int4x2, supporting rd, rn, rna, ru, rz rounding and optional sat saturation mode, and selecting the write index by the _v2 to _v4 suffix. Use the explicit position parameter overload instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body text explains the vector data register and mask register accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_half2int4x2.md
-    kind: replaced_by
-    condition: "Use the rounding and saturation overload with explicit position parameters to replace the position suffix prototype"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "The body text explains the rounding mode and saturation mode accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: constrained_by
-    condition: "The ctrl register must be configured when enabling saturation or non-saturation mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: capability_extended
-    scope: "section:function prototype"
-    scope_basis: resolved
-    note: "Rounding variants other than FLOOR enter the public header: asc_half2int4x2_rn, _rna, _ru, _rz and their _sat/_v2 to _v4 forms only have public declarations in include/c_api/reg_compute/reg_convert.h of upstream/9.1.0, while _rd has been public since 9.0.0-beta.1; the function prototype section of this page lists these rounding forms, so this extension is registered."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "In include/c_api/reg_compute/reg_convert.h, asc_half2int4x2_rd/_rd_sat (starting at lines 20611-20650) and the ru/rn/rna/rz declarations without explicit position parameters are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_half2int4x2_rd / asc_half2int4x2_ru, etc.), replaced by overloads with position parameters; the declarations are still retained in 9.3.0-beta.1, so this is deprecation rather than removal."
----
 # asc_half2int4x2 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:32:04.919Z pushedAt=2026-11-18T03:12:16.530Z nl=2 -->

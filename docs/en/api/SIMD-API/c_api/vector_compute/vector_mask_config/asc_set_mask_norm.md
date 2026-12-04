@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Configuration API that sets the Mask mode to the system default Normal mode. In this mode, the Mask parameter controls the elements participating in computation within a single iteration of high-dimensional slicing computation. Must be used together with asc_set_vector_mask, with pipeline type PIPE_S."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_mask_config/asc_set_vector_mask.md
-    kind: related
-    condition: "The Normal mode set by this API must be used together with the mask value setting API."
-version: ">=8.5.0"
-version_changes: []
----
 # asc_set_mask_norm
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.926576+00:00 pushedAt=2026-11-16T02:10:59.066Z nl=2 -->

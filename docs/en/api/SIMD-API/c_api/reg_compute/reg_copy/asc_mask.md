@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "API that completes masked copy through the function return value, supporting two modes: vector data register to vector data register and mask register to mask register. Positions not selected by the mask are undefined or set to zero. It takes effect only on the AI Vector."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_copy/asc_copy.md
-    kind: related
-    condition: "For the dst reference form of the same function, see the mask-to-mask mode on this page"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_mask
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.019318+00:00 pushedAt=2026-11-16T02:10:56.582Z nl=2 -->

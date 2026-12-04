@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Converts half vector elements selected by mask to bfloat16_t using rd, rn, rna, ru, or rz rounding mode, writes the result to the destination register or returns it as the return value, sets elements not involved in the computation to zero, takes effect only on AI Vector, and has no position or saturation parameters."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding mode description"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added overloads that return the result through the function return value (returning vector_bfloat16_t). The reference parameter form is available since 9.0.0. In 9.2.0, the two forms total 10 declarations (5 rounding modes × 2 result forms)."
----
 # asc_half2bfloat16
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.789101+00:00 pushedAt=2026-11-16T02:10:56.130Z nl=2 -->

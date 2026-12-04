@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "将float矢量元素与标量相乘后转换为half并按dst_pos写入偶数或奇数索引位置的Reg融合接口，未写入位置置0，支持返回值与dst引用两种形式，仅在AIV上生效。"
-tag:
-  - roles: [compute]
-  - operations: [conversion, multiply]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_fused/asc_mul_scalar_float2half_rna.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "矢量数据寄存器与掩码寄存器的类型定义"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "Reg矢量计算C API通用约束见该页通用约束节"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "产品型号与NPU架构映射说明"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.3.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "全部四个重载自9.3.0起废弃，计划在2027/11/02后移除，请迁移到asc_mul_scalar_float2half_rna；旧接口保留兼容，计算行为不变。"
----
 # asc_mul_scalar_float2half_rn（废弃）
 
 ## 产品支持情况

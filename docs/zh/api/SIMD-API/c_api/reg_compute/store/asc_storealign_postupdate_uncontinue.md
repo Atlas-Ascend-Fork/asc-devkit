@@ -1,32 +1,3 @@
----
-okftype: reference.api
-description: "将矢量数据寄存器中的8个32字节DataBlock按步长非连续写入32字节对齐的UB地址，按掩码选择写入元素并保留未选位置的原数据，搬出后按repeat_stride自动更新目的指针。"
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [aligned_transfer, datablock_granularity, post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "遵循Reg矢量计算C API通用约束"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "与其他指令存在数据依赖时需要插入同步指令"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "需要自动更新的UB目的指针参数修正为指针引用，使调用后的地址更新对调用方可见。"
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "修复UB目的地址按值传递的问题，确保非连续搬出后的地址更新可回写调用方。"
----
 # asc_storealign_postupdate（非连续对齐搬出）
 
 ## 产品支持情况

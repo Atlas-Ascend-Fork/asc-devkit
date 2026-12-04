@@ -1,36 +1,3 @@
----
-okftype: reference.api
-description: "从32字节对齐的UB地址按DataBlock步长非连续搬入8个32字节块到矢量数据寄存器，repeat_stride指定本次起始偏移；掩码按块控制读取，无效块对应寄存器位置置零，源指针不更新。"
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign_datablock_strided.md
-    kind: related
-    condition: "需要通过函数返回值取得非连续搬入结果时"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "遵循Reg矢量计算C API通用约束"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_mask/asc_create_mask.md
-    kind: requires
-    condition: "dtype为int64_t时先生成b32掩码"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_unpack.md
-    kind: requires
-    condition: "dtype为int64_t时使用asc_unpack_lower将b32掩码展开为b64掩码"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "与其他指令存在数据依赖时需要插入同步指令"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_loadalign__Rvi4x2_PUi4x2_u16_u16_vb"
-    scope_basis: resolved
-    note: "新增int4b_t数据与vector_int4x2_t目的寄存器的非连续对齐搬入重载。"
----
 # asc_loadalign（非连续对齐搬入）
 
 ## 产品支持情况

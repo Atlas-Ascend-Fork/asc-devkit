@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Computes the element-wise maximum of two vector data registers according to a mask, writes the result to the destination data register or returns it as the function return value, and supports 8- to 32-bit integers, half, bfloat16_t, and float."
-tag:
-  - roles: [compute]
-  - operations: [maximum]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "9.2.0 adds function-return-value overloads for asc_max: 9.0.0/9.1.0 only have 9 reference-output (void) forms; starting from 9.2.0, include adds 9 overloads returning vector_<dtype> (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t/half/bfloat16_t/float); Release Notes CANN_9_2_0 \"Adds function-return-value overloads for Reg arithmetic APIs\" explicitly lists asc_max."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "In 9.1.0 and earlier, this family is declared in include/c_api/reg_compute/reg_vector.h; starting from 9.2.0, it is unified into include/c_api/reg_compute/compute/reg_arith.h (Release Notes CANN_9_2_0 also describes the unified public header file), and the header file path in the body is written according to the new location."
----
 # asc_max
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.518941+00:00 pushedAt=2026-11-16T02:10:55.696Z nl=2 -->

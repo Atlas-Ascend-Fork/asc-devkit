@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous Unified Buffer internal data movement interface, supporting 16-bit and 32-bit integers and high-dimensional slicing. The replacement is asc_copy plus asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "generic address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "the sync part of the replacement"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy.md
-    kind: replaced_by
-    condition: "the alternative non-sync interface declared in the body"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Since 9.2.0, the include marks ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_copy and asc_sync), and the body text provides the replacement solution; the declaration is retained, so this is deprecated rather than removed."
----
 # asc_copy_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:33:14.685Z pushedAt=2026-11-18T03:12:16.443Z nl=2 -->

@@ -1,6 +1,3 @@
----
-okftype: reference.index
----
 # Cube Store Key Features
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:59:08.161Z pushedAt=2026-11-18T08:15:34.365Z nl=2 -->

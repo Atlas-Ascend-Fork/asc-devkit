@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Dequantizes an int16_t source vector according to per-element quantization parameters, converts it to int8_t or uint8_t, and writes it to the upper or lower half of each DataBlock. Call asc_set_deq_scale to set the quantization parameters before use."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_set_deq_scale.md
-    kind: requires
-    condition: "Before use, per-element quantization parameters must be set in array form."
-version: ">=9.0.0"
-version_changes: []
----
 # asc_vdeq_int162b8
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.896525+00:00 pushedAt=2026-11-16T02:10:58.924Z nl=2 -->

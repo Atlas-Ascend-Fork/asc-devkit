@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "In unaligned loads, concatenates UB data with the preceding cache and loads it into a vector register. In contiguous mode, the source address and unaligned register are automatically updated by count. In address register offset mode, the offset is updated by inc."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [post_update, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body explains vector data registers and unaligned registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadunalign_pre.md
-    kind: requires
-    condition: "Before the first load, it must be used to initialize the unaligned register, and it must use the same src1 as the immediately following first load"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: related
-    condition: "In address register offset mode, each iteration first generates the start offset through it; for b64, the b32 mode must be used"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Fixed pass-by-value address issue: CANN 9.2.0 Release Notes record that the UB source address and addr_reg offset of asc_loadunalign_postupdate are changed to pass-by-reference, ensuring that the updated results after API execution can be written back to the caller, consistent with the __ubuf__ <dtype>*& src1 and addr_reg& offset reference forms in the body."
----
 # asc_loadunalign_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.429263+00:00 pushedAt=2026-11-16T02:10:55.590Z nl=2 -->

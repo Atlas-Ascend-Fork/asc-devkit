@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Invalidates all Cache Lines of the entire DCache without checking or writing back dirty data. After that, scalar accesses to these addresses will be reloaded from Global Memory. Before calling, you must first use asc_sync_data_barrier with DSB_ALL to wait for previous memory accesses to complete."
-tag:
-  - roles: [control]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_data_barrier.md
-    kind: constrained_by
-    condition: "Before calling asc_dci, it must be executed with mem_dsb_t::DSB_ALL to wait for previous memory access instructions to complete"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_dci
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:49:20.127Z pushedAt=2026-11-18T08:15:34.192Z nl=2 -->

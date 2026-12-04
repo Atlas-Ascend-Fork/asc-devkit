@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Details how cube fractal storage formats adapt to the read paths of different product forms: on Atlas A2/A3, cube multiplication computes Zz by Zn to obtain Nz; on Ascend 950PR&950DT, it computes Nz by Zn to obtain Nz. It also provides, section by section, the definitions, physical locations, conversion formulas, and fractal size constraints of ND, DN, Zz, Zn, Nz, and NC1HWC0, along with a pseudocode example for converting ND to Nz."
----
 # Detailed Description of Key Fractal Formats
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:02:47.603Z pushedAt=2026-11-18T08:15:34.214Z nl=2 -->

@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: On the 2201 architecture, asc_sub_sync subtracts two vectors elementwise and writes the result to dst. It supports int16_t, half, int32_t, and float. Both dst and the two source operands must be 32-byte aligned. It is recommended to use the non-synchronous asc_sub together with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [subtract]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Address overlap constraint follows its generic address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Responsible for synchronization waiting in the alternative solution"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_arith/asc_sub.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous interface and explicitly call asc_sync"
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks ASC_DEPRECATED(9.2.0) before the asc_sub_sync declaration, and Release Notes 9.2.0 lists the _sync composite interfaces as deprecated as a whole; the interface has not been removed."
----
 # asc_sub_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:10:13.009Z pushedAt=2026-11-18T03:12:16.686Z nl=2 -->

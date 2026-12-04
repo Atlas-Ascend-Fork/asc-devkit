@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "与asc_lock配对，在指定流水前序指令完成后按mutex_id释放对应Mutex，解除其他流水的锁定等待。"
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_lock.md
-    kind: requires
-    condition: "必须与 asc_lock 严格成对使用"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_unlock__pipe_u8_mutexmode"
-    scope_basis: resolved
-    note: "增加使用asc_mutex_execute_mode强类型参数选择阻塞模式的重载。"
----
 # asc_unlock
 
 ## 产品支持情况

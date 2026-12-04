@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: asc_copy_gm2l1_sync synchronously transfers matrix data from GM to L1 Buffer under the 2201 architecture, providing normal continuous transfer, 32-byte granularity insertion or deletion padding from pad1 to pad8, and 2D transfer with fractal numbering. It is officially recommended to use the non-synchronous API plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [datablock_granularity, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_arch_2201.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous API and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The space size and alignment requirements of each storage unit follow its storage unit description"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Performs synchronous waiting in the alternative solution"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_copy_gm2l1_sync__PL1bf16_PGbf16_u16_u8_u16_u16@2201"
-    scope_basis: resolved
-    note: "9.1.0 adds a 2D transfer overload with base_idx, repeat, src_stride, and dst_gap, covering the bfloat16_t, half, float, int32_t, int8_t, uint32_t, and uint8_t dtype forms in the 2D transfer mode on this page"
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks all forms of normal transfer, pad1 through pad8, and 2D with ASC_DEPRECATED(9.2.0). The alternative path given in Release Notes 9.2.0 is the non-synchronous asc_copy_gm2l1 plus asc_sync; the interface is not removed."
----
 # asc_copy_gm2l1_sync (NPU Architecture Version 2201, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:41:38.064Z pushedAt=2026-11-18T03:12:16.397Z nl=2 -->

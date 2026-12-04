@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector multiply-accumulate synchronous interface that computes by multiplying each source element by the scalar value and then adding it to the destination element, providing three forms: half, half source with float destination, and float. The replacement is asc_axpy combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [fused_multiply_add, synchronization]
-  - traits: [scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_axpy.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The composite synchronous interface family is deprecated; use asc_axpy and asc_sync instead. All 3 declarations in include/c_api/composite/vector_compute_composite.h:3601-3629 carry ASC_DEPRECATED(9.2.0)."
----
 # asc_axpy_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:14:12.227Z pushedAt=2026-11-18T03:12:16.360Z nl=2 -->

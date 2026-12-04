@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Sets the stride, count, direction, and destination position of the right cube repeat mode in 3D img2col transfer using a 64-bit configuration word assembled by the caller, for use by asc_copy_l12l0b when f_matrix_ctrl is true."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md
-    kind: configures
-    condition: "This configuration is used only when the f_matrix_ctrl parameter of the 3D transfer is true"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_rpt_b.md
-    kind: related
-    condition: "The main text recommends using this parameterized interface for the same function, and the example uses it for configuration"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_set_l3d_rpt_b
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:44:24.015Z pushedAt=2026-11-18T08:15:34.344Z nl=2 -->

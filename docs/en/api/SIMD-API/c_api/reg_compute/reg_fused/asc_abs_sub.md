@@ -1,32 +1,3 @@
----
-okftype: reference.api
-description: "Reg fused compute API that performs element-wise subtraction of two vector data registers according to a mask and takes the absolute value, supporting half and float, and providing both dst reference and function return value forms. It takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [absolute, subtract]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_abs_sub__vf16_vf16_vb"
-    scope_basis: resolved
-    note: "Added a function return value overload for half data: asc_abs_sub(vector_half, vector_half, vector_bool). Elements with mask 0 are set to 0 in the return value; based on line 54 of the CANN_9_2_0 Release Notes (adding function return value overloads for Reg fused and other APIs, naming asc_abs_sub) and the first appearance of this declaration in upstream/9.2.0."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_abs_sub__vf32_vf32_vb"
-    scope_basis: resolved
-    note: "Added a function return value overload for float data: asc_abs_sub(vector_float, vector_float, vector_bool), added in the same batch as the half return value overload (line 54 of the CANN_9_2_0 Release Notes)."
----
 # asc_abs_sub
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.025351+00:00 pushedAt=2026-11-16T02:10:56.599Z nl=2 -->

@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: asc_squeeze_v2 copies the valid elements selected by mask sequentially and continuously to the destination vector data register and sets the remaining positions to zero. It can be used with asc_storeunalign_postupdate to pass the valid data size through the AR register. It is recommended to use asc_squeeze_and_storeunalign instead."
-tag:
-  - roles: [compute]
-  - operations: [compact, selection]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "The definitions of vector data registers and mask registers follow their data type definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md
-    kind: replaced_by
-    condition: "It is recommended to use this interface family to select and continuously move out valid elements"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/store/asc_storeunalign_postupdate.md
-    kind: related
-    condition: "When used together, save the valid data size to the AR register and use it as the store offset"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_get_squeeze_status.md
-    kind: related
-    condition: "The valid data size in the AR register can be read through this interface"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.2.0 states that asc_squeeze_v2 already existed in CANN 9.1.0, and this version adds a deprecation marker, replaced by the asc_squeeze_and_storeunalign interface family; the interface has not been removed."
----
 # asc_squeeze_v2 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:59:25.392Z pushedAt=2026-11-18T03:12:16.675Z nl=2 -->

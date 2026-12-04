@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Arrival-side API for synchronization across AI Cores. Paired with asc_sync_inter_wait to implement mode 0 synchronization among all AI Cubes or all AI Vectors: after the preceding instructions of the specified pipeline are completed, notifies the scheduling module to increment the corresponding flag_id counter of each core by 1."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_inter_wait.md
-    kind: requires
-    condition: "Must be used in pairs with the wait side and the flag_id must be exactly the same; otherwise, undefined behavior occurs"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: related
-    condition: "General description of the four inter-core synchronization modes and mode 0"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_sync_inter_arrive
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.499062+00:00 pushedAt=2026-11-16T02:10:57.666Z nl=2 -->

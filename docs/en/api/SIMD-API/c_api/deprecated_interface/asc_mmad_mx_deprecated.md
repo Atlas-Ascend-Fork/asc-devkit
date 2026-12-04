@@ -1,37 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated MX matrix multiply-accumulate interface. Performs matrix multiply-accumulate with left and right quantization coefficient matrices on the AIC and supports C matrix initialization configuration. Available only on Ascend 950PR&950DT. The replacement is the strongly typed asc_mmad_mx used with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [matrix_multiply_accumulate]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md
-    kind: replaced_by
-    condition: "Strongly typed interface that replaces the uint8_t unit_flag prototype on this page"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md
-    kind: requires
-    condition: "Before calling, use this interface to move the ScaleA matrix into the L0A_MX Buffer"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md
-    kind: requires
-    condition: "Before the call, use this API to move the ScaleB matrix into the L0B_MX Buffer"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: related
-    condition: "Configure saturation or non-saturation handling of inf/nan through CTRL[48]"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Synchronization method that replaces the original synchronization API"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_pipe.md
-    kind: related
-    condition: "When the K-axis is accumulated in blocks and the number of fractals is less than 10, PIPE_M must be synchronized between adjacent multiply-accumulate operations"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The asc_mmad_mx and asc_mmad_mx_sync prototypes (16 in total) whose input parameter unit_flag is of type uint8_t are marked as deprecated in include/c_api/cube_compute/cube_compute.h with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_mmad_mx(...)). The alternative is to use asc_mmad_mx with asc_unit_flag_mode plus asc_sync. All prototypes on this page fall within the deprecation scope, and no upper limit on availability is imposed."
----
 # asc_mmad_mx (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:19:05.594Z pushedAt=2026-11-18T03:12:16.607Z nl=2 -->

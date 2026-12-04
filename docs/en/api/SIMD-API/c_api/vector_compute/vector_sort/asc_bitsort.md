@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Sorts 32 elements in descending order by score within one iteration. score is float or half, and index is fixed as uint32_t. The sorted result is written to dst as an 8-byte (score, index) structure. The repeat parameter controls multiple iterations that are not sorted with each other. Each iteration skips 32 elements and 256 bytes."
-tag:
-  - roles: [compute]
-  - operations: [sort]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_sort/asc_mrgsort4.md
-    kind: related
-    condition: "The sorted result is usually used as the input queue of this API."
-version: ">=9.0.0"
-version_changes: []
----
 # asc_bitsort
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.035716+00:00 pushedAt=2026-11-16T02:10:59.341Z nl=2 -->

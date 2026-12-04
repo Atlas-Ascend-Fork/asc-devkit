@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Performs element-wise inequality comparison on two vector data registers, returns the result in a mask register or writes it to the reference parameter dst, supports 9 dtypes and takes effect only on AI Vector; when a floating-point value contains nan, the result bit is written as 1, opposite to the rule of writing 0 for less-than comparison."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Vector data register and mask register definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Adds 9 overloads that return the comparison result through a vector_bool return value (one for each of the 9 dtypes); the reference parameter form has been available since 9.0.0."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_ne__Rvb_vbf16_vbf16_vb"
-    scope_basis: resolved
-    note: "The reference parameter form adds a bfloat16_t overload (vector_bool& dst, vector_bfloat16_t, vector_bfloat16_t, vector_bool); the CANN_9_2_0 Release Notes also record that asc_ne adds a bfloat16_t overload, and the reference forms for the other dtypes already existed in 9.0.0."
----
 # asc_ne
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.669372+00:00 pushedAt=2026-11-16T02:10:55.904Z nl=2 -->

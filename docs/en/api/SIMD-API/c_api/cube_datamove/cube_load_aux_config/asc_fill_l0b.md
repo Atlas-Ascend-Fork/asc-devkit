@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Writes the binary value of the scalar fill value into the cube area starting at dst in the L0B Buffer, repeatedly filling according to repeat, blk_num, and dst_gap of asc_fill_value_config, used for initializing the right cube input buffer."
-tag:
-  - roles: [data_initialization]
-  - operations: [fill]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/overview/cube_compute_flow.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/L1_L0A_B_memory_structure_intro.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/defs/union/asc_fill_value_config.md
-    kind: requires
-    condition: "All overloads require passing config to specify the number of iterations, the number of data blocks per operation, and the block gap"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "L0B storage unit capacity, alignment requirements, and general address overlap constraints"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_fill_l0b__PCBbf16_f16_RCfillcfg"
-    scope_basis: resolved
-    note: "Starting from 9.1.0, include and impl synchronously add the overload with bfloat16_t* dst and half fill value; 9.0.0 and earlier do not have this signature. The current @override_id of this overload in include is asc_fill_l0b__PCBbf16_f16_RCfillcfg, @archs 2201."
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_fill_l0b__PCBbf16_u32_RCfillcfg"
-    scope_basis: resolved
-    note: "Starting from 9.1.0, include and impl synchronously add the overload with bfloat16_t* dst and uint32_t fill value; 9.0.0 and earlier do not have this signature. The current @override_id of this overload in include is asc_fill_l0b__PCBbf16_u32_RCfillcfg, @archs 2201."
----
 # asc_fill_l0b
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:24:53.619Z pushedAt=2026-11-18T08:15:34.317Z nl=2 -->

@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous interface for L0A Buffer initialization. Fills the binary value of the scalar value into L0A according to the repeat, blk_num, and dst_gap of asc_fill_value_config. Supports two input parameter types: half and uint32_t. The replacement is asc_fill_l0a combined with asc_sync."
-tag:
-  - roles: [data_initialization]
-  - operations: [fill]
-  - traits: [scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l0a.md
-    kind: replaced_by
-    condition: "The asynchronous fill interface replaces the synchronous interface on this page"
-  - path: docs/zh/api/SIMD-API/c_api/defs/union/asc_fill_value_config.md
-    kind: requires
-    condition: "Initialization parameters such as repeat, blk_num, and dst_gap are carried by this structure"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-sync interface, you must call asc_sync yourself to complete synchronization"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header uniformly marks all 15 overloads with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_fill_l0a and asc_sync); the CANN_9_2_0 Release Notes deprecation table lists the asc_fill_*_sync family; the interface is retained and available only on 2201."
----
 # asc_fill_l0a_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:58:55.082Z pushedAt=2026-11-18T03:12:16.480Z nl=2 -->

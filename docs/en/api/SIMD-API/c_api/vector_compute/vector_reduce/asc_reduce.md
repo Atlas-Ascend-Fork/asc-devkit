@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "Data gather API that selects elements from the source operand according to a built-in fixed pattern or a user-defined gather mask and writes them to the destination address. Built-in patterns range from 1 to 7; when 0 is used, src1 provides a custom mask. Supports uint16_t and uint32_t."
-tag:
-  - roles: [compute]
-  - operations: [selection]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address overlap constraints, see the general address overlap constraints section on this page."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_mask_config/asc_set_vector_mask.md
-    kind: related
-    condition: "This API does not support configuring the mask through this API."
-version: ">=9.0.0"
-version_changes: []
----
 # asc_reduce
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.993664+00:00 pushedAt=2026-11-16T02:10:59.272Z nl=2 -->

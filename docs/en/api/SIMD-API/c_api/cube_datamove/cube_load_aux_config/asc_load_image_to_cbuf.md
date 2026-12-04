@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Moves image data from Global Memory to the dst start address of the L1 Buffer according to the horizontal and vertical start positions and load size, and can pad a specified number of pixels on the top, bottom, left, and right sides of the destination image."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/overview/cube_compute_flow.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_arch_2201.md
-    kind: related
-    condition: "Only on Atlas A3 and Atlas A2 products is there a subsequent L1-to-L0 3D data movement connection"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_arch_2201.md
-    kind: related
-    condition: "Only on Atlas A3 and Atlas A2 products is there a subsequent 3D data movement from L1 to L0"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space and alignment requirements, generic address overlap constraint"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_load_image_to_cbuf
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:27:17.712Z pushedAt=2026-11-18T08:15:34.320Z nl=2 -->

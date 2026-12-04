@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "Copies data from global memory to Unified Buffer on the 2201 architecture. Provides two forms: contiguous copy by size, and high-dimensional slicing copy by burst_count/burst_len with source and destination gaps."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: related
-    condition: "The main text references storage units accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: related
-    condition: "Insert synchronization instructions according to this page when data dependencies exist"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_copy_gm2ub (NPU architecture version 2201)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.054288+00:00 pushedAt=2026-11-16T02:10:59.399Z nl=2 -->

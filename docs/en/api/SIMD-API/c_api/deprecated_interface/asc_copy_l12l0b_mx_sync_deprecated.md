@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: Under the 3510 architecture, asc_copy_l12l0b_mx_sync moves the MX right quantization coefficient in the L1 Buffer to the L0B_MX Buffer in units of 32-byte fractals, with the fractal fixed at 2x16. It must be used together with asc_copy_l12l0b. It is recommended to use the non-synchronous interface plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [datablock_granularity, quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md
-    kind: requires
-    condition: "Must be used together with the right matrix data movement interface so that the quantization coefficient and data are written to mutually mapped addresses"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous interface and explicitly call asc_sync instead"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "Insert a synchronization instruction for serialization when the destination address overlaps with other instructions"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header is marked with ASC_DEPRECATED(9.2.0) before the asc_copy_l12l0b_mx_sync declaration. The replacement path is the non-synchronous asc_copy_l12l0b_mx plus asc_sync; the interface is not removed."
----
 # asc_copy_l12l0b_mx_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:19:00.452Z pushedAt=2026-11-18T03:12:16.434Z nl=2 -->

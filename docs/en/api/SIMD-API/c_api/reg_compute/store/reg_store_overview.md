@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Reg data store overview page: summarizes APIs that write vector data registers, mask registers, and unaligned registers to the Unified Buffer, categorizes them by aligned and unaligned, immediate offset, address register offset, and Post Update modes, and lists their respective alignment requirements. The APIs are used within Vector Function and take effect only on AI Vector."
----
 # Overview
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.393758+00:00 pushedAt=2026-11-16T02:10:57.338Z nl=2 -->

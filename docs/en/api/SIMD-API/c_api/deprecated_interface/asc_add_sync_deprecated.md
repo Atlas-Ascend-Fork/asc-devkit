@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector addition synchronous interface that sums two source vectors element-wise and writes the result to the destination vector, covering four same-type forms: int16_t, half, int32_t, and float. Supported only on Atlas A2 and A3; the replacement is asc_add combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [add, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_arith/asc_add.md
-    kind: replaced_by
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The composite synchronous interface family is deprecated; use asc_add and asc_sync instead. All 4 declarations in include/c_api/composite/vector_compute_composite.h:29-87 carry ASC_DEPRECATED(9.2.0)."
----
 # asc_add_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:00:47.813Z pushedAt=2026-11-16T09:23:11.622Z nl=2 -->

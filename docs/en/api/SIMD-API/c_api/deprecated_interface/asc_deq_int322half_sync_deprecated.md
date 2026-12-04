@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated int32_t dequantization synchronous interface. It uses the scale set by asc_set_deq_scale to quantize int32_t to half element-wise and waits for the vector pipeline to complete. The replacement is asc_deq_int322half used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-synchronous interface, you must call asc_sync to complete synchronization"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_deq_int322half.md
-    kind: replaced_by
-    condition: "The non-synchronous interface replaces the synchronous interface on this page"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_set_deq_scale.md
-    kind: requires
-    condition: "Must be used with asc_set_deq_scale in non-vector mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks ASC_DEPRECATED(9.2.0, 2027/09/07, asc_deq_int322half and asc_sync); the CANN_9_2_0 Release Notes deprecation table covers this type of *_sync composite interface; this interface is retained after replacement and has not been removed."
----
 # asc_deq_int322half_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:45:49.326Z pushedAt=2026-11-18T03:12:16.462Z nl=2 -->

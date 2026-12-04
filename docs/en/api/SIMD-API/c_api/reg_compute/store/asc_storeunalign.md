@@ -1,36 +1,3 @@
----
-okftype: reference.api
-description: "Contiguously moves the first count elements of a vector data register out to a Unified Buffer address that is not 32-byte aligned. The main block is written directly, and the tail block is temporarily stored in a non-aligned register for the next concatenation. The destination address is updated by the user."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body explains vector data registers and unaligned registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/store/asc_storeunalign_post.md
-    kind: related
-    condition: "When the previous tail block and the current main block are non-contiguous, this post-processing API is required for finalization."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Destination parameter corrected from pointer reference to plain pointer: CANN 9.1.0 Release Notes record that the destination parameter of asc_storeunalign, which does not update the address, is corrected from a pointer reference to a plain pointer (consistent with the non-reference form of __ubuf__ <dtype>* dst in the body)."
-  - since: "9.1.0"
-    kind: capability_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added int4b_t and vector_int4x2_t data overloads: CANN 9.1.0 Release Notes explicitly list asc_storeunalign as adding low-precision overloads, corresponding to int4b_t in the dtype list in the body."
----
 # asc_storeunalign
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.368908+00:00 pushedAt=2026-11-16T02:10:57.296Z nl=2 -->

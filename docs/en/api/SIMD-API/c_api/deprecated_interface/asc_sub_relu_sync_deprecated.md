@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: under the 2201 architecture, asc_sub_relu_sync performs element-wise subtraction followed by ReLU and can convert the result type, providing mixed type combinations such as s162s8, f322f16, and f162s8. The dst and source operands must be 32-byte aligned. It is recommended to use the non-sync asc_sub_relu plus asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion, relu, subtract]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The address overlap constraint follows its general address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles synchronization waiting in the alternative solution"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_sub_relu.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-sync interface and explicitly call asc_sync"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks ASC_DEPRECATED(9.2.0) before the asc_sub_relu_sync declaration, and Release Notes 9.2.0 lists the _sync composite interfaces as deprecated as a whole; the interface has not been removed."
----
 # asc_sub_relu_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:07:14.012Z pushedAt=2026-11-18T03:12:16.684Z nl=2 -->

@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Adds every two adjacent elements in the source vector register according to the mask, writes the results contiguously to the lower half of the destination register, and sets the upper half to zero. Supports half and float."
-tag:
-  - roles: [compute]
-  - operations: [reduction]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "In 9.2.0, two function return value overloads are added for the half and float dtypes of asc_pair_reduce_sum. In 9.0.0/9.1.0, only the reference output form that writes the result to dst is available. Currently, the include contains 2 reference output + 2 return value declarations for this name."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location is unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_reduce.h (from 9.2.0), consistent with the header file path in the body."
----
 # asc_pair_reduce_sum
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.234450+00:00 pushedAt=2026-11-16T02:10:57.039Z nl=2 -->

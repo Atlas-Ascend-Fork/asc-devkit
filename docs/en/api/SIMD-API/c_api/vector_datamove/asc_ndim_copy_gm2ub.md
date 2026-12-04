@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Moves multidimensional data from GM to UB, supporting up to 5 dimensions. Each dimension can have its stride configured independently and padding set through companion APIs, supporting either constant fill or nearest-value fill. The total address range must not exceed 40 bits."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [high_dimensional, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_dci.md
-    kind: requires
-    condition: "Flush the NDDMA DataCache first when multiple cores may read the same GM address"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_loop_stride.md
-    kind: requires
-    condition: "The source/destination stride of each dimension must be configured in advance"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_pad_count.md
-    kind: requires
-    condition: "The left and right padding element counts for loop1 through loop4 dimensions must be configured in advance"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_pad_value.md
-    kind: requires
-    condition: "The fill value must be set in advance for constant fill"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_ndim_copy_gm2ub
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.113526+00:00 pushedAt=2026-11-16T02:10:59.540Z nl=2 -->

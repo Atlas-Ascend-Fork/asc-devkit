@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated scalar equality comparison synchronous interface. Compares each element of a half, int32_t, or float vector with the scalar value, sets the bit positions where the comparison holds to 1, and writes them to dst in little-endian order. The replacement is asc_eq_scalar combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [datablock_granularity, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-synchronous interface, you need to call asc_sync to complete synchronization."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_eq_scalar.md
-    kind: replaced_by
-    condition: "The non-synchronous comparison interface replaces the synchronous interface on this page."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header uniformly marks the three overloads of half, int32_t, and float with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_eq_scalar and asc_sync); the CANN_9_2_0 Release Notes deprecation table covers this type of *_sync composite interface; only 2201 is available, and the interface is retained."
----
 # asc_eq_scalar_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:54:00.478Z pushedAt=2026-11-18T03:12:16.474Z nl=2 -->

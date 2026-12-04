@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Basic API that performs linear rectification ReLU element-wise and writes the result to the destination vector. Supports half, int32_t, and float, and provides two computation forms: first n elements and high-dimensional slicing."
-tag:
-  - roles: [compute]
-  - operations: [relu]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_relu
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.887028+00:00 pushedAt=2026-11-16T02:10:58.880Z nl=2 -->

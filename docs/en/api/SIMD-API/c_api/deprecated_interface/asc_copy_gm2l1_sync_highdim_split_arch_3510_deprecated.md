@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: under the 3510 architecture, the asc_copy_gm2l1_sync high-dimensional split overload implements non-contiguous GM-to-L1 data movement by data block count, block length, and address offset, and can use pad_func_mode to insert or remove channel padding at 32-byte granularity. The padding value is configured by asc_set_gm2l1_padding. It is recommended to use the asynchronous API plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [datablock_granularity, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding asynchronous high-dimensional split API and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_padding.md
-    kind: requires
-    condition: "When pad_func_mode takes a padding mode from 1 to 5, the padding value must be set first"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "When the destination address overlaps with other instructions, synchronization instructions must be inserted for serialization"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "When the destination address overlaps with other instructions, synchronization instructions must be inserted for serialization"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this 3510 high-dimensional split synchronous overload with ASC_DEPRECATED(9.2.0). The replacement path is the non-synchronous high-dimensional split interface plus asc_sync; the interface has not been removed."
----
 # asc_copy_gm2l1_sync (NPU architecture version 3510, high-dimensional split data transfer, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:43:23.067Z pushedAt=2026-11-18T03:12:16.398Z nl=2 -->

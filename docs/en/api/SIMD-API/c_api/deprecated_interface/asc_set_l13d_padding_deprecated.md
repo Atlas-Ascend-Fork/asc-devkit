@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: asc_set_l13d_padding sets the Pad attribute descriptor in four forms (uint64_t, half, int16_t, or uint16_t) to configure the padding value for asc_copy_l12l0a. It is recommended to use asc_set_l12l0a_3d_padding instead."
-tag:
-  - roles: [configuration]
-  - traits: [padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a.md
-    kind: configures
-    condition: "This padding value is used when calling asc_copy_l12l0a for 3D data movement"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0a_3d_padding.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires using the renamed asc_set_l12l0a_3d_padding instead"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists asc_set_l13d_padding as deprecated, replaced by the renamed interface asc_set_l12l0a_3d_padding; the four forms on this page are still retained, meaning this is a deprecation rather than a removal."
----
 # asc_set_l13d_padding (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:55:42.398Z pushedAt=2026-11-18T03:12:16.668Z nl=2 -->

@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated unaligned UB-to-GM transfer in high-dimensional slicing form, which uses the uint8_t l2_cache_mode to select Normal or Compact mode and pads to 32 bytes; use the asc_store_l2_cache_mode enum form instead."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_store_l2_cache_mode.md
-    kind: related
-    condition: "Alternative L2 Cache management policy configuration type"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md
-    kind: replaced_by
-    condition: "The new interface form for high-dimensional slicing data movement declared in the body text"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, the 7-parameter uint8_t l2_cache_mode form in include is marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_store_l2_cache_mode), and the body text simultaneously recommends using the asc_store_l2_cache_mode enumeration; in the same version, the header file adjusts the transfer parameter names from n_burst/len_burst to burst_count/burst_len, causing the prototype on this page to be unable to safely match the current declaration (doc_overrides reports no locatable declaration). This difference is only recorded in this document's annotation and the body text is not modified."
----
 # asc_copy_ub2gm_align (NPU Architecture Version 3510, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:34:10.336Z pushedAt=2026-11-18T03:12:16.444Z nl=2 -->

@@ -1,36 +1,3 @@
----
-okftype: reference.api
-description: "On the Ascend 950PR and 950DT products, copies multiple fractal cubes from Global Memory to the L1 Buffer in units of 512-byte fractals, split by row/column start positions and strides. Supports 2D cube copy mode without fractal format conversion during copy. Valid only when executed by AIC."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md
-    kind: requires
-    condition: "Source data must be arranged in fractal format before copy-in"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-    condition: "Address alignment and copy granularity requirements"
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md
-    kind: requires
-    condition: "l2_cache_mode parameter value and semantics"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: requires
-    condition: "insert a synchronization instruction when there is a data dependency with other instructions"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "overload:asc_copy_gm2l1__PL1bf16_PGbf16_u32_u32_u16_u16_u16_u8_u8"
-    scope_basis: resolved
-    note: "The legacy-parameter 2D overload (uint8_t decomp_mode, uint8_t l2_cache_ctl) and its corresponding _sync form have been marked deprecated since 9.2.0 (header ASC_DEPRECATED(9.2.0)), but the implementation is retained and still callable; the replacement is the strongly-typed overload on this page combined with asc_sync."
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: fallback
-    note: "The CANN 9.2.0 Release Notes record a fix for the issue where some 3510 implementations of asc_copy_gm2l1 lacked a parameter when calling the underlying CCE instruction; the original text only says "some 3510 implementations" without specifying the exact overload, so it is temporarily recorded at the page level pending further refinement."
----
 # asc_copy_gm2l1 (NPU architecture version 3510, 2D cube copy mode)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:26:08.339Z pushedAt=2026-11-18T08:15:34.246Z nl=2 -->

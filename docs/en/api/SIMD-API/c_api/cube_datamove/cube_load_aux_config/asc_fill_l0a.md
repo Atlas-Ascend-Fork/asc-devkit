@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Writes the binary value of the scalar fill value `value` into the cube region starting at `dst` in the L0A Buffer, and repeats the fill according to `repeat`, `blk_num`, and `dst_gap` in `asc_fill_value_config`, for initializing the cube input buffer."
-tag:
-  - roles: [data_initialization]
-  - operations: [fill]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/overview/cube_compute_flow.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/L1_L0A_B_memory_structure_intro.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/defs/union/asc_fill_value_config.md
-    kind: requires
-    condition: "All overloads require passing `config` to specify the number of iterations, the number of data blocks per operation, and the block gap"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "L0A storage unit capacity, alignment requirements, and general address overlap constraints"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "section:Function Prototype"
-    scope_basis: resolved
-    note: "Starting from 9.1.0, impl/c_api/memory_base_impl/cube_datamove_intf_impl.h adds two overloads with bfloat16_t* dst paired with half and with uint32_t fill values (not present in the 9.0.0 implementation). The function prototype in the main text already lists these two signatures. The corresponding overloads on this page have not been declared in the include header file to date, so a canonical override id cannot be provided, and the event scope falls on the Function Prototype section."
----
 # asc_fill_l0a
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:24:27.351Z pushedAt=2026-11-18T08:15:34.315Z nl=2 -->

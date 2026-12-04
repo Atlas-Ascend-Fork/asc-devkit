@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated sparse matrix multiply-accumulate legacy prototype, where unit_flag is uint8_t, the left sparse matrix A is densified during computation, the right matrix B must be pre-densified, and it includes the corresponding asc_mmad_sparse_sync synchronization form. The replacement is the strongly-typed unit_flag_mode prototype."
-tag:
-  - roles: [compute]
-  - operations: [matrix_multiply_accumulate, synchronization]
-  - traits: [sparse_input]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_sparse.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_unit_flag_mode.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The old asc_mmad_sparse prototype with unit_flag as uint8_t and asc_mmad_sparse_sync are deprecated. Use the current interface of the same name with unit_flag_mode as asc_unit_flag_mode together with asc_sync; both declarations in include/c_api/cube_compute/cube_compute.h and include/c_api/composite/cube_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_mmad_sparse (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:19:33.027Z pushedAt=2026-11-18T03:12:16.611Z nl=2 -->

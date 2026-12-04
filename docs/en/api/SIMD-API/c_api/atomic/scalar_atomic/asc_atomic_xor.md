@@ -1,34 +1,3 @@
----
-okftype: reference.api
-description: "Performs an atomic bitwise XOR on a single element pointed to by address in Global Memory: reads the old value, XORs it with the input scalar, writes the result back to the original address, and returns the old value before the computation. It is suitable for multiple cores concurrently flipping the status bit of the same address. Only the Ascend 950PR&950DT products support it."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_xor]
-  - traits: [atomic, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_dcci.md
-    kind: requires
-    condition: "When other cores or other paths access the same GM address through the cache, the corresponding Cache Line must be cleaned or invalidated"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_data_barrier.md
-    kind: requires
-    condition: "Ensure the execution order and data visibility of the related memory access operations"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: related
-    condition: "An alternative to asc_sync_wait for ensuring cross-pipeline execution order"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_pipe.md
-    kind: requires
-    condition: "When this API and a data movement instruction on PIPE_MTE2 or PIPE_MTE3 access the same GM address and the execution order affects the result, this synchronization must be inserted"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: related
-    condition: "An alternative to asc_sync_notify for ensuring cross-pipeline execution order"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "After the public header file module split, the path changed from c_api/scalar_compute/scalar_compute.h to c_api/atomic/scalar_atomic.h (the header file path in the body is synchronized to the finest granularity); the 4 overloads and prototypes remain unchanged."
----
 # asc_atomic_xor
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:42:14.126Z pushedAt=2026-11-18T08:15:34.185Z nl=2 -->

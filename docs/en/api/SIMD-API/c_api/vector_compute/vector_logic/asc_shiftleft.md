@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "C API that shifts vector elements left by a specified number of bits. Provides two computation forms: computation on the first n elements and high-dimensional slicing computation. Supports int16_t, uint16_t, int32_t, and uint32_t, with pipeline type PIPE_V."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_shift]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address overlap constraints, see the general address overlap constraints section on this page."
-version: ">=9.0.0"
-version_changes: []
----
 
 # asc_shiftleft
 

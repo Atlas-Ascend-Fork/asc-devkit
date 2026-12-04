@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Reads the current saturation control strategy and returns the enum value. It is commonly used to save the original configuration before temporarily switching strategies or to perform readback verification with the setting API."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_override_strategy.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_strategy.md
-    kind: related
-version: ">=9.2.0"
-version_changes: []
----
 # asc_get_saturation_strategy
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.472308+00:00 pushedAt=2026-11-16T02:10:57.590Z nl=2 -->

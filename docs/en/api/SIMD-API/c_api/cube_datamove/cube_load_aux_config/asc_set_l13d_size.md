@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Sets the boundary value of the 3D format transfer interfaces of asc_copy_l12l0a and asc_copy_l12l0b on the L1 Buffer, in bytes. 0 means no boundary, and the entire L1 Buffer can be used."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_arch_2201.md
-    kind: configures
-    condition: "The source start address of this 3D format transfer must fall within the set boundary; if out of bounds, read from the L1 start address"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_arch_2201.md
-    kind: configures
-    condition: "The source start address of this 3D format transfer must fall within the set boundary; if out of bounds, read from the L1 start address"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Operand address alignment must refer to the storage unit description"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_l13d_size
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:42:49.695Z pushedAt=2026-11-18T08:15:34.341Z nl=2 -->

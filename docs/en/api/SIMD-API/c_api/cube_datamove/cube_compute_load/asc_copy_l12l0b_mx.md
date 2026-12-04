@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "Moves the right-cube quantization coefficients (fp8_e8m0_t, 2×16 fractal) required for MX cube computation from the L1 Buffer to the L0B_MX Buffer. Must be used together with the right-cube 2D copy to ensure consistent address mapping."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [datablock_granularity, quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md
-    kind: related
-    condition: "Must be used together with the right-cube data copy"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_copy_l12l0b_mx
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:55:48.809Z pushedAt=2026-11-18T08:15:34.285Z nl=2 -->

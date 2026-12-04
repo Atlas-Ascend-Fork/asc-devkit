@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Performs an element-wise less-than comparison between a vector data register and a scalar value of the same type, returns the result as a mask register return value or writes it into the reference parameter dst. Each element occupies 1 bit. Supports 9 dtypes and takes effect only on AI Vector. The result bit is written as 0 when NaN is involved in floating-point comparison."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [elementwise, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Vector data register and mask register definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Adds 9 overloads that return the comparison result through a vector_bool return value (one for each of the 9 dtypes). The reference parameter form has been available since 9.0.0. Semantics: the result bit is 1 when src_i is less than value, otherwise 0."
----
 # asc_lt_scalar
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.663857+00:00 pushedAt=2026-11-16T02:10:55.897Z nl=2 -->

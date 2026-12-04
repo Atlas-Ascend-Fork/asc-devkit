@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Computes the absolute value element-wise for half or float vectors. It supports two prototypes: the count form that computes the first n data elements and the high-dimensional slicing form with repeat and DataBlock strides. The result is written to the destination vector, and 32-byte address alignment is required."
-tag:
-  - roles: [compute]
-  - operations: [absolute]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-version: ">=9.0.0"
-version_changes: []
----
 
 # asc_abs
 

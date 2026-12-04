@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated overload without an explicit position parameter. Converts a bfloat16_t vector to fp4x2_e1m2_t and writes to indexes 0 through 3 using the five rounding modes rn, rna, rd, ru, and rz. Use the overload of the same name with an explicit position parameter instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162e1m2x2.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: parameter_changed
-    scope: "param:dst"
-    scope_basis: resolved
-    note: "The destination operand type is corrected from vector_f4e1m2x2 to vector_fp4x2_e1m2_t (the two are aliases of the same underlying type, see include/c_api/defs/type.h:48); the source bfloat16_t and mask remain unchanged. The CANN_9_1_0 Bug Fix section lists the entire rn/rna/rd/ru/rz family."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The overload that implicitly controls the destination position through the interface suffix enters the deprecation period. Use the current overload of the same name that explicitly passes asc_position_quarter_mode instead. All 20 declarations in include carry ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table shares the same source."
----
 # asc_bfloat162e1m2x2 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:16:03.947Z pushedAt=2026-11-18T03:12:16.362Z nl=2 -->

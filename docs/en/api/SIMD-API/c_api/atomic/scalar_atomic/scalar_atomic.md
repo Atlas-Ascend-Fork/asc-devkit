@@ -1,6 +1,3 @@
----
-okftype: reference.index
----
 # Scalar Atomic Operations
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:47:02.903Z pushedAt=2026-11-18T08:15:34.187Z nl=2 -->

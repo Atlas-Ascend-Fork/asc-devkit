@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Reads the 64-bit overall value of the STATUS special register in the current core context, used to observe various warning states during core execution."
-tag:
-  - roles: [query]
-dependencies: []
-version: ">=9.1.0"
-version_changes: []
----
 # asc_get_status
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.624619+00:00 pushedAt=2026-11-16T02:10:57.989Z nl=2 -->

@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector selection synchronization interface. It selects elements bit by bit from two source vectors according to the sel_mask set by asc_set_cmp_mask and writes them to the destination vector. It supports half and float. The replacement is asc_select combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [selection, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_set_cmp_mask.md
-    kind: constrained_by
-    condition: "The selection basis sel_mask must first be set through this interface"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_permute_sel/asc_select.md
-    kind: replaced_by
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite interface is deprecated; use asc_select and asc_sync instead. Both declarations starting from include/c_api/composite/vector_compute_composite.h:2262 carry ASC_DEPRECATED(9.2.0)."
----
 # asc_select_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:43:29.387Z pushedAt=2026-11-18T03:12:16.650Z nl=2 -->

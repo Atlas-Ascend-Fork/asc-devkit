@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: the int4b_t destination form of asc_copy_l0c2l1_sync on the 3510 architecture synchronously moves L0C Buffer results to L1 Buffer, and can be combined with inline quantization, ReLU, channel split, and Nz2ND or Nz2DN conversion. It is recommended to use the non-synchronous API together with asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [conversion, store]
-  - traits: [quantization, rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous API and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The space size and alignment requirements of each storage unit follow its storage unit description"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "The replacement solution handles synchronous waiting"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists asc_copy_l0c2l1_sync with the old parameter form as deprecated. The replacement path is the overload with strongly typed enumeration parameters plus asc_sync. The interface remains available."
----
 # asc_copy_l0c2l1_sync (NPU Architecture Version 3510, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:55:57.132Z pushedAt=2026-11-18T03:12:16.414Z nl=2 -->

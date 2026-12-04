@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Sets the constant padding value for the asc_copy_gm2l1_align API, which is used conditionally by the Normal, Compact, or left/right padding modes. The low bits of the uint32_t argument are taken as a single padding element according to the dtype. It takes effect only on the AIC."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md
-    kind: configures
-    condition: "Takes effect when enable_data_select is true and the left/right padding count is 0, or when entering left/right padding mode; otherwise, the padding value is taken from the first element of the data block"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_gm2l1_pad
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:32:27.095Z pushedAt=2026-11-18T08:15:34.327Z nl=2 -->

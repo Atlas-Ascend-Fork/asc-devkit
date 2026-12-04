@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: On the 3510 architecture, asc_set_l0c2gm_quant_post sets the QUANT_POST register of the Fixpipe post-processing stage via a 64-bit config. Each bit of the register expresses the offset and M3 value of post-quantization modes such as S4, S8, and S16. No replacement API is available."
-tag:
-  - roles: [configuration]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: related
-    condition: "The meaning of each quantization mode in the register is defined in the quantization mode description of this copy-out API."
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists asc_set_l0c2gm_quant_post as deprecated and notes that no replacement API is available; the API itself remains in the header file and has not been removed."
----
 # asc_set_l0c2gm_quant_post (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:53:17.122Z pushedAt=2026-11-18T03:12:16.665Z nl=2 -->

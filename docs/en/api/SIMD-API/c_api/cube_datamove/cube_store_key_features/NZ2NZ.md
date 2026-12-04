@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the address conversion and parameter units for maintaining the Nz large fractal layout before and after NZ2NZ moves out: the target stride is counted in 32 bytes for 2201 and in elements for 3510, and gives the small fractal width and 512B small z fractal constraints when F32 Channel Split and B8/B4 Channel Merge are enabled."
----
 # NZ2NZ
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:02:58.037Z pushedAt=2026-11-18T08:15:34.378Z nl=2 -->

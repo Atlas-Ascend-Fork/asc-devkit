@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Expands the elements in the lower or upper half of the source vector register by bit width and writes them to the destination register or returns them as the return value. Unsigned integers are zero-extended in the high bits, and signed integers are sign-extended."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "In 9.2.0, function return value overloads are added for asc_unpack_lower and asc_unpack_upper (__simd_callee__ inline vector_<dtype_dst> asc_unpack_lower/upper(vector_<dtype_src> src)). In 9.0.0/9.1.0, only the reference output form that writes the result to dst is available. Currently, the include contains 10 declarations for each of the two names (5 reference + 5 return)."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location was unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_permute_sel.h (starting from 9.2.0)."
----
 # asc_unpack
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.221096+00:00 pushedAt=2026-11-16T02:10:56.993Z nl=2 -->

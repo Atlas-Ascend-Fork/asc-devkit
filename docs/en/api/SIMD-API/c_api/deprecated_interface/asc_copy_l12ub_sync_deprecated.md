@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous L1 Buffer to Unified Buffer data movement interface that moves data between Cube and Vector cores with an optional destination Vector Core. The replacement is asc_copy_l12ub plus asc_sync, supported only on 950PR&950DT."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [datablock_granularity, inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l12ub.md
-    kind: replaced_by
-    condition: "The non-synchronous replacement interface declared in the body text"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size, alignment requirements, and general address overlap constraints"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "the synchronization part in the replacement solution"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, the include marks ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_copy_l12ub and asc_sync). The replacement relationship table in Release Notes CANN_9_2_0 also records that asc_copy_l12ub_sync is replaced by asc_copy_l12ub plus asc_sync. The declaration is retained, so it is deprecated rather than removed."
----
 # asc_copy_l12ub_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:30:28.380Z pushedAt=2026-11-18T03:12:16.442Z nl=2 -->

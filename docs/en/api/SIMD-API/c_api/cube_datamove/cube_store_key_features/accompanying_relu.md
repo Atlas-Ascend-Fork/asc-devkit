@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the in-line ReLU capability during cube move-out: the activation mode is described using the four modes of asc_relu_pre_mode, namely NONE, NORMAL, SCALAR, and VECTOR, and the coefficient configuration entry is provided; Atlas A3/A2 uses the integer relu_pre parameter and cannot directly apply the configuration reload dedicated to Ascend 950PR&950DT."
----
 # In-line ReLU
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:57:34.810Z pushedAt=2026-11-18T08:15:34.363Z nl=2 -->

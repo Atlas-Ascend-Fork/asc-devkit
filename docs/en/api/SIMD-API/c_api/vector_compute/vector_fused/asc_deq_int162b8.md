@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Dequantizes the int16_t source vector according to scale and offset and converts it to int8_t or uint8_t, optionally writing to the high half-block or low half-block of each DataBlock. Call asc_set_deq_scale to set quantization parameters before use."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_set_deq_scale.md
-    kind: requires
-    condition: "Quantization scale, offset, and sign mode must be set before use"
-version: ">=9.0.0"
-version_changes: []
----
 
 # asc_deq_int162b8
 

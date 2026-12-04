@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Sets the value of specific bits in the CTRL control register. Common bits cover saturation mode, DCache access, MASK mode, and saturation policy selection."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_get_ctrl.md
-    kind: requires
-    condition: "Read the current value before the read-modify-write operation"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_set_ctrl
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.478832+00:00 pushedAt=2026-11-16T02:10:57.606Z nl=2 -->

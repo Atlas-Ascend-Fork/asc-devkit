@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: Under the 2201 architecture, asc_shiftleft_sync shifts all vector elements left by distance bits and writes the result to dst. distance cannot be negative and must not exceed the bit width of the source type. dst and src must be 32-byte aligned. It is recommended to use the asynchronous asc_shiftleft together with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_shift]
-  - traits: [elementwise, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The address overlap constraint follows its generic address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles synchronous waiting in the alternative solution"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_logic/asc_shiftleft.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous interface and explicitly call asc_sync"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header is marked with ASC_DEPRECATED(9.2.0) before the asc_shiftleft_sync declaration. Release Notes 9.2.0 lists the _sync composite interfaces for matrix computation, matrix transfer, vector data transfer, and Memory vector computation as deprecated as a whole; the interface is not removed."
----
 # asc_shiftleft_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:57:01.199Z pushedAt=2026-11-18T03:12:16.670Z nl=2 -->

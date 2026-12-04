@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated implicit position type conversion interface that converts int8_t data to int32_t and reads source data from a one-of-four index. The four prototypes determine the read position by the function name suffix. The replacement is the explicit position parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of vector_int8_t and vector_int32_t"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int82int32.md
-    kind: replaced_by
-    condition: "Page containing the explicit position parameter overload that replaces the implicit position prototypes on this page"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The four implicit position prototypes are marked in include/c_api/reg_compute/reg_convert.h in the form ASC_DEPRECATED(9.2.0, 2027/09/07, asc_int82int32(...ASC_DISPERSE_FIRST_QUARTER)) (_v2, _v3, and _v4 correspond to the second through fourth quarter positions, respectively). The replacement is the overload that explicitly selects the position using asc_position_quarter_mode. Line 129 of the CANN_9_2_0 Release Notes states that the position suffix overloads enter the deprecation period, and deprecation does not cap the availability upper limit."
----
 # asc_int82int32 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:01:57.139Z pushedAt=2026-11-18T03:12:16.583Z nl=2 -->

@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Reads the L2 cache management policy of the current scalar store path and returns the asc_store_l2_cache_mode enumeration value, which is set by asc_set_scalar_cache_mode. It is commonly used to save the original configuration before temporarily switching the policy or to perform read-back verification after setting."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_set_scalar_cache_mode.md
-    kind: related
-    condition: "Reads back the scalar store policy written by this setting interface"
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_store_l2_cache_mode.md
-    kind: related
-    condition: "The return value type is this enumeration"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_get_scalar_store_cache_mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:52:24.054Z pushedAt=2026-11-18T08:15:34.198Z nl=2 -->

@@ -1,14 +1,3 @@
----
-okftype: reference.api
-description: "A convenience API for synchronizing PIPE_MTE2. Ensures that subsequent instructions of PIPE_MTE3 and PIPE_V can start only after all preceding instructions of PIPE_MTE2 are complete."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies: []
-version: ">=8.5.0"
-version_changes: []
----
 # asc_sync_mte2
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.547861+00:00 pushedAt=2026-11-16T02:10:57.782Z nl=2 -->

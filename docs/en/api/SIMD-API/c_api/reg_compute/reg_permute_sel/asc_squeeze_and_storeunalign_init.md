@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Clears the AR special register used for continuous unaligned store-out as the starting step of a group of asc_squeeze_and_storeunalign store-out operations. This API takes effect only on the AI Vector."
-tag:
-  - roles: [control]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md
-    kind: related
-    condition: "After clearing, this API accumulates the AR byte offset during store-out"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_finalize.md
-    kind: related
-    condition: "The ending API of the same store-out sequence; call it before starting a new group"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_squeeze_and_storeunalign_init
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.216087+00:00 pushedAt=2026-11-16T02:10:56.982Z nl=2 -->

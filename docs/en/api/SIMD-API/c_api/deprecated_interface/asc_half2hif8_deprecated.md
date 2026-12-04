@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg position suffix prototype description, which converts half elements to hifloat8 using rna or rh rounding and optional sat saturation mode, and writes to the even or odd index of the destination register according to the suffix. Use the explicit position parameter overload instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body text explains the vector data register and mask register accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_half2hif8.md
-    kind: replaced_by
-    condition: "Use the overload with an explicit position parameter and selectable rounding and saturation modes to replace the position suffix prototype"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "The body text explains the rounding mode and saturated/unsaturated mode accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: constrained_by
-    condition: "The ctrl register must be configured before using saturated or unsaturated mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_half2hif8_rh, asc_half2hif8_rh_sat, asc_half2hif8_rna, and asc_half2hif8_rna_sat in include/c_api/reg_compute/reg_convert.h (starting at lines 20156-20195) and the corresponding _v2 position suffix declarations are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_half2hif8_rh / asc_half2hif8_rna), replaced by explicit position parameter overloads; the declarations are still retained in 9.3.0-beta.1, being deprecated rather than removed."
----
 # asc_half2hif8 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:26:04.171Z pushedAt=2026-11-18T03:12:16.524Z nl=2 -->

@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous comparison interface that determines element-wise whether src0 is less than or equal to src1 and compresses each element's comparison result into 1 bit. It supports writing the result to a register or a destination address, provides two overloads for half and float, and its replacement is asc_le used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For the operand address overlap constraint, see the general address overlap constraint section on that page"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Used together with the non-synchronous interface to complete synchronization"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_get_cmp_mask.md
-    kind: related
-    condition: "After the result is written to a register, use this interface to read the comparison result"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_le.md
-    kind: replaced_by
-    condition: "The non-synchronous interface that replaces this synchronous comparison interface"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_set_cmp_mask.md
-    kind: related
-    condition: "When the result is written to a register, this interface can be used to initialize the comparison mask"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "All four prototypes carry the ASC_DEPRECATED(9.2.0, 2027/09/07, asc_le and asc_sync) marker (the macro line before the corresponding @override_id in include/c_api/composite/vector_compute_composite.h). The replacement is the non-synchronous comparison interface asc_le plus asc_sync. All prototypes on this page fall within the deprecation scope, which is a page-wide deprecation with no upper availability limit."
----
 # asc_le_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:03:55.828Z pushedAt=2026-11-18T03:12:16.587Z nl=2 -->

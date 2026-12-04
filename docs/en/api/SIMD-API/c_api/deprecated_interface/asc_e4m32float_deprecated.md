@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated FP8 conversion interface: reads the fp8_e4m3fn_t source operand in four parts by index 0 to 3 and converts them to float. The prototype without an explicit position parameter is deprecated; the replacement is the explicit position parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Vector data register and mask register definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_e4m32float.md
-    kind: replaced_by
-    condition: "Explicit position parameter overload replaces the deprecated prototype without a position parameter"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The prototype without an explicit position parameter and the _v2/_v3/_v4 position suffix forms entered the deprecation period starting from 9.2.0. The include header marks all 4 overloads with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_e4m32float); the CANN_9_2_0 Release Notes deprecation table covers the Reg type conversion position suffix overloads; the interface is retained, not removed."
----
 # asc_e4m32float (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:50:09.412Z pushedAt=2026-11-18T03:12:16.469Z nl=2 -->

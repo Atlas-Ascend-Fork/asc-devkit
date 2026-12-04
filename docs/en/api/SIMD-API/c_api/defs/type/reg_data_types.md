@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Overview of the C API register types for Ascend 950PR&950DT, listing the vector data register, vector_bool mask register, unaligned move register, and addr_reg address register by purpose, and explaining how they work with the mask and Reg move-in/move-out interfaces."
----
 # Register Types
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:16:37.822Z pushedAt=2026-11-18T08:15:34.409Z nl=2 -->

@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Experimental interface that queries the current idle slot count of the PIPE_MTE2, MTE3, V, M, MTE1, and FIX issue queues, used to observe queue occupancy and distinguish AIC and AIV applicability."
-tag:
-  - roles: [query]
-dependencies: []
-version: ">=9.2.0"
-version_changes: []
----
 # Instruction Issue Queue Idle Slot Query
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:28:55.639Z pushedAt=2026-11-18T03:12:16.710Z nl=2 -->

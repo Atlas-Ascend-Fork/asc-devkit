@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: under the 2201 architecture, asc_copy_l12bt_sync synchronously moves Bias data from L1 Buffer to BiasTable Buffer using the destination address, source address, and byte count. The first n data transfers require 32-byte alignment. It is recommended to use the asynchronous asc_copy_l12bt together with asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_2201.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding asynchronous API and explicitly call asc_sync instead"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Space, alignment, and address overlap constraints follow the storage unit description and the general address overlap constraints"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "The replacement solution handles the synchronous wait"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this 2201 synchronous form with ASC_DEPRECATED(9.2.0). The replacement path is the asynchronous asc_copy_l12bt plus asc_sync. The API has not been removed."
----
 # asc_copy_l12bt_sync (NPU architecture version 2201, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:01:15.869Z pushedAt=2026-11-18T03:12:16.417Z nl=2 -->

@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Preloads instructions from the current Global Memory address into the ICache to reduce subsequent ICache misses during Scalar instruction fetch. The prefetch length prefetch_len is in units of 2K Byte, with AIC ranging from 0 to 15 and AIV from 0 to 7. The address is typically obtained by asc_get_program_counter and masked to the lower 48 bits."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_get_icache_preload_status.md
-    kind: related
-    condition: "The example uses this interface to query whether the prefetch is complete, for debugging purposes only"
-  - path: docs/zh/api/SIMD-API/c_api/utils/sys_var/asc_get_program_counter.md
-    kind: requires
-    condition: "The preload address must be obtained by this interface to get the PC value, and then the upper 16 bits are cleared by masking with 0xFFFFFFFFFFFF"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.0.0"
-    kind: parameter_added
-    scope: "param:prefetch_len"
-    scope_basis: resolved
-    note: "9.0.0-beta.1 only declares asc_icache_preload(const void* addr). Starting from 9.0.0, int64_t prefetch_len is added to specify the prefetch length, in units of 2K Byte, with AIC taking 0~15 and AIV taking 0~7."
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Since 9.0.0, cache_ctrl.h reuses the protection macros from the atomic operation header file. When the include order is incorrect, the asc_icache_preload declaration is skipped. The CANN 9.1.0 Release Notes record that this issue has been fixed, effective from 9.1.0."
----
 # asc_icache_preload
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:53:00.435Z pushedAt=2026-11-18T08:15:34.199Z nl=2 -->

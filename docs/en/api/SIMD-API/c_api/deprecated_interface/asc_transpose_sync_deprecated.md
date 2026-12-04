@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: asc_transpose_sync transposes a 16x16 two-dimensional matrix data block, providing int16_t and uint16_t forms. dst and src must be 32-byte aligned. It is recommended to use the non-sync asc_transpose plus asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [transpose]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The address overlap constraint follows its generic address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles sync waiting in the alternative"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_permute_sel/asc_transpose.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-sync interface and explicitly call asc_sync"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks ASC_DEPRECATED(9.2.0) before the asc_transpose_sync declaration. Release Notes 9.2.0 lists the _sync composite interface as deprecated as a whole; the interface has not been removed."
----
 # asc_transpose_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:11:39.767Z pushedAt=2026-11-18T03:12:16.687Z nl=2 -->

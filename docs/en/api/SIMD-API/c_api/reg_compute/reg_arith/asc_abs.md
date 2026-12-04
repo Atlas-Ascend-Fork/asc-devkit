@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Computes the absolute value of each element in the source vector data register according to mask and writes the result to the destination operand or returns it through the function return value; the minimum negative value of a signed integer type remains unchanged."
-tag:
-  - roles: [compute]
-  - operations: [absolute]
-dependencies: []
-version: ">=9.2.0"
----
 # asc_abs
 
 <!-- md-trans-meta sourceCommit=b6d299af52cd9016f303f8fab15badf94e2ceb7d translatedAt=2026-11-16T01:40:02.477131+00:00 pushedAt=2026-11-16T02:10:55.642Z nl=2 -->

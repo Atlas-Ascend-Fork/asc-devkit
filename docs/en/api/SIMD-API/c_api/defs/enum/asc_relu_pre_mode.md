@@ -1,13 +1,3 @@
----
-okftype: reference.enum
-description: "Enum of in-line ReLU modes when moving data out of the L0C Buffer, used as the type of the relu_pre_mode parameter in the cube move-out interface, distinguishing no execution, normal ReLU, and in-line ReLU executed with Scalar or Vector parameters."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [relu]
-dependencies: []
-version: ">=9.2.0"
-version_changes: []
----
 # asc_relu_pre_mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:13:02.694Z pushedAt=2026-11-18T08:15:34.399Z nl=2 -->

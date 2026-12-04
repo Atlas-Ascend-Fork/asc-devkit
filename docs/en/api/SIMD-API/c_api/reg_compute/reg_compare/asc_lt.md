@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Performs an element-wise less-than comparison on two vector data registers, returns the result as a mask register return value or writes it into the reference parameter dst. Supports 9 dtypes from int8_t to float and takes effect only on AI Vector. In floating-point comparison, +0.0 and -0.0 are equal, and the result bit is written as 0 when NaN is involved."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Vector data register and mask register definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Adds 9 overloads that return the comparison result through a vector_bool return value (one each for int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, and float). The reference parameter form has been available since 9.0.0. In 9.2.0, the two forms total 18 overloads, and arch remains 3510."
----
 # asc_lt
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.657857+00:00 pushedAt=2026-11-16T02:10:55.888Z nl=2 -->

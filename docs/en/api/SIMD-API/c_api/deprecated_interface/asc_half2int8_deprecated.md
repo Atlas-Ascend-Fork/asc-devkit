@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg position suffix prototype description: converts half elements to int8 using rd, rn, rna, ru, or rz rounding and optional sat saturation mode, and writes to the even or odd index of the destination register according to the suffix. Use the explicit position parameter overload instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The main text explains vector data registers and mask registers based on this."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_half2int8.md
-    kind: replaced_by
-    condition: "Use the rounding and saturation overload with explicit position parameters to replace the position suffix prototype."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "The main text describes the rounding mode and the saturating/non-saturating mode accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: constrained_by
-    condition: "The ctrl register must be configured before using the saturating or non-saturating mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The asc_half2int8_rd/_rd_sat (starting at lines 20026-20052) and the _sat and _v2 position suffix declarations of rn/rna/ru/rz in include/c_api/reg_compute/reg_convert.h are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_half2int8_rd / asc_half2int8_rn, etc.), replaced by explicit position parameter overloads; the declarations are still retained in 9.3.0-beta.1, which is deprecation rather than removal."
----
 # asc_half2int8 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:33:33.261Z pushedAt=2026-11-18T03:12:16.533Z nl=2 -->

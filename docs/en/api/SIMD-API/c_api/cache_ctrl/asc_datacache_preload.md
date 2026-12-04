@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Preloads a 64-byte Cache Line of data from the specified address in Global Memory plus a signed offset into DCache, filling the cache in advance for subsequent scalar unit reads of that address and reducing first-access latency. It must be used together with instructions in which the scalar unit reads Global Memory."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-dependencies: []
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Since 9.0.0, cache_ctrl.h reused the protection macro from the atomic operation header file. When the include order was incorrect, cache control declarations such as asc_datacache_preload were skipped. The CANN 9.1.0 Release Notes state that this protection macro reuse issue has been fixed, effective from 9.1.0."
----
 # asc_datacache_preload
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:47:30.601Z pushedAt=2026-11-18T08:15:34.190Z nl=2 -->

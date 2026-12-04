@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Converts a float scalar to half on the scalar pipeline and returns it directly. The rounding mode is fixed to ODD round-to-nearest-odd, and the saturation switch is controlled by the saturation configuration API."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "nan/inf and out-of-range handling"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_flag.md
-    kind: requires
-    condition: "Saturation/non-saturation mode is configured through this API"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_float2half
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.450250+00:00 pushedAt=2026-11-16T02:10:57.488Z nl=2 -->

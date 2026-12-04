@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous version of the UB-to-GM unaligned copy interface, supporting 8/16/32/64-bit block copy and automatically discarding dummy padding data, targeting Atlas A3 and Atlas A2, with the replacement being asc_copy_ub2gm_align plus asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "the synchronization part of the replacement"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_2201.md
-    kind: replaced_by
-    condition: "The replacement non-sync interface declared in the body text"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Since 9.2.0, the include is marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_copy_ub2gm_align and asc_sync); the declaration is retained, so it is deprecated rather than removed, and the page has no upper availability limit set."
----
 # asc_copy_ub2gm_align_sync (NPU architecture version 2201, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:35:34.967Z pushedAt=2026-11-18T03:12:16.445Z nl=2 -->

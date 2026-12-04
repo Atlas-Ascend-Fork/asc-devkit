@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the key points for selecting data movement APIs by category, including contiguous, high-dimensional slicing, multi-dimensional slicing, real-time format conversion, real-time quantization activation, unaligned, UB internal copy, matrix fractal, NDDMA, and Reg exchange. Emphasizes that the units of parameters with the same name vary with the path and must be verified per API."
----
 # Data Movement Concepts
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.256795+00:00 pushedAt=2026-11-16T02:10:55.346Z nl=2 -->

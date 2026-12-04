@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Converts half elements in the vector data register to int8_t elements according to the mask, splits the VL data into two parts, and writes to even or odd index positions according to dst_pos."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_half2int8
 
 <!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:02.821678+00:00 pushedAt=2026-11-16T02:10:56.193Z nl=2 -->

@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Reads the current value of specific bits in the CTRL control register and returns it as int64. It can be used with the write API to perform a read-modify-write and then restore the original value."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: related
-    condition: "Used together when performing read-modify-write on the CTRL register"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_ctrl
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.465777+00:00 pushedAt=2026-11-16T02:10:57.570Z nl=2 -->

@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous data movement interface that moves matrix data from Global Memory into the L0B Buffer by start block, iteration count, source stride, and destination gap, covering eight data types from int4b_t to float. It is replaced by asc_copy_gm2l0b combined with asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l0b.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite data movement interface is deprecated; use asc_copy_gm2l0b and asc_sync instead. All 8 declarations in include/c_api/composite/cube_datamove_composite.h carry ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table covers this with the asc_copy_*_sync composite interface entry."
----
 # asc_copy_gm2l0b_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:25:47.576Z pushedAt=2026-11-18T03:12:16.378Z nl=2 -->

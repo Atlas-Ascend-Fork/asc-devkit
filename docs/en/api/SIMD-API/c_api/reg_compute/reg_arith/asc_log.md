@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Computes the natural logarithm of vector register elements element-wise according to the mask. The result is written to the destination register; it has the same natural logarithm semantics as asc_ln and supports half and float."
-tag:
-  - roles: [compute]
-  - operations: [natural_log]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers and mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_arith/asc_ln.md
-    kind: related
-    condition: "Both pages describe element-wise natural logarithm and are semantically identical, so they can be cross-referenced."
-version: ">=9.2.0"
-version_changes: []
----
 # asc_log
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.514423+00:00 pushedAt=2026-11-16T02:10:55.690Z nl=2 -->

@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Shifts the elements of the source vector data register right by the number of bits given element-wise by the shift vector, with masking. Unsigned types perform logical right shift, and signed types perform arithmetic right shift by replicating the sign bit. Covers six combinations of dtype0 and dtype1."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_shift]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "Must comply with the general constraints of Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Adds an overload in function return value form (returning vector_<dtype0>); the reference parameter output form is retained. history_probe shows that vector_uint16_t asc_shiftright(vector_uint16_t src, vector_int16_t shift, vector_bool mask) first appeared in 9.2.0 in impl/c_api/reg_base_impl/reg_logic_intf_impl.h:405."
----
 # asc_shiftright
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.136416+00:00 pushedAt=2026-11-16T02:10:56.819Z nl=2 -->

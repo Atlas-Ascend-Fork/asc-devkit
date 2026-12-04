@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Implements loading of 2D data with transpose from L1 Buffer to L0A Buffer, transposing by square cube in multiple iterations and controlling the source stride and destination fractal interval through parameters."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, transpose]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-version: ">=9.1.0"
-version_changes: []
----
 # asc_copy_l12l0a_trans
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:49:28.604Z pushedAt=2026-11-18T08:15:34.277Z nl=2 -->

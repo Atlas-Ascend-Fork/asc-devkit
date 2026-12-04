@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Multiplies elements of a vector data register by the scalar value element-wise according to a mask; the result can be written to the destination data register or returned as the function return value, and 16-bit and 32-bit integers, half, and float are supported."
-tag:
-  - roles: [compute]
-  - operations: [multiply]
-  - traits: [elementwise, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "9.2.0 adds 6 function-return-value overloads for asc_mul_scalar (int16_t/uint16_t/half/int32_t/uint32_t/float); 9.0.0/9.1.0 only have reference-output forms; the dtype on this page never includes bfloat16_t (the current include also has no bf16 declaration), so no bf16 event is registered."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location is unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_arith.h (starting from 9.2.0)."
----
 # asc_mul_scalar
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.545549+00:00 pushedAt=2026-11-16T02:10:55.729Z nl=2 -->

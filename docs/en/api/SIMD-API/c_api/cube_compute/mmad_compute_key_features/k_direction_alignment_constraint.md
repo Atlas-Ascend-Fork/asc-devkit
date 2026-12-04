@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Introduces the K direction alignment constraint feature of asc_mmad: for the float data type, k_direction_align controls the alignment of the L0A and L0B cubes in the K direction, aligning to 16 when true and to 8 when false. For the A cube, it does not need to be enabled in the non-transposed scenario but must be enabled in the transposed scenario. This parameter is only provided as an overload in the Atlas A2 and A3 products. For Ascend 950PR&950DT, it does not need to be enabled because L0A uses Nz layout and is aligned to 8 in the K direction."
----
 # K Direction Alignment Constraint
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:21:58.508Z pushedAt=2026-11-18T08:15:34.235Z nl=2 -->

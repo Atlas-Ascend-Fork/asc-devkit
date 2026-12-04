@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "API for configuring the number of padding elements on the left and right sides of each dimension from loop1 to loop4 in asc_ndim_copy_gm2ub. It accepts a reference to asc_ndim_pad_count_config. The padding count for loop0 is configured by the data movement API's own parameters. In constant padding mode, the padding value must also be set."
-tag:
-  - roles: [configuration]
-  - traits: [high_dimensional, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/union/asc_ndim_pad_count_config.md
-    kind: requires
-    condition: "See the structure page for the definition of the configuration fields"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_pad_value.md
-    kind: requires
-    condition: "Constant padding mode must be used together with the padding value configuration"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_ndim_pad_count
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.139917+00:00 pushedAt=2026-11-16T02:10:59.597Z nl=2 -->

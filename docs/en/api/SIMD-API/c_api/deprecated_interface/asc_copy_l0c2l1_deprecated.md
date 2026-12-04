@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: the legacy parameter form of asc_copy_l0c2l1 and its _sync overload under the 3510 architecture move matrix computation results from the L0C Buffer to the L1 Buffer, and can combine inline quantization, ReLU, channel split, and Nz2ND or Nz2DN conversion. It is recommended to use the strongly-typed enumeration overload plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [conversion, store]
-  - traits: [aligned_transfer, quantization, rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires using the new overload with strongly-typed enumeration parameters plus asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The space size and alignment requirements of each storage unit follow its storage unit description"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Serves as the synchronization wait in the alternative solution"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists the old-parameter overload asc_copy_l0c2l1 and its corresponding _sync overload as deprecated. The alternative path is the strongly-typed enumeration parameter overload plus asc_sync; the interface remains available."
----
 # asc_copy_l0c2l1 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:53:36.955Z pushedAt=2026-11-18T03:12:16.410Z nl=2 -->

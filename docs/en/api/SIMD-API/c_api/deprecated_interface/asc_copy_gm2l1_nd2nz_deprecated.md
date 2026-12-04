@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: the old overload and _sync form of asc_copy_gm2l1_nd2nz convert the ND layout to the Nz fractal layout during GM to L1 Buffer copy, take effect only on the AIC of Ascend 950PR&950DT, require configuring the Nz stride first, and it is recommended to use the new overload with the asc_load_l2_cache_mode parameter and explicitly call asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, layout_transform]
-  - traits: [aligned_transfer, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md
-    kind: replaced_by
-    condition: "It is officially recommended to use the new overload with the asc_load_l2_cache_mode parameter and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_nz_para.md
-    kind: requires
-    condition: "Before calling this API, configure the destination Nz matrix stride and the number of ND matrices for the ND2Nz copy"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "Insert sync instructions to serialize when the destination address overlaps with other instructions"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "Insert sync instructions to serialize when the destination address overlaps with other instructions"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks the old regular overloads and _sync overloads with ASC_DEPRECATED(9.2.0). The Release Notes 9.2.0 deprecation table lists the replacement path for the old parameter overloads as the overload with asc_load_l2_cache_mode plus asc_sync. The interface remains available and has not been removed."
----
 # asc_copy_gm2l1_nd2nz (NPU architecture version 3510, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:34:51.052Z pushedAt=2026-11-18T03:12:16.391Z nl=2 -->

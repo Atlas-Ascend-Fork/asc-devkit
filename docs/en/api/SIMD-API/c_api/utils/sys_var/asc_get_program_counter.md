@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Obtains the program counter pointer to locate the current execution position, and can also be used as the start address for instruction prefetching together with the cache prefetch API."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_icache_preload.md
-    kind: related
-    condition: "The current instruction address can be used as the prefetch start address"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_get_program_counter
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.619095+00:00 pushedAt=2026-11-16T02:10:57.967Z nl=2 -->

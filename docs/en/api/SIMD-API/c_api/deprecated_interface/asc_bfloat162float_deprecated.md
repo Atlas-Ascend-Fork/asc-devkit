@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated implicit position overload that converts elements of a bfloat16_t source vector to float and writes them to the destination vector according to a mask. The version without a suffix reads even indexes, and _v2 reads odd indexes. Use the explicit position parameter overload instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162float.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The prototype that contains only source, destination, and mask parameters and controls the read position through a suffix is deprecated. Migrate to passing ASC_POSITION_EVEN or ASC_POSITION_ODD. Starting from include/c_api/reg_compute/reg_convert.h:20208, the two declarations carry ASC_DEPRECATED(9.2.0)."
----
 # asc_bfloat162float (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:17:43.775Z pushedAt=2026-11-18T03:12:16.367Z nl=2 -->

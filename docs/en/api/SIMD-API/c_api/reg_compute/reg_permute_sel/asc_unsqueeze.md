@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Decompresses compressed indices according to the mask: element 0 of the destination register is 0, element i equals the number of 1s in bits 0 to i-1 of the mask, and the highest bit of the mask is not counted."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [count_limited]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "In 9.2.0, return value forms asc_unsqueeze_u8/s8/u16/s16/u32/s32 (__simd_callee__ inline vector_T asc_unsqueeze_<suffix>(vector_bool mask)) that distinguish data types by function name suffix are added. In 9.0.0/9.1.0, only the reference output form is available. Release Notes CANN_9_2_0 explicitly records that these six APIs support obtaining the mask prefix count result through the function return value."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location was unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_permute_sel.h (starting from 9.2.0)."
----
 # asc_unsqueeze
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.227937+00:00 pushedAt=2026-11-16T02:10:57.004Z nl=2 -->

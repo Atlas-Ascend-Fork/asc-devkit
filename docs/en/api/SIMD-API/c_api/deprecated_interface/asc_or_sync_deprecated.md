@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector bitwise OR synchronous interface that performs element-wise bitwise OR on two int16_t and uint16_t source vectors and writes the result to the destination vector. Supported only on Atlas A2 and A3. The replacement is asc_or combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_or, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_logic/asc_or.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite interface is deprecated; use asc_or and asc_sync instead. Both declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_or_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:33:57.705Z pushedAt=2026-11-18T03:12:16.633Z nl=2 -->

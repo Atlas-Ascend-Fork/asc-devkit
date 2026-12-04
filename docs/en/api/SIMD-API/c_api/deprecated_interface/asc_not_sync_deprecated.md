@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector bitwise NOT synchronous interface that performs element-wise bitwise NOT on int16_t and uint16_t source vectors and writes the result to the destination vector. Supported only on Atlas A2 and A3. The replacement is asc_not combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_not, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_logic/asc_not.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite interface is deprecated; use asc_not and asc_sync instead. Both declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_not_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:31:26.238Z pushedAt=2026-11-18T03:12:16.630Z nl=2 -->

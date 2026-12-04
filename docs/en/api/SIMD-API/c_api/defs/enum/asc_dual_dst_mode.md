@@ -1,15 +1,3 @@
----
-okftype: reference.enum
-description: "Enum of dual-destination split modes for L0C Buffer data move-out, used as the type of the dual_dst_ctrl parameter of the cube move-out interface. It can take three values: disable dual destination, split along the M direction, or split along the N direction."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: related
-    condition: "This cube move-out interface uses this enum as the dual_dst_ctrl parameter"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_dual_dst_mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:09:20.254Z pushedAt=2026-11-18T08:15:34.385Z nl=2 -->

@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Reads the enable bit and operation type configuration values of scalar atomic operations, used to verify whether the settings of asc_set_store_atomic_config_v1 or the deprecated v2 interface meet expectations; on the Ascend 950PR&950DT products, this interface is deprecated, and atomic add can directly use asc_atomic_add instead."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/scalar_atomic/asc_set_store_atomic_config_v1.md
-    kind: related
-    condition: "Used to verify the atomic operation enable bit and operation type values set by this interface"
-  - path: docs/zh/api/SIMD-API/c_api/defs/union/asc_store_atomic_config.md
-    kind: requires
-    condition: "Type definition of the output parameter config; see this page for detailed descriptions of the obtained values"
-  - path: docs/zh/api/SIMD-API/c_api/deprecated_interface/asc_set_store_atomic_config_v2_deprecated.md
-    kind: related
-    condition: "Another configuration source that can be read and verified by this interface; this interface itself is deprecated"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: deprecated
-    scope: "section:Function Description"
-    scope_basis: resolved
-    note: "Deprecated only on the Ascend 950PR&950DT products (dav-3510): the first column of the deprecation table in CANN_9_1_0.md marks this product verbatim and the replacement interface is asc_atomic_add; the 3510 public declaration and implementation in 9.1.0 carry [[deprecated]]/ASC_DEPRECATED hints; Atlas A2/A3 (2201) has no deprecation markers and the interface remains available, so this event is limited to the product scope stated in this section and does not mean the entire page is deprecated on all architectures."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "After the public header file module split, the public header file of this interface changed from include/c_api/atomic/atomic.h to c_api/atomic/scalar_atomic.h as written in the body (see the "Public Header Files" section of Release Notes 9.2.0); the implementation moved to impl/c_api/memory_base_impl/scalar_atomic_intf_impl.h, with the signature and semantics unchanged."
----
 # asc_get_store_atomic_config
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:43:15.656Z pushedAt=2026-11-18T08:15:34.186Z nl=2 -->

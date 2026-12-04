@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Introduces the contiguous and high-dimensional slicing modes of using asc_copy_ub2ub to copy data within the Unified Buffer on NPU architecture 3510. Describes the parameter units, alignment and value ranges, address overlap determination rules, and UB capacity and PIPE_V synchronization constraints of each mode."
----
 # UB to UB Data Movement
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.277849+00:00 pushedAt=2026-11-16T02:10:55.384Z nl=2 -->

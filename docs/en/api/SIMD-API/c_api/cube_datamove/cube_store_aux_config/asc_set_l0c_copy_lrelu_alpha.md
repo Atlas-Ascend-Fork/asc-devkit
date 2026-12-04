@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Configures the scale factor required for the accompanying Scalar activation during L0C Buffer eviction. The value uses a high 19-bit format with 1 sign bit, 8 exponent bits, and 10 mantissa bits, and must be used in conjunction with the activation mode of the eviction interface."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: configures
-    condition: "must be used in conjunction with the relu_pre_mode of the eviction interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: configures
-    condition: "must be used in conjunction with the relu_pre_mode of the eviction interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: configures
-    condition: "must be used in conjunction with the relu_pre_mode of the eviction interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_relu.md
-    kind: related
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Renamed from asc_set_l0c2gm_lrelu_alpha (9.1.0 provided both half& and float& parameter forms) to asc_set_l0c_copy_lrelu_alpha; the new interface retains only the float scalar parameter form. In the Release Notes CANN_9_2_0 rename table, it is recorded as \"interface name change; the new interface supports only the float parameter and no longer provides the half parameter form\", and the old name is retained as a deprecated_interface page."
----
 # asc_set_l0c_copy_lrelu_alpha
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:49:45.833Z pushedAt=2026-11-18T08:15:34.352Z nl=2 -->

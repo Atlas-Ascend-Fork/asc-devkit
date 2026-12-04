@@ -1,37 +1,3 @@
----
-okftype: reference.api
-description: "Copies half, bfloat16_t, int32_t, or float bias data from the L1 Buffer to the BiasTable Buffer. half and bfloat16_t support in-line conversion to float. Two copy modes are provided: High-Dimensional Tiling and contiguous copy by size."
-tag:
-  - roles: [data_movement]
-  - operations: [conversion, copy]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: related
-    condition: "Bias is read by Mmad when used as the initial value of the C matrix"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_copy_l12bt__u64_PL1f16_u32"
-    scope_basis: resolved
-    note: "The Contiguous Data Copy Mode overload (uint64_t dst, __cbuf__ <dtype>* src, uint32_t size) was added with the 9.2.0 header file unification and parameterization refactoring; 9.1.0 only has the seven-parameter High-Dimensional Tiling prototype."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_copy_l12bt__u64_PL1bf16_u32"
-    scope_basis: resolved
-    note: "The contiguous data copy mode overload (uint64_t dst, __cbuf__ <dtype>* src, uint32_t size) was added with the 9.2.0 header file unification and parameterization refactoring; 9.1.0 only has the seven-parameter high-dimensional tiling prototype."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_copy_l12bt__u64_PL1i32_u32"
-    scope_basis: resolved
-    note: "The contiguous data copy mode overload (uint64_t dst, __cbuf__ <dtype>* src, uint32_t size) was added with the 9.2.0 header file unification and parameterization refactoring; 9.1.0 only has the seven-parameter high-dimensional tiling prototype."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_copy_l12bt__u64_PL1f32_u32"
-    scope_basis: resolved
-    note: "The contiguous data copy mode overload (uint64_t dst, __cbuf__ <dtype>* src, uint32_t size) was added with the 9.2.0 header file unification and parameterization refactoring; 9.1.0 only has the seven-parameter high-dimensional tiling prototype."
----
 # asc_copy_l12bt (NPU Architecture Version 3510)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:38:31.553Z pushedAt=2026-11-18T08:15:34.264Z nl=2 -->

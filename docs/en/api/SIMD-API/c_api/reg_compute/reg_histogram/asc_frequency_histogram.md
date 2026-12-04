@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Performs frequency statistics on uint8_t source vector register elements and accumulates the results into a uint16_t destination register. In low mode, counts the occurrences of values 0 to 127. In high mode, counts the occurrences of values 128 to 255. A mask can be used to filter participating elements."
-tag:
-  - roles: [compute]
-  - operations: [histogram]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-version: ">=9.0.0"
-version_changes: []
----
 # asc_frequency_histogram
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.094307+00:00 pushedAt=2026-11-16T02:10:56.735Z nl=2 -->

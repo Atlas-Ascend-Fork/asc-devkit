@@ -1,13 +1,3 @@
----
-okftype: reference.api
-description: "Clears the idx-th bit of a 64-bit unsigned integer and returns the modified integer, leaving the other bits unchanged; when idx is outside 0 to 63, it is calculated as idx modulo 64 and then the absolute value is taken; it runs on the scalar pipeline and behaves identically on the AI Cube and AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [bit_manipulation]
-dependencies: []
-version: ">=9.0.0"
-version_changes: []
----
 # asc_clear_nthbit
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.421635+00:00 pushedAt=2026-11-16T02:10:57.399Z nl=2 -->

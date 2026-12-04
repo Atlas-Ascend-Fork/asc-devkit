@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Compares vector elements with a scalar element by element to determine whether the vector element is less than or equal to the scalar. The result is written to the destination address at 1 bit per element. Covers half and float. Supported only on the 2201 architecture."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: related
-    condition: "The main text references the general address overlap constraint accordingly."
-version: ">=9.0.0"
-version_changes: []
----
 # asc_le_scalar
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.744257+00:00 pushedAt=2026-11-16T02:10:58.413Z nl=2 -->

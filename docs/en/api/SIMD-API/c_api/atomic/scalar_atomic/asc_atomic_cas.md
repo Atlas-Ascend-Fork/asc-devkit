@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Performs an atomic compare-and-swap on a single element pointed to by address in Global Memory, reads the old value, writes val back to the address only when the old value equals compare, otherwise keeps the original value. The interface returns the old value, and the read and conditional write-back are atomic as a whole."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [atomic, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_dcci.md
-    kind: requires
-    condition: "Scalar atomic operations bypass the DCache. After reading and writing, call this interface to ensure consistency between GM and DCache."
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "In CANN_9_2_0, public header files are split by module. The finest-grained public header file path for the interfaces on this page is migrated from c_api/scalar_compute/scalar_compute.h to c_api/atomic/scalar_atomic.h; the three-parameter signature and the 5 overload sets remain unchanged."
----
 # asc_atomic_cas
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:31:39.842Z pushedAt=2026-11-18T08:15:34.173Z nl=2 -->

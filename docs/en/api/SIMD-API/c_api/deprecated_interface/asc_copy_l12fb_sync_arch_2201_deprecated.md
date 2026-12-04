@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: Under the 2201 architecture, asc_copy_l12fb_sync synchronously copies quantization parameters from L1 Buffer to Fixpipe Buffer using the destination address, source address, and byte count. The first n data movement requires 32-byte alignment. It is recommended to use the non-synchronous asc_copy_l12fb together with asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_2201.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous API and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Space, alignment, and address overlap constraints follow its storage unit description and general address overlap constraints"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "The alternative solution performs the synchronous wait"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this 2201 synchronous form with ASC_DEPRECATED(9.2.0). The alternative path is the non-synchronous asc_copy_l12fb plus asc_sync; the interface has not been removed."
----
 # asc_copy_l12fb_sync (NPU Architecture Version 2201, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:04:55.834Z pushedAt=2026-11-18T03:12:16.422Z nl=2 -->

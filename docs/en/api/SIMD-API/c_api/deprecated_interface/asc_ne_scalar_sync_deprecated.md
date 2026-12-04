@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector-scalar not-equal comparison synchronization interface that compares each element of the source vector with the scalar value and writes the unequal result bitwise to the destination address. It supports half and float. The replacement is asc_ne_scalar combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [comparison, synchronization]
-  - traits: [scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_ne_scalar.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The sync comparison composite interface is deprecated. Use asc_ne_scalar and asc_sync instead. Both declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_ne_scalar_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:29:49.328Z pushedAt=2026-11-18T03:12:16.627Z nl=2 -->

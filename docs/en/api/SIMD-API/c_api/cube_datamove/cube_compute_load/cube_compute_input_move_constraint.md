@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Summarizes the alignment, move granularity, fractal arrangement, and data type constraints of cube computation input moves, and provides the fractal support status of 2D, 3D, transpose, and sparse moves for A2/A3 and 950 products respectively."
----
 # Cube Computation Input Move Constraints
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:06:56.572Z pushedAt=2026-11-18T08:15:34.297Z nl=2 -->

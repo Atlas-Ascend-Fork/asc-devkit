@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated merge sort synchronous interface that merges up to 4 sorted queues into 1 in descending order of score, supporting the 8-byte Region Proposal structure of half and float. The replacement is asc_mrgsort4 combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [sort, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_sort/asc_mrgsort4.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added 3510 (Ascend 950PR&950DT) implementation: history_probe shows that asc_mrgsort4_sync under npu_arch_3510 has appeared since 9.1.0, and CANN_9_1_0 \"New Features\" lists asc_mrgsort4 and asc_mrgsort4_sync for 3510; in 9.0.0 only 2201 (Atlas A2/A3) was available."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite interface is deprecated; use asc_mrgsort4 and asc_sync instead. Both declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_mrgsort4_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:20:40.026Z pushedAt=2026-11-18T03:12:16.612Z nl=2 -->

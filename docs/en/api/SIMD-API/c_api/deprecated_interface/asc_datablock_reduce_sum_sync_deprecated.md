@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous reduction sum API within DataBlock. Elements in each 32-byte data block are added pairwise in a binary tree, and half overflow is saturated to 65504. The alternative is asc_datablock_reduce_sum combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [reduction]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "generic address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "synchronous part of the alternative"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_datablock_reduce_sum.md
-    kind: replaced_by
-    condition: "asynchronous API declared as the alternative in the body"
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Since 9.2.0, include marks ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_datablock_reduce_sum and asc_sync), and the body provides the replacement accordingly; the declaration is retained, so this is deprecated rather than removed."
----
 # asc_datablock_reduce_sum_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:44:02.523Z pushedAt=2026-11-18T03:12:16.459Z nl=2 -->

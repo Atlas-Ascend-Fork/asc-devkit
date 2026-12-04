@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: On the 2201 architecture, asc_copy_l12l0b_sparse_sync moves the 512-byte dense weight matrix from the L1 Buffer to the L0B Buffer, and simultaneously reads the 128-byte index matrix to complete sparsification. The indexes are packed in reverse order. It is recommended to use the non-synchronous asc_copy_l12l0b_sparse together with asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer, sparse_input]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_sparse.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous interface and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Space, alignment, and address overlap constraints follow the storage unit description and the general address overlap constraints"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Performs synchronous waiting in the alternative solution"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header is marked with ASC_DEPRECATED(9.2.0) before the asc_copy_l12l0b_sparse_sync declaration. The alternative path is the non-synchronous asc_copy_l12l0b_sparse plus asc_sync; the API has not been removed."
----
 # asc_copy_l12l0b_sparse_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:19:42.856Z pushedAt=2026-11-18T03:12:16.433Z nl=2 -->

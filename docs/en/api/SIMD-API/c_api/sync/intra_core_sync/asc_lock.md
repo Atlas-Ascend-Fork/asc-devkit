@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Acquires the intra-core Mutex by mutex_id. If it is already locked, blocks subsequent instructions on the specified pipeline until all Mutexes with the same mutex_id are released by asc_unlock."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_unlock.md
-    kind: requires
-    condition: "The same group of pipe/mutex_id/mode must be strictly paired with asc_unlock"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_lock
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.533844+00:00 pushedAt=2026-11-16T02:10:57.752Z nl=2 -->

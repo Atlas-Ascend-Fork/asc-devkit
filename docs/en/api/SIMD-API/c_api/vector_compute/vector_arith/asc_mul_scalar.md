@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Multiplies each element of an int16_t, half, int32_t, or float vector by a scalar value of the same type. Supports two prototypes: computing the first n data elements and high-dimensional slicing with repeat and DataBlock strides. The result is written to the destination vector."
-tag:
-  - roles: [compute]
-  - operations: [multiply]
-  - traits: [elementwise, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-version: ">=8.5.0"
-version_changes: []
----
 
 # asc_mul_scalar
 

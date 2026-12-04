@@ -1,35 +1,3 @@
----
-okftype: reference.api
-description: "Reads an fp4x2_e2m1_t vector from discrete quarter positions such as indices 0, 4, 8 or 1, 5, 9 according to the src_quarter_pos tag and converts it to bfloat16_t. The result is written to the destination register or returned as the return value. This API takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Vector data register and mask register definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "The source type alias is standardized from vector_f4e2m1x2 to vector_fp4x2_e2m1_t (in the same batch as the CANN_9_1_0 type alias correction for the same family); the API capability itself has existed since 9.0.0."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added an overload that returns the result through the function return value (returning vector_bfloat16_t); the reference parameter form has been available since 9.0.0, and in 9.2.0 the two forms total 8 declarations."
-  - since: "9.3.0-beta.1"
-    kind: parameter_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "The read position is changed to the explicit compile-time tag src_quarter_pos (std::integral_constant<asc_position_quarter_mode,...> with four discrete positions); the original position suffix prototypes are deprecated since 9.2.0. See the corresponding deprecated_interface page."
----
 # asc_e2m1x22bfloat16
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.720207+00:00 pushedAt=2026-11-16T02:10:56.005Z nl=2 -->

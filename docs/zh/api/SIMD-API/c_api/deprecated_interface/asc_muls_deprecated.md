@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "已废弃的 Reg 乘标量接口，把 float 源矢量与标量 value 相乘后按 ROUND 舍入转为 half 写入目的寄存器，含无后缀与 _v2 两个隐式位置重载。CANN 9.2.0 使用 asc_mul_scalar_float2half_rn 替代，CANN 9.3.0 起推荐使用 asc_mul_scalar_float2half_rna。"
-tag:
-  - roles: [compute]
-  - operations: [conversion, multiply]
-  - traits: [rounding_mode, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_fused/asc_mul_scalar_float2half_rna.md
-    kind: replaced_by
-    condition: "CANN 9.3.0 及以后版本"
-  - path: docs/zh/api/SIMD-API/c_api/deprecated_interface/asc_mul_scalar_float2half_rn_deprecated.md
-    kind: replaced_by
-    condition: "CANN 9.2.0 的历史替代接口；该替代接口自 CANN 9.3.0 起废弃"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_muls 与 asc_muls_v2 自 CANN 9.2.0 起废弃，当时使用 asc_mul_scalar_float2half_rn 替代，并分别通过 ASC_POSITION_EVEN 和 ASC_POSITION_ODD 显式指定输出位置。"
----
 # asc_muls（废弃）
 
 ## 产品支持情况

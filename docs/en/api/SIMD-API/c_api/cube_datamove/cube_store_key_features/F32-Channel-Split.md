@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Explains that when the target type is f32 and channel split is enabled during L0C move-out, the 16×16 fractal cube is split into two 16×8 small z fractal cubes; Atlas A3/A2 uses channel_split and Ascend 950PR&950DT uses enable_channel_split to enable it, and requires both input and output to be float, Nz output to GM, and related conversions and unitFlag to be disabled."
----
 # F32 Channel Split
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:00:24.345Z pushedAt=2026-11-18T08:15:34.369Z nl=2 -->

@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Broadcasts one element in the UB to the entire vector data register, and automatically updates the source address pointer after the load."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: requires
-    condition: "The address register offset mode must be used with asc_update_addr_reg"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_loadalign_brc_elem_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.335512+00:00 pushedAt=2026-11-16T02:10:55.472Z nl=2 -->

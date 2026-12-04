@@ -1,35 +1,3 @@
----
-okftype: reference.api
-description: "Reads contiguous data from UB at the corresponding granularity, performs 2x upsampling, and loads it into a vector or mask register: each element is repeated twice in a vector register, and each bit is repeated twice in a mask register. Three offset modes are supported."
-tag:
-  - roles: [data_movement]
-  - operations: [broadcast, load]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers and mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign_mask_upsample.md
-    kind: related
-    condition: "Use this API instead when the aligned load mode needs to return a mask register via the function return value"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: related
-    condition: "In address register offset mode, it must be called first to generate the offset"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: capability_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added low-precision data type overloads: CANN 9.1.0 Release Notes record that APIs such as asc_loadalign_upsample add int4b_t and vector_int4x2_t overloads, corresponding to int4b_t in the dtype list in the body (the actual dst type is vector_int4x2_t)."
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added vector_bool overload for loading into a mask register: CANN 9.1.0 Release Notes record that asc_loadalign_upsample adds a vector_bool overload, corresponding to the form with vector_bool& dst and __ubuf__ uint32_t* src as parameters in the three modes in the function prototype."
----
 # asc_loadalign_upsample
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.412710+00:00 pushedAt=2026-11-16T02:10:55.571Z nl=2 -->

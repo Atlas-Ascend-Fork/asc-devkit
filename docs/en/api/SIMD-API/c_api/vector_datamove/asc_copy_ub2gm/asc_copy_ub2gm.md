@@ -1,6 +1,3 @@
----
-okftype: reference.index
----
 # asc_copy_ub2gm
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.075456+00:00 pushedAt=2026-11-16T02:10:59.447Z nl=2 -->

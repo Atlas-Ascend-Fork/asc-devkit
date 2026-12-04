@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated matrix multiply-accumulate mode configuration API, used to disable HF32 mode so that float data in L0A and L0B is not rounded before participating in Mmad computation. The replacement is asc_disable_hf32."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: constrained_by
-    condition: "Must be called before asc_mmad is executed to take effect"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_disable_hf32.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_enable_hf32.md
-    kind: related
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "New 3510 (Ascend 950PR&950DT) implementation: history_probe shows that asc_set_fp32_mode in npu_arch_3510/cube_compute_impl.h has appeared since 9.1.0, and the CANN_9_1_0 new features list includes this API; in 9.0.0 it was available only on 2201 (Atlas A2/A3)."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The API is deprecated; use the semantically clear asc_disable_hf32 instead. The declaration starting at include/c_api/cube_compute/cube_compute.h:1135 carries ASC_DEPRECATED(9.2.0, asc_disable_hf32), and the CANN_9_2_0 deprecation table has the same source."
----
 # asc_set_fp32_mode (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:47:47.521Z pushedAt=2026-11-18T03:12:16.658Z nl=2 -->

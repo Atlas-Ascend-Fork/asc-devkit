@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Converts a bfloat16_t vector to fp4x2_e1m2_t according to the rounding mode and writes it to the destination register or returns it as the return value, the result is written to discrete quarter positions such as indices 0, 4, 8 or 1, 5, 9, and the remaining positions are cleared to zero, supports five rounding modes: rd, rn, rna, ru, and rz."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Vector data register and mask register definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding mode description"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: parameter_added
-    scope: "param:dst_quarter_pos"
-    scope_basis: resolved
-    note: "Position control is changed from the function name suffix _v2/_v3/_v4 (corresponding to deprecated_interface/asc_bfloat162e1m2x2_deprecated.md) to an explicit compile-time tag parameter dst_quarter_pos: std::integral_constant<asc_position_quarter_mode, DISPERSE_FIRST/SECOND/THIRD/FOURTH_QUARTER>; the old three-parameter overloads with the same name are marked ASC_DEPRECATED starting from 9.2.0 (starting from reg_convert.h:4191, planned removal date 2027/09/07), and the CANN_9_2_0 Release Notes enhancement section has the same source."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Adds overloads that output the result through a function return value (returning vector_fp4x2_e1m2_t, with parameters src, mask, and dst_quarter_pos); starting from 9.2.0, the two forms total 40 declarations (5 rounding modes x 4 discrete positions x 2 result forms), corresponding to the CANN_9_2_0 Release Notes item on adding function return value overloads for type conversion APIs."
----
 # asc_bfloat162e1m2x2
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.683881+00:00 pushedAt=2026-11-16T02:10:55.938Z nl=2 -->

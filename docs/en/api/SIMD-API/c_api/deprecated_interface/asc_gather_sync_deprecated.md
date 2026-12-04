@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous gather interface that gathers count elements from src into dst at the byte offset given by src_offset. It runs on PIPE_V and is supported only on the 2201 architecture. Use the non-synchronous asc_gather together with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [gather]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Replaces the original synchronous wait semantics of this interface"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_gather/asc_gather.md
-    kind: replaced_by
-    condition: "Replaces the offset-based gather capability of this interface; synchronization must be inserted separately"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "All overloads of this interface in include/c_api/composite/vector_compute_composite.h are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_gather and asc_sync), and the body explicitly states to use asc_gather plus asc_sync instead; the declaration is still retained in 9.3.0-beta.1, so only deprecation is registered, not removal, and no upper availability limit is set."
----
 # asc_gather_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:17:23.348Z pushedAt=2026-11-18T03:12:16.508Z nl=2 -->

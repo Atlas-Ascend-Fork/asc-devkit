@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated per-iteration synchronous reduction interface that sums elements within each Repeat using binary-tree pairwise addition. Half-precision intermediate results exceeding 65504 are stored with saturation. The replacement is asc_repeat_reduce_sum combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [reduction, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_repeat_reduce_sum.md
-    kind: replaced_by
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite reduction interface is deprecated; use asc_repeat_reduce_sum and asc_sync instead. Both declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_repeat_reduce_sum_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:41:00.970Z pushedAt=2026-11-18T03:12:16.645Z nl=2 -->

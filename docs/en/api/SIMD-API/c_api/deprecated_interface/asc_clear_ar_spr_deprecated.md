@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated AR special register clearing interface. Call it before asc_squeeze_with_status to reset the AR register that accumulates the effective element byte count to zero. It takes effect only on AIV. The replacement is asc_squeeze_and_storeunalign_init."
-tag:
-  - roles: [control]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/deprecated_interface/asc_squeeze_with_status_deprecated.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_init.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The AR register read/write interfaces are deprecated. Use asc_get_squeeze_status and asc_squeeze_and_storeunalign_init instead. The CANN_9_2_0 deprecation table lists asc_get_ar_spr and asc_clear_ar_spr, and the include declarations have been moved to the deprecated_interface group."
----
 # asc_clear_ar_spr (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:24:14.057Z pushedAt=2026-11-18T03:12:16.375Z nl=2 -->

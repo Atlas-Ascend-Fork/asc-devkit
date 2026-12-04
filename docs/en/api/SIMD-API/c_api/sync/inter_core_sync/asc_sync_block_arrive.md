@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Arrival-side API for synchronization between the AI Cube and all AI Vector cores within a single AI Core. Paired with asc_sync_block_wait to implement mode 2 synchronization: after the preceding instructions of the specified pipeline are completed, notifies the scheduling module to increment the corresponding flag_id counter by 1 without blocking the pipeline of the current core."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_block_wait.md
-    kind: requires
-    condition: "Must be used in pairs with the wait side and the flag_id must be exactly the same; otherwise, undefined behavior occurs"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: related
-    condition: "General description of the four inter-core synchronization modes and mode 2"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: parameter_changed
-    scope: "section:Parameters"
-    scope_basis: resolved
-    note: "Changed from asc_sync_block_arrive(pipe, mode, flagID) in 9.0.0 to asc_sync_block_arrive(pipe, flag_id): the mode parameter is removed, and flagID is uniformly renamed to flag_id."
----
 # asc_sync_block_arrive
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.489355+00:00 pushedAt=2026-11-16T02:10:57.645Z nl=2 -->

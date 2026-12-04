@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Reads VL/4 length data from a 32-byte aligned address in UB, appends three 0s after each source element to unpack it to VL length, loads it into a vector register, and then automatically updates the source pointer by offset."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_loadalign_unpack4_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.402201+00:00 pushedAt=2026-11-16T02:10:55.557Z nl=2 -->

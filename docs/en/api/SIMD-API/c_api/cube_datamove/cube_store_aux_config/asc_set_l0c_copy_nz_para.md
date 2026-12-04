@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "When moving out of the L0C Buffer with the accompanying Nz-to-ND or Nz-to-DN format conversion enabled, configure the number of cubes, the offset between adjacent source Nz cubes, and the offset between adjacent destination ND or DN cubes. Supported only on Ascend 950PR&950DT."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: configures
-    condition: "This interface must be called first when enable_nz2nd or enable_nz2dn of the move-out interface is true"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: configures
-    condition: "This interface must be called first when enable_nz2nd or enable_nz2dn of the move-out interface is true"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: configures
-    condition: "This interface must be called first when enable_nz2nd or enable_nz2dn of the move-out interface is true"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_channel_para.md
-    kind: related
-    condition: "For the Nz2DN scenario, this interface must also be used to set the source Nz fractal row interval"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/NZ2DN.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/NZ2ND.md
-    kind: related
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Changed from asc_set_l0c2gm_nz2nd (provided in 9.0.0, with parameters assembled into config) to asc_set_l0c_copy_nz_para(matrix_num, src_nz_matrix_stride, dst_matrix_stride). The number, types, and units of parameters are adjusted accordingly (the source stride unit is 64 bytes, and the destination stride unit is elements). The old name is retained as a deprecated_interface page."
----
 # asc_set_l0c_copy_nz_para
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:49:55.634Z pushedAt=2026-11-18T08:15:34.353Z nl=2 -->

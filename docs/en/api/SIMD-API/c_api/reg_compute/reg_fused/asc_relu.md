@@ -1,37 +1,3 @@
----
-okftype: reference.api
-description: "Reg fused activation API that performs ReLU element-wise on the source vector according to a mask. Negative values are set to 0. It provides both dst reference and function return value forms, supporting half, int32_t, and float. It takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [relu]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_relu__vf16_vb"
-    scope_basis: resolved
-    note: "Added function-return-value overloads for half data: asc_relu(vector_half, vector_bool). Elements whose mask is 0 are set to 0 in the return value. Based on CANN_9_2_0 Release Notes line 54 (which names asc_relu as a Reg fused API supplemented with function-return-value overloads) and the first appearance of this declaration in upstream/9.2.0."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_relu__vi32_vb"
-    scope_basis: resolved
-    note: "Added function-return-value overloads for int32_t data: asc_relu(vector_int32_t, vector_bool), added in the same batch as the half return-value overloads."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_relu__vf32_vb"
-    scope_basis: resolved
-    note: "Added function-return-value overloads for float data: asc_relu(vector_float, vector_bool), added in the same batch as the other return-value overloads."
----
 # asc_relu
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.075007+00:00 pushedAt=2026-11-16T02:10:56.692Z nl=2 -->

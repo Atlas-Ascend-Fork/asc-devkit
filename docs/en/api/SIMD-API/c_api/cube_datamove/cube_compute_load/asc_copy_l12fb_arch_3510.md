@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Copies the accompanying Vector quantization and accompanying ReLU parameters from the L1 Buffer to the Fixpipe Buffer on the AIC. The two types of parameters are distinguished by the high bits of dst into independent address spaces, supporting high-dimensional tiled copy and first-n data continuous copy."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [aligned_transfer, datablock_granularity, quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config.md
-    kind: requires
-    condition: "After the copy, the start address index of the parameter area must be configured."
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md
-    kind: related
-version: ">=9.1.0"
-version_changes: []
----
 # asc_copy_l12fb (NPU Architecture Version 3510)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:40:33.817Z pushedAt=2026-11-18T08:15:34.268Z nl=2 -->

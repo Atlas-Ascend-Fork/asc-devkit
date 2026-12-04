@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Converts hifloat8_t elements in the vector data register to float elements according to the mask, with a 1:4 bit-width ratio, reading src discretely in four groups by index."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, split_high_low]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_hif82float
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.832713+00:00 pushedAt=2026-11-16T02:10:56.211Z nl=2 -->

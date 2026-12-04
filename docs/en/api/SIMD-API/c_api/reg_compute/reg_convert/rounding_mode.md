@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the seven rounding modes supported by data type conversion—RINT, ROUND, FLOOR, CEIL, TRUNC, ODD, and HYBRID—and their function suffixes, uses integer and floating-point examples to illustrate the result differences for overflow, positive and negative infinity, and NaN inputs in saturation and non-saturation modes, and explains how to configure saturation mode through the asc_set_saturation_flag API."
----
 # Rounding Modes and Saturation Modes
 
 <!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:03.002793+00:00 pushedAt=2026-11-16T02:10:56.554Z nl=2 -->

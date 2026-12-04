@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous type conversion interface that converts packed int4b_t data to half and computes along the PIPE_V pipeline. The replacement is the corresponding non-synchronous interface asc_int42half used together with asc_sync for synchronization."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For the operand address overlap constraint, see the generic address overlap constraint section on that page"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Used together with the non-synchronous interface to complete synchronization"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_int42half.md
-    kind: replaced_by
-    condition: "The non-synchronous interface that replaces this synchronous interface"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration is marked as deprecated with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_int42half and asc_sync) (the macro line before @override_id asc_int42half_sync__PUf16_PUi4x2_u32 in include/c_api/composite/vector_compute_composite.h). The replacement is the corresponding non-synchronous interface asc_int42half plus asc_sync. This page contains only this one prototype, so the entire page is deprecated, and no availability upper limit is set."
----
 # asc_int42half_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:52:48.086Z pushedAt=2026-11-18T03:12:16.565Z nl=2 -->

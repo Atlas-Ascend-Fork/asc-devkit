@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "C API master directory organized by the finest-grained common header files, listing API names, functional descriptions, and their owning header files line by line, covering basic definitions, utility APIs, Cube computation and its movement, Memory and Reg vector computation, vector data movement, scalar computation, atomic operations, cache control, synchronization control, and special register access, and separately listing deprecated APIs; except for experimental APIs, including c_api/asc_simd.h is sufficient to call them."
----
 # API List
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.225345+00:00 pushedAt=2026-11-16T02:10:55.291Z nl=2 -->

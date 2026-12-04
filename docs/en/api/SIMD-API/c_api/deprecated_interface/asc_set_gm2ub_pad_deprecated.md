@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated GM-to-UB non-aligned move padding value configuration interface. Sets the data values to be padded on the left and right sides of a continuously moved data block. The replacement is the general-purpose asc_set_copy_pad_val."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [fill]
-  - traits: [padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_copy_pad_val.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Interface deprecated. Use the general move pad value configuration interface asc_set_copy_pad_val instead. Declarations starting from include/c_api/vector_datamove/vector_datamove.h:2513 carry ASC_DEPRECATED(9.1.0, asc_set_copy_pad_val), same source as line 139 of the CANN_9_1_0 deprecation table."
----
 # asc_set_gm2ub_pad (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:47:50.708Z pushedAt=2026-11-18T03:12:16.657Z nl=2 -->

@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Summarizes the mode classification and parameter preparation flow for real-time quantization during cube store: type conversion requires no coefficients, Scalar quantization shares one set of QUANT_PRE register parameters, and Vector quantization prepares 8B packed parameters per C cube column and moves them into the Fixpipe Buffer; the mode sets and register encodings differ between Ascend 950PR&950DT and Atlas A3/A2."
----
 # Real-time Quantization
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:57:25.031Z pushedAt=2026-11-18T08:15:34.367Z nl=2 -->

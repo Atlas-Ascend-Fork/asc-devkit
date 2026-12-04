@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Converts bfloat16_t vector elements that participate in mask filtering to float, reads source positions with even or odd indices according to the src_pos tag, writes the result to the destination register or returns it as the return value, and takes effect only on AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Vector data register and mask register definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: parameter_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Adds an explicit compile-time position tag src_pos (std::integral_constant<asc_position_mode, EVEN/ODD>) for selecting whether to read even or odd source index positions at a 1:2 bit-width ratio; at a 1:2 bit-width ratio, the read position must be explicitly selected."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Adds overloads that return the result through a function return value (returning vector_float); in 9.2.0, the two forms total 4 declarations (two each for even and odd positions)."
----
 # asc_bfloat162float
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.694394+00:00 pushedAt=2026-11-16T02:10:55.960Z nl=2 -->

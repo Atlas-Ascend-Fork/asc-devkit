@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Gets the ID of the current AI Core, used to distinguish the AI Cube and multiple AI Vector execution units within the same AI Core."
-tag:
-  - roles: [query]
-dependencies: []
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_core_id
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.605571+00:00 pushedAt=2026-11-16T02:10:57.922Z nl=2 -->

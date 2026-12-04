@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Performs element-wise addition of two vector registers according to the mask. It can output only the addition sum, or use the dual-output form to additionally output the carry of each element to a mask register. The dtype covers integers and floating-point numbers."
-tag:
-  - roles: [compute]
-  - operations: [add]
-  - traits: [elementwise, supports_carry_output]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers and mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_arith/asc_addc.md
-    kind: related
-    condition: "The text references its description to explain the applicable scenarios of the carry output"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: related
-    condition: "Addition with carry output is not affected by this configuration"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "New function return value overload: the CANN 9.2.0 Release Notes explicitly list that asc_add adds a function return value overload; the probed inline vector_* asc_add first appears in reg_base_impl/reg_arith_intf_impl.h:735 of 9.2.0, corresponding to the vector_<dtype> asc_add(vector_<dtype> src0, vector_<dtype> src1, vector_bool mask) without carry output in the text."
----
 # asc_add
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.482123+00:00 pushedAt=2026-11-16T02:10:55.650Z nl=2 -->

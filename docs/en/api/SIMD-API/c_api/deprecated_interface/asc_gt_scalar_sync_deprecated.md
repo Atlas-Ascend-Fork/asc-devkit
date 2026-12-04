@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous comparison interface that determines element by element whether each src element is greater than the scalar value, writes the comparison result of each element as 1 bit to dst, is supported only on the 2201 architecture, and must be replaced by asc_gt_scalar combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Replaces the original synchronous wait semantics of this interface"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_gt_scalar.md
-    kind: replaced_by
-    condition: "Replaces the vector-scalar comparison capability of this interface; a separate sync must be inserted"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The two overloads in include/c_api/composite/vector_compute_composite.h are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_gt_scalar and asc_sync), and the body text uses asc_gt_scalar plus asc_sync; the declaration is still retained in 9.3.0-beta.1, which is deprecated rather than removed, with no upper version limit."
----
 # asc_gt_scalar_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:22:35.408Z pushedAt=2026-11-18T03:12:16.518Z nl=2 -->

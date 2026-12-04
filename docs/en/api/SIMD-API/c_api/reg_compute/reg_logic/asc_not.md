@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Performs bitwise NOT on a vector data register or mask register according to a mask. The result can be output through the function return value or a destination parameter. The vector form supports int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, and float."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_not]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "Must comply with the general constraints of Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added function-return-value overloads (returning vector_<dtype> or vector_bool). The reference-parameter output forms are retained. history_probe shows that vector_int8_t asc_not(vector_int8_t src, vector_bool mask) first appeared in impl/c_api/reg_base_impl/reg_logic_intf_impl.h:601 in 9.2.0. The CANN_9_2_0 Enhancements section lists this batch of return-value overloads."
----
 # asc_not
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.112846+00:00 pushedAt=2026-11-16T02:10:56.782Z nl=2 -->

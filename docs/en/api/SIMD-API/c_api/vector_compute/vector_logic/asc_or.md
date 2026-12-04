@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "C API that performs bitwise OR operation on two vectors element-wise. Provides two computation forms: computation on the first n elements and high-dimensional slicing computation. Supports int16_t and uint16_t, with pipeline type PIPE_V."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_or]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address overlap constraints, see the general address overlap constraints section on this page."
-version: ">=9.0.0"
-version_changes: []
----
 # asc_or
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.914061+00:00 pushedAt=2026-11-16T02:10:59.006Z nl=2 -->

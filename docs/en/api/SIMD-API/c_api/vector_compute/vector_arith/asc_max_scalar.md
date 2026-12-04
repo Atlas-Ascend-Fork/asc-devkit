@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Computes the element-wise maximum of a vector and a scalar value of the same type for int16_t, half, int32_t, or float vectors. Supports two prototypes: computing the first n data elements and high-dimensional slicing with repeat and DataBlock strides. The result is written to the destination vector."
-tag:
-  - roles: [compute]
-  - operations: [maximum]
-  - traits: [elementwise, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_max_scalar
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.676787+00:00 pushedAt=2026-11-16T02:10:58.169Z nl=2 -->

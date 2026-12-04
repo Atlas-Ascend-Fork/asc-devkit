@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: asc_storealign_pack_postupdate_v2 compresses and moves out the lower 8 bits of 32-bit elements with int32_t offset and automatically updates the destination pointer after moving out. The pointer is passed by reference and the new address must still be 32-byte aligned. It is recommended to use asc_storealign_pack_quarter_postupdate instead."
-tag:
-  - roles: [data_movement]
-  - operations: [compression, store]
-  - traits: [aligned_transfer, post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "The definitions of the vector data register and mask register follow their data type definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/store/asc_storealign_pack_quarter_postupdate.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires using this interface to express the quarter-width pack mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists asc_storealign_pack_postupdate_v2 as deprecated, replaced by asc_storealign_pack_quarter_postupdate; the interface has not been removed."
----
 # asc_storealign_pack_postupdate_v2 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:04:05.616Z pushedAt=2026-11-18T03:12:16.680Z nl=2 -->

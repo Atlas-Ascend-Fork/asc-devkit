@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: under the 3510 architecture, asc_set_l12l0_padding_val sets the PADDING_B register with a 64-bit config. Bits 31:0 store the padding value and use different bytes according to the data bit width. Bits 33:32 select fixed padding or per-channel padding. It is recommended to use asc_set_l12l0b_3d_padding instead."
-tag:
-  - roles: [configuration]
-  - traits: [padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md
-    kind: configures
-    condition: "During 3D data movement, this API consumes the padding value and mode"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0b_3d_padding.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires using asc_set_l12l0b_3d_padding, whose function name has been adjusted"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists asc_set_l12l0_padding_val as deprecated, replaced by asc_set_l12l0b_3d_padding, whose function name has been adjusted; the API remains available."
----
 # asc_set_l12l0_padding_val (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:54:35.632Z pushedAt=2026-11-18T03:12:16.667Z nl=2 -->

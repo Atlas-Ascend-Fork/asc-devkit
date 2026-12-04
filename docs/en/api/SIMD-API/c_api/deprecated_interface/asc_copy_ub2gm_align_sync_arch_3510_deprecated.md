@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous UB-to-GM unaligned transfer interface variant for 950PR&950DT, supporting data types including hifloat8_t and fp8 with 32-byte padding. The replacement is asc_copy_ub2gm_align plus asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "The synchronization part of the replacement"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md
-    kind: replaced_by
-    condition: "the replacement non-synchronous interface declared in the body"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, the _sync declarations in the 3510 group in include are likewise marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_copy_ub2gm_align and asc_sync); the declarations are retained, and are deprecated rather than removed."
----
 # asc_copy_ub2gm_align_sync (NPU Architecture Version 3510, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:35:50.097Z pushedAt=2026-11-18T03:12:16.446Z nl=2 -->

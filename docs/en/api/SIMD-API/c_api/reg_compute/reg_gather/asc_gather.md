@@ -1,32 +1,3 @@
----
-okftype: reference.api
-description: "Reg gather API that gathers source vector elements into the destination vector element by element according to an index vector register. Each element of dst is taken from the position specified by the index in src. Provides both write-to-dst-reference and function-return-value forms. Supports multiple 8/16/32-bit data and index types. Takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [gather]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of vector data registers and Vector Length description"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_gather__Rvf32_vf32_vu32"
-    scope_basis: resolved
-    note: "Added float data overloads for register-source gather mode: dst/src are vector_float and index is vector_uint32_t. Based on CANN_9_2_0 Release Notes line 55 (register-source asc_gather adds vector_float overloads) and the first appearance of this declaration in upstream/9.2.0 (this combination does not exist in 9.1.0 or earlier)."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added function-return-value overloads for 13 dtype/index_dtype combinations (asc_gather__vi8_vu8 through asc_gather__vf32_vu32). The original dst-reference forms are retained. These overloads belong to the batch in CANN_9_2_0 that supplements function-return-value forms for Reg gather and other APIs (Release Notes line 54), and are confirmed by the first appearance of these declarations in upstream/9.2.0. Because the same batch contains 13 overloads, they are registered together under the Prototype section."
----
 # asc_gather
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.081016+00:00 pushedAt=2026-11-16T02:10:56.709Z nl=2 -->

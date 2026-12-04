@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Performs element-wise subtraction between a vector and a scalar, subtracting a scalar of the same type from each source vector element and writing the result to the destination address. Provides two modes: contiguous computation of the first n data elements and non-contiguous high-dimensional slicing."
-tag:
-  - roles: [compute]
-  - operations: [subtract]
-  - traits: [elementwise, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: related
-    condition: "The main text references the general address overlap constraint accordingly."
-version: ">=8.5.0"
-version_changes: []
----
 # asc_sub_scalar
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.706078+00:00 pushedAt=2026-11-16T02:10:58.277Z nl=2 -->

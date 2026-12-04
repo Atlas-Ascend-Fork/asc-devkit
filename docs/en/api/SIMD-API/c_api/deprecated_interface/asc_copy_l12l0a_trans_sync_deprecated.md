@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: asc_copy_l12l0a_trans_sync implements 2D data loading with transpose from L1 Buffer to L0A Buffer on the 2201 architecture, iterating by block matrix and supporting address decrement and intra-iteration fractal intervals. It is recommended to use the non-synchronous asc_copy_l12l0a_trans plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [load, transpose]
-  - traits: [post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_trans.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous API and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Space and alignment requirements follow the storage unit description"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "The alternative handles the synchronous wait"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header is marked ASC_DEPRECATED(9.2.0) before the asc_copy_l12l0a_trans_sync declaration. The alternative path is the non-synchronous asc_copy_l12l0a_trans plus asc_sync; the interface has not been removed."
----
 # asc_copy_l12l0a_trans_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:14:47.548Z pushedAt=2026-11-18T03:12:16.431Z nl=2 -->

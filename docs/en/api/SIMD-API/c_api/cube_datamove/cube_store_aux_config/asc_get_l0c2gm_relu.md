@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Reads the starting address of the activation parameters used when the L0C Buffer is moved out with accompanying ReLU activation, and returns the relu_pre_addr configuration field written by asc_set_l0c_copy_config in the FPC register, rather than the data after activation computation."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config.md
-    kind: related
-    condition: "The returned address index is configured by the relu_pre_addr parameter of this interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_relu.md
-    kind: related
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration in 9.1.0 is located in include/c_api/cube_compute/cube_compute.h. Starting from 9.2.0, it is moved to include/c_api/cube_datamove/cube_datamove.h and continues through 9.3.0-beta.1, with the signature remaining unchanged as a parameterless function returning uint64_t."
----
 # asc_get_l0c2gm_relu
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:46:52.964Z pushedAt=2026-11-18T08:15:34.347Z nl=2 -->

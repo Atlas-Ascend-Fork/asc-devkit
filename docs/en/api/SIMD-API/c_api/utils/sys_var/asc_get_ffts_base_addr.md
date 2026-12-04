@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Gets the base address of the inter-core synchronization register. The hardware synchronization address must first be obtained on the host and written through the setting API."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/utils/sys_var/asc_set_ffts_base_addr.md
-    kind: requires
-    condition: "After obtaining the base address on the host through aclrtGetHardwareSyncAddr, it must be set first"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_get_ffts_base_addr
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.609090+00:00 pushedAt=2026-11-16T02:10:57.932Z nl=2 -->

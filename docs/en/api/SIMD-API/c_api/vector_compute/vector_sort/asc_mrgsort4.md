@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Merges 2, 3, or 4 queues already sorted in descending order by score into one ordered queue. The input usually comes from asc_bitsort. Supports half and float, and the source and destination pointer types must be consistent. When repeat is greater than 1, the lengths of the four queues must be the same and advance by 4 × L × 8 bytes."
-tag:
-  - roles: [compute]
-  - operations: [sort]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_sort/asc_bitsort.md
-    kind: requires
-    condition: "The input queues are generally ordered data processed by this API."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_sort/asc_get_vms4_sr.md
-    kind: related
-    condition: "When if_exhausted_suspension is true, you can use this API to query the number of processed elements in each queue."
-version: ">=9.0.0"
-version_changes: []
----
 # asc_mrgsort4
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.042764+00:00 pushedAt=2026-11-16T02:10:59.365Z nl=2 -->

@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous comparison interface that compares two vectors element by element to determine whether src0 is greater than src1. The result can be written bitwise to dst or left in the comparison register. It is supported only on the 2201 architecture and should be replaced by asc_gt combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Replaces the original synchronous wait semantics of this interface"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_get_cmp_mask.md
-    kind: related
-    condition: "Used to read the comparison result when the result is stored in register form"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_gt.md
-    kind: replaced_by
-    condition: "Replaces the vector comparison capability of this interface; synchronization must be inserted separately"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_set_cmp_mask.md
-    kind: related
-    condition: "Used when a comparison mask needs to be initialized or set"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The four overloads in include/c_api/composite/vector_compute_composite.h are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_gt and asc_sync), and the body now uses asc_gt plus asc_sync; the declaration is still retained in 9.3.0-beta.1, which is deprecated rather than removed, with no upper version limit."
----
 # asc_gt_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:23:19.799Z pushedAt=2026-11-18T03:12:16.519Z nl=2 -->

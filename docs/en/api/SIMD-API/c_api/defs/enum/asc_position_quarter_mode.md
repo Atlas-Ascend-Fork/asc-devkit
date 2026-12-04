@@ -1,12 +1,3 @@
----
-okftype: reference.enum
-description: "Enum that represents the quarter position of a source or destination operand, used by the Reg type conversion interface to select the data position. The four DISPERSE_QUARTER values correspond to the ASC_DISPERSE_QUARTER series constants and can be passed directly as interface parameters."
-tag:
-  - roles: [configuration]
-dependencies: []
-version: ">=9.2.0"
-version_changes: []
----
 # asc_position_quarter_mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:12:17.556Z pushedAt=2026-11-18T08:15:34.397Z nl=2 -->

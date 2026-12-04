@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector-scalar multiplication synchronization interface that computes element by element using the formula of multiplying the source element by the scalar value. It provides four same-type forms: int16_t, half, int32_t, and float. The replacement is asc_mul_scalar used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [multiply, synchronization]
-  - traits: [scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_arith/asc_mul_scalar.md
-    kind: replaced_by
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous composite interface is deprecated. Use asc_mul_scalar and asc_sync instead. All 4 declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_mul_scalar_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:26:45.369Z pushedAt=2026-11-18T03:12:16.621Z nl=2 -->

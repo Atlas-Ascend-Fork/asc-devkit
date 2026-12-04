@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Compares two vectors element-wise for equality. The result is written to the destination address at 1 bit per element or left in the comparison register for asc_get_cmp_mask to read. Supported only on the 2201 architecture."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: related
-    condition: "The main text references the general address overlap constraint accordingly."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_get_cmp_mask.md
-    kind: related
-    condition: "The register form requires it to read the comparison result."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_set_cmp_mask.md
-    kind: related
-    condition: "Use it to initialize the comparison mask when the register has residual data."
-version: ">=9.0.0"
-version_changes: []
----
 # asc_eq
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.717621+00:00 pushedAt=2026-11-16T02:10:58.323Z nl=2 -->

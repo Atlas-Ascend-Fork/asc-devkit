@@ -1,35 +1,3 @@
----
-okftype: reference.api
-description: "Computes the minimum value of elements in each 32-byte DataBlock according to the mask, writes the results consecutively to the first 8 elements of the low bits of the destination register, and sets the remaining elements to zero."
-tag:
-  - roles: [compute]
-  - operations: [minimum, reduction]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.1.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "In 9.0.0, the header declared it as asc_reduce_min_datablock_ (the trailing underscore was a typo). Starting from 9.1.0, it is unified as asc_reduce_min_datablock. The Release Notes CANN_9_1_0 record that asc_reduce_min_datablock_ was corrected to asc_reduce_min_datablock, removing the redundant trailing underscore. The underscored form from 9.0.0 no longer exists in the current header."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "In 9.2.0, six function return value overloads were added for the six dtypes of asc_reduce_min_datablock. In 9.0.0/9.1.0, only the reference output form that writes the result to dst existed. The current include contains six reference output declarations and six return value declarations for this name."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location is unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_reduce.h (from 9.2.0), consistent with the header file path in the body."
----
 # asc_reduce_min_datablock
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.256018+00:00 pushedAt=2026-11-16T02:10:57.090Z nl=2 -->

@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg bitwise OR floating-point overload. Under the control of mask, it performs bitwise OR on two vector data registers and writes the result to the destination register. It supports half and float, takes effect only on AIV, and its replacement is the integer overload of the same bit width."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_or]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_logic/asc_or.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The floating-point type overloads (half, float) are deprecated. Use the integer overload of the same bit width instead. The two declarations near include/c_api/reg_compute/compute/reg_logic.h:1589,1602 both carry ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table row 128 has the same source."
----
 # asc_or (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:32:06.538Z pushedAt=2026-11-18T03:12:16.632Z nl=2 -->

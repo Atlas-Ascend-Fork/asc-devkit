@@ -1,14 +1,3 @@
----
-okftype: reference.api
-description: "Finds the position of the first 0 starting from the least significant bit in the binary representation of a 64-bit unsigned integer. Returns -1 when no 0 is found. The return value must be checked for -1 before being used as a bit index. Runs on the scalar pipeline."
-tag:
-  - roles: [compute]
-  - operations: [bit_manipulation]
-  - traits: [count_limited]
-dependencies: []
-version: ">=9.0.0"
-version_changes: []
----
 # asc_ffz
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.431687+00:00 pushedAt=2026-11-16T02:10:57.423Z nl=2 -->

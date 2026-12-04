@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg position suffix prototype description. Reads the even- or odd-indexed elements of the half source register according to the interface suffix, and converts them to int32 with rd, rn, rna, ru, or rz rounding and writes them to the destination register. Use the overload with an explicit position parameter instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode, widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body text describes the vector data register and mask register accordingly."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_half2int32.md
-    kind: replaced_by
-    condition: "Use the rounding overload with an explicit position parameter to replace the position suffix prototype."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "The body text explains the meaning of each rounding mode based on this"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declarations without a position suffix in include/c_api/reg_compute/reg_convert.h, such as asc_half2int32_rd__Rvi32_vf16_vb (lines 18811-18818) and _v2__Rvi32_vf16_vb (starting at lines 21406-21428), are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_half2int32_rd / asc_half2int32_rn), replaced by overloads with ASC_POSITION_EVEN/ODD; the declarations are still retained in 9.3.0-beta.1, meaning they are deprecated rather than removed."
----
 # asc_half2int32 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:29:09.197Z pushedAt=2026-11-18T03:12:16.525Z nl=2 -->

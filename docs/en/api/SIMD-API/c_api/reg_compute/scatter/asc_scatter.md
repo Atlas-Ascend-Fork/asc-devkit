@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Scatters elements of the source vector register out to the Unified Buffer according to the index register. Elements with a mask of 1 are written to the corresponding index positions, while elements with a mask of 0 preserve the original data at the destination address. When the destination is of type b8, only source elements at even positions are valid."
-tag:
-  - roles: [data_movement]
-  - operations: [scatter]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers and mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Nine new overloads with the destination UB address first and the source vector register second were added (int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float), as itemized in the CANN 9.1.0 Release Notes. The function prototype on this page is this group of overloads, and the nine @override_id entries in include/c_api/reg_compute/scatter/ub_scatter.h correspond one-to-one with them. The original overloads with the source vector register first and the destination UB address second entered deprecation in 9.1.0, and their descriptions and prototypes are carried by deprecated_interface/asc_scatter_deprecated.md, so the deprecated event is not registered again on this page."
----
 # asc_scatter
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.280237+00:00 pushedAt=2026-11-16T02:10:57.144Z nl=2 -->

@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Introduces the GEMV feature automatically enabled for cube multiplication and accumulation when M equals 1: it degrades the multiplication of a 1-by-K row vector and a K-by-N cube into a vectorized operation, reducing data movement overhead compared with non-aligned processing. It also explains the constraints that the 1-by-K cube A must be 512-byte address-aligned with K contiguous data elements, and that the C cube occupies 1024 bytes per 1-by-16 sub-vector while only 64 bytes are valid data. It then shows how to disable this feature using the disable_gemv parameter of asc_mmad on Ascend 950PR&950DT products."
----
 # GEMV
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:19:52.420Z pushedAt=2026-11-18T08:15:34.234Z nl=2 -->

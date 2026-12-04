@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes bias movement from L1 to BiasTable on 3510: contiguous and high-dimensional slicing prototypes of asc_copy_l12bt, write conversion rules for source types such as half and bfloat16_t, conv_control constraints, and synchronization requirements for the L1 capacity limit of 512 KB and the BiasTable capacity limit of 4 KB."
----
 # Data Movement from L1 to BiasTable
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.242278+00:00 pushedAt=2026-11-16T02:10:55.320Z nl=2 -->

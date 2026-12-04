@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Loads eight DataBlocks non-contiguously from a 32-byte aligned address in the UB with a 32-byte stride specified by block_stride. mask determines whether to load at DataBlock granularity. The result is returned to the vector data register through the function return value. This API takes effect only on the AI Vector."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign.md
-    kind: related
-    condition: "Destination register form of the non-contiguous aligned load mode; this API is its return value form"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints of Reg vector compute C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "Insert this synchronization instruction when there is a data dependency with other instructions"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_loadalign_datablock_strided
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.340034+00:00 pushedAt=2026-11-16T02:10:55.479Z nl=2 -->

@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Enables the HiF8 mode for Mmad computation. When both the left cube A and the right cube B are fp8_e4m3fn_t, the data in the L0A Buffer and L0B Buffer is converted to hifloat8_t before participating in cube multiplication; it must be called before asc_mmad or asc_mmad_mx, and is supported only on 950PR/950DT."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: constrained_by
-    condition: "Must be called before the cube multiply-accumulate instruction is executed"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md
-    kind: constrained_by
-    condition: "Must be called before the cube multiply-accumulate instruction is executed"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_disable_hif8.md
-    kind: related
-    condition: "To switch back to FP8 mode, call the counterpart interface"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_enable_hif8
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:12:36.505Z pushedAt=2026-11-18T08:15:34.223Z nl=2 -->

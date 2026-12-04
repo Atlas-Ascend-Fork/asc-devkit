@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Negates elements of a vector data register element-wise according to a mask; the result can be output through the destination register or the function return value, and floating-point values flip the sign bit while preserving nan and minimum negative integer semantics."
-tag:
-  - roles: [compute]
-  - operations: [negate]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "9.2.0 adds function-return-value overloads for the 5 dtypes of asc_neg (int8_t/int16_t/half/int32_t/float); 9.0.0/9.1.0 only have reference-output forms; the list of added return-value forms in Release Notes CANN_9_2_0 directly lists asc_neg."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration is unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier; 9.0.0 also has a duplicate path in vector_reg/reg_compute.h) to include/c_api/reg_compute/compute/reg_arith.h (starting from 9.2.0)."
----
 # asc_neg
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.556072+00:00 pushedAt=2026-11-16T02:10:55.742Z nl=2 -->

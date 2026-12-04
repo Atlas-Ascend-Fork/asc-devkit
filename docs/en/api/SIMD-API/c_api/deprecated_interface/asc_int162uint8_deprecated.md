@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg position suffix prototype description. Truncates or saturation-converts int16 source register elements to uint8 and writes them to the 0th or 1st position within each group of the destination register according to the suffix. Use the overload with explicit position parameters instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body text explains vector data registers and mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int162uint8.md
-    kind: replaced_by
-    condition: "Use the saturation/non-saturation overload with explicit position parameters to replace the position suffix prototype"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "The body text explains saturation and non-saturation modes based on this"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from include/c_api/reg_compute/reg_convert.h:21248 and 21261, the declarations of asc_int162uint8, asc_int162uint8_sat, and their _v2 are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_int162uint8 / asc_int162uint8_sat), replaced by overloads with explicit position parameters; in 9.3.0-beta.1 the declarations are still retained, being deprecated rather than removed."
----
 # asc_int162uint8 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:45:35.091Z pushedAt=2026-11-18T03:12:16.550Z nl=2 -->

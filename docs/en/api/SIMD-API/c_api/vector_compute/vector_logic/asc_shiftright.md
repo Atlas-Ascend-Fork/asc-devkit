@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "C API that performs arithmetic or logical right shift on vector elements, including asc_shiftright_round with rounding. Provides two computation forms: computation on the first n elements and high-dimensional slicing computation. Supports 16-bit and 32-bit signed and unsigned integers, with pipeline type PIPE_V."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_shift]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address overlap constraints, see the general address overlap constraints section on this page."
-version: ">=9.0.0"
-version_changes: []
----
 
 # asc_shiftright
 

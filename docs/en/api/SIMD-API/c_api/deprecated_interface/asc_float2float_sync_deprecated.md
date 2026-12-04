@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated float precision conversion synchronous interfaces that perform precision conversion on float vectors using the RINT, ROUND, FLOOR, CEIL, or TRUNC rounding mode and wait for PIPE_V. The alternative is to use the corresponding asynchronous interface combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the asynchronous interface, you need to call asc_sync to complete synchronization"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_float2float.md
-    kind: replaced_by
-    condition: "The asynchronous precision conversion interface replaces the synchronous interface on this page"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header annotates each of the five sync overloads rn/rd/ru/rna/rz with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_float2float_<mode> and asc_sync); the CANN_9_2_0 Release Notes deprecation table covers this class of *_sync composite interfaces; the interfaces are retained and available only in 2201."
----
 # asc_float2float_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:07:32.667Z pushedAt=2026-11-18T03:12:16.490Z nl=2 -->

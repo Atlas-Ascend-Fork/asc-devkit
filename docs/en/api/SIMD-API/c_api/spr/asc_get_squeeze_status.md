@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Reads the valid data length saved in the AR special register by the squeeze operation, and works with the contiguous move-out API to obtain the amount of valid data that has been moved out."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md
-    kind: requires
-    condition: "Data filtering and store must be completed first"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_finalize.md
-    kind: related
-    condition: "Store the tail block after the filtering pipeline ends"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_init.md
-    kind: requires
-    condition: "Clear the AR special registers before calling"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_get_squeeze_status
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.474316+00:00 pushedAt=2026-11-16T02:10:57.598Z nl=2 -->

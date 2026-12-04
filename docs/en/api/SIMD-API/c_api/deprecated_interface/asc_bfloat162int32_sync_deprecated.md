@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous conversion interface that converts bfloat16_t elements in the Unified Buffer to int32_t and supports five rounding modes (rn, rna, rd, ru, rz). It is supported only on Atlas A2 and A3, and the replacement is asc_bfloat162int32 combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [conversion, synchronization]
-  - traits: [rounding_mode, widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_bfloat162int32.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The five synchronous composite interfaces with rounding suffixes are deprecated. Use asc_bfloat162int32 and asc_sync instead. All 5 declarations in include/c_api/composite/vector_compute_composite.h:667-719 carry ASC_DEPRECATED(9.2.0)."
----
 # asc_bfloat162int32_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:20:20.762Z pushedAt=2026-11-18T03:12:16.368Z nl=2 -->

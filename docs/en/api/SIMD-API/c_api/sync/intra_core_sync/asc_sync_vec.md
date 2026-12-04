@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "A convenience API for synchronizing PIPE_V. Ensures that subsequent instructions of other pipelines can start only after preceding instructions of PIPE_V are complete. The prototype without input parameters is deprecated."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "The page declares that the prototype asc_sync_vec() without input parameters is replaced by asc_sync"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_sync_vec
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.563890+00:00 pushedAt=2026-11-16T02:10:57.819Z nl=2 -->

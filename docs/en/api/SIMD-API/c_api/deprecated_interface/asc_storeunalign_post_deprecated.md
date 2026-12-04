@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: asc_storeunalign_post moves the tail block temporarily stored in the unaligned register by asc_storeunalign_postupdate to a non-32-byte-aligned address in UB. dst does not need 32-byte alignment but must be aligned by element width. It is recommended to use asc_squeeze_and_storeunalign_finalize instead."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "The unaligned register and address register are defined according to their data type definitions"
-  - path: docs/zh/api/SIMD-API/c_api/deprecated_interface/asc_storeunalign_postupdate_deprecated.md
-    kind: requires
-    condition: "This API must be called first to move out the main block and temporarily store the tail block in the unaligned register, and both must use the same unaligned register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_finalize.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires unifying the valid element filtering and unaligned continuous store-out processes"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists asc_storeunalign_post and some old asc_storeunalign_postupdate overloads as deprecated, replaced by asc_squeeze_and_storeunalign and finalize or the current same-name B16/B32 overloads; the APIs are not removed."
----
 # asc_storeunalign_post (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:04:46.918Z pushedAt=2026-11-18T03:12:16.682Z nl=2 -->

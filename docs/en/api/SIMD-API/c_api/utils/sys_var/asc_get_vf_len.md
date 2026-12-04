@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Constexpr parameterless query API that returns the vector register length VL (in bytes) of the current chip, commonly used to derive the number of loop iterations and elements by dividing VL by the data type width. It does not trigger hardware instructions and does not support pure SIMT compilation mode."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "See this page for the definitions of VL and vector data register length"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_get_vf_len
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.645707+00:00 pushedAt=2026-11-16T02:10:58.049Z nl=2 -->

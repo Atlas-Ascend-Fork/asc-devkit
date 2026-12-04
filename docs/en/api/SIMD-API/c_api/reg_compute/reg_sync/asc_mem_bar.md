@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Inserts synchronization between the source and destination pipelines within a SIMD_VF function so that the destination pipeline waits for all instructions in the source pipeline to complete. The MEM_TYPE value distinguishes twelve pipeline combinations, including vector and scalar, read-after-write and write-after-write."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign.md
-    kind: related
-    condition: "Appears as a typical instruction of the VEC_LOAD pipeline in the pipeline description and call examples"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/store/asc_storealign.md
-    kind: related
-    condition: "Appears as a typical instruction of the VEC_STORE pipeline in the pipeline description and call examples"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The common header where the macro alias resides was moved from c_api/reg_compute/reg_vector.h to c_api/reg_compute/reg_sync.h (line 24), consistent with the CANN 9.2.0 Release Notes statement that common headers are split by module and API documentation synchronously uses the finest-grained header paths. The API name and semantics remain unchanged."
----
 # asc_mem_bar
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.273719+00:00 pushedAt=2026-11-16T02:10:57.127Z nl=2 -->

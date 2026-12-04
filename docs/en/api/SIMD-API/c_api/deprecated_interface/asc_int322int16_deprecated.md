@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg position suffix prototype description. Converts int32 source register elements to int16 in optional sat saturation mode and writes them to the even or odd indices of the destination register according to the suffix. Use the explicit position parameter overload instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The main text describes vector data registers and mask registers accordingly."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int322int16.md
-    kind: replaced_by
-    condition: "Use the saturation/non-saturation overload with an explicit position parameter to replace the position suffix prototype."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "The main text describes saturation and non-saturation modes accordingly"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from include/c_api/reg_compute/reg_convert.h:19922 and 19935, asc_int322int16, asc_int322int16_sat, and their _v2 declarations are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_int322int16 / asc_int322int16_sat), replaced by overloads with explicit position parameters; the declarations are still retained in 9.3.0-beta.1, which is deprecation rather than removal."
----
 # asc_int322int16 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:47:08.240Z pushedAt=2026-11-18T03:12:16.553Z nl=2 -->

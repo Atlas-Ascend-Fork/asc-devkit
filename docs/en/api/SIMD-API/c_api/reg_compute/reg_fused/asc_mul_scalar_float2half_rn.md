@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Reg fused API that multiplies float vector elements by a scalar, converts them to half, and writes them to even or odd index positions according to dst_pos. Unwritten positions are set to 0. It supports both return value and dst reference forms. It takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [conversion, multiply]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_mul_scalar_float2half_rn
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.058984+00:00 pushedAt=2026-11-16T02:10:56.656Z nl=2 -->

@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Post Update form of deinterleaved load: reads data of 2x VL length from a 32-byte aligned address in the UB, writes even-indexed and odd-indexed elements to dst0 and dst1 respectively, and automatically updates the source UB pointer src by the offset stride after the load, making the address change visible to the caller."
-tag:
-  - roles: [data_movement]
-  - operations: [deinterleave, load]
-  - traits: [aligned_transfer, post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definition of the vector data register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints of Reg vector compute C APIs and UB capacity constraints"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "Insert this synchronization instruction when there is a data dependency with other instructions"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: parameter_changed
-    scope: "param:src"
-    scope_basis: resolved
-    note: "src is changed from __ubuf__ <dtype>* src to a pointer reference __ubuf__ <dtype>*& src (upstream 9.1.0 first introduces vector_int16_t& dst0, vector_int16_t& dst1, __ubuf__ int16_t*& src, int32_t offset), making the address update after Post Update visible to the caller; before the change, only the local copy was updated. The offset unit remains the number of elements, and src advances by offset x sizeof(dtype) bytes."
----
 # asc_loadalign_deintlv_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.352077+00:00 pushedAt=2026-11-16T02:10:55.494Z nl=2 -->

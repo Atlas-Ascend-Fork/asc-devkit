@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: On the 3510 architecture, asc_set_store_atomic_config_v2 uses two 16-bit parameters, type and op, to set the atomic operation enable bit and the atomic operation type. type selects data types such as int32, half, float, and bfloat16, and op set to 2 indicates summation. For atomic addition, use asc_atomic_add instead."
-tag:
-  - roles: [configuration]
-  - traits: [atomic]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/scalar_atomic/asc_atomic_add.md
-    kind: replaced_by
-    condition: "Release Notes 9.1.0 requires atomic addition operations to directly call asc_atomic_add"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.1.0 lists asc_set_store_atomic_config_v2 as deprecated in the deprecation table and requires scalar atomic addition to directly call asc_atomic_add. The page prototype carries the deprecated attribute. This is a deprecation rather than a removal, and the API remains available."
----
 # asc_set_store_atomic_config_v2 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:56:12.021Z pushedAt=2026-11-18T03:12:16.669Z nl=2 -->

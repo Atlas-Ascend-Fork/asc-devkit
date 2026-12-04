@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: asc_copy_gm2ub_align_sync under the 2201 architecture performs synchronous unaligned copy from GM to UB using dst, src, and byte count. The non-32-byte-aligned portion is padded with a manually filled value or a hardware dummy value. It is officially recommended to use the asynchronous asc_copy_gm2ub_align plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [padding, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "When UB addresses overlap with other instructions, synchronization instructions must be inserted for serialization"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "When UB addresses overlap with other instructions, synchronization instructions must be inserted for serialization"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_2201.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous interface and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_copy_pad_val.md
-    kind: requires
-    condition: "When using manual padding, the padding value must be configured first"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this synchronous interface with ASC_DEPRECATED(9.2.0). The replacement path is the non-synchronous asc_copy_gm2ub_align plus asc_sync; the interface has not been removed."
----
 # asc_copy_gm2ub_align_sync (NPU Architecture Version 2201, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:46:05.602Z pushedAt=2026-11-18T03:12:16.402Z nl=2 -->

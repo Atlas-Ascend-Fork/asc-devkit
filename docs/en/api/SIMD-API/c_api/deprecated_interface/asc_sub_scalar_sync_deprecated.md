@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: Under the 2201 architecture, asc_sub_scalar_sync performs elementwise subtraction between a vector and a scalar. dst and src must be 32-byte aligned. It supports four scalar types: int16_t, half, int32_t, and float. It is recommended to use the non-synchronous asc_sub_scalar together with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [subtract]
-  - traits: [elementwise, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The address overlap constraint follows its generic address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles synchronous waiting in the alternative solution"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_arith/asc_sub_scalar.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding asynchronous interface instead and explicitly call asc_sync"
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks ASC_DEPRECATED(9.2.0) before the asc_sub_scalar_sync declaration, and Release Notes 9.2.0 lists the _sync composite interface as deprecated as a whole; the interface is not removed."
----
 # asc_sub_scalar_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:08:42.504Z pushedAt=2026-11-18T03:12:16.685Z nl=2 -->

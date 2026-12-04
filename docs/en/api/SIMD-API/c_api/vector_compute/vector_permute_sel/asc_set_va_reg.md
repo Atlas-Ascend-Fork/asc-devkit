@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Configuration API that associates the 16 DataBlock address sequences required for transpose to address registers. Each address register is associated with 8 addresses, supports address arrays of 8 data types from int8_t to float, and has pipeline type PIPE_V."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address alignment and address overlap constraints, see the storage unit description and general address overlap constraints sections on this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_va_reg
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.939906+00:00 pushedAt=2026-11-16T02:10:59.106Z nl=2 -->

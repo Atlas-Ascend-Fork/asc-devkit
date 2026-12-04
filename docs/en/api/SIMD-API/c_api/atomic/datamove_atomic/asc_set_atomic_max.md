@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Enables atomic compare-and-max for subsequent data movement whose destination address is Global Memory: compares with existing data in GM and writes back the maximum value. Provides six parameterless prototypes for int8, int16, int32, float16, bfloat, and float to select the data type, which must be consistent with the subsequent data movement; takes effect only for MTE3 and Fixpipe data movement and can be disabled with asc_disable_dma_atomic."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [maximum]
-  - traits: [atomic]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_disable_dma_atomic.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/atomic/key_features.md
-    kind: related
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "section:Function Prototype"
-    scope_basis: resolved
-    note: "asc_set_atomic_max_int8, asc_set_atomic_max_int16, and the old name asc_set_atomic_max_int have been available on Ascend 950PR&950DT (3510) since 9.1.0: upstream/9.1.0's impl/c_api/instr_impl/npu_arch_3510/atomic_impl.h adds the definitions of the three (the float, float16, and bfloat max prototypes have been available on 3510 since 9.0.0); the Release Notes 9.1.0 enhancement section only lists the add same-name family, so the 3510 implementation-side evidence takes precedence here."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Function Prototype"
-    scope_basis: resolved
-    note: "Added asc_set_atomic_max_int32(), replacing asc_set_atomic_max_int(), which has been marked deprecated since 9.2.0; the Release Notes 9.2.0 new feature entry also names asc_set_atomic_max_int32, and both names behave identically as int32_t atomic max."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration was moved from include/c_api/atomic/atomic.h to the module-split include/c_api/atomic/datamove_atomic.h, and the header file path in the body is accordingly written as c_api/atomic/datamove_atomic.h."
----
 # asc_set_atomic_max
 
 <!-- md-trans-meta sourceCommit=b31f8bdaed16db5f3a14393c0665e0940dcd6f52 translatedAt=2026-11-16T09:22:06.269Z pushedAt=2026-11-18T08:15:34.168Z nl=2 -->

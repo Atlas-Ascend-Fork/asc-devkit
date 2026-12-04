@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated implicit position type conversion interface that converts 4-bit signed integers packed in int4x2_t to half according to mask. Two elements in the same storage unit share one mask bit. The replacement is the explicit quarter position overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of vector_int4x2_t and vector_half"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int4x22half.md
-    kind: replaced_by
-    condition: "The page containing the explicit quarter position overload that replaces the implicit position prototype on this page"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The four implicit position prototypes (asc_int4x22half and _v2, _v3, _v4) are marked as deprecated with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_int4x22half) in include/c_api/reg_compute/reg_convert.h. The replacement is the current overload with the same name that explicitly selects the position using the asc_position_quarter_mode quarter position value (CANN_9_2_0 Release Notes line 61). Deprecation does not impose an upper limit on availability."
----
 # asc_int4x22half (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:54:58.256Z pushedAt=2026-11-18T03:12:16.568Z nl=2 -->

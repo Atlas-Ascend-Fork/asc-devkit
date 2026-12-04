@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Introduces the unit flag mechanism shared by asc_mmad and the L0C Buffer move-out interface: at memory block granularity, hardware flag bits indicate readability and writability to reduce synchronization latency; explains the read/write wait behavior when ENABLE_KEEP retains the flag and ENABLE_UPDATE toggles the flag; provides configuration combinations for iterating along the K-axis and moving out in multiple passes, the constraint that the computation amount and move-out amount must be consistent, and the method of resetting the state using asc_set_l0c_copy_config."
----
 # UnitFlag
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:23:12.270Z pushedAt=2026-11-18T08:15:34.237Z nl=2 -->

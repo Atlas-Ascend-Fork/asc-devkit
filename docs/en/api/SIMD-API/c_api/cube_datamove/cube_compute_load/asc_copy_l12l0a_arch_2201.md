@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Transfers the 512-byte fractal cube in the L1 Buffer to the L0A Buffer, supporting two modes: 2D high-dimensional slicing transfer and 3D im2col transfer, with support for multiple data types from int4b_t to float."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, img2col]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0a_3d_padding.md
-    kind: requires
-    condition: "3D transfer requires configuring the padding value and padding mode first"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_fmatrix.md
-    kind: requires
-    condition: "Feature Map attributes must be configured before 3D transfer"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_copy_l12l0a (NPU Architecture Version 2201)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:43:20.873Z pushedAt=2026-11-18T08:15:34.274Z nl=2 -->

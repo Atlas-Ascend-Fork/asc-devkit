@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Sets the rounding mode for FP32-to-HF32 conversion in HF32 mode, selecting between NEAREST_AWAY and NEAREST_EVEN via the asc_hf32_round_mode enum; must be called after enabling HF32 mode and before asc_mmad, and defaults to NEAREST_EVEN when not configured."
-tag:
-  - roles: [configuration]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: constrained_by
-    condition: "Must be called before the cube multiply-accumulate instruction executes"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_enable_hf32.md
-    kind: requires
-    condition: "HF32 mode must be enabled first; otherwise the configuration has no actual effect"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_key_features/HF32.md
-    kind: related
-    condition: "Description of the HF32 format, rounding mode, and precision impact"
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_hf32_round_mode.md
-    kind: requires
-    condition: "Input parameter type enumeration, with values NEAREST_AWAY and NEAREST_EVEN"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Replaces asc_enable_hf32_trans(uint32_t mode), which was deprecated in 9.2.0: it writes to the same HF32_TRANS_MODE_BIT (bit 47 of the control register), but the input parameter changes from uint32_t 0/1 to the asc_hf32_round_mode enumeration (NEAREST_AWAY, NEAREST_EVEN; the old NEAREST_ZERO is retained as an alias of NEAREST_AWAY); the basis is a comparison of the two implementations, ASC_DEPRECATED(9.2.0, ..., asc_set_hf32_round_mode), and the unified enumeration description in CANN_9_2_0.md."
----
 # asc_set_hf32_round_mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:14:31.096Z pushedAt=2026-11-18T08:15:34.224Z nl=2 -->

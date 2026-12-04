@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "On the AIC, moves Global Memory data to the L1 Buffer by high-dimensional split according to the number of data blocks, block length, and source/destination stride, and can insert or remove padding for 32-byte granularity data in channel padding mode. The format and content remain unchanged during movement."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [datablock_granularity, high_dimensional, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_padding.md
-    kind: requires
-    condition: "When using channel padding mode, the padding value must be set first."
-version: ">=9.2.0"
-version_changes: []
----
 # asc_copy_gm2l1 (NPU architecture version 3510, high-dimensional split data movement)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:30:47.626Z pushedAt=2026-11-18T08:15:34.252Z nl=2 -->

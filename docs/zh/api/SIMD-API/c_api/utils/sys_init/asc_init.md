@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "将当前AI Core上可能由前序算子遗留的控制状态恢复为接口约定的初始状态，仅初始化控制状态、不清零用户数据。"
-tag:
-  - roles: [control]
-dependencies: []
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "section:函数原型"
-    scope_basis: resolved
-    note: "3510架构补齐CTRL、Mask、搬运循环、Padding和数据搬运原子操作类型的复位。"
----
 # asc_init
 
 ## 产品支持情况

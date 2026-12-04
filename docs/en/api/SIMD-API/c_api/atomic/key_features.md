@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Starting from deterministic computation, this document analyzes two root causes of non-deterministic atomic accumulation results: multiple move instructions with inline atomic operations are executed out of order, causing the floating-point accumulation order to deviate from expectations, while normal move instructions before and after enabling atomic operations are reordered and overwrite the completed accumulation results. It also provides intra-core synchronization and inter-core software synchronization schemes based on GM semaphores, pseudocode, and a pipeline type table for the related instructions."
----
 # Key Feature Description
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:15:48.281Z pushedAt=2026-11-18T08:15:34.163Z nl=2 -->

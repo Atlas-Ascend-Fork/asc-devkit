@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Performs element-wise division of src0 by src1 for half or float vectors. It supports two prototypes: computing the first n data elements and high-dimensional slicing. The result is written to the destination vector. 32-byte address alignment is required, and division-by-zero errors must be noted."
-tag:
-  - roles: [compute]
-  - operations: [divide]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_div
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.664266+00:00 pushedAt=2026-11-16T02:10:58.128Z nl=2 -->

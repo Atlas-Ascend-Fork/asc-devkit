@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous 2D copy interface with transpose, which loads L1 Buffer data into L0B Buffer after transposition, targeting Atlas A3 and Atlas A2 products. The replacement is asc_copy_l12l0b_trans plus asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [load, transpose]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_2201.md
-    kind: replaced_by
-    condition: "The alternative non-synchronous interface declared in the body"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "The synchronization part of the alternative solution"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, this interface is marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_copy_l12l0b_trans and asc_sync) in the include, and the body text provides the replacement solution accordingly; deprecation does not mean removal, the interface declaration is still retained and still exists in 9.3.0-beta.1, and the page does not set any availability upper limit."
----
 # asc_copy_l12l0b_trans_sync (NPU architecture version 2201, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:26:41.438Z pushedAt=2026-11-18T03:12:16.438Z nl=2 -->

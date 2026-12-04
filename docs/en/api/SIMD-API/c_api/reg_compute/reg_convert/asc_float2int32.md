@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Converts a float vector element-wise to int32_t using rn, rna, rd, ru, or rz rounding and saturation or non-saturation mode, writes the result to the destination register or returns it as the return value, sets elements not involved in the computation to zero, takes effect only on AI Vector, and requires no position parameter."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_flag.md
-    kind: requires
-    condition: "Saturation or non-saturation mode requires configuration through the asc_set_saturation_flag API before use"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added overloads that return the result through the function return value (returning vector_int32_t). The reference parameter form is available since 9.0.0. In 9.2.0, the two forms total 20 declarations (5 rounding modes × saturation and non-saturation × 2 result forms)."
----
 # asc_float2int32
 
 <!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:02.771672+00:00 pushedAt=2026-11-16T02:10:56.098Z nl=2 -->

@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated implicit position type conversion interface that converts int8_t data to int16_t and reads source data by even or odd index. The two prototypes determine the read position by the function name suffix. The replacement is the explicit position parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of vector_int8_t and vector_int16_t"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int82int16.md
-    kind: replaced_by
-    condition: "Page containing the explicit position parameter overload that replaces the implicit position prototypes on this page"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The two implicit position prototypes are marked in include/c_api/reg_compute/reg_convert.h in the form ASC_DEPRECATED(9.2.0, 2027/09/07, asc_int82int16(...ASC_POSITION_EVEN)) (_v2 corresponds to ASC_POSITION_ODD), and the replacement is the explicit position parameter overload. Line 129 of the CANN_9_2_0 Release Notes states that the position suffix overloads enter the deprecation period, and deprecation does not impose an upper limit on availability."
----
 # asc_int82int16 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:01:52.581Z pushedAt=2026-11-18T03:12:16.581Z nl=2 -->

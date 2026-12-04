@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Sets the inner and outer loop counts for the loop fill mode of asc_copy_gm2l1_align. It must be used together with the inner and outer loop stride interfaces. After the data transfer is complete, it should be reset to 1. It takes effect only on AIC."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md
-    kind: configures
-    condition: "Used only in loop fill mode, and this mode does not support left and right padding"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop1_stride.md
-    kind: related
-    condition: "The inner loop stride must be used together with it"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop2_stride.md
-    kind: related
-    condition: "The outer loop stride must be used together with it"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_gm2l1_loop_size
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:27:41.446Z pushedAt=2026-11-18T08:15:34.322Z nl=2 -->

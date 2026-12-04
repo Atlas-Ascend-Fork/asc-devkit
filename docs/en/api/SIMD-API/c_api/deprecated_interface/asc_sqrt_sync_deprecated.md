@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: Under the 2201 architecture, asc_sqrt_sync computes the element-wise square root of a half or float vector and writes the result to dst. It requires src to be positive and dst and src to be 32-byte aligned. It is recommended to use the asynchronous asc_sqrt plus asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [sqrt]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The address overlap constraint follows its generic address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles synchronous waiting in the alternative approach"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_arith/asc_sqrt.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding asynchronous interface and explicitly call asc_sync"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header annotates ASC_DEPRECATED(9.2.0) before the asc_sqrt_sync declaration, and Release Notes 9.2.0 lists the _sync composite interfaces as deprecated as a whole; the interface is not removed."
----
 # asc_sqrt_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:58:32.567Z pushedAt=2026-11-18T03:12:16.673Z nl=2 -->

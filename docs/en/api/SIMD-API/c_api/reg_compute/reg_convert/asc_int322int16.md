@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Converts int32_t elements in the vector data register to int16_t elements according to the mask, supporting saturation/non-saturation modes, and writes to the position selected by dst_pos."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_int322int16
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.874906+00:00 pushedAt=2026-11-16T02:10:56.301Z nl=2 -->

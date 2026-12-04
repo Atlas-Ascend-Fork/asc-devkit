@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: asc_storeunalign_postupdate moves vector or mask register data continuously out to a UB non-32-byte-aligned address and temporarily stores the tail block in the unaligned register, automatically updating the destination address on each call. Use asc_squeeze_and_storeunalign or the current B16/B32 overloads instead."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [post_update, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "The definitions of the vector data register, unaligned register, and address register follow their data type definitions"
-  - path: docs/zh/api/SIMD-API/c_api/deprecated_interface/asc_storeunalign_post_deprecated.md
-    kind: related
-    condition: "This API moves out the main block and temporarily stores the tail block, which is written out to UB by that API"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires switching to this API family for unified valid element filtering and unaligned continuous move-out"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.2.0 deprecation table lists some old overloads of asc_storeunalign_postupdate (including the prototype without a specified offset and the mask register b8 prototype) as deprecated, replaced by the asc_squeeze_and_storeunalign series or the current same-name B16/B32 overloads; the API is not removed."
----
 # asc_storeunalign_postupdate (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:05:44.282Z pushedAt=2026-11-18T03:12:16.683Z nl=2 -->

@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Obtains the version information of the system memory management unit SMMU, facilitating version-specific processing at runtime."
-tag:
-  - roles: [query]
-dependencies: []
-version: ">=9.1.0"
-version_changes: []
----
 # asc_get_smmu_tag_version
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.621620+00:00 pushedAt=2026-11-16T02:10:57.980Z nl=2 -->

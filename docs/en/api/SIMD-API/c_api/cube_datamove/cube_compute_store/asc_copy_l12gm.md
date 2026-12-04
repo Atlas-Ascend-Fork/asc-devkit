@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Moves data from L1 Buffer to Global Memory by the number of consecutive data blocks, block length, and source/destination gap. Supports non-contiguous movement. Available only on Atlas A3 and Atlas A2 products."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: requires
-    condition: "When there is a data dependency with other instructions, a synchronization instruction must be inserted for serialization"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_copy_l12gm
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:17:47.114Z pushedAt=2026-11-18T08:15:34.304Z nl=2 -->

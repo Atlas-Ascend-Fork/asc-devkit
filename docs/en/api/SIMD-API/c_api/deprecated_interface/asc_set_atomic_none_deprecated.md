@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated atomic operation disable interface. Closes the atomic state after completing the atomic data movement configured by asc_set_atomic_add, asc_set_atomic_max, and asc_set_atomic_min. The replacement is asc_disable_dma_atomic."
-tag:
-  - roles: [data_movement_configuration]
-  - traits: [atomic]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_disable_dma_atomic.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_set_atomic_add.md
-    kind: related
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The interface is deprecated. Use asc_disable_dma_atomic, which has clearer semantics. The declaration starting from include/c_api/atomic/datamove_atomic.h:184 carries ASC_DEPRECATED(9.2.0, asc_disable_dma_atomic), and the CANN_9_2_0 deprecation table has the same source."
----
 # asc_set_atomic_none (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:46:17.185Z pushedAt=2026-11-18T03:12:16.654Z nl=2 -->

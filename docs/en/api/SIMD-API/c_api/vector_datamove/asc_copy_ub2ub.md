@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Moves data from UB to UB within Unified Buffer, providing two prototypes: contiguous movement by size and high-dimensional slicing movement by burst_count, burst_len, and DataBlock intervals. In contiguous mode, the upper limit of size is 65535 times 32 bytes."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must follow the storage unit description and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: requires
-    condition: "Insert synchronization instructions when data dependencies exist with other instructions"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_copy_ub2ub
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.104000+00:00 pushedAt=2026-11-16T02:10:59.519Z nl=2 -->

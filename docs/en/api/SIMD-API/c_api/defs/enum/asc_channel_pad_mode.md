@@ -1,22 +1,3 @@
----
-okftype: reference.enum
-description: "Enum of padding or compression modes that take effect per 32-byte channel block when moving data from GM to L1 Buffer, serving as the typed value of the pad_func_mode parameter of the asc_copy_gm2l1 high-dimensional split data movement interface. The EXPAND series inserts padding values, and the COMPACT series retains only the low-order valid region."
-tag:
-  - roles: [data_movement_configuration]
-  - traits: [datablock_granularity, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md
-    kind: related
-    condition: "This high-dimensional split data movement interface uses this enum as the pad_func_mode parameter"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md
-    kind: related
-    condition: "The left/right padding configured by this interface and the in-channel-block padding of this enum belong to different levels"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_padding.md
-    kind: related
-    condition: "The channel padding values in EXPAND mode are set by this interface"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_channel_pad_mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:08:54.706Z pushedAt=2026-11-18T08:15:34.387Z nl=2 -->

@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Converts float data to half. Provides 6 rounding modes (RINT/ROUND/FLOOR/CEIL/TRUNC/ODD). Includes two overloads: computation of the first n data elements and high-dimensional slicing computation."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "General address overlap constraints and 32-byte start address alignment requirements."
-version: ">=8.5.0"
-version_changes:
-  - since: "9.0.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "9.0.0 adds six public overloads distinguished by rounding mode: asc_float2half_rn/_rna/_rd/_ru/_rz/_ro (in the 8.5.0 header file, only the unsuffixed asc_float2half and legacy forms such as _a/_c/_f/_o/_r/_z existed). Six of the seven function names on this page are provided starting from 9.0.0."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location moved from include/c_api/vector_compute/vector_compute.h (9.1.0 and earlier) to include/c_api/vector_compute/compute/vector_convert.h (9.2.0 and later), consistent with the header file path in the description."
----
 # asc_float2half
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.782834+00:00 pushedAt=2026-11-16T02:10:58.531Z nl=2 -->

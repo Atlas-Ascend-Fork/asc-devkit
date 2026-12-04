@@ -1,36 +1,3 @@
----
-okftype: reference.enum
-description: "Enum of L2 cache management policies for data copied from GM to Unified Buffer or L1 Buffer. It is used by the configuration and query interfaces of vector data movement, cube copy-in that supports L2 configuration, and the scalar memory access path, distinguishing two policy categories: NORMAL enabled and NOTALLOC disabled."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_get_scalar_load_cache_mode.md
-    kind: related
-    condition: "This interface returns the current load policy represented by this enum"
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_set_scalar_cache_mode.md
-    kind: related
-    condition: "This interface sets the load policy of the scalar memory access path with this enum"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md
-    kind: related
-    condition: "This 3510 cube copy-in interface uses this enum to configure the L2 cache"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md
-    kind: related
-    condition: "The overload of this cube copy-in interface uses this enum to configure the L2 cache"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md
-    kind: related
-    condition: "This cube copy-in interface uses this enum to configure the L2 cache"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md
-    kind: related
-    condition: "This 3510 cube copy-in interface uses this enum to configure the L2 cache"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md
-    kind: related
-    condition: "This vector copy interface uses this enum to configure the L2 cache policy"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub.md
-    kind: related
-    condition: "This vector copy interface uses this enum to configure the L2 cache policy"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_load_l2_cache_mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:10:19.200Z pushedAt=2026-11-18T08:15:34.392Z nl=2 -->

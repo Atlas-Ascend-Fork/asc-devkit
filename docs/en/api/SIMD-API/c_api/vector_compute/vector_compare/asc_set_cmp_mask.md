@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Sets the Mask used for the asc_select operation. Reads the mask content from the Unified Buffer address. Must be used with asc_select. Supported only on the 2201 architecture."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_permute_sel/asc_select.md
-    kind: related
-    condition: "The description states that this mask is used for the asc_select operation."
-version: ">=8.5.0"
-version_changes: []
----
 # asc_set_cmp_mask
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.763848+00:00 pushedAt=2026-11-16T02:10:58.460Z nl=2 -->

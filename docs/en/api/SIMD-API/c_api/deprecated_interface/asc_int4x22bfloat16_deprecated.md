@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated implicit position type conversion interface that converts 4-bit signed integers packed in int4x2_t to bfloat16_t according to the mask. The four prototypes read source data by index 0 to 3 respectively. The replacement is the explicit quarter position overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of vector_int4x2_t and vector_bfloat16_t"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int4x22bfloat16.md
-    kind: replaced_by
-    condition: "Page containing the explicit quarter position overloads that replace the implicit position prototypes on this page"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The four implicit position prototypes (asc_int4x22bfloat16 and _v2, _v3, _v4) are marked as deprecated in include/c_api/reg_compute/reg_convert.h with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_int4x22bfloat16). The replacement is the current same-name overload that explicitly selects the position using the asc_position_quarter_mode quarter position value (the CANN_9_2_0 Release Notes line 61 states that this group of explicit quarter position overloads is newly added in 9.2.0). The deprecation does not cap the availability upper limit."
----
 # asc_int4x22bfloat16 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:53:48.826Z pushedAt=2026-11-18T03:12:16.563Z nl=2 -->

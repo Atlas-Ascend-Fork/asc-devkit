@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Introduces the Bank and Bank Group memory structure of the Cube-side L1 Buffer, L0A Buffer, and L0B Buffer, provides the capacity, number of Banks, row width, and address encoding bit-field division of each Buffer, and explains the read/write concurrency restrictions within the same Bank and the same Bank Group."
----
 # L1 Buffer, L0A Buffer/L0B Buffer Memory Structure
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:08:14.104Z pushedAt=2026-11-18T08:15:34.295Z nl=2 -->

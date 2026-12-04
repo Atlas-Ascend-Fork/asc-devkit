@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Sets the DEQSCALE quantization parameter registers. Provides an array form with sixteen groups of scale, offset, and sign_mode plus temporary buffer, a float three-parameter scalar form, and a half single-parameter form, for use by dequantization APIs such as int32 to half conversion."
-tag:
-  - roles: [configuration]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_deq_int322half.md
-    kind: related
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_deq_scale
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.890028+00:00 pushedAt=2026-11-16T02:10:58.887Z nl=2 -->

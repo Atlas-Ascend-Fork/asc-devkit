@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Interleaves two vector data registers in element order and stores them contiguously and aligned out to the Unified Buffer. A single store moves 2×VL, totaling 512 bytes, and masks are not supported. It provides three offset modes."
-tag:
-  - roles: [data_movement]
-  - operations: [interleave, store]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The main text describes vector data registers/mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: related
-    condition: "In address register offset mode, it must be called first to generate the offset"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: capability_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added int4b_t and vector_int4x2_t data overloads: CANN 9.1.0 Release Notes explicitly list asc_storealign_intlv as adding low-precision overloads, corresponding to int4b_t in the dtype list in the body."
----
 # asc_storealign_intlv
 
 <!-- md-trans-meta sourceCommit=cf83f96b5ed7be9d4192c3dc624907102dc19cc4 translatedAt=2026-11-16T01:40:03.315718+00:00 pushedAt=2026-11-16T02:10:57.206Z nl=2 -->

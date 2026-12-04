@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Gives the source of the M1 and M2 real-time coefficients when real-time quantization is combined with real-time ReLU: when not activated, both M1 and M2 take the quantization parameter; in Normal ReLU, M2 is set to 0 as the NORMAL coefficient. It also lists the parameter preparation entry points for Scalar, Vector, and the additional activation modes of 3510, according to 2201 and 3510."
----
 # Combination of Real-time Quantization and Real-time ReLU Scenarios
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:55:34.590Z pushedAt=2026-11-18T08:15:34.361Z nl=2 -->

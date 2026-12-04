@@ -1,34 +1,3 @@
----
-okftype: reference.api
-description: "Performs an atomic subtraction on a single element pointed to by address in Global Memory: subtracts the input scalar val from the old value at that address, writes the result back to the original address, and returns the old value before the operation; supports int32_t, uint32_t, float, int64_t, and uint64_t, and is supported only on Ascend 950PR&950DT products."
-tag:
-  - roles: [compute]
-  - operations: [subtract]
-  - traits: [atomic, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_dcci.md
-    kind: requires
-    condition: "When other cores or other paths access the same GM address through the cache, the corresponding Cache Line must be cleaned or invalidated"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_data_barrier.md
-    kind: requires
-    condition: "Ensure the execution order and data visibility of the related memory access operations"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: related
-    condition: "An alternative to asc_sync_wait for ensuring cross-pipeline execution order"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_pipe.md
-    kind: requires
-    condition: "When this API and a data movement instruction on PIPE_MTE2 or PIPE_MTE3 access the same GM address and the execution order affects the result, this synchronization must be inserted"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: related
-    condition: "An alternative to asc_sync_notify for ensuring cross-pipeline execution order"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "After the public header files were split by module, the path of this interface changed from c_api/scalar_compute/scalar_compute.h to c_api/atomic/scalar_atomic.h as written in the body; the 5 overloads, parameters, and return values remain unchanged."
----
 # asc_atomic_sub
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:41:09.311Z pushedAt=2026-11-18T08:15:34.182Z nl=2 -->

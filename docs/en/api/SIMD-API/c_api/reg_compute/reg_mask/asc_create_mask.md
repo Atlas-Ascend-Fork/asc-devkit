@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Generates a b8, b16, or b32 bit-width mask register according to the element position pattern specified by pat_mode, used to filter the elements that participate in subsequent Reg vector computation."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints of Reg vector computation C APIs and the upper limit on the number of mask registers"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, include/c_api/reg_compute/compute/reg_mask.h provides this API through object-like macro aliases (#define asc_create_mask_b8 pset_b8, asc_create_mask_b16 pset_b16, asc_create_mask_b32 pset_b32). In 9.0.0/9.1.0, the include contains only comment-form call examples and no annotatable declarations; therefore, the three identifiers on this page are shown as not written to the header in doc_overrides, and this page does not use an overload scope."
----
 # asc_create_mask
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.154458+00:00 pushedAt=2026-11-16T02:10:56.856Z nl=2 -->

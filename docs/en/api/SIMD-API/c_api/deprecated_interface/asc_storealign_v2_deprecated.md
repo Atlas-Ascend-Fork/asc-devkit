@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: the asc_storealign_pack_v2 form with addr_reg offset compresses the low 8 bits of the 32-bit elements selected by mask and moves them out to a 32-byte-aligned UB address. The offset must be pre-constructed with asc_update_addr_reg. It is recommended to use asc_storealign_pack_quarter instead."
-tag:
-  - roles: [data_movement]
-  - operations: [compression, store]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "The vector data register, mask register, and address register are defined according to their data type definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: requires
-    condition: "offset must be pre-constructed through this API"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/store/asc_storealign_pack_quarter.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires using this interface to express the quarter-width pack mode"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.2.0 deprecation table lists asc_storealign_pack_v2 and its postupdate form as deprecated, replaced by the asc_storealign_pack_quarter series; the form with addr_reg offset on this page remains available."
----
 # asc_storealign_pack_v2 (Address Register Offset, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:02:16.501Z pushedAt=2026-11-18T03:12:16.679Z nl=2 -->

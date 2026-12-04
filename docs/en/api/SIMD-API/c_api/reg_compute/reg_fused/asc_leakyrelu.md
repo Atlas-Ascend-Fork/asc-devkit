@@ -1,32 +1,3 @@
----
-okftype: reference.api
-description: "Reg fused activation API that performs Leaky ReLU on the source vector according to a mask. Positive values are output as-is, and non-positive values are multiplied by the scalar alpha. It provides both dst reference and function return value forms, supporting half and float. It takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [leaky_relu]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_leakyrelu__vf16_f16_vb"
-    scope_basis: resolved
-    note: "Added a function return value overload for half data: asc_leakyrelu(vector_half, half, vector_bool). Elements with mask 0 are set to 0 in the return value; based on line 54 of the CANN_9_2_0 Release Notes (adding function return value overloads for Reg fused and other APIs) and the first appearance of this declaration in upstream/9.2.0."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_leakyrelu__vf32_f32_vb"
-    scope_basis: resolved
-    note: "Added a function return value overload for float data: asc_leakyrelu(vector_float, float, vector_bool), added in the same batch as the half return value overload."
----
 # asc_leakyrelu
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.048463+00:00 pushedAt=2026-11-16T02:10:56.635Z nl=2 -->

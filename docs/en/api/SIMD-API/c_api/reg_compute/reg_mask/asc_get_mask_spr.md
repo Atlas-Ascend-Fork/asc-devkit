@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Reads the mask value from a special-purpose register and formats it according to the data type. In b16 mode, each bit is expanded to 2 bits; in b32 mode, each bit is expanded to 4 bits. The bits are assembled into a 256-bit mask register and returned."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_mask_config/asc_set_vector_mask.md
-    kind: related
-    condition: "The mask register is set by this API outside the VF scenario, and then obtained in the Reg scenario using this API"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location moved from include/c_api/reg_compute/reg_load.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_mask.h (starting from 9.2.0), consistent with the header file path in the body; the signature always remains parameterless and returns vector_bool."
----
 # asc_get_mask_spr
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.159523+00:00 pushedAt=2026-11-16T02:10:56.867Z nl=2 -->

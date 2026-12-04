@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Configures the stride, count, direction, and destination position parameters required for the left cube repeat mode in 3D img2col handling, supporting both per-parameter and bit-field struct forms, for use by asc_copy_l12l0a when f_matrix_ctrl is false."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
-    kind: configures
-    condition: "This configuration is used only when the f_matrix_ctrl parameter of the 3D handling is false"
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_l13d_repeat_direction.md
-    kind: requires
-    condition: "The per-parameter form requires passing this enum to select the M or K direction"
-  - path: docs/zh/api/SIMD-API/c_api/defs/union/asc_load3d_v2_config.md
-    kind: requires
-    condition: "The bit-field parameter form requires passing this struct"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_set_l13d_rpt__u16_u8_l13ddir_u16_u16"
-    scope_basis: resolved
-    note: "9.2.0 adds the parameterized overload asc_set_l13d_rpt(uint16_t repeat_stride, uint8_t repeat_times, asc_l13d_repeat_direction repeat_direction, uint16_t dst_stride_k, uint16_t dst_start_pos_m); 9.0.0 and 9.1.0 only have the asc_load3d_v2_config& bit-field form. Release Notes CANN_9_2_0 records that this parameterized overload supports both A2/A3 and 950PR&950DT, and the current @archs of the two included overloads are both 2201 3510."
----
 # asc_set_l13d_rpt
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:42:37.059Z pushedAt=2026-11-18T08:15:34.342Z nl=2 -->

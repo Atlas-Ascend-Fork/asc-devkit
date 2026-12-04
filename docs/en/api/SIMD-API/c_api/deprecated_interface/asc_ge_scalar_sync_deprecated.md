@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous comparison interface that determines element by element whether src is greater than or equal to the scalar value. The comparison result of each element occupies 1 bit and is written to dst. It is supported only on the 2201 architecture. Use asc_ge_scalar together with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Replaces the original synchronous wait semantics of this interface"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_ge_scalar.md
-    kind: replaced_by
-    condition: "Replaces the vector-scalar comparison capability of this interface; synchronization must be inserted separately"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Two overloads in include/c_api/composite/vector_compute_composite.h are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_ge_scalar and asc_sync). The body text now uses asc_ge_scalar plus asc_sync. The declarations are still retained in 9.3.0-beta.1, which is considered deprecated rather than removed, with no upper version limit set."
----
 # asc_ge_scalar_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:18:47.931Z pushedAt=2026-11-18T03:12:16.511Z nl=2 -->

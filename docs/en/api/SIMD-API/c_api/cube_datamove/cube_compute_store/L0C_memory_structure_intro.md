@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the equal-capacity storage structure of the L0C Buffer organized by Bank and Bank Group, provides the bit-field meanings of address encoding under two specifications: 128KB for the 2201 architecture and 256KB for the 3510 architecture, and points out the differences in C API addressing regarding result fractal alignment, move-out stride unit, and UnitFlag blocks."
----
 # L0C Buffer Memory Structure
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:23:29.873Z pushedAt=2026-11-18T08:15:34.312Z nl=2 -->

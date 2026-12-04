@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector absolute value synchronization interface that computes the absolute value of count half or float elements in the Unified Buffer element by element, where the destination element equals the absolute value of the source element. It is supported only on Atlas A2 and A3, and the replacement is asc_abs combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [absolute, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_arith/asc_abs.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The entire synchronous composite interface family has entered the deprecation period, and the replacement is asc_abs combined with asc_sync; both declarations at include/c_api/composite/vector_compute_composite.h:1593,1606 carry ASC_DEPRECATED(9.2.0)."
----
 # asc_abs_sync (deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:00:40.391Z pushedAt=2026-11-16T09:17:34.116Z nl=2 -->

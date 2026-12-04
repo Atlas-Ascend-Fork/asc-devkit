@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous interface for continuous transfer from UB to L1 Buffer. It performs synchronization after the transfer is complete, takes effect only on AIV, and returns directly when called by a non-AIV. The alternative is asc_copy_ub2l1 plus asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "the synchronization part of the alternative solution"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2l1.md
-    kind: replaced_by
-    condition: "the alternative non-sync interface declared in the body text"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Since 9.2.0, the include marker ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_copy_ub2l1 and asc_sync), and the body text provides the alternative solution; the declaration is retained, classified as deprecated rather than removed."
----
 # asc_copy_ub2l1_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:39:19.728Z pushedAt=2026-11-18T03:12:16.451Z nl=2 -->

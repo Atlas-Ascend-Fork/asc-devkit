@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Performs an atomic decrement on the uint32_t or uint64_t counter pointed to by address in Global Memory, reads the old value, writes val back when the old value is 0 or greater than val, otherwise writes back the old value minus 1, and the interface returns the old value before the decrement."
-tag:
-  - roles: [compute]
-  - operations: [subtract]
-  - traits: [atomic, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_dcci.md
-    kind: requires
-    condition: "Scalar atomic operations bypass the DCache. After reading and writing, call this interface to ensure consistency between GM and DCache."
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "In CANN_9_2_0, the public header files are split by module. The finest-grained public header file path for the interfaces on this page is migrated from c_api/scalar_compute/scalar_compute.h to c_api/atomic/scalar_atomic.h; the interface signature and the two unsigned integer overloads remain unchanged."
----
 # asc_atomic_dec
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:32:20.916Z pushedAt=2026-11-18T08:15:34.176Z nl=2 -->

@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Copies a cube from L1 Buffer to L0C Buffer as the initial value for cube multiply-add accumulation, supporting bfloat16_t, half, float, int32_t, uint32_t, and type combinations from float to half or bfloat16_t."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: related
-    condition: "L0C data as the c_matrix_source/c_matrix_init_val accumulation initial value"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_copy_l12l0c
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:05:47.717Z pushedAt=2026-11-18T08:15:34.292Z nl=2 -->

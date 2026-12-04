@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Broadcasts the highest element of the source vector data register to the positions selected by the mask in the destination register, zeroing the unselected positions; unlike asc_duplicate, it takes the highest element as the broadcast source."
-tag:
-  - roles: [compute]
-  - operations: [broadcast]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_broadcast/asc_duplicate.md
-    kind: related
-    condition: "The description compares and explains that the broadcast source elements of the two APIs differ."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "Synchronization is required when this API and adjacent Reg data movement APIs access the same Unified Buffer address with read-after-write or write-after-write dependencies."
-version: ">=9.2.0"
-version_changes: []
----
 # asc_duplicate_highest
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.586164+00:00 pushedAt=2026-11-16T02:10:55.781Z nl=2 -->

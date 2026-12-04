@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated implicit position type conversion interface that converts int32_t elements to uint16_t according to the mask and writes them to the even or odd index positions of the destination register, supporting saturation and non-saturating modes. The replacement is the explicit position parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of vector data registers and mask registers"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int322uint16.md
-    kind: replaced_by
-    condition: "The page containing the explicit position parameter overload that replaces the implicit position prototype on this page"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding mode and saturating/non-saturating mode description"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The four implicit position prototypes on this page (asc_int322uint16, asc_int322uint16_sat, asc_int322uint16_v2, asc_int322uint16_sat_v2) are marked as deprecated in include/c_api/reg_compute/reg_convert.h with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_int322uint16) respectively. The replacement is the same-name explicit position parameter overload (pass ASC_POSITION_EVEN or ASC_POSITION_ODD as the fourth parameter). Line 129 of the CANN_9_2_0 Release Notes states that the position suffix overloads enter the deprecation period, and deprecation does not impose an upper limit on availability."
----
 # asc_int322uint16 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:51:00.347Z pushedAt=2026-11-18T03:12:16.560Z nl=2 -->

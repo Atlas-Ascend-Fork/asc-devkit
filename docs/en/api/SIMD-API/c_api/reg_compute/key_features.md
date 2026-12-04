@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the key features of Reg vector computation: HardwareLoop encoding specifications, instruction dual-issue and VF fusion optimization, and data movement optimization suggestions for selecting load and store APIs by scenario."
----
 # Key Feature Description
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.290357+00:00 pushedAt=2026-11-16T02:10:55.404Z nl=2 -->

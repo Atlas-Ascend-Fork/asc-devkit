@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Converts half/bfloat16_t/float (same type) elements in the vector data register according to the mask using the 1:1 rule (element count and type unchanged), converting to the same src type, supporting both reference parameter and function return value output forms."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_rint
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.939506+00:00 pushedAt=2026-11-16T02:10:56.438Z nl=2 -->

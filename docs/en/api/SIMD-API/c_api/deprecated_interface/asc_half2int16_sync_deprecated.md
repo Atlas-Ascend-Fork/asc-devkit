@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous type conversion API that converts half data to int16_t using the RINT, ROUND, FLOOR, CEIL, or TRUNC rounding mode and writes the result to dst. It is supported only on the 2201 architecture. Use asc_half2int16 together with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Replaces the original synchronous wait semantics of this API"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_half2int16.md
-    kind: replaced_by
-    condition: "Replaces the capability of this API to convert to int16_t by rounding mode; synchronization must be inserted separately"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_half2int16_rna_sync, asc_half2int16_ru_sync, asc_half2int16_rd_sync, asc_half2int16_rn_sync, and asc_half2int16_rz_sync in include/c_api/composite/vector_compute_composite.h (starting from lines 1252-1304) are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_half2int16_* and asc_sync). The body text switches to the non-sync interface plus asc_sync. The 9.3.0-beta.1 declaration is still retained, being deprecated rather than removed."
----
 # asc_half2int16_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:27:43.332Z pushedAt=2026-11-18T03:12:16.523Z nl=2 -->

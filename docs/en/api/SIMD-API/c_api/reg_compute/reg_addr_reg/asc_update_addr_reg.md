@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Updates the address register addr_reg to support 1- to 4-dimensional iterative addressing. In the b8, b16, and b32 bit-width modes, it calculates the offset of each dimension in units of 1, 2, and 4 bytes respectively, for Reg load and store APIs to increment the Unified Buffer address in loops."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The text uses this to describe the addr_reg address register type"
-  - path: docs/zh/api/SIMD-API/c_api/deprecated_interface/asc_create_iter_reg_deprecated.md
-    kind: related
-    condition: "This API family replaces the deprecated asc_create_iter_reg_* and iter_reg types"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "The API family and type are uniformly renamed: the New Features section of the CANN 9.2.0 Release Notes states that addr_reg is used to store offsets, replacing the original iter_reg API family. The deprecated API table lists iter_reg and asc_create_iter_reg_b8/b16/b32 as renamed to addr_reg and asc_update_addr_reg_b8/b16/b32; this page describes the renamed new API family."
----
 # asc_update_addr_reg
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.471601+00:00 pushedAt=2026-11-16T02:10:55.626Z nl=2 -->

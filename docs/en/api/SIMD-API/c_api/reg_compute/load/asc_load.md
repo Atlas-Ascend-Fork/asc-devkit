@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "Loads VL-length data from the Unified Buffer at a dtype-aligned start address into a vector data register. The result can be output via a return value or a reference parameter. It is an easy-to-use load API."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadunalign.md
-    kind: related
-    condition: "Use the unaligned load API instead when performance is required"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_load
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.293889+00:00 pushedAt=2026-11-16T02:10:55.410Z nl=2 -->

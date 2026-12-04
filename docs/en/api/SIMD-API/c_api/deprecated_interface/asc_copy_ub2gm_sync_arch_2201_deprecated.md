@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous UB-to-GM copy interface that copies contiguous data by byte count and completes the synchronous wait before returning, for Atlas A3 and Atlas A2. The replacement is asc_copy_ub2gm plus asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "The synchronization part of the replacement"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "Synchronization instruction to insert when there is UB address overlap with other instructions"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "Synchronization instruction that must be inserted when there is UB address overlap with other instructions"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_2201.md
-    kind: replaced_by
-    condition: "The replacement non-synchronous interface declared in the body text"
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, the include marker ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_copy_ub2gm and asc_sync) is added, and the body text provides the replacement solution; the declaration is retained, so it is deprecated rather than removed, and the page does not set an upper availability limit."
----
 # asc_copy_ub2gm_sync (NPU architecture version 2201, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:37:17.393Z pushedAt=2026-11-18T03:12:16.448Z nl=2 -->

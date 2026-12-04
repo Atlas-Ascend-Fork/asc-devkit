@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "Configuration API family for setting the source and destination strides of each dimension in the five-dimensional data movement of asc_ndim_copy_gm2ub. It contains five functions, loop0 to loop4, where loop0 is the innermost loop and loop4 is the outermost loop. The stride unit is the number of elements, and the configuration must be completed before the data movement."
-tag:
-  - roles: [configuration]
-  - traits: [high_dimensional]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_pad_count.md
-    kind: requires
-    condition: "The number of padding elements for loop1 to loop4 is configured by this API"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_pad_value.md
-    kind: requires
-    condition: "In constant padding mode, the padding value must also be set"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_ndim_loop_stride
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.135922+00:00 pushedAt=2026-11-16T02:10:59.590Z nl=2 -->

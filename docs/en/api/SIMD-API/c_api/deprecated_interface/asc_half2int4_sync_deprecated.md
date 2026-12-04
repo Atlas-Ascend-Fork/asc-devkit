@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated sync type conversion interface that converts half data to int4 by RINT, ROUND, FLOOR, CEIL, or TRUNC rounding and writes the result to dst. It runs on PIPE_V and is supported only on the 2201 architecture. Use asc_half2int4 with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Replaces the original synchronous wait semantics of this interface."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_half2int4.md
-    kind: replaced_by
-    condition: "Replaces the capability of this interface to convert to int4 by rounding mode; synchronization must be inserted separately."
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_half2int4_sync and asc_half2int4_rn/rna/ru/rd/rz_sync in include/c_api/composite/vector_compute_composite.h (starting from lines 1096-1161) are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_half2int4* and asc_sync). The main text uses the non-sync interface plus asc_sync instead. The declaration is still retained in 9.3.0-beta.1, which is deprecation rather than removal."
----
 # asc_half2int4_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:31:16.559Z pushedAt=2026-11-18T03:12:16.528Z nl=2 -->

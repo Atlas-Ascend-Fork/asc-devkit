@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Configures the scaling coefficient used for the accompanying Scalar activation during L0C Buffer move-out. It takes effect only on AIC and is supported only by Ascend 950PR&950DT products. It must be called before the move-out interface is executed, and the Scalar mode must be selected in its activation mode parameter."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [relu]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: requires
-    condition: "Used when moving out to GM with relu_pre_mode set to SCALAR"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: requires
-    condition: "Used when moving out to L1 with relu_pre_mode set to SCALAR"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: requires
-    condition: "Used when moving out to UB with relu_pre_mode set to SCALAR"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md
-    kind: related
-    condition: "Scenario combination description when used together with accompanying quantization"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_relu.md
-    kind: related
-    condition: "Description page for the accompanying ReLU activation mode and its supporting configuration"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_set_l0c_copy_relu_alpha
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:54:00.383Z pushedAt=2026-11-18T08:15:34.357Z nl=2 -->

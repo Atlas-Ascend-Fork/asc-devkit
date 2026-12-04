@@ -1,37 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: the old parameter form of asc_copy_l0c2ub and its _sync overload under the 3510 architecture moves the matrix result from the L0C Buffer to UB, and can combine inline quantization, ReLU, channel splitting, dual-destination control, and Nz2ND or Nz2DN conversion. It is recommended to use the strongly-typed enum overload plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [conversion, store]
-  - traits: [quantization, rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires switching to the new overload with strongly-typed enum parameters plus asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_channel_para.md
-    kind: requires
-    condition: "The Nz2DN scenario requires pre-configuration of the source matrix stride"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config.md
-    kind: requires
-    condition: "Inline tensor quantization requires setting the quantization tensor start address first"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_nz_para.md
-    kind: requires
-    condition: "Before enabling Nz2ND or Nz2DN, format conversion parameters must be configured first"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_prequant.md
-    kind: requires
-    condition: "Inline scalar quantization requires setting quantization parameters first"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "When the destination address overlaps with other instructions, a synchronization instruction must be inserted for serialization"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this 3510 sync form with ASC_DEPRECATED(9.2.0). The Release Notes 9.2.0 deprecation table requires switching to the overload with strongly-typed enum parameters plus asc_sync; the interface has not been removed."
----
 # asc_copy_l0c2ub (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:59:59.287Z pushedAt=2026-11-18T03:12:16.420Z nl=2 -->

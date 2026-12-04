@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated overload without explicit position parameters, which converts a bfloat16_t vector to fp4x2_e2m1_t using five rounding modes (rn, rna, rd, ru, rz) and writes the result into the destination register in four parts by indexes 0 to 3."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162e2m1x2.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The overload that implicitly controls the destination write position through the interface suffix is deprecated. Use the current overload of the same name that explicitly passes asc_position_quarter_mode instead. All 20 declarations in include/c_api/reg_compute/reg_convert.h carry ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table has the same source."
----
 # asc_bfloat162e2m1x2 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:16:08.507Z pushedAt=2026-11-18T03:12:16.363Z nl=2 -->

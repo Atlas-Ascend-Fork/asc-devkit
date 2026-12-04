@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Introduces the auxiliary cube fractal format: on Ascend 950PR&950DT, the MX quantization scale cube scaleA must be arranged by Zz in L1 with an L0A_MX fractal of 16x2, and scaleB must be arranged by Nn with an L0B_MX fractal of 2x16, both using the fp8_e8m0_t data type; on Atlas A2/A3, the 4-of-2 sparse index cube is arranged by Zn, and the index encoding rules and related interface entry points are provided."
----
 # Auxiliary Cube Fractal Format Details
 
 <!-- npu="950" id1 -->

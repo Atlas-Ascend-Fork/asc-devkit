@@ -1,38 +1,3 @@
----
-okftype: reference.api
-description: "Broadcasts the lowest element of the source vector data register to the positions selected by the mask in the destination register, zeroing the unselected positions, and supports integer, half-precision, and floating-point types including fp8_e8m0_t."
-tag:
-  - roles: [compute]
-  - operations: [broadcast]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "Synchronization is required when this API and adjacent Reg data movement APIs access the same Unified Buffer address with read-after-write or write-after-write dependencies."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "9.2.0 adds an fp8_e8m0_t reference output overload (the 11 dtypes in 9.0.0/9.1.0 do not include fp8_e8m0_t; 9.2.0 increases the count to 12). Release Notes CANN_9_2_0 records that asc_duplicate and asc_duplicate_scalar add fp8_e8m0_t reference output overloads."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "9.2.0 adds function return value overloads for 12 dtypes (vector_<dtype> asc_duplicate(vector_<dtype> src, vector_bool mask)); 9.0.0/9.1.0 only have the reference output form. The current include has 24 declarations in total."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location is unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_broadcast.h (from 9.2.0), consistent with the header file path in the description."
----
 # asc_duplicate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.580648+00:00 pushedAt=2026-11-16T02:10:55.774Z nl=2 -->

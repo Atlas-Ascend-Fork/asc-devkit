@@ -1,14 +1,3 @@
----
-okftype: reference.api
-description: "Computes the number of consecutive bits that are the same as the sign bit, starting from the most significant value bit, in the binary representation of a signed 64-bit integer. Returns -1 when the input is -1 or 0; for other inputs, the return value falls between 0 and 62. Runs on the scalar pipeline."
-tag:
-  - roles: [compute]
-  - operations: [bit_manipulation]
-  - traits: [count_limited]
-dependencies: []
-version: ">=9.0.0"
-version_changes: []
----
 # asc_sflbits
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.442221+00:00 pushedAt=2026-11-16T02:10:57.448Z nl=2 -->

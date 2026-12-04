@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Performs a reduction to find the minimum value in the source vector register according to the mask. The result and the raw bit pattern of the index of the minimum value in the source are written to elements 0 and 1 of the destination register respectively, and the remaining elements are set to zero."
-tag:
-  - roles: [compute]
-  - operations: [minimum, reduction]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "In 9.2.0, six function return value overloads are added for the six dtypes of asc_reduce_min. In 9.0.0/9.1.0, only the reference output form that writes the result to dst is available. Currently, the include contains 6 reference output + 6 return value declarations for this name."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location is unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_reduce.h (from 9.2.0), consistent with the header file path in the body."
----
 # asc_reduce_min
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.250019+00:00 pushedAt=2026-11-16T02:10:57.080Z nl=2 -->

@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous conversion interface that converts count bfloat16_t elements in the Unified Buffer to float without rounding. Supported only on Atlas A2 and A3. The replacement is asc_bfloat162float combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [conversion, synchronization]
-  - traits: [widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_bfloat162float.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The composite sync interface is deprecated. Use asc_bfloat162float and asc_sync instead. The declaration in include/c_api/composite/vector_compute_composite.h carries ASC_DEPRECATED(9.2.0) and belongs to the deprecated_interface group."
----
 # asc_bfloat162float_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:17:58.381Z pushedAt=2026-11-18T03:12:16.365Z nl=2 -->

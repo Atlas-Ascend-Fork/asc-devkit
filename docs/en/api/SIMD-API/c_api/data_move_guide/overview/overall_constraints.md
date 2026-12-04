@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Summarizes the address alignment, capacity, parameter units, execution scope, and synchronization rules shared by data movement APIs. Provides the architectural baseline alignment and capacity limits of each storage unit on 3510 in a table, and describes the key points for checking address overlap and configuration status."
----
 # Overall Constraints
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.267323+00:00 pushedAt=2026-11-16T02:10:55.363Z nl=2 -->

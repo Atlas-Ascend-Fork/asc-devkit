@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "Truncates the low bits of the source register elements and packs them into the high half of the destination register. For a mask source, the low bit of every 2 bits is taken and packed. Both reference output and return value forms are supported."
-tag:
-  - roles: [compute]
-  - operations: [compression]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_pack_to_high
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.183040+00:00 pushedAt=2026-11-16T02:10:56.920Z nl=2 -->

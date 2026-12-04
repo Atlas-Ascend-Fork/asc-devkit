@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Parameterless query API that reads the read-only system virtual base address special register and returns it as int64_t. It is used to convert relative offsets into system virtual addresses within a kernel function, can be called in AIC and AIV contexts, and does not support pure SIMT compilation mode."
-tag:
-  - roles: [query]
-dependencies: []
-version: ">=9.1.0"
-version_changes: []
----
 # asc_get_sys_virtual_base
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.636183+00:00 pushedAt=2026-11-16T02:10:58.017Z nl=2 -->

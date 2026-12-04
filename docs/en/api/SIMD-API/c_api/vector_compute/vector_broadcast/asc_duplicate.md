@@ -1,14 +1,3 @@
----
-okftype: reference.api
-description: "Copies and fills a scalar value to the vector destination address. Provides two modes: contiguous computation of the first n data elements and non-contiguous high-dimensional slicing. Covers half, bfloat16, float, and 16-bit and 32-bit integer types."
-tag:
-  - roles: [data_initialization]
-  - operations: [fill]
-  - traits: [scalar_operand]
-dependencies: []
-version: ">=8.5.0"
-version_changes: []
----
 # asc_duplicate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.713084+00:00 pushedAt=2026-11-16T02:10:58.306Z nl=2 -->

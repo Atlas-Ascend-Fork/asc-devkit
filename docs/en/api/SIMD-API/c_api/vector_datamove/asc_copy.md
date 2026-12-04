@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Copies data from Unified Buffer to Unified Buffer within the Unified Buffer. Supports first-n data computation and high-dimensional slicing by repeat and DataBlock stride for four element types: int16_t, uint16_t, int32_t, and uint32_t. Requires 32-byte address alignment."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-version: ">=9.0.0"
-version_changes: []
----
 
 # asc_copy
 

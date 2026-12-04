@@ -1,34 +1,3 @@
----
-okftype: reference.type
-description: "Definition page for C API register types on Ascend 950PR&950DT: gives the VL and b8, b16, b32, b64 bit-width classification of vector data registers, the bit-by-bit meaning and setting method of the vector_bool mask register, the unaligned buffer usage of vector_load_unalign and vector_store_unalign, and the offset calculation and maximum count of the addr_reg address register."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign.md
-    kind: related
-    condition: "The aligned load interface supports addr_reg as offset input"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadunalign_pre.md
-    kind: related
-    condition: "Before loading from an unaligned address, you must first use this interface to initialize the unaligned register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: related
-    condition: "The address register addr_reg generates offsets within the loop through this interface family"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_mask/asc_create_mask.md
-    kind: related
-    condition: "The mask register can be created by mode through this interface"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The register type definitions were migrated into the finest-grained public header file c_api/defs/type.h along with the splitting of the C API public header files: in 9.0.0 and 9.1.0, each ref had no include/c_api directory, and the aliases were located in impl/c_api/instr_impl/npu_arch_3510/utils_impl/utils_type.h; line 87 of the \"Public Header Files\" section in the CANN_9_2_0 Release Notes states that the public header files are split by modules such as defs and reg_compute and switched to the finest-grained paths."
-  - since: "9.2.0"
-    kind: renamed
-    scope: "section:Address Register"
-    scope_basis: resolved
-    note: "The address register type was renamed from iter_reg to addr_reg (line 120 of the CANN_9_2_0 Release Notes, \"Address register type and initialization interface are uniformly renamed\", and line 56, \"The iteration offset parameter of the Reg load and store interfaces is migrated from iter_reg to addr_reg\"); the old name iter_reg is retained in include/c_api/defs/type.h as an alias marked with ASC_DEPRECATED, still pointing to addr_reg, with unchanged behavior."
----
 # Register Type Definition
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:16:31.885Z pushedAt=2026-11-18T08:15:34.414Z nl=2 -->

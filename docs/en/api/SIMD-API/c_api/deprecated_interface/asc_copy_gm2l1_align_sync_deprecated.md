@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous unaligned copy interface that pads non-32-byte-aligned data during GM-to-L1 Buffer copy and pads it in Normal, Compact, or left-right mode. The replacement is asc_copy_gm2l1_align used together with asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, synchronization]
-  - traits: [padding, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md
-    kind: constrained_by
-    condition: "When data_select_bit is true or the left-right padding mode is used, the padding value must be configured first"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The synchronous non-aligned copy interface is deprecated. Use asc_copy_gm2l1_align with asc_load_l2_cache_mode and additionally call asc_sync; all 10 declarations in include/c_api/composite/cube_datamove_composite.h carry ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table lists the corresponding _sync overloads."
----
 # asc_copy_gm2l1_align_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:28:24.078Z pushedAt=2026-11-18T03:12:16.384Z nl=2 -->

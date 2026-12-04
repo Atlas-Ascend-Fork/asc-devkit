@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Computes the element-wise minimum of two vector data registers according to a mask, writes the result to the destination data register or returns it as the function return value, and follows the sign semantics min(-0, +0) = -0."
-tag:
-  - roles: [compute]
-  - operations: [minimum]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "9.2.0 adds 9 function-return-value overloads for asc_min (including bfloat16_t); 9.0.0/9.1.0 only have reference-output forms; Release Notes CANN_9_2_0 explicitly lists asc_min in the API list for added function-return-value forms."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration is unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier; 9.0.0 also has a duplicate path in vector_reg/reg_compute.h) to include/c_api/reg_compute/compute/reg_arith.h (starting from 9.2.0)."
----
 # asc_min
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.529512+00:00 pushedAt=2026-11-16T02:10:55.709Z nl=2 -->

@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes Nz2DN format conversion: converts an Nz-format cube to DN format, provides block-by-block address conversion pseudocode and configurable parameters such as matrix_num, src_stride, dst_stride, and src_nz_fractal_stride. Only the Ascend 950PR&950DT products enable this through the enable_nz2dn of the copy-out interface."
----
 # NZ2DN
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:02:10.179Z pushedAt=2026-11-18T08:15:34.372Z nl=2 -->

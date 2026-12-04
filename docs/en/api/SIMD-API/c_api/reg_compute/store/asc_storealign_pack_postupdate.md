@@ -1,38 +1,3 @@
----
-okftype: reference.api
-description: "Compresses and moves vector or mask register data out to the Unified Buffer and automatically advances the destination address pointer after writing. In the vector scenario, compression is performed according to the mask; in the mask scenario, 1 bit is discarded every 1-bit interval."
-tag:
-  - roles: [data_movement]
-  - operations: [compression, store]
-  - traits: [post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The main text describes vector data registers/mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Destination pointer changed to pass-by-reference: CANN 9.1.0 Release Notes record that the Unified Buffer destination pointer parameter requiring automatic update in asc_storealign_pack_postupdate is corrected to a pointer reference, ensuring that the address change after the call is visible to the caller."
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added vector_bool output overload: CANN 9.1.0 Release Notes explicitly list asc_storealign_pack_postupdate as adding a vector_bool output overload, corresponding to the mask register movement mode in the body."
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Unified Buffer destination address changed to pass-by-reference: CANN 9.2.0 Release Notes again record that the Unified Buffer destination address of asc_storealign_pack_postupdate is changed to pass-by-reference, ensuring that the updated result can be written back to the caller."
----
 # asc_storealign_pack_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.333284+00:00 pushedAt=2026-11-16T02:10:57.232Z nl=2 -->

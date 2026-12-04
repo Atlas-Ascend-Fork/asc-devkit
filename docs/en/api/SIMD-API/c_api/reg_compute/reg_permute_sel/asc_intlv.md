@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Interleaves the elements of two source vector data registers or mask registers and writes them into two destination registers respectively. In mask mode, interleaving is performed at the bit-width granularity specified by the b8, b16, or b32 suffix. This API takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [interleave]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location was unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_permute_sel.h (starting from 9.2.0); this page has only the reference output form, with no return value overload additions or removals."
----
 # asc_intlv
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.176533+00:00 pushedAt=2026-11-16T02:10:56.907Z nl=2 -->

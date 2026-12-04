@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg bitwise AND floating-point overload. Performs bitwise AND on two vector data registers under mask control and writes the result to the destination register. Supports fp8_e4m3fn_t, fp8_e5m2_t, half, bfloat16_t, and float. Takes effect only on AIV."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_and]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_logic/asc_and.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The floating-point overload is deprecated; use the integer overload of the same bit width instead. In include/c_api/reg_compute/compute/reg_logic.h, all five declarations of fp8_e4m3fn_t, fp8_e5m2_t, half, bfloat16_t, and float carry ASC_DEPRECATED(9.2.0), same source as row 128 of the CANN_9_2_0 deprecated table."
----
 # asc_and (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:14:55.494Z pushedAt=2026-11-18T03:12:16.361Z nl=2 -->

@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "Moves ND data from Global Memory into the L1 Buffer on the AIC and converts it to Nz fractal layout. Supports 12 data types, L2 Cache policy enums, and SmallC0 mode. When d_value is not 32-byte aligned, the destination is automatically zero-padded."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, layout_transform]
-  - traits: [aligned_transfer, datablock_granularity, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_nz_para.md
-    kind: requires
-    condition: "Before calling, the Nz destination cube stride and the ND cube transfer count must be configured."
-version: ">=9.2.0"
-version_changes: []
----
 # asc_copy_gm2l1_nd2nz (NPU Architecture Version 3510)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:33:38.429Z pushedAt=2026-11-18T08:15:34.259Z nl=2 -->

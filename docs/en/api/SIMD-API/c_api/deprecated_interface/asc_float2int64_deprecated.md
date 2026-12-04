@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated float-to-int64_t register interface that combines RINT, ROUND, FLOOR, CEIL, or TRUNC rounding with saturation mode. Because the source and destination operand types have a bit-width ratio of 1:2, input data is read by even index or _v2 odd index. The replacement is the explicit position parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_float2int64.md
-    kind: replaced_by
-    condition: "The explicit position parameter overload replaces the deprecated prototypes with position suffixes"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: requires
-    condition: "Configure the ctrl register before enabling saturation or non-saturation mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The entire family of prototypes that use only the source, destination, and mask parameters with a position suffix to control the read position entered the deprecation period starting from 9.2.0. The include header annotates the rn/rna/rd/ru/rz overloads and their _sat and _v2 overloads one by one with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_float2int64_<mode>). The CANN_9_2_0 Release Notes deprecation table lists the Reg type conversion position suffix overloads. The interface is retained and not removed."
----
 # asc_float2int64 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:13:16.641Z pushedAt=2026-11-18T03:12:16.503Z nl=2 -->

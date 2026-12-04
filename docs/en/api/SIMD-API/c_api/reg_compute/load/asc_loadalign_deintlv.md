@@ -1,36 +1,3 @@
----
-okftype: reference.api
-description: "Reads data of 2x VL length from a 32-byte aligned address in the UB, writes even-indexed elements to dst0 and odd-indexed elements to dst1, and supports three load modes: no offset, immediate offset, and address register offset. For the latter, first use asc_update_addr_reg to generate the offset register."
-tag:
-  - roles: [data_movement]
-  - operations: [deinterleave, load]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and address register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints of Reg vector compute C APIs and UB capacity constraints"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: requires
-    condition: "The address register offset load mode requires calling this API first to generate addr_reg"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: requires
-    condition: "Insert this synchronization instruction when there is a data dependency with other instructions"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added int4b_t data overload: the actual types of dst0 and dst1 are vector_int4x2_t, and src is __ubuf__ int4b_t*. This overload first appears in upstream/9.1.0 (not in 9.0.0-beta.1/9.0.0), consistent with Release Notes 9.1.0 'asc_loadalign_deintlv adds int4b_t and vector_int4x2_t overloads'."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added an offset overload based on addr_reg, forming the address register offset load mode. The offset unit is the number of elements. b8/b16/b32 indicate 1/2/4 bytes per element respectively. Before the call, use asc_update_addr_reg to generate this register (in upstream, this overload declaration first appears in 9.2.0 and is absent in 9.1.0)."
----
 # asc_loadalign_deintlv
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.344553+00:00 pushedAt=2026-11-16T02:10:55.485Z nl=2 -->

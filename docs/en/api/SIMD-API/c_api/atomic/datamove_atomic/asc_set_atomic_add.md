@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Enables atomic accumulation for subsequent data movement whose destination address is Global Memory: sums with the existing data in GM and writes back. The accumulation type is selected by six parameterless prototypes: int8, int16, int32, float16, bfloat, and float, and must be consistent with the subsequent movement; it takes effect only for MTE3 and Fixpipe movement, scalar writes to GM are not affected, and it can be disabled with asc_disable_dma_atomic."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [add]
-  - traits: [atomic]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_disable_dma_atomic.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/atomic/key_features.md
-    kind: related
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "section:function prototype"
-    scope_basis: resolved
-    note: "asc_set_atomic_add_int8, asc_set_atomic_add_int16, and the old name asc_set_atomic_add_int have been available on Ascend 950PR&950DT (3510) since 9.1.0: upstream/9.1.0's impl/c_api/instr_impl/npu_arch_3510/atomic_impl.h adds the definitions of the three, and the public header file also promotes them out of the architecture-specific branch; Atlas A2/A3 (2201) has declared them since 9.0.0, and the Release Notes 9.1.0 enhancement section also lists these three interfaces."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:function prototype"
-    scope_basis: resolved
-    note: "Added asc_set_atomic_add_int32(), which uses an explicit data type suffix to replace asc_set_atomic_add_int() marked deprecated since 9.2.0; both perform int32_t atomic accumulation, and the old name is decorated with ASC_DEPRECATED(9.2.0, ...) in the header file but is still retained."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration is moved from include/c_api/atomic/atomic.h to the module-split include/c_api/atomic/datamove_atomic.h; the header file path c_api/atomic/datamove_atomic.h marked in the body is exactly the path after 9.2.0."
----
 # asc_set_atomic_add
 
 <!-- md-trans-meta sourceCommit=b31f8bdaed16db5f3a14393c0665e0940dcd6f52 translatedAt=2026-11-16T09:21:36.281Z pushedAt=2026-11-18T08:15:34.166Z nl=2 -->

@@ -1,12 +1,3 @@
----
-okftype: reference.api
-description: "Gets the actual physical address on-chip based on an offset, used for debugging, address derivation, or tiling address calculation scenarios."
-tag:
-  - roles: [query]
-dependencies: []
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_phy_buf_addr
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.613095+00:00 pushedAt=2026-11-16T02:10:57.942Z nl=2 -->

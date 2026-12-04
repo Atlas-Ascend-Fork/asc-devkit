@@ -1,6 +1,3 @@
----
-okftype: reference.index
----
 # Mmad Computation
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:08:11.870Z pushedAt=2026-11-18T08:15:34.217Z nl=2 -->

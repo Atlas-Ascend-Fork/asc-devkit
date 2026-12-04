@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "C API that implements 16 by 16 two-dimensional matrix data block transpose. It supports int16_t and uint16_t data types, requires dst and src start addresses to be 32-byte aligned, and has pipeline type PIPE_V."
-tag:
-  - roles: [data_movement]
-  - operations: [transpose]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address overlap constraints, see the general address overlap constraints section on this page."
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_transpose
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.947906+00:00 pushedAt=2026-11-16T02:10:59.132Z nl=2 -->

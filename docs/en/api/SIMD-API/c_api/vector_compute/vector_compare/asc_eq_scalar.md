@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Compares vector elements with a scalar element-wise for equality. The result is written to the destination address at 1 bit per element. Covers half, int32, and float. Supported only on the 2201 architecture."
-tag:
-  - roles: [compute]
-  - operations: [comparison]
-  - traits: [scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: related
-    condition: "The main text references the general address overlap constraint accordingly."
-version: ">=9.0.0"
-version_changes: []
----
 
 # asc_eq_scalar
 

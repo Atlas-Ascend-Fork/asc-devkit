@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector add plus ReLU synchronous interface. It first sums two source vectors element-wise, then compares the result with 0 and takes the larger value, and supports destination type conversion combinations. It is supported only on Atlas A2 and A3. The replacement is asc_add_relu used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [add, relu, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_add_relu.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The composite synchronous interface family is deprecated as a whole; use asc_add_relu and asc_sync in separate calls instead. All 6 declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_add_relu_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:14:04.996Z pushedAt=2026-11-18T08:20:52.056Z nl=2 -->

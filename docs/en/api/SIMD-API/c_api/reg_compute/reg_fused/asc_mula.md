@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Reg fused multiply-add API that performs element-wise multiplication of two source vectors according to a mask, accumulates the result into the destination vector data register, and writes the result back to dst, supporting signed and unsigned integers, half, bfloat16_t, and float. It takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [fused_multiply_add]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_mula
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.064501+00:00 pushedAt=2026-11-16T02:10:56.668Z nl=2 -->

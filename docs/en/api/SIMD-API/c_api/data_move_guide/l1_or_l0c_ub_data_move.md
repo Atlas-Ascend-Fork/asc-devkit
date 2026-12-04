@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the three on-chip unidirectional paths of 3510: UB to L1, L1 to UB, and L0C to UB. Provides the parameters, DataBlock units, dual-destination splitting constraints of asc_copy_ub2l1, asc_copy_l12ub, and asc_copy_l0c2ub, as well as the inter-core synchronization requirements between AI Cube and AI Vector."
----
 # L1/L0C and UB Data Movement
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.252795+00:00 pushedAt=2026-11-16T02:10:55.339Z nl=2 -->

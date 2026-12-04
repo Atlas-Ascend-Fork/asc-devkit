@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Reads contiguous data from UB at the corresponding granularity, performs 2x upsampling, and loads it into a vector or mask register. Each element is repeated twice in a vector register, and each bit is repeated twice in a mask register. After the load, the source pointer is automatically updated by offset."
-tag:
-  - roles: [data_movement]
-  - operations: [broadcast, load]
-  - traits: [post_update]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers and mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "UB source pointer parameter changed to pass-by-reference: CANN 9.1.0 Release Notes record that in Post Update APIs such as asc_loadalign_upsample_postupdate, the UB source pointer parameter that requires automatic update is corrected to a pointer reference, ensuring that the address change after the call is visible to the caller (corresponding to the __ubuf__ <dtype>*& src and __ubuf__ uint32_t*& src forms in the body)."
----
 # asc_loadalign_upsample_postupdate
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.418710+00:00 pushedAt=2026-11-16T02:10:55.578Z nl=2 -->

@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated implicit location overload that converts a bfloat16_t source vector to int32_t by mask, covering the five rounding modes rn, rna, rd, ru, rz combined with saturation, non-saturation, and even/odd index. Use the explicit location parameter overload instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode, saturation_mode, widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162int32.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: constrained_by
-    condition: "When using saturation or non-saturation mode, the ctrl register must be configured first"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The overloads that control the read position via the interface suffix are deprecated, including the combination of the _v2 position suffix and the _sat saturation suffix; the 20 declarations in include/c_api/reg_compute/reg_convert.h:20299-20416 all carry ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table has the same source."
----
 # asc_bfloat162int32 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:20:13.201Z pushedAt=2026-11-18T03:12:16.370Z nl=2 -->

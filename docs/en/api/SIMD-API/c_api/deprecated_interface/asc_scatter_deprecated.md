@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg scatter overload with the old parameter order, which scatters source vector register elements into the Unified Buffer by index. It includes nine type groups from int8_t to float. The replacement is the overload with the same name that places the destination address first and the source register last."
-tag:
-  - roles: [compute]
-  - operations: [scatter]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/scatter/asc_scatter.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The nine overloads that place the source vector register first and the destination UB address last are deprecated. Use the overload with the same name that places the destination UB address first and the source vector register last instead (only the parameter order is adjusted; the supported data types remain unchanged). All nine declarations in include/c_api/reg_compute/scatter/ub_scatter.h carry ASC_DEPRECATED(9.1.0), and the CANN_9_1_0 deprecation table has the same source."
----
 # asc_scatter (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:43:09.302Z pushedAt=2026-11-18T03:12:16.648Z nl=2 -->

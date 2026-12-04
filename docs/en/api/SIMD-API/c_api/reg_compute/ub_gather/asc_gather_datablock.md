@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Reg vector gather API: given a UB base address and an index vector register, gathers the corresponding data blocks into the destination vector register at DataBlock (32-byte) granularity, where only the first 8 elements of index are valid, provides both mask-controlled and unmasked forms, and takes effect only on the AI Vector."
-tag:
-  - roles: [data_movement]
-  - operations: [gather]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "Vector data registers and mask registers are defined according to their data types"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints of Reg vector computation C APIs follow their overview page"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_gather_datablock__Rvi4x2_PUi4x2_vu32_vb@3510"
-    scope_basis: resolved
-    note: "Release Notes 9.1.0 records newly added int4b_t overloads and a uint64_t overload that does not require a mask parameter (corresponding to asc_gather_datablock__Rvu64_PUu64_vu32); this event locates the int4b_t masked form, and the unmasked forms added in the same batch are shown in the unmasked prototype table"
----
 # asc_gather_datablock
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.409281+00:00 pushedAt=2026-11-16T02:10:57.373Z nl=2 -->

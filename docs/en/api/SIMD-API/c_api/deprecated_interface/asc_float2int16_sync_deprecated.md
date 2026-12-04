@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated float-to-int16_t sync interface that converts a float vector to int16_t using the RINT, ROUND, FLOOR, CEIL, or TRUNC rounding mode and waits for PIPE_V. The alternative is the corresponding non-sync interface used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-sync interface, call asc_sync to complete synchronization."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_float2int16.md
-    kind: replaced_by
-    condition: "The non-sync conversion interface replaces the sync interface on this page."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks the five synchronous overloads rn/rna/rd/ru/rz individually with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_float2int16_<mode> and asc_sync); the CANN_9_2_0 Release Notes deprecation table covers this class of *_sync composite interfaces; the interfaces are retained and available only on 2201."
----
 # asc_float2int16_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:11:33.820Z pushedAt=2026-11-18T03:12:16.499Z nl=2 -->

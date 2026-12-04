@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated offset-free aligned load interface that loads data from Unified Buffer in an aligned manner and processes it in three modes: UNPACKV2, BRCV2, and BRCV3. The user must update the source address manually. It provides 32 prototypes distinguished by data type, and its replacement is a semantically named new interface."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of vector data registers and address registers"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign_brc_datablock.md
-    kind: replaced_by
-    condition: "Replacement for the BRCV2 load mode"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign_brc_elem2datablock.md
-    kind: replaced_by
-    condition: "Replaces BRCV3 load mode"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign_unpack4.md
-    kind: replaced_by
-    condition: "Replaces UNPACKV2 load mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The 32 prototypes on this page are marked by mode in include/c_api/reg_compute/load/loadalign.h with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_loadalign_unpack4), ASC_DEPRECATED(9.2.0, 2027/09/07, asc_loadalign_brc_datablock), and ASC_DEPRECATED(9.2.0, 2027/09/07, asc_loadalign_brc_elem2datablock); line 121 of the CANN_9_2_0 Release Notes lists asc_loadalign_brc_v2, brc_v3, and unpack_v2 in the deprecation and replacement table; deprecation does not cap the availability upper limit."
----
 # asc_loadalign (No Offset, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:07:28.881Z pushedAt=2026-11-18T03:12:16.590Z nl=2 -->

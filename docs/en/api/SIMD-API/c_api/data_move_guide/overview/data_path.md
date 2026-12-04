@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Based on the AI Core hierarchical storage, compares the data path changes between 2201 and 3510, lists the data movement APIs available on 3510 by source, destination storage unit, and hardware pipeline, and provides a comparison of the address space and usage of each storage unit."
----
 # Data Path
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.262322+00:00 pushedAt=2026-11-16T02:10:55.353Z nl=2 -->

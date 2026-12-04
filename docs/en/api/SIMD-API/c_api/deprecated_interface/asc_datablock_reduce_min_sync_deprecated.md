@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous DataBlock minimum reduction interface that takes the minimum value of elements within each 32-byte data block. The replacement is asc_datablock_reduce_min combined with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [minimum, reduction]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "generic address overlap constraint"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "The synchronization part of the replacement"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_datablock_reduce_min.md
-    kind: replaced_by
-    condition: "The replacement non-synchronous interface declared in the body"
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Since 9.2.0, include marks ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_datablock_reduce_min and asc_sync); the declaration is retained, and it is deprecated rather than removed."
----
 # asc_datablock_reduce_min_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:42:57.549Z pushedAt=2026-11-18T03:12:16.458Z nl=2 -->

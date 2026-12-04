@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the bidirectional GM and UB paths: contiguous, high-dimensional slicing, unaligned prototypes, and the parameter units and padding behavior of five-dimensional NDDMA from GM to UB, and provides PIPE_MTE2/MTE3 synchronization, UB source and destination address alignment, and access range calculation requirements."
----
 # GM and UB Data Movement
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.237904+00:00 pushedAt=2026-11-16T02:10:55.314Z nl=2 -->

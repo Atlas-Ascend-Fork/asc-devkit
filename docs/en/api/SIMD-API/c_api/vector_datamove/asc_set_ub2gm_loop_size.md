@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Configuration API for setting the iteration counts of the two loops in the loop data movement mode of asc_copy_ub2gm_align. Both loop1_size and loop2_size are uint32_t and range from 0 to 2 to the power of 21 minus 1. They must be reset to 1 after the task ends to avoid affecting the next data movement."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ub2gm_loop1_stride.md
-    kind: requires
-    condition: "Loop movement requires configuring the inner loop stride simultaneously"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ub2gm_loop2_stride.md
-    kind: requires
-    condition: "Loop movement requires configuring the outer loop stride simultaneously"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_ub2gm_loop_size
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.156152+00:00 pushedAt=2026-11-16T02:10:59.641Z nl=2 -->

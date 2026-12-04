@@ -1,14 +1,3 @@
----
-okftype: reference.api
-description: "Counts the number of bits with value 1 in the binary representation of a 64-bit unsigned integer and returns an integer count between 0 and 64. Runs on the scalar pipeline, where data dependencies within the same pipeline are guaranteed by instruction order."
-tag:
-  - roles: [compute]
-  - operations: [bit_manipulation]
-  - traits: [count_limited]
-dependencies: []
-version: ">=9.0.0"
-version_changes: []
----
 # asc_popc
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.434701+00:00 pushedAt=2026-11-16T02:10:57.431Z nl=2 -->

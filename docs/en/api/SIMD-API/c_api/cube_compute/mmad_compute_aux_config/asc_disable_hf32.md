@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Disables the HF32 mode of Mmad computation so that float data in the L0A Buffer and L0B Buffer is not rounded before participating in cube multiply-accumulate, restoring direct FP32 computation; it must be called before asc_mmad execution, is mutually exclusive with asc_enable_hf32, and takes effect only on AIC."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: constrained_by
-    condition: "Must be called before the cube multiply-accumulate instruction executes"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_enable_hf32.md
-    kind: related
-    condition: "The effect is opposite; the two do not take effect at the same time. To enable HF32, use the other interface instead"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_key_features/HF32.md
-    kind: related
-    condition: "Description of the HF32 format, rounding mode, and precision impact"
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_disable_hf32 replaces asc_set_fp32_mode, which was deprecated in 9.2.0: both implementations clear bit 46 (HF32_MODE_BIT) of the control register, both signatures take no parameters and return nothing, and the semantics are unchanged; this is based on the impl comparison and ASC_DEPRECATED(9.2.0, ..., asc_disable_hf32)."
----
 # asc_disable_hf32
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:09:21.661Z pushedAt=2026-11-18T08:15:34.218Z nl=2 -->

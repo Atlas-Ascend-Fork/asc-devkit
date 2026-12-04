@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated FP4 conversion interface: reads the fp4x2_e1m2_t source operand in four parts by index 0 to 3 and converts them to bfloat16_t. The prototype without explicit position parameter is deprecated, and the replacement is the explicit position parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "vector data register and mask register definition"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_e1m2x22bfloat16.md
-    kind: replaced_by
-    condition: "explicit position parameter overload replaces the deprecated prototype without position parameter"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The prototype without explicit position parameters and the _v2/_v3/_v4 position suffix forms entered the deprecation period starting from 9.2.0. The include header marks all 4 overloads with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_e1m2x22bfloat16); the CANN_9_2_0 Release Notes deprecation table describes the Reg type conversion position suffix overloads in the same entry; the interface is retained and not removed."
----
 # asc_e1m2x22bfloat16 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:48:24.119Z pushedAt=2026-11-18T03:12:16.466Z nl=2 -->

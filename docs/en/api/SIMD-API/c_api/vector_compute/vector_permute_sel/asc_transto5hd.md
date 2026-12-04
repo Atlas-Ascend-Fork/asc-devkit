@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "API family for NCHW to NC1HWC0 data format conversion, which can also be used for two-dimensional matrix data block transpose. It is divided into b8, b16, and b32 prototypes by data bit width, processes 512 bytes, that is, 16 DataBlocks, per Repeat, and has pipeline type PIPE_V."
-tag:
-  - roles: [data_movement]
-  - operations: [layout_transform]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For address alignment, address overlap, and repeatStride descriptions, see the corresponding sections on this page"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_permute_sel/asc_set_va_reg.md
-    kind: requires
-    condition: "The dst/src address registers must first be associated with address sequences through this API"
-  - path: docs/zh/guide/technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md
-    kind: related
-    condition: "NCHW and NC1HWC0 data format description"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_transto5hd_b8, asc_transto5hd_b16, and asc_transto5hd_b32 are converted from macro form to formal function declarations and added to the public header file (function implementations moved into impl/c_api/memory_base_impl/vector_permute_sel_intf_impl.h, and declarations entered the finest-grained public header file include/c_api/vector_compute/compute/vector_permute_sel.h); based on CANN_9_2_0 Release Notes line 31 \"formally added to the public header file\" and the first appearance of uncommented function declarations in upstream/9.2.0."
----
 # asc_transto5hd
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.952120+00:00 pushedAt=2026-11-16T02:10:59.147Z nl=2 -->

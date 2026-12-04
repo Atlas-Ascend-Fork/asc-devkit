@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg position suffix prototype description. Selects even or odd index elements of the half source register based on the interface suffix and converts them to float written to the destination register according to the mask. Use the explicit position parameter overload of asc_half2float instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body text explains vector data registers and mask registers based on this."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_half2float.md
-    kind: replaced_by
-    condition: "Use the overload with the ASC_POSITION_EVEN or ASC_POSITION_ODD explicit position parameter to replace the position suffix prototype."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The position suffix prototypes asc_half2float__Rvf32_vf16_vb (lines 19637-19648) and asc_half2float_v2__Rvf32_vf16_vb (lines 22750-22761) in include/c_api/reg_compute/reg_convert.h are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_half2float), replaced by overloads with an explicit position parameter; the explicit position versions (asc_half2float__Rvf32_vf16_vb_icposeven/icposodd) are retained, so this is a deprecation rather than a removal."
----
 # asc_half2float (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:24:17.351Z pushedAt=2026-11-18T03:12:16.521Z nl=2 -->

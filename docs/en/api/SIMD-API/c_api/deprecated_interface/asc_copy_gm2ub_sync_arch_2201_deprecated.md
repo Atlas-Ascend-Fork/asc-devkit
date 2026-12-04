@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: Under the 2201 architecture, asc_copy_gm2ub_sync synchronously moves GM data into UB using dst, src, and the byte count, with implicit sync wait. When moving the first n data items, the move size must be 32-byte aligned. It is recommended to use the non-synchronous asc_copy_gm2ub together with asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The space size and alignment requirements of each storage unit follow its storage unit description"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles the sync wait in the alternative approach"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "When the UB address overlaps with other instructions, a sync instruction must be inserted for serialization"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "When the UB address overlaps with other instructions, insert a sync instruction to serialize them"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_2201.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-sync interface and explicitly call asc_sync"
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this sync interface with ASC_DEPRECATED(9.2.0). The replacement path is the non-sync asc_copy_gm2ub plus asc_sync; the interface has not been removed."
----
 # asc_copy_gm2ub_sync (NPU Architecture Version 2201, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:49:00.838Z pushedAt=2026-11-18T03:12:16.405Z nl=2 -->

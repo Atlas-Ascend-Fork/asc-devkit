@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: On the 3510 architecture, asc_set_l0c2gm_relu_alpha uses a 64-bit config to set the M2 value of Scalar ReLU in the RELU_ALPHA register, where bits 31:13 and 63:45 correspond to ReLU_PRE and ReLU_POST respectively. It is recommended to use asc_set_l0c_copy_relu_alpha instead."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: configures
-    condition: "The alpha value is consumed by this store-out interface during inline Scalar ReLU"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires replacing the uint64_t config with asc_set_l0c_copy_relu_alpha, which uses a float scalar parameter"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The Release Notes 9.2.0 deprecation table lists asc_set_l0c2gm_relu_alpha as deprecated, and the replacement interface changes the uint64_t config to a float scalar. The prototype on this page is still retained, meaning it is deprecated rather than removed."
----
 # asc_set_l0c2gm_relu_alpha (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:53:55.638Z pushedAt=2026-11-18T03:12:16.666Z nl=2 -->

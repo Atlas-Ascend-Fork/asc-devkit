@@ -1,24 +1,3 @@
----
-okftype: reference.enum
-description: "Enum for the L2 Cache policy when data is copied from the Unified Buffer or L0C Buffer to GM. It is used by the configuration and query interfaces of vector copy, cube copy-out with L2 configuration support, and the scalar memory access path. It includes three NORMAL policies and NOTALLOC_CLEAN."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_get_scalar_store_cache_mode.md
-    kind: related
-    condition: "This interface returns the current store policy represented by this enum"
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_set_scalar_cache_mode.md
-    kind: related
-    condition: "This interface sets the store policy of the scalar memory access path using this enum"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: related
-    condition: "This 3510 cube copy-out interface configures the L2 Cache using this enum"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md
-    kind: related
-    condition: "This vector data movement interface uses this enum to configure the store-side L2 Cache policy"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_store_l2_cache_mode
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:13:41.122Z pushedAt=2026-11-18T08:15:34.403Z nl=2 -->

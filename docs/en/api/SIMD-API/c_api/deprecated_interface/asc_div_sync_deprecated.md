@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated vector division synchronous interface that computes src0 divided by src1 element-wise for half or float vectors and waits for PIPE_V to complete. The replacement is asc_div used together with asc_sync. Note the division by zero error and 32-byte address alignment when using it."
-tag:
-  - roles: [compute]
-  - operations: [divide]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-synchronous interface, call asc_sync to complete synchronization."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_arith/asc_div.md
-    kind: replaced_by
-    condition: "The non-synchronous division interface replaces the synchronous interface on this page."
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks both the half and float overloads with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_div and asc_sync); the CANN_9_2_0 Release Notes deprecation table lists this type of *_sync composite interface; deprecation does not restrict the available scope, and Atlas A2/A3 can still use it."
----
 # asc_div_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:46:37.051Z pushedAt=2026-11-18T03:12:16.463Z nl=2 -->

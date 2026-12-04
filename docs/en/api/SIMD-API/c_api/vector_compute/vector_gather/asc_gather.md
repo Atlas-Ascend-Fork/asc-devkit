@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Gathers source vector elements into the destination vector according to the byte offsets given by src_offset. Supports seven types: int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, and float, and provides two forms: first n elements and high-dimensional slicing."
-tag:
-  - roles: [data_movement]
-  - operations: [gather]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Must comply with the general address overlap constraints"
-version: ">=9.0.0"
-version_changes: []
----
 
 # asc_gather
 

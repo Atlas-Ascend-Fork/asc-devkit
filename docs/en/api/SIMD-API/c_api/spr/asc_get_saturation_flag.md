@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Queries whether saturation is currently enabled by saturation mode type and returns a Boolean result. In CAST mode, whether saturation actually takes effect must also be determined in combination with the saturation strategy."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_saturation_mode.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_flag.md
-    kind: related
-    condition: "Used together with the setting API for readback"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_get_saturation_flag
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.469316+00:00 pushedAt=2026-11-16T02:10:57.579Z nl=2 -->

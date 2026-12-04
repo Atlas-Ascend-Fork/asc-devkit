@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Computes the element-wise difference of two vector data registers according to a mask, supporting both a no-borrow output form and a with-borrow output form; the latter additionally writes the two's complement addition carry to the destination mask register."
-tag:
-  - roles: [compute]
-  - operations: [subtract]
-  - traits: [elementwise, supports_carry_output]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: requires
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints for Reg vector computation C APIs"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_arith/asc_subc.md
-    kind: related
-    condition: "The applicable scenario for the output carry in the description requires referring to this API with input borrow."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "9.2.0 adds nine function return value overloads for subtraction without a borrow output (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t/half/bfloat16_t/float); 9.0.0/9.1.0 only have the reference output form. The subtraction with a borrow output (vector_bool& carry first) has no return value form, and the include always contains two reference output declarations for int32_t/uint32_t. The Release Notes CANN_9_2_0 list includes asc_sub."
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration location is unified from include/c_api/reg_compute/reg_vector.h (9.1.0 and earlier) to include/c_api/reg_compute/compute/reg_arith.h (starting from 9.2.0)."
----
 # asc_sub
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.566597+00:00 pushedAt=2026-11-16T02:10:55.756Z nl=2 -->

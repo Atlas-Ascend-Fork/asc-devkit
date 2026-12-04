@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Performs an atomic add operation on a single element pointed to by address in Global Memory, supporting five types: int32_t, uint32_t, float, int64_t, and uint64_t. It reads the old value, writes the sum of the old value and val back to the address, and returns the old value. For the float type, whether the return value is used affects performance, and DCache consistency must be considered."
-tag:
-  - roles: [compute]
-  - operations: [add]
-  - traits: [atomic, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_dcci.md
-    kind: requires
-    condition: "Scalar atomic operations bypass the DCache. After reading and writing, call this interface to ensure consistency between GM and DCache."
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "In CANN_9_2_0, the public header files are split by module. The finest-grained public header file path for the interface on this page is migrated from c_api/scalar_compute/scalar_compute.h to c_api/atomic/scalar_atomic.h; the interface signature and the 5 overload sets remain unchanged"
----
 # asc_atomic_add
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:29:30.833Z pushedAt=2026-11-18T08:15:34.172Z nl=2 -->

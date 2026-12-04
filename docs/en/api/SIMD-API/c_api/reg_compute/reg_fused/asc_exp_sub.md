@@ -1,32 +1,3 @@
----
-okftype: reference.api
-description: "Reg fused compute API that performs element-wise subtraction of two source vectors and computes the natural exponential function with the difference as the exponent. float inputs use asc_exp_sub, and half inputs use asc_exp_sub_half2float with optional even or odd indices. It takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [exponential, subtract]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: capability_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added the asc_exp_sub_half2float API: converts half source operands to float, computes the natural exponential function with the difference as the exponent, and supports explicitly selecting even or odd index elements through the asc_position_mode constant (line 43 of the CANN_9_2_0 Release Notes); both the return value and dst reference forms of this API are added in this update."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_exp_sub__vf32_vf32_vb"
-    scope_basis: resolved
-    note: "Added a function return value overload for float input: asc_exp_sub(vector_float, vector_float, vector_bool). The original dst reference form is retained (the function return value supplement batch on line 54 of the CANN_9_2_0 Release Notes)."
----
 # asc_exp_sub
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.036411+00:00 pushedAt=2026-11-16T02:10:56.616Z nl=2 -->

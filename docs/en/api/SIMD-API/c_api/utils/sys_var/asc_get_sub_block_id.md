@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Parameterless query API that returns the logical index of the Cube Core or Vector Core on the current logical AI Core in separate mode, with the value ranging from 0 to SubBlockNum. It is read-only and does not modify any register or storage state."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/utils/sys_var/asc_get_sub_block_num.md
-    kind: related
-    condition: "The upper bound of the index must be determined by the SubBlockNum obtained through this API"
-  - path: docs/zh/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md
-    kind: related
-    condition: "Separate mode and logical AI Core architecture description"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_sub_block_id
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.629135+00:00 pushedAt=2026-11-16T02:10:57.999Z nl=2 -->

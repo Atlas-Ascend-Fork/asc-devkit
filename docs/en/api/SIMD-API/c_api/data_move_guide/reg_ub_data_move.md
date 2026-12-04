@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the selection of load and store APIs between UB and vector, mask, and unaligned registers on 3510: categorized by contiguous, broadcast, interleave, compression, sampling, and Post Update modes. Provides the capacity prerequisites of VL being 256 bytes and mask being 32 bytes, and the requirement of reusing unaligned states."
----
 # Reg and UB Data Movement
 
 <!-- npu="950" id1 -->

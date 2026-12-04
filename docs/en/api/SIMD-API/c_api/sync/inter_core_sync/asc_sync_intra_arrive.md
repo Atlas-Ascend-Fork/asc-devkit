@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Arrival-side API for synchronization between the AI Cube and a single AI Vector core within a single AI Core. Paired with asc_sync_intra_wait to implement mode 4 synchronization: after the preceding instructions of the specified pipeline are completed, notifies the scheduling module. The sync_id values at both ends correspond according to the cross-core mapping. Supported only on the 3510 architecture."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_intra_wait.md
-    kind: requires
-    condition: "Must be paired with the wait side according to the cross-core ID mapping; otherwise, undefined behavior occurs"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: related
-    condition: "General description of the four inter-core synchronization modes and mode 4"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_sync_intra_arrive
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.507819+00:00 pushedAt=2026-11-16T02:10:57.689Z nl=2 -->

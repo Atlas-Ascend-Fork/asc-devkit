@@ -1,32 +1,3 @@
----
-okftype: reference.api
-description: "API for completing data movement between registers, supporting three modes: vector data register to vector data register, mask register to mask register, and extracting bits from a specified data block to generate a mask, taking effect only on AI Vector."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Product model to NPU architecture mapping and macro descriptions required for compilation commands"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_copy__Rvb_vu16_i16"
-    scope_basis: resolved
-    note: "Adds an overload for copying a vector data register to a mask register: the source is vector_uint16_t, the second parameter is the compile-time constant part (value range 0 to 15), and each bit of the selected 16B data block is broadcast to 2 bits to generate a 32B mask; based on line 128 of the CANN_9_1_0 Release Notes and the first appearance of this declaration in upstream/9.1.0."
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_copy__Rvb_vu32_i16"
-    scope_basis: resolved
-    note: "Adds an overload for copying a vector data register to a mask register: the source is vector_uint32_t, the second parameter is the compile-time constant part (value range 0 to 31), and each bit of the selected 8B data block is broadcast to 4 bits to generate a 32B mask; added in the same batch as the uint16_t overload (line 128 of the CANN_9_1_0 Release Notes)."
----
 # asc_copy
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.008793+00:00 pushedAt=2026-11-16T02:10:56.562Z nl=2 -->

@@ -1,38 +1,3 @@
----
-okftype: reference.api
-description: "On the 3510 architecture, moves UB data out to GM at a length that is not an integer multiple of 32 bytes, pads the UB read and discards the dummy data on the GM write, supporting Compact/Normal modes and asc_store_l2_cache_mode configuration."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_store_l2_cache_mode.md
-    kind: related
-    condition: "Description of the l2_cache_mode value for the high-dimensional slicing prototype"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: related
-    condition: "The main text references storage units accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: related
-    condition: "Insert synchronization instructions according to this page when data dependencies exist"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added a simplified overload that takes only dst, src, and size: CANN 9.1.0 Release Notes record that asc_copy_ub2gm_align (including _sync) added a simplified overload, corresponding to the three-parameter form for contiguous data movement in the body."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added an L2 Cache policy overload: CANN 9.2.0 Release Notes record that asc_copy_ub2gm_align added an overload that uses asc_store_l2_cache_mode to configure the L2 Cache (supported only on Ascend 950PR&950DT), corresponding to the l2_cache_mode parameter of the high-dimensional slicing prototype in the body."
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Fixes the insufficient bit width of the n_burst parameter: CANN 9.2.0 Release Notes records the fix of the n_burst bit width issue for aligned data movement APIs such as asc_copy_ub2gm_align on the 3510 architecture and its extension to uint32_t, consistent with burst_count being uint32_t and taking values [1, 2^21−1] in the body text."
----
 # asc_copy_ub2gm_align (NPU Architecture Version 3510)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.091491+00:00 pushedAt=2026-11-16T02:10:59.499Z nl=2 -->

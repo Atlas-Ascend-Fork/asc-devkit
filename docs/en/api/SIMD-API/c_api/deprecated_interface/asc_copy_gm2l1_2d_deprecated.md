@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated 2D matrix copy legacy overload that copies data from GM to L1 Buffer in 512-byte fractal units by row/column start positions and strides, containing two integer parameters decomp_mode and l2_cache_ctl; the replacement uses the l2_cache_mode enum overload."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Synchronization scenario replaced by asc_copy_gm2l1_sync"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The old 2D overloads using uint8_t decomp_mode and uint8_t l2_cache_ctl, and the corresponding _sync overloads, are deprecated. Use asc_copy_gm2l1_2d_arch_3510 with asc_load_l2_cache_mode l2_cache_mode instead; all 30 declarations in include/c_api/cube_datamove/cube_datamove.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_copy_gm2l1 (NPU architecture version 3510, 2D matrix copy mode, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:27:00.057Z pushedAt=2026-11-18T03:12:16.380Z nl=2 -->

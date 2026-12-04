@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Converts uint8_t elements in a vector data register to half by mask, with 1:2 reads (EVEN/ODD groups), supporting both reference parameter and function return value output forms."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_uint82half
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.983512+00:00 pushedAt=2026-11-16T02:10:56.515Z nl=2 -->

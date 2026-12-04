@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Converts half vector elements read at even or odd index positions specified by the src_pos tag to int32_t using rd, rn, rna, ru, or rz rounding mode, writes the result to the destination register or returns it as the return value, and sets elements not involved in the computation to zero."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "The general constraints of Reg vector computation C APIs must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding mode description"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: parameter_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added an explicit compile-time position tag src_pos (std::integral_constant<asc_position_mode, EVEN/ODD>) that selects reading source elements at even or odd index positions at a 1:2 bit-width ratio. The original position-suffix prototypes are deprecated since 9.2.0; see the corresponding deprecated_interface page."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added overloads that return the result through the function return value (returning vector_int32_t). In 9.2.0, the two forms total 20 declarations (5 rounding modes × 2 positions × 2 result forms, with no saturation parameter)."
----
 # asc_half2int32
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.811163+00:00 pushedAt=2026-11-16T02:10:56.169Z nl=2 -->

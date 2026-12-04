@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated implicit position type conversion interface that converts int64_t data to float according to five rounding modes: RINT, ROUND, FLOOR, CEIL, or TRUNC. Each mode includes two prototypes for even and odd positions. The replacement is the explicit position parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of vector data registers and mask registers"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int642float.md
-    kind: replaced_by
-    condition: "The page containing the explicit position parameter overload that replaces the implicit position prototypes on this page"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Detailed description of the five rounding modes"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The ten implicit-position prototypes (asc_int642float_rn/_rna/_rd/_ru/_rz and their respective _v2) are marked as deprecated in include/c_api/reg_compute/reg_convert.h by rounding mode with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_int642float_<mode>). The replacement is the same-name explicit-position parameter overload (pass ASC_POSITION_EVEN or ASC_POSITION_ODD as the fourth parameter). Line 129 of the CANN_9_2_0 Release Notes states that the position-suffix overloads have entered the deprecation period; deprecation does not impose an upper limit on availability."
----
 # asc_int642float (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:56:35.951Z pushedAt=2026-11-18T03:12:16.573Z nl=2 -->

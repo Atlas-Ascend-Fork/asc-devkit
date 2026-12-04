@@ -1,21 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg multiply-by-scalar interface that multiplies a float source vector by a scalar value, then rounds the result to half using ROUND rounding and writes it to the destination register. It includes two implicit position overloads, the unsuffixed and _v2 variants, and its replacement is asc_mul_scalar_float2half_rn."
-tag:
-  - roles: [compute]
-  - operations: [conversion, multiply]
-  - traits: [rounding_mode, scalar_operand]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_fused/asc_mul_scalar_float2half_rn.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_muls and asc_muls_v2 are deprecated; use asc_mul_scalar_float2half_rn instead. Both declarations starting from include/c_api/reg_compute/compute/reg_fused.h:581 carry ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table lists this entry at row 126."
----
 # asc_muls (deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:28:19.434Z pushedAt=2026-11-18T03:12:16.625Z nl=2 -->

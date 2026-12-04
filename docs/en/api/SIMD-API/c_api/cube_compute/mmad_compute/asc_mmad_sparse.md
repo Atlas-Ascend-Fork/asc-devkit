@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Sparse cube multiply-accumulate interface. The left cube A is a sparse cube and is densified during computation. The right cube B must be densified in advance and loaded together with the index cube through asc_copy_l12l0b_sparse. The index cube is then used for the densification of A. Only Atlas A3 and A2 products (2201 architecture) are supported. During computation, at most 2 non-zero elements are retained among every 4 elements."
-tag:
-  - roles: [compute]
-  - operations: [matrix_multiply_accumulate]
-  - traits: [sparse_input]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/cube_compute_fractal_intro/aux_cube_fractal_format_details.md
-    kind: related
-    condition: "Layout format of sparse weights and index cubes"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/overview/cube_compute_flow.md
-    kind: related
-    condition: "Flow from sparse data preparation to cube multiply-accumulate in sparse scenarios"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_sparse.md
-    kind: requires
-    condition: "The dense cube B must be loaded into the L0B Buffer through this interface, and the generated index cube must be loaded at the same time"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: parameter_changed
-    scope: "param:unit_flag_mode"
-    scope_basis: resolved
-    note: "The UnitFlag parameter is changed from uint8_t unitFlag to the strongly typed enum asc_unit_flag_mode, and the parameter names are changed from unitFlag/cmatrixSource/cmatrixInitVal to unit_flag_mode/c_matrix_source/c_matrix_init_val; the old uint8_t prototype is retained as a deprecated overload and is no longer displayed on this page (the upstream/9.2.0 declaration is consistent with the deprecated table in CANN_9_2_0.md)"
----
 # asc_mmad_sparse
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:04:22.269Z pushedAt=2026-11-18T08:15:34.216Z nl=2 -->

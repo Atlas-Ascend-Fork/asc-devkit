@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Parameterless query API that reads the 64-bit read-only system cycle counter and returns the raw int64_t count value, which continuously increments with the system clock. To convert to time, calculate according to the architecture: divide by 1000 for 950, and divide by 50 for A3 and A2 to obtain microseconds."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/utils/sys_var/asc_get_system_clock.md
-    kind: related
-    condition: "Use this API when frequency conversion needs to be performed internally by the API"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_system_cycle
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.642707+00:00 pushedAt=2026-11-16T02:10:58.041Z nl=2 -->

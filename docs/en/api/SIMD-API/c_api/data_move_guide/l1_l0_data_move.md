@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes directed movement between L1 and L0 on 3510: two-dimensional fractal with transpose, three-dimensional img2col, Repeat transpose, and MX quantization coefficient loading from L1 to L0A/L0B, as well as accompanying processing movement from L0C to L1, and provides fractal shapes, alignment, and capacity constraints."
----
 # L1 and L0 Data Movement
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.247277+00:00 pushedAt=2026-11-16T02:10:55.332Z nl=2 -->

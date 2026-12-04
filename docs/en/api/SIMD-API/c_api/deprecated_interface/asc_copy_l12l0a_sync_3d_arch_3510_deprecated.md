@@ -1,34 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: the 3D overload of asc_copy_l12l0a_sync under the 3510 architecture expands the NC1HWC0 Feature Map via Image to Column and transfers it into the L0A Buffer by specified data blocks. It can also be used for 2D format transfer. The fmatrix, padding, and repeat registers must be preconfigured. It is recommended to use the asynchronous interface plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [img2col, load, transpose]
-  - traits: [aligned_transfer, high_dimensional]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding asynchronous 3D interface and explicitly call asc_sync instead"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0a_3d_padding.md
-    kind: requires
-    condition: "Before 3D transfer, the padding value and padding mode must be configured"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_fmatrix.md
-    kind: requires
-    condition: "Before 3D img2col, configure the Feature Map description and surrounding padding"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_rpt.md
-    kind: requires
-    condition: "dst_stride must be configured first. When using repeat mode, also configure the direction, count, and step"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "When the destination address overlaps with other instructions, insert synchronization instructions to serialize"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks ASC_DEPRECATED(9.2.0) before the asc_copy_l12l0a_sync declaration. The replacement path is the non-synchronous 3D interface plus asc_sync. The interface has not been removed."
----
 # asc_copy_l12l0a_sync (NPU architecture version 3510, 3D cube transfer, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:11:25.167Z pushedAt=2026-11-18T03:12:16.428Z nl=2 -->

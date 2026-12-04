@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated integer-offset aligned load interface that loads aligned data continuously from Unified Buffer and passes the offset via an int32_t offset parameter. Users can choose to update the offset or source address. It supports three load modes with 32 prototypes in total. The replacement is a new interface with semantic naming."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions for vector data registers and address registers"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign_brc_datablock.md
-    kind: replaced_by
-    condition: "Replacement for BRCV2 load mode"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign_brc_elem2datablock.md
-    kind: replaced_by
-    condition: "Replacement for BRCV3 load mode"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadalign_unpack4.md
-    kind: replaced_by
-    condition: "Replacement for UNPACKV2 load mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The 32 integer offset prototypes on this page are marked by mode in include/c_api/reg_compute/load/loadalign.h with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_loadalign_unpack4), asc_loadalign_brc_datablock, and asc_loadalign_brc_elem2datablock; line 121 of the CANN_9_2_0 Release Notes lists asc_loadalign_brc_v2, brc_v3, unpack_v2, and the Post Update overloads in the deprecation and replacement table; deprecation does not cap the availability upper limit."
----
 # asc_loadalign (Immediate Offset, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:09:26.709Z pushedAt=2026-11-18T03:12:16.593Z nl=2 -->

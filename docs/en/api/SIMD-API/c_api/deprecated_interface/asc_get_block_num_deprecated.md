@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated core count query API that returns the number of cores configured for the current task. During migration, directly use the built-in variable block_num in the code; both return the same value. The header file is c_api/utils/sys_var.h."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: replaced_by
-    condition: "The value of the built-in variable block_num is consistent with the return value of the original API and can be used as a direct replacement"
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The declaration in include/c_api/utils/sys_var.h is marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", block_num). The CANN 9.2.0 Release Notes API deprecation table lists asc_get_block_num and asc_get_block_idx together as APIs to be replaced by built-in variables. The declaration is still retained in 9.3.0-beta.1, indicating deprecation rather than removal, so no upper version limit is set."
----
 # asc_get_block_num (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:21:53.632Z pushedAt=2026-11-18T03:12:16.516Z nl=2 -->

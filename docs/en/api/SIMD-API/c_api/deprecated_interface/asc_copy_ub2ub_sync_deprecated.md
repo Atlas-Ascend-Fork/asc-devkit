@@ -1,38 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous UB-to-UB data movement interface that moves contiguous data by byte count and waits synchronously before returning, targeting 950PR&950DT and Atlas A3/A2. The replacement is asc_copy_ub2ub plus asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "The synchronization part of the replacement"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "The synchronization instruction to insert when UB address overlap exists with other instructions"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "Synchronization instruction to be inserted when there is UB address overlap with other instructions"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2ub.md
-    kind: replaced_by
-    condition: "The replacement non-synchronous interface declared in the body text"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "The 9.0.0 implementation is only in instr_impl/npu_arch_2201. Starting from 9.1.0, the npu_arch_3510 implementation is added and listed in the 3510 newly added data movement list of Release Notes CANN_9_1_0. In the product support table on the page, support for Ascend 950PR&950DT starts from 9.1.0."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from 9.2.0, the include is marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_copy_ub2ub and asc_sync); the declaration is retained, classified as deprecated rather than removed."
----
 # asc_copy_ub2ub_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:40:00.600Z pushedAt=2026-11-18T03:12:16.453Z nl=2 -->

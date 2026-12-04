@@ -1,6 +1,3 @@
----
-okftype: reference.index
----
 # 基础定义
 
 - **[概述](overview.md)**

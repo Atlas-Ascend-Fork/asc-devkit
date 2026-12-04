@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Reduction C API that finds the minimum value of elements in each DataBlock. It provides first n data contiguous computation and high-dimensional slicing computation forms, supports half and float, and has pipeline type PIPE_V."
-tag:
-  - roles: [compute]
-  - operations: [minimum, reduction]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address overlap constraints, see the general address overlap constraints section on this page."
-version: ">=8.5.0"
-version_changes: []
----
 # asc_datablock_reduce_min
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.962527+00:00 pushedAt=2026-11-16T02:10:59.185Z nl=2 -->

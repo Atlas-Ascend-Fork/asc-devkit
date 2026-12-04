@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated HF32 rounding mode configuration interface. Selects the tie-breaking rule of round to nearest even or round away from zero based on mode. HF32 mode must be enabled first and this interface must be called before matrix multiply-accumulate. The replacement is asc_set_hf32_round_mode."
-tag:
-  - roles: [configuration]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: requires
-    condition: "Must be called before the matrix multiply-accumulate instruction is executed"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_enable_hf32.md
-    kind: requires
-    condition: "The rounding mode takes effect only while HF32 is enabled. HF32 mode must be enabled first"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_set_hf32_round_mode.md
-    kind: replaced_by
-    condition: "Use a strongly typed enum to configure the HF32 rounding mode"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header is marked ASC_DEPRECATED(9.2.0, 2027/09/07, asc_set_hf32_round_mode); the CANN_9_2_0 Release Notes deprecation table states that enums should be used to configure the HF32 rounding mode; the interface is retained and not removed."
----
 # asc_enable_hf32_trans (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:53:25.841Z pushedAt=2026-11-18T03:12:16.473Z nl=2 -->

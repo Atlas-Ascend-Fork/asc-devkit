@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Configures the scaling factor, offset, and sign of the quantization result required for real-time Scalar quantization during L0C Buffer move-out. Supports passing them item by item or as a packed 64-bit configuration value. The item-by-item form is supported only by the Ascend 950PR&950DT products, and must be called before the move-out interface is executed with the corresponding Scalar quantization mode selected."
-tag:
-  - roles: [data_movement_configuration]
-  - traits: [quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: requires
-    condition: "Used when the Ascend 950PR&950DT products move data out via GM"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: requires
-    condition: "Used when the Ascend 950PR&950DT products move data out via L1"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: requires
-    condition: "Used when the Ascend 950PR&950DT products move data out via UB"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization.md
-    kind: related
-    condition: "Page describing quantization mode and config encoding"
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_quant_mode.md
-    kind: requires
-    condition: "The quant_pre_mode of the store interface must select the Scalar quantization enum value from it"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_set_l0c_copy_prequant__f32_u16_b"
-    scope_basis: resolved
-    note: "Added a (float, uint16_t, bool) overload that passes scale, offset, and is_signed item by item, so callers no longer need to assemble the 64-bit config themselves; this overload is supported only on Ascend 950PR&950DT products (dav-3510), while the (uint64_t config) overload since 9.0.0 continues to cover Atlas A2/A3 and Ascend 950PR&950DT."
----
 # asc_set_l0c_copy_prequant
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:52:57.294Z pushedAt=2026-11-18T08:15:34.360Z nl=2 -->

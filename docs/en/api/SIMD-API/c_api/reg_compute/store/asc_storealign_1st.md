@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Stores the first element of a vector data register out to the Unified Buffer in an aligned manner. It stores one element at a time and does not support masks. It provides three modes: aligned, immediate offset, and address register offset."
-tag:
-  - roles: [data_movement]
-  - operations: [store]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The main text describes vector data registers/mask registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: related
-    condition: "The text uses this to reference the general constraints of Reg vector computation"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: related
-    condition: "In address register offset mode, it must be called first to generate the offset"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: capability_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "New int4b_t and vector_int4x2_t data overloads: The CANN 9.1.0 Release Notes explicitly list the new low-precision overloads for asc_storealign_1st, corresponding to int4b_t in the dtype list in the main text."
----
 # asc_storealign_1st
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.304210+00:00 pushedAt=2026-11-16T02:10:57.185Z nl=2 -->

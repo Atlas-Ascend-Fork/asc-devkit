@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Converts int64_t elements in the vector data register according to the mask using the 2:1 write rule (EVEN/ODD two groups), converting to int32_t, supporting both reference parameter and function return value output forms."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_int642int32
 
 <!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:02.919625+00:00 pushedAt=2026-11-16T02:10:56.397Z nl=2 -->

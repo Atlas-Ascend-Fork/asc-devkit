@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Reg vector gather API: uses the UB as the source and vector data registers as the destination, reads data from the UB according to the element-wise indices saved in the index vector register and writes it to dst, controlled by the mask with 0 written to unfiltered positions, provides reference output and function return value forms, and takes effect only on the AI Vector."
-tag:
-  - roles: [data_movement]
-  - operations: [gather]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "Vector data registers and mask registers are defined according to their data types"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "General constraints of Reg vector computation C APIs follow their overview page"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "overload:asc_gather__Rvi16_PUi16_vu32_vb@3510"
-    scope_basis: resolved
-    note: "Release Notes 9.1.0 records newly added overloads using vector_uint32_t indices for int16_t, uint16_t, half, and bfloat16_t; this event covers that group of uint32 index overloads"
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_gather__Rvi8_PUi8_vu16_vb@3510"
-    scope_basis: resolved
-    note: "Release Notes 9.2.0 records newly added int8_t and uint8_t same-width output overloads for the UB-source asc_gather, and simultaneously splits the documentation and header files of the UB-source and register-source APIs into ub_gather.h and reg_gather.h"
----
 # asc_gather
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.402756+00:00 pushedAt=2026-11-16T02:10:57.359Z nl=2 -->

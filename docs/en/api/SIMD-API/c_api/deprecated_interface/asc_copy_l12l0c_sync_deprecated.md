@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous L1 Buffer to L0C Buffer matrix copy interface, supporting bfloat16_t, half, float, and 32-bit integer combinations. The replacement is asc_copy_l12l0c plus asc_sync."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0c.md
-    kind: replaced_by
-    condition: "The replacement non-synchronous interface declared in the body text"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "Storage unit space size and alignment requirements"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "The synchronization part of the replacement solution"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Marked as deprecated since 9.2.0. The replacement given in the body and include is asc_copy_l12l0c plus asc_sync; the declaration is retained, and it is deprecated rather than removed."
----
 # asc_copy_l12l0c_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:30:10.161Z pushedAt=2026-11-18T03:12:16.441Z nl=2 -->

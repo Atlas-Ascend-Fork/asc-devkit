@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Parameterless query API that reads the number of Cube Cores or Vector Cores on the current AI Core in separate mode. The return value varies with the kernel function type (AIV_ONLY, AIC_ONLY, MIX_AIC_1_2, etc.), is configured by the system controller before kernel function launch, and cannot be modified at runtime."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/utils/sys_var/asc_get_sub_block_id.md
-    kind: related
-    condition: "The index returned by this API uses the return value of this API as its upper bound"
-  - path: docs/zh/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md
-    kind: related
-    condition: "Separate mode and logical AI Core architecture description"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_sub_block_num
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.632170+00:00 pushedAt=2026-11-16T02:10:58.009Z nl=2 -->

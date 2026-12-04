@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Pairs with asc_lock. Releases the corresponding Mutex by mutex_id after preceding instructions of the specified pipeline are complete, unblocking the lock wait of other pipelines."
-tag:
-  - roles: [control]
-  - operations: [synchronization]
-  - traits: [inter_core_synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_lock.md
-    kind: requires
-    condition: "Must be used in strict pairing with asc_lock"
-version: ">=9.1.0"
-version_changes: []
----
 # asc_unlock
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.570896+00:00 pushedAt=2026-11-16T02:10:57.835Z nl=2 -->

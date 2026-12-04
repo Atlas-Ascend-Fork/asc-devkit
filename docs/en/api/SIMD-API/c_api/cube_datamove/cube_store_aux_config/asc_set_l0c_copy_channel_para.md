@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "When moving data out of the L0C Buffer and performing Nz2DN format conversion, configure the address offset of adjacent rows in the source Nz cube for use by the L0C move-out interface with Nz2DN enabled. This takes effect only on AIC."
-tag:
-  - roles: [data_movement_configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: configures
-    condition: "This configuration is used only when enable_nz2dn of the move-out interface is true"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: configures
-    condition: "This configuration is used only when enable_nz2dn of the move-out interface is true"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: configures
-    condition: "This configuration is used only when enable_nz2dn of the move-out interface is true"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_nz_para.md
-    kind: related
-    condition: "The number of cubes and the cube interval are configured by this API"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/NZ2DN.md
-    kind: related
-version: ">=9.2.0"
-version_changes:
-  - since: "9.2.0"
-    kind: renamed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Renamed from asc_set_l0c2gm_channel_para (provided in 9.1.0, with the parameter uint64_t config) to asc_set_l0c_copy_channel_para, with the parameter changed to passing uint16_t src_nz_fractal_stride item by item; in the Release Notes CANN_9_2_0 rename table, it is recorded as \"function name changed; the uint64_t config parameter changed to item-by-item passing\", and the old name is retained as a deprecated_interface page."
----
 # asc_set_l0c_copy_channel_para
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:48:15.732Z pushedAt=2026-11-18T08:15:34.350Z nl=2 -->

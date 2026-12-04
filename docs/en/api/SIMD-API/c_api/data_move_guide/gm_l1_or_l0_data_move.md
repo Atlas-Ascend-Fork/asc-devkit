@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Describes the GM and L1/L0 paths of 3510: contiguous, high-dimensional slicing, two-dimensional fractal, ND2Nz, DN2Nz, and unaligned movement from GM to L1, as well as combined quantized activation format conversion movement from L0C to GM, and provides the parameter units, alignment, and L1 space requirements of each prototype."
----
 # GM and L1/L0 Data Movement
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.232893+00:00 pushedAt=2026-11-16T02:10:55.307Z nl=2 -->

@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated int16_t dequantization synchronous interface. It converts int16_t to int8_t or uint8_t based on the scale and offset configured by asc_set_deq_scale, and stores the result in the high half-block or low half-block of each DataBlock. The replacement is the corresponding asynchronous interface used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [datablock_granularity, quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the asynchronous interface, you must call asc_sync to complete synchronization."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_deq_int162b8.md
-    kind: replaced_by
-    condition: "The h and l asynchronous interfaces replace the synchronous interface on this page."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_set_deq_scale.md
-    kind: requires
-    condition: "The quantization scale and offset must be set before the call."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks all 4 overloads of the two synchronous interfaces h and l with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_deq_int162b8_h/l and asc_sync); the CANN_9_2_0 Release Notes deprecation table lists this type of *_sync composite interface; deprecation does not close the available scope, and Atlas A2 and Atlas A3 products are still supported."
----
 # asc_deq_int162b8_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:44:33.619Z pushedAt=2026-11-18T03:12:16.461Z nl=2 -->

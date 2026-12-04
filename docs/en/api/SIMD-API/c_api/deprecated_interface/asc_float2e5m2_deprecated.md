@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated float-to-fp8_e5m2_t register interface, supporting RINT rounding and saturation or non-saturation modes, writing results to the destination register by index 0 to 3. The prototype without explicit position parameters is deprecated, and the replacement is the explicit position parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, rounding_mode, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_float2e5m2.md
-    kind: replaced_by
-    condition: "The explicit position parameter overload replaces the deprecated prototype without position parameters"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: requires
-    condition: "Before enabling saturation or non-saturation mode, the ctrl register must be configured"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The prototypes without explicit positional parameters (including the _sat and _v2/_v3/_v4 index suffixes) have entered the deprecation period since 9.2.0. The include header marks asc_float2e5m2_rn, _rn_sat, and their index variants with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_float2e5m2_rn); the CANN_9_2_0 Release Notes deprecation table covers the Reg type conversion positional suffix overloads; the interfaces are retained and not removed."
----
 # asc_float2e5m2 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:05:55.041Z pushedAt=2026-11-18T03:12:16.488Z nl=2 -->

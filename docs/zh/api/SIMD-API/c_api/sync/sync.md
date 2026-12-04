@@ -1,6 +1,3 @@
----
-okftype: reference.index
----
 # 同步控制
 
 - **[概述](overview.md)**

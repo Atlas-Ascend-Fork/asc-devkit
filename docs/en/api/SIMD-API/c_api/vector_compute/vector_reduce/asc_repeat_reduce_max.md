@@ -1,20 +1,3 @@
----
-okftype: reference.api
-description: "Computes the maximum value and the index of its first occurrence for elements in each repeat. One repeat processes 256 bytes. Provides four output combinations: index_value, value_index, only_value, and only_index. Supports two prototypes: first-n data computation and high-dimensional slicing."
-tag:
-  - roles: [compute]
-  - operations: [maximum, reduction]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_get_reduce_max_cnt.md
-    kind: related
-    condition: "You can continue to use this API to obtain the maximum value and the index of its first occurrence in all repeats."
-version: ">=8.5.0"
-version_changes: []
----
 # asc_repeat_reduce_max
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.022153+00:00 pushedAt=2026-11-16T02:10:59.299Z nl=2 -->

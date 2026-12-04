@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: On the 2201 architecture, asc_copy_gm2l1_nd2nz_sync performs ND-to-NZ format conversion during synchronous data movement from GM to L1, using nd_num, row/column counts, and each stride parameter to describe the movement layout of multiple ND matrices. It is officially recommended to use the non-synchronous asc_copy_gm2l1_nd2nz on the same architecture plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, layout_transform]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_2201.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous API and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The space size and alignment requirements of each storage unit follow its storage unit description"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles synchronous waiting in the replacement solution"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this synchronous interface with ASC_DEPRECATED(9.2.0). The replacement path given in Release Notes 9.2.0 is the non-synchronous asc_copy_gm2l1_nd2nz plus asc_sync; the interface has not been removed."
----
 # asc_copy_gm2l1_nd2nz_sync (NPU architecture version 2201, deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:37:37.596Z pushedAt=2026-11-18T03:12:16.393Z nl=2 -->

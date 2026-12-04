@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "Obtains the number of Region Proposals already processed by each of the four queues after an asc_mrgsort4 operation. The output array length is defined as 4 by ASC_C_API_MRGSORT_ELEMENT_LEN. Call this API only after setting if_exhausted_suspension of mrgsort4 to true and synchronizing."
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_sort/asc_mrgsort4.md
-    kind: requires
-    condition: "Must be used together with the merge API, and its if_exhausted_suspension must be true."
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_vms4_sr
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.039248+00:00 pushedAt=2026-11-16T02:10:59.352Z nl=2 -->

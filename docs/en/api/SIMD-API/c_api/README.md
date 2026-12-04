@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "The C API is the lowest-level language extension SIMD API in the Ascend C three-tier gradient programmable interface. It is pointer-based programming, where developers manage buffer movement and pipeline synchronization themselves. The page covers positioning introduction, the required c_api/asc_simd.h header file, the storage space and execution space keyword table, the PIPE pipeline type list, and the API directory entries and reference examples categorized by Cube computation, vector computation, scalar computation, atomic operations, cache, and synchronization."
----
 # C API
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.287364+00:00 pushedAt=2026-11-16T02:10:55.396Z nl=2 -->

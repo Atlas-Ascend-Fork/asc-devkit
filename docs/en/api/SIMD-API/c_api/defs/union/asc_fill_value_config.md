@@ -1,19 +1,3 @@
----
-okftype: reference.union
-description: "A union that provides parameters for the asc_fill_l0a, asc_fill_l0b, and asc_fill_l1 initialization interfaces. The config bit-field carries repeat, blk_num, and dst_gap. When the destination is in L1, the block size and gap are interpreted in units of 32 bytes; when in L0A or L0B, they are interpreted in units of 512 bytes."
-tag:
-  - roles: [data_movement_configuration]
-  - operations: [fill]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l0a.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l0b.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l1.md
-    kind: related
-version: ">=9.0.0"
-version_changes: []
----
 # asc_fill_value_config
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:17:12.920Z pushedAt=2026-11-18T08:15:34.412Z nl=2 -->

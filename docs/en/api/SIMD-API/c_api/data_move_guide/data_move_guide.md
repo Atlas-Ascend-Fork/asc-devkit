@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Data movement chapter guide: lists the eight types of data paths supported by 3510 and their corresponding chapters by source and destination storage units, and explains the selection principles for contiguous, high-dimensional slicing, and NDDMA prototypes, the differences in 32-byte alignment padding, pre-processing configuration for accompanying operations, and cross-pipeline synchronization requirements."
----
 # Data Movement Guide
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.229381+00:00 pushedAt=2026-11-16T02:10:55.300Z nl=2 -->

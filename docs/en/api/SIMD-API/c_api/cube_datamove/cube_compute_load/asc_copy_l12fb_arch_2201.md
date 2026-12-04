@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "Moves the accompanying quantization parameters in the L1 Buffer into the Fixpipe Buffer, providing two forms: continuous copy by size, and high-dimensional splitting by data block count, block length, and source/destination interval, for subsequent reading when L0C moves out."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [aligned_transfer, datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config.md
-    kind: requires
-    condition: "After moving in, configure the start address index of the quantization parameter region"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization.md
-    kind: related
-version: ">=9.0.0"
-version_changes: []
----
 # asc_copy_l12fb (NPU Architecture Version 2201)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:39:04.211Z pushedAt=2026-11-18T08:15:34.266Z nl=2 -->

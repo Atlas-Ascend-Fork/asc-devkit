@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Converts int32_t elements in the vector data register to uint8_t elements according to the mask, supporting saturation/non-saturation modes, with discrete writes at quarter positions and zeros at other positions."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, saturation_mode, split_high_low]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding and saturation mode description"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_int322uint8
 
 <!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:02.892046+00:00 pushedAt=2026-11-16T02:10:56.338Z nl=2 -->

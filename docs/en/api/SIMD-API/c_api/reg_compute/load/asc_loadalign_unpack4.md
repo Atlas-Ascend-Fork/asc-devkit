@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Reads VL/4 length data from a 32-byte aligned address in UB, appends three 0s after each source element to unpack it to VL length, and loads it into a vector register. Provides three load modes: aligned, immediate offset, and address register offset."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: related
-    condition: "In address register offset mode, it must be called first to generate the offset"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.2.0"
-version_changes: []
----
 # asc_loadalign_unpack4
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.396668+00:00 pushedAt=2026-11-16T02:10:55.550Z nl=2 -->

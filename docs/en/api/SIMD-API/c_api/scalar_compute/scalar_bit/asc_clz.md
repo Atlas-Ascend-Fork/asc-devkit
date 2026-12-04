@@ -1,14 +1,3 @@
----
-okftype: reference.api
-description: "Counts the number of leading zeros in the binary representation of a 64-bit unsigned integer, that is, the number of consecutive 0s from the most significant bit to the first 1. Returns 64 when the input is 0. Runs on the scalar pipeline, and the AI Cube and AI Vector behave consistently."
-tag:
-  - roles: [compute]
-  - operations: [bit_manipulation]
-  - traits: [count_limited]
-dependencies: []
-version: ">=9.0.0"
-version_changes: []
----
 # asc_clz
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.425637+00:00 pushedAt=2026-11-16T02:10:57.407Z nl=2 -->

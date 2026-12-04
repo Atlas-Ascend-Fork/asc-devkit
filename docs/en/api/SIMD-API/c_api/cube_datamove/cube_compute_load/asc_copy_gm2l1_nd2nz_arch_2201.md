@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Moves an ND-layout cube from Global Memory to the L1 Buffer and converts it to NZ fractal layout. Multi-cube movement is controlled through the nd_num, n_value, d_value, and Nz stride parameters for subsequent cube computation reads."
-tag:
-  - roles: [data_movement]
-  - operations: [copy, layout_transform]
-  - traits: [datablock_granularity]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-version: ">=9.0.0"
-version_changes: []
----
 # asc_copy_gm2l1_nd2nz (NPU Architecture Version 2201)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:32:52.826Z pushedAt=2026-11-18T08:15:34.253Z nl=2 -->

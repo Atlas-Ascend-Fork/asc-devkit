@@ -1,32 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated multi-dimensional data movement legacy overload that moves GM data into the Unified Buffer with up to 5-dimensional configuration, supporting per-dimension Stride and constant and nearest-value Padding. The last parameter is a uint8 cache_mode; the replacement uses the l2_cache_mode enum."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [high_dimensional, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_loop_stride.md
-    kind: requires
-    condition: "Per-dimension Stride must be configured through this API first"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_pad_count.md
-    kind: requires
-    condition: "The number of left and right padding for dimensions 1 to 4 is configured through this API"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_pad_value.md
-    kind: requires
-    condition: "When padding_mode is true, the constant fill value must be configured first"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The old overload with the last parameter uint8_t cache_mode is deprecated; use the asc_load_l2_cache_mode l2_cache_mode parameter instead. The 14 declarations starting from include/c_api/vector_datamove/vector_datamove.h:2181 all carry ASC_DEPRECATED(9.2.0), and the CANN_9_2_0 deprecation table lists the old overload that expresses the L2 Cache policy with an integer parameter."
----
 # asc_ndim_copy_gm2ub (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:28:45.524Z pushedAt=2026-11-18T03:12:16.626Z nl=2 -->

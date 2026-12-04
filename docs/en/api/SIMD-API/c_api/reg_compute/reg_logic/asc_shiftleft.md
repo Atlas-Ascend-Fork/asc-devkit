@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Shifts the elements of the source vector data register left according to a mask. The shift amount is given element by element by the shift vector. Unsigned types perform logical left shift, and signed types perform arithmetic left shift. Covers 6 combinations of dtype0 and dtype1."
-tag:
-  - roles: [compute]
-  - operations: [bitwise_shift]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "Must comply with the general constraints of Reg vector computation C APIs"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added function-return-value overloads (returning vector_<dtype0>). The reference-parameter output forms are retained. history_probe shows that vector_uint16_t asc_shiftleft(vector_uint16_t src, vector_int16_t shift, vector_bool mask) first appeared in impl/c_api/reg_base_impl/reg_logic_intf_impl.h:316 in 9.2.0."
----
 # asc_shiftleft
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.124365+00:00 pushedAt=2026-11-16T02:10:56.801Z nl=2 -->

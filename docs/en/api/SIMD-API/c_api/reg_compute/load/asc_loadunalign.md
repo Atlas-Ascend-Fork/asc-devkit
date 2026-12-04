@@ -1,23 +1,3 @@
----
-okftype: reference.api
-description: "Unaligned load API: reads VL-length contiguous data from a dtype-aligned start address in UB, concatenates it with the preceding data cached in the 32-byte unaligned register by asc_loadunalign_pre, and loads it into a vector register. Before each load, source address preprocessing initialization must be performed first with the same src1. This API takes effect only on the AI Vector."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body explains vector data registers and unaligned registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/load/asc_loadunalign_pre.md
-    kind: requires
-    condition: "Before each load, initialization must be performed in source address preprocessing mode, using the same src1 as this API"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_loadunalign
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.423721+00:00 pushedAt=2026-11-16T02:10:55.584Z nl=2 -->

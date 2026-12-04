@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous type conversion interface that converts int32_t data to float with no rounding or RINT, ROUND, FLOOR, CEIL, TRUNC rounding and writes it to dst. Supported only on the 2201 architecture. Use asc_int322float with asc_sync instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [rounding_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-    condition: "Replaces the original synchronous wait semantics of this interface"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_int322float.md
-    kind: replaced_by
-    condition: "Replaces the capability of this interface to convert to float by rounding mode; synchronization must be inserted separately"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "asc_int322float_sync, asc_int322float_rna_sync, asc_int322float_ru_sync, asc_int322float_rd_sync, asc_int322float_rn_sync, and asc_int322float_rz_sync in include/c_api/composite/vector_compute_composite.h (starting at lines 2796-2861) are marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_int322float* and asc_sync). The main text uses the non-synchronous interface plus asc_sync instead. The declaration is still retained in 9.3.0-beta.1, which is deprecation rather than removal."
----
 # asc_int322float_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:46:31.647Z pushedAt=2026-11-18T03:12:16.551Z nl=2 -->

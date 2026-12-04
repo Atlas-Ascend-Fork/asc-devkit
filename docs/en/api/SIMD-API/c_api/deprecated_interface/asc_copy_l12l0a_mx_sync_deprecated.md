@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: On the 3510 architecture, asc_copy_l12l0a_mx_sync moves the MX left quantization coefficient in the L1 Buffer to the L0A_MX Buffer in units of 32-byte fractals. It must be used in conjunction with asc_copy_l12l0a. It is recommended to use the non-synchronous interface plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-  - traits: [datablock_granularity, quantization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md
-    kind: requires
-    condition: "Must be used in conjunction with the left matrix data movement interface so that the quantization coefficient and the data are written to mutually mapped addresses"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous interface instead and explicitly call asc_sync"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "When the destination address overlaps with other instructions, a synchronization instruction must be inserted for serialization"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "When the destination address overlaps with other instructions, a synchronization instruction must be inserted for serialization"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this synchronization form with ASC_DEPRECATED(9.2.0). The alternative path is the non-synchronous asc_copy_l12l0a_mx used in conjunction with asc_sync; the interface has not been removed."
----
 # asc_copy_l12l0a_mx_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:09:20.305Z pushedAt=2026-11-18T03:12:16.425Z nl=2 -->

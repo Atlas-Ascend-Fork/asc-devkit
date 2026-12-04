@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Sets the enable bit and operation type for scalar atomic operations: type specifies the data type encoding involved in the atomic operation, and op specifies the atomic operation type (currently only sum is supported); it takes effect only on Atlas A2 and Atlas A3 products. After use, it is recommended to call asc_disable_dma_atomic to clear the atomic operation state."
-tag:
-  - roles: [data_movement_configuration]
-  - traits: [atomic]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_disable_dma_atomic.md
-    kind: related
-    condition: "It is recommended to call it after use to clear the atomic operation state and avoid affecting subsequent instructions"
-  - path: docs/zh/api/SIMD-API/c_api/atomic/scalar_atomic/asc_get_store_atomic_config.md
-    kind: related
-    condition: "In the example, it is used to read back and verify the configuration value written by this interface"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: header_reorganized
-    scope: "page"
-    scope_basis: kind_default
-    note: "After the public header file module split, this interface was moved from include/c_api/atomic/atomic.h to c_api/atomic/scalar_atomic.h as described in the main text, and the implementation was moved to impl/c_api/memory_base_impl/scalar_atomic_intf_impl.h; the encoding scheme of type_mask=0x7 and op_bit=3 and the two-parameter signature remain unchanged."
----
 # asc_set_store_atomic_config_v1
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:45:33.213Z pushedAt=2026-11-18T08:15:34.188Z nl=2 -->

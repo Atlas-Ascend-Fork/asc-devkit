@@ -1,15 +1,3 @@
----
-okftype: reference.api
-description: "获取asc_mrgsort4操作后4个队列各自已处理的Region Proposal个数，结果按队列顺序写入长度为4的数组，需将asc_mrgsort4的if_exhausted_suspension配置为true，并在同步后调用。"
-tag:
-  - roles: [query]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_sort/asc_mrgsort4.md
-    kind: requires
-    condition: "需与该归并接口配合使用，且其if_exhausted_suspension需配置为true"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_get_vms4_sr
 
 ## 产品支持情况

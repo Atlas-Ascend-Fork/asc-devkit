@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Introduces the register-level programming model of Reg vector computation C APIs, the Vector Function usage flow, and general constraints, and provides a complete programming example of load, compute, and store."
----
 # Overview
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.458076+00:00 pushedAt=2026-11-16T02:10:55.619Z nl=2 -->

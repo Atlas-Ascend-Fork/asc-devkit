@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Reg fused compute API that multiplies source vector elements by a scalar and accumulates the result into the destination vector data register. dst serves as both the input accumulator and the output, supporting half and float. It takes effect only on the AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [fused_multiply_add]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of the vector data register and mask register"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-    condition: "For general constraints of Reg vector computation C APIs, see the general constraints section of this page"
-  - path: docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md
-    kind: related
-    condition: "Mapping between product models and NPU architectures"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_axpy
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.030890+00:00 pushedAt=2026-11-16T02:10:56.607Z nl=2 -->

@@ -1,28 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: under the 3510 architecture, asc_uint322uint8 and its _sat and _v2 to _v4 forms narrow a uint32_t vector to uint8_t, using the interface suffix to control the write index position with optional saturation mode. It is recommended to use the explicit position parameter overload instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: constrained_by
-    condition: "The definitions of the vector data register and mask register follow their data type definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_uint322uint8.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires using the explicit position parameter overload to replace the prototype without explicit position parameters"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: requires
-    condition: "To enable saturation or non-saturation mode, configure the ctrl register first"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.2.0 lists the overloads in Reg type conversion that control position through suffixes or implicit rules as deprecated, replaced by explicit position parameter overloads; the eight prototypes on this page remain available."
----
 # asc_uint322uint8 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:17:49.357Z pushedAt=2026-11-18T03:12:16.697Z nl=2 -->

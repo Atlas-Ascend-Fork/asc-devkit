@@ -1,18 +1,3 @@
----
-okftype: reference.api
-description: "Configuration API that sets the base address of the inter-core synchronization register. The input parameter is the address obtained by aclrtGetHardwareSyncAddr on the host, with a value range from 0 to 2 to the power of 48 minus 1. It must be called before asc_sync_block_wait and asc_sync_block_arrive."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_block_arrive.md
-    kind: requires
-    condition: "The base address must be set before using this synchronization API"
-  - path: docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_block_wait.md
-    kind: requires
-    condition: "The base address must be set before using this synchronization API"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_ffts_base_addr
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.648707+00:00 pushedAt=2026-11-16T02:10:58.060Z nl=2 -->

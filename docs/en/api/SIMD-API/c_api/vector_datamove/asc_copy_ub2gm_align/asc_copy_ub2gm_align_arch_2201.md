@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "On the 2201 architecture, moves UB data out to GM at a length that is not an integer multiple of 32 bytes, pads the UB read and discards the dummy data to write only valid data, supporting the first n data and high-dimensional slicing in Normal mode."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: related
-    condition: "The main text references storage units accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: related
-    condition: "Insert synchronization instructions according to this page when data dependencies exist"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: overload_added
-    scope: "section:Prototype"
-    scope_basis: resolved
-    note: "Added a simplified overload that takes only dst, src, and size: CANN 9.1.0 Release Notes record that asc_copy_ub2gm_align (including _sync) added a simplified overload, corresponding to the three-parameter form for moving the first n data in the body."
----
 # asc_copy_ub2gm_align (NPU architecture version 2201)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.085982+00:00 pushedAt=2026-11-16T02:10:59.491Z nl=2 -->

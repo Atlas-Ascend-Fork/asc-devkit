@@ -1,36 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: the integer l2_cache_mode version of asc_copy_gm2ub_align under the 3510 architecture provides unaligned transfer, pads GM data to 32-byte alignment before moving it into UB, selects Compact or Normal mode based on dst_stride, and manually or automatically pads the unaligned tail. It is officially recommended to use the new overload that configures the L2 policy via an enum."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [padding, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md
-    kind: related
-    condition: "The new overload uses this enum to express the L2 Cache management policy"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The space size and alignment requirements of each storage unit follow its storage unit description"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md
-    kind: replaced_by
-    condition: "The new interface form uses the asc_load_l2_cache_mode enum to configure the L2 Cache policy"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_copy_pad_val.md
-    kind: requires
-    condition: "When manual padding is used or the left/right padding is non-zero, the padding value must be set first"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: parameter_changed
-    scope: "param:n_burst"
-    scope_basis: fallback
-    note: "Release Notes 9.2.0 records the fix for insufficient bit width of n_burst in the 3510 aligned copy interface and expands the related overloads to uint32_t. The deprecated prototype on this page still uses uint16_t; the exact effective overload range is yet to be verified, so it is marked as fallback."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.2.0 deprecates the old overloads that express the L2 Cache policy with integer parameters. The replacement path is the overload of the same name that uses the asc_load_l2_cache_mode enum; the interface has not been removed."
----
 # asc_copy_gm2ub_align (NPU Architecture Version 3510, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:45:13.752Z pushedAt=2026-11-18T03:12:16.400Z nl=2 -->

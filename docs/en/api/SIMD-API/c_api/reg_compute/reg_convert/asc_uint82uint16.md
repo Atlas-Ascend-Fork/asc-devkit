@@ -1,35 +1,3 @@
----
-okftype: reference.api
-description: "Converts uint8_t elements at even or odd indices in the source vector data register to uint16_t according to the mask, writes the result to the destination vector data register or returns it from the function, selects the position by the compile-time tag asc_position_mode, sets destination elements with mask bit 0 to 0, and takes effect only on AI Vector."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [elementwise, widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_position_mode.md
-    kind: requires
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
-    kind: constrained_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_uint82uint16__vu8_vb_icposeven"
-    scope_basis: resolved
-    note: "Adds a function return value overload asc_uint82uint16(src, mask, src_pos), where src_pos is fixed to asc_position_mode::EVEN, returns vector_uint16_t, and reads elements at even indices 2*i."
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_uint82uint16__vu8_vb_icposodd"
-    scope_basis: resolved
-    note: "Adds a function return value overload, where src_pos is fixed to asc_position_mode::ODD, reads elements at odd indices 2*i+1, and replaces the position suffix form of asc_uint82uint16_v2."
-  - since: "9.2.0"
-    kind: parameter_added
-    scope: "param:src_pos"
-    scope_basis: resolved
-    note: "The reference output prototype adds a fourth parameter src_pos (std::integral_constant<asc_position_mode, EVEN/ODD>), with the position now explicitly expressed by a compile-time tag; the three-parameter prototypes asc_uint82uint16/_v2 are marked with ASC_DEPRECATED(9.2.0) starting from this version, deprecated but not removed, with no availability upper limit."
----
 # asc_uint82uint16
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.989037+00:00 pushedAt=2026-11-16T02:10:56.524Z nl=2 -->

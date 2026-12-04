@@ -1,31 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated implicit position type conversion interface that converts an int64_t source operand to int32_t and writes it to the destination register by even or odd index, supporting four prototypes in total for saturation and non-saturation modes. The replacement is the explicit position parameter overload."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [saturation_mode]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Type definitions of vector data registers and mask registers"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int642int32.md
-    kind: replaced_by
-    condition: "Page containing the explicit position parameter overload that replaces the implicit position prototypes on this page"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/rounding_mode.md
-    kind: related
-    condition: "Rounding mode and saturation/non-saturation mode description"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: constrained_by
-    condition: "To enable saturation or non-saturation mode, the ctrl register must be configured first"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The four implicit position prototypes are marked in include/c_api/reg_compute/reg_convert.h with multi-line ASC_DEPRECATED(9.2.0, 2027/09/07, asc_int642int32(..., ASC_POSITION_EVEN)) form (the saturation form corresponds to asc_int642int32_sat, and the _v2 form corresponds to ASC_POSITION_ODD), with the replacement being the explicit position parameter overload; line 129 of the CANN_9_2_0 Release Notes states that the position suffix overload enters the deprecation period, and deprecation does not impose an upper limit on usability."
----
 # asc_int642int32 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:58:11.449Z pushedAt=2026-11-18T03:12:16.574Z nl=2 -->

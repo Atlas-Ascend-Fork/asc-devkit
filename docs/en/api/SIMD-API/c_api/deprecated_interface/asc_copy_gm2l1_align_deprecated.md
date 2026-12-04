@@ -1,26 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated unaligned-transfer legacy overload that provides non-32-byte-aligned transfer and pads data in Normal, Compact, or left and right mode during the transfer, including a uint8 l2_cache_ctl parameter. The replacement uses the asc_load_l2_cache_mode enum overload."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [padding, unaligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md
-    kind: constrained_by
-    condition: "When data_select_bit is true or the left and right padding mode is used, the padding value must be configured first"
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md
-    kind: related
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The old regular overload using uint8_t l2_cache_ctl and its _sync overload are deprecated. Use asc_copy_gm2l1_align with asc_load_l2_cache_mode l2_cache_mode instead, and additionally call asc_sync in synchronous scenarios. All 20 declarations in include/c_api/cube_datamove/cube_datamove.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_copy_gm2l1_align (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:27:38.245Z pushedAt=2026-11-18T03:12:16.382Z nl=2 -->

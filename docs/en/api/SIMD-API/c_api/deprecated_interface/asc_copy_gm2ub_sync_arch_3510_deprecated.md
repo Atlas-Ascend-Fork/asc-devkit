@@ -1,33 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated interface page: under the 3510 architecture, asc_copy_gm2ub_sync copies GM data into UB synchronously by dst, src, and byte count, with implicit synchronous wait. The first n data copies require 32-byte alignment. It is recommended to use the non-synchronous asc_copy_gm2ub plus asc_sync instead."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The space size and alignment requirements of each storage unit follow its storage unit description"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Handles the synchronous wait in the alternative solution"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md
-    kind: requires
-    condition: "When the UB address overlaps with other instructions, a synchronization instruction must be inserted for serialization"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
-    kind: requires
-    condition: "When the UB address overlaps with other instructions, a synchronization instruction must be inserted for serialization"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md
-    kind: replaced_by
-    condition: "It is recommended to use the corresponding non-synchronous interface and explicitly call asc_sync"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header marks this 3510 synchronous interface with ASC_DEPRECATED(9.2.0). The replacement path is the non-synchronous asc_copy_gm2ub plus asc_sync; the interface has not been removed."
----
 # asc_copy_gm2ub_sync (NPU Architecture Version 3510, Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:50:29.071Z pushedAt=2026-11-18T03:12:16.407Z nl=2 -->

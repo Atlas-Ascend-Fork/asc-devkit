@@ -1,22 +1,3 @@
----
-okftype: reference.api
-description: "Computes the reciprocal square root element-wise for half or float vectors. Supports two prototypes: computing the first n data elements and high-dimensional slicing with repeat and DataBlock strides. The result is written to the destination vector and requires 32-byte address alignment."
-tag:
-  - roles: [compute]
-  - operations: [reciprocal_sqrt]
-  - traits: [elementwise]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "The general address overlap constraints must be followed"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: behavior_fixed
-    scope: "page"
-    scope_basis: kind_default
-    note: "Fixes an issue on the 2201 architecture where the synchronous overload of asc_rsqrt incorrectly called the non-synchronous implementation (original entry from the CANN_9_2_0 Release Notes); this page documents the non-synchronous prototype, and this fix ensures its correct behavior under the synchronous wrapper path."
----
 # asc_rsqrt
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.696825+00:00 pushedAt=2026-11-16T02:10:58.243Z nl=2 -->

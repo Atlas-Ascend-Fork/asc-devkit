@@ -1,29 +1,3 @@
----
-okftype: reference.api
-description: "Configuration API that sets the Mask value: in Normal mode, it controls the elements participating in computation within a single iteration bit by bit; in Counter mode, the low-order input parameter specifies the number of elements participating in computation for the entire computation process. On 950, it is used to configure the mask register outside VF scenarios, with pipeline type PIPE_S."
-tag:
-  - roles: [configuration]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_mask/asc_get_mask_spr.md
-    kind: related
-    condition: "On 950, the mask register value is obtained through the b16/b32 forms of this API."
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_mask/reg_mask.md
-    kind: related
-    condition: "Recommended API section for Reg vector compute mask configuration"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_mask_config/asc_set_mask_count.md
-    kind: related
-    condition: "On A3/A2, call this API to switch the mode before using Counter mode"
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_mask_config/asc_set_mask_norm.md
-    kind: related
-    condition: "On A3/A2, call this API to switch the mode before using Normal mode"
-version: ">=8.5.0"
-version_changes:
-  - since: "9.2.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added support for Ascend 950PR&950DT (NPU architecture 3510): mask registers can be configured outside Vector Function and used with Reg vector compute APIs, with values read through the b16/b32 forms of asc_get_mask_spr; based on CANN_9_2_0 Release Notes line 32 and the @archs of this declaration in include/c_api/vector_compute/compute/vector_mask_config.h extended from 2201 to 2201 and 3510."
----
 # asc_set_vector_mask
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.930104+00:00 pushedAt=2026-11-16T02:10:59.077Z nl=2 -->

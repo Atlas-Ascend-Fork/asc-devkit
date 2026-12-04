@@ -1,38 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Matrix Multiply-Accumulate interface that performs the matrix computation C = A × B + C on the AIC and supports configuration of the Result Matrix initialization source. The old prototype passes parameters via uint8_t unit_flag and feat_offset. The replacement is the strongly typed asc_mmad used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [matrix_multiply_accumulate]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
-    kind: replaced_by
-    condition: "The strongly typed interface that replaces the uint8_t unit_flag and feat_offset prototype on this page"
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "See that page for the Storage Unit description and operand address constraints"
-  - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
-    kind: related
-    condition: "Configure saturated or non-saturated handling of inf/nan through CTRL[48]"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: related
-    condition: "Synchronization method that replaces the original sync interface"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_pipe.md
-    kind: related
-    condition: "When K-axis block accumulation is used and the fractal count is less than 10, PIPE_M must be synchronized between adjacent multiply-accumulate operations"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: arch_support_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Added a set of Matrix Multiply-Accumulate prototypes for NPU Architecture 3510 (Ascend 950PR&950DT), supporting same-precision and mixed-precision combinations of int8_t, hifloat8_t, fp8_e5m2_t, fp8_e4m3fn_t, half, bfloat16_t, and float, and switched to the disable_gemv parameter; based on line 50 of the CANN_9_1_0 Release Notes and the npu_arch_3510/cube_compute_impl.h declaration that first appeared in upstream/9.1.0 (this architecture had no such set of prototypes in 9.0.0 or earlier)."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The asc_mmad and asc_mmad_sync prototypes whose input parameter unit_flag is of type uint8_t (including the feat_offset/smask_offset/is_weight_offset forms of 2201) are marked deprecated in include/c_api/cube_compute/cube_compute.h with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_mmad(...)); the replacement is to use asc_mmad with asc_unit_flag_mode plus asc_sync. The strongly-typed prototypes (unitflag formal parameter) do not carry this marker, so this is a partial prototype deprecation, and the page does not impose an upper limit on availability."
----
 # asc_mmad (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:18:18.051Z pushedAt=2026-11-18T03:12:16.609Z nl=2 -->

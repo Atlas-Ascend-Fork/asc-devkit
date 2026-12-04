@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated natural exponential difference interface: subtracts two vectors element-wise and writes the natural exponential to dst. The half-input prototype without positional parameters and the asc_exp_sub_v2 prototype have been deprecated, replaced by asc_exp_sub_half2float or the current asc_exp_sub."
-tag:
-  - roles: [compute]
-  - operations: [exponential, subtract]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "Vector data register and mask register definitions"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_fused/asc_exp_sub.md
-    kind: replaced_by
-    condition: "The current interface with the same name takes over the float-input prototype; the half-input uses asc_exp_sub_half2float"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The half-input prototype without positional parameters (asc_exp_sub__Rvf32_vf16_vf16_vb) and the half and float prototypes of asc_exp_sub_v2 entered the deprecation period starting from 9.2.0. The include header marks the involved overloads with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_exp_sub_half2float); the CANN_9_2_0 Release Notes state in the same entry that the half-to-float overloads use asc_exp_sub_half2float instead. The interface is retained and not removed."
----
 # asc_exp_sub (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:57:16.915Z pushedAt=2026-11-18T03:12:16.477Z nl=2 -->

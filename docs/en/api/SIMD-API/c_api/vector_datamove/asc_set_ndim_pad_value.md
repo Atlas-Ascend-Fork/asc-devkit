@@ -1,16 +1,3 @@
----
-okftype: reference.api
-description: "Configuration API for setting the padding value in constant padding mode of asc_ndim_copy_gm2ub. It supports nine dtypes from int8_t to float and must match the data movement data type. It is used only when padding_mode is true and does not take effect in nearest-value padding mode."
-tag:
-  - roles: [configuration]
-  - traits: [padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_pad_count.md
-    kind: requires
-    condition: "In constant padding mode, the number of padding elements for each dimension from loop1 to loop4 must also be configured"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_set_ndim_pad_value
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.143616+00:00 pushedAt=2026-11-16T02:10:59.611Z nl=2 -->

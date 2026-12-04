@@ -1,39 +1,3 @@
----
-okftype: reference.api
-description: "Copies a DN-format cube from Global Memory to the L1 Buffer and converts it to Nz fractal layout. You must first use asc_set_gm2l1_nz_para to configure the destination Nz stride and DN cube count. enable_small_c0 controls automatic zero-padding when the data is insufficient for alignment."
-tag:
-  - roles: [data_movement]
-  - operations: [layout_transform, load]
-  - traits: [aligned_transfer, padding]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md
-    kind: requires
-    condition: "The source data must be arranged in fractal format before being copied in."
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
-    kind: constrained_by
-    condition: "Address alignment and copy granularity requirements"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_nz_para.md
-    kind: requires
-    condition: "Before calling this API, you must configure the DN2Nz destination Nz cube stride and the DN cube copy count"
-  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md
-    kind: requires
-    condition: "Value range and semantics of the l2_cache_mode parameter"
-  - path: docs/zh/api/SIMD-API/c_api/sync/system_sync_overview.md
-    kind: requires
-    condition: "When data dependency exists with other instructions, a synchronization instruction must be inserted"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: overload_added
-    scope: "overload:asc_copy_gm2l1_dn2nz__PL1f16_PGf16_u64_loadl2_u16_u32_u64_b"
-    scope_basis: resolved
-    note: "9.2.0 adds an overload that configures L2 Cache using the asc_load_l2_cache_mode strongly typed enum, with parameters src_d_value, n_value, d_value, src_nd_matrix_stride, and enable_small_c0. The same form covers 12 dtypes: int8_t, uint8_t, hifloat8_t, fp8_e5m2_t, fp8_e4m3fn_t, int16_t, uint16_t, bfloat16_t, int32_t, uint32_t, and float. Only for 3510."
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "overload:asc_copy_gm2l1_dn2nz__PL1f16_PGf16_u64_u8_u16_u32_u64_b"
-    scope_basis: resolved
-    note: "The legacy parameter overload (third parameter uint64_t loop1_src_stride, fourth parameter uint8_t l2_cache_ctl) and the corresponding asc_copy_gm2l1_dn2nz_sync have been marked deprecated since 9.2.0 (header file ASC_DEPRECATED(9.2.0)), but the implementation is retained and still callable. It is recommended to use the strongly typed overload on this page in conjunction with asc_sync."
----
 # asc_copy_gm2l1_dn2nz
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:29:21.820Z pushedAt=2026-11-18T08:15:34.251Z nl=2 -->

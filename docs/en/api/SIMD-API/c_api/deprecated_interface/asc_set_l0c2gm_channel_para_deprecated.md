@@ -1,30 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated API page: On the 3510 architecture, asc_set_l0c2gm_channel_para uses a single 64-bit config to set the address offset between adjacent rows of the Nz2DN source matrix. It is used by the L0C move-out interface with Nz2DN enabled, takes effect only on AIC, and it is recommended to use asc_set_l0c_copy_channel_para instead."
-tag:
-  - roles: [configuration]
-  - traits: [aligned_transfer]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md
-    kind: configures
-    condition: "When Nz2DN is enabled, this configuration is consumed by this move-out interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
-    kind: configures
-    condition: "When Nz2DN is enabled, this configuration is consumed by this move-out interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
-    kind: configures
-    condition: "When Nz2DN is enabled, this configuration is consumed by this move-out interface"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_channel_para.md
-    kind: replaced_by
-    condition: "Release Notes 9.2.0 requires switching to the strongly typed overload that passes parameters one by one"
-version: ">=9.1.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Release Notes 9.2.0 deprecation table lists asc_set_l0c2gm_channel_para as deprecated, replaced by asc_set_l0c_copy_channel_para that passes parameters one by one; the include still retains the prototype, so this is deprecation rather than removal."
----
 # asc_set_l0c2gm_channel_para (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:49:21.215Z pushedAt=2026-11-18T03:12:16.660Z nl=2 -->

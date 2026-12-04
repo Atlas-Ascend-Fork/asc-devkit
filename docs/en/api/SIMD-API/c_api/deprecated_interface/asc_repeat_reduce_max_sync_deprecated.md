@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated synchronous interface family for finding the maximum value by iteration, including four result layouts: index_value, value_index, only_value, and only_index. It returns the maximum value and index, supports half and float, and its replacement is asc_repeat_reduce_max used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [maximum, reduction, synchronization]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: replaced_by
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_get_reduce_max_cnt.md
-    kind: related
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_repeat_reduce_max.md
-    kind: replaced_by
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The four max reduction sync interfaces (index_value, value_index, only_value, only_index) are deprecated. Use asc_repeat_reduce_max with asc_sync instead. All 8 declarations in include/c_api/composite/vector_compute_composite.h carry ASC_DEPRECATED(9.2.0)."
----
 # asc_repeat_reduce_max_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:39:25.240Z pushedAt=2026-11-18T03:12:16.642Z nl=2 -->

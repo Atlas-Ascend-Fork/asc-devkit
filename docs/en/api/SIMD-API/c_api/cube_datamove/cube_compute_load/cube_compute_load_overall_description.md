@@ -1,7 +1,3 @@
----
-okftype: reference.concept
-description: "Provides an overall description of the classification, data paths, and storage hierarchy of cube data load interfaces, and lists the interfaces for GM-to-L1, L1-to-L0A/L0B, sparse and MX scenarios, as well as the supporting auxiliary configuration interfaces."
----
 # Overview of Cube Data Load
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:06:44.334Z pushedAt=2026-11-18T08:15:34.294Z nl=2 -->

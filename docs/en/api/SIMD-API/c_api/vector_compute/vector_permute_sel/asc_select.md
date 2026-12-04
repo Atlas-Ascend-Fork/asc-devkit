@@ -1,19 +1,3 @@
----
-okftype: reference.api
-description: "C API that selects data element by element from two source vectors based on a comparison mask: mask bit 1 takes src0 and 0 takes src1. It must be used with asc_set_cmp_mask, provides first n data and high-dimensional slicing forms, supports half and float, and has pipeline type PIPE_V."
-tag:
-  - roles: [compute]
-  - operations: [selection]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
-    kind: constrained_by
-    condition: "For operand address overlap constraints, see the general address overlap constraints section on this page."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_set_cmp_mask.md
-    kind: related
-    condition: "The selection rule is determined by the comparison mask set by this API"
-version: ">=8.5.0"
-version_changes: []
----
 # asc_select
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.935807+00:00 pushedAt=2026-11-16T02:10:59.099Z nl=2 -->

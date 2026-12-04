@@ -1,24 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated fused multiply-add synchronous interface that computes the product of src0 and src1 element-wise, adds it to dst, and waits for PIPE_V. It supports half and float combinations. The replacement is asc_fma used together with asc_sync."
-tag:
-  - roles: [compute]
-  - operations: [fused_multiply_add]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
-    kind: requires
-    condition: "After switching to the non-sync interface, you must call asc_sync to complete synchronization."
-  - path: docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_fma.md
-    kind: replaced_by
-    condition: "The non-sync fused multiply-add interface replaces the synchronous interface on this page."
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "The include header uniformly marks the three overloads (half, float×half, and float) with ASC_DEPRECATED(9.2.0, 2027/09/07, asc_fma and asc_sync); the CANN_9_2_0 Release Notes deprecation table covers this class of *_sync composite interfaces; the interface is retained and available only in 2201."
----
 # asc_fma_sync (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:15:23.272Z pushedAt=2026-11-18T03:12:16.506Z nl=2 -->

@@ -1,27 +1,3 @@
----
-okftype: reference.api
-description: "Reads VL/2 length data from a 32-byte aligned address in UB, appends one 0 after each source element to unpack it to VL length, and loads it into a vector register. Provides three load modes: aligned, immediate offset, and address register offset."
-tag:
-  - roles: [data_movement]
-  - operations: [load]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body describes vector data registers accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
-    kind: related
-    condition: "In address register offset mode, it must be called first to generate the offset"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md
-    kind: related
-    condition: "When there is a data dependency with other instructions, insert a synchronization instruction to serialize"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.1.0"
-    kind: capability_extended
-    scope: "page"
-    scope_basis: kind_default
-    note: "Adds low-precision dtype overloads: CANN 9.1.0 Release Notes record that APIs such as asc_loadalign_unpack add int4b_t and vector_int4x2_t overloads, corresponding to int4b_t in the dtype list in the body (the actual dst type is vector_int4x2_t)."
----
 # asc_loadalign_unpack
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.389670+00:00 pushedAt=2026-11-16T02:10:55.544Z nl=2 -->

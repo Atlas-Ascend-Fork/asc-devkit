@@ -1,17 +1,3 @@
----
-okftype: reference.api
-description: "Moves the 512-byte fractal dense weight cube from L1 Buffer into L0B Buffer, and simultaneously reads the 128-byte index cube to complete sparsification for use by sparse cube multiply-accumulate."
-tag:
-  - roles: [data_movement]
-  - operations: [copy]
-  - traits: [datablock_granularity, sparse_input]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_sparse.md
-    kind: related
-    condition: "Compressed weight and index cube for sparse cube multiply-accumulate reading"
-version: ">=9.0.0"
-version_changes: []
----
 # asc_copy_l12l0b_sparse
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:57:32.954Z pushedAt=2026-11-18T08:15:34.284Z nl=2 -->

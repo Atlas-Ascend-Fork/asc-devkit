@@ -1,25 +1,3 @@
----
-okftype: reference.api
-description: "Deprecated Reg position suffix prototype description. Reads the even or odd indexed elements of the int16 source register according to the interface suffix and converts them to uint32, writing the result to the destination register. Use the explicit position parameter overload of asc_int162uint32 instead."
-tag:
-  - roles: [compute]
-  - operations: [conversion]
-  - traits: [widening_result]
-dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition.md
-    kind: related
-    condition: "The body text explains the vector data register and mask register accordingly"
-  - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_int162uint32.md
-    kind: replaced_by
-    condition: "Use the overload with explicit position parameters to replace the position suffix prototype"
-version: ">=9.0.0"
-version_changes:
-  - since: "9.2.0"
-    kind: deprecated
-    scope: "page"
-    scope_basis: kind_default
-    note: "Starting from include/c_api/reg_compute/reg_convert.h:20260, asc_int162uint32 and _v2 have no explicit position parameter declaration marked ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_int162uint32), replaced by the icposeven/icposodd explicit position overloads; the declaration is still retained in 9.3.0-beta.1, which is deprecation rather than removal."
----
 # asc_int162uint32 (Deprecated)
 
 <!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:44:33.729Z pushedAt=2026-11-18T03:12:16.548Z nl=2 -->
