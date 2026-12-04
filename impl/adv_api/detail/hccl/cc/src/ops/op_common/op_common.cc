@@ -2734,7 +2734,6 @@ static HcclResult HcclGetCcuKernelDynamicHcomm(
     HcclResult finalRet = hasReusableIns ?
                               ReuseExistingCcuInsHcomm(insHandle, reqDescs, resRequest, resCtxHost, checkRes) :
                               CreateAndAssignNewCcuInsHcomm(comm, opMode, reqDescs, resRequest, resCtxHost, checkRes);
-
     if (finalRet == HCCL_E_UNAVAIL) {
         HCCL_RUN_INFO(
             "[HcclGetCcuKernelDynamicHcomm] ccu dynamic resource unavailable, fallback to legacy flow, "

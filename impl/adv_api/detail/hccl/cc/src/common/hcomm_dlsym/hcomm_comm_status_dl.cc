@@ -10,7 +10,6 @@
 #include "hcomm_comm_status_dl.h"
 #include "log.h"
 #include <dlfcn.h>
-#include <stdio.h>
 #include <stdlib.h>
 
 using HcclCommGetStatusFunc = HcclResult (*)(const char*, HcclCommStatus*);
