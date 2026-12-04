@@ -54,7 +54,7 @@ struct Mc2AsccommErrReport {
 
 #ifdef __cplusplus
 // 错误通知回调
-typedef void (*AsccommErrNotifyCallback)(const struct Mc2AsccommErrReport* report);
+using AsccommErrNotifyCallback = void (*)(const struct Mc2AsccommErrReport* report);
 #endif
 
 #endif // MC2_ASCCOMM_ERR_TYPES_H

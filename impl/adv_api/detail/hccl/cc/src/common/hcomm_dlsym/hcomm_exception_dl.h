@@ -22,7 +22,7 @@ bool Mc2HcommExceptionIsSupported(void);
 int32_t Mc2HcommExceptionRegister(AsccommErrNotifyCallback cb);
 int32_t Mc2HcommExceptionUnregister(AsccommErrNotifyCallback cb);
 
-void HcommExceptionDlInit(void* libHandle);
+void HcommExceptionDlInit(const void* libHandle);
 
 #ifdef UT_TEST
 void Mc2HcommExceptionSetTestFunctions(
