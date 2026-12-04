@@ -9,6 +9,7 @@
  */
 #include <cstdlib>
 #include <cstring>
+#include <sstream>
 
 #include "hccl_alloc_ctx_res.h"
 #include "all_reduce_nhr_multilink_utils.h"
@@ -1347,7 +1348,9 @@ HcclResult PrepareCcuTilingResources(
             const std::string tagParam = std::to_string(i) + "_" + std::string(opParamVec[i].algTag);
             void* opParamPtr = nullptr;
             CHK_RET(GetOrCreateCcuCtx(comm, tagParam, sizeof(OpParam), &opParamPtr));
-            resourceTag += "_" + std::to_string(reinterpret_cast<uint64_t>(opParamPtr));
+            std::ostringstream opParamTag;
+            opParamTag << opParamPtr;
+            resourceTag += "_" + opParamTag.str();
         }
     }
     CHK_RET(GetCcuOpParamResCtx(

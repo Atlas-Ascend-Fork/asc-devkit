@@ -55,7 +55,16 @@ static bool CcuKfcProbesEnabled()
 
 using CcuProbePattern = std::vector<uint32_t>;
 static constexpr uint32_t kProbeGapCount = 7;
-static std::array<CcuProbePattern, 14> probePatterns = {{
+const uint32_t probePatternCount = 14;
+const uint32_t firstCkeLoadStartProbe = 7;
+const uint32_t firstCkeLoadEndProbe = 8;
+const uint32_t startSignalClearStartProbe = 9;
+const uint32_t startSignalClearEndProbe = 10;
+const uint32_t paramXnLoadStartProbe = 11;
+const uint32_t paramXnLoadEndProbe = 12;
+const uint32_t afterParamLoadCallProbe = 13;
+
+static std::array<CcuProbePattern, probePatternCount> probePatterns = {{
     {4, 3, 1, 1, 2, 3, 3}, // algorithm start
     {4, 3, 1, 1, 3, 3, 2}, // algorithm end
     {4, 3, 1, 2, 1, 3, 3}, // queue head start
@@ -323,21 +332,21 @@ CcuResult WaitTurnStartSig(
     CCU_WHILE(turnStartSig != 1)
     {
         if (CcuKfcProbesEnabled()) {
-            CCU_IF(firstLoad == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(7)); }
+            CCU_IF(firstLoad == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(firstCkeLoadStartProbe)); }
         }
         CCU_CHK_RET(ccu::load(hbmSigAddr, turnStartSig)); // 循环读HBM对应地址的信号到Xn，直到Xn中的信号值为1
         if (CcuKfcProbesEnabled()) {
-            CCU_IF(firstLoad == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(8)); }
+            CCU_IF(firstLoad == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(firstCkeLoadEndProbe)); }
         }
         firstLoad = 1;
     }
     turnStartSig = 0; // reset Xn
     if (CcuKfcProbesEnabled()) {
-        CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(9)); }
+        CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(startSignalClearStartProbe)); }
     }
     CCU_CHK_RET(ccu::store(hbmSigAddr, turnStartSig)); // reset HBM
     if (CcuKfcProbesEnabled()) {
-        CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(10)); }
+        CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(startSignalClearEndProbe)); }
     }
     return CCU_SUCCESS;
 }
@@ -363,11 +372,11 @@ CcuResult LoadFuncParamFromMemory(
 
     // 一次性读取本轮32个参数
     if (CcuKfcProbesEnabled()) {
-        CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(11)); }
+        CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(paramXnLoadStartProbe)); }
     }
     CCU_CHK_RET(ccu::load(addr, param, CCU_PARAM_NUM_PER_DIE));
     if (CcuKfcProbesEnabled()) {
-        CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(12)); }
+        CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(paramXnLoadEndProbe)); }
     }
     return CCU_SUCCESS;
 }
@@ -692,7 +701,7 @@ CcuResult KfcServerGenCircularQueue(KfcServerContext& ctx)
         }
         CCU_CHK_RET(LoadFuncParamFromMemory(paramAddr, param, ctx, queueIdx));
         if (CcuKfcProbesEnabled()) {
-            CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(13)); }
+            CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(afterParamLoadCallProbe)); }
         }
         CCU_IF(param[HBM_PARAM_IDX_0] == INVALID_U64) { repeatCond = 1; }
         CCU_IF(param[HBM_PARAM_IDX_0] != INVALID_U64)
@@ -762,7 +771,7 @@ CcuResult SlaveKfcServerGenCircularQueue(KfcServerContext& ctx)
         }
         CCU_CHK_RET(LoadFuncParamFromMemory(paramAddr, param, ctx, queueIdx));
         if (CcuKfcProbesEnabled()) {
-            CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(13)); }
+            CCU_IF(queueIdx == 0) { CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(afterParamLoadCallProbe)); }
         }
         CCU_IF(param[HBM_PARAM_IDX_0] == INVALID_U64) { repeatCond = 1; }
         CCU_IF(param[HBM_PARAM_IDX_0] != INVALID_U64)
