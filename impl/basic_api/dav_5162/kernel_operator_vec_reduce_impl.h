@@ -440,7 +440,8 @@ __aicore__ inline void ReduceSumCounterMode(
     __ubuf__ T* dstLocal, __ubuf__ T* srcLocal, __ubuf__ T* workLocal, uint32_t count, const int32_t srcRepStride)
 {
     constexpr uint32_t oneRepSize = GetVecLen() / sizeof(T);
-    if constexpr (shapeScope <= oneRepSize) {
+    constexpr uint32_t continuousSrcRepStride = GetVecLen() / GetDataBlockSizeInBytes();
+    if (count <= oneRepSize) {
         ReduceSumCount(dstLocal, srcLocal, count, 1, srcRepStride);
         return;
     }
@@ -448,12 +449,12 @@ __aicore__ inline void ReduceSumCounterMode(
     ReduceSumCount(workLocal, srcLocal, count, curCount, srcRepStride);
     Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::VEC_LOAD>();
     while (curCount > oneRepSize) {
-        uint32_t nextCount = CeilDivision(count, oneRepSize);
-        ReduceSumCount(workLocal, workLocal, curCount, nextCount, srcRepStride);
+        uint32_t nextCount = CeilDivision(curCount, oneRepSize);
+        ReduceSumCount(workLocal, workLocal, curCount, nextCount, continuousSrcRepStride);
         Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::VEC_LOAD>();
         curCount = nextCount;
     }
-    ReduceSumCount(workLocal, workLocal, curCount, 1, srcRepStride);
+    ReduceSumCount(dstLocal, workLocal, curCount, 1, continuousSrcRepStride);
 }
 
 template <typename T, int shapeScope, bool isBitMask>
@@ -465,16 +466,18 @@ __aicore__ inline void ReduceSumNormalMode(
     if constexpr (shapeScope == 1) {
         ReduceSumMask<T, isBitMask>(dstLocal, srcLocal, mask, 1, srcRepStride);
     } else if constexpr (shapeScope == 2) {
+        constexpr uint32_t continuousSrcRepStride = GetVecLen() / GetDataBlockSizeInBytes();
         ReduceSumMask<T, isBitMask>(workLocal, srcLocal, mask, repeat, srcRepStride);
         Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::VEC_LOAD>();
-        ReduceSumCount(dstLocal, workLocal, repeat, 1, srcRepStride);
+        ReduceSumCount(dstLocal, workLocal, repeat, 1, continuousSrcRepStride);
     } else {
+        constexpr uint32_t continuousSrcRepStride = GetVecLen() / GetDataBlockSizeInBytes();
         uint32_t count = CeilDivision(repeat, oneRepSize);
         ReduceSumMask<T, isBitMask>(workLocal, srcLocal, mask, repeat, srcRepStride);
         Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::VEC_LOAD>();
-        ReduceSumCount(workLocal, workLocal, repeat, count, srcRepStride);
+        ReduceSumCount(workLocal, workLocal, repeat, count, continuousSrcRepStride);
         Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::VEC_LOAD>();
-        ReduceSumCount(dstLocal, workLocal, count, 1, srcRepStride);
+        ReduceSumCount(dstLocal, workLocal, count, 1, continuousSrcRepStride);
     }
 }
 
