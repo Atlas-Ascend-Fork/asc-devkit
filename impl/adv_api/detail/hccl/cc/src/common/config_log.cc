@@ -45,7 +45,10 @@ HcclResult InitDebugConfigByEnv()
         } else if (strcasecmp(subConfig, "AIV_OPS_EXC") == 0) {
             mask = HCCL_AIV_OPS_EXC;
         } else {
-            HCCL_ERROR("HCCL_DEBUG_CONFIG:%s is invalid, subConfig:%s is not supported", env, subConfig);
+            HCCL_ERROR(
+                "HCCL_DEBUG_CONFIG:%s is invalid, subConfig:%s is not supported, "
+                "supported subConfigs: ALG, TASK, RESOURCE, AIV_OPS_EXC",
+                env, subConfig);
             free(configDup);
             return HCCL_E_PARA;
         }

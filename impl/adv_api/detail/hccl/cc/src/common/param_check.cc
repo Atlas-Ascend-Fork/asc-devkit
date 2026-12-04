@@ -20,8 +20,9 @@ HcclResult HcomCheckGroupName(const char* group)
         u32 groupLen = strnlen(group, GROUP_NAME_MAX_LEN + 1);
         if (groupLen == (GROUP_NAME_MAX_LEN + 1) || groupLen == 0) {
             HCCL_ERROR(
-                "[Check][GroupName]errNo[0x%016llx] group name[%s] length[%lu] is invalid",
-                HCOM_ERROR_CODE(HCCL_E_PARA), group, groupLen);
+                "[Check][GroupName]errNo[0x%016llx] group name[%s] length[%u] is invalid, valid length range is "
+                "[1, %u]",
+                HCOM_ERROR_CODE(HCCL_E_PARA), group, groupLen, GROUP_NAME_MAX_LEN);
             return HCCL_E_PARA;
         }
     }
@@ -70,7 +71,9 @@ HcclResult HcomCheckTag(const char* tag)
 
     u32 tagLen = strnlen(tag, TAG_MAX_LEN + 1);
     if (tagLen == (TAG_MAX_LEN + 1) || tagLen == 0) {
-        HCCL_ERROR("[Check][Tag]errNo[0x%016llx] tag is too long", HCOM_ERROR_CODE(HCCL_E_PARA));
+        HCCL_ERROR(
+            "[Check][Tag]errNo[0x%016llx] tag[%.*s] length[%u] is invalid, valid length range is [1, %u]",
+            HCOM_ERROR_CODE(HCCL_E_PARA), static_cast<int>(TAG_MAX_LEN), tag, tagLen, TAG_MAX_LEN);
         return HCCL_E_PARA;
     }
     return HCCL_SUCCESS;

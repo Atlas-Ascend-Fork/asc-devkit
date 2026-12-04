@@ -88,7 +88,9 @@ private:
                 return 0;
             }
             if (command.devNums > MSPROF_MAX_DEV_NUM) {
-                HCCL_WARNING("[ASC_MC2_COMMINFO] invalid profiling device count[%u]", command.devNums);
+                HCCL_WARNING(
+                    "[ASC_MC2_COMMINFO] invalid profiling device count[%u], max supported device count[%u]",
+                    command.devNums, MSPROF_MAX_DEV_NUM);
                 return 0;
             }
             std::vector<uint32_t> devices(command.devIdList, command.devIdList + command.devNums);

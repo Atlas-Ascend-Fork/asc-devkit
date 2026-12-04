@@ -468,13 +468,19 @@ HcclResult ParserHcclAlgoLevel(const std::string& algoLevel, u32& level, HcclAlg
 
     auto iterAlgoLevel = hcclAlgoLevelMap.find(orginalLevel);
     if (iterAlgoLevel == hcclAlgoLevelMap.end()) {
-        HCCL_ERROR("[Parser][HcclAlgoLevel] algo config is invalid, level %s is not supported.", orginalLevel.c_str());
+        HCCL_ERROR(
+            "[Parser][HcclAlgoLevel] algo config is invalid, level %s is not supported, supported levels: level0, "
+            "level1, level2, level3",
+            orginalLevel.c_str());
         return HCCL_E_PARA;
     }
 
     auto iterAlgoType = hcclAlgoTypeMap.find(orginalAlgo);
     if (iterAlgoType == hcclAlgoTypeMap.end()) {
-        HCCL_ERROR("[Parser][HcclAlgoLevel] algo config is invalid, algo %s is not supported.", orginalAlgo.c_str());
+        HCCL_ERROR(
+            "[Parser][HcclAlgoLevel] algo config is invalid, algo %s is not supported, supported algos: null, ring, "
+            "pipeline, fullmesh, H-D_R, pairwise, NHR, NHR_V1, AHC, AHC_BROKE, NB, NA",
+            orginalAlgo.c_str());
         return HCCL_E_PARA;
     }
 
@@ -975,7 +981,9 @@ HcclResult ParseDeterministic()
 
     std::transform(hcclDeterministicEnv.begin(), hcclDeterministicEnv.end(), hcclDeterministicEnv.begin(), ::toupper);
     if (hcclDeterministicEnv != "STRICT" && hcclDeterministicEnv != "TRUE" && hcclDeterministicEnv != "FALSE") {
-        HCCL_ERROR("HCCL_DETERMINISTIC is set to [%s], which is incorrect. Please check", hcclDeterministicEnv.c_str());
+        HCCL_ERROR(
+            "HCCL_DETERMINISTIC is set to [%s], which is incorrect, supported values: STRICT, TRUE, FALSE",
+            hcclDeterministicEnv.c_str());
         return HCCL_E_PARA;
     }
     if (hcclDeterministicEnv == "STRICT") {
