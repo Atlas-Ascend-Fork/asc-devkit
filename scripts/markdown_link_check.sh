@@ -352,7 +352,7 @@ def parse_name_status_diff(output):
                 continue
             old_path = decode_git_path(raw_paths[0].decode("utf-8", errors="ignore")) if raw_paths[0] else None
             new_path = decode_git_path(raw_paths[1].decode("utf-8", errors="ignore")) if raw_paths[1] else None
-            if is_markdown_path(old_path):
+            if old_path:
                 reverse_targets.update(markdown_reverse_targets([old_path]))
             if is_markdown_path(new_path):
                 changed.append(new_path)
@@ -362,8 +362,7 @@ def parse_name_status_diff(output):
                 for raw_path in raw_paths
                 if raw_path
             ]
-            markdown_paths = [p for p in paths if is_markdown_path(p)]
-            reverse_targets.update(markdown_reverse_targets(markdown_paths))
+            reverse_targets.update(markdown_reverse_targets(filter(None, paths)))
         else:
             paths = [
                 decode_git_path(raw_path.decode("utf-8", errors="ignore"))
@@ -395,13 +394,12 @@ def ci_markdown_changes():
             if len(paths) != 2:
                 continue
             old_path, new_path = paths
-            if is_markdown_path(old_path):
+            if old_path:
                 reverse_targets.update(markdown_reverse_targets([old_path]))
             if is_markdown_path(new_path):
                 changed.append(new_path)
         elif status.startswith("D"):
-            markdown_paths = [p for p in paths if is_markdown_path(p)]
-            reverse_targets.update(markdown_reverse_targets(markdown_paths))
+            reverse_targets.update(markdown_reverse_targets(filter(None, paths)))
         else:
             markdown_paths = [p for p in paths if is_markdown_path(p)]
             changed.extend(markdown_paths)
@@ -539,7 +537,7 @@ def extract_link_targets(text):
         yield match.group(1)
 
     # Raw HTML links used by some generated docs.
-    for match in re.finditer(r"""(?i)\bhref\s*=\s*["']([^"']+)["']""", text):
+    for match in re.finditer(r"""(?i)\b(?:href|src)\s*=\s*["']([^"']+)["']""", text):
         yield match.group(1)
 
 
@@ -646,7 +644,7 @@ else:
         changed_targets = {path for path in changed if path}
         changed_targets.update(reverse_targets)
         changed_existing = {
-            path for path in changed_targets
+            path for path in changed
             if (repo_root / path).is_file()
         }
 
