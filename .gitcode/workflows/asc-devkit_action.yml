@@ -287,8 +287,19 @@ stages:
               obs_path: ${{ env.obs_path }}
               git_token: ${{secrets.GIT_TOKEN}}
           -
+            name: check_report
+            identifier: check_report
+            if: ${{ always() }}
+            run: |
+                if ls ${{ steps.process_checkout.outputs.path }}/ut_cov_*.tar.gz >/dev/null 2>&1; then
+                  echo "has_report=yes" >> "$ATOMGIT_OUTPUT"
+                else
+                  echo "has_report=no" >> "$ATOMGIT_OUTPUT"
+                fi
+          -
             name: upload
             uses: obs-upload
+            if: ${{ always() && steps.check_report.outputs.has_report == 'yes' }}
             with:
               endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
               bucket: "ascend-ci"
