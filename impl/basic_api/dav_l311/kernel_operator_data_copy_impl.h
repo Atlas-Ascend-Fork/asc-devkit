@@ -868,9 +868,10 @@ __aicore__ inline void DataCopyL0C2GMImpl(__gm__ T* dst, __cc__ U* src, const Da
         ASCENDC_ASSERT(false, {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Failed to check quantPre value in DataCopy from CO1 "
+                "Unsupported quantPre=%u in DataCopy from CO1 "
                 "to GM, supported values are NoQuant / F322F16 / F322BF16 / DEQF16 / VDEQF16 / QF322B8_PRE / "
-                "VQF322B8_PRE / REQ8 / VREQ8.");
+                "VQF322B8_PRE / REQ8 / VREQ8.",
+                static_cast<unsigned int>(intriParams.quantPre));
         });
     }
 }
@@ -901,9 +902,10 @@ __aicore__ inline void DataCopyL0C2L1Impl(__cbuf__ T* dst, __cc__ U* src, const 
         ASCENDC_ASSERT(false, {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Failed to check quantPre value in DataCopy from CO1 "
+                "Unsupported quantPre=%u in DataCopy from CO1 "
                 "to A1 / B1, supported values are NoQuant / F322F16 / F322BF16 / DEQF16 / VDEQF16 / QF322B8_PRE / "
-                "VQF322B8_PRE / REQ8 / VREQ8.");
+                "VQF322B8_PRE / REQ8 / VREQ8.",
+                static_cast<unsigned int>(intriParams.quantPre));
         });
     }
 }

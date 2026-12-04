@@ -418,7 +418,9 @@ __aicore__ inline void DataCopyGM2L1DN2NZImpl(
     }
     if constexpr (SupportType<T, fp4x2_e2m1_t, fp4x2_e1m2_t>()) {
         ASCENDC_ASSERT((intriParams.nValue % 2 == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "if src datatype is 4bit, the inner axis must be an even number.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "The inner axis must be even for 4-bit source data, got nValue=%u.",
+                static_cast<unsigned int>(intriParams.nValue));
         });
         // data is transferred based on the b8 type, and parameters are set based on the b8 type
         DataCopyGM2L1DN2NZImplBase(
@@ -583,33 +585,45 @@ __aicore__ inline void SetLoopModeUBParaImpl(const LoopModeParams& loopParams)
 __aicore__ inline void SetLoopModeOutToL1ParaImpl(const LoopModeParams& loopParams)
 {
     ASCENDC_ASSERT((loopParams.loop2Size < (1ul << 22)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2Size is too big and needs to be less than 2^22");
+        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2Size must be less than 2^22, got %u.", loopParams.loop2Size);
     });
     ASCENDC_ASSERT((loopParams.loop1Size < (1ul << 21)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop1Size is too big and needs to be less than 2^21");
+        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop1Size must be less than 2^21, got %u.", loopParams.loop1Size);
     });
     ASCENDC_ASSERT((loopParams.loop1DstStride < (1ul << 21)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop1DstStride is too big and needs to be less than 2^21");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop1DstStride must be less than 2^21, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop1DstStride));
     });
     ASCENDC_ASSERT((loopParams.loop2DstStride < (1ul << 21)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2DstStride is too big and needs to be less than 2^21");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop2DstStride must be less than 2^21, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop2DstStride));
     });
     ASCENDC_ASSERT((loopParams.loop1SrcStride < (1ul << 40)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop1SrcStride is too big and needs to be less than 2^40");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop1SrcStride must be less than 2^40, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop1SrcStride));
     });
     ASCENDC_ASSERT((loopParams.loop2SrcStride < (1ul << 40)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2SrcStride is too big and needs to be less than 2^40");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop2SrcStride must be less than 2^40, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop2SrcStride));
     });
     uint64_t loopSizePara = static_cast<uint64_t>(loopParams.loop2Size) << 21;
     loopSizePara |= static_cast<uint64_t>(loopParams.loop1Size);
 
     ASCENDC_ASSERT((loopParams.loop1DstStride % GetDataBlockSizeInBytes() == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "loop1DstStride must be 32B aligned");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop1DstStride must be 32-byte aligned, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop1DstStride));
     });
     uint64_t loop1StridePara = (loopParams.loop1DstStride) << 40;
     loop1StridePara |= loopParams.loop1SrcStride;
     ASCENDC_ASSERT((loopParams.loop2DstStride % GetDataBlockSizeInBytes() == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "loop2DstStride must be 32B aligned");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop2DstStride must be 32-byte aligned, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop2DstStride));
     });
     uint64_t loop2StridePara = (loopParams.loop2DstStride) << 40;
     loop2StridePara |= loopParams.loop2SrcStride;
@@ -886,7 +900,7 @@ __aicore__ inline void DataCopyL12GMNZ2NDImpl(
             dst, src, loop3Size, loop2Size, loop2DstStride, loop3SrcStride, loop2SrcStride, fixp_trans_mode_t::NZ2ND,
             sid);
     } else {
-        ASSERT(false && "fix copy only support type b8/b16 on current device");
+        ASSERT(false && "Fixpipe copy supports only B8 and B16 data types on this device.");
     }
 }
 
@@ -918,7 +932,7 @@ __aicore__ inline void DataCopyL12UBNZ2NDImpl(__ubuf__ T* dst, __cbuf__ T* src, 
         fix_cbuf_to_ubuf(
             dst, src, loop3Size, loop2Size, loop2DstStride, loop3SrcStride, loop2SrcStride, fixp_trans_mode_t::NZ2ND);
     } else {
-        ASSERT(false && "fix copy only support type b8/b16 on current device");
+        ASSERT(false && "Fixpipe copy supports only B8 and B16 data types on this device.");
     }
 }
 
@@ -955,7 +969,7 @@ __aicore__ inline void DataCopyL12GMNZ2DNImpl(
             dst, src, loop3Size, loop2Size, loop2DstStride, loop3SrcStride, loop2SrcStride, fixp_trans_mode_t::NZ2DN,
             sid);
     } else {
-        ASSERT(false && "fix copy only support type b8/b16 on current device");
+        ASSERT(false && "Fixpipe copy supports only B8 and B16 data types on this device.");
     }
 }
 
@@ -987,7 +1001,7 @@ __aicore__ inline void DataCopyL12UBNZ2DNImpl(__ubuf__ T* dst, __cbuf__ T* src, 
         fix_cbuf_to_ubuf(
             dst, src, loop3Size, loop2Size, loop2DstStride, loop3SrcStride, loop2SrcStride, fixp_trans_mode_t::NZ2DN);
     } else {
-        ASSERT(false && "fix copy only support type b8/b16 on current device");
+        ASSERT(false && "Fixpipe copy supports only B8 and B16 data types on this device.");
     }
 }
 
@@ -1205,19 +1219,25 @@ __aicore__ inline void DataCopySliceUB2GMImpl(
  * ************************************************************************************************* */
 __aicore__ inline void CheckSrcGmDataCopyExtParamsRange(const DataCopyExtParams& intriParams)
 {
-    ASCENDC_ASSERT((intriParams.srcStride <= static_cast<int64_t>(1ul << 40 - 1)), {
-        KERNEL_LOG(KERNEL_ERROR, "srcStride is %d, which should be no more than 2^40-1", intriParams.srcStride);
+    ASCENDC_ASSERT((intriParams.srcStride < static_cast<int64_t>(1ULL << 40)), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "srcStride is %lld, which should be less than 2^40",
+            static_cast<long long>(intriParams.srcStride));
     });
     ASCENDC_ASSERT((intriParams.srcStride >= (-static_cast<int64_t>(intriParams.blockLen))), {
         KERNEL_LOG(
-            KERNEL_ERROR, "srcStride is %d, which should be no less than %d", intriParams.srcStride,
-            -intriParams.blockLen);
+            KERNEL_ERROR, "srcStride is %lld, which should be no less than %lld",
+            static_cast<long long>(intriParams.srcStride), -static_cast<long long>(intriParams.blockLen));
     });
     ASCENDC_ASSERT((intriParams.dstStride <= static_cast<int64_t>(65535)), {
-        KERNEL_LOG(KERNEL_ERROR, "dstStride is %d, which should be no more than 65535", intriParams.dstStride);
+        KERNEL_LOG(
+            KERNEL_ERROR, "dstStride is %lld, which should be no more than 65535",
+            static_cast<long long>(intriParams.dstStride));
     });
     ASCENDC_ASSERT((intriParams.dstStride >= static_cast<int64_t>(0)), {
-        KERNEL_LOG(KERNEL_ERROR, "dstStride is %d, which should be no less than 0", intriParams.dstStride);
+        KERNEL_LOG(
+            KERNEL_ERROR, "dstStride is %lld, which should be no less than 0",
+            static_cast<long long>(intriParams.dstStride));
     });
 }
 
@@ -1348,17 +1368,25 @@ __aicore__ inline void DataCopyPadUB2GMImpl(
         __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
         AscendCUtils::CheckGmMemOverflowNormal(dst, workSpace, false, true, intriParams);
     }
-    ASCENDC_ASSERT((intriParams.dstStride <= static_cast<int64_t>(1ul << 40 - 1)), {
-        KERNEL_LOG(KERNEL_ERROR, "dstStride is %d, which should be no more than 2^40-1", intriParams.dstStride);
+    ASCENDC_ASSERT((intriParams.dstStride < static_cast<int64_t>(1ULL << 40)), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "dstStride is %lld, which should be less than 2^40",
+            static_cast<long long>(intriParams.dstStride));
     });
     ASCENDC_ASSERT((intriParams.dstStride >= static_cast<int64_t>(0)), {
-        KERNEL_LOG(KERNEL_ERROR, "dstStride is %d, which should be no less than 0", intriParams.dstStride);
+        KERNEL_LOG(
+            KERNEL_ERROR, "dstStride is %lld, which should be no less than 0",
+            static_cast<long long>(intriParams.dstStride));
     });
     ASCENDC_ASSERT((intriParams.srcStride <= static_cast<int64_t>(65535)), {
-        KERNEL_LOG(KERNEL_ERROR, "srcStride is %d, which should be no more than 65535", intriParams.srcStride);
+        KERNEL_LOG(
+            KERNEL_ERROR, "srcStride is %lld, which should be no more than 65535",
+            static_cast<long long>(intriParams.srcStride));
     });
     ASCENDC_ASSERT((intriParams.srcStride >= static_cast<int64_t>(0)), {
-        KERNEL_LOG(KERNEL_ERROR, "srcStride is %d, which should be no less than 0", intriParams.srcStride);
+        KERNEL_LOG(
+            KERNEL_ERROR, "srcStride is %lld, which should be no less than 0",
+            static_cast<long long>(intriParams.srcStride));
     });
     CopyUbufToGmAlignV2<T, mode>(
         dst, src, intriParams.blockCount, intriParams.blockLen, intriParams.srcStride, intriParams.dstStride, true,

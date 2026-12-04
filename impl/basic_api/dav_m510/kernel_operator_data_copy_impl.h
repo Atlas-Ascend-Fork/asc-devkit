@@ -543,33 +543,45 @@ __aicore__ inline void SetLoopModeUBParaImpl(const LoopModeParams& loopParams)
 __aicore__ inline void SetLoopModeOutToL1ParaImpl(const LoopModeParams& loopParams)
 {
     ASCENDC_ASSERT((loopParams.loop2Size < (1ul << 22)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2Size is too big and needs to be less than 2^22");
+        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2Size must be less than 2^22, got %u.", loopParams.loop2Size);
     });
     ASCENDC_ASSERT((loopParams.loop1Size < (1ul << 21)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop1Size is too big and needs to be less than 2^21");
+        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop1Size must be less than 2^21, got %u.", loopParams.loop1Size);
     });
     ASCENDC_ASSERT((loopParams.loop1DstStride < (1ul << 21)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop1DstStride is too big and needs to be less than 2^21");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop1DstStride must be less than 2^21, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop1DstStride));
     });
     ASCENDC_ASSERT((loopParams.loop2DstStride < (1ul << 21)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2DstStride is too big and needs to be less than 2^21");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop2DstStride must be less than 2^21, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop2DstStride));
     });
     ASCENDC_ASSERT((loopParams.loop1SrcStride < (1ul << 40)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop1SrcStride is too big and needs to be less than 2^40");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop1SrcStride must be less than 2^40, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop1SrcStride));
     });
     ASCENDC_ASSERT((loopParams.loop2SrcStride < (1ul << 40)), {
-        KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2SrcStride is too big and needs to be less than 2^40");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop2SrcStride must be less than 2^40, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop2SrcStride));
     });
     uint64_t loopSizePara = static_cast<uint64_t>(loopParams.loop2Size) << 21;
     loopSizePara |= static_cast<uint64_t>(loopParams.loop1Size);
 
     ASCENDC_ASSERT((loopParams.loop1DstStride % GetDataBlockSizeInBytes() == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "loop1DstStride must be 32B aligned");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop1DstStride must be 32-byte aligned, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop1DstStride));
     });
     uint64_t loop1StridePara = (loopParams.loop1DstStride) << 40;
     loop1StridePara |= loopParams.loop1SrcStride;
     ASCENDC_ASSERT((loopParams.loop2DstStride % GetDataBlockSizeInBytes() == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "loop2DstStride must be 32B aligned");
+        KERNEL_LOG(
+            KERNEL_ERROR, "loopParams.loop2DstStride must be 32-byte aligned, got %llu.",
+            static_cast<unsigned long long>(loopParams.loop2DstStride));
     });
     uint64_t loop2StridePara = (loopParams.loop2DstStride) << 40;
     loop2StridePara |= loopParams.loop2SrcStride;
@@ -1037,7 +1049,9 @@ __aicore__ inline void DataCopyPadGm2UBImpl(
     }
     if constexpr (sizeof(T) > B32_BYTE_SIZE) {
         ASCENDC_ASSERT((padParams.paddingValue == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "b64 paddingValue on current device only support 0");
+            KERNEL_LOG(
+                KERNEL_ERROR, "DataCopyPad from GM to UB requires zero B64 padding, got paddingValue bits 0x%llx.",
+                static_cast<unsigned long long>(padParams.paddingValue));
         });
     }
     if constexpr (g_gm_overflow_check) {
@@ -1059,7 +1073,9 @@ __aicore__ inline void DataCopyPadGm2UBImpl(
     }
     if constexpr (sizeof(T) > B32_BYTE_SIZE) {
         ASCENDC_ASSERT((padParams.paddingValue == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "b64 paddingValue on current device only support 0");
+            KERNEL_LOG(
+                KERNEL_ERROR, "DataCopyPad from GM to UB requires zero B64 padding, got paddingValue bits 0x%llx.",
+                static_cast<unsigned long long>(GetScalarBitcodeValue(padParams.paddingValue)));
         });
     }
     if constexpr (g_gm_overflow_check) {
@@ -1083,7 +1099,9 @@ __aicore__ inline void DataCopyPadGm2L1Impl(
     }
     if constexpr (sizeof(T) > B32_BYTE_SIZE) {
         ASCENDC_ASSERT((padParams.paddingValue == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "DataCopyPad GM to L1 b64 paddingValue on current device only support 0");
+            KERNEL_LOG(
+                KERNEL_ERROR, "DataCopyPad from GM to L1 requires zero B64 padding, got paddingValue bits 0x%llx.",
+                static_cast<unsigned long long>(padParams.paddingValue));
         });
     }
     if constexpr (g_gm_overflow_check) {
@@ -1105,7 +1123,9 @@ __aicore__ inline void DataCopyPadGm2L1Impl(
     }
     if constexpr (sizeof(T) > B32_BYTE_SIZE) {
         ASCENDC_ASSERT((padParams.paddingValue == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "DataCopyPad GM to L1 b64 paddingValue on current device only support 0");
+            KERNEL_LOG(
+                KERNEL_ERROR, "DataCopyPad from GM to L1 requires zero B64 padding, got paddingValue bits 0x%llx.",
+                static_cast<unsigned long long>(GetScalarBitcodeValue(padParams.paddingValue)));
         });
     }
     if constexpr (g_gm_overflow_check) {
@@ -1210,10 +1230,12 @@ __aicore__ inline void DataCopyL0C2L1Impl(__cbuf__ T* dst, __cc__ U* src, const 
     } else {
         ASCENDC_ASSERT(false, {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check quantPre value in DataCopy from L0C Buffer(CO1) "
-                              "to L1 Buffer(A1/B1), supported values are NoQuant / F322F16 / F322BF16 / DEQF16 / "
-                              "VDEQF16 / QF322B8_PRE / "
-                              "VQF322B8_PRE / REQ8 / VREQ8.");
+                KERNEL_ERROR,
+                "Unsupported quantPre=%u in DataCopy from L0C Buffer(CO1) "
+                "to L1 Buffer(A1/B1), supported values are NoQuant / F322F16 / F322BF16 / DEQF16 / "
+                "VDEQF16 / QF322B8_PRE / "
+                "VQF322B8_PRE / REQ8 / VREQ8.",
+                static_cast<unsigned int>(intriParams.quantPre));
         });
     }
 }
@@ -1245,9 +1267,10 @@ __aicore__ inline void DataCopyL0C2GMImpl(
         ASCENDC_ASSERT(false, {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Failed to check quantPre value in DataCopy from L0C Buffer(CO1) "
+                "Unsupported quantPre=%u in DataCopy from L0C Buffer(CO1) "
                 "to GM, supported values are NoQuant / F322F16 / F322BF16 / DEQF16 / VDEQF16 / QF322B8_PRE / "
-                "VQF322B8_PRE / REQ8 / VREQ8.");
+                "VQF322B8_PRE / REQ8 / VREQ8.",
+                static_cast<unsigned int>(intriParams.quantPre));
         });
     }
 }
@@ -1438,7 +1461,11 @@ __aicore__ inline void DataCopyWithNDDMAB64Impl(
     __ubuf__ T* dst, __gm__ T* src, const MultiCopyLoopInfo<dim>& params, const T constValue, const uint8_t cacheMode)
 {
     static_assert(!config.isNearestValueMode, "nddma b64 only supports constant value mode");
-    ASCENDC_ASSERT((constValue == 0), { KERNEL_LOG(KERNEL_ERROR, "nddma b64 only support const pad value 0"); });
+    ASCENDC_ASSERT((constValue == 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "B64 NDDMA only supports zero constant padding, got constValue bits 0x%llx.",
+            static_cast<unsigned long long>(GetScalarBitcodeValue(constValue)));
+    });
     if constexpr (dim <= 4) {
         auto newParams = BuildLoopInfoByFuseAxis<dim, dim + 1, true>(params);
         DataCopyWithNDDMAImpl<uint32_t, dim + 1, config>(

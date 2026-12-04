@@ -242,7 +242,7 @@ __aicore__ inline void DrainCopyMessageQueueImpl()
 {
     ASCENDC_ASSERT((g_sysCV11CompatCV12WorkSpace != nullptr), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Compatible Workspace pointer is nullptr! Try set environment variable "
+            KERNEL_ERROR, "Compatible Workspace pointer is nullptr! Try setting the environment variable "
                           "ASCEND_OP_COMPATIBILITY_MODE=1 and retry");
     });
 
@@ -306,12 +306,12 @@ __aicore__ inline void CopyUbufToCbufCompatibleImpl(
 {
     ASCENDC_ASSERT((g_sysCV11CompatCV12WorkSpace != nullptr), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Compatible Workspace pointer is nullptr! Try set environment variable "
+            KERNEL_ERROR, "Compatible Workspace pointer is nullptr! Try setting the environment variable "
                           "ASCEND_OP_COMPATIBILITY_MODE=1 and retry");
     });
 
     ASCENDC_ASSERT((dst != nullptr), { KERNEL_LOG(KERNEL_ERROR, "dst ptr can not be nullptr"); });
-    ASCENDC_ASSERT((src != nullptr), { KERNEL_LOG(KERNEL_ERROR, "dst ptr can not be nullptr"); });
+    ASCENDC_ASSERT((src != nullptr), { KERNEL_LOG(KERNEL_ERROR, "Source pointer must not be null."); });
 
     // core id info
     uint8_t blockIdx = get_block_idx();
@@ -626,7 +626,9 @@ __aicore__ inline void DataCopyGM2L1DN2NZImpl(
     }
     if constexpr (SupportType<T, fp4x2_e2m1_t, fp4x2_e1m2_t>()) {
         ASCENDC_ASSERT((intriParams.nValue % 2 == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "if src datatype is 4bit, the inner axis must be an even number.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "The inner axis must be even for 4-bit source data, got nValue=%u.",
+                static_cast<unsigned int>(intriParams.nValue));
         });
         // data is transferred based on the b8 type, and parameters are set based on the b8 type
         DataCopyGM2L1DN2NZImplBase(
@@ -795,20 +797,24 @@ __aicore__ inline void SetLoopModeOutToL1ParaImpl(const LoopModeParams& loopPara
 {
     if ASCEND_IS_AIC {
         ASCENDC_ASSERT((loopParams.loop2Size < (1ul << 22)), {
-            KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2Size is too big and needs to be less than 2^22");
+            KERNEL_LOG(KERNEL_ERROR, "loopParams.loop2Size must be less than 2^22, got %u.", loopParams.loop2Size);
         });
         ASCENDC_COPY_LOOP_PARAM_CHK_();
         uint64_t loopSizePara = static_cast<uint64_t>(loopParams.loop2Size) << 21;
         loopSizePara |= static_cast<uint64_t>(loopParams.loop1Size);
 
         ASCENDC_ASSERT((loopParams.loop1DstStride % GetDataBlockSizeInBytes() == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "loop1DstStride must be 32B aligned");
+            KERNEL_LOG(
+                KERNEL_ERROR, "loopParams.loop1DstStride must be 32-byte aligned, got %llu.",
+                static_cast<unsigned long long>(loopParams.loop1DstStride));
         });
         uint64_t loop1StridePara = (loopParams.loop1DstStride) << 40;
         loop1StridePara |= loopParams.loop1SrcStride;
 
         ASCENDC_ASSERT((loopParams.loop2DstStride % GetDataBlockSizeInBytes() == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "loop2DstStride must be 32B aligned");
+            KERNEL_LOG(
+                KERNEL_ERROR, "loopParams.loop2DstStride must be 32-byte aligned, got %llu.",
+                static_cast<unsigned long long>(loopParams.loop2DstStride));
         });
         uint64_t loop2StridePara = (loopParams.loop2DstStride) << 40;
         loop2StridePara |= loopParams.loop2SrcStride;
@@ -1006,7 +1012,11 @@ __aicore__ inline void DataCopyUB2L1ND2NZImpl(__cbuf__ T* dst, __ubuf__ T* src, 
         const uint32_t actualSize = ((intriParams.dValue * sizeof(T) / ONE_BLK_SIZE - 1) * intriParams.dstNzC0Stride +
                                      (intriParams.nValue - 1) * intriParams.dstNzNStride + 1) *
                                     ONE_BLK_SIZE;
-        ASCENDC_ASSERT((bufferSize >= actualSize), { KERNEL_LOG(KERNEL_ERROR, "src ptr can not be nullptr"); });
+        ASCENDC_ASSERT((bufferSize >= actualSize), {
+            KERNEL_LOG(
+                KERNEL_ERROR, "The local stack buffer has %u bytes, but DataCopy requires %u bytes.", bufferSize,
+                actualSize);
+        });
 
         const uint32_t rows = intriParams.nValue;
         const uint32_t cols = AlignUp(intriParams.dValue * sizeof(T), ONE_BLK_SIZE) / sizeof(T);
@@ -1674,7 +1684,9 @@ __aicore__ inline __in_pipe__(FIX)
 * */
 __aicore__ inline void ScmDataCopy(MSG_POS void* kfcMsgPtr)
 {
-    ASCENDC_ASSERT((g_coreType == AIC), { KERNEL_LOG(KERNEL_ERROR, "core type must be AIC"); });
+    ASCENDC_ASSERT((g_coreType == AIC), {
+        KERNEL_LOG(KERNEL_ERROR, "DataCopy requires an AIC core, got core type %d.", static_cast<int>(g_coreType));
+    });
     auto scmCopyParams = reinterpret_cast<MSG_POS struct Gm2L1Params*>(kfcMsgPtr);
     ASCENDC_ASSERT((reinterpret_cast<uint64_t>(scmCopyParams->dst) < TOTAL_L1_SIZE), {
         KERNEL_LOG(
@@ -1708,7 +1720,9 @@ __aicore__ inline void ScmDataCopy(MSG_POS void* kfcMsgPtr)
 
 __aicore__ inline void ScmDataCopyND2NZ(MSG_POS void* kfcMsgPtr)
 {
-    ASCENDC_ASSERT((g_coreType == AIC), { KERNEL_LOG(KERNEL_ERROR, "core type must be AIC"); });
+    ASCENDC_ASSERT((g_coreType == AIC), {
+        KERNEL_LOG(KERNEL_ERROR, "DataCopy requires an AIC core, got core type %d.", static_cast<int>(g_coreType));
+    });
     auto scmCopyParams = reinterpret_cast<MSG_POS struct Gm2L1Nd2NzParams*>(kfcMsgPtr);
     auto l1AddrDst = reinterpret_cast<__cbuf__ void*>(scmCopyParams->dst);
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1

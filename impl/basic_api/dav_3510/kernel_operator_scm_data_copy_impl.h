@@ -59,7 +59,7 @@ __aicore__ inline void ScmDataCopyMsg(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "DataCopy Gm2L1 is software-emulated on this device and works with Matmul API. Use REGISTER_MATMUL_OBJ "
-            "to enable Matmul API first.\n"));
+            "to enable Matmul API first."));
     auto msg = GetKfcClient()->AllocMessage();
     ASSERT(sizeof(msg->buffer) >= sizeof(struct Gm2L1Params));
 

@@ -371,7 +371,7 @@ __aicore__ inline void DataCopyUB2GMNZ2NDImplBase(
 {
     ASCENDC_DEBUG_ASSERT(
         (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(srcAddr) % ONE_BLK_SIZE == 0)),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "srcAddr address should be 32B aligned \n"));
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "srcAddr address should be 32B aligned."));
     const uint16_t blkCntLimit = UINT12_MAX; // DataCopy max blockCount is 4095
     const uint16_t repeatTime = height / blkCntLimit;
     const uint16_t tailBlock = height % blkCntLimit;
@@ -401,7 +401,7 @@ __aicore__ inline void DataCopyUB2GMNZ2NDImplNotAlign(
 {
     ASCENDC_DEBUG_ASSERT(
         (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(srcAddr) % ONE_BLK_SIZE == 0)),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "srcAddr address should be 32B aligned \n"));
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "srcAddr address should be 32B aligned."));
     const uint16_t widthBlkNum = width / BLOCK_CUBE; // 1 nzMatrix has x columns of 16 elements
 
     for (uint16_t i = 0; i < widthBlkNum; ++i) {
@@ -1156,7 +1156,7 @@ __aicore__ inline void DataCopyVectorUB2L0CImpl(
 #else
     ASCENDC_DEBUG_ASSERT(
         (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(src)) % ONE_BLK_SIZE == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "src address should be 32B aligned \n"));
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "src address should be 32B aligned."));
     copy_vector_ubuf_to_cc(
         (__cc__ float*)dst, (__ubuf__ float*)src, enhancedParams.sidStoreMode, intriParams.blockCount,
         intriParams.blockLen, intriParams.srcStride, intriParams.dstStride, CRMODE_NONE);
@@ -1313,7 +1313,9 @@ __aicore__ inline void DataCopyUB2L0CImpl(
 {
     ASCENDC_DEBUG_ASSERT(
         (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(src)) % ONE_BLK_SIZE == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "src address should be 32B aligned \n"));
+        KERNEL_LOG_INTERNAL(
+            KERNEL_ERROR, "src address 0x%llx must be 32B aligned.",
+            static_cast<unsigned long long>(TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(src)))));
     if (enhancedParams.blockMode == BlockMode::BLOCK_MODE_MATRIX) {
         DataCopyMatrixUB2L0CImpl(dst, src, intriParams, enhancedParams);
     } else if (enhancedParams.blockMode == BlockMode::BLOCK_MODE_VECTOR) {
@@ -1332,7 +1334,9 @@ __aicore__ inline void DataCopySliceGm2UBImpl(__ubuf__ T* dst, __gm__ T* src, co
 {
     ASCENDC_DEBUG_ASSERT(
         (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(dst)) % ONE_BLK_SIZE == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "dst address should be 32B aligned \n"));
+        KERNEL_LOG_INTERNAL(
+            KERNEL_ERROR, "dst address 0x%llx must be 32B aligned.",
+            static_cast<unsigned long long>(TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(dst)))));
     uint32_t offsetSrc = 0;
     uint32_t offsetDst = 0;
     for (uint32_t i = 0; i < intriParams.blockCount; i++) {
@@ -1347,7 +1351,9 @@ __aicore__ inline void DataCopySliceUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, co
 {
     ASCENDC_DEBUG_ASSERT(
         (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(src)) % ONE_BLK_SIZE == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "src address should be 32B aligned \n"));
+        KERNEL_LOG_INTERNAL(
+            KERNEL_ERROR, "src address 0x%llx must be 32B aligned.",
+            static_cast<unsigned long long>(TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(src)))));
     uint32_t offsetSrc = 0;
     uint32_t offsetDst = 0;
     for (uint32_t i = 0; i < intriParams.blockCount; i++) {
@@ -1397,7 +1403,9 @@ __aicore__ inline void DataCopyGM2UBSingleImpl(
 {
     ASCENDC_DEBUG_ASSERT(
         (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(dst)) % ONE_BLK_SIZE == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "dst address should be 32B aligned \n"));
+        KERNEL_LOG_INTERNAL(
+            KERNEL_ERROR, "dst address 0x%llx must be 32B aligned.",
+            static_cast<unsigned long long>(TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(dst)))));
     const uint16_t& nValue = intriParams.nValue;
     const uint16_t& dValue = intriParams.dValue;
     const uint16_t& computeLen = computeNum * sizeof(T);
@@ -1433,7 +1441,9 @@ __aicore__ inline void DataCopyGM2UBND2NZImpl(__ubuf__ T* dst, __gm__ T* src, co
 {
     ASCENDC_DEBUG_ASSERT(
         (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(dst)) % ONE_BLK_SIZE == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "dst address should be 32B aligned \n"));
+        KERNEL_LOG_INTERNAL(
+            KERNEL_ERROR, "dst address 0x%llx must be 32B aligned.",
+            static_cast<unsigned long long>(TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(dst)))));
     const uint16_t& ndNum = intriParams.ndNum;
     const uint16_t& dValue = intriParams.dValue;
     const uint16_t& srcNdMatrixStride = intriParams.srcNdMatrixStride;

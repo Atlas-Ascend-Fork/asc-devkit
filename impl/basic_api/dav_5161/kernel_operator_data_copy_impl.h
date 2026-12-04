@@ -330,7 +330,8 @@ __aicore__ inline void SmallC0Checker(bool enableSmallC0, uint16_t dValue)
 {
     if (enableSmallC0) {
         ASCENDC_ASSERT((dValue <= 4), {
-            KERNEL_LOG(KERNEL_ERROR, "Small C0 can be enabled only when D value is less or equal to 4.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "Small C0 requires dValue to be at most 4, got %u.", static_cast<unsigned int>(dValue));
         });
     }
 }
@@ -469,12 +470,18 @@ __aicore__ inline void DataCopyUB2L1ND2NZImpl(__cbuf__ T* dst, __ubuf__ T* src, 
     uint16_t dstNzNStride = intriParams.dstNzNStride;
     uint16_t dstNzMatrixStride = intriParams.dstNzMatrixStride;
 
-    ASCENDC_DEBUG_ASSERT(((dValue * sizeof(T)) % BYTE_32_ALIGN == 0), "dValue should be 32B aligned \n");
     ASCENDC_DEBUG_ASSERT(
-        ((srcNdMatrixStride * sizeof(T)) % BYTE_32_ALIGN == 0), "srcNdMatrixStride should be 32B aligned \n");
-    ASCENDC_DEBUG_ASSERT(((srcDValue * sizeof(T)) % BYTE_32_ALIGN == 0), "srcDValue should be 32B aligned \n");
+        ((dValue * sizeof(T)) % BYTE_32_ALIGN == 0),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "dValue should be 32B aligned."));
     ASCENDC_DEBUG_ASSERT(
-        ((dstNzMatrixStride * sizeof(T)) % BYTE_32_ALIGN == 0), "dstNzMatrixStride should be 32B aligned \n");
+        ((srcNdMatrixStride * sizeof(T)) % BYTE_32_ALIGN == 0),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "srcNdMatrixStride should be 32B aligned."));
+    ASCENDC_DEBUG_ASSERT(
+        ((srcDValue * sizeof(T)) % BYTE_32_ALIGN == 0),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "srcDValue should be 32B aligned."));
+    ASCENDC_DEBUG_ASSERT(
+        ((dstNzMatrixStride * sizeof(T)) % BYTE_32_ALIGN == 0),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "dstNzMatrixStride should be 32B aligned."));
 
     uint32_t elementsPerBlock = ONE_BLK_SIZE / sizeof(T);
     uint32_t NBlockSize = dValue / elementsPerBlock;
