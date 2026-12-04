@@ -9,7 +9,6 @@
  */
 #include <algorithm>
 #include <string>
-#include <utility>
 #include "topo_pattern.h"
 #include "auto_selector_base.h"
 
