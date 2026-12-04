@@ -544,6 +544,7 @@ endforeach()
 file(GLOB ASCENDC_TILING_TEST_SRC_FILES
     tiling/test_hccl_tiling.cpp
     tiling/test_matmul_api_tiling.cpp
+    tiling/test_broadcast_tiling.cpp
     tiling/test_tiling_v310.cpp
     tiling/test_tiling.cpp
     tiling/conv/*.cpp

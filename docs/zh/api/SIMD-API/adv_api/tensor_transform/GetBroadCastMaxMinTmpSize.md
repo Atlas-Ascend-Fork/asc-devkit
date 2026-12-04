@@ -33,7 +33,10 @@ void GetBroadCastMaxMinTmpSize(const platform_ascendc::PlatformAscendC& ascendcP
 
 ## 约束说明
 
-无
+-   srcShape和dstShape的维度数必须相同，并与使用dim、axis模板参数的Broadcast接口一致，取值为1或2。
+<!-- npu="950" id1 -->
+-   对于Ascend 950PR&950DT系列产品，本接口用于查询使用dim、axis模板参数的Broadcast接口的临时空间大小，typeSize支持1、2、4字节。返回的minValue和maxValue相等，表示当前输入/输出shape及数据类型所需的临时UB空间大小。
+<!-- end id1 -->
 
 ## 调用示例
 

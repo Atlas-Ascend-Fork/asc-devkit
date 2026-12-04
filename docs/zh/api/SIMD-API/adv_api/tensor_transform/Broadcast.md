@@ -84,12 +84,12 @@
     __aicore__ inline void Broadcast(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t* dstShape, const uint32_t* srcShape, BroadcastTiling* tiling)
     ```
 
-该接口需要额外的临时空间来存储计算过程中的中间变量。临时空间支持开发者**通过sharedTmpBuffer入参传入**和**接口框架申请**两种方式。
+该接口在部分计算场景下需要额外的临时空间来存储中间变量。临时空间支持开发者**通过sharedTmpBuffer入参传入**和**接口框架申请**两种方式。
 
 -   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 -   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
-通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间；接口框架申请的方式，开发者需要预留临时空间。临时空间大小BufferSize的获取方式如下：通过[GetBroadCastMaxMinTmpSize](GetBroadCastMaxMinTmpSize.md)中提供的接口获取需要预留空间范围的大小。
+通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间；接口框架申请的方式，开发者需要预留临时空间。临时空间大小BufferSize的获取方式如下：通过[GetBroadCastMaxMinTmpSize](GetBroadCastMaxMinTmpSize.md)获取需要预留空间范围的大小。
 
 另外，提供了一个核函数（Kernel）侧计算Tiling的接口，针对Broadcast的实现计算Tiling，获取Tiling结果。该接口的模板参数功能与支持动态shape的Broadcast接口模板参数相同，其余参数说明请参见[表5](#table5458981523)。
 
@@ -133,7 +133,7 @@
 | srcLocal | 输入 | 源操作数。<br><br>源操作数的数据类型需要与目的操作数保持一致。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。 |
 | dstShape | 输入 | 输出tensor的shape：uint32_t类型的数组，长度为1或者2，输入/输出的shape维度数目必须一致。 |
 | srcShape | 输入 | 输入tensor的shape：uint32_t类型的数组，长度为1或者2，输入/输出的shape维度数目必须一致。 |
-| sharedTmpBuffer | 输入 | 临时缓存。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br><br>用于Broadcast内部复杂计算时存储中间变量，由开发者提供。<br><br>临时空间大小BufferSize的获取方式请参考[GetBroadCastMaxMinTmpSize](GetBroadCastMaxMinTmpSize.md)。 |
+| sharedTmpBuffer | 输入 | 临时缓存。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br><br>用于Broadcast内部复杂计算时存储中间变量，由开发者提供，不能与源操作数或目的操作数的存储空间重叠。<br><br>临时空间大小BufferSize的获取方式请参考[GetBroadCastMaxMinTmpSize](GetBroadCastMaxMinTmpSize.md)。 |
 
 **表4**  支持动态shape接口的参数说明
 
@@ -167,6 +167,10 @@
 -   **不支持源操作数与目的操作数地址重叠。**
 -   当前仅支持ND格式的输入，不支持其他格式。
 -   dim目前仅支持1或者2， axis目前仅支持0或者1。
+-   采用接口框架申请临时空间的方式时，须先构造[TPipe](../../basic_api/resource_management/TPipe/TPipe_constructor.md)，并通过[InitBuffer](../../basic_api/resource_management/TPipe/InitBuffer.md)等接口管理已占用的UB空间，避免接口申请的临时空间与其他数据重叠。
+<!-- npu="950" id19 -->
+-   对于Ascend 950PR&950DT系列产品，使用dim、axis模板参数的接口并显式传入sharedTmpBuffer时，二维广播使用该临时空间，不依赖TPipe申请临时空间或事件。未构造TPipe时，调用前须调用[InitSocState](../../basic_api/tool_interface/system_init/InitSocState.md)初始化AI Core的全局状态，并由调用者保证输入、输出及临时空间访问的同步。
+<!-- end id19 -->
 <!-- npu="310p" id13 -->
 -   对于Atlas推理系列产品AI Core，在dim=2且axis=1时，srcShape\[0\]必须为32B对齐，即当输入/输出Tensor的维度为2维，且广播的维度为1时，输入Tensor的第0维数据需为32字节的倍数。
 <!-- end id13 -->

@@ -74,6 +74,37 @@ void GetBroadCastMaxMinTmpSize220(
     }
 }
 
+void GetBroadCastMaxMinTmpSizeRegbase(
+    const platform_ascendc::PlatformAscendC& ascendcPlatform, const AscendC::TensorShape& srcShape,
+    const AscendC::TensorShape& dstShape, uint32_t typeSize, uint32_t& maxValue, uint32_t& minValue)
+{
+    constexpr uint32_t halfVector = 2;
+    minValue = 0;
+    maxValue = 0;
+    ASCENDC_HOST_ASSERT(
+        typeSize == sizeof(uint8_t) || typeSize == sizeof(uint16_t) || typeSize == sizeof(uint32_t), return,
+        "Broadcast typeSize must be 1, 2 or 4.");
+    ASCENDC_HOST_ASSERT(
+        srcShape.GetDimNum() == 1 || srcShape.GetDimNum() == CAST_DIM_TWO, return,
+        "Broadcast temporary size query only supports one or two dimensions.");
+    if (srcShape.GetShapeSize() == dstShape.GetShapeSize() || srcShape.GetShapeSize() == 1) {
+        return;
+    }
+    const uint32_t vecLen = ascendcPlatform.GetVecRegLen();
+    const auto innerSize = dstShape.GetDim(1);
+    const bool isLastAxis = srcShape.GetDim(1) == 1;
+    if (isLastAxis && typeSize != sizeof(uint8_t) && innerSize == ONE_BLK_SIZE / typeSize) {
+        return;
+    }
+    if (innerSize < vecLen / halfVector / typeSize) {
+        // The byte path stores two vectors of 16-bit indices.
+        constexpr uint32_t byteIndexVectors = 2;
+        const uint32_t indexVectors = typeSize == sizeof(uint8_t) ? byteIndexVectors : 1;
+        minValue = vecLen * indexVectors;
+        maxValue = minValue;
+    }
+}
+
 void CheckBroadCastParams(
     const platform_ascendc::PlatformAscendC& ascendcPlatform, const AscendC::TensorShape& srcShape,
     const AscendC::TensorShape& dstShape, uint32_t typeSize, const bool isReuseSource, const char* funcName)
@@ -126,6 +157,12 @@ void GetBroadCastMaxMinTmpSize(
 
     auto srcSize = srcShape.GetShapeSize();
     ASCENDC_HOST_ASSERT(srcSize > 0, return, "SrcSize=%zu must be greater than 0.", static_cast<size_t>(srcSize));
+
+    if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||
+        npuArch == NpuArch::DAV_5162 || npuArch == NpuArch::DAV_3003 || npuArch == NpuArch::DAV_3113) {
+        GetBroadCastMaxMinTmpSizeRegbase(ascendcPlatform, srcShape, dstShape, typeSize, maxValue, minValue);
+        return;
+    }
 
     if (srcSize == dstShape.GetShapeSize() || srcSize == 1) {
         if (typeSize != 1) {

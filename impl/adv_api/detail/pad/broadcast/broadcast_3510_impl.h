@@ -81,7 +81,7 @@ __simd_vf__ inline void GenLastGatherIndex(__ubuf__ T* indexUb, uint32_t size1, 
     Reg::StoreAlign(indexUb, indexReg, pregFull);
 }
 
-template <typename T>
+template <typename T, bool scaleToBytes = false>
 __simd_vf__ inline void GenNlastGatherIndex(__ubuf__ T* indexUb, uint32_t size1, uint32_t offset)
 {
     Reg::MaskReg pregFull = Reg::CreateMask<T>();
@@ -95,6 +95,10 @@ __simd_vf__ inline void GenNlastGatherIndex(__ubuf__ T* indexUb, uint32_t size1,
     Reg::Mul(dstReg, indexReg, dstReg, pregFull);
     Reg::Sub(indexReg, tmpReg, dstReg, pregFull);
 
+    if constexpr (scaleToBytes) {
+        constexpr uint32_t dataBlockSize = GetDataBlockSizeInBytes();
+        Reg::Muls(indexReg, indexReg, static_cast<T>(dataBlockSize), pregFull);
+    }
     Reg::StoreAlign(indexUb, indexReg, pregFull);
 }
 
@@ -912,8 +916,34 @@ __simd_vf__ inline void BrcNlastLargerThanVLUnaligned(
     Reg::StoreUnAlignPost(dstUb, ureg1, 0);
 }
 
+template <typename T>
+__aicore__ inline LocalTensor<T> GetBroadcastIndexBuffer(const LocalTensor<uint8_t>* sharedTmpBuffer)
+{
+    LocalTensor<uint8_t> tmpBuffer;
+    if (sharedTmpBuffer != nullptr) {
+        tmpBuffer = *sharedTmpBuffer;
+    } else {
+        ASCENDC_ASSERT((GetTPipePtr() != nullptr), {
+            KERNEL_LOG(KERNEL_ERROR, "Broadcast requires an initialized TPipe when temporary space is not provided.");
+        });
+        const bool success = PopStackBuffer<uint8_t, TPosition::LCM>(tmpBuffer);
+        ASCENDC_ASSERT((success), { KERNEL_LOG(KERNEL_ERROR, "Broadcast PopStackBuffer failed."); });
+    }
+    // Byte data needs two vectors of 16-bit gather indices; other types need one vector.
+    constexpr uint32_t byteIndexVectors = 2;
+    constexpr uint32_t indexVectors = sizeof(T) == sizeof(uint8_t) ? byteIndexVectors : 1;
+    constexpr uint32_t requiredBytes = indexVectors * GetVecLen();
+    ASCENDC_ASSERT((tmpBuffer.GetSize() >= requiredBytes), {
+        KERNEL_LOG(KERNEL_ERROR, "Broadcast temporary buffer must contain at least %u bytes.", requiredBytes);
+    });
+    CheckTensorPos<uint8_t>(tmpBuffer, Hardware::UB, "sharedTmpBuffer", "VECIN/VECCALC/VECOUT", "Broadcast");
+    return tmpBuffer.template ReinterpretCast<T>();
+}
+
 template <typename T, int32_t constRank = -1>
-__aicore__ inline bool BrcLastWrapperForTwoDim(__ubuf__ T* dstUb, __ubuf__ T* srcUb, const uint32_t* dstShape)
+__aicore__ inline bool BrcLastWrapperForTwoDim(
+    __ubuf__ T* dstUb, __ubuf__ T* srcUb, const uint32_t* dstShape,
+    const LocalTensor<uint8_t>* sharedTmpBuffer = nullptr)
 {
     constexpr uint16_t VF_LEN = GetVecLen() / sizeof(T);
     constexpr uint32_t VF_LEN_HALF = GetVecLen() / 2 / sizeof(T);
@@ -928,12 +958,11 @@ __aicore__ inline bool BrcLastWrapperForTwoDim(__ubuf__ T* dstUb, __ubuf__ T* sr
     if (sizeI[1] == oneBlockElementNum && sizeof(T) != sizeof(uint8_t)) {
         BrcLastE2B(dstUb, srcUb, sizeI[0], sizeI[1]);
     } else if (sizeI[1] < VF_LEN_HALF) {
-        LocalTensor<T> indexLocal;
-        PopStackBuffer<T, TPosition::LCM>(indexLocal);
+        LocalTensor<T> indexLocal = GetBroadcastIndexBuffer<T>(sharedTmpBuffer);
         __ubuf__ GatherIndexType* indexUb1 = (__ubuf__ GatherIndexType*)indexLocal.GetPhyAddr();
-        __ubuf__ GatherIndexType* indexUb2 = (__ubuf__ GatherIndexType*)indexLocal.GetPhyAddr(VF_LEN);
         GenLastGatherIndex<GatherIndexType>(indexUb1, sizeI[1], 0);
         if constexpr (sizeof(T) == sizeof(uint8_t)) {
+            __ubuf__ GatherIndexType* indexUb2 = (__ubuf__ GatherIndexType*)indexLocal.GetPhyAddr(VF_LEN);
             GenLastGatherIndex<GatherIndexType>(indexUb2, sizeI[1], VF_LEN_HALF);
         }
         __ubuf__ BrcIndexType* indexUb = (__ubuf__ BrcIndexType*)indexLocal.GetPhyAddr();
@@ -1059,7 +1088,9 @@ __aicore__ inline bool BrcLastWrapperForFourDim(
 }
 
 template <typename T, int32_t constRank = -1>
-__aicore__ inline bool BrcNlastWrapperForTwoDim(__ubuf__ T* dstUb, __ubuf__ T* srcUb, const uint32_t* dstShape)
+__aicore__ inline bool BrcNlastWrapperForTwoDim(
+    __ubuf__ T* dstUb, __ubuf__ T* srcUb, const uint32_t* dstShape,
+    const LocalTensor<uint8_t>* sharedTmpBuffer = nullptr)
 {
     constexpr uint16_t VF_LEN = GetVecLen() / sizeof(T);
     constexpr uint32_t VF_LEN_HALF = GetVecLen() / 2 / sizeof(T);
@@ -1071,44 +1102,11 @@ __aicore__ inline bool BrcNlastWrapperForTwoDim(__ubuf__ T* dstUb, __ubuf__ T* s
     sizeI[1] = static_cast<uint16_t>(dstShape[1]);
 
     if (sizeI[1] < VF_LEN_HALF) {
-        LocalTensor<T> indexLocal;
-        PopStackBuffer<T, TPosition::LCM>(indexLocal);
+        LocalTensor<T> indexLocal = GetBroadcastIndexBuffer<T>(sharedTmpBuffer);
         if (sizeI[1] % oneBlockElementNum == 0) {
-            event_t eventIdVToS = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::V_S));
-            SetFlag<HardEvent::V_S>(eventIdVToS);
-            WaitFlag<HardEvent::V_S>(eventIdVToS);
-            __ubuf__ uint32_t* indexUb = (__ubuf__ uint32_t*)indexLocal.GetPhyAddr();
-            if (sizeI[1] / oneBlockElementNum == 1) {
-                indexUb[0] = 0;
-                indexUb[1] = 0;
-                indexUb[2] = 0;
-                indexUb[3] = 0;
-                indexUb[4] = 0;
-                indexUb[5] = 0;
-                indexUb[6] = 0;
-                indexUb[7] = 0;
-            } else if (sizeI[1] / oneBlockElementNum == 2) {
-                indexUb[0] = 0;
-                indexUb[1] = 32;
-                indexUb[2] = 0;
-                indexUb[3] = 32;
-                indexUb[4] = 0;
-                indexUb[5] = 32;
-                indexUb[6] = 0;
-                indexUb[7] = 32;
-            } else {
-                indexUb[0] = 0;
-                indexUb[1] = 32;
-                indexUb[2] = 64;
-                indexUb[3] = 0;
-                indexUb[4] = 32;
-                indexUb[5] = 64;
-                indexUb[6] = 0;
-                indexUb[7] = 0;
-            }
-            event_t eventIdSToV = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::S_V));
-            SetFlag<HardEvent::S_V>(eventIdSToV);
-            WaitFlag<HardEvent::S_V>(eventIdSToV);
+            // Generate byte offsets on the vector pipeline, avoiding scalar stores and TPipe events.
+            auto indexUb = reinterpret_cast<__ubuf__ int32_t*>(indexLocal.GetPhyAddr());
+            GenNlastGatherIndex<int32_t, true>(indexUb, sizeI[1] / oneBlockElementNum, 0);
             if (sizeI[0] * sizeI[1] < VF_LEN) {
                 BrcNlastGatherBOne<T>(dstUb, srcUb, (__ubuf__ uint32_t*)indexUb, sizeI[0], sizeI[1]);
             } else if (sizeI[1] < VF_LEN) {
@@ -1116,9 +1114,9 @@ __aicore__ inline bool BrcNlastWrapperForTwoDim(__ubuf__ T* dstUb, __ubuf__ T* s
             }
         } else {
             __ubuf__ GatherIndexType* indexUb1 = (__ubuf__ GatherIndexType*)indexLocal.GetPhyAddr();
-            __ubuf__ GatherIndexType* indexUb2 = (__ubuf__ GatherIndexType*)indexLocal.GetPhyAddr(VF_LEN);
             GenNlastGatherIndex<GatherIndexType>(indexUb1, sizeI[1], 0);
             if constexpr (sizeof(T) == sizeof(uint8_t)) {
+                __ubuf__ GatherIndexType* indexUb2 = (__ubuf__ GatherIndexType*)indexLocal.GetPhyAddr(VF_LEN);
                 GenNlastGatherIndex<GatherIndexType>(indexUb2, sizeI[1], VF_LEN_HALF);
             }
             __ubuf__ BrcIndexType* indexUb = (__ubuf__ BrcIndexType*)indexLocal.GetPhyAddr();
