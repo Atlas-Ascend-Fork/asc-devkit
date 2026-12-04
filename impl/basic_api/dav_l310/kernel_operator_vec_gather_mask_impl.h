@@ -41,7 +41,8 @@ __aicore__ inline void GatherMaskCal(
 
 __aicore__ inline int64_t GetGatherMaskRemainCountImpl()
 {
-    ASCENDC_ASSERT((false), "unsupported GetGatherMaskRemainCount");
+    ASCENDC_ASSERT(
+        (false), { KERNEL_LOG(KERNEL_ERROR, "GetGatherMaskRemainCount is not supported on the current device"); });
     return 0;
 }
 

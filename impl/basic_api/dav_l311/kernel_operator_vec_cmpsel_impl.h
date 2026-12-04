@@ -298,7 +298,10 @@ typename std::enable_if_t<
     !std::is_same<T, float>::
         value> __aicore__ inline VcmpvImpl(__ubuf__ U* dst, __ubuf__ T* src0, __ubuf__ T* src1, CMPMODE cmpMode, const uint32_t count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Compare does not support the supplied data types. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename U, typename T>

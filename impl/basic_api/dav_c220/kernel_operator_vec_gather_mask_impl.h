@@ -65,9 +65,12 @@ __aicore__ inline void GatherMaskImpl(
         ASCENDC_DEBUG_ASSERT(
             (SupportType<T, half, bfloat16_t, uint16_t, int16_t, float, uint32_t, int32_t>()),
             KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR, "Failed to check dtype in GatherMask, current api support dtype "
-                              "combination is src0 and dst both: half / bfloat16_t / uint16_t / int16_t / float / "
-                              "uint32_t / int32_t.\n"));
+                KERNEL_ERROR,
+                "Failed to check dtype in GatherMask, current api support dtype "
+                "combination is src0 and dst both: half / bfloat16_t / uint16_t / int16_t / float / "
+                "uint32_t / int32_t. "
+                "Instantiation: %s",
+                __PRETTY_FUNCTION__));
         if (sizeof(T) == sizeof(uint16_t)) {
             vreducev2(
                 reinterpret_cast<__ubuf__ uint16_t*>(dst), reinterpret_cast<__ubuf__ uint16_t*>(src0),
@@ -109,14 +112,18 @@ __aicore__ inline void GatherMaskCal(
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "Failed to check dtype in GatherMask when src1Pattern is uint16_t tensor, current api support dtype "
-                "combination is src0 and dst both: half / bfloat16_t / uint16_t / int16_t.\n"));
+                "combination is src0 and dst both: half / bfloat16_t / uint16_t / int16_t. "
+                "Instantiation: %s",
+                __PRETTY_FUNCTION__));
     } else {
         ASCENDC_DEBUG_ASSERT(
             (SupportType<T, float, uint32_t, int32_t>()),
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "Failed to check dtype in GatherMask when src1Pattern is uint32_t tensor, current api support dtype "
-                "combination is src0 and dst both: float / uint32_t / int32_t.\n"));
+                "combination is src0 and dst both: float / uint32_t / int32_t. "
+                "Instantiation: %s",
+                __PRETTY_FUNCTION__));
     }
     GatherMaskImpl(
         reinterpret_cast<__ubuf__ U*>(dst), reinterpret_cast<__ubuf__ U*>(src0), src1, 0, reduceMode, mask,
@@ -136,7 +143,9 @@ __aicore__ inline void GatherMaskCal(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check dtype in GatherMask, current api support dtype combination "
-            "is src0 and dst both: half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t.\n"));
+            "is src0 and dst both: half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t. "
+            "Instantiation: %s",
+            __PRETTY_FUNCTION__));
 
     __ubuf__ T* nullsrc1 = ONE_REPEAT_BYTE_SIZE * sizeof(T) + src0;
     if (sizeof(T) == sizeof(uint16_t)) {

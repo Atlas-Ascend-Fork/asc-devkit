@@ -78,8 +78,11 @@ __aicore__ inline void VcmpvIntrinsicsImpl(
             break;
         }
         default:
-            ASCENDC_ASSERT(
-                (false), { KERNEL_LOG(KERNEL_ERROR, "illegal input cmp mode %d", static_cast<int32_t>(cmpMode)); });
+            ASCENDC_ASSERT((false), {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "illegal input cmp mode %d, valid modes are CMPMODE::LT / GT / EQ / LE / GE / NE",
+                    static_cast<int32_t>(cmpMode));
+            });
             break;
     }
 }
@@ -194,8 +197,9 @@ __aicore__ inline void VselIntrinsicsImpl(
             repeatParams.src1BlkStride, repeatParams.dstRepStride, repeatParams.src0RepStride,
             repeatParams.src1RepStride);
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !");
+        });
     }
 }
 
@@ -209,8 +213,9 @@ __aicore__ inline void SelectCal(
             repeatParams.src1BlkStride, repeatParams.dstRepStride, repeatParams.src0RepStride,
             repeatParams.src1RepStride);
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !");
+        });
     }
 }
 
@@ -219,7 +224,7 @@ __aicore__ inline void SelectCal(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, int32_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
     ASCENDC_ASSERT(
-        false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        false, { KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !"); });
 }
 
 /* ***************************************************************************************
@@ -234,8 +239,10 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t");
+            "Failed to check dtype in Select. The destination and both sources must share the same dtype, "
+            "half or float. The selMask dtype must be uint8_t, uint16_t, uint32_t, or uint64_t. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
     });
     BinaryRepeatParams repeatParams;
     IntriInfo intriInfo = AscendCUtils::CalIntriInfo(sizeof(T), count);
@@ -293,7 +300,7 @@ __aicore__ inline void VselImpl(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, T src1, SELMODE selMode, uint32_t count)
 {
     ASCENDC_ASSERT(
-        false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        false, { KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !"); });
 }
 
 // select mode: 0/1/2
@@ -305,8 +312,10 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t");
+            "Failed to check dtype in Select. The destination and both sources must share the same dtype, "
+            "half or float. The selMask dtype must be uint8_t, uint16_t, uint32_t, or uint64_t. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
     });
     AscendCUtils::SetMask<T>(mask[1], mask[0]);
     VselIntrinsicsImpl(dstLocal, selMask, src0Local, src1Local, selMode, repeatTime, repeatParams);
@@ -321,8 +330,10 @@ __aicore__ inline void VselImpl(
     ASCENDC_ASSERT((SupportType<T, half, float>() && SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in Select, current api support dtype combination is dst, "
-            "src0Local and src1Local are both: half / float, selMask:  uint8_t / uint16_t / uint32_t / uint64_t");
+            "Failed to check dtype in Select. The destination and both sources must share the same dtype, "
+            "half or float. The selMask dtype must be uint8_t, uint16_t, uint32_t, or uint64_t. "
+            "Current template types: %s",
+            __PRETTY_FUNCTION__);
     });
     AscendCUtils::SetMask<T>(mask);
     VselIntrinsicsImpl(dstLocal, selMask, src0Local, src1Local, selMode, repeatTime, repeatParams);
@@ -335,7 +346,7 @@ __aicore__ inline void VselImpl(
     const uint64_t mask[], const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
     ASCENDC_ASSERT(
-        false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        false, { KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !"); });
 }
 
 // select mode: 1
@@ -345,7 +356,7 @@ __aicore__ inline void VselImpl(
     const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
     ASCENDC_ASSERT(
-        false, { KERNEL_LOG(KERNEL_ERROR, "current device only support select mode 0 (VSEL_CMPMASK_SPR) !"); });
+        false, { KERNEL_LOG(KERNEL_ERROR, "the current device only supports select mode 0 (VSEL_CMPMASK_SPR) !"); });
 }
 
 template <typename T>

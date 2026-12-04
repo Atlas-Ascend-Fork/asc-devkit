@@ -70,13 +70,13 @@ __aicore__ inline void CheckTransDataTo5HDParams(const TransDataTo5HDParams& nch
         (SupportType<PrimType, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float>()),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current api support dtype is "
-                          "int8_t / uint8_t / int16_t / uint16_t / half / bfloat16_t / int32_t / uint32_t / float.\n"));
+                          "int8_t / uint8_t / int16_t / uint16_t / half / bfloat16_t / int32_t / uint32_t / float."));
 #else
     ASCENDC_DEBUG_ASSERT(
         (SupportType<PrimType, int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float>()),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current api support dtype is "
-                          "int8_t / uint8_t / int16_t / uint16_t / half / int32_t / uint32_t / float.\n"));
+                          "int8_t / uint8_t / int16_t / uint16_t / half / int32_t / uint32_t / float."));
 #endif
     // dstHighHalf/srcHighHalf only valid for int8_t/uint8_t
     if constexpr (!SupportType<PrimType, int8_t, uint8_t>()) {
@@ -186,15 +186,17 @@ __aicore__ inline void TransDataTo5HD(
         uint64_t srcAddr =
             (uint8_t*)srcList[i] - (uint8_t*)(GetTPipePtr()->GetBaseAddr(int8_t(AscendC::TPosition(TPosition::VECIN))));
         ASCENDC_DEBUG_ASSERT(
-            (dstAddr % ONE_BLK_SIZE == 0),
-            KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR, "Failed to check dst tensor address list alignment in TransDataTo5HD, "
-                              "it should be 32B aligned.\n"));
+            (dstAddr % ONE_BLK_SIZE == 0), KERNEL_LOG_INTERNAL(
+                                               KERNEL_ERROR,
+                                               "Failed to check dst tensor address list alignment in TransDataTo5HD, "
+                                               "it should be 32B aligned, current dstAddr is %llu (list index %d).\n",
+                                               static_cast<unsigned long long>(dstAddr), static_cast<int>(i)));
         ASCENDC_DEBUG_ASSERT(
-            (srcAddr % ONE_BLK_SIZE == 0),
-            KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR, "Failed to check src tensor address list alignment in TransDataTo5HD, "
-                              "it should be 32B aligned.\n"));
+            (srcAddr % ONE_BLK_SIZE == 0), KERNEL_LOG_INTERNAL(
+                                               KERNEL_ERROR,
+                                               "Failed to check src tensor address list alignment in TransDataTo5HD, "
+                                               "it should be 32B aligned, current srcAddr is %llu (list index %d).\n",
+                                               static_cast<unsigned long long>(srcAddr), static_cast<int>(i)));
     }
 #endif
     TransDataTo5HDImpl<T>(dstList, srcList, nchwconvParams);

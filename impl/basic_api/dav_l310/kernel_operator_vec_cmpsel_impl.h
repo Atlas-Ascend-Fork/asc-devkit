@@ -866,7 +866,7 @@ __aicore__ inline void VcmpvsImpl(
     __ubuf__ U* dst, __ubuf__ T* src0, const T src1, CMPMODE cmpMode, const uint64_t mask[], uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Compares Level 0 is not supported on current device!"); });
+    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "CompareScalar Level 0 is not supported on current device!"); });
 }
 
 template <typename T, typename U, bool isSetMask = true>
@@ -874,7 +874,7 @@ __aicore__ inline void VcmpvsImpl(
     __ubuf__ U* dst, __ubuf__ T* src0, const T src1, CMPMODE cmpMode, const uint64_t mask, uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Compares Level 0 is not supported on current device!"); });
+    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "CompareScalar Level 0 is not supported on current device!"); });
 }
 
 // CompareScalar::Level 2
