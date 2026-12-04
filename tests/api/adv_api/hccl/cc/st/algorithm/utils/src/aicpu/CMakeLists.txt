@@ -101,6 +101,7 @@ add_library(${HCCL_CHECKER_SELECTOR_TARGET} STATIC
     ${HCCL_DEV_BASE}/src/ops/reduce_scatter/selector/reduce_scatter_auto_selector.cc
     ${HCCL_DEV_BASE}/src/ops/all_to_all_v/selector/alltoall_auto_selector.cc
     ${HCCL_DEV_BASE}/src/ops/all_to_all_v/selector/alltoallv_auto_selector.cc
+    ${HCCL_DEV_BASE}/src/aicpu_kfc/framework/device/aicpu_kfc/decoupler/open_res_ctx_cache.cc
 )
 
 target_include_directories(${HCCL_CHECKER_SELECTOR_TARGET} PRIVATE

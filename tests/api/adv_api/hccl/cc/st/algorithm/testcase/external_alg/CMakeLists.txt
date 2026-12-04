@@ -152,6 +152,7 @@ set(EXT_ALG_FIXED_SOURCES
     ${HCCL_CC_SRC_DIR}/ops/op_common/template/wrapper/dpu_alg_data_trans_wrapper.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/template/aicpu/dfx/task_exception_fun.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/template/aicpu/task_cache/mc2_aicpu_task_cache.cc
+    ${HCCL_CC_SRC_DIR}/aicpu_kfc/framework/device/aicpu_kfc/decoupler/open_res_ctx_cache.cc
     # topo
     ${HCCL_CC_SRC_DIR}/ops/op_common/topo/topo.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/topo/topo_host.cc
@@ -253,6 +254,7 @@ target_include_directories(${HCCL_EXTERNAL_ALG_TARGET} PRIVATE
     ${HCCL_CC_SRC_DIR}/common
     ${HCCL_CC_SRC_DIR}/common/hcomm_dlsym
     ${HCCL_CC_SRC_DIR}/common/hcomm_dlsym/ccu
+    ${HCCL_CC_SRC_DIR}/aicpu_kfc/framework/device/aicpu_kfc/decoupler
     ${HCCL_CC_SRC_DIR}/ops
     ${HCCL_CC_SRC_DIR}/ops/op_common
     ${HCCL_CC_SRC_DIR}/ops/op_common/inc

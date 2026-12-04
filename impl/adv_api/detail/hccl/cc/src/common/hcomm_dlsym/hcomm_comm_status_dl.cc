@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "hcomm_comm_status_dl.h"
+#include "log.h"
 #include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,7 +28,7 @@ extern "C" bool Mc2HcommCommStatusIsSupported(void) { return g_HcclCommGetStatus
 extern "C" HcclResult Mc2HcclCommGetStatus(const char* commId, HcclCommStatus* status)
 {
     if (g_HcclCommGetStatus == nullptr) {
-        HCCL_ERROR("[Mc2HcommCommStatusWrapper] HcclCommGetStatus not supported");
+        HCCL_DEBUG("[Mc2HcommCommStatusWrapper] HcclCommGetStatus not supported");
         return HCCL_E_NOT_SUPPORT;
     }
     return g_HcclCommGetStatus(commId, status);

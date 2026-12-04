@@ -45,6 +45,9 @@ std::atomic<bool> g_mc2SuccessDumpDone{false};
 
 using namespace HcclApi;
 namespace {
+// 状态查询失败一次性告警熔断；显式 false 初始化入 .data——AICPU 加载域 .bss 零初始化不可信。
+std::atomic<bool> g_mc2StatusQueryFailLogged{false};
+
 static constexpr u64 TIMEOUT_ERROR_THRESHOLD = 960UL;
 static constexpr u32 AICPU_ORDER_DFX_INVALID_VALUE = 0xFFFFFFFFU;
 static const std::vector<HcclCMDType> SUPPORT_OP_LIST{
@@ -81,6 +84,39 @@ HcclResult IsDevice950(bool& isDevice950)
     CHK_RET(hrtGetDeviceType(deviceType));
     isDevice950 = (deviceType == DevType::DEV_TYPE_950 || deviceType == DevType::DEV_TYPE_960);
     return HCCL_SUCCESS;
+}
+
+// 通信域挂起检查（唯一挂起信号，双读点：Orchestrate 轮内单检查点（BeforeKernel，
+// 紧邻 kernel 提交）+ dispatcher 空闲轮询层）：按 commId 直查注册表，查询失败
+// fail-open（首次 WARNING、后续 DEBUG），仅 SUSPENDING 触发拦截。
+HcclResult CheckCommunicatorSuspending(
+    const std::string& commName, const char* stage, u32 groupIdx, u32 msgPos, u32 repeatIdx)
+{
+    if (commName.empty()) {
+        return HCCL_SUCCESS;
+    }
+    HcclCommStatus status = HcclCommStatus::HCCL_COMM_STATUS_READY;
+    const HcclResult ret = Mc2HcclCommGetStatus(commName.c_str(), &status);
+    if (ret != HCCL_SUCCESS) {
+        if (!g_mc2StatusQueryFailLogged.exchange(true)) {
+            HCCL_WARNING(
+                "[MC2_COMM_SUSPENDING] status query failed, suspend interception degrades to fail-open, "
+                "group %u, commName[%s], ret[%d].",
+                groupIdx, commName.c_str(), ret);
+        } else {
+            HCCL_DEBUG(
+                "[MC2_COMM_SUSPENDING] group %u, commName[%s], stage[%s], repeatIdx %u, query ret[%d].", groupIdx,
+                commName.c_str(), stage, repeatIdx, ret);
+        }
+        return HCCL_SUCCESS;
+    }
+    if (status != HcclCommStatus::HCCL_COMM_STATUS_SUSPENDING) {
+        return HCCL_SUCCESS;
+    }
+    HCCL_ERROR(
+        "[MC2_COMM_SUSPENDING] group %u, commName[%s], stage[%s], msgPos %u, repeatIdx %u, status[%u].", groupIdx,
+        commName.c_str(), stage, msgPos, repeatIdx, static_cast<u32>(status));
+    return HCCL_E_SUSPENDING;
 }
 
 void LogOpenOpParamBrief(const char* stage, const std::vector<uint8_t>& opParam)
@@ -432,6 +468,40 @@ const ServerExecCtx* CommKfcAicpuServer::MatchExecCtx(u64 opParamKey) const
     return nullptr;
 }
 
+// 空闲轮询层读点：本组 execCtx 通信域去重后逐一探测，READY 路径无日志。
+HcclResult CommKfcAicpuServer::CheckSuspending(u32 msgPos, u32 repeatIdx) const
+{
+    for (size_t i = 0U; i < execCtxList_.size(); ++i) {
+        bool duplicated = false;
+        for (size_t j = 0U; j < i; ++j) {
+            if (execCtxList_[j].commName == execCtxList_[i].commName) {
+                duplicated = true;
+                break;
+            }
+        }
+        if (duplicated) {
+            continue;
+        }
+        CHK_RET(CheckCommunicatorSuspending(execCtxList_[i].commName, "PollLoop", groupIdx_, msgPos, repeatIdx));
+    }
+    return HCCL_SUCCESS;
+}
+
+void CommKfcAicpuServer::PoisonCommitTurnCountersOnSuspend()
+{
+    if (msgArea_ == nullptr) {
+        HCCL_WARNING("[MC2_SUSPEND_POISON_COMMIT] group %u skipped: message area is null.", groupIdx_);
+        return;
+    }
+    for (u32 i = 0U; i < HCCL_MSG_CNT; ++i) {
+        msgArea_->commMsg.singleMsg.commitTurnCnt[i].cnt = 0xFFU;
+    }
+#ifdef __aarch64__
+    __asm__ __volatile__("dsb st" : : : "memory");
+#endif
+    HCCL_RUN_INFO("[MC2_SUSPEND_POISON_COMMIT] group %u set all commitTurnCnt[%u] to 0xFF.", groupIdx_, HCCL_MSG_CNT);
+}
+
 HcclResult CommKfcAicpuServer::LaunchOpenCcoreWait(
     const ServerExecCtx& execCtx, u64 waitAddr, u32 turnNum, u64 turnNumsAddr, bool isLast)
 {
@@ -686,28 +756,6 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
             dfxRegistered = true;
         }
 
-        if (i == 0U && execCtx->resourceType == ServerExecResourceType::NEXT_AICPU) {
-            // 快恢预检：SUSPENDING → 中止本消息
-            if (commAcquired) {
-                HcclCommStatus commStatus = HcclCommStatus::HCCL_COMM_STATUS_READY;
-                HcclResult statusRet = Mc2HcclCommGetStatus(acquiredCommName.c_str(), &commStatus);
-                if (statusRet == HCCL_SUCCESS && commStatus == HcclCommStatus::HCCL_COMM_STATUS_SUSPENDING) {
-                    HCCL_ERROR(
-                        "[MC2_COMM_SUSPENDING] group %u, commName[%s], status[%u], opParamKey %#llx, msgPos %u, "
-                        "repeatIdx %u — abort message (new messages are no longer processed).",
-                        groupIdx_, acquiredCommName.c_str(), static_cast<u32>(commStatus),
-                        static_cast<unsigned long long>(opParamKey), msgPos, i);
-                    executionRet = HCCL_E_SUSPENDING;
-                    break;
-                }
-                if (statusRet != HCCL_SUCCESS) {
-                    // 查询失败不中止（预检是增益）
-                    HCCL_DEBUG(
-                        "[MC2_COMM_SUSPENDING] group %u, commName[%s], status query ret[%d] — skip precheck.",
-                        groupIdx_, acquiredCommName.c_str(), statusRet);
-                }
-            }
-        }
         UpdateProgress("BeforeWait", msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr);
         LogAicpuOrderDfxCounter(
             "BeforeWait", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
@@ -962,6 +1010,15 @@ void CommKfcAicpuServer::UpdateProgress(
     lastProgress_.opParamKey = opParamKey;
     lastProgress_.waitAddr = waitAddr;
     lastProgress_.recordAddr = recordAddr;
+}
+
+void CommKfcAicpuServer::AbortCurrentMessage(HcclHandle handle, u32 msgPos, u32 repeatIdx, const char* stage)
+{
+    // 纯诊断日志：句柄映射在消息成功结束时才注册，中止处无状态可清理。
+    HCCL_ERROR(
+        "[MC2_MESSAGE_ABORTED] group %u, msgPos %u, handle %d, repeatIdx %u, stage[%s], opParamKey %#llx.", groupIdx_,
+        msgPos, handle, repeatIdx, stage == nullptr ? "UNKNOWN" : stage,
+        static_cast<unsigned long long>(lastProgress_.opParamKey));
 }
 
 void CommKfcAicpuServer::DumpTimeoutDfx(u32 msgPos, bool isHardTimeout) const

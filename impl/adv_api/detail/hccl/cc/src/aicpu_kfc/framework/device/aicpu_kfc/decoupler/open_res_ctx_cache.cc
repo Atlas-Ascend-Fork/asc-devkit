@@ -68,6 +68,7 @@ std::map<CacheKey, CacheEntry> g_cache;
 std::set<CacheKey> g_missLoggedKeys;
 uint64_t g_accessSerial{0U};
 uint64_t g_publishSerial{0U};
+uint64_t g_invalidateSerial{0U};
 CacheStats g_cacheStats;
 
 template <size_t N>
@@ -209,6 +210,7 @@ HcclResult AcquireOpenResCtx(uint64_t opParamKey, const mc2_ops_hccl::OpParam& p
     const bool cacheable = IsCacheableOp(param.opType);
     CacheKey key;
     uint64_t publishSerial = 0U;
+    uint64_t invalidateSerial = 0U;
     bool cacheReadyForParam = false;
     bool logMiss = false;
     bool logPublish = false;
@@ -219,6 +221,7 @@ HcclResult AcquireOpenResCtx(uint64_t opParamKey, const mc2_ops_hccl::OpParam& p
             return ret;
         }
         std::lock_guard<std::mutex> lock(g_cacheMutex);
+        invalidateSerial = g_invalidateSerial;
         auto iter = g_cache.find(key);
         if (iter != g_cache.end() && IsReusable(iter->second, param)) {
             iter->second.lastAccess = ++g_accessSerial;
@@ -258,6 +261,14 @@ HcclResult AcquireOpenResCtx(uint64_t opParamKey, const mc2_ops_hccl::OpParam& p
 
         if (cacheable) {
             std::lock_guard<std::mutex> lock(g_cacheMutex);
+            if (invalidateSerial != g_invalidateSerial) {
+                HCCL_INFO(
+                    "[MC2_RES_CTX_CACHE][INVALIDATE_RACE] discard stale publish, hcclComm[%p], commName[%s], "
+                    "algTag[%s].",
+                    param.hcclComm, param.commName, param.algTag);
+                holder = std::move(newHolder);
+                return HCCL_SUCCESS;
+            }
             auto iter = g_cache.find(key);
             // A miss is built without holding the cache mutex. Keep the entry produced by the latest request when
             // concurrent builders finish out of order, while their local holders remain valid for the current run.
@@ -308,5 +319,28 @@ HcclResult AcquireOpenResCtx(uint64_t opParamKey, const mc2_ops_hccl::OpParam& p
         MarkDeviceCacheValid(opParamKey);
     }
     return HCCL_SUCCESS;
+}
+
+// 失效该 hcclComm 名下全部缓存条目（指针比较，不解引用）；失效序号自增用于丢弃
+// 并发构建器的过期发布。
+void InvalidateOpenResCtxByComm(const void* hcclComm)
+{
+    uint64_t removedNum = 0U;
+    {
+        std::lock_guard<std::mutex> lock(g_cacheMutex);
+        ++g_invalidateSerial;
+        for (auto iter = g_cache.begin(); iter != g_cache.end();) {
+            if (iter->first.hcclComm == hcclComm) {
+                g_missLoggedKeys.erase(iter->first);
+                iter = g_cache.erase(iter);
+                ++removedNum;
+            } else {
+                ++iter;
+            }
+        }
+    }
+    HCCL_INFO(
+        "[MC2_RES_CTX_CACHE][Invalidate] done, hcclComm[%p], removed[%llu].", hcclComm,
+        static_cast<unsigned long long>(removedNum));
 }
 } // namespace mc2_open

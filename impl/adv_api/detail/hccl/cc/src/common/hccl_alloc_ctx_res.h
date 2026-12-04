@@ -176,6 +176,10 @@ HcclResult HcclAllocOpResCtx(
 
 HcclResult HcclAllocOpResCtx(
     HcclComm comm, const std::string& ctxTag, const OpParam& opParam, CommEngine commEngine, void** opResCtxPtr);
+// 快恢清理：按登记 tag 现查 workspace，从 512B 对齐基址清零 HcclMsgArea。
+HcclResult ClearMc2Workspaces(const HcclComm comm);
+// 销毁时反登记 workspace 记录。comm 仅作 opaque key（DESTROY_POST 时对象已释放，不可解引用）。
+void UnregisterMc2Workspaces(const HcclComm comm);
 
 // AllToAll适配AllToAllV
 HcclResult ConvertAlltoAllParam(

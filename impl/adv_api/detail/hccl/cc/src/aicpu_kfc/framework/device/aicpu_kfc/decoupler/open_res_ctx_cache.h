@@ -19,6 +19,8 @@ namespace mc2_open {
 using OpenResCtxHolder = std::shared_ptr<const mc2_ops_hccl::AlgResourceCtxSerializable>;
 
 HcclResult AcquireOpenResCtx(uint64_t opParamKey, const mc2_ops_hccl::OpParam& param, OpenResCtxHolder& holder);
+// 通信域快恢/销毁后失效其缓存条目：hcclComm 仅作 opaque key 参与指针比较，不解引用。
+void InvalidateOpenResCtxByComm(const void* hcclComm);
 } // namespace mc2_open
 
 #endif // HCCL_OPEN_RES_CTX_CACHE_H

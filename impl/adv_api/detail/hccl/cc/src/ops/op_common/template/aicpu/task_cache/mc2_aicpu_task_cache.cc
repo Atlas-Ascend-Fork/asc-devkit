@@ -19,6 +19,7 @@
 
 #include "alg_env_config.h"
 #include "hcomm_primitives_dl.h"
+#include "open_res_ctx_cache.h"
 #include "log.h"
 
 namespace mc2_ops_hccl {
@@ -873,5 +874,6 @@ extern "C" __attribute__((visibility("default"))) uint32_t Mc2AicpuTaskCacheClea
         HCCL_ERROR("[MC2_TASK_CACHE][EvictKernel] invalid comm argument.");
         return static_cast<uint32_t>(HCCL_E_PARA);
     }
+    mc2_open::InvalidateOpenResCtxByComm(*comm);
     return static_cast<uint32_t>(mc2_ops_hccl::Mc2AicpuTaskCacheManager::Instance().Evict(*comm));
 }

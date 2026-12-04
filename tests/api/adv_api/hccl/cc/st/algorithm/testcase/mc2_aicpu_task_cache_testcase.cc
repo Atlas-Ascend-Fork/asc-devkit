@@ -17,6 +17,7 @@
 
 #include "alg_env_config.h"
 #include "hcomm_primitives_dl.h"
+#include "open_res_ctx_cache.h"
 #include "task_cache/mc2_aicpu_task_cache.h"
 #include "task_cache/mc2_aicpu_task_cache_runner.h"
 #include "task_cache_test_stub.h"
@@ -460,4 +461,86 @@ TEST_F(Mc2AicpuTaskCacheTest, CacheEndFailureClearsAndReturnsError)
     EXPECT_EQ(state.clearCalls, 1U);
 }
 
+} // namespace
+
+namespace {
+class OpenResCtxCacheTest : public testing::Test {
+protected:
+    void TearDown() override
+    {
+        void* comm = reinterpret_cast<void*>(0x1000U);
+        mc2_open::InvalidateOpenResCtxByComm(comm);
+        mc2_open::InvalidateOpenResCtxByComm(reinterpret_cast<void*>(0x2000U));
+    }
+};
+
+mc2_ops_hccl::AlgResourceCtxSerializable MakeCachedResCtx()
+{
+    mc2_ops_hccl::AlgResourceCtxSerializable resCtx{};
+    resCtx.commInfoPtr = reinterpret_cast<void*>(0x1000U);
+    resCtx.threads.push_back(1U);
+    resCtx.topoInfo.userRank = 0U;
+    resCtx.topoInfo.userRankSize = 2U;
+    return resCtx;
+}
+
+TEST_F(OpenResCtxCacheTest, ClearKernelInvalidatesOnlyEntriesForComm)
+{
+    auto comm = reinterpret_cast<void*>(0x1000U);
+    auto otherComm = reinterpret_cast<void*>(0x2000U);
+
+    mc2_ops_hccl::OpParam firstParam = MakeTaskCacheInputs(HCCL_CMD_ALLGATHER).param;
+    auto firstCtx = MakeCachedResCtx();
+    auto firstSeq = firstCtx.Serialize();
+    firstParam.resCtx = firstSeq.data();
+    firstParam.ctxSize = firstSeq.size();
+    firstParam.cacheValid = false;
+    firstParam.hcclComm = comm;
+    std::strncpy(firstParam.commName, "comm-ut", sizeof(firstParam.commName) - 1U);
+
+    mc2_ops_hccl::OpParam otherParam = firstParam;
+    otherParam.hcclComm = otherComm;
+    auto otherCtx = MakeCachedResCtx();
+    otherCtx.commInfoPtr = otherComm;
+    auto otherSeq = otherCtx.Serialize();
+    otherParam.resCtx = otherSeq.data();
+    otherParam.ctxSize = otherSeq.size();
+
+    mc2_open::OpenResCtxHolder firstHolder;
+    mc2_open::OpenResCtxHolder otherHolder;
+    ASSERT_EQ(
+        mc2_open::AcquireOpenResCtx(reinterpret_cast<uint64_t>(&firstParam), firstParam, firstHolder), HCCL_SUCCESS);
+    ASSERT_EQ(
+        mc2_open::AcquireOpenResCtx(reinterpret_cast<uint64_t>(&otherParam), otherParam, otherHolder), HCCL_SUCCESS);
+    ASSERT_NE(firstHolder, nullptr);
+    ASSERT_NE(otherHolder, nullptr);
+
+    void* kernelComm = comm;
+    EXPECT_EQ(Mc2AicpuTaskCacheClearKernel(&kernelComm), static_cast<uint32_t>(HCCL_SUCCESS));
+
+    mc2_ops_hccl::OpParam reacquireFirst = firstParam;
+    auto reacquireCtx = MakeCachedResCtx();
+    auto reacquireSeq = reacquireCtx.Serialize();
+    reacquireFirst.resCtx = reacquireSeq.data();
+    reacquireFirst.ctxSize = reacquireSeq.size();
+    reacquireFirst.cacheValid = true;
+    mc2_open::OpenResCtxHolder firstAfterInvalidate;
+    ASSERT_EQ(
+        mc2_open::AcquireOpenResCtx(reinterpret_cast<uint64_t>(&reacquireFirst), reacquireFirst, firstAfterInvalidate),
+        HCCL_SUCCESS);
+    ASSERT_NE(firstAfterInvalidate, nullptr);
+
+    mc2_ops_hccl::OpParam reacquireOther = otherParam;
+    auto reacquireOtherCtx = MakeCachedResCtx();
+    reacquireOtherCtx.commInfoPtr = otherComm;
+    auto reacquireOtherSeq = reacquireOtherCtx.Serialize();
+    reacquireOther.resCtx = reacquireOtherSeq.data();
+    reacquireOther.ctxSize = reacquireOtherSeq.size();
+    reacquireOther.cacheValid = true;
+    mc2_open::OpenResCtxHolder otherAfterInvalidate;
+    ASSERT_EQ(
+        mc2_open::AcquireOpenResCtx(reinterpret_cast<uint64_t>(&reacquireOther), reacquireOther, otherAfterInvalidate),
+        HCCL_SUCCESS);
+    ASSERT_NE(otherAfterInvalidate, nullptr);
+}
 } // namespace

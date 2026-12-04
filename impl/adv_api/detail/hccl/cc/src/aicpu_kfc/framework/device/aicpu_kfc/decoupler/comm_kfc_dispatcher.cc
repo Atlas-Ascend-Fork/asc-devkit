@@ -15,6 +15,7 @@
 #include "common/aicpu_kfc_utils.h"
 #include "comm_kfc_aicpu_server.h"
 #include "mc2_server_exception_state.h"
+#include "common/aicpu_hccl_def.h"
 
 using namespace HcclApi;
 
@@ -29,6 +30,7 @@ struct AscCommServerInfo {
     bool finishFlag{false};
     AscCommServerInfo(u32 groupIdx) : serverIns(groupIdx) { extMsg = std::make_shared<HcclMsgExt>(); }
 };
+
 static constexpr u32 MAX_RETRY_CNT = 10U;
 
 HcclResult CreateServerList(void* args[], u32 ctxNum, std::vector<AscCommServerInfo>& serverList)
@@ -149,15 +151,11 @@ HcclResult GroupServerProcess(std::vector<AscCommServerInfo>& serverList, u32 gr
         return HCCL_SUCCESS;
     }
 
-    // 消息边界轮询异常失败标志：命中即中止本消息
-    mc2_server_expt::Mc2ExceptionFailState exptSnapshot{};
-    if (mc2_server_expt::ConsumeExceptionFailure(exptSnapshot)) {
-        HCCL_ERROR(
-            "Group %u: STARS exception failure, thread[%#llx], taskId[%u], retCode[%u], starsErrcode[%u], "
-            "sqeType[%u], statusMerged[%u].",
-            groupIdx, static_cast<unsigned long long>(exptSnapshot.thread), exptSnapshot.taskId, exptSnapshot.retCode,
-            exptSnapshot.starsErrcode, exptSnapshot.sqeType, exptSnapshot.statusMerged);
-        return HCCL_E_INTERNAL;
+    // suspend 检查点（空闲轮询层）：覆盖消息间隙/等待新消息期的挂起探测，命中上抛
+    // HCCL_E_SUSPENDING 由 Run 退出任务。
+    const HcclResult suspendRet = server.serverIns.CheckSuspending(server.msgPos, 0U);
+    if (suspendRet != HCCL_SUCCESS) {
+        return suspendRet;
     }
 
     HcclResult ret;
@@ -219,6 +217,15 @@ u32 CommKfcDispatcher::Run(void* args[], u32 ctxNum)
     while (finishCnt != serverList.size()) {
         for (u32 i = 0U; i < serverList.size(); ++i) {
             HcclResult ret = GroupServerProcess(serverList, i, expectSeqNum, finishCnt);
+            if (ret == HCCL_E_SUSPENDING) {
+                // 挂起退出（轮内检查点中止或空闲轮询层命中）：在飞 SQE 回收由 runtime/TS
+                // 负责，先于 ErrorDfxProcess 短路（不走诊断 dump 梯队）。
+                serverList[i].serverIns.PoisonCommitTurnCountersOnSuspend();
+                HCCL_RUN_INFO(
+                    "[MC2_SERVER_SUSPENDING_EXIT] group[%u], ctxNum[%u], expectSeq[%u], msgPos[%u].", i, ctxNum,
+                    expectSeqNum, serverList[i].msgPos);
+                return AICPUSUSPENDING_ERROR;
+            }
             CHK_RET(serverList[i].serverIns.ErrorDfxProcess(ret));
         }
     }
