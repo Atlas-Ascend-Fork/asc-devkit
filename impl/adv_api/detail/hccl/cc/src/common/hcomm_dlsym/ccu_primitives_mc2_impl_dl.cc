@@ -10,7 +10,6 @@
 
 #include "ccu_primitives_mc2_impl_dl.h"
 #include <dlfcn.h>
-#include <stdio.h>
 #include <stdlib.h>
 
 // Alloc 相关接口

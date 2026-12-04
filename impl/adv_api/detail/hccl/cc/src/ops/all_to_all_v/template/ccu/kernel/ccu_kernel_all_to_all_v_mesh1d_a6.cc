@@ -36,6 +36,8 @@ constexpr uint32_t A2AV_BITS_PER_EVENT = 16;
 constexpr uint64_t A2AV_MAX_TRANSPORT_SIZE = 256ULL * 1024ULL * 1024ULL;
 constexpr uint64_t A2AV_GROUP_MEMSLICE_SIZE = 32ULL * 1024ULL;
 constexpr uint64_t A2AV_GROUP_LOOP_COUNT = 8ULL;
+// 每轮迭代分两趟搬运：先发远端，再发本 rank 自拷贝，使自拷贝与远端 DMA 重叠
+constexpr uint32_t A2AV_TRANSFER_PASS_NUM = 2;
 
 struct A2AsingleSendRecvInfo {
     ccu::Variable tailSize;
@@ -167,7 +169,7 @@ static CcuResult CcuAlltoAllVMesh1DKernelV1(
         channelIdx = 0;
         // Start remote transfers before the local self-copy so the latter can overlap
         // with remote DMA. This matches the legacy HCOMM ordering.
-        for (uint32_t transferPass = 0; transferPass < 2; transferPass++) {
+        for (uint32_t transferPass = 0; transferPass < A2AV_TRANSFER_PASS_NUM; transferPass++) {
             const uint32_t transferEnd = transferPass == 0 ? rankSize : rankId + 1;
             const uint32_t transferBegin = transferPass == 0 ? 0 : rankId;
             for (uint32_t rankIdx = transferBegin; rankIdx < transferEnd; rankIdx++) {
