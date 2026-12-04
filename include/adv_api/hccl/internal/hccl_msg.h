@@ -25,6 +25,7 @@
 
 namespace HcclApi {
 constexpr uint32_t HCCL_MSG_VALID_MASK = 0x5CDF123A;
+constexpr uint32_t HCCL_MSG_EXT_ALIGN_SIZE = 64;                // cacheline size for HcclMsgExt
 constexpr uint64_t COMMIT_VALID_MASK = 987654321U;              // commit msg valid mask
 constexpr uint64_t FINALIZE_FINISH_CNT = 1234567899999999999UL; // server write finish msg when all hccl task finished
 constexpr int8_t INVALID_HANDLE_ID = static_cast<int8_t>(-1);
@@ -115,7 +116,7 @@ constexpr bool IsValidHcclMsgRankSize(uint64_t rankSize)
     return (rankSize > 0U) && (rankSize <= HCCL_MAX_RANK_NUM_V2);
 }
 
-struct alignas(64) HcclMsgExt {
+struct alignas(HCCL_MSG_EXT_ALIGN_SIZE) HcclMsgExt {
     // sendCounts[i] represents the data count sent to rank i by this rank.
     uint64_t sendCounts[HCCL_MAX_RANK_NUM_V2];
     // sendOffset[i] represents the offset count of the data sent to rank i by this rank relative to sendBuf.

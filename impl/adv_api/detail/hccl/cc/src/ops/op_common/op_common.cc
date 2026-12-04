@@ -108,6 +108,8 @@ namespace mc2_ops_hccl {
 // 用于维护增量建链算子的host ctx信息
 thread_local std::map<std::string, std::unique_ptr<AlgResourceCtxSerializable>> g_hostCtx;
 constexpr u32 HOST_WAIT_AICPU_NOTIFYIDX = 0; // host主流wait aicpu流的notify idx
+// The main thread acquires two extra slots: host doorbell and executor completion record.
+constexpr u32 MAIN_THREAD_EXTRA_NOTIFY_NUM = 2;
 
 // Selector 在文件前部调用，具体实现位于本文件末尾。
 HcclResult SetMultipleDimensionSplitRatio(HcclComm comm, OpParam& param);
@@ -1159,8 +1161,9 @@ HcclResult HcclGetThread(
         // 主流槽位布局：0..maxNotifyNum-1 算法模板；maxNotifyNum host 门铃（对 executor 等待）；
         // maxNotifyNum+1 executor 完成记录（对 host 等待）。+2 使完成对避开模板槽 0
         // （set/clear 语义下两记录源同槽互吞）。
-        CHK_RET(HcclThreadAcquire(comm, COMM_ENGINE_AICPU_TS, threadNum, maxNotifyNum + 2, threads.data()));
-        CHK_RET(SaveMainThreadInfo(comm, param, threads[0], maxNotifyNum + 2));
+        const u32 threadNotifyNum = maxNotifyNum + MAIN_THREAD_EXTRA_NOTIFY_NUM;
+        CHK_RET(HcclThreadAcquire(comm, COMM_ENGINE_AICPU_TS, threadNum, threadNotifyNum, threads.data()));
+        CHK_RET(SaveMainThreadInfo(comm, param, threads[0], threadNotifyNum));
         // MC2 and HCCL share the communication-domain unfold thread. Resource preparation is serialized.
         const auto unfoldRet = GetUnfoldThreadInfo(comm, param, resCtxHost->unfoldThread);
         if (unfoldRet == HCCL_E_NOT_FOUND) {

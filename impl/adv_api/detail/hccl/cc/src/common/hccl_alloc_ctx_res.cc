@@ -200,17 +200,24 @@ HcclResult HcclGetTilingList(const void* mc2Tiling, const void* p[], uint32_t& c
     CHK_PTR_NULL(p);
     const u32* versionPtr = static_cast<const u32*>(mc2Tiling);
     const u32 version = *(versionPtr++);
-    CHK_PRT_RET(version < MC2_TILING_VERSION, HCCL_ERROR("Invalid tiling version %u.", version), HCCL_E_PARA);
+    CHK_PRT_RET(
+        version < MC2_TILING_VERSION,
+        HCCL_ERROR("Invalid tiling version %u, expected at least %u.", version, MC2_TILING_VERSION), HCCL_E_PARA);
 
     cnt = *(versionPtr++);
-    CHK_PRT_RET(cnt == 0U || cnt > MAX_HCOM_NUM, HCCL_ERROR("Invalid hcom tiling number %u.", cnt), HCCL_E_PARA);
+    CHK_PRT_RET(
+        cnt == 0U || cnt > MAX_HCOM_NUM,
+        HCCL_ERROR("Invalid hcom tiling number %u, valid range is [1, %u].", cnt, MAX_HCOM_NUM), HCCL_E_PARA);
 
     constexpr uint32_t offsetTableEnd = sizeof(uint32_t) * (2U + MAX_CC_TILING_NUM);
     for (uint32_t i = 0U; i < cnt; ++i) {
         const uint32_t offset = versionPtr[i];
         CHK_PRT_RET(
             offset < offsetTableEnd || offset % alignof(Mc2CcTilingInner) != 0U,
-            HCCL_ERROR("Invalid hcom tiling offset %u at index %u.", offset, i), HCCL_E_PARA);
+            HCCL_ERROR(
+                "Invalid hcom tiling offset %u at index %u, offset must be at least %u and %u-byte aligned.", offset, i,
+                offsetTableEnd, static_cast<uint32_t>(alignof(Mc2CcTilingInner))),
+            HCCL_E_PARA);
         p[i] = reinterpret_cast<const void*>(reinterpret_cast<const u8*>(mc2Tiling) + offset);
     }
     HCCL_INFO("HcclGetTilingList version[%u] cnt[%u]", version, cnt);
@@ -234,14 +241,16 @@ HcclResult CheckCommEngine(const void* ccTilingList[], uint32_t tilingNum)
 {
     CHK_PTR_NULL(ccTilingList);
     CHK_PRT_RET(
-        tilingNum == 0U || tilingNum > MAX_HCOM_NUM, HCCL_ERROR("Invalid hcom tiling number %u.", tilingNum),
-        HCCL_E_PARA);
+        tilingNum == 0U || tilingNum > MAX_HCOM_NUM,
+        HCCL_ERROR("Invalid hcom tiling number %u, valid range is [1, %u].", tilingNum, MAX_HCOM_NUM), HCCL_E_PARA);
     for (uint32_t i = 0U; i < tilingNum; ++i) {
         const Mc2CcTilingInner* ccTiling = static_cast<const Mc2CcTilingInner*>(ccTilingList[i]);
         CHK_PTR_NULL(ccTiling);
         if (ccTiling->commEngine != static_cast<uint8_t>(COMM_ENGINE_AICPU) &&
             ccTiling->commEngine != static_cast<uint8_t>(COMM_ENGINE_CPU)) {
-            HCCL_ERROR("Invalid commEngine %u.", ccTiling->commEngine);
+            HCCL_ERROR(
+                "Invalid commEngine %u, supported values are AICPU(%u) and CPU(%u).", ccTiling->commEngine,
+                static_cast<uint8_t>(COMM_ENGINE_AICPU), static_cast<uint8_t>(COMM_ENGINE_CPU));
             return HCCL_E_NOT_SUPPORT;
         }
     }
@@ -252,8 +261,8 @@ HcclResult ObtainCommEngine(const void* ccTilingList[], uint32_t tilingNum, uint
 {
     CHK_PTR_NULL(ccTilingList);
     CHK_PRT_RET(
-        tilingNum == 0U || tilingNum > MAX_HCOM_NUM, HCCL_ERROR("Invalid hcom tiling number %u.", tilingNum),
-        HCCL_E_PARA);
+        tilingNum == 0U || tilingNum > MAX_HCOM_NUM,
+        HCCL_ERROR("Invalid hcom tiling number %u, valid range is [1, %u].", tilingNum, MAX_HCOM_NUM), HCCL_E_PARA);
     commEngine = static_cast<uint8_t>(OpExecuteConfig::DEFAULT);
     for (uint32_t i = 0U; i < tilingNum; ++i) {
         const Mc2CcTilingInner* ccTiling = static_cast<const Mc2CcTilingInner*>(ccTilingList[i]);
@@ -262,14 +271,18 @@ HcclResult ObtainCommEngine(const void* ccTilingList[], uint32_t tilingNum, uint
             commEngine = ccTiling->commEngine;
         }
         if (ccTiling->commEngine != commEngine) {
-            HCCL_ERROR("Invalid commEngine %u.", ccTiling->commEngine);
+            HCCL_ERROR(
+                "Invalid commEngine %u, expected the same value as the first tiling, which is %u.",
+                ccTiling->commEngine, commEngine);
             return HCCL_E_NOT_SUPPORT;
         }
     }
 
     if (commEngine != static_cast<uint8_t>(OpExecuteConfig::AICPU_TS) &&
         commEngine != static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED)) {
-        HCCL_ERROR("Invalid commEngine %u.", commEngine);
+        HCCL_ERROR(
+            "Invalid commEngine %u, supported values are AICPU_TS(%u) and CCU_SCHED(%u).", commEngine,
+            static_cast<uint8_t>(OpExecuteConfig::AICPU_TS), static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED));
         return HCCL_E_NOT_SUPPORT;
     }
     return HCCL_SUCCESS;
@@ -345,7 +358,7 @@ HcclResult AllocCcuOpResCtx(HcclComm comm, const std::string& ctxTag, u32 rankSi
 
     uint64_t ckeTokenInfo = hcomm::CcuRep::GetTokenInfo(reinterpret_cast<uint64_t>(comSyncPtr), comSyncBufSize);
     HCCL_INFO(
-        "[CcuTokenTrace][ComSync] ckeAddr[0x%llx], size[%llu], token[0x%llx]",
+        "[CcuTokenTrace][ComSync] ckeAddr[0x%llx], size[%llu] bytes, token[0x%llx]",
         reinterpret_cast<unsigned long long>(comSyncPtr), static_cast<unsigned long long>(comSyncBufSize),
         static_cast<unsigned long long>(ckeTokenInfo));
 
@@ -372,8 +385,8 @@ HcclResult AllocCcuOpResCtx(HcclComm comm, const std::string& ctxTag, u32 rankSi
     }
 
     HCCL_INFO(
-        "[AllocCcuOpResCtx] workspace[%p], workspaceSize[%llu], scratch[%p], scratchSize[%llu], "
-        "comParam[%p], comParamBufSize[%llu], comSync[%p], comSyncBufSize[%llu], "
+        "[AllocCcuOpResCtx] workspace[%p], workspaceSize[%llu] bytes, scratch[%p], scratchSize[%llu] bytes, "
+        "comParam[%p], comParamBufSize[%llu] bytes, comSync[%p], comSyncBufSize[%llu] bytes, "
         "rankId[%u], rankSize[%u], xnAddr[0x%llx], ckeAddr[0x%llx]",
         workspacePtr, Hccl::MC2_WORKSPACE_SIZE, scratchPtr, scratchSize, comParamPtr, comParamBufSize, comSyncPtr,
         comSyncBufSize, userRank, rankSize, static_cast<unsigned long long>(opResCtx.xnAddr),
@@ -392,7 +405,9 @@ HcclResult AllocOpParamMemory(
     CHK_PRT_RET(
         opParam.varMemSize > std::numeric_limits<size_t>::max() - sizeof(OpParam),
         HCCL_ERROR(
-            "OpParam[%u] varMemSize[%llu] is too large.", index, static_cast<unsigned long long>(opParam.varMemSize)),
+            "OpParam[%u] varMemSize[%llu] bytes exceeds the maximum allowed size[%llu] bytes.", index,
+            static_cast<unsigned long long>(opParam.varMemSize),
+            static_cast<unsigned long long>(std::numeric_limits<size_t>::max() - sizeof(OpParam))),
         HCCL_E_PARA);
     const size_t opParamSize = sizeof(OpParam) + static_cast<size_t>(opParam.varMemSize);
     serializedOpParam.assign(opParamSize, 0U);
@@ -440,7 +455,7 @@ HcclResult AllocWorkspaceMemory(HcclComm comm, const std::string& ctxTag, CommEn
     if (HcclEngineCtxGet(comm, tagWorkSpace.c_str(), commEngine, &workSpacePtr, &memSize) == HCCL_SUCCESS) {
         // 已有 workspace 由 client/server 协议维护，不能在获取时清零。
         HCCL_INFO(
-            "Reuse MC2 workspace, tag[%s], addr[%p], size[%llu]", tagWorkSpace.c_str(), workSpacePtr,
+            "Reuse MC2 workspace, tag[%s], addr[%p], size[%llu] bytes", tagWorkSpace.c_str(), workSpacePtr,
             static_cast<unsigned long long>(memSize));
     } else {
         // 首次建区清零与 ClearMc2Workspaces 同口径（512B 对齐基址起清零）。
@@ -474,7 +489,7 @@ HcclResult AllocWorkspaceMemory(HcclComm comm, const std::string& ctxTag, CommEn
     CHK_PRT_RET(
         workSpacePtr == nullptr || memSize < msgAreaSize,
         HCCL_ERROR(
-            "Invalid MC2 workspace, tag[%s], addr[%p], size[%llu].", tagWorkSpace.c_str(), workSpacePtr,
+            "Invalid MC2 workspace, tag[%s], addr[%p], size[%llu] bytes.", tagWorkSpace.c_str(), workSpacePtr,
             static_cast<unsigned long long>(memSize)),
         HCCL_E_MEMORY);
 
@@ -483,7 +498,7 @@ HcclResult AllocWorkspaceMemory(HcclComm comm, const std::string& ctxTag, CommEn
     resCtx.workSpace = (resCtx.workSpace + 0x1ffULL) & ~0x1ffULL;
     resCtx.workSpaceSize = memSize;
     HCCL_INFO(
-        "HcclAllocOpResCtx the workSpace: workSpaceAddr[%llu], workSpaceSize[%llu]",
+        "HcclAllocOpResCtx the workSpace: workSpaceAddr[%llu], workSpaceSize[%llu] bytes",
         static_cast<unsigned long long>(resCtx.workSpace), static_cast<unsigned long long>(memSize));
     return HCCL_SUCCESS;
 }
@@ -597,7 +612,7 @@ HcclResult PrepareOpsCommParam(const std::string& tag, OpParam& param)
     // topoInfo的tag，所有相同的算子可以共享
     int ret = sprintf_s(param.tag, sizeof(param.tag), "%s", tag.c_str());
     if (ret <= 0) {
-        HCCL_ERROR("failed to fill param.tag");
+        HCCL_ERROR("failed to fill param.tag, ret[%d]", ret);
         return HCCL_E_INTERNAL;
     }
 
@@ -618,8 +633,8 @@ HcclResult PrintOpsCommParam(OpParam& param)
     HCCL_INFO("stream: %p", param.stream);
     HCCL_INFO("inputPtr %p", param.inputPtr);
     HCCL_INFO("outputPtr %p", param.outputPtr);
-    HCCL_INFO("inputSize %lu", param.inputSize);
-    HCCL_INFO("outputSize %lu", param.outputSize);
+    HCCL_INFO("inputSize %lu bytes", param.inputSize);
+    HCCL_INFO("outputSize %lu bytes", param.outputSize);
     HCCL_INFO("opMode %u", static_cast<uint32_t>(param.opMode));
     HCCL_INFO("deviceType %u", static_cast<uint32_t>(param.deviceType));
     return HCCL_SUCCESS;
@@ -634,7 +649,7 @@ HcclResult PrepareParamForAllGather(
 
     HcclResult ret = PrepareOpsCommParam(tag, param);
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR("failed to fill OpsCommParam");
+        HCCL_ERROR("failed to fill OpsCommParam, ret[%d]", ret);
     }
 
     param.opType = HcclCMDType::HCCL_CMD_ALLGATHER;
@@ -662,7 +677,7 @@ HcclResult PrepareParamForAllReduce(
 
     HcclResult ret = PrepareOpsCommParam(tag, param);
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR("failed to fill OpsCommParam");
+        HCCL_ERROR("failed to fill OpsCommParam, ret[%d]", ret);
     }
 
     param.opType = HcclCMDType::HCCL_CMD_ALLREDUCE;
@@ -691,7 +706,7 @@ HcclResult PrepareParamForReduceScatter(
 
     HcclResult ret = PrepareOpsCommParam(tag, param);
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR("failed to fill OpsCommParam");
+        HCCL_ERROR("failed to fill OpsCommParam, ret[%d]", ret);
     }
 
     param.opType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
@@ -720,7 +735,7 @@ HcclResult PrepareParamForAlltoAll(
 
     HcclResult ret = PrepareOpsCommParam(tag, param);
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR("failed to fill OpsCommParam");
+        HCCL_ERROR("failed to fill OpsCommParam, ret[%d]", ret);
     }
 
     u64 varMemSize = ALL_TO_ALL_V_VECTOR_NUM * userRankSize * sizeof(u64);
@@ -736,7 +751,7 @@ HcclResult PrepareParamForAlltoAll(
 
     HCCL_INFO("Print PrepareParamForAlltoAll.");
     CHK_RET(PrintOpsCommParam(param));
-    HCCL_INFO("varMemSize %lu", param.varMemSize);
+    HCCL_INFO("varMemSize %lu bytes", param.varMemSize);
     HCCL_INFO("opType %u", static_cast<uint32_t>(param.opType));
     HCCL_INFO("all2AllVDataDes.sendType %u", static_cast<uint32_t>(param.all2AllVDataDes.sendType));
     HCCL_INFO("all2AllVDataDes.recvType %u", static_cast<uint32_t>(param.all2AllVDataDes.recvType));
@@ -753,7 +768,7 @@ HcclResult PrepareParamForAlltoAllV(
 
     HcclResult ret = PrepareOpsCommParam(tag, param);
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR("failed to fill OpsCommParam");
+        HCCL_ERROR("failed to fill OpsCommParam, ret[%d]", ret);
     }
 
     u64 varMemSize = ALL_TO_ALL_V_VECTOR_NUM * userRankSize * sizeof(u64);
@@ -769,7 +784,7 @@ HcclResult PrepareParamForAlltoAllV(
 
     HCCL_INFO("Print PrepareParamForAlltoAllV.");
     CHK_RET(PrintOpsCommParam(param));
-    HCCL_INFO("varMemSize %lu", param.varMemSize);
+    HCCL_INFO("varMemSize %lu bytes", param.varMemSize);
     HCCL_INFO("opType %u", static_cast<uint32_t>(param.opType));
     HCCL_INFO("all2AllVDataDes.sendType %u", static_cast<uint32_t>(param.all2AllVDataDes.sendType));
     HCCL_INFO("all2AllVDataDes.recvType %u", static_cast<uint32_t>(param.all2AllVDataDes.recvType));
@@ -787,7 +802,7 @@ HcclResult PrepareParamForHalfAlltoAllV(
 
     HcclResult ret = PrepareOpsCommParam(tag, param);
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR("failed to fill OpsCommParam");
+        HCCL_ERROR("failed to fill OpsCommParam, ret[%d]", ret);
     }
 
     param.varMemSize = ALL_TO_ALL_V_VECTOR_NUM * userRankSize * sizeof(u64);
@@ -803,7 +818,7 @@ HcclResult PrepareParamForHalfAlltoAllV(
 
     HCCL_INFO("Print PrepareParamForHalfAlltoAllV.");
     CHK_RET(PrintOpsCommParam(param));
-    HCCL_INFO("varMemSize %lu", param.varMemSize);
+    HCCL_INFO("varMemSize %lu bytes", param.varMemSize);
     HCCL_INFO("opType %u", static_cast<uint32_t>(param.opType));
     HCCL_INFO("Execute PrepareParamForHalfAlltoAllV success.");
     return HCCL_SUCCESS;
@@ -1044,7 +1059,9 @@ HcclResult SelectAlgAndPrepareEngine(
     std::shared_ptr<ExecuteSelector> collAlgSelector = std::make_shared<ExecuteSelector>(ExecuteSelector());
     CHK_RET(collAlgSelector->Run(opParam, topoInfo.get(), algName));
     if (algName.empty()) {
-        HCCL_ERROR("[Selector] select algname fail!");
+        HCCL_ERROR(
+            "[Selector] select algname fail, opType[%u], algName[%s].", static_cast<u32>(opParam.opType),
+            opParam.algName);
         return HCCL_E_PTR;
     }
 
@@ -1180,7 +1197,7 @@ HcclResult GetCcuOpParamResCtx(
     *resCtxOut = nullptr;
     HCCL_INFO("[GetCcuOpParamResCtx]start GetCcuOpParamResCtx!");
     HCCL_INFO(
-        "[GetCcuOpParamResCtx]received: workspace[%p], size[%llu]", reinterpret_cast<void*>(opResCtx.workSpace),
+        "[GetCcuOpParamResCtx]received: workspace[%p], size[%llu] bytes", reinterpret_cast<void*>(opResCtx.workSpace),
         opResCtx.workSpaceSize);
     std::unique_ptr<InsCollAlgBase> executor = CollAlgExecRegistryV2::Instance().GetAlgExec(opParam.opType, algName);
     HCCL_INFO("[GetCcuOpParamResCtx]Generate executor successfully!");
@@ -1505,7 +1522,7 @@ HcclResult CcuSelectAlg(
 {
     HCCL_INFO("[CcuSelectAlg]start CcuSelectAlg!");
     HCCL_INFO(
-        "[CcuSelectAlg]received: workspace[%p], size[%llu]", reinterpret_cast<void*>(opResCtx.workSpace),
+        "[CcuSelectAlg]received: workspace[%p], size[%llu] bytes", reinterpret_cast<void*>(opResCtx.workSpace),
         opResCtx.workSpaceSize);
     Mc2InitTilingInner* initTiling = static_cast<Mc2InitTilingInner*>(mc2Tiling);
     std::vector<OpParam> opParamVec(tilingNum);

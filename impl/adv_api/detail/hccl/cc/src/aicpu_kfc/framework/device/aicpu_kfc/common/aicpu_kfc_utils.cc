@@ -660,11 +660,10 @@ HcclResult AicpuKfcUtils::ReadCompactExtFromMemory(HcclMsgExt* src, u32 rankSize
     const u32 xorCheck = static_cast<u32>(ctrlXor & 0xFFFFFFFFU);
 
     u32 actualXor = HCCL_MSG_EXT_COMPACT_CTRL;
-    const u64* send = reinterpret_cast<const u64*>(src->sendCounts);
-    const u64* recv = reinterpret_cast<const u64*>(src->recvCounts);
     for (u32 i = 0; i < rankSize; ++i) {
-        const u64 sendValue = send[i];
-        const u64 recvValue = recv[i];
+        // Compact layout reuses the sendCounts/recvCounts arrays to store the packed 64-bit words.
+        const u64 sendValue = src->sendCounts[i];
+        const u64 recvValue = src->recvCounts[i];
         dst.sendCounts[i] = sendValue >> 32U;
         dst.sendOffset[i] = sendValue & 0xFFFFFFFFU;
         dst.recvCounts[i] = recvValue >> 32U;

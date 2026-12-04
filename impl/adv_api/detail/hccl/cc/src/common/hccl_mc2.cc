@@ -158,7 +158,11 @@ HcclResult BuildMc2CcTiling(HcclComm comm, uint8_t ccType, const Mc2OpArgs& ccAr
 {
     const HcclCMDType opType = static_cast<HcclCMDType>(ccType);
     CHK_PRT_RET(
-        !IsSupportedMc2OpType(opType), HCCL_ERROR("[BuildMc2CcTiling] unsupported ccType[%u]", ccType),
+        !IsSupportedMc2OpType(opType),
+        HCCL_ERROR(
+            "[BuildMc2CcTiling] unsupported ccType[%u], supported ccTypes: ALLGATHER, ALLREDUCE, REDUCE_SCATTER, "
+            "ALLTOALLV, ALLTOALL, HALF_ALLTOALLV",
+            ccType),
         HCCL_E_NOT_SUPPORT);
 
     const std::string tag = BuildMc2Tag(comm, opType, ccArgs.algConfig);
@@ -363,7 +367,9 @@ HcclResult Mc2KfcOpArgsSetCommEngine(void* opArgs, uint8_t commEngine)
     CHK_PTR_NULL(opArgs);
     // A3只支持AICPU和AIV场景
     if (commEngine != COMM_ENGINE_AICPU && commEngine != COMM_ENGINE_AIV) {
-        HCCL_ERROR("[%s] commEngine[%u] not supported", __func__, commEngine);
+        HCCL_ERROR(
+            "[%s] commEngine[%u] not supported, supported values are AICPU(%u) and AIV(%u)", __func__, commEngine,
+            static_cast<uint8_t>(COMM_ENGINE_AICPU), static_cast<uint8_t>(COMM_ENGINE_AIV));
         return HCCL_E_NOT_SUPPORT;
     }
 
@@ -379,7 +385,9 @@ HcclResult Mc2CreateOpResCtx(HcclComm comm, uint8_t opType, void* opArgs, void**
     CHK_PTR_NULL(opArgs);
     CHK_PTR_NULL(opResCtx);
     if (opType >= static_cast<uint8_t>(HcclCMDType::HCCL_CMD_MAX)) {
-        HCCL_ERROR("[%s] invalid opType[%u]", __func__, opType);
+        HCCL_ERROR(
+            "[%s] invalid opType[%u], opType must be less than HCCL_CMD_MAX[%u]", __func__, opType,
+            static_cast<uint8_t>(HcclCMDType::HCCL_CMD_MAX));
         return HCCL_E_PARA;
     }
 
@@ -531,7 +539,7 @@ HcclResult AllocComResourceByTilingCcu(
         CHK_RET(AllocCcuOpResCtx(comm, ctxTag, rankSize, userRank, resCtx));
         HCCL_INFO("[AllocComResourceByTilingCcu]AllocCcuOpResCtx successfully!");
         HCCL_INFO(
-            "[AllocComResourceByTilingCcu]allocated: workspace[%p], size[%llu]", (void*)resCtx.workSpace,
+            "[AllocComResourceByTilingCcu]allocated: workspace[%p], size[%llu] bytes", (void*)resCtx.workSpace,
             resCtx.workSpaceSize);
     }
 
@@ -594,7 +602,10 @@ HcclResult DispatchAllocByCommEngine(
             HCCL_ERROR("[MC2_CCU_RESOURCE_ALLOC_FAIL] Failed to allocate CCU resource, please check topo information."),
             ret);
     } else {
-        HCCL_ERROR("[%s] unsupported commEngine[%u]", __func__, commEngine);
+        HCCL_ERROR(
+            "[%s] unsupported commEngine[%u], supported values are CCU_SCHED(%u) and AICPU_TS(%u)", __func__,
+            commEngine, static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED),
+            static_cast<uint8_t>(OpExecuteConfig::AICPU_TS));
         return HCCL_E_NOT_SUPPORT;
     }
 
@@ -844,7 +855,7 @@ CcuResult CopyOpResCtxToHost(const void* opResCtx, OpResCtx& opResHost)
     CHK_PRT_RET(
         opResHost.workSpace == 0U || opResHost.workSpaceSize == 0U,
         HCCL_ERROR(
-            "invalid op resource ctx, workSpace[%llu], workSpaceSize[%llu].", opResHost.workSpace,
+            "invalid op resource ctx, workSpace[%llu], workSpaceSize[%llu] bytes.", opResHost.workSpace,
             opResHost.workSpaceSize),
         CCU_E_PARA);
     return CCU_SUCCESS;
@@ -893,12 +904,19 @@ CcuResult GetLaunchMissionNum(const AlgResourceCtxSerializable& resourceCtx, uin
     CHK_PRT_RET(resourceCtx.ccuKernels.empty(), HCCL_ERROR("empty ccu kernels"), CCU_E_PARA);
     CHK_PRT_RET(
         resourceCtx.kfcServerArgSize != KFC_SERVER_ARG_NUM || resourceCtx.kfcServerArgs.size() < KFC_SERVER_ARG_NUM,
-        HCCL_ERROR("invalid kfcServerArgs, kfcServerArgSize[%u].", resourceCtx.kfcServerArgSize), CCU_E_PTR);
+        HCCL_ERROR(
+            "invalid kfcServerArgs, kfcServerArgSize[%u], argsSize[%zu], expected argSize[%u] and argsSize at "
+            "least[%u].",
+            resourceCtx.kfcServerArgSize, resourceCtx.kfcServerArgs.size(), KFC_SERVER_ARG_NUM, KFC_SERVER_ARG_NUM),
+        CCU_E_PTR);
     missionNum = static_cast<uint32_t>(resourceCtx.kfcServerArgs[KFC_SERVER_MISSION_NUM_ARG_INDEX]);
     CHK_PRT_RET(
         missionNum == 0U || missionNum > KFC_SERVER_MAX_MISSION_NUM ||
             resourceCtx.kfcServerArgs.size() != missionNum * KFC_SERVER_ARG_NUM,
-        HCCL_ERROR("invalid mission layout, missionNum[%u], args[%zu]", missionNum, resourceCtx.kfcServerArgs.size()),
+        HCCL_ERROR(
+            "invalid mission layout, missionNum[%u] (valid range [1, %u]), args[%zu], expected args[%zu]", missionNum,
+            KFC_SERVER_MAX_MISSION_NUM, resourceCtx.kfcServerArgs.size(),
+            static_cast<size_t>(missionNum) * KFC_SERVER_ARG_NUM),
         CCU_E_PARA);
     if (useLegacyThread) {
         // 兼容路径（stream 为空）：threads 仍是 launch 输入，沿用旧版校验
@@ -917,7 +935,18 @@ CcuResult GetLaunchMissionNum(const AlgResourceCtxSerializable& resourceCtx, uin
                 resourceCtx.kfcServerArgs[offset + KFC_SERVER_CKE_ADDR_ARG_INDEX] != ckeAddr ||
                 resourceCtx.kfcServerArgs[offset + KFC_SERVER_MISSION_NUM_ARG_INDEX] != missionNum ||
                 resourceCtx.kfcServerArgs[offset + KFC_SERVER_MISSION_INDEX_ARG_INDEX] != missionIndex,
-            HCCL_ERROR("inconsistent KFC launch args for mission[%u]", missionIndex), CCU_E_PARA);
+            HCCL_ERROR(
+                "inconsistent KFC launch args for mission[%u], expected xnAddr[0x%llx], ckeAddr[0x%llx], "
+                "missionNum[%u], missionIndex[%u], actual xnAddr[0x%llx], ckeAddr[0x%llx], missionNum[%llu], "
+                "missionIndex[%llu]",
+                missionIndex, static_cast<unsigned long long>(xnAddr), static_cast<unsigned long long>(ckeAddr),
+                missionNum, missionIndex,
+                static_cast<unsigned long long>(resourceCtx.kfcServerArgs[offset + KFC_SERVER_XN_ADDR_ARG_INDEX]),
+                static_cast<unsigned long long>(resourceCtx.kfcServerArgs[offset + KFC_SERVER_CKE_ADDR_ARG_INDEX]),
+                static_cast<unsigned long long>(resourceCtx.kfcServerArgs[offset + KFC_SERVER_MISSION_NUM_ARG_INDEX]),
+                static_cast<unsigned long long>(
+                    resourceCtx.kfcServerArgs[offset + KFC_SERVER_MISSION_INDEX_ARG_INDEX])),
+            CCU_E_PARA);
     }
     CHK_PRT_RET(
         resourceCtx.ccuKernels.size() < missionNum,
@@ -1274,7 +1303,11 @@ uint32_t __attribute__((visibility("default"))) Mc2SetCcCommEngine(void* ccArgs,
     if (commEngine != static_cast<uint8_t>(OpExecuteConfig::CCU_MS) &&
         commEngine != static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED) &&
         commEngine != static_cast<uint8_t>(OpExecuteConfig::AICPU_TS)) {
-        HCCL_ERROR("[Mc2SetCcCommEngine] unsupported commEngine[%u]", commEngine);
+        HCCL_ERROR(
+            "[Mc2SetCcCommEngine] unsupported commEngine[%u], supported values are CCU_MS(%u), CCU_SCHED(%u) and "
+            "AICPU_TS(%u)",
+            commEngine, static_cast<uint8_t>(OpExecuteConfig::CCU_MS), static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED),
+            static_cast<uint8_t>(OpExecuteConfig::AICPU_TS));
         return HCCL_E_NOT_SUPPORT;
     }
     auto* args = static_cast<Mc2OpArgs*>(ccArgs);
@@ -1374,7 +1407,11 @@ uint32_t __attribute__((visibility("default"))) Mc2AcquireCcResCtx(
         return Mc2AcquireCcResCtxAicpu(comm, ccType, ccArgs, ccResCtx, ccResCtxSize);
     }
 
-    HCCL_ERROR("[Mc2AcquireCcResCtx] unsupported commEngine[%u]", args->commEngine);
+    HCCL_ERROR(
+        "[Mc2AcquireCcResCtx] unsupported commEngine[%u], supported values are CCU_MS(%u), CCU_SCHED(%u) and "
+        "AICPU_TS(%u)",
+        args->commEngine, static_cast<uint8_t>(OpExecuteConfig::CCU_MS),
+        static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED), static_cast<uint8_t>(OpExecuteConfig::AICPU_TS));
     return HCCL_E_NOT_SUPPORT;
 }
 
@@ -1421,7 +1458,9 @@ uint32_t __attribute__((visibility("default"))) Mc2CcKernelLaunch(void* stream, 
             return HCCL_SUCCESS;
         }
         default:
-            HCCL_ERROR("[Mc2CcKernelLaunch] unsupported commEngine[%d].", static_cast<int>(commEngine));
+            HCCL_ERROR(
+                "[Mc2CcKernelLaunch] unsupported commEngine[%d], supported values are CCU and AICPU.",
+                static_cast<int>(commEngine));
             return HCCL_E_NOT_SUPPORT;
     }
 }
