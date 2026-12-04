@@ -37,6 +37,7 @@ from .ascendc_common_utility import (
     is_mix_aic_1_2_tiling_key,
 )
 from .global_storage import global_var_storage
+from .elf_symbols import read_weak_func_symbols
 from asc_op_compile_base.common.utils.log_utils import AscendCLogLevel, CompileStage
 from .get_op_tiling import OpInfo, TilingInfo
 from .ascendc_constants import KernelMetaType, CORE_TYPE_MIX, CORE_TYPE_CUBE, CORE_TYPE_VEC, TILING_KEY_MACRO
@@ -223,6 +224,36 @@ def link_relocatable_meta_file(bin_file_path, meta_file_path, compile_log_path=N
     CommonUtility.run_cmd_inner(link_cmd, CompileStage.LINKRELOCATE, compile_log_path)
 
 
+def localize_symbols(obj_file, symbols, compile_log_path=None):
+    """Localize named definitions with the same toolchain used for linking."""
+    symbols = list(dict.fromkeys(symbols))
+    if not symbols:
+        return
+    linker = CCECInfo.get_exe("ld.lld")
+    linker_path = shutil.which(linker)
+    if not linker_path:
+        raise RuntimeError(f"Cannot locate ld.lld toolchain: {linker}")
+    objcopy = os.path.join(os.path.dirname(os.path.abspath(linker_path)), "llvm-objcopy")
+    if not os.path.isfile(objcopy):
+        raise RuntimeError(f"Toolchain objcopy not found: {objcopy}")
+    for index in range(0, len(symbols), 256):
+        batch_end = index + 256
+        command = [objcopy] + [f"--localize-symbol={name}" for name in symbols[index:batch_end]] + [obj_file]
+        CommonUtility.dump_compile_log(command, CompileStage.LINKRELOCATE, compile_log_path)
+        try:
+            result = subprocess.run(command, capture_output=True, text=True)
+        except OSError as error:
+            raise RuntimeError(f"Cannot execute toolchain objcopy {objcopy}: {error}") from error
+        if result.returncode != 0:
+            raise RuntimeError(f"Failed to localize symbols in {obj_file}: {result.stderr}")
+
+
+def localize_weak_func_symbols(obj_files, compile_log_path=None):
+    """Isolate weak function bodies only in the supplied SK object copies."""
+    for path in dict.fromkeys(obj_files):
+        localize_symbols(path, read_weak_func_symbols(path), compile_log_path)
+
+
 def link_sk_norm_combine(sk_bin_file, norm_bin_file, sk_bind_dst_file, meta_file_path, compile_log_path=None):
     # Step 1: 解压 sk_bin_file (它是由 ar crs 打包的 .o 文件)
     # 创建临时目录用于解压
@@ -247,6 +278,10 @@ def link_sk_norm_combine(sk_bin_file, norm_bin_file, sk_bind_dst_file, meta_file
         CommonUtility.print_compile_log(
             "", f"Extracted object files: {[os.path.basename(f) for f in extracted_objs]}", AscendCLogLevel.LOG_DEBUG
         )
+
+        # Localize only extracted SK copies before the first SK/norm link.
+        # objcopy also clears GRP_COMDAT for localized group signatures.
+        localize_weak_func_symbols(extracted_objs, compile_log_path)
 
         # Step 2: 将解压的 .o 文件、norm_bin_file、sk_bind_dst_file 和可选的 meta_file_path 合并
         merged_obj = os.path.join(temp_extract_dir, "merged_sk_norm_bind.o")
