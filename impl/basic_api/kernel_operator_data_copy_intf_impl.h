@@ -265,7 +265,11 @@ __aicore__ inline __inout_pipe__(MTE2) void DataCopy(
             cacheMode, enablePreReadIgnoreSync);
         return;
     }
-    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "DataCopy with DN2NZ only supports copying from GM to L1."); });
+    ASCENDC_ASSERT((false), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "DataCopy with DN2NZ only supports GM to L1, got destination position %u.",
+            static_cast<unsigned int>(dst.GetPosition()));
+    });
 #endif
 }
 
@@ -303,7 +307,11 @@ __aicore__ inline __inout_pipe__(MTE2) void DataCopy(
             cacheMode);
         return;
     }
-    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "DataCopy with DN2NZ only supports copying from GM to L1."); });
+    ASCENDC_ASSERT((false), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "DataCopy with DN2NZ only supports GM to L1, got destination position %u.",
+            static_cast<unsigned int>(dst.GetPosition()));
+    });
 }
 #endif
 
@@ -564,7 +572,8 @@ __aicore__ inline void DataCopy(
                 ASCENDC_ASSERT((false), {
                     KERNEL_LOG(
                         KERNEL_ERROR,
-                        "unsupported case where src dtype is bfloat16, dst dtype is not float on current device");
+                        "DataCopy from L1 to BiasTable requires a float destination for this bfloat16 source in %s.",
+                        __PRETTY_FUNCTION__);
                 });
             } else if constexpr (
                 Std::is_same<PrimDstType, PrimSrcType>::value ||
@@ -595,7 +604,7 @@ __aicore__ inline void DataCopy(
                 ASCENDC_ASSERT(false, {
                     KERNEL_LOG(
                         KERNEL_ERROR, "Failed to check dtype in DataCopy from L1 Buffer(C1) to BiasTable Buffer(C2), "
-                                      "current api support dtype combination is U = T or src: half, dst: float.");
+                                      "use matching source and destination types or convert from half to float.");
                 });
             }
         } else {

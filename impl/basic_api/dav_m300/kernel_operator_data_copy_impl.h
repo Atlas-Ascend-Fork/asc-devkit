@@ -398,16 +398,14 @@ template <typename T, typename U>
 __aicore__ inline void DataCopyL0C2UBImpl(
     __ubuf__ T* dst, __cc__ U* src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
 {
-    ASCENDC_ASSERT(
-        (false), { KERNEL_LOG(KERNEL_ERROR, "unsupported data copy from l0c to ubuf on current deviceB1"); });
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "DataCopy from L0C to UB is not supported on this device."); });
 }
 
 template <typename T, typename U>
 __aicore__ inline void DataCopyUB2L0CImpl(
     __cc__ T* dst, __ubuf__ U* src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
 {
-    ASCENDC_ASSERT(
-        (false), { KERNEL_LOG(KERNEL_ERROR, "unsupported data copy from ubuf to l0c on current deviceB1"); });
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "DataCopy from UB to L0C is not supported on this device."); });
 }
 
 template <typename T>

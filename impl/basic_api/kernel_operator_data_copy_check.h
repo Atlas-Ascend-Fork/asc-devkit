@@ -122,7 +122,7 @@ __aicore__ inline void CheckDataCopyLocalRoute(
                 KERNEL_ERROR,
                 "Failed to check dst tensor route in %s, supported routes are UB(VECIN)->UB(VECCALC) / "
                 "UB(VECCALC)->UB(VECOUT) / UB(VECIN/VECCALC/VECOUT)->L1 Buffer(TSCM), current dst position is "
-                "%s%s.\n",
+                "%s%s.",
                 apiName, GetHardwareName(dstHwPos), GetTPositionSuffix(dstPos)));
         return;
     }
@@ -133,7 +133,7 @@ __aicore__ inline void CheckDataCopyLocalRoute(
                               KERNEL_ERROR,
                               "Failed to check dst tensor route in "
                               "%s, supported routes are L1 Buffer(A1/B1/C1)->Fixpipe Buffer(C2PIPE2GM) / "
-                              "L1 Buffer(C1)->BiasTable Buffer(C2), current dst position is %s%s.\n",
+                              "L1 Buffer(C1)->BiasTable Buffer(C2), current dst position is %s%s.",
                               apiName, GetHardwareName(dstHwPos), GetTPositionSuffix(dstPos)));
         return;
     }
@@ -142,7 +142,7 @@ __aicore__ inline void CheckDataCopyLocalRoute(
                      KERNEL_ERROR,
                      "Failed to check src tensor route in %s, "
                      "supported src positions are UB(VECIN/VECCALC/VECOUT)/L1 Buffer(A1/B1/C1), current src "
-                     "position is %s%s.\n",
+                     "position is %s%s.",
                      apiName, GetHardwareName(srcHwPos), GetTPositionSuffix(srcPos)));
 }
 
@@ -219,14 +219,14 @@ __aicore__ inline void CheckDataCopyTensor(
                                         KERNEL_ERROR,
                                         "Failed to check src tensor "
                                         "route in %s, supported route is L1 Buffer(C1)->BiasTable Buffer(C2), "
-                                        "current src position is %s%s.\n",
+                                        "current src position is %s%s.",
                                         apiName, GetHardwareName(srcHwPos), GetTPositionSuffix(srcPos)));
     ASCENDC_DEBUG_ASSERT(
         (dstHwPos == Hardware::BIAS), KERNEL_LOG_INTERNAL(
                                           KERNEL_ERROR,
                                           "Failed to check dst tensor "
                                           "route in %s, supported route is L1 Buffer(C1)->BiasTable Buffer(C2), "
-                                          "current dst position is %s%s.\n",
+                                          "current dst position is %s%s.",
                                           apiName, GetHardwareName(dstHwPos), GetTPositionSuffix(dstPos)));
     CheckTensorAlignment(src, ONE_BLK_SIZE, "src", apiName);
     CheckTensorAlignment(dst, 64, "dst", apiName);
@@ -271,14 +271,14 @@ __aicore__ inline void CheckNd2NzRoute(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check src tensor "
-            "position in %s, supported positions are UB(VECIN/VECCALC/VECOUT), current position is %s%s.\n",
+            "position in %s, supported positions are UB(VECIN/VECCALC/VECOUT), current position is %s%s.",
             apiName, GetHardwareName(srcHwPos), GetTPositionSuffix(srcPos)));
     ASCENDC_DEBUG_ASSERT(
         (dstHwPos == Hardware::L1), KERNEL_LOG_INTERNAL(
                                         KERNEL_ERROR,
                                         "Failed to check dst tensor "
                                         "position in %s, supported positions are L1 Buffer(TSCM), current position is "
-                                        "%s%s.\n",
+                                        "%s%s.",
                                         apiName, GetHardwareName(dstHwPos), GetTPositionSuffix(dstPos)));
 }
 
@@ -291,14 +291,14 @@ __aicore__ inline void CheckUbToL1Route(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check src tensor "
-            "route in %s, supported route is UB(VECIN/VECOUT)->L1 Buffer(TSCM), current src position is %s%s.\n",
+            "route in %s, supported route is UB(VECIN/VECOUT)->L1 Buffer(TSCM), current src position is %s%s.",
             apiName, GetHardwareName(srcHwPos), GetTPositionSuffix(srcPos)));
     ASCENDC_DEBUG_ASSERT(
         (dstHwPos == Hardware::L1),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check dst tensor "
-            "route in %s, supported route is UB(VECIN/VECOUT)->L1 Buffer(TSCM), current dst position is %s%s.\n",
+            "route in %s, supported route is UB(VECIN/VECOUT)->L1 Buffer(TSCM), current dst position is %s%s.",
             apiName, GetHardwareName(dstHwPos), GetTPositionSuffix(dstPos)));
 }
 
@@ -348,14 +348,14 @@ __aicore__ inline void CheckDataCopyTensor(
         (isValidSrc), KERNEL_LOG_INTERNAL(
                           KERNEL_ERROR,
                           "Failed to check src tensor route in %s, "
-                          "supported src positions are %s, current src position is %s%s.\n",
+                          "supported src positions are %s, current src position is %s%s.",
                           apiName, supportedPos, GetHardwareName(srcHwPos), GetTPositionSuffix(srcPos)));
     ASCENDC_DEBUG_ASSERT(
         (intriParams.dValue % BLOCK_CUBE == 0),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to "
-            "check dValue value in %s, dValue must be divisible by %u, current value is %u.\n",
+            "check dValue value in %s, dValue must be divisible by %u, current value is %u.",
             apiName, static_cast<uint32_t>(BLOCK_CUBE), intriParams.dValue));
     CheckTensorAlignment(src, ONE_BLK_SIZE, "src", apiName);
 }
@@ -377,8 +377,9 @@ __aicore__ inline void CheckDataCopyPadParamsCommon(
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "Failed to check DataCopyParams.blockLen value in %s, it must be divisible by %u, current "
-                "value is %u.\n",
-                apiName, sizeof(PrimT<T>), dataCopyParams.blockLen));
+                "value is %u.",
+                apiName, static_cast<unsigned int>(sizeof(PrimT<T>)),
+                static_cast<unsigned int>(dataCopyParams.blockLen)));
     }
 }
 
@@ -398,8 +399,9 @@ __aicore__ inline void CheckDataCopyPadParamsCommon(
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "Failed to check DataCopyExtParams.blockLen value in %s, it must be divisible by %u, current "
-                "value is %u.\n",
-                apiName, sizeof(PrimT<T>), dataCopyParams.blockLen));
+                "value is %u.",
+                apiName, static_cast<unsigned int>(sizeof(PrimT<T>)),
+                static_cast<unsigned int>(dataCopyParams.blockLen)));
     }
 }
 
@@ -412,32 +414,28 @@ __aicore__ inline void CheckDataCopyPadPaddingCommon(const PadParamsT& padParams
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check leftPadding value in %s, leftPadding bytes must be less "
-            "than or equal to %u, current bytes is %u.\n",
-            apiName, padLimit, static_cast<uint32_t>(padParams.leftPadding) * sizeof(PrimT<T>)));
+            "than or equal to %u, current byte count is %u.",
+            apiName, padLimit, static_cast<unsigned int>(padParams.leftPadding * sizeof(PrimT<T>))));
     ASCENDC_DEBUG_ASSERT(
         (static_cast<uint32_t>(padParams.rightPadding) * sizeof(PrimT<T>) <= padLimit),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check rightPadding value in %s, rightPadding bytes must be less "
-            "than or equal to %u, current bytes is %u.\n",
-            apiName, padLimit, static_cast<uint32_t>(padParams.rightPadding) * sizeof(PrimT<T>)));
+            "than or equal to %u, current byte count is %u.",
+            apiName, padLimit, static_cast<unsigned int>(padParams.rightPadding * sizeof(PrimT<T>))));
     if constexpr (Std::is_same_v<PadParamsT, DataCopyPadParams>) {
         // paddingValue is always uint64_t dtype
         ASCENDC_DEBUG_ASSERT(
             (padParams.paddingValue == 0),
             KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR,
-                "Failed to check paddingValue value in %s, DataCopyPadParams.paddingValue only supports 0.\n",
-                apiName));
+                KERNEL_ERROR, "%s requires zero DataCopyPadParams.paddingValue, got 0x%llx.", apiName,
+                static_cast<unsigned long long>(padParams.paddingValue)));
     } else if constexpr (sizeof(PrimT<T>) == sizeof(uint64_t)) {
         ASCENDC_DEBUG_ASSERT(
             (Internal::CheckIsZero<T>(padParams.paddingValue)),
             KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR,
-                "Failed to check paddingValue value in %s, when data type length is 64 bits, paddingValue only "
-                "supports "
-                "0.\n",
-                apiName));
+                KERNEL_ERROR, "%s requires zero paddingValue for 64-bit data, got bits 0x%llx.", apiName,
+                static_cast<unsigned long long>(GetScalarBitcodeValue(padParams.paddingValue))));
     }
 }
 
@@ -453,7 +451,7 @@ __aicore__ inline void CheckGmToLocalPadTensor(
         (isValidDst), KERNEL_LOG_INTERNAL(
                           KERNEL_ERROR,
                           "Failed to check dst tensor route in %s, "
-                          "supported route is GM->UB(VECIN/VECOUT), current dst position is %s%s.\n",
+                          "supported route is GM->UB(VECIN/VECOUT), current dst position is %s%s.",
                           apiName, GetHardwareName(GetPhyType(dstPos)), GetTPositionSuffix(dstPos)));
     CheckTensorAlignment(dst, ONE_BLK_SIZE, "dst", apiName);
 }
@@ -468,7 +466,7 @@ __aicore__ inline void CheckLocalToGmPadTensor(
         (isValidSrc), KERNEL_LOG_INTERNAL(
                           KERNEL_ERROR,
                           "Failed to check src tensor route in %s, "
-                          "supported route is UB(VECIN/VECOUT)->GM, current src position is %s%s.\n",
+                          "supported route is UB(VECIN/VECOUT)->GM, current src position is %s%s.",
                           apiName, GetHardwareName(GetPhyType(srcPos)), GetTPositionSuffix(srcPos)));
     CheckTensorAlignment(src, ONE_BLK_SIZE, "src", apiName);
 }
@@ -489,7 +487,7 @@ __aicore__ inline void CheckPadUbToL1Tensor(
         (nd2nzParams.ndNum == 1), KERNEL_LOG_INTERNAL(
                                       KERNEL_ERROR,
                                       "Failed to check ndNum value in "
-                                      "%s, ndNum only supports 1, current value is %u.\n",
+                                      "%s, ndNum only supports 1, current value is %u.",
                                       apiName, nd2nzParams.ndNum));
     CheckUbToL1Route(srcHwPos, dstHwPos, srcPos, dstPos, apiName);
     CheckTensorAlignment(src, ONE_BLK_SIZE, "src", apiName);

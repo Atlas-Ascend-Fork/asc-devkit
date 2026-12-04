@@ -424,8 +424,10 @@ __aicore__ inline void DataCopyL12GMNZ2NDImplBase(
     __gm__ T* dstAddr, __cbuf__ T* srcAddr, uint16_t high, uint16_t width, uint16_t srcNStride, uint16_t dstDStride)
 {
     ASCENDC_DEBUG_ASSERT(
-        (TransUBAddr<TPosition::A1>(reinterpret_cast<uint64_t>(srcAddr) % ONE_BLK_SIZE == 0)),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "src address should be 32B aligned \n"));
+        (TransUBAddr<TPosition::A1>(reinterpret_cast<uint64_t>(srcAddr)) % ONE_BLK_SIZE == 0),
+        KERNEL_LOG_INTERNAL(
+            KERNEL_ERROR, "src address 0x%llx must be 32B aligned.",
+            static_cast<unsigned long long>(TransUBAddr<TPosition::A1>(reinterpret_cast<uint64_t>(srcAddr)))));
     const uint16_t highBlock = MAX_REPEAT_TIMES;
     const uint16_t highBlocks = high / highBlock;
     const uint16_t highTail = high % highBlock;

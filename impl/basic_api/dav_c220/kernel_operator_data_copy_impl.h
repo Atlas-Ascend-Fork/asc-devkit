@@ -153,7 +153,7 @@ __aicore__ inline void DataCopyUB2L1Impl(__cbuf__ T* dst, __ubuf__ T* src, const
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "DataCopy from UB to L1 is software-emulated on this device and works with Matmul API. Use "
-                "REGISTER_MATMUL_OBJ to enable Matmul API first.\n"));
+                "REGISTER_MATMUL_OBJ to enable Matmul API first."));
         ASCENDC_DEBUG_ASSERT(
             (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(src)) % ONE_BLK_SIZE == 0),
             KERNEL_LOG_INTERNAL(
@@ -211,7 +211,7 @@ __aicore__ inline void DataCopyUB2L1ND2NZImpl(__cbuf__ T* dst, __ubuf__ T* src, 
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "DataCopy UB to L1 with ND2NZ is software-emulated on this device and works with Matmul API. Use "
-                "REGISTER_MATMUL_OBJ to enable Matmul API first.\n"));
+                "REGISTER_MATMUL_OBJ to enable Matmul API first."));
         ASCENDC_DEBUG_ASSERT(
             (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(src)) % ONE_BLK_SIZE == 0),
             KERNEL_LOG_INTERNAL(
@@ -858,7 +858,7 @@ __aicore__ inline void DataCopyUB2GMNZ2NDImplBase(
 {
     ASCENDC_DEBUG_ASSERT(
         (TransUBAddr<TPosition::VECIN>(reinterpret_cast<uint64_t>(srcAddr) % ONE_BLK_SIZE == 0)),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "src address should be 32B aligned \n"));
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "src address should be 32B aligned."));
     const uint16_t blkCntLimit = UINT12_MAX; // DataCopyPad max blockCount is 4095
     const uint16_t repeatTime = height / blkCntLimit;
     const uint16_t tailBlock = height % blkCntLimit;
