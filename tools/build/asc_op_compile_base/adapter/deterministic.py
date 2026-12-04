@@ -115,6 +115,30 @@ def deterministic_request_context(context=None):
     return context
 
 
+def level_auto_fill_enabled(context=None):
+    """Whether binary.json's enable_level_auto_fill activates the completion rules.
+
+    The addition is written only by the offline asc_opc pipeline, so online and
+    legacy tasks default to False: untagged selectors then keep their historical
+    compatibility-product meaning. Both the tbe and modern contexts are checked
+    because the switch may ride on either layer.
+    """
+    if context is None:
+        from tbe.common.context import get_context
+
+        context = get_context()
+    values = [context.get_addition("deterministic_level_auto_fill") if context is not None else None]
+    try:
+        from asc_op_compile_base.common.context import get_context as get_modern_context
+    except ImportError:
+        modern = None
+    else:
+        modern = get_modern_context()
+    if modern is not None and modern is not context:
+        values.append(modern.get_addition("deterministic_level_auto_fill"))
+    return any(str(value).strip().lower() in {"true", "1"} for value in values)
+
+
 def deterministic_level_request(context=None):
     """Return context, whether probing is needed, and an explicit grade filter."""
     context = deterministic_request_context(context)

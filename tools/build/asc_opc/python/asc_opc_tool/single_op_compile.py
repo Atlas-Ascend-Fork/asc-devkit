@@ -276,14 +276,18 @@ class SingleOpCompile:
     def set_deterministic_context(self, context):
         """Pass the same task controls through dynamic, static and prestatic calls."""
         context.add_addition("deterministic_level_filter", self.__op_info.get("_deterministic_level_filter"))
-        for name in ("deterministic_discovery_only", "deterministic_declared_legacy"):
+        for name in ("deterministic_discovery_only", "deterministic_declared_legacy", "deterministic_level_auto_fill"):
             context.add_addition(name, self.__op_info.get("_" + name, False))
 
     def get_deterministic_discovery_result(self, context):
-        """Return groups and preserve the operator's explicit legacy declaration."""
+        """Return groups and whether the operator still owns a compatibility domain."""
         if not context.get_addition("deterministic_discovery_complete"):
             raise RuntimeError("AscendC wrapper did not complete selector preprocessing")
         self.__op_info["_deterministic_declares_legacy"] = bool(context.get_addition("declared_legacy_selector"))
+        self.__op_info["_deterministic_level_domains"] = (
+            context.get_addition("declared_deterministic_level_domains") or {}
+        )
+        self.__op_info["_deterministic_legacy_domain"] = context.get_addition("declared_legacy_dtype_domain")
         return context.get_addition("declared_deterministic_level_groups") or []
 
     def update_jit_compile_info(self):

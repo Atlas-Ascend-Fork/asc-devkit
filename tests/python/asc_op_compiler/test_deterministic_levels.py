@@ -224,10 +224,16 @@ class DeterministicLevelsTest(unittest.TestCase):
 
     def test_missing_metadata_completed_across_mixed_groups(self):
         for parser in self.parsers:
+            self.additions.pop("deterministic_level_auto_fill", None)
             self.initialize(parser, self.group(0, True), self.group(1, None, "3"))
+            # Auto fill off: the boolean-only group is a compatibility selector
+            # and never joins the split, whatever the task requests.
             self.flag, self.selected = True, "3"
             self.assertEqual(set(parser.decode_tiling()), {1})
             self.selected = "1,2"
+            self.assertEqual(parser.decode_tiling(), {})
+            # Auto fill on: the completion rules promote it to its implicit group.
+            self.additions["deterministic_level_auto_fill"] = True
             decoded = parser.decode_tiling()
             self.assertEqual(set(decoded), {0})
             self.assertEqual(decoded[0]["deterministicLevels"], [1])
@@ -237,13 +243,21 @@ class DeterministicLevelsTest(unittest.TestCase):
 
     def test_unfiltered_legacy_keeps_exact_dictionary_shape(self):
         for parser in self.parsers:
+            self.additions.pop("deterministic_level_auto_fill", None)
             self.initialize(parser, self.group(0, True), self.group(1, False))
             self.flag, self.selected = True, None
             decoded = parser.decode_tiling()
             self.assertEqual(set(decoded), {0, 1})
             self.assertTrue(all("deterministicLevels" not in item for item in decoded.values()))
+            # A grade request on compatibility selectors selects nothing.
             self.selected = "3"
             self.assertEqual(parser.decode_tiling(), {})
+            # Auto fill promotes the same selectors into their implicit groups.
+            self.additions["deterministic_level_auto_fill"] = True
+            self.selected = None
+            decoded = parser.decode_tiling()
+            self.assertEqual(set(decoded), {0})
+            self.assertEqual(decoded[0]["deterministicLevels"], [1])
 
     def test_modern_offline_context_reaches_adapter_wrapper(self):
         parser = self.parsers[1]
@@ -361,19 +375,68 @@ class DeterministicLevelsTest(unittest.TestCase):
                 self.assertEqual(self.additions["declared_deterministic_level_groups"], [[0], [1, 2], [3]])
                 self.assertEqual(list(Path(directory).glob("*.o")), [])
 
-    def test_discover_deterministic_groups_publishes_legacy_domain(self):
+    def test_discover_deterministic_groups_publishes_compat_domain(self):
         groups = ",".join([self.group(0, False, "0"), self.group(0, True, "1,2"), self.group(1, True, "3")])
         content = self.declaration() + "\n@@ASCENDC_TPL_LISTS@@ = {" + groups + "}\n"
-        legacy_content = self.declaration() + "\n@@ASCENDC_TPL_LISTS@@ = {" + self.group(0, legacy=True) + "}\n"
+        untagged = self.declaration() + "\n@@ASCENDC_TPL_LISTS@@ = {" + self.group(0) + "}\n"
+        mixed = (
+            self.declaration() + "\n@@ASCENDC_TPL_LISTS@@ = {" + self.group(0) + "," + self.group(1, None, "3") + "}\n"
+        )
         self.additions["deterministic_discovery_only"] = True
         for parser in self.parsers:
+            # Auto fill off: only tagged selectors split; any untagged selector
+            # publishes a compatibility domain for the boolean batch.
+            self.additions.pop("deterministic_level_auto_fill", None)
             self.additions.pop("declared_legacy_selector", None)
             self.assertEqual(parser.discover_deterministic_groups(content), [[0], [1, 2], [3]])
             self.assertFalse(self.additions["declared_legacy_selector"])
             self.additions.pop("declared_legacy_selector", None)
-            self.assertEqual(parser.discover_deterministic_groups(legacy_content), [])
+            self.assertEqual(parser.discover_deterministic_groups(untagged), [])
             self.assertTrue(self.additions["declared_legacy_selector"])
+            self.additions.pop("declared_legacy_selector", None)
+            self.assertEqual(parser.discover_deterministic_groups(mixed), [[3]])
+            self.assertTrue(self.additions["declared_legacy_selector"])
+            # Auto fill on: boolean-only groups are completed into the split and
+            # no compatibility domain is published.
+            self.additions["deterministic_level_auto_fill"] = True
+            self.additions.pop("declared_legacy_selector", None)
+            self.assertEqual(parser.discover_deterministic_groups(untagged), [[0]])
+            self.assertFalse(self.additions["declared_legacy_selector"])
+            self.additions.pop("declared_legacy_selector", None)
+            self.assertEqual(parser.discover_deterministic_groups(mixed), [[0], [3]])
+            self.assertFalse(self.additions["declared_legacy_selector"])
             self.assertEqual(parser.discover_deterministic_groups("void old_kernel() {}"), [])
+
+    def dtype_declaration(self):
+        return "@@ASCENDC_TPL_ARGS_DECL_AddCustom@@ = {@@ASCENDC_TPL_DATATYPE_DECL_D_T_X@@ = {1,0,100000000}}"
+
+    def dtype_group(self, codes, levels):
+        text = "@@{@@ASCENDC_TPL_DATATYPE_SEL_D_T_X@@ = {" + codes + "}"
+        text += ",@@ASCENDC_TPL_DETERMINISTIC_LEVEL_SEL@@ = {" + levels + "}"
+        return text + "}"
+
+    def test_dtype_domain_merge_is_order_independent(self):
+        # A selector value of 100000000 (>= ASCENDC_TPL_DATATYPE_MAX) models an
+        # input-index bound: that block cannot bound an offline domain and must
+        # poison the group regardless of declaration order.
+        unbounded = self.dtype_group("1,100000000", "1,2")
+        bounded_f32 = self.dtype_group("0", "1,2")
+        bounded_f16 = self.dtype_group("1", "1,2")
+        self.additions["deterministic_discovery_only"] = True
+        for parser in self.parsers:
+            for first, second in ((unbounded, bounded_f32), (bounded_f32, unbounded)):
+                with self.subTest(order=(first, second)):
+                    self.additions.pop("deterministic_level_auto_fill", None)
+                    self.additions.pop("declared_deterministic_level_domains", None)
+                    content = self.dtype_declaration() + "\n@@ASCENDC_TPL_LISTS@@ = {" + first + "," + second + "}\n"
+                    self.assertEqual(parser.discover_deterministic_groups(content), [[1, 2]])
+                    self.assertIsNone(self.additions["declared_deterministic_level_domains"][(1, 2)])
+            # Two bounded blocks of one group union their domains.
+            self.additions.pop("deterministic_level_auto_fill", None)
+            self.additions.pop("declared_deterministic_level_domains", None)
+            content = self.dtype_declaration() + "\n@@ASCENDC_TPL_LISTS@@ = {" + bounded_f32 + "," + bounded_f16 + "}\n"
+            self.assertEqual(parser.discover_deterministic_groups(content), [[1, 2]])
+            self.assertEqual(self.additions["declared_deterministic_level_domains"][(1, 2)], ["float16", "float32"])
 
     def test_compile_boundary_skips_native_only_for_explicit_probe(self):
         for package in ("asc_op_compiler", "adapter"):
@@ -514,7 +577,7 @@ class DeterministicLevelsTest(unittest.TestCase):
             }
             self.assertEqual(wrapper._SingleOpCompile__call_op(), [[0], [1, 2], [3]])
 
-    def test_offline_entry_expansion_and_legacy_dispatch(self):
+    def test_offline_entry_expansion_and_compatibility_dispatch(self):
         opc = ROOT / "tools/build/asc_opc/python/asc_opc_tool"
         constants = load("deterministic_test_constants", opc / "constant.py")
         tree = ast.parse((opc / "op_compilation.py").read_text())
@@ -555,30 +618,37 @@ class DeterministicLevelsTest(unittest.TestCase):
         compilation.set_flag_before_compile = lambda *args: None
         compilation.set_l2_mode_flag = lambda *args: None
         compilation.get_l2_mode = lambda *args: "0"
-        config = {"op_type": "AddCustom", "op_list": [{"bin_filename": "AddCustom_test"}]}
-        for declared in (True, False):
+
+        def compile_device(compiler, op, info, idx):
+            name = op["bin_filename"]
+            info["kernel_name"] = name
+            if info.get("_deterministic_discovery_only"):
+                probes.append(name)
+                # Mimic the real probe: a compatibility domain exists only when
+                # the completion rules stay off and selectors are untagged.
+                info["_deterministic_declares_legacy"] = compat and not effective
+                return groups
+            native.append((name, copy.deepcopy(info)))
+            data = {"binFileName": name, "supportInfo": {"deterministic": info.get("deterministic", "false")}}
+            if info.get("_deterministic_declared_legacy") and requested is None:
+                data["supportInfo"]["deterministic"] = "ignore"
+            (Path(output) / (name + ".json")).write_text(json.dumps(data))
+            (Path(output) / (name + ".o")).write_bytes(b"device")
+
+        # enable_level_auto_fill accepts the boolean spelling plus "1"/"0"; any
+        # other value (or a missing key) keeps the completion rules off.
+        scenarios = [
+            (auto_fill, effective, compat)
+            for auto_fill, effective in ((None, False), (False, False), ("0", False), ("1", True), (True, True))
+            for compat in ((True, False) if not effective else (False,))
+        ]
+        for auto_fill, effective, compat in scenarios:
             for requested in ("all", None, "true", "false"):
-                with self.subTest(declared=declared, requested=requested), tempfile.TemporaryDirectory() as output:
+                with self.subTest(
+                    auto_fill=auto_fill, compat=compat, requested=requested
+                ), tempfile.TemporaryDirectory() as output:
                     native, probes = [], []
-                    groups = [[0], [1, 2], [3]] if declared else []
-
-                    def compile_device(compiler, op, info, idx):
-                        name = op["bin_filename"]
-                        info["kernel_name"] = name
-                        if info.get("_deterministic_discovery_only"):
-                            probes.append(name)
-                            info["_deterministic_declares_legacy"] = declared
-                            return groups
-                        native.append((name, copy.deepcopy(info)))
-                        data = {
-                            "binFileName": name,
-                            "supportInfo": {"deterministic": info.get("deterministic", "false")},
-                        }
-                        if info.get("_deterministic_declared_legacy") and requested is None:
-                            data["supportInfo"]["deterministic"] = "ignore"
-                        (Path(output) / (name + ".json")).write_text(json.dumps(data))
-                        (Path(output) / (name + ".o")).write_bytes(b"device")
-
+                    groups = [[0], [1, 2], [3]]
                     compilation._OpCompilation__single_op_compile = compile_device
                     compiler = compilation()
                     compiler._OpCompilation__compile_res = True
@@ -590,33 +660,62 @@ class DeterministicLevelsTest(unittest.TestCase):
                         "output": output,
                         "op_path": str(entry),
                     }
+                    op_entry = {"bin_filename": "AddCustom_test"}
+                    if auto_fill is not None:
+                        op_entry["enable_level_auto_fill"] = auto_fill
+                    config = {"op_type": "AddCustom", "op_list": [op_entry]}
                     compiler._OpCompilation__op_compile_by_json_info(config)
                     self.assertTrue(compiler._OpCompilation__compile_res)
                     self.assertEqual(probes, ["AddCustom_test_level_discovery"])
-                    if declared:
-                        expected = ["0", "1,2", "3"]
-                        self.assertEqual([info["deterministic_level"] for _, info in native[: len(expected)]], expected)
-                        self.assertEqual(
-                            [name for name, _ in native[: len(expected)]],
-                            ["AddCustom_test_level" + level.replace(",", "_") for level in expected],
-                        )
-                        legacy_count = 1 if requested is None else 2
-                        self.assertEqual(len(list(Path(output).glob("*.o"))), len(expected) + legacy_count)
-                        self.assertTrue((Path(output) / "AddCustom_test.o").exists())
-                        self.assertEqual((Path(output) / "AddCustom_test_deterministic.o").exists(), legacy_count == 2)
-                        self.assertEqual(len(native), len(expected) + legacy_count)
-                        for _, legacy_info in native[len(expected) :]:
-                            self.assertNotIn("deterministic_level", legacy_info)
-                            self.assertTrue(legacy_info["_deterministic_declared_legacy"])
-                        # Splitting no longer writes legacy bookkeeping into the
-                        # grade descriptors; each artifact only describes itself.
-                        for name, _ in native[: len(expected)]:
-                            descriptor = json.loads((Path(output) / (name + ".json")).read_text())
-                            self.assertEqual(descriptor["binFileName"], name)
-                            self.assertNotIn("legacyCompatibilityOutputs", descriptor)
-                    else:
-                        self.assertEqual(len(native), 2 if requested == "all" else 1)
+                    expected = ["0", "1,2", "3"]
+                    self.assertEqual([info["deterministic_level"] for _, info in native[: len(expected)]], expected)
+                    self.assertEqual(
+                        [name for name, _ in native[: len(expected)]],
+                        ["AddCustom_test_level" + level.replace(",", "_") for level in expected],
+                    )
+                    for _, info in native[: len(expected)]:
+                        self.assertEqual(info["_deterministic_level_auto_fill"], effective)
+                    # A compatibility batch exists only for an untagged domain
+                    # with the completion rules off; auto fill produces grades only.
+                    legacy_count = (1 if requested is None else 2) if compat else 0
+                    self.assertEqual(len(list(Path(output).glob("*.o"))), len(expected) + legacy_count)
+                    self.assertEqual((Path(output) / "AddCustom_test.o").exists(), legacy_count >= 1)
+                    self.assertEqual((Path(output) / "AddCustom_test_deterministic.o").exists(), legacy_count == 2)
+                    self.assertEqual(len(native), len(expected) + legacy_count)
+                    for _, legacy_info in native[len(expected) :]:
+                        self.assertNotIn("deterministic_level", legacy_info)
+                        self.assertTrue(legacy_info["_deterministic_declared_legacy"])
+                        self.assertFalse(legacy_info["_deterministic_level_auto_fill"])
+                    # Splitting writes no compatibility bookkeeping into the
+                    # grade descriptors; each artifact only describes itself.
+                    for name, _ in native[: len(expected)]:
+                        descriptor = json.loads((Path(output) / (name + ".json")).read_text())
+                        self.assertEqual(descriptor["binFileName"], name)
+                        self.assertNotIn("legacyCompatibilityOutputs", descriptor)
                     self.assertEqual(config["op_list"][0]["bin_filename"], "AddCustom_test")
+
+        # Without declared level groups the entry keeps the boolean dispatch.
+        for requested in ("all", None, "true", "false"):
+            with self.subTest(requested=requested, split=False), tempfile.TemporaryDirectory() as output:
+                native, probes = [], []
+                groups = []
+                compat, effective = False, False
+                compilation._OpCompilation__single_op_compile = compile_device
+                compiler = compilation()
+                compiler._OpCompilation__compile_res = True
+                compiler._OpCompilation__is_ascendc = True
+                entry = Path(output) / "AddCustom.py"
+                entry.write_text("from ascendc import compile_op\n")
+                compiler._OpCompilation__opc_compile_args = {
+                    "deterministic": requested,
+                    "output": output,
+                    "op_path": str(entry),
+                }
+                config = {"op_type": "AddCustom", "op_list": [{"bin_filename": "AddCustom_test"}]}
+                compiler._OpCompilation__op_compile_by_json_info(config)
+                self.assertTrue(compiler._OpCompilation__compile_res)
+                self.assertEqual(probes, ["AddCustom_test_level_discovery"])
+                self.assertEqual(len(native), 2 if requested == "all" else 1)
 
     def test_auto_split_validates_allowed_and_disjoint_groups_before_native(self):
         opc = ROOT / "tools/build/asc_opc/python/asc_opc_tool"
@@ -627,48 +726,79 @@ class DeterministicLevelsTest(unittest.TestCase):
         ns = {"OpcOptions": constants.OpcOptions, "copy": copy}
         exec(compile(ast.Module(body=[cls], type_ignores=[]), "auto_split", "exec"), ns)
         compiler = ns["OpCompilation"]()
-        # The LEGACY_SEL opt-in stays mandatory; each group must be one of the
-        # allowed partitions and the groups must not overlap.
-        for groups, marker in [
-            ([[0], [1, 2], [3]], False),
-            ([[0, 1, 2], [3]], True),
-            ([[1, 2], [1]], True),
-            ([[0], [0]], True),
-            ([[1], [1, 2], [3]], True),
-        ]:
-            with self.subTest(groups=groups, marker=marker), self.assertRaises(ValueError):
-                compiler._OpCompilation__auto_split_levels({}, {}, 0, groups, marker)
+        # Each group must be one of the allowed partitions and the groups must
+        # not overlap; no selector opt-in is required any more.
+        for groups in ([[0, 1, 2], [3]], [[1, 2], [1]], [[0], [0]], [[1], [1, 2], [3]]):
+            with self.subTest(groups=groups), self.assertRaises(ValueError):
+                compiler._OpCompilation__auto_split_levels({}, {}, 0, groups, False)
         self.assertFalse(compiler._OpCompilation__auto_split_levels({}, {}, 0, [], False))
 
         # Single-level groups and any disjoint cover are accepted partitions.
         for groups in ([[1], [2], [3]], [[3]], [[0], [1]], [[0], [2], [3]], [[1, 2]]):
-            with self.subTest(groups=groups):
-                normalized = [tuple(group) for group in groups]
-                compiled, legacy_batch = [], []
+            for compat in (True, False):
+                with self.subTest(groups=groups, compat=compat):
+                    normalized = [tuple(group) for group in groups]
+                    compiled, legacy_batch = [], []
+
+                    def compile_device(op, info, idx):
+                        compiled.append((op["bin_filename"], copy.deepcopy(info)))
+
+                    compiler._OpCompilation__single_op_compile = compile_device
+                    compiler._OpCompilation__single_op_compile_all_deterministic = lambda op, info, idx: (
+                        legacy_batch.append(copy.deepcopy(info))
+                    )
+                    compiler._OpCompilation__compile_res = True
+                    self.assertTrue(
+                        compiler._OpCompilation__auto_split_levels(
+                            {"bin_filename": "Add"}, {"op_type": "Add"}, 0, groups, compat
+                        )
+                    )
+                    self.assertEqual(
+                        [name for name, _ in compiled], ["Add_level" + "_".join(map(str, g)) for g in normalized]
+                    )
+                    for (name, info), group in zip(compiled, normalized):
+                        self.assertEqual(info["deterministic_level"], ",".join(map(str, group)))
+                        self.assertEqual(info["deterministic"], "false" if group == (0,) else "true")
+                        self.assertEqual(info["_deterministic_level_filter"], group)
+                    # The compatibility batch runs only when a domain was declared.
+                    self.assertEqual(len(legacy_batch), 1 if compat else 0)
+                    if compat:
+                        self.assertTrue(legacy_batch[0]["_deterministic_declared_legacy"])
+                        self.assertNotIn("deterministic_level", legacy_batch[0])
+
+    def test_auto_split_skips_only_disjoint_dtype_domains(self):
+        opc = ROOT / "tools/build/asc_opc/python/asc_opc_tool"
+        tree = ast.parse((opc / "op_compilation.py").read_text())
+        cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "OpCompilation")
+        cls.body = [n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "__auto_split_levels"]
+        constants = load("auto_split_disjoint_constants", opc / "constant.py")
+        ns = {"OpcOptions": constants.OpcOptions, "copy": copy}
+        exec(compile(ast.Module(body=[cls], type_ignores=[]), "auto_split", "exec"), ns)
+        compiler = ns["OpCompilation"]()
+        op = {"bin_filename": "Add", "inputs": [{"dtype": "float32"}, {"dtype": "int32"}], "outputs": []}
+        # Partial overlap keeps the batch (the unbound int32 input must not
+        # suppress a legal product); only a fully disjoint domain is skipped,
+        # and unbounded / missing domain info falls back to legacy behavior.
+        for domains, expected in (
+            ({(1, 2): ["float32"]}, ["Add_level1_2"]),
+            ({(1, 2): ["float16"]}, []),
+            ({(1, 2): ["int32"]}, ["Add_level1_2"]),
+            ({(1, 2): None}, ["Add_level1_2"]),
+            ({}, ["Add_level1_2"]),
+        ):
+            with self.subTest(domains=domains):
+                compiled = []
 
                 def compile_device(op, info, idx):
                     compiled.append((op["bin_filename"], copy.deepcopy(info)))
 
                 compiler._OpCompilation__single_op_compile = compile_device
-                compiler._OpCompilation__single_op_compile_all_deterministic = lambda op, info, idx: (
-                    legacy_batch.append(copy.deepcopy(info))
-                )
+                compiler._OpCompilation__single_op_compile_all_deterministic = lambda op, info, idx: None
                 compiler._OpCompilation__compile_res = True
                 self.assertTrue(
-                    compiler._OpCompilation__auto_split_levels(
-                        {"bin_filename": "Add"}, {"op_type": "Add"}, 0, groups, True
-                    )
+                    compiler._OpCompilation__auto_split_levels(op, {}, 0, [[1, 2]], False, level_domains=domains)
                 )
-                self.assertEqual(
-                    [name for name, _ in compiled], ["Add_level" + "_".join(map(str, g)) for g in normalized]
-                )
-                for (name, info), group in zip(compiled, normalized):
-                    self.assertEqual(info["deterministic_level"], ",".join(map(str, group)))
-                    self.assertEqual(info["deterministic"], "false" if group == (0,) else "true")
-                    self.assertEqual(info["_deterministic_level_filter"], group)
-                self.assertEqual(len(legacy_batch), 1)
-                self.assertTrue(legacy_batch[0]["_deterministic_declared_legacy"])
-                self.assertNotIn("deterministic_level", legacy_batch[0])
+                self.assertEqual([name for name, _ in compiled], expected)
 
     def test_loaded_pypto_implementation_skips_discovery_before_execution(self):
         import functools
@@ -1258,66 +1388,60 @@ ASCENDC_TPL_DETERMINISTIC_SEL(true), ASCENDC_TPL_DETERMINISTIC_LEVEL_SEL(1,2)));
             self.assertEqual(decoded[0]["deterministicLevels"], [1, 2])
             self.assertEqual(decoded[0]["paramArgs"], ["0"])
 
-    def test_legacy_sel_alone_opts_untagged_selectors_into_legacy_domain(self):
-        # ASCENDC_TPL_LEGACY_SEL alone now owns the domain split; the retired
-        # ASCENDC_TPL_LEGACY_DECL marker is neither required nor consulted.
+    def test_retired_legacy_selector_marker_is_rejected(self):
+        # ASCENDC_TPL_LEGACY_SEL is retired; a leftover marker must fail loudly
+        # instead of silently reshaping the compatibility domain.
         for parser in self.parsers:
-            self.additions.clear()
-            self.selected, self.flag = None, False
-            self.initialize(parser, self.group(0, legacy=True))
-            decoded = parser.decode_tiling()
-            self.assertEqual(set(decoded), {0})
-            self.assertTrue(all("LEGACY" not in value for value in decoded.values()))
+            with self.assertRaisesRegex(ValueError, "ASCENDC_TPL_LEGACY_SEL"):
+                self.initialize(parser, self.group(0, legacy=True))
 
-    def test_dual_declarations_select_only_grade_domain(self):
+    def test_mixed_declarations_split_domains_by_auto_fill(self):
         for parser in self.parsers:
+            self.additions.pop("deterministic_level_auto_fill", None)
             self.initialize(
-                parser,
-                self.group(0, False, "0"),
-                self.group(0, True, "1,2"),
-                self.group(1, True, "3"),
-                self.group(0, legacy=True),
-                self.group(1, legacy=True),
+                parser, self.group(0, False, "0"), self.group(0, True, "1,2"), self.group(1, True, "3"), self.group(1)
             )
+            # Auto fill off: untagged selectors are compatibility products; grade
+            # tasks see only the tagged subset.
             for levels, flag, key in [("0", False, 0), ("1,2", True, 0), ("3", True, 1)]:
                 self.selected, self.flag = levels, flag
                 decoded = parser.decode_tiling()
                 self.assertEqual(set(decoded), {key})
                 self.assertEqual(decoded[key]["deterministicLevels"], list(map(int, levels.split(","))))
+            # Auto fill on: the untagged selector joins the split at its implicit level.
+            self.additions["deterministic_level_auto_fill"] = True
+            self.selected, self.flag = "0", False
+            decoded = parser.decode_tiling()
+            self.assertEqual(set(decoded), {0, 1})
+            self.assertTrue(all(item["deterministicLevels"] == [0] for item in decoded.values()))
 
-    def test_dual_declarations_legacy_keeps_both_batch_instances(self):
+    def test_compatibility_batch_keeps_untagged_instances_only(self):
         for parser in self.parsers:
             self.initialize(
-                parser,
-                self.group(0, False, "0"),
-                self.group(0, True, "1,2"),
-                self.group(1, True, "3"),
-                self.group(0, legacy=True),
-                self.group(1, legacy=True),
+                parser, self.group(0, False, "0"), self.group(0, True, "1,2"), self.group(1, True, "3"), self.group(1)
             )
             self.additions["deterministic_declared_legacy"] = True
             self.selected = None
-            for self.flag in [False, True]:
+            for self.flag in (False, True):
                 decoded = parser.decode_tiling()
-                self.assertEqual(set(decoded), {0, 1})
+                self.assertEqual(set(decoded), {1})
                 self.assertTrue(all("deterministicLevels" not in v for v in decoded.values()))
                 self.assertEqual(self.additions["declared_deterministic_level_groups"], [])
 
-    def test_declared_legacy_task_requires_explicit_legacy_selector(self):
+    def test_compatibility_batch_without_untagged_selectors_yields_nothing(self):
         for parser in self.parsers:
             self.additions.clear()
             self.additions["deterministic_declared_legacy"] = True
             self.selected = None
             for self.flag in (False, True):
                 self.initialize(parser, self.group(1, True, "3"))
-                with self.assertRaisesRegex(RuntimeError, "requires an ASCENDC_TPL_LEGACY_SEL selector"):
-                    parser.decode_tiling()
+                self.assertEqual(parser.decode_tiling(), {})
 
-    def test_legacy_flag_only_in_outer_context_still_marks_legacy_only(self):
+    def test_compatibility_flag_only_in_outer_context_still_marks_compat_batch(self):
         # The outer asc_opc flow publishes deterministic_declared_legacy on the
-        # modern context only; the adapter must resolve both layers, or a legacy
-        # batch task keeps only the grade instances and the legacy binaries that
-        # old consumers need go missing.
+        # modern context only; the adapter must resolve both layers, or a
+        # compatibility batch task keeps only the tagged grade instances and the
+        # untagged binaries that old consumers need go missing.
         parser = self.parsers[1]
         additions = {}
         outer = types.SimpleNamespace(
@@ -1328,30 +1452,27 @@ ASCENDC_TPL_DETERMINISTIC_SEL(true), ASCENDC_TPL_DETERMINISTIC_LEVEL_SEL(1,2)));
         with patch.object(parser, "get_context", lambda: idle), patch.object(
             sys.modules["asc_op_compile_base.common.context"], "get_context", lambda: outer
         ):
-            self.initialize(parser, self.group(0, False, "0"), self.group(1, legacy=True))
+            self.initialize(parser, self.group(0, False, "0"), self.group(1))
             decoded = parser.decode_tiling()
             self.assertEqual(set(decoded), {1})
             self.assertTrue(all("deterministicLevels" not in value for value in decoded.values()))
             self.assertEqual(additions["declared_deterministic_level_groups"], [])
-            # Without a declared LEGACY_SEL selector the legacy task still fails.
+            # A fully tagged operator has no compatibility products to build.
             self.initialize(parser, self.group(1, True, "3"))
-            with self.assertRaisesRegex(RuntimeError, "requires an ASCENDC_TPL_LEGACY_SEL selector"):
-                parser.decode_tiling()
+            self.assertEqual(parser.decode_tiling(), {})
 
-    def test_legacy_selector_payload_and_combination_rejected(self):
-        for parser in self.parsers:
-            for group in [
-                self.group(0, False, "0", legacy=True),
-                self.group(0, legacy=True).replace("= {true}", "= {true},@@ASCENDC_TPL_LEGACY_SEL@@ = {true}"),
-            ]:
-                with self.assertRaisesRegex(ValueError, "duplicate LEGACY_SEL or combine"):
-                    self.initialize(parser, group)
-            for payload in ["{}", "{false}", "{1}", "{true,false}", "{true,true}"]:
-                with self.subTest(family=parser.__name__, payload=payload):
-                    with self.assertRaisesRegex(ValueError, "must be"):
-                        self.initialize(parser, self.group(0, legacy=True).replace("{true}", payload))
+    def test_level_auto_fill_enabled_reads_normalized_addition(self):
+        for helper in (self.helper, sys.modules["asc_op_compile_base.adapter.deterministic"]):
+            self.additions.clear()
+            self.assertFalse(helper.level_auto_fill_enabled())
+            for value in (True, "true", "1", " True "):
+                self.additions["deterministic_level_auto_fill"] = value
+                self.assertTrue(helper.level_auto_fill_enabled())
+            for value in (False, "false", "0", "yes", None):
+                self.additions["deterministic_level_auto_fill"] = value
+                self.assertFalse(helper.level_auto_fill_enabled())
 
-    def test_explicit_legacy_family_real_header(self):
+    def test_retired_legacy_macro_never_reaches_parser(self):
         compiler = shutil.which("clang++") or shutil.which("g++")
         if not compiler:
             self.skipTest("C++ preprocessor unavailable")
@@ -1369,7 +1490,9 @@ ASCENDC_TPL_SEL(
             capture_output=True,
             check=True,
         )
-        self.assertIn("@@ASCENDC_TPL_LEGACY_SEL@@ = {true}", result.stdout)
+        # The retired macro no longer emits a selector marker; the group simply
+        # keeps its untagged compatibility meaning.
+        self.assertNotIn("@@ASCENDC_TPL_LEGACY_SEL@@", result.stdout)
         self.additions.update(deterministic_declared_legacy=True)
         self.selected = None
         declaration = next(line for line in result.stdout.splitlines() if "@@ASCENDC_TPL_ARGS_DECL" in line)
@@ -1378,9 +1501,7 @@ ASCENDC_TPL_SEL(
             parser.extract_template_tiling_info(declaration, selection)
             decoded = parser.decode_tiling()
             self.assertEqual(set(decoded), {0, 1})
-            self.assertEqual(decoded[0]["paramArgs"], ["0"])
-            self.assertEqual(decoded[1]["paramArgs"], ["1"])
-            self.assertTrue(all("LEGACY" not in value for value in decoded.values()))
+            self.assertTrue(all("deterministicLevels" not in value for value in decoded.values()))
 
     def test_declared_legacy_task_requests_real_header_probe(self):
         self.additions.update(deterministic_declared_legacy=True)
@@ -1388,7 +1509,7 @@ ASCENDC_TPL_SEL(
         self.assertTrue(requested)
         self.assertIsNone(levels)
 
-    def test_complete_groups_without_dual_marker_keep_boolean_defaults(self):
+    def test_flag_only_group_stays_compatibility_selector(self):
         for parser in self.parsers:
             self.initialize(
                 parser,
@@ -1398,7 +1519,7 @@ ASCENDC_TPL_SEL(
                 self.group(0, True),
             )
             self.selected, self.flag = "1", True
-            self.assertEqual(set(parser.decode_tiling()), {0, 1})
+            self.assertEqual(set(parser.decode_tiling()), {1})
 
     def test_declared_legacy_task_rejects_simultaneous_grade_filter(self):
         self.additions["deterministic_declared_legacy"] = True

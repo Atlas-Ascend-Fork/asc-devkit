@@ -90,8 +90,6 @@ constexpr uint64_t INVALID_TILING_KEY = 0XFFFFFFFFFFFFFFFF;
 #define ASCENDC_TPL_KERNEL_TYPE_SEL(...) @@ASCENDC_TPL_KERNEL_TYPE_SEL@@ = {__VA_ARGS__}
 #define ASCENDC_TPL_DETERMINISTIC_SEL(...) @@ASCENDC_TPL_DETERMINISTIC_SEL@@ = {__VA_ARGS__}
 #define ASCENDC_TPL_DETERMINISTIC_LEVEL_SEL(...) @@ASCENDC_TPL_DETERMINISTIC_LEVEL_SEL@@ = {__VA_ARGS__}
-// Explicit operator opt-in: untagged selectors form a separate legacy domain.
-#define ASCENDC_TPL_LEGACY_SEL() @@ASCENDC_TPL_LEGACY_SEL@@ = {true}
 #define ASCENDC_TPL_SHARED_KERNEL_TYPE_SEL(x, ...) @@ASCENDC_TPL_SHARED_KERNEL_TYPE_SEL_##x@@ = {__VA_ARGS__}
 
 #define ASCENDC_TPL_ARGS_DECL(x, ...) @@ASCENDC_TPL_ARGS_DECL_##x@@ = {__VA_ARGS__}
@@ -238,7 +236,6 @@ ASCENDC_TPL_TYPE_TRANS_DEFINE(DT_HIFLOAT4_SCALE, AscendC::hif4_scale);     // hi
 #define ASCENDC_TPL_KERNEL_TYPE_SEL(...)
 #define ASCENDC_TPL_DETERMINISTIC_SEL(...)
 #define ASCENDC_TPL_DETERMINISTIC_LEVEL_SEL(...)
-#define ASCENDC_TPL_LEGACY_SEL()
 #define ASCENDC_TPL_SHARED_KERNEL_TYPE_SEL(...)
 
 #define ASCENDC_TPL_ARGS_DECL(...)
@@ -303,7 +300,6 @@ using TilingSelectParams = std::vector<std::vector<ParamStruct>>;
 #define ASCENDC_TPL_KERNEL_TYPE_SEL(...) ParamStruct{"kernel_type", ASCENDC_TPL_KERNEL_TYPE, ASCENDC_TPL_8_BW, {__VA_ARGS__}, "SEL"}
 #define ASCENDC_TPL_DETERMINISTIC_SEL(...) ParamStruct{"deterministic", ASCENDC_TPL_DETERMINISTIC, ASCENDC_TPL_1_BW, {__VA_ARGS__}, "SEL"}
 #define ASCENDC_TPL_DETERMINISTIC_LEVEL_SEL(...) ParamStruct{"deterministic_level", ASCENDC_TPL_DETERMINISTIC_LEVEL, ASCENDC_TPL_2_BW, {__VA_ARGS__}, "SEL"}
-#define ASCENDC_TPL_LEGACY_SEL()
 #define ASCENDC_TPL_SHARED_KERNEL_TYPE_SEL(x, ...) ParamStruct{#x, ASCENDC_TPL_SHARED_KERNEL_TYPE, ASCENDC_TPL_8_BW, {__VA_ARGS__}, "SEL"}
 #define ASCENDC_TPL_ARGS_SEL(...) { __VA_ARGS__}
 #define ASCENDC_TPL_SEL(...) static TilingSelectParams g_tilingSelectParams{ __VA_ARGS__ }
