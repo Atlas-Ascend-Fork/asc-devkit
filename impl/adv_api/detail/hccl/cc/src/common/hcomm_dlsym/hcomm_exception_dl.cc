@@ -46,7 +46,7 @@ extern "C" int32_t Mc2HcommExceptionUnregister(AsccommErrNotifyCallback cb)
     return HCCL_SUCCESS;
 }
 
-void HcommExceptionDlInit(void* libHandle)
+void HcommExceptionDlInit(const void* libHandle)
 {
     (void)libHandle;
     dlerror();
