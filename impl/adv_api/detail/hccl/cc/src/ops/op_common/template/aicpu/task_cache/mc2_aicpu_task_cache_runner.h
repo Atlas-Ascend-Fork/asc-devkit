@@ -32,7 +32,9 @@ inline void ClearMc2TaskCacheBestEffort(
     }
     const HcclResult ret = Mc2AicpuTaskCacheClear(plan);
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR("[MC2_TASK_CACHE][Clear] stage[%s], tag[%s], ret[%d].", stage, plan.tag.c_str(), ret);
+        HCCL_WARNING(
+            "[MC2_TASK_CACHE][Clear] best-effort clear failed, stage[%s], tag[%s], ret[%d].", stage, plan.tag.c_str(),
+            ret);
         return;
     }
     manager.Unregister(plan.comm, plan.tag);

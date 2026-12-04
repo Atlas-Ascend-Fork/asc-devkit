@@ -83,8 +83,8 @@ HcclResult LoadOpenOpParamData(
         offsetof(mc2_ops_hccl::OpParam, varMemSize), static_cast<unsigned long long>(param->varMemSize),
         serializedSize);
     HCCL_INFO(
-        "[MC2_OPEN_DIAG][Load] key %#llx, opParamSize %zu, commName[%s], opType %u, algName[%s], "
-        "inputSize %llu, outputSize %llu, varMemSize %llu, resCtx %p, ctxSize %llu.",
+        "[MC2_OPEN_DIAG][Load] key %#llx, opParamSizeBytes %zu, commName[%s], opType %u, algName[%s], "
+        "inputSizeBytes %llu, outputSizeBytes %llu, varMemSizeBytes %llu, resCtx %p, ctxSizeBytes %llu.",
         static_cast<unsigned long long>(opParamKey), serializedSize, commName.c_str(), static_cast<u32>(param->opType),
         param->algName, static_cast<unsigned long long>(param->inputSize),
         static_cast<unsigned long long>(param->outputSize), static_cast<unsigned long long>(param->varMemSize),
@@ -198,7 +198,10 @@ HcclResult FormatOpenOpParamDataFromMsg(
     const std::vector<uint8_t>& baseOpParam, const HcclApi::HcclMsg& msg, HcclApi::HcclMsgExt& extMsg, uint32_t rankNum,
     uint32_t repeatIdx, void* stream, std::vector<uint8_t>& runOpParam)
 {
-    CHK_PRT_RET(!HcclApi::IsValidHcclMsgRankSize(rankNum), HCCL_ERROR("Invalid rank size %u.", rankNum), HCCL_E_PARA);
+    CHK_PRT_RET(
+        !HcclApi::IsValidHcclMsgRankSize(rankNum),
+        HCCL_ERROR("Invalid rank size %u, valid range is [1, %u].", rankNum, HcclApi::HCCL_MAX_RANK_NUM_V2),
+        HCCL_E_PARA);
     CHK_PRT_RET(
         baseOpParam.size() < sizeof(mc2_ops_hccl::OpParam),
         HCCL_ERROR(
@@ -279,7 +282,7 @@ HcclResult FormatOpenOpParamDataFromMsg(
             reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(extMsg.sendOffset)),
             reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(extMsg.recvOffset)));
         for (uint32_t i = 0U; i < rankNum; ++i) {
-            HCCL_INFO(
+            HCCL_DEBUG(
                 "[MC2_OPEN_DIAG][FormatBase][ALLTOALLV] extMsg.sendCounts[%d] %llu, "
                 "extMsg.recvCounts[%d] %llu, extMsg.sendOffset[%d] %llu, extMsg.recvOffset[%d] %llu, "
                 "sendCounts[%d] %llu, recvCounts[%d] %llu, sdispls[%d] %llu, rdispls[%d] %llu.",

@@ -65,17 +65,17 @@ HcclResult RestoreVarDataAlltoAllV(mc2_ops_hccl::OpParam& param, const mc2_ops_h
     CHK_PRT_RET(
         param.varMemSize != mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM * rankSize * sizeof(u64),
         HCCL_ERROR(
-            "[RestoreVarDataAlltoAllV] param.varMemSize [%llu] is invalid,"
-            " ALL_TO_ALL_V_VECTOR_NUM is [%u], rankSize is [%u], sizeof(u64) is [%u],",
+            "[RestoreVarDataAlltoAllV] param.varMemSize [%llu] is invalid, "
+            "ALL_TO_ALL_V_VECTOR_NUM is [%u], rankSize is [%u], sizeof(u64) is [%u].",
             param.varMemSize, mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM, rankSize, sizeof(u64)),
         HCCL_E_PARA);
 
     HCCL_INFO(
-        "[RestoreVarDataAlltoAllV] param.varMemSize [%llu],"
-        " ALL_TO_ALL_V_VECTOR_NUM is [%u], rankSize is [%u], sizeof(u64) is [%u],",
+        "[RestoreVarDataAlltoAllV] param.varMemSize [%llu], "
+        "ALL_TO_ALL_V_VECTOR_NUM is [%u], rankSize is [%u], sizeof(u64) is [%u].",
         param.varMemSize, mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM, rankSize, sizeof(u64));
     for (uint32_t i = 0; i < rankSize; i++) {
-        HCCL_INFO(
+        HCCL_DEBUG(
             "param.all2AllVDataDes.sendCounts[%d]:[%llu], param.all2AllVDataDes.recvCounts[%d]:[%llu], "
             "param.all2AllVDataDes.sdispls[%d]:[%llu], param.all2AllVDataDes.rdispls[%d]:[%llu]",
             i, reinterpret_cast<u64*>(param.all2AllVDataDes.sendCounts)[i], i,
@@ -134,8 +134,8 @@ HcclResult LaunchOpenOpParamDataImpl(
         __FILE__, __LINE__, opParam.size(), sizeof(mc2_ops_hccl::OpParam), offsetof(mc2_ops_hccl::OpParam, varMemSize),
         static_cast<unsigned long long>(param->varMemSize), static_cast<u32>(param->opType), param->algName);
     HCCL_INFO(
-        "[MC2_OPEN_DIAG][Launch] opType %u, algName[%s], inputPtr %p, outputPtr %p, resCtx %p, ctxSize %llu, stream %p."
-        " userRank %u, userRankSize %u, threadNum %zu, cclMemAddr %p, cclMemSize %llu.",
+        "[MC2_OPEN_DIAG][Launch] opType %u, algName[%s], inputPtr %p, outputPtr %p, resCtx %p, ctxSize %llu, "
+        "stream %p, userRank %u, userRankSize %u, threadNum %zu, cclMemAddr %p, cclMemSize %llu.",
         static_cast<u32>(param->opType), param->algName, param->inputPtr, param->outputPtr, param->resCtx,
         static_cast<unsigned long long>(param->ctxSize), param->stream, resCtx.topoInfo.userRank,
         resCtx.topoInfo.userRankSize, resCtx.threads.size(), resCtx.cclMem.addr,

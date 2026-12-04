@@ -33,25 +33,28 @@ HcclResult LaunchCacheEvictKernel(const HcclComm comm)
     aclError ret = aclrtBinaryGetFunction(g_binKernelHandle, CACHE_EVICT_KERNEL, &funcHandle);
     CHK_PRT_RET(
         ret != ACL_SUCCESS,
-        HCCL_ERROR("[MC2_TASK_CACHE][Evict] get kernel[%s] failed, ret[%d].", CACHE_EVICT_KERNEL, ret), HCCL_E_RUNTIME);
+        HCCL_WARNING("[MC2_TASK_CACHE][Evict] get kernel[%s] failed, ret[%d].", CACHE_EVICT_KERNEL, ret),
+        HCCL_E_RUNTIME);
 
     aclrtArgsHandle argsHandle = nullptr;
     ret = aclrtKernelArgsInit(funcHandle, &argsHandle);
     CHK_PRT_RET(
-        ret != ACL_SUCCESS, HCCL_ERROR("[MC2_TASK_CACHE][Evict] args init failed, ret[%d].", ret), HCCL_E_RUNTIME);
+        ret != ACL_SUCCESS, HCCL_WARNING("[MC2_TASK_CACHE][Evict] args init failed, ret[%d].", ret), HCCL_E_RUNTIME);
     aclrtParamHandle paramHandle = nullptr;
     HcclComm commLocal = comm;
     ret = aclrtKernelArgsAppend(argsHandle, &commLocal, sizeof(commLocal), &paramHandle);
     CHK_PRT_RET(
-        ret != ACL_SUCCESS, HCCL_ERROR("[MC2_TASK_CACHE][Evict] args append failed, ret[%d].", ret), HCCL_E_RUNTIME);
+        ret != ACL_SUCCESS, HCCL_WARNING("[MC2_TASK_CACHE][Evict] args append failed, ret[%d].", ret), HCCL_E_RUNTIME);
     ret = aclrtKernelArgsFinalize(argsHandle);
     CHK_PRT_RET(
-        ret != ACL_SUCCESS, HCCL_ERROR("[MC2_TASK_CACHE][Evict] args finalize failed, ret[%d].", ret), HCCL_E_RUNTIME);
+        ret != ACL_SUCCESS, HCCL_WARNING("[MC2_TASK_CACHE][Evict] args finalize failed, ret[%d].", ret),
+        HCCL_E_RUNTIME);
 
     aclrtStream stream = nullptr;
     ret = aclrtCreateStreamWithConfig(&stream, 0U, ACL_STREAM_FAST_SYNC);
     CHK_PRT_RET(
-        ret != ACL_SUCCESS, HCCL_ERROR("[MC2_TASK_CACHE][Evict] create stream failed, ret[%d].", ret), HCCL_E_RUNTIME);
+        ret != ACL_SUCCESS, HCCL_WARNING("[MC2_TASK_CACHE][Evict] create stream failed, ret[%d].", ret),
+        HCCL_E_RUNTIME);
 
     aclrtLaunchKernelAttr attr{};
     attr.id = ACL_RT_LAUNCH_KERNEL_ATTR_TIMEOUT;
@@ -65,12 +68,12 @@ HcclResult LaunchCacheEvictKernel(const HcclComm comm)
         ret = aclrtSynchronizeStreamWithTimeout(stream, CACHE_EVICT_STREAM_TIMEOUT_MS);
     }
     if (ret != ACL_SUCCESS) {
-        HCCL_ERROR("[MC2_TASK_CACHE][Evict] launch or sync failed, comm[%p], ret[%d].", comm, ret);
+        HCCL_WARNING("[MC2_TASK_CACHE][Evict] launch or sync failed, comm[%p], ret[%d].", comm, ret);
         result = HCCL_E_RUNTIME;
     }
     const aclError destroyRet = aclrtDestroyStream(stream);
     if (destroyRet != ACL_SUCCESS) {
-        HCCL_ERROR("[MC2_TASK_CACHE][Evict] destroy stream failed, ret[%d].", destroyRet);
+        HCCL_WARNING("[MC2_TASK_CACHE][Evict] destroy stream failed, ret[%d].", destroyRet);
         result = result == HCCL_SUCCESS ? HCCL_E_RUNTIME : result;
     }
     return result;
@@ -100,7 +103,7 @@ HcclResult Mc2TaskCacheCommStateCallback(const HcclComm comm, int32_t state, voi
     // 清理 kernel 同进程失效 task cache 与 open resource cache（best-effort，不传导）。
     const HcclResult ret = LaunchCacheEvictKernel(comm);
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR(
+        HCCL_WARNING(
             "[MC2_TASK_CACHE][CommState] best-effort eviction failed, comm[%p], state[%d], ret[%d].", comm, state, ret);
     }
     return HCCL_SUCCESS;
@@ -118,7 +121,7 @@ __attribute__((constructor)) void RegisterMc2AicpuTaskCacheCallback()
     constexpr char REG_NAME[] = "mc2_aicpu_task_cache";
     const HcclResult ret = HcclMc2CommRegStateCallback(REG_NAME, Mc2TaskCacheCommStateCallback, nullptr);
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR("[MC2_TASK_CACHE][CommState] register failed, ret[%d].", ret);
+        HCCL_WARNING("[MC2_TASK_CACHE][CommState] register failed, ret[%d].", ret);
     }
 }
 
