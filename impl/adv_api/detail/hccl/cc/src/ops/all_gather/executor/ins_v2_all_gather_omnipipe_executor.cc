@@ -71,8 +71,10 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
         if (algHierarchyInfo_.infos.empty() || algHierarchyInfo_.infos[0].empty() ||
             algHierarchyInfo_.infos[0][0].empty()) {
             HCCL_ERROR(
-                "[%s] invalid MESH_1D_CLOS algHierarchyInfo, infosSize[%zu].", __func__,
-                algHierarchyInfo_.infos.size());
+                "[%s] invalid MESH_1D_CLOS algHierarchyInfo, expected a non-empty rank group at infos[0][0], "
+                "infosSize[%zu], level0GroupCount[%zu].",
+                __func__, algHierarchyInfo_.infos.size(),
+                algHierarchyInfo_.infos.empty() ? 0 : algHierarchyInfo_.infos[0].size());
             return HCCL_E_PARA;
         }
         if (algHierarchyInfo_.infos[0].size() >= RANK_LEVEL_2 && !algHierarchyInfo_.infos[0][1].empty()) {
@@ -366,7 +368,7 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
             eqBw2 <= 0,
         HCCL_ERROR(
             "[InsV2AllGatherOmniPipeExecutor][OrchestrateLoop] invalid endpoint bandwidth, eqBw0[%f], eqBw1[%f], "
-            "eqBw2[%f].",
+            "eqBw2[%f]. All three bandwidths must be finite and greater than zero.",
             eqBw0, eqBw1, eqBw2),
         HCCL_E_PARA);
 
@@ -377,7 +379,7 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
     CHK_PRT_RET(
         maxCountPerLoop == 0,
         HCCL_ERROR(
-            "[%s] maxCountPerLoop is 0, maxTmpMemSize_[%llu], rankSize_[%u], dataTypeSize_[%llu]", __func__,
+            "[%s] maxCountPerLoop is 0, maxTmpMemSize_[%llu bytes], rankSize_[%u], dataTypeSize_[%llu bytes]", __func__,
             maxTmpMemSize_, rankSize_, dataTypeSize_),
         HCCL_E_INTERNAL);
     u64 loopTimes = dataCount_ / maxCountPerLoop + static_cast<u64>(dataCount_ % maxCountPerLoop != 0);

@@ -53,7 +53,9 @@ InsAllReduceParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, Ins
 {
     constexpr u32 minTopoLevels = 2;
     if (algHierarchyInfo.infos.empty() || algHierarchyInfo.infos.size() < minTopoLevels) {
-        HCCL_ERROR("[%s] algHierarchyInfo.infos is invalid (empty or size < %u).", __func__, minTopoLevels);
+        HCCL_ERROR(
+            "[%s] At least %u topology levels are required, got %zu.", __func__, minTopoLevels,
+            algHierarchyInfo.infos.size());
         return HcclResult::HCCL_E_PARA;
     }
     myRank_ = topoInfo->userRank;
@@ -158,7 +160,9 @@ HcclResult InsAllReduceParallelExecutor<
 {
     constexpr u32 minTopoLevels = 2;
     if (resCtx.algHierarchyInfo.infos.empty() || resCtx.algHierarchyInfo.infos.size() < minTopoLevels) {
-        HCCL_ERROR("[%s] algHierarchyInfo.infos is invalid (empty or size < %u).", __func__, minTopoLevels);
+        HCCL_ERROR(
+            "[%s] At least %u topology levels are required, got %zu.", __func__, minTopoLevels,
+            resCtx.algHierarchyInfo.infos.size());
         return HcclResult::HCCL_E_PARA;
     }
     HCCL_INFO("[InsAllReduceParallelExecutor][Orchestrate] Orchestrate Start");
@@ -671,12 +675,12 @@ InsAllReduceParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, Ins
     u64 scratchOffsetCountInterStage1 = 0;
     u64 scratchOffsetCountIntraStage1 = sliceCountPart0 * multipleInter;
     HCCL_DEBUG(
-        "[InsAllReduceParallelExecutor][GenInsQues] dataCount_[%lu], myRank_[%d], sliceCountPart0[%d], "
-        "multipleIntra[%d]",
+        "[InsAllReduceParallelExecutor][GenInsQues] dataCount_[%llu], myRank_[%u], sliceCountPart0[%llu], "
+        "multipleIntra[%u]",
         dataCount_, myRank_, sliceCountPart0, multipleIntra);
     HCCL_DEBUG(
-        "[InsAllReduceParallelExecutor][GenInsQues] myRank_[%d],scratchOffsetCountInterStage0[%d], "
-        "scratchOffsetCountIntraStage1[%d]",
+        "[InsAllReduceParallelExecutor][GenInsQues] myRank_[%u], scratchOffsetCountInterStage0[%llu], "
+        "scratchOffsetCountIntraStage1[%llu]",
         myRank_, scratchOffsetCountInterStage0, scratchOffsetCountIntraStage1);
     TemplateDataParams tempAlgParamsIntra0;
     TemplateDataParams tempAlgParamsInter0;

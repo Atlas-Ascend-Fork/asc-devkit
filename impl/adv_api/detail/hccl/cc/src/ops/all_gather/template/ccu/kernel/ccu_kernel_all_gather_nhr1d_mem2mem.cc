@@ -69,7 +69,7 @@ HcclResult CcuKernelAllGatherNHR1DMem2Mem::InitResource()
 
     input_ = CreateVariable();
     for (uint32_t channelIdx = 0; channelIdx < localSize_; channelIdx++) {
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CcuKernelAllGatherNHR1DMem2Mem] mySubCommRankId[%u], channelId[%u] localSize[%u]", mySubCommRankId_,
             channelIdx, localSize_);
         CcuRep::Variable outputVar, tokenVar;
@@ -228,8 +228,8 @@ void CcuKernelAllGatherNHR1DMem2Mem::DoRepeatAllGatherNHRSingleStep(const NHRSte
         dstMem_.addr += outputSliceOffset_[sendSliceIdx];
         bool islastSlice = false;
         islastSlice = (sendSliceIdx + 1 == dimSize_);
-        HCCL_INFO(
-            "mySubCommRankId[%zu], myRankIdx[%zu], toRankIdx[%zu], sendSliceIdx[%zu]", mySubCommRankId_, myRankIdx_,
+        HCCL_DEBUG(
+            "mySubCommRankId[%u], myRankIdx[%u], toRankIdx[%u], sendSliceIdx[%u]", mySubCommRankId_, myRankIdx_,
             toRankIdx, sendSliceIdx);
         DoRepeatSendRecvSlices(nhrStepInfo.toRank, srcMem_, dstMem_, i % BIT_NUM_PER_CKE, islastSlice);
     }

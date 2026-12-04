@@ -59,7 +59,9 @@ HcclResult CcuTempAllGatherNHR1DMultiJettyMem2Mem::CalcRes(
     for (auto channel : channelDescs) {
         if (channel.channelProtocol != COMM_PROTOCOL_UBC_CTP) {
             HCCL_ERROR(
-                "[CcuTempAllGatherNHR1DMultiJettyMem2Mem][CalcRes] channelProtocol: %u", channel.channelProtocol);
+                "[CcuTempAllGatherNHR1DMultiJettyMem2Mem][CalcRes] channelProtocol[%d], expected "
+                "COMM_PROTOCOL_UBC_CTP[%d].",
+                static_cast<int>(channel.channelProtocol), static_cast<int>(COMM_PROTOCOL_UBC_CTP));
             return HCCL_E_INTERNAL;
         }
     }

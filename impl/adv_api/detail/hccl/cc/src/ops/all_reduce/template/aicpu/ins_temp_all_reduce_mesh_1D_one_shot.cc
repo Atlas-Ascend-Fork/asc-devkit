@@ -56,7 +56,10 @@ HcclResult InsTempAllReduceMesh1DOneShot::CalcSlice(const u64 dataSize, RankSlic
     CHK_PRT_RET(
         (sliceInfoVec[templateRankSize_ - 1][0].offset + sliceInfoVec[templateRankSize_ - 1][0].size !=
          dataSize * templateRankSize_),
-        HCCL_ERROR("[InsTempAllReduceMesh1DOneShot] Rank [%d], SliceInfo calculation error!", myRank_),
+        HCCL_ERROR(
+            "[InsTempAllReduceMesh1DOneShot] Rank [%u], last slice end[%llu bytes], expected[%llu bytes].", myRank_,
+            sliceInfoVec[templateRankSize_ - 1][0].offset + sliceInfoVec[templateRankSize_ - 1][0].size,
+            dataSize * templateRankSize_),
         HcclResult::HCCL_E_INTERNAL);
     return HCCL_SUCCESS;
 }

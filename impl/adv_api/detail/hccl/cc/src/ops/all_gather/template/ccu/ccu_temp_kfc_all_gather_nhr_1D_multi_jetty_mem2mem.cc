@@ -41,7 +41,9 @@ HcclResult CcuTempKfcAllGatherNHR1DMultiJettyMem2Mem::CalcRes(
     for (const auto& channel : channelDescs) {
         CHK_PRT_RET(
             channel.channelProtocol != COMM_PROTOCOL_UBC_CTP,
-            HCCL_ERROR("[CcuTempKfcAllGatherNHR1DMultiJettyMem2Mem] invalid protocol[%u]", channel.channelProtocol),
+            HCCL_ERROR(
+                "[CcuTempKfcAllGatherNHR1DMultiJettyMem2Mem] channelProtocol[%d], expected COMM_PROTOCOL_UBC_CTP[%d].",
+                static_cast<int>(channel.channelProtocol), static_cast<int>(COMM_PROTOCOL_UBC_CTP)),
             HCCL_E_INTERNAL);
     }
 

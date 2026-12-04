@@ -110,16 +110,26 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
         CHK_PRT_RET(
             arg->rankSizeLevel0 < 2U || arg->rankSizeLevel1 < 2U ||
                 arg->rankSizeLevel0 * arg->rankSizeLevel1 != topoInfo->userRankSize,
-            HCCL_ERROR("[ParallelAllGather] unsupported rectangular rank layout"), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[ParallelAllGather] unsupported rectangular rank layout, rankSizeLevel0[%u], rankSizeLevel1[%u], "
+                "expected both sizes >= 2 and their product to equal userRankSize[%u].",
+                arg->rankSizeLevel0, arg->rankSizeLevel1, topoInfo->userRankSize),
+            HCCL_E_PARA);
         for (uint32_t i = 0; i < arg->rankSizeLevel0; ++i) {
             CHK_PRT_RET(
                 intraHierarchyInfo[0][i] != arg->rankIdxLevel1 * arg->rankSizeLevel0 + i,
-                HCCL_ERROR("[ParallelAllGather] non-contiguous Mesh ranks"), HCCL_E_PARA);
+                HCCL_ERROR(
+                    "[ParallelAllGather] non-contiguous Mesh ranks, index[%u], rank[%u], expected[%u].", i,
+                    intraHierarchyInfo[0][i], arg->rankIdxLevel1 * arg->rankSizeLevel0 + i),
+                HCCL_E_PARA);
         }
         for (uint32_t i = 0; i < arg->rankSizeLevel1; ++i) {
             CHK_PRT_RET(
                 interHierarchyInfo[0][i] != i * arg->rankSizeLevel0 + arg->rankIdxLevel0,
-                HCCL_ERROR("[ParallelAllGather] non-contiguous NHR ranks"), HCCL_E_PARA);
+                HCCL_ERROR(
+                    "[ParallelAllGather] non-contiguous NHR ranks, index[%u], rank[%u], expected[%u].", i,
+                    interHierarchyInfo[0][i], i * arg->rankSizeLevel0 + arg->rankIdxLevel0),
+                HCCL_E_PARA);
         }
         arg->jettyNum = nhr->jettyNum;
         arg->stepInfoVector = nhr->stepInfoVector;

@@ -56,7 +56,9 @@ HcclResult CcuTempAllGatherMesh1DMem2Mem::CalcRes(
             comm, param, topoInfo, subCommRanks_, channelDescs, CommTopo::COMM_TOPO_1DMESH));
         for (auto channel : channelDescs) {
             if (channel.channelProtocol != COMM_PROTOCOL_UBC_CTP) {
-                HCCL_ERROR("[CcuTempAllGatherMesh1DMem2Mem][CalcRes] channelProtocol: %u", channel.channelProtocol);
+                HCCL_ERROR(
+                    "[CcuTempAllGatherMesh1DMem2Mem][CalcRes] channelProtocol[%d], expected COMM_PROTOCOL_UBC_CTP[%d].",
+                    static_cast<int>(channel.channelProtocol), static_cast<int>(COMM_PROTOCOL_UBC_CTP));
                 return HCCL_E_INTERNAL;
             }
         }

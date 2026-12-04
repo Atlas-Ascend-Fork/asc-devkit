@@ -199,7 +199,7 @@ HcclResult InsV2AllGatherSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchestrate
             "tempAlgParams.buffInfo.outBuffBaseOff [%u]",
             myRank_, loop, tempAlgParams.buffInfo.inBuffBaseOff, tempAlgParams.buffInfo.outBuffBaseOff);
 
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[KFCAG_DEBUG][OrchestrateLoop] rank[%u] loop[%llu] dataCount[%llu] dataTypeSize[%llu] "
             "strideCount[%llu] dataSize[%llu] currDataCount[%llu] sliceSize[%llu] outputSliceStride[%llu] "
             "inBuffBaseOff[%llu] outBuffBaseOff[%llu] repeatNum[%llu]",

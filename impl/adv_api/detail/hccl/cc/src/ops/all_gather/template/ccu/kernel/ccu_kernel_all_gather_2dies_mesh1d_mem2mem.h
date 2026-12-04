@@ -55,7 +55,7 @@ public:
         : inputAddr_(inputAddr), outputAddr_(outputAddr), sliceSize_(sliceSize), offSet_(offSet), token_(token)
     {
         HCCL_DEBUG(
-            "[CcuTaskArgReduceScatterMeshMem2Mem1D] inputAddr: %lu, outputAddr: %lu, sliceSize: %u, offSet: %u",
+            "[CcuTaskArgReduceScatterMeshMem2Mem1D] inputAddr: %lu, outputAddr: %lu, sliceSize: %lu, offSet: %lu",
             inputAddr_, outputAddr_, sliceSize_, offSet_);
     }
 

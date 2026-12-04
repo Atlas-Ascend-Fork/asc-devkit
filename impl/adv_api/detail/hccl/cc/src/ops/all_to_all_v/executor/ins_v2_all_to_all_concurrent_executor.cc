@@ -50,7 +50,8 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
 {
     CHK_PRT_RET(
         rankSize <= 1U || rankSize > 4U,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] unsupported rankSize[%u].", rankSize), HCCL_E_NOT_SUPPORT);
+        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] unsupported rankSize[%u], expected 2 to 4 ranks.", rankSize),
+        HCCL_E_NOT_SUPPORT);
     CHK_PRT_RET(
         myRank >= rankSize,
         HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] invalid userRank[%u] for rankSize[%u].", myRank, rankSize),
@@ -59,7 +60,11 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
         param.all2AllVDataDes.sendType >= HCCL_DATA_TYPE_RESERVED ||
             param.all2AllVDataDes.recvType >= HCCL_DATA_TYPE_RESERVED ||
             param.all2AllVDataDes.sendType != param.all2AllVDataDes.recvType,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] invalid send/recv datatype."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor] sendType[%u] and recvType[%u] must match and be below %u.",
+            static_cast<u32>(param.all2AllVDataDes.sendType), static_cast<u32>(param.all2AllVDataDes.recvType),
+            static_cast<u32>(HCCL_DATA_TYPE_RESERVED)),
+        HCCL_E_PARA);
     return HCCL_SUCCESS;
 }
 
@@ -70,7 +75,12 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
     CHK_PTR_NULL(topoInfo);
     CHK_PRT_RET(
         topoInfo->level0Topo != Level0Shape::MESH_1D_CLOS || topoInfo->level0PcieMix,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] unsupported topology."), HCCL_E_NOT_SUPPORT);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor][CalcAlgHierarchyInfo] level0Topo[%u], level0PcieMix[%d]; expected "
+            "MESH_1D_CLOS[%u] without PCIe mixing.",
+            static_cast<u32>(topoInfo->level0Topo), topoInfo->level0PcieMix,
+            static_cast<u32>(Level0Shape::MESH_1D_CLOS)),
+        HCCL_E_NOT_SUPPORT);
     AlgTopoMatch topoMatch;
     return topoMatch.MatchTopo(comm, topoInfo, algHierarchyInfo);
 }
@@ -84,16 +94,31 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
     CHK_RET(ValidateParam(param, topoInfo->userRankSize, topoInfo->userRank));
     CHK_PRT_RET(
         topoInfo->level0Topo != Level0Shape::MESH_1D_CLOS || topoInfo->level0PcieMix,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor][CalcRes] unsupported topology."), HCCL_E_NOT_SUPPORT);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor][CalcRes] level0Topo[%u], level0PcieMix[%d]; expected MESH_1D_CLOS[%u] "
+            "without PCIe mixing.",
+            static_cast<u32>(topoInfo->level0Topo), topoInfo->level0PcieMix,
+            static_cast<u32>(Level0Shape::MESH_1D_CLOS)),
+        HCCL_E_NOT_SUPPORT);
     CHK_PRT_RET(
         algHierarchyInfo.infos.empty() || algHierarchyInfo.infos[0].size() != CONCURRENT_TEMPLATE_NUM,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor][CalcRes] expected two level0 sub-topologies."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor][CalcRes] topology levels[%zu], level0 sub-topologies[%zu], expected %u "
+            "level0 sub-topologies.",
+            algHierarchyInfo.infos.size(), algHierarchyInfo.infos.empty() ? 0U : algHierarchyInfo.infos[0].size(),
+            CONCURRENT_TEMPLATE_NUM),
+        HCCL_E_PARA);
     const std::vector<u32>& meshRanks = algHierarchyInfo.infos[0][0];
     const std::vector<u32>& closRanks = algHierarchyInfo.infos[0][1];
     CHK_PRT_RET(
         meshRanks.empty() || closRanks.empty() || !ContainsRank(meshRanks, topoInfo->userRank) ||
             !ContainsRank(closRanks, topoInfo->userRank),
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor][CalcRes] invalid sub-topology ranks."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor][CalcRes] userRank[%u] must belong to both groups, "
+            "Mesh size[%zu] contains rank[%d], CLOS size[%zu] contains rank[%d].",
+            topoInfo->userRank, meshRanks.size(), ContainsRank(meshRanks, topoInfo->userRank), closRanks.size(),
+            ContainsRank(closRanks, topoInfo->userRank)),
+        HCCL_E_PARA);
 
     const std::vector<std::vector<u32>> meshSubComm = {meshRanks};
     const std::vector<std::vector<u32>> closSubComm = {closRanks};
@@ -149,7 +174,12 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
             request0.slaveThreadNum > std::numeric_limits<u32>::max() - request1.slaveThreadNum - 1U ||
             request0.notifyNumOnMainThread == std::numeric_limits<u32>::max() ||
             request1.notifyNumOnMainThread == std::numeric_limits<u32>::max(),
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor][CalcRes] resource count overflows."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor][CalcRes] resource count overflows u32: Mesh slave threads[%u] + "
+            "CLOS slave threads[%u] + 1, Mesh main thread notifies[%u] + 1, CLOS main thread notifies[%u] + 1.",
+            request0.slaveThreadNum, request1.slaveThreadNum, request0.notifyNumOnMainThread,
+            request1.notifyNumOnMainThread),
+        HCCL_E_PARA);
 
     resourceRequest.slaveThreadNum = request0.slaveThreadNum + request1.slaveThreadNum + 1U;
     resourceRequest.notifyNumOnMainThread = request0.notifyNumOnMainThread + 1U;
@@ -179,7 +209,10 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
     const size_t meshChannelNum = meshRanks.size() - 1U;
     CHK_PRT_RET(
         resCtx.channels[0].size() < meshChannelNum,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] channel list is shorter than mesh prefix."), HCCL_E_INTERNAL);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor] channel count[%zu], Mesh prefix requires at least %zu.",
+            resCtx.channels[0].size(), meshChannelNum),
+        HCCL_E_INTERNAL);
 
     templateChannels_.assign(CONCURRENT_TEMPLATE_NUM, {});
     std::set<u32> meshRemoteRanks;
@@ -189,18 +222,32 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
             CHK_PRT_RET(
                 channel.remoteRank == resCtx.topoInfo.userRank || !ContainsRank(meshRanks, channel.remoteRank) ||
                     !meshRemoteRanks.insert(channel.remoteRank).second,
-                HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] invalid mesh channel prefix."), HCCL_E_INTERNAL);
+                HCCL_ERROR(
+                    "[InsV2AllToAllConcurrentExecutor] invalid Mesh channel[%zu], localRank[%u], remoteRank[%u]: %s.",
+                    index, resCtx.topoInfo.userRank, channel.remoteRank,
+                    channel.remoteRank == resCtx.topoInfo.userRank ? "self channel" :
+                    !ContainsRank(meshRanks, channel.remoteRank)   ? "rank outside Mesh group" :
+                                                                     "duplicate remote rank"),
+                HCCL_E_INTERNAL);
             templateChannels_[0][channel.remoteRank].push_back(channel);
         } else {
             CHK_PRT_RET(
                 channel.remoteRank == resCtx.topoInfo.userRank || !ContainsRank(closRanks, channel.remoteRank),
-                HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] invalid CLOS channel suffix."), HCCL_E_INTERNAL);
+                HCCL_ERROR(
+                    "[InsV2AllToAllConcurrentExecutor] invalid CLOS channel[%zu], localRank[%u], remoteRank[%u]: %s.",
+                    index, resCtx.topoInfo.userRank, channel.remoteRank,
+                    channel.remoteRank == resCtx.topoInfo.userRank ? "self channel" : "rank outside CLOS group"),
+                HCCL_E_INTERNAL);
             templateChannels_[1][channel.remoteRank].push_back(channel);
         }
     }
     CHK_PRT_RET(
         meshRemoteRanks.size() != meshChannelNum || templateChannels_[1].size() != closRanks.size() - 1U,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] incomplete Mesh/CLOS channel coverage."), HCCL_E_INTERNAL);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor] incomplete channel coverage: Mesh remote ranks[%zu], expected[%zu]; "
+            "CLOS remote ranks[%zu], expected[%zu].",
+            meshRemoteRanks.size(), meshChannelNum, templateChannels_[1].size(), closRanks.size() - 1U),
+        HCCL_E_INTERNAL);
 
     const u32 meshChannelsPerRank = CalcChannelsPerRank(templateChannels_[0]);
     const u32 closChannelsPerRank = CalcChannelsPerRank(templateChannels_[1]);
@@ -212,7 +259,13 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
         meshChannelsPerRank == 0U || closChannelsPerRank == 0U ||
             meshConcurrentRanks > std::numeric_limits<u32>::max() / meshChannelsPerRank ||
             closConcurrentRanks > std::numeric_limits<u32>::max() / closChannelsPerRank,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] invalid channel/thread count."), HCCL_E_INTERNAL);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor] Mesh concurrent ranks[%u], channels per rank[%u]; "
+            "CLOS concurrent ranks[%u], channels per rank[%u]. Each channel count must be nonzero and each product at "
+            "most %u.",
+            meshConcurrentRanks, meshChannelsPerRank, closConcurrentRanks, closChannelsPerRank,
+            std::numeric_limits<u32>::max()),
+        HCCL_E_INTERNAL);
     const size_t template0ThreadNum = static_cast<size_t>(meshConcurrentRanks) * meshChannelsPerRank + 1U;
     const size_t template1ThreadNum = static_cast<size_t>(closConcurrentRanks) * closChannelsPerRank + 1U;
     CHK_PRT_RET(
@@ -255,7 +308,12 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
         const u64 meshRecv = recvCounts[rank] / totalFactor * meshFactor;
         CHK_PRT_RET(
             AddOverflows(sdispls[rank], meshSend) || AddOverflows(rdispls[rank], meshRecv),
-            HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] split displacement overflows."), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[InsV2AllToAllConcurrentExecutor] rank[%u] displacement overflow: send overflow[%d] (%llu + %llu), "
+                "recv overflow[%d] (%llu + %llu).",
+                rank, AddOverflows(sdispls[rank], meshSend), sdispls[rank], meshSend,
+                AddOverflows(rdispls[rank], meshRecv), rdispls[rank], meshRecv),
+            HCCL_E_PARA);
         splitData[0].sendCounts[rank] = meshSend;
         splitData[0].recvCounts[rank] = meshRecv;
         splitData[0].sdispls[rank] = sdispls[rank];
@@ -274,7 +332,11 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
 {
     CHK_PRT_RET(
         scratchMultipliers.size() != CONCURRENT_TEMPLATE_NUM || dataTypeSize_ == 0U || rankSize_ == 0U,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] invalid scratch calculation input."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor] scratch multiplier count[%zu], expected[%u]; element size[%llu bytes] "
+            "and rankSize[%u] must be nonzero.",
+            scratchMultipliers.size(), CONCURRENT_TEMPLATE_NUM, dataTypeSize_, rankSize_),
+        HCCL_E_PARA);
     u64 multiplierSum = 0U;
     for (u64 multiplier : scratchMultipliers) {
         CHK_PRT_RET(

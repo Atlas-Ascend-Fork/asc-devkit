@@ -24,7 +24,7 @@ u64 InsTempAllReduceMesh1DTwoShotMeshChunk::CalcScratchMultiple(BufferType inBuf
     (void)inBuffType;
     (void)outBuffType;
     u64 multiple = 2; // multiple=1且数据非均衡切分时，hcclBuffer会不足，因此用2
-    HCCL_INFO("[InsTempAllReduceMesh1DTwoShotMeshChunk] Ccl Buffer multiple is [%u].", multiple);
+    HCCL_INFO("[InsTempAllReduceMesh1DTwoShotMeshChunk] Ccl Buffer multiple is [%llu].", multiple);
     return multiple;
 }
 
@@ -73,7 +73,10 @@ HcclResult InsTempAllReduceMesh1DTwoShotMeshChunk::CalcSliceInfoVec(const u64& d
     CHK_PRT_RET(
         (sliceInfoVec[templateRankSize_ - 1][0].offset + sliceInfoVec[templateRankSize_ - 1][0].size != dataSize),
         HCCL_ERROR(
-            "[InsAllReduceCombExecutor] chunkSize:[%llu], Rank:[%d], SliceInfo calculation error!", chunkSize, myRank_),
+            "[InsTempAllReduceMesh1DTwoShotMeshChunk] Rank [%u], chunkSize[%llu bytes], "
+            "last slice end[%llu bytes], expected[%llu bytes].",
+            myRank_, chunkSize,
+            sliceInfoVec[templateRankSize_ - 1][0].offset + sliceInfoVec[templateRankSize_ - 1][0].size, dataSize),
         HcclResult::HCCL_E_INTERNAL);
 
     return HcclResult::HCCL_SUCCESS;
@@ -96,7 +99,9 @@ HcclResult InsTempAllReduceMesh1DTwoShotMeshChunk::KernelRun(
         HcclResult::HCCL_E_INTERNAL);
     CHK_PRT_RET(
         subCommRanks_[0].size() != templateRankSize_,
-        HCCL_ERROR("[InsTempAllReduceMesh1DTwoShotMeshChunk][KernelRun] rank count is invalid in rank list.", myRank_),
+        HCCL_ERROR(
+            "[InsTempAllReduceMesh1DTwoShotMeshChunk][KernelRun] rank[%u], rank list size[%zu], expected[%u].", myRank_,
+            subCommRanks_[0].size(), templateRankSize_),
         HcclResult::HCCL_E_INTERNAL);
 
     // 获取当前rank在rank列表中的序号
@@ -112,7 +117,7 @@ HcclResult InsTempAllReduceMesh1DTwoShotMeshChunk::KernelRun(
         return HcclResult::HCCL_SUCCESS;
     }
     HCCL_DEBUG(
-        "[InsTempAllReduceMesh1DTwoShotMeshChunk]Rank [%d], Input size:[%llu], BfSize:[%llu]", myRank_,
+        "[InsTempAllReduceMesh1DTwoShotMeshChunk] Rank [%u], sliceSize[%llu bytes], hcclBuffSize[%llu bytes]", myRank_,
         tempAlgParams.sliceSize, tempAlgParams.buffInfo.hcclBuffSize);
 
     RankSliceInfo sliceInfoVec;
