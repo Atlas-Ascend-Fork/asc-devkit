@@ -184,7 +184,8 @@ std::string AicpuKfcUtils::GetMsgSimpleStr(const HcclMsg& msg)
 std::string AicpuKfcUtils::GetMsgSimpleStr(u32 rankSize, const HcclMsgExt& msg)
 {
     if (!IsValidHcclMsgRankSize(rankSize)) {
-        HCCL_ERROR("Invalid rank size %u for extended message log.", rankSize);
+        HCCL_ERROR(
+            "Invalid rank size %u for extended message log, valid range is [1, %u].", rankSize, HCCL_MAX_RANK_NUM_V2);
         return "";
     }
     std::stringstream ss;
@@ -262,7 +263,7 @@ void AicpuKfcUtils::PrintApiBuffer(const void* const buffer, uint64_t totalSize,
     if (buffer == nullptr) {
         return;
     }
-    HCCL_RUN_INFO("%s, buffer: %p totalSize: %lu", desc.c_str(), buffer, totalSize);
+    HCCL_RUN_INFO("%s, buffer: %p totalSize: %lu bytes", desc.c_str(), buffer, totalSize);
     constexpr uint32_t maxPrintNum = 192U;
     constexpr uint32_t partNum = 64U;
     constexpr uint32_t everyNum = 8U;
@@ -562,8 +563,9 @@ HcclResult AicpuKfcUtils::TraceProfSubmit()
     return HCCL_SUCCESS;
 #else
     if (dfx::ProfilingManager::GetProfL1State()) {
+        const HcclResult profRet = dfx::AicpuProfilingManager::ReportTaskInfo();
         CHK_PRT_RET(
-            dfx::AicpuProfilingManager::ReportTaskInfo() != HCCL_SUCCESS, HCCL_ERROR("prof task info failed"),
+            profRet != HCCL_SUCCESS, HCCL_ERROR("Report prof task info failed, ret[%d].", static_cast<int>(profRet)),
             HCCL_E_INTERNAL);
     }
     return HCCL_SUCCESS;
@@ -622,7 +624,9 @@ HcclResult AicpuKfcUtils::ReadMsgFromMemory(HcclMsgExt* src, u32 rankSize, HcclM
         return HCCL_E_AGAIN;
     }
 
-    CHK_PRT_RET(rankSize > HCCL_MAX_RANK_NUM_V2, HCCL_ERROR("Invalid rank size %u.", rankSize), HCCL_E_PARA);
+    CHK_PRT_RET(
+        rankSize > HCCL_MAX_RANK_NUM_V2,
+        HCCL_ERROR("Invalid rank size %u, should not exceed %u.", rankSize, HCCL_MAX_RANK_NUM_V2), HCCL_E_PARA);
     (void)memcpy_s(&dst, sizeof(HcclMsgExt), src, sizeof(HcclMsgExt));
     const u64 xorVal = GenXor(&dst, rankSize);
     if (UNLIKELY(xorVal != src->xorCheck)) {

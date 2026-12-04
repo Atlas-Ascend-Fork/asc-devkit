@@ -163,10 +163,11 @@ HcclResult InitEnvConfig()
     std::lock_guard<std::mutex> lock(g_algEnvConfigMutex);
     // 解析算子展开模式
     HcclResult ret = ParseOpExpansion();
+    const std::string expandModeExpect =
+        "one of CCU_MS/CCU_SCHED/AI_CPU/AIV/AIV_ONLY/HOST/HOST_TS/AICPU_CacheDisable, or unset";
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
-        std::vector<std::string>(
-            {GetEnv(MM_ENV_HCCL_OP_EXPANSION_MODE), "HCCL_OP_EXPANSION_MODE", "should be \"AI_CPU\""}));
+        std::vector<std::string>({GetEnv(MM_ENV_HCCL_OP_EXPANSION_MODE), "HCCL_OP_EXPANSION_MODE", expandModeExpect}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
@@ -240,7 +241,8 @@ HcclResult InitEnvConfig()
     ret = ParseRetryEnable();
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
-        std::vector<std::string>({GetEnv(MM_ENV_HCCL_OP_RETRY_ENABLE), "HCCL_OP_RETRY_ENABLE", "should be 0 or 1"}));
+        std::vector<std::string>(
+            {GetEnv(MM_ENV_HCCL_OP_RETRY_ENABLE), "HCCL_OP_RETRY_ENABLE", "format like L1:0, L2:0"}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
@@ -251,10 +253,10 @@ HcclResult InitEnvConfig()
 
     // 解析执行超时
     ret = ParseExecTimeout();
+    const std::string execTimeoutExpect = "a non-negative number of seconds with up to 2 decimals";
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
-        std::vector<std::string>(
-            {GetEnv(MM_ENV_HCCL_EXEC_TIMEOUT), "HCCL_EXEC_TIMEOUT", "a non-negative number with up to 2 decimals"}));
+        std::vector<std::string>({GetEnv(MM_ENV_HCCL_EXEC_TIMEOUT), "HCCL_EXEC_TIMEOUT", execTimeoutExpect}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
@@ -418,7 +420,10 @@ HcclResult SetSpecificAlgType(std::vector<std::string>& algos)
             g_algEnvConfig.hcclAlgoConfig[optype] = algType;
         } else {
             HCCL_ERROR(
-                "[SetSpecificAlgType] specific config optype[%s] is invalid, please check", opStringName.c_str());
+                "[SetSpecificAlgType] specific config optype[%s] is invalid, supported: "
+                "broadcast/allreduce/reduce/send/receive/allgather/reducescatter/alltoall/gather/scatter/sendrecv/"
+                "others.",
+                opStringName.c_str());
             return HCCL_E_PARA;
         }
     }
@@ -589,16 +594,10 @@ HcclResult SplitHcclAlgoLevel(const std::string& algoConfig, std::vector<std::st
     return HCCL_SUCCESS;
 }
 
-bool CheckEnvLen(const char* envStr, u32 envMaxLen)
+bool CheckEnvLen(const std::string& envStr, u32 envMaxLen)
 {
-    // 校验环境变量长度
-    u32 envLen = strnlen(envStr, envMaxLen + 1);
-    if (envLen == (envMaxLen + 1)) {
-        HCCL_ERROR(
-            "[Check][EnvLen]errNo[0x%016llx] env len is invalid, len is %u", HCCL_ERROR_CODE(HCCL_E_PARA), envLen);
-        return false;
-    }
-    return true;
+    // 校验环境变量长度，超限信息由调用方输出实际长度与上限
+    return envStr.size() <= static_cast<size_t>(envMaxLen);
 }
 
 HcclResult GetIntraLinkTypeDigit(std::string& intraCommStr, u32& intraCommDig)
@@ -655,13 +654,13 @@ HcclResult ParseIntraLinkType()
 
     if (intraPcieEnv != "EmptyString") { // 解析HCCL_INTRA_PCIE_ENABLE为数字
         // 校验环境变量长度
-        bool isEnvLenValid = CheckEnvLen(intraPcieEnv.c_str(), MAX_LEN_OF_DIGIT_ENV);
+        bool isEnvLenValid = CheckEnvLen(intraPcieEnv, MAX_LEN_OF_DIGIT_ENV);
         CHK_PRT_RET(
             !isEnvLenValid,
             HCCL_ERROR(
-                "[Parse][IntraLinkType]errNo[0x%016llx] Invalid INTRA_PCIE_ENABLE env len, len is bigger than "
+                "[Parse][IntraLinkType]errNo[0x%016llx] Invalid HCCL_INTRA_PCIE_ENABLE env len %zu, bigger than "
                 "[%u]. errNo[%d]",
-                HCCL_ERROR_CODE(HCCL_E_PARA), MAX_LEN_OF_DIGIT_ENV, HCCL_E_PARA),
+                HCCL_ERROR_CODE(HCCL_E_PARA), intraPcieEnv.size(), MAX_LEN_OF_DIGIT_ENV, HCCL_E_PARA),
             HCCL_E_PARA);
         std::string intraPcieStr(intraPcieEnv);
         CHK_RET(GetIntraLinkTypeDigit(intraPcieStr, intraPcie));
@@ -669,13 +668,13 @@ HcclResult ParseIntraLinkType()
 
     if (intraRoceEnv != "EmptyString") { // 解析HCCL_INTRA_ROCE_ENABLE为数字
         // 校验环境变量长度
-        bool isEnvLenValid = CheckEnvLen(intraRoceEnv.c_str(), MAX_LEN_OF_DIGIT_ENV);
+        bool isEnvLenValid = CheckEnvLen(intraRoceEnv, MAX_LEN_OF_DIGIT_ENV);
         CHK_PRT_RET(
             !isEnvLenValid,
             HCCL_ERROR(
-                "[Parse][IntraLinkType]errNo[0x%016llx] Invalid INTRA_ROCE_ENABLE env len, len is bigger than "
+                "[Parse][IntraLinkType]errNo[0x%016llx] Invalid HCCL_INTRA_ROCE_ENABLE env len %zu, bigger than "
                 "[%u]. errNo[%d]",
-                HCCL_ERROR_CODE(HCCL_E_PARA), MAX_LEN_OF_DIGIT_ENV, HCCL_E_PARA),
+                HCCL_ERROR_CODE(HCCL_E_PARA), intraRoceEnv.size(), MAX_LEN_OF_DIGIT_ENV, HCCL_E_PARA),
             HCCL_E_PARA);
         std::string intraRoceStr(intraRoceEnv);
         CHK_RET(GetIntraLinkTypeDigit(intraRoceStr, intraRoce));
@@ -829,7 +828,9 @@ HcclResult ParseOpExpansion()
         }
     } else {
         HCCL_ERROR(
-            "HCCL_OP_EXPANSION_MODE is set to [%s], which is incorrect. Please check", opExpansionModeEnv.c_str());
+            "HCCL_OP_EXPANSION_MODE is set to [%s], which is incorrect, expect one of: "
+            "CCU_MS/CCU_SCHED/AI_CPU/AIV/AIV_ONLY/HOST/HOST_TS/AICPU_CacheDisable.",
+            opExpansionModeEnv.c_str());
         return HCCL_E_PARA;
     }
     HCCL_INFO(
@@ -877,7 +878,10 @@ HcclResult CollectRetryEnableFromConfig(const std::vector<std::string>& retryEna
         bool retryEnable = false;
         std::size_t found = retryEnableLevel.find(":");
         if ((found == 0) || (found == (retryEnableLevel.length() - 1))) {
-            HCCL_ERROR("[CollectRetryEnableFromConfig] Hccl retryEnableLevel is invalid.");
+            HCCL_ERROR(
+                "[CollectRetryEnableFromConfig] Hccl retryEnableLevel [%s] is invalid, expect format like L1:0 or "
+                "L2:0.",
+                retryEnableLevel.c_str());
             return HCCL_E_PARA;
         }
         std::string orginalLevel = retryEnableLevel.substr(0, found);
@@ -889,7 +893,8 @@ HcclResult CollectRetryEnableFromConfig(const std::vector<std::string>& retryEna
         auto iterCountRetryLevel = countHcclRetryLevelMap.find(orginalLevel);
         if (iterCountRetryLevel == countHcclRetryLevelMap.end()) {
             HCCL_ERROR(
-                "[CollectRetryEnableFromConfig] Retry config is invalid, level %s is not supported.",
+                "[CollectRetryEnableFromConfig] Retry config is invalid, level %s is not supported, expect L0, L1 or "
+                "L2.",
                 orginalLevel.c_str());
             return HCCL_E_PARA;
         }
@@ -904,14 +909,16 @@ HcclResult CollectRetryEnableFromConfig(const std::vector<std::string>& retryEna
         auto iterRetryLevel = hcclRetryLevelMap.find(orginalLevel);
         if (iterRetryLevel == hcclRetryLevelMap.end()) {
             HCCL_ERROR(
-                "[CollectRetryEnableFromConfig] Retry config is invalid, level %s is not supported.",
+                "[CollectRetryEnableFromConfig] Retry config is invalid, level %s is not supported, expect L0, L1 or "
+                "L2.",
                 orginalLevel.c_str());
             return HCCL_E_PARA;
         }
         auto iterRetryEnable = hcclRetryEnableMap.find(orginalRetryEnable);
         if (iterRetryEnable == hcclRetryEnableMap.end()) {
             HCCL_ERROR(
-                "[CollectRetryEnableFromConfig] Retry config is invalid, retryEnable %s is not supported.",
+                "[CollectRetryEnableFromConfig] Retry config is invalid, retryEnable %s is not supported, expect 0 or "
+                "1.",
                 orginalRetryEnable.c_str());
             return HCCL_E_PARA;
         }

@@ -294,14 +294,14 @@ void LogAicpuOrderDfxCounter(
     const char* stage, u32 groupIdx, const HcclMsgArea* msgArea, u32 msgPos, u32 repeatIdx, u32 turnIdx, u64 opParamKey,
     u64 waitAddr, u64 recordAddr, u64 turnNumsAddr, const ServerExecCtx* execCtx)
 {
-    if (LIKELY(!HcclCheckLogLevel(HCCL_LOG_INFO))) {
+    if (LIKELY(!HcclCheckLogLevel(HCCL_LOG_DEBUG))) {
         return;
     }
     const u64 valueAddr = (turnNumsAddr == 0U) ? 0U : turnNumsAddr + static_cast<u64>(turnIdx) * sizeof(u32);
     const u32 resourceType =
         (execCtx == nullptr) ? AICPU_ORDER_DFX_INVALID_VALUE : static_cast<u32>(execCtx->resourceType);
     const u64 mainThread = (execCtx == nullptr) ? 0U : execCtx->mainThread;
-    HCCL_INFO(
+    HCCL_DEBUG(
         "[AICPU_ORDER_DFX][Counter] stage[%s], group[%u], msgPos[%u], repeatIdx[%u], turnIdx[%u], "
         "opParamKey[%#llx], resourceType[%u], mainThread[%#llx], waitAddr[%#llx], waitVal[%u], "
         "commitTurnCnt[%u], recordAddr[%#llx], recordVal[%u], finishedTurnCnt[%u], valueAddr[%#llx], "
@@ -316,10 +316,10 @@ void LogAicpuOrderDfxCounter(
 
 void LogAicpuOrderDfxCounterWindow(const char* stage, u32 groupIdx, const HcclMsgArea* msgArea)
 {
-    if (LIKELY(!HcclCheckLogLevel(HCCL_LOG_INFO))) {
+    if (LIKELY(!HcclCheckLogLevel(HCCL_LOG_DEBUG))) {
         return;
     }
-    HCCL_INFO(
+    HCCL_DEBUG(
         "[AICPU_ORDER_DFX][Counter] stage[%s], group[%u], msgArea[%p], "
         "commitTurnCnt[0..7]=[%u,%u,%u,%u,%u,%u,%u,%u], "
         "finishedTurnCnt[0..7]=[%u,%u,%u,%u,%u,%u,%u,%u].",
@@ -339,7 +339,9 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
     CHK_PTR_NULL(ctx);
     CHK_PRT_RET(
         !IsValidHcclMsgRankSize(ctx->rankSize),
-        HCCL_ERROR("Group %u: invalid rank size %llu.", groupIdx_, static_cast<unsigned long long>(ctx->rankSize)),
+        HCCL_ERROR(
+            "Group %u: invalid rank size %llu, valid range is [1, %u].", groupIdx_,
+            static_cast<unsigned long long>(ctx->rankSize), HCCL_MAX_RANK_NUM_V2),
         HCCL_E_PARA);
     CHK_PRT_RET(
         msgArea_ != nullptr && reinterpret_cast<u64>(msgArea_) != ctx->workspace,
@@ -654,7 +656,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         LogAicpuOrderDfxCounter(
             "LoopBegin", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
             execCtx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopBegin] group %u, msgPos %u, repeatIdx %u, turnIdx %u, repeatCnt %u, "
             "opParamKey %#llx, resourceType %u.",
             groupIdx_, msgPos, i, turnIdx, repeatCnt, static_cast<unsigned long long>(opParamKey),
@@ -672,7 +674,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         LogAicpuOrderDfxCounter(
             "AfterFormat", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
             execCtx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopAfterFormat] group %u, msgPos %u, repeatIdx %u, ret %u, runParamSize %zu.", groupIdx_,
             msgPos, i, ret, runParam.size());
         if (ret != HCCL_SUCCESS) {
@@ -760,7 +762,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         LogAicpuOrderDfxCounter(
             "BeforeWait", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
             execCtx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopBeforeWait] group %u, msgPos %u, repeatIdx %u, turnIdx %u.", groupIdx_, msgPos, i,
             turnIdx);
         ret = LaunchOpenCcoreWait(*execCtx, waitAddr, turnIdx, turnNumsAddr_, turnIdx == repeatCnt);
@@ -768,7 +770,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         LogAicpuOrderDfxCounter(
             "AfterWait", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
             execCtx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopAfterWait] group %u, msgPos %u, repeatIdx %u, turnIdx %u, ret %u.", groupIdx_, msgPos,
             i, turnIdx, ret);
         if (ret != HCCL_SUCCESS) {
@@ -780,7 +782,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         LogAicpuOrderDfxCounter(
             "BeforeKernel", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
             execCtx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopBeforeKernel] group %u, msgPos %u, repeatIdx %u, turnIdx %u.", groupIdx_, msgPos, i,
             turnIdx);
         {
@@ -790,7 +792,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         LogAicpuOrderDfxCounter(
             "AfterKernel", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
             execCtx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopAfterKernel] group %u, msgPos %u, repeatIdx %u, turnIdx %u, ret %u.", groupIdx_,
             msgPos, i, turnIdx, ret);
         if (ret != HCCL_SUCCESS) {
@@ -802,7 +804,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         LogAicpuOrderDfxCounter(
             "BeforePost", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
             execCtx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopBeforePost] group %u, msgPos %u, repeatIdx %u, turnIdx %u.", groupIdx_, msgPos, i,
             turnIdx);
         ret = LaunchOpenCcorePost(*execCtx, recordAddr, turnIdx, turnNumsAddr_);
@@ -811,7 +813,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         LogAicpuOrderDfxCounter(
             "AfterPost", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
             execCtx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopAfterPost] group %u, msgPos %u, repeatIdx %u, turnIdx %u, ret %u.", groupIdx_, msgPos,
             i, turnIdx, ret);
         if (ret != HCCL_SUCCESS) {
@@ -823,7 +825,7 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         LogAicpuOrderDfxCounter(
             "LoopEnd", groupIdx_, msgArea_, msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr, turnNumsAddr_,
             execCtx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopEnd] group %u, msgPos %u, repeatIdx %u, turnIdx %u.", groupIdx_, msgPos, i, turnIdx);
     }
 
@@ -1031,8 +1033,8 @@ void CommKfcAicpuServer::DumpTimeoutDfx(u32 msgPos, bool isHardTimeout) const
                                 INVALID_UINT;
     MC2_TIMEOUT_LOG(
         isHardTimeout,
-        "[MC2_OPEN_TIMEOUT][Summary] group %u, msgPos %u, timeout %llu, threshold %llu, rankNum %u, "
-        "msgArea %p, turnNumsAddr %#llx, commitCnt %u, finishedCnt %u.",
+        "[MC2_OPEN_TIMEOUT][Summary] group %u, msgPos %u, timeout %llu seconds, threshold %llu seconds, "
+        "rankNum %u, msgArea %p, turnNumsAddr %#llx, commitCnt %u, finishedCnt %u.",
         groupIdx_, msgPos, static_cast<unsigned long long>(timeout_),
         static_cast<unsigned long long>(TIMEOUT_ERROR_THRESHOLD), rankNum_, msgArea_,
         static_cast<unsigned long long>(turnNumsAddr_), commitCnt, finishedCnt);
