@@ -32,21 +32,20 @@ This example uses the PhiloxRandom high-level API to implement random number gen
   <tr><td rowspan="1" align="center">Example Type (OpType)</td><td colspan="4" align="center"> philoxrandom </td></tr>
 
   <tr><td rowspan="2" align="center">Example Output</td><td align="center">name</td><td align="center">shape</td><td align="center">data type</td><td align="center">format</td></tr>
-  <tr><td align="center">dst</td><td align="center">[1, 1280]</td><td align="center">float</td><td align="center">ND</td></tr>
+  <tr><td align="center">dst</td><td align="center">[1, 1024]</td><td align="center">float</td><td align="center">ND</td></tr>
 
   <tr><td rowspan="1" align="center">Kernel Function Name</td><td colspan="4" align="center">philoxrandom_custom</td></tr>
   </table>
 
 - Example implementation:  
-  This example implements a philoxrandom_custom example with a fixed output shape of dst[1, 1280].
+  This example implements a philoxrandom_custom example with a fixed output shape of dst[1, 1024].
 
   - Kernel implementation
 
     The computation logic includes the following steps:
     1. Allocate output space in Local Memory (Unified Buffer).
-    2. Initialize the output space by clearing it.
-    3. Use the PhiloxRandom high-level API to generate random numbers.
-    4. Transfer the generated random numbers from Local Memory to Global Memory.
+    2. Use the PhiloxRandom high-level API to generate random numbers.
+    3. Transfer the generated random numbers from Local Memory to Global Memory.
 
   - Invocation implementation  
     Use the kernel invocation operator <<<>>> to call the kernel function.

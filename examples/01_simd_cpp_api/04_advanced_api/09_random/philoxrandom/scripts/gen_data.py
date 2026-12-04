@@ -105,7 +105,6 @@ def gen_golden_data_simple():
         golden = uint2float(golden)
     else:
         golden = golden.astype(dtype)
-    golden = np.concatenate((golden, np.zeros(256).astype(dtype)))
     golden = np.tile(golden, 8)
 
     os.makedirs("output", exist_ok=True)
