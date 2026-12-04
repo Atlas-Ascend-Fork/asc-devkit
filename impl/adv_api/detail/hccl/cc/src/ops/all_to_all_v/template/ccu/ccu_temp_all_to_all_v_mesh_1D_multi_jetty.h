@@ -23,7 +23,7 @@ class CcuTempAllToAllVMesh1DMultiJetty : public CcuAlgTemplateBase {
 public:
     CcuTempAllToAllVMesh1DMultiJetty() = default;
     CcuTempAllToAllVMesh1DMultiJetty(
-        const OpParam& param, u32 rankId, const std::vector<std::vector<u32>>& subCommRanks);
+        const OpParam& param, const u32 rankId, const std::vector<std::vector<u32>>& subCommRanks);
     ~CcuTempAllToAllVMesh1DMultiJetty() override = default;
 
     std::string Describe() const override

@@ -425,9 +425,12 @@ static_assert(
 
 // dieSplitRatio ∈ (0,1) 表示有效双 die 切分；1.0/0.0（单 die 或未设置）统一折算为 1000（不切分）。
 // OpResCtx/kernelArg 以千分比整数传递到 AIV/ST，消费侧按 sliceCount*permille/1000 切分。
+constexpr uint64_t DIE_SPLIT_PERMILLE_FULL = 1000U; // 满额千分比：不切分
+constexpr double DIE_SPLIT_PERMILLE_SCALE = 1000.0; // ratio 折算为千分比的基数
 inline uint64_t DieSplitRatioToPermille(double ratio)
 {
-    return (ratio > 0.0 && ratio < 1.0) ? static_cast<uint64_t>(ratio * 1000.0 + 0.5) : 1000U;
+    return (ratio > 0.0 && ratio < 1.0) ? static_cast<uint64_t>(ratio * DIE_SPLIT_PERMILLE_SCALE + 0.5) :
+                                          DIE_SPLIT_PERMILLE_FULL;
 }
 
 // A5用了cntNotify
