@@ -27,7 +27,7 @@
 
 ## 功能说明<a id="zh-cn_topic_0000002516209232_section618mcpsimp"></a>
 
-DataCopy数据搬运（[L0C Buffer->GM](../cube_compute_store/Fixpipe_L0CToGM.md)）过程中进行随路格式转换（NZ格式转换为ND格式）时，通过调用该接口设置格式转换的相关配置。
+DataCopy数据搬运（[L0C Buffer->GM](../cube_compute_store/DataCopy_L0CToGM.md)、[L0C Buffer->L1 Buffer](../cube_compute_store/DataCopy_L0CToL1.md)、[L0C Buffer->UB](../cube_compute_store/DataCopy_L0CToUB.md)）过程中进行随路格式转换（NZ格式转换为ND格式）时，通过调用该接口设置格式转换的相关配置。
 
 ## 函数原型<a id="zh-cn_topic_0000002516209232_section620mcpsimp"></a>
 
