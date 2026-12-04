@@ -1904,6 +1904,92 @@ class TestCompileOp(unittest.TestCase):
         value = get_value("DT_INT8")
         self.assertEqual(value, 1)
 
+    def test_add_op_param_to_workspace_rank0_shape(self):
+        # issue 1896: a rank-0 (scalar) tensor has an empty shape, reduce() over it
+        # without an initial value used to raise "TypeError: reduce() of empty iterable"
+        op_info = OpInfo(
+            kernel_name="AddRank0_0904bc1781946e62d385bfc6e6f99d97",
+            op_type="AddRank0",
+            inputs=[
+                {
+                    "shape": [],
+                    "ori_shape": [],
+                    "format": "ND",
+                    "ori_format": "ND",
+                    "dtype": "float32",
+                    "range": [(0, None)],
+                    "param_name": "x_in__",
+                }
+            ],
+            outputs=[
+                {
+                    "shape": [],
+                    "ori_shape": [],
+                    "format": "ND",
+                    "ori_format": "ND",
+                    "dtype": "float32",
+                    "range": [(0, None)],
+                    "param_name": "z_out_",
+                }
+            ],
+            attrs=[],
+            impl_mode="high_performance",
+            origin_inputs=[],
+            origin_outputs=[],
+            param_type_dynamic=False,
+            mc2_ctx=[],
+            param_type_list=["required", "required"],
+            init_value_list=[None],
+            output_shape_depend_on_compute=[],
+        )
+
+        tiling_info = TilingInfo()
+        tiling_info.tiling_data_size = 64
+        tiling_info.tiling_key_list = ["1"]
+        tiling_info.tiling_key_data_size = {"1": 96}
+        tiling_info.static_shape_flag = True
+        tiling_info.static_workspace_size = 0
+
+        compile_info = CompileInfo()
+        compile_info.tiling_key_struct_map = {}
+        compile_options = []
+
+        old_source = ""
+        new_source = add_op_param_to_workspace(op_info, tiling_info, old_source, compile_options, compile_info)
+        self.assertNotEqual(new_source, old_source)
+        # a rank-0 tensor holds exactly one element: 1 * 4 bytes, aligned to 32
+        self.assertIn("AscendC::OOMCheckAddrRange(x_in__, 32)", new_source)
+        self.assertIn("AscendC::OOMCheckAddrRange(z_out_, 32)", new_source)
+
+        # normal shapes keep the original behavior
+        op_info.inputs[0]["shape"] = [1024]
+        op_info.outputs[0]["shape"] = [1024]
+        new_source = add_op_param_to_workspace(op_info, tiling_info, old_source, compile_options, compile_info)
+        self.assertIn("AscendC::OOMCheckAddrRange(x_in__, 4096)", new_source)
+        self.assertIn("AscendC::OOMCheckAddrRange(z_out_, 4096)", new_source)
+
+    def test_set_level_1_input_output_dfx_info_rank0_shape(self):
+        # issue 1896: _set_level_1_input_output_dfx_info used to raise
+        # "TypeError: reduce() of empty iterable" for a rank-0 (scalar) tensor
+        op_info = OpInfo(kernel_name="AddRank0_0904bc1781946e62d385bfc6e6f99d97", op_type="AddRank0")
+        DFXSectionGenerator().dfx_info_reset(op_info)
+        z_out = DFXArgInfo("z_out_", DFXParamType.OUTPUT)
+        DFXSectionGenerator().insert_param(z_out)
+
+        param_info = {"param_name": "z_out_", "shape": (), "dtype": "float16"}
+        DFXSectionGenerator()._set_level_1_input_output_dfx_info(param_info)
+        # a rank-0 tensor holds exactly one element: 1 * 2 bytes
+        self.assertEqual(z_out.param_size, 2)
+        self.assertEqual(z_out.param_dim, 0)
+        self.assertEqual(z_out.param_shape, ())
+
+        # normal shapes keep the original behavior
+        param_info = {"param_name": "z_out_", "shape": [2, 3], "dtype": "float32"}
+        DFXSectionGenerator()._set_level_1_input_output_dfx_info(param_info)
+        self.assertEqual(z_out.param_size, 24)
+        self.assertEqual(z_out.param_dim, 2)
+        self.assertEqual(z_out.param_shape, [2, 3])
+
     @mock.patch("os.environ", {"ASCENDC_CCACHE_EXECUTABLE": "/usr/bin/ccache"})
     def test_get_ascendc_compiler_path(self):
         op_info = OpInfo(kernel_name="AddCustom_0904bc1781946e62d385bfc6e6f99d97", op_type="AddCustom")

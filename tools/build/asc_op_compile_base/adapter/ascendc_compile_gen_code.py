@@ -426,7 +426,7 @@ def add_op_param_to_workspace(
                     )
         else:
             if tiling_info.static_shape_flag:
-                input_shape_len = reduce(lambda x, y: x * y, op_param.get("shape")) * INPUT_OUTPUT_DTYPE_LEN.get(
+                input_shape_len = reduce(lambda x, y: x * y, op_param.get("shape"), 1) * INPUT_OUTPUT_DTYPE_LEN.get(
                     op_param.get("dtype")
                 )
                 input_shape_len = math.ceil(input_shape_len)
