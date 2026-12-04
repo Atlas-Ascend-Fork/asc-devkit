@@ -32,21 +32,20 @@
   <tr><td rowspan="1" align="center">样例类型(OpType)</td><td colspan="4" align="center"> philoxrandom </td></tr>
 
   <tr><td rowspan="2" align="center">样例输出</td><td align="center">name</td><td align="center">shape</td><td align="center">data type</td><td align="center">format</td></tr>
-  <tr><td align="center">dst</td><td align="center">[1, 1280]</td><td align="center">float</td><td align="center">ND</td></tr>
+  <tr><td align="center">dst</td><td align="center">[1, 1024]</td><td align="center">float</td><td align="center">ND</td></tr>
 
   <tr><td rowspan="1" align="center">核函数名</td><td colspan="4" align="center">philoxrandom_custom</td></tr>
   </table>
 
 - 样例实现：  
-  本样例中实现的是固定shape为输出dst[1, 1280]的philoxrandom_custom样例。
+  本样例中实现的是固定shape为输出dst[1, 1024]的philoxrandom_custom样例。
 
   - Kernel实现
 
     计算逻辑包含以下步骤：
     1. 在Local Memory（Unified Buffer）中分配输出空间
-    2. 对输出空间进行清零初始化
-    3. 使用PhiloxRandom高阶API生成随机数
-    4. 将生成的随机数从Local Memory搬出到Global Memory
+    2. 使用PhiloxRandom高阶API生成随机数
+    3. 将生成的随机数从Local Memory搬出到Global Memory
 
   - 调用实现  
     使用内核调用符<<<>>>调用核函数。
