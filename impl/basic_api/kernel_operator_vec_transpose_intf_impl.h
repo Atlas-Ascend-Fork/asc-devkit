@@ -88,12 +88,12 @@ __aicore__ inline void CheckTransDataTo5HDParams(const TransDataTo5HDParams& nch
             (nchwconvParams.dstHighHalf == false),
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR, "Failed to check dstHighHalf in TransDataTo5HD with TransDataTo5HDParams, "
-                              "dstHighHalf is only valid for int8_t / uint8_t dtype.\n"));
+                              "dstHighHalf is only valid for int8_t / uint8_t dtype."));
         ASCENDC_DEBUG_ASSERT(
             (nchwconvParams.srcHighHalf == false),
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR, "Failed to check srcHighHalf in TransDataTo5HD with TransDataTo5HDParams, "
-                              "srcHighHalf is only valid for int8_t / uint8_t dtype.\n"));
+                              "srcHighHalf is only valid for int8_t / uint8_t dtype."));
     }
     CheckValueRange<int32_t>(
         nchwconvParams.repeatTimes, 0, 255, "repeatTimes", "TransDataTo5HD with TransDataTo5HDParams");
@@ -193,13 +193,13 @@ __aicore__ inline void TransDataTo5HD(
             (dstAddr % ONE_BLK_SIZE == 0), KERNEL_LOG_INTERNAL(
                                                KERNEL_ERROR,
                                                "Failed to check dst tensor address list alignment in TransDataTo5HD, "
-                                               "it should be 32B aligned, current dstAddr is %llu (list index %d).\n",
+                                               "it should be 32B aligned, current dstAddr is %llu (list index %d).",
                                                static_cast<unsigned long long>(dstAddr), static_cast<int>(i)));
         ASCENDC_DEBUG_ASSERT(
             (srcAddr % ONE_BLK_SIZE == 0), KERNEL_LOG_INTERNAL(
                                                KERNEL_ERROR,
                                                "Failed to check src tensor address list alignment in TransDataTo5HD, "
-                                               "it should be 32B aligned, current srcAddr is %llu (list index %d).\n",
+                                               "it should be 32B aligned, current srcAddr is %llu (list index %d).",
                                                static_cast<unsigned long long>(srcAddr), static_cast<int>(i)));
     }
 #endif

@@ -86,7 +86,10 @@ __aicore__ inline void VecDupLevel0Template(
         maskArrayStruct = *(reinterpret_cast<const BasicAPIMaskStruct*>(maskArray));
     } else {
         ASCENDC_ASSERT(maskArray == nullptr, {
-            KERNEL_LOG(KERNEL_ERROR, "maskArray must be nullptr when isMaskBitMode is false.");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Expected maskArray == nullptr in count mask mode, got maskArray != nullptr: %d, isMaskBitMode: %d",
+                static_cast<int>(maskArray != nullptr), static_cast<int>(isMaskBitMode));
         });
     }
     __ubuf__ uint64_t* maskBuf = nullptr;
@@ -104,7 +107,11 @@ __aicore__ inline void VecDupLevel0Template(
     } else {
         if constexpr (isMaskBitMode) {
             if constexpr (SupportBytes<T, 1>()) {
-                ASCENDC_ASSERT(isSetMask, { KERNEL_LOG(KERNEL_ERROR, "mask must be set when sizeof(T) is 1."); });
+                ASCENDC_ASSERT(isSetMask, {
+                    KERNEL_LOG(
+                        KERNEL_ERROR, "Duplicate requires isSetMask=true for 1-byte elements, got isSetMask=%d",
+                        static_cast<int>(isSetMask));
+                });
                 auto eventIDV2S = GetTPipePtr()->FetchEventID(HardEvent::V_S);
                 SetFlag<HardEvent::V_S>(eventIDV2S);
                 WaitFlag<HardEvent::V_S>(eventIDV2S);

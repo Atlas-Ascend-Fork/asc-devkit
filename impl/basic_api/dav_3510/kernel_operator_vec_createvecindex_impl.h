@@ -86,7 +86,10 @@ __aicore__ inline void VecCreateVecIndexLevel0Template(
         maskArrayStruct = *(reinterpret_cast<const BasicAPIMaskStruct*>(maskArray));
     } else {
         ASCENDC_ASSERT(maskArray == nullptr, {
-            KERNEL_LOG(KERNEL_ERROR, "maskArray must be nullptr when isMaskBitMode is false.");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Expected maskArray == nullptr in count mask mode, got maskArray != nullptr: %d, isMaskBitMode: %d",
+                static_cast<int>(maskArray != nullptr), static_cast<int>(isMaskBitMode));
         });
     }
 

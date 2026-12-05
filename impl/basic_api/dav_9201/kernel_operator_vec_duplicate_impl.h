@@ -78,8 +78,11 @@ __aicore__ inline void VecDupLevel0Template(
 {
     BasicAPIMaskStruct maskArrayStruct;
     if constexpr (isMaskBitMode) {
-        ASCENDC_ASSERT(
-            maskCount == 0, { KERNEL_LOG(KERNEL_ERROR, "maskCount must be 0 when isMaskBitMode is true."); });
+        ASCENDC_ASSERT(maskCount == 0, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "maskCount must be 0 in bit mask mode, got %llu",
+                static_cast<unsigned long long>(maskCount));
+        });
         maskArrayStruct = *(reinterpret_cast<const BasicAPIMaskStruct*>(maskArray));
     } else {
         ASCENDC_ASSERT(maskArray == nullptr, {
@@ -396,8 +399,8 @@ __aicore__ inline void InterleaveImpl(
     uint64_t src1Addr = reinterpret_cast<uint64_t>(src1Local);
     ASCENDC_ASSERT((dst0Addr != dst1Addr), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Interleave does not support dst0 tensor and "
-                          "dst1 tensor having same addr!");
+            KERNEL_ERROR, "Interleave requires dst0Addr != dst1Addr, got dst0Addr=0x%llx and dst1Addr=0x%llx",
+            static_cast<unsigned long long>(dst0Addr), static_cast<unsigned long long>(dst1Addr));
     });
     ASCENDC_ASSERT(
         ((calCountBytes <= oneRepeatVecLen) ||

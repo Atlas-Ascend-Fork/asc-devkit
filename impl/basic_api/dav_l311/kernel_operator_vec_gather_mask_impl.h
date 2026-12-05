@@ -28,7 +28,10 @@ __aicore__ inline void GatherMaskCal(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ uint16_t* src1, const bool reduceMode, const uint32_t mask,
     const GatherMaskParams& reducev2Params, uint64_t& rsvdCnt)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported data type in gatherMask"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "GatherMask does not support the supplied types. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T>
@@ -36,7 +39,10 @@ __aicore__ inline void GatherMaskCal(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ uint32_t* src1, const bool reduceMode, const uint32_t mask,
     const GatherMaskParams& reducev2Params, uint64_t& rsvdCnt)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported data type in gatherMask"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "GatherMask does not support the supplied types. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 __aicore__ inline int64_t GetGatherMaskRemainCountImpl()
