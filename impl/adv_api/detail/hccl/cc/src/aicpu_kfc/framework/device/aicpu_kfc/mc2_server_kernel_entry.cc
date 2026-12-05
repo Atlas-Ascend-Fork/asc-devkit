@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <cstdint>
+#include "ub_operator_scope.h"
 #include "mc2_server_stage_timing.h"
 #include "mc2_server_debug_config.h"
 
@@ -54,6 +55,7 @@ extern "C" __attribute__((visibility("default"))) uint32_t Mc2ServerKernel(void*
         (config & Mc2ServerDebugConfig::BINARY_REPLAY_FLAG) != 0,
         Mc2ServerStageTiming::Context() != reinterpret_cast<uintptr_t>(ctx));
     Mc2ServerStageTiming::Start(mode == 4, reinterpret_cast<uintptr_t>(ctx));
+    UbOperatorScope scope(ctx != nullptr);
     const uint32_t status = Mc2ServerKernelBody(args);
     // Both protocol paths return from CommKfcDispatcher::Run before reporting.
     // The message loop and all three measured intervals have ended here.
