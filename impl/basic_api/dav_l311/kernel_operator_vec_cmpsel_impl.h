@@ -420,7 +420,9 @@ typename std::enable_if_t<
     !std::is_same<T, float>::
         value> __aicore__ inline VcmpvImpl(__ubuf__ U* dst, __ubuf__ T* src0, __ubuf__ T* src1, CMPMODE cmpMode, const uint64_t mask, uint16_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "Compare does not support the supplied types. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T, typename U, bool isSetMask = true>
@@ -539,7 +541,9 @@ typename std::enable_if_t<
     !std::is_same<T, float>::
         value> __aicore__ inline VcmpvImpl(__ubuf__ U* dst, __ubuf__ T* src0, __ubuf__ T* src1, CMPMODE cmpMode, const uint64_t mask[2], uint16_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "Compare does not support the supplied types. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T, typename U, bool isSetMask = true>
@@ -1041,7 +1045,10 @@ typename std::enable_if_t<
     !std::is_same<T, float>::
         value> __aicore__ inline VcmpvsImpl(__ubuf__ U* dst, __ubuf__ T* src0, const T src1Scalar, CMPMODE cmpMode, const uint32_t count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "CompareScalar does not support the supplied types. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename U, typename T>
@@ -1163,7 +1170,9 @@ typename std::enable_if_t<
     !std::is_same<T, float>::
         value> __aicore__ inline VselImpl(__ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, __ubuf__ T* src1, SELMODE selMode, uint32_t count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "Select does not support the supplied types. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T, typename U>

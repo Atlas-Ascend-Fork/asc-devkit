@@ -186,7 +186,7 @@ __aicore__ inline void Compare(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed "
-            "to check count in Compare, count * sizeof(T) must be divisible by 256, current count value is %u.\n",
+            "to check count in Compare, count * sizeof(T) must be divisible by 256, current count value is %u.",
             count));
 #endif
 #ifdef __MSTX_DFX_REPORT__
@@ -405,7 +405,7 @@ __aicore__ inline void Compares(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed "
-            "to check count in Compares, count * sizeof(T) must be divisible by 256, current count value is %u.\n",
+            "to check count in Compares, count * sizeof(T) must be divisible by 256, current count value is %u.",
             count));
 #endif
 #ifdef __MSTX_DFX_REPORT__
@@ -431,7 +431,7 @@ __aicore__ inline void CompareScalar(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed "
-            "to check count in CompareScalar, count * sizeof(T) must be divisible by 256, current count value is %u.\n",
+            "to check count in CompareScalar, count * sizeof(T) must be divisible by 256, current count value is %u.",
             count));
 #endif
 #ifdef __MSTX_DFX_REPORT__
