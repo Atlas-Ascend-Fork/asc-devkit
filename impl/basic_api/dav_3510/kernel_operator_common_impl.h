@@ -63,16 +63,27 @@ __aicore__ inline GM_ADDR GetUserWorkspace(GM_ADDR workspace)
 #endif
 }
 
+// Indexed by the public atomic_type_t values; encodings follow store atomic v2.
+constexpr uint16_t STORE_ATOMIC_TYPES_3510[] = {0, 5, 4, 9, 1, 10, 7};
+constexpr uint64_t STORE_ATOMIC_TYPE_MASK_3510 = 0xf;
+constexpr uint64_t STORE_ATOMIC_OP_MASK_3510 = 0x3;
+constexpr uint64_t STORE_ATOMIC_OP_BIT_3510 = 4;
+constexpr uint16_t STORE_ATOMIC_SUM_3510 = 2;
+
 __aicore__ inline int64_t GetStoreAtomicConfigImpl() { return get_st_atomic_cfg(); }
 
 __aicore__ inline void GetStoreAtomicConfigImpl(uint16_t& atomicType, uint16_t& atomicOp)
 {
-    int64_t stAtomic = get_st_atomic_cfg();
-    constexpr uint64_t typeMask = 0x7;
-    constexpr uint64_t opBit = 4;
-    constexpr uint64_t opMask = 0x3;
-    atomicType = (static_cast<uint64_t>(stAtomic) & typeMask);
-    atomicOp = ((static_cast<uint64_t>(stAtomic) >> opBit) & opMask);
+    const uint64_t config = static_cast<uint64_t>(get_st_atomic_cfg());
+    atomicType = config & STORE_ATOMIC_TYPE_MASK_3510;
+    for (uint16_t type = 0; type < sizeof(STORE_ATOMIC_TYPES_3510) / sizeof(STORE_ATOMIC_TYPES_3510[0]); ++type) {
+        if (atomicType == STORE_ATOMIC_TYPES_3510[type]) {
+            atomicType = type;
+            break;
+        }
+    }
+    const uint16_t nativeOp = (config >> STORE_ATOMIC_OP_BIT_3510) & STORE_ATOMIC_OP_MASK_3510;
+    atomicOp = nativeOp == STORE_ATOMIC_SUM_3510 ? static_cast<uint16_t>(atomic_op_t::ATOMIC_SUM) : nativeOp;
 }
 
 __aicore__ inline void CheckLocalMemoryIAImpl(const CheckLocalMemoryIAParam& checkParams)
@@ -84,7 +95,14 @@ __aicore__ inline void CheckLocalMemoryIAImpl(const CheckLocalMemoryIAParam& che
 template <atomic_type_t type, atomic_op_t op>
 __aicore__ inline void SetStoreAtomicConfigImpl()
 {
-    set_st_atomic_cfg(type, op);
+    static_assert(
+        type >= atomic_type_t::ATOMIC_NONE && type <= atomic_type_t::ATOMIC_BF16, "Unsupported store atomic data type");
+    static_assert(op == atomic_op_t::ATOMIC_SUM, "Only atomic sum is supported");
+    constexpr uint64_t config = type == atomic_type_t::ATOMIC_NONE ?
+                                    0 :
+                                    STORE_ATOMIC_TYPES_3510[static_cast<uint16_t>(type)] |
+                                        (static_cast<uint64_t>(STORE_ATOMIC_SUM_3510) << STORE_ATOMIC_OP_BIT_3510);
+    set_st_atomic_cfg(config);
 }
 
 template <int8_t startBit, int8_t endBit>

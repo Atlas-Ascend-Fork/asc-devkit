@@ -13,6 +13,14 @@
 #include "stub_fun.h"
 #include "c_api/defs/enum.h"
 
+// CPU-only fallback; behavior tests replace this intrinsic with a recording double.
+template <typename T>
+inline void st_atomic(T value, T* address)
+{
+    (void)value;
+    (void)address;
+}
+
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
 struct E6m2VectorDatamoveStubState {
     uint32_t load_count = 0;

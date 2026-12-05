@@ -70,6 +70,9 @@ enum class AtomicOp { ATOMIC_SUM = 0 };
 template <AtomicDtype type, AtomicOp op>
 __aicore__ inline void SetStoreAtomicConfig();
 
+template <AtomicDtype type, AtomicOp op, typename T>
+__aicore__ inline void SetStoreAtomicConfig(__gm__ T* address, T value);
+
 __aicore__ inline void GetStoreAtomicConfig(uint16_t& atomicType, uint16_t& atomicOp);
 
 __aicore__ inline void CheckLocalMemoryIA(const CheckLocalMemoryIAParam& checkParams);

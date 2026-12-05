@@ -1,13 +1,10 @@
 ---
 okftype: reference.api
-description: "设置标量原子操作的启用位与操作类型：type指定参与原子操作的数据类型编码，op指定原子操作类型（当前仅支持求和）；仅Atlas A2、Atlas A3系列产品生效，使用后建议用asc_disable_dma_atomic清空原子操作状态。"
+description: "设置标量原子操作的数据类型和求和操作类型；两参数原型仅配置状态，四参数重载同时将value原子累加到address指向的GM元素。支持float、half、int16_t、int32_t、int8_t和bfloat16_t，仅支持Atlas A2、Atlas A3系列产品，type需匹配操作数类型，不影响数据搬运原子状态。"
 tag:
   - roles: [data_movement_configuration]
   - traits: [atomic]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_disable_dma_atomic.md
-    kind: related
-    condition: "使用完成后建议调用它清空原子操作状态，避免影响后续指令"
   - path: docs/zh/api/SIMD-API/c_api/atomic/scalar_atomic/asc_get_store_atomic_config.md
     kind: related
     condition: "示例中用于回读并校验本接口写入的配置值"
@@ -50,14 +47,30 @@ version_changes:
 
 头文件路径为：`"c_api/atomic/scalar_atomic.h"`。
 
-设置原子操作启用位与原子操作类型的值。
+设置原子操作启用位与原子操作类型的值。带address和value参数的重载还会对指定GM地址执行一次标量原子操作。
 
 ## 函数原型
 
-```c
+```cpp
 __aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type,
                                                       uint16_t op)
+
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
+                                                      __gm__ float* address, float value);
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
+                                                      __gm__ half* address, half value);
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
+                                                      __gm__ int16_t* address, int16_t value);
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
+                                                      __gm__ int32_t* address, int32_t value);
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
+                                                      __gm__ int8_t* address, int8_t value);
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
+                                                      __gm__ bfloat16_t* address, bfloat16_t value);
 ```
+
+> [!CAUTION]注意
+> 仅设置原子操作启用位与原子操作类型，无法单独起到标量原子操作的效果。要在指定GM地址上执行标量原子操作，需要调用带type、op、address和value四个参数的函数原型，并根据address和value的数据类型选择对应重载。
 
 ## 参数说明
 
@@ -67,6 +80,12 @@ __aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type,
 | :----- | :------- | :------- |
 | type | 输入 | 原子操作启用位。<br>0：无原子操作。<br>1：开启原子操作，进行原子操作的数据类型为float。<br>2：开启原子操作，进行原子操作的数据类型为half。<br>3：开启原子操作，进行原子操作的数据类型为int16_t。<br>4：开启原子操作，进行原子操作的数据类型为int32_t。<br>5：开启原子操作，进行原子操作的数据类型为int8_t。<br>6：开启原子操作，进行原子操作的数据类型为bfloat16_t。 |
 | op | 输入 | 原子操作类型。<br>0：求和操作。 |
+| address | 输入/输出 | 标量原子操作的GM地址。 |
+| value | 输入 | 标量原子加操作的值，类型需与address指向的数据类型一致。 |
+
+## 数据类型
+
+支持float、half、int16_t、int32_t、int8_t和bfloat16_t。
 
 ## 返回值说明
 
@@ -78,89 +97,68 @@ PIPE_S
 
 ## 约束说明
 
-- 使用完成后，建议通过[asc_disable_dma_atomic](../datamove_atomic/asc_disable_dma_atomic.md)清空原子操作的状态，以免影响后续相关指令功能。
 - 该指令执行前不会对GM的数据做清零操作，开发者需在需要时手动添加清零操作。
+- address、value的数据类型必须与type所对应的数据类型一致，否则标量原子操作后的值不符合预期。
 
 ## 调用示例
 
-将以下代码保存为`example.asc`后，执行如下编译运行命令：
+将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="A3,910b" id9 -->
-以[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，编译运行命令如下：
+<!-- npu="A3,910b" id8 -->
+以Atlas A2系列产品和Atlas A3系列产品为例（对应NPU架构为`dav-2201`），使用三个核对同一个GM元素执行标量原子加操作，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-2201 && ./main
 ```
-<!-- end id9 -->
+<!-- end id8 -->
 
 ```cpp
-#include <cstdint>
-#include <iostream>
-#include <vector>
-#include "c_api/asc_simd.h"
+#include <cmath>
+#include <cstdio>
 #include "acl/acl.h"
+#include "c_api/asc_simd.h"
 
 namespace {
-constexpr uint32_t ELEMENTS = 64;
-constexpr uint32_t BYTES = ELEMENTS * sizeof(int32_t);
-
-template <typename T>
-void PrintData(const char* label, const std::vector<T>& data)
-{
-    std::cout << label << ":";
-    const size_t count = data.size() < 8 ? data.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
-    std::cout << std::endl;
+constexpr uint32_t BLOCK_NUM = 3;
+constexpr float INITIAL_VALUE = 10.0f;
+constexpr float ADD_VALUE = 4.1f;
+constexpr float TOLERANCE = 0.001f;
 }
 
-__global__ __vector__ void AscSetStoreAtomicConfigV1Kernel(__gm__ int32_t* output, __gm__ int32_t* input,
-    __gm__ uint64_t* raw_config)
+__global__ __vector__ void ScalarAtomicKernel(__gm__ float* output)
 {
     asc_init();
-    // 开启float类型的原子求和操作，再读取原子配置寄存器的原始值。
-    asc_set_store_atomic_config_v1(1, 0);
-    asc_store_atomic_config config;
+    asc_store_atomic_config config{};
     asc_get_store_atomic_config(config);
-    raw_config[0] = config.config;
-    asc_dcci_single(raw_config);
-    asc_sync_data_barrier(mem_dsb_t::DSB_DDR);
-    asc_disable_dma_atomic();
+    asc_set_store_atomic_config_v1(1, 0, output, ADD_VALUE);
+    asc_get_store_atomic_config(config);
 }
-
-} // namespace
 
 int main()
 {
-    std::vector<int32_t> input(ELEMENTS), output(ELEMENTS, 10), golden(ELEMENTS);
-    for (uint32_t i = 0; i < ELEMENTS; ++i) {
-        input[i] = static_cast<int32_t>(i % 8 + 1);
-        golden[i] = 10;
-    }
     aclInit(nullptr);
-    aclrtSetDevice(0);
-    int32_t *input_device = nullptr, *output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&input_device), BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
-    uint64_t* config_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&config_device), sizeof(uint64_t), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, BYTES, input.data(), BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(output_device, BYTES, output.data(), BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
-    AscSetStoreAtomicConfigV1Kernel<<<1, 0>>>(output_device, input_device, config_device);
-    aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), BYTES, output_device, BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
-    std::vector<uint64_t> raw_config(1);
-    aclrtMemcpy(raw_config.data(), sizeof(uint64_t), config_device, sizeof(uint64_t), ACL_MEMCPY_DEVICE_TO_HOST);
-    PrintData("Input", input);
-    PrintData("Output", output);
-    PrintData("Golden", golden);
-    PrintData("Raw atomic config", raw_config);
-    aclrtFree(config_device);
-    bool passed = output == golden && (raw_config[0] == 1);
-    std::cout << (passed ? "[Success] asc_get_store_atomic_config passed." : "[Failed] asc_get_store_atomic_config failed.") << std::endl;
-    aclrtFree(input_device);
-    aclrtFree(output_device);
-    aclrtResetDevice(0);
+    constexpr int32_t DEVICE_ID = 0;
+    aclrtSetDevice(DEVICE_ID);
+    aclrtStream stream = nullptr;
+    aclrtCreateStream(&stream);
+
+    float output = INITIAL_VALUE;
+    float* outputDevice = nullptr;
+    aclrtMalloc(reinterpret_cast<void**>(&outputDevice), sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(outputDevice, sizeof(float), &output, sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
+
+    // 三个核分别向同一个GM元素原子累加ADD_VALUE。
+    ScalarAtomicKernel<<<BLOCK_NUM, nullptr, stream>>>(outputDevice);
+    aclrtSynchronizeStream(stream);
+    aclrtMemcpy(&output, sizeof(float), outputDevice, sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
+
+    const float expected = INITIAL_VALUE + BLOCK_NUM * ADD_VALUE;
+    const bool passed = std::fabs(output - expected) < TOLERANCE;
+    std::printf("output=%f, expected=%f, %s\n", output, expected, passed ? "PASS" : "FAIL");
+
+    aclrtFree(outputDevice);
+    aclrtDestroyStream(stream);
+    aclrtResetDevice(DEVICE_ID);
     aclFinalize();
     return passed ? 0 : 1;
 }

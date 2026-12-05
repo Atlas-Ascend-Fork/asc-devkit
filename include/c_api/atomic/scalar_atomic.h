@@ -639,16 +639,97 @@ __aicore__ inline uint64_t asc_atomic_dec(__gm__ uint64_t* address, uint64_t val
 
 /**
  * @ingroup simd_c_api.atomic.scalar_atomic
- * @brief Sets the atomic-operation enable bit and the atomic-operation type for subsequent store atomics on A2/A3
- * generation products.
+ * @brief Sets the scalar atomic enable/data type and operation type on A2/A3 products; this overload only configures
+ * the state and does not perform a scalar atomic operation.
  *
  * @override_id asc_set_store_atomic_config_v1__u16_u16
  * @archs 2201
  * @param [in] type Atomic-operation enable and data type: 0 none, 1 float, 2 half, 3 int16_t, 4 int32_t, 5 int8_t, 6
  * bfloat16_t.
- * @param [in] op Atomic-operation kind; 0 selects the sum operation.
+ * @param [in] op Atomic-operation kind; 0 selects summation.
  */
 __aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op);
+/**
+ * @ingroup simd_c_api.atomic.scalar_atomic
+ * @brief Configures the scalar atomic operation and atomically adds a float scalar to the addressed Global Memory
+ * element on A2/A3 products.
+ *
+ * @override_id asc_set_store_atomic_config_v1__u16_u16_PGf32_f32
+ * @archs 2201
+ * @param [in] type Atomic data type selector; must select float to match address and value.
+ * @param [in] op Atomic-operation kind; 0 selects summation.
+ * @param [in,out] address Address of the float element in Global Memory updated atomically.
+ * @param [in] value float scalar added atomically to the addressed element.
+ */
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op, __gm__ float* address, float value);
+/**
+ * @ingroup simd_c_api.atomic.scalar_atomic
+ * @brief Configures the scalar atomic operation and atomically adds a half scalar to the addressed Global Memory
+ * element on A2/A3 products.
+ *
+ * @override_id asc_set_store_atomic_config_v1__u16_u16_PGf16_f16
+ * @archs 2201
+ * @param [in] type Atomic data type selector; must select half to match address and value.
+ * @param [in] op Atomic-operation kind; 0 selects summation.
+ * @param [in,out] address Address of the half element in Global Memory updated atomically.
+ * @param [in] value half scalar added atomically to the addressed element.
+ */
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op, __gm__ half* address, half value);
+/**
+ * @ingroup simd_c_api.atomic.scalar_atomic
+ * @brief Configures the scalar atomic operation and atomically adds a int16_t scalar to the addressed Global Memory
+ * element on A2/A3 products.
+ *
+ * @override_id asc_set_store_atomic_config_v1__u16_u16_PGi16_i16
+ * @archs 2201
+ * @param [in] type Atomic data type selector; must select int16_t to match address and value.
+ * @param [in] op Atomic-operation kind; 0 selects summation.
+ * @param [in,out] address Address of the int16_t element in Global Memory updated atomically.
+ * @param [in] value int16_t scalar added atomically to the addressed element.
+ */
+__aicore__ inline void asc_set_store_atomic_config_v1(
+    uint16_t type, uint16_t op, __gm__ int16_t* address, int16_t value);
+/**
+ * @ingroup simd_c_api.atomic.scalar_atomic
+ * @brief Configures the scalar atomic operation and atomically adds a int32_t scalar to the addressed Global Memory
+ * element on A2/A3 products.
+ *
+ * @override_id asc_set_store_atomic_config_v1__u16_u16_PGi32_i32
+ * @archs 2201
+ * @param [in] type Atomic data type selector; must select int32_t to match address and value.
+ * @param [in] op Atomic-operation kind; 0 selects summation.
+ * @param [in,out] address Address of the int32_t element in Global Memory updated atomically.
+ * @param [in] value int32_t scalar added atomically to the addressed element.
+ */
+__aicore__ inline void asc_set_store_atomic_config_v1(
+    uint16_t type, uint16_t op, __gm__ int32_t* address, int32_t value);
+/**
+ * @ingroup simd_c_api.atomic.scalar_atomic
+ * @brief Configures the scalar atomic operation and atomically adds a int8_t scalar to the addressed Global Memory
+ * element on A2/A3 products.
+ *
+ * @override_id asc_set_store_atomic_config_v1__u16_u16_PGi8_i8
+ * @archs 2201
+ * @param [in] type Atomic data type selector; must select int8_t to match address and value.
+ * @param [in] op Atomic-operation kind; 0 selects summation.
+ * @param [in,out] address Address of the int8_t element in Global Memory updated atomically.
+ * @param [in] value int8_t scalar added atomically to the addressed element.
+ */
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op, __gm__ int8_t* address, int8_t value);
+/**
+ * @ingroup simd_c_api.atomic.scalar_atomic
+ * @brief Configures the scalar atomic operation and atomically adds a bfloat16_t scalar to the addressed Global Memory
+ * element on A2/A3 products.
+ *
+ * @override_id asc_set_store_atomic_config_v1__u16_u16_PGbf16_bf16
+ * @archs 2201
+ * @param [in] type Atomic data type selector; must select bfloat16_t to match address and value.
+ * @param [in] op Atomic-operation kind; 0 selects summation.
+ * @param [in,out] address Address of the bfloat16_t element in Global Memory updated atomically.
+ * @param [in] value bfloat16_t scalar added atomically to the addressed element.
+ */
+__aicore__ inline void asc_set_store_atomic_config_v1(
+    uint16_t type, uint16_t op, __gm__ bfloat16_t* address, bfloat16_t value);
 
 /**
  * @ingroup simd_c_api.atomic.scalar_atomic

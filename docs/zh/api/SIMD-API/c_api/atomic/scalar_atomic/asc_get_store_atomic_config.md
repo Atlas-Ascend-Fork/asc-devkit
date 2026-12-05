@@ -133,7 +133,6 @@ __global__ __vector__ void AscGetStoreAtomicConfigKernel(__gm__ int32_t* output,
     raw_config[0] = config.config;
     asc_dcci_single(raw_config);
     asc_sync_data_barrier(mem_dsb_t::DSB_DDR);
-    asc_disable_dma_atomic();
 }
 
 } // namespace

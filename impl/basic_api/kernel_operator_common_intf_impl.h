@@ -213,6 +213,22 @@ __aicore__ inline void SetStoreAtomicConfig()
     SetStoreAtomicConfigImpl<static_cast<atomic_type_t>(type), static_cast<atomic_op_t>(op)>();
 }
 
+template <AtomicDtype type, AtomicOp op, typename T>
+__aicore__ inline void SetStoreAtomicConfig(__gm__ T* address, T value)
+{
+    SetStoreAtomicConfig<type, op>();
+    if constexpr (Std::is_same<T, bfloat16_t>::value) {
+        union Bfloat16AtomicValue {
+            bfloat16_t bf16;
+            int16_t bits;
+        } atomicValue;
+        atomicValue.bf16 = value;
+        st_atomic(atomicValue.bits, (__gm__ int16_t*)address);
+    } else {
+        st_atomic(value, address);
+    }
+}
+
 __aicore__ inline int64_t GetStoreAtomicConfig() { return GetStoreAtomicConfigImpl(); }
 
 __aicore__ inline void GetStoreAtomicConfig(uint16_t& atomicType, uint16_t& atomicOp)

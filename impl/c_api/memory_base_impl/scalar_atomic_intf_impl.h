@@ -32,6 +32,34 @@ __aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op
     set_st_atomic_cfg(config);
 }
 
+#define ASC_DEFINE_STORE_ATOMIC_CONFIG_OVERLOAD(TYPE)                 \
+    __aicore__ inline void asc_set_store_atomic_config_v1(            \
+        uint16_t type, uint16_t op, __gm__ TYPE* address, TYPE value) \
+    {                                                                 \
+        asc_set_store_atomic_config_v1(type, op);                     \
+        st_atomic(value, address);                                    \
+    }
+
+ASC_DEFINE_STORE_ATOMIC_CONFIG_OVERLOAD(float)
+ASC_DEFINE_STORE_ATOMIC_CONFIG_OVERLOAD(half)
+ASC_DEFINE_STORE_ATOMIC_CONFIG_OVERLOAD(int16_t)
+ASC_DEFINE_STORE_ATOMIC_CONFIG_OVERLOAD(int32_t)
+ASC_DEFINE_STORE_ATOMIC_CONFIG_OVERLOAD(int8_t)
+
+__aicore__ inline void asc_set_store_atomic_config_v1(
+    uint16_t type, uint16_t op, __gm__ bfloat16_t* address, bfloat16_t value)
+{
+    asc_set_store_atomic_config_v1(type, op);
+    union Bfloat16AtomicValue {
+        bfloat16_t bf16;
+        int16_t bits;
+    } atomicValue;
+    atomicValue.bf16 = value;
+    st_atomic(atomicValue.bits, (__gm__ int16_t*)address);
+}
+
+#undef ASC_DEFINE_STORE_ATOMIC_CONFIG_OVERLOAD
+
 #endif
 
 #if defined(UNDEF_ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS_ASCENDC)
