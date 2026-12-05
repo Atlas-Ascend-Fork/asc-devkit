@@ -30,7 +30,9 @@ __aicore__ inline GroupBarrier<pipeMode>::GroupBarrier(
     if ASCEND_IS_AIV {
         ASCENDC_DEBUG_ASSERT(
             (pipeMode == PipeMode::MTE3_MODE),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "Currently GroupBarrier only support PipeMode::MTE3_MODE"));
+            KERNEL_LOG_INTERNAL(
+                KERNEL_ERROR, "GroupBarrier only supports PipeMode::MTE3_MODE; current pipeMode is %u",
+                static_cast<uint32_t>(pipeMode)));
         ASCENDC_DEBUG_ASSERT(
             (arriveSizeIn > 0),
             KERNEL_LOG_INTERNAL(KERNEL_ERROR, "arriveSizeIn is %u, which should be larger than 0", arriveSizeIn));
@@ -38,13 +40,13 @@ __aicore__ inline GroupBarrier<pipeMode>::GroupBarrier(
             (waitSizeIn > 0),
             KERNEL_LOG_INTERNAL(KERNEL_ERROR, "waitSizeIn is %u, which should be larger than 0", waitSizeIn));
         ASCENDC_DEBUG_ASSERT(
-            (waitSizeIn <= GetBlockNum()),
-            KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR, "waitSizeIn %u is larger than max waitSize is %lld \n", waitSizeIn, GetBlockNum()));
+            (waitSizeIn <= GetBlockNum()), KERNEL_LOG_INTERNAL(
+                                               KERNEL_ERROR, "waitSizeIn (%u) exceeds block count (%lld) \n",
+                                               waitSizeIn, static_cast<long long>(GetBlockNum())));
         ASCENDC_DEBUG_ASSERT(
-            (arriveSizeIn <= GetBlockNum()),
-            KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR, "waitSize is %u is larger than max arriveSize is %lld \n", arriveSizeIn, GetBlockNum()));
+            (arriveSizeIn <= GetBlockNum()), KERNEL_LOG_INTERNAL(
+                                                 KERNEL_ERROR, "arriveSizeIn (%u) exceeds block count (%lld) \n",
+                                                 arriveSizeIn, static_cast<long long>(GetBlockNum())));
         this->barrierInfoArrive = reinterpret_cast<__gm__ BarrierInfo*>(groupWorkspace);
         this->barrierInfoWait = reinterpret_cast<__gm__ BarrierInfo*>(groupWorkspace + BARRIER_SIZE);
         this->arriveSize = arriveSizeIn;
@@ -119,8 +121,9 @@ __aicore__ inline uint64_t GroupBarrier<pipeMode>::GetWorkspaceLen()
             (waitSize <= GetBlockNum()),
             KERNEL_LOG_INTERNAL(KERNEL_ERROR, "waitSize is %u, max waitSize is %lld \n", waitSize, GetBlockNum()));
         ASCENDC_DEBUG_ASSERT(
-            (arriveSize <= GetBlockNum()),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "waitSize is %u, max waitSize is %lld \n", arriveSize, GetBlockNum()));
+            (arriveSize <= GetBlockNum()), KERNEL_LOG_INTERNAL(
+                                               KERNEL_ERROR, "arriveSize (%u) exceeds block count (%lld) \n",
+                                               arriveSize, static_cast<long long>(GetBlockNum())));
         return (arriveSize > waitSize) ? arriveSize * CACHE_LINE_LEN : waitSize * CACHE_LINE_LEN;
     }
 }

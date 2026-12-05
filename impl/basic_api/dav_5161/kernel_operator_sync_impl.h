@@ -22,6 +22,7 @@
 
 #ifndef ASCENDC_MODULE_OPERATOR_SYNC_IMPL_H
 #define ASCENDC_MODULE_OPERATOR_SYNC_IMPL_H
+#include "../kernel_log.h"
 #include "../utils/kernel_utils_constants.h"
 
 namespace AscendC {
@@ -53,17 +54,17 @@ __aicore__ inline void SyncAllImpl()
 template <uint8_t modeId, pipe_t pipe>
 __aicore__ inline void NotifyEventImpl(uint16_t flagId)
 {
-    ASCENDC_ASSERT((false), "NotifyEvent is not supported!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "NotifyEvent is not supported!"); });
 }
 
 template <uint8_t modeId = 0, pipe_t pipe = PIPE_S>
 __aicore__ inline void WaitEventImpl(uint16_t flagId)
 {
-    ASCENDC_ASSERT((false), "WaitEvent is not supported!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "WaitEvent is not supported!"); });
 }
 __aicore__ inline void SetSyncBaseAddrImpl(uint64_t config)
 {
-    ASCENDC_ASSERT((false), "SetSyncBaseAddr is not supported!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "SetSyncBaseAddr is not supported!"); });
 }
 
 __aicore__ inline void SetSyncBaseAddr(uint64_t config) { SetSyncBaseAddrImpl(config); }

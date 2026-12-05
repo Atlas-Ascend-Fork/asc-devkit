@@ -20,6 +20,7 @@
 #endif
 #ifndef ASCENDC_MODULE_OPERATOR_COMMON_IMPL_H
 #define ASCENDC_MODULE_OPERATOR_COMMON_IMPL_H
+#include "../kernel_log.h"
 #include "../kernel_utils.h"
 #include "../../../include/basic_api/kernel_struct_mm.h"
 #include "../../../include/basic_api/kernel_operator_swap_mem_intf.h"
@@ -92,7 +93,7 @@ __aicore__ inline void NotifyEventImpl(uint16_t flagId)
 template <uint8_t modeId, pipe_t pipe>
 __aicore__ inline void WaitEventImpl(uint16_t flagId)
 {
-    ASCENDC_ASSERT((false), "CrossCoreWaitFlag is not supported on current device");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "CrossCoreWaitFlag is not supported on current device"); });
 }
 
 template <atomic_type_t type, atomic_op_t op>

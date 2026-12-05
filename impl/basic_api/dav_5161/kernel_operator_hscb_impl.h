@@ -70,7 +70,7 @@ __aicore__ inline T AtomicAddImpl(uint64_t phyAddr, T value)
 {
     (void)(phyAddr);
     (void)(value);
-    ASCENDC_REPORT_NOT_SUPPORT(false, "Atomic does not support on current device!");
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Hscb::AtomicAdd");
     return T();
 }
 
@@ -79,7 +79,7 @@ __aicore__ inline T AtomicMinImpl(uint64_t phyAddr, T value)
 {
     (void)(phyAddr);
     (void)(value);
-    ASCENDC_REPORT_NOT_SUPPORT(false, "Atomic does not support on current device!");
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Hscb::AtomicMin");
     return T();
 }
 
@@ -88,7 +88,7 @@ __aicore__ inline T AtomicMaxImpl(uint64_t phyAddr, T value)
 {
     (void)(phyAddr);
     (void)(value);
-    ASCENDC_REPORT_NOT_SUPPORT(false, "Atomic does not support on current device!");
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Hscb::AtomicMax");
     return T();
 }
 
@@ -98,7 +98,7 @@ __aicore__ inline T AtomicCasImpl(uint64_t phyAddr, T compare, T value)
     (void)(phyAddr);
     (void)(compare);
     (void)(value);
-    ASCENDC_REPORT_NOT_SUPPORT(false, "Atomic does not support on current device!");
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Hscb::AtomicCas");
     return T();
 }
 
@@ -107,7 +107,7 @@ __aicore__ inline T AtomicExchImpl(uint64_t phyAddr, T value)
 {
     (void)(phyAddr);
     (void)(value);
-    ASCENDC_REPORT_NOT_SUPPORT(false, "Atomic does not support on current device!");
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Hscb::AtomicExch");
     return T();
 }
 
@@ -116,7 +116,7 @@ __aicore__ inline void RedAtomicAddImpl(uint64_t phyAddr, T value)
 {
     (void)(phyAddr);
     (void)(value);
-    ASCENDC_REPORT_NOT_SUPPORT(false, "Atomic does not support on current device!");
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Hscb::RedAtomicAdd");
 }
 
 template <class T>
@@ -124,7 +124,7 @@ __aicore__ inline void RedAtomicMaxImpl(uint64_t phyAddr, T value)
 {
     (void)(phyAddr);
     (void)(value);
-    ASCENDC_REPORT_NOT_SUPPORT(false, "Atomic does not support on current device!");
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Hscb::RedAtomicMax");
 }
 
 template <class T>
@@ -132,7 +132,7 @@ __aicore__ inline void RedAtomicMinImpl(uint64_t phyAddr, T value)
 {
     (void)(phyAddr);
     (void)(value);
-    ASCENDC_REPORT_NOT_SUPPORT(false, "Atomic does not support on current device!");
+    ASCENDC_REPORT_NOT_SUPPORT(false, "Hscb::RedAtomicMin");
 }
 } // namespace Hscb
 } // namespace AscendC

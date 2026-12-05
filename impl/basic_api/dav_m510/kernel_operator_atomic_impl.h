@@ -24,7 +24,7 @@ __aicore__ inline T AtomicAddImpl(__gm__ T* address, T value)
 {
     static_assert(
         SupportType<T, uint32_t, int32_t, uint64_t, int64_t, float>(),
-        "AtomicAdd only support uint32_t/int32_t/uint64_t/int64_t/float data type on current device!");
+        "AtomicAdd only supports uint32_t/int32_t/uint64_t/int64_t/float data types on current device!");
     return atomicAdd(address, value);
 }
 
@@ -34,7 +34,7 @@ __aicore__ inline T AtomicMaxImpl(__gm__ T* address, T value)
 {
     static_assert(
         SupportType<T, uint32_t, int32_t, uint64_t, int64_t, float>(),
-        "AtomicMax only support uint32_t/int32_t/uint64_t/int64_t/float data type on current device!");
+        "AtomicMax only supports uint32_t/int32_t/uint64_t/int64_t/float data types on current device!");
     return atomicMax(address, value);
 }
 
@@ -44,7 +44,7 @@ __aicore__ inline T AtomicMinImpl(__gm__ T* address, T value)
 {
     static_assert(
         SupportType<T, uint32_t, int32_t, uint64_t, int64_t, float>(),
-        "AtomicMin only support uint32_t/int32_t/uint64_t/int64_t/float data type on current device!");
+        "AtomicMin only supports uint32_t/int32_t/uint64_t/int64_t/float data types on current device!");
     return atomicMin(address, value);
 }
 
@@ -53,7 +53,8 @@ template <typename T>
 __aicore__ inline T AtomicCasImpl(__gm__ T* address, T value1, T value2)
 {
     static_assert(
-        SupportType<T, uint32_t, uint64_t>(), "AtomicCas only support uint32_t/uint64_t data type on current device!");
+        SupportType<T, uint32_t, uint64_t>(),
+        "AtomicCas only supports uint32_t/uint64_t data types on current device!");
     return atomicCAS(address, value1, value2);
 }
 
@@ -62,7 +63,8 @@ template <typename T>
 __aicore__ inline T AtomicExchImpl(__gm__ T* address, T value)
 {
     static_assert(
-        SupportType<T, uint32_t, uint64_t>(), "AtomicExch only support uint32_t/uint64_t data type on current device!");
+        SupportType<T, uint32_t, uint64_t>(),
+        "AtomicExch only supports uint32_t/uint64_t data types on current device!");
     return atomicExch(address, value);
 }
 } // namespace AscendC
