@@ -106,7 +106,7 @@ private:
         }
         uint64_t checkPhyAddr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(checkTensor.GetPhyAddr()));
         KERNEL_LOG(
-            KERNEL_INFO, "[%s] CheckTensor (%s) physical address is (%u, %u)!", apiName, checkTensorString,
+            KERNEL_INFO, "[%s] CheckTensor (%s) physical addresses: (%lu, %lu).", apiName, checkTensorString,
             checkPhyAddr, checkPhyAddr + checkTensorSize);
     }
 

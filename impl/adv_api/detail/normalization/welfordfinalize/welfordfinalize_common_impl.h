@@ -525,8 +525,8 @@ __aicore__ inline void welfordFinalizeCommonCheck(
     });
     ASCENDC_ASSERT((para.headCountLength + para.tailCountLength == para.abLength), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check para.headCountLength and para.tailCountLength, the sum of them must be "
-                          "equal to para.abLength!");
+            KERNEL_ERROR, "headCountLength %u + tailCountLength %u must equal abLength %u.", para.headCountLength,
+            para.tailCountLength, para.abLength);
     });
 }
 

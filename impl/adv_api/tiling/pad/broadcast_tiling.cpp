@@ -147,12 +147,14 @@ void GetBroadCastMaxMinTmpSize(
             "dstShapeDimNum=%zu, now only support dim = 1 or 2.", dstShapeDimNum);
     }
     ASCENDC_HOST_ASSERT(
-        (srcShape.GetDimNum() == dstShapeDimNum), return, "SrcShape dim num and dstShape dim num should be same.");
+        (srcShape.GetDimNum() == dstShapeDimNum), return, "Source rank %zu should equal destination rank %zu.",
+        srcShape.GetDimNum(), dstShapeDimNum);
     ASCENDC_HOST_ASSERT(typeSize > 0, return, "TypeSize=%u must be greater than 0.", typeSize);
     for (size_t i = 0; i < dstShapeDimNum; i++) {
         ASCENDC_HOST_ASSERT(
             (srcShape.GetDim(i) == dstShape.GetDim(i) || srcShape.GetDim(i) == 1), return,
-            "SrcShape cannot broadcast to dstShape.");
+            "Cannot broadcast dimension %zu: src=%ld, dst=%ld; src must be 1 or equal to dst.", i, srcShape.GetDim(i),
+            dstShape.GetDim(i));
     }
 
     auto srcSize = srcShape.GetShapeSize();

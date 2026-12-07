@@ -229,7 +229,8 @@ bool Conv3dTilingBase::CheckInputAttr()
 {
     if (this->attrInfo.groups != 1 || this->attrInfo.groupOpt != 1) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: groups=%ld, groupOpt=%ld.", this->attrInfo.groups, this->attrInfo.groupOpt);
+            "Invalid attributes: groups=%ld, groupOpt=%ld; both must be 1.", this->attrInfo.groups,
+            this->attrInfo.groupOpt);
         return false;
     }
 
@@ -238,8 +239,8 @@ bool Conv3dTilingBase::CheckInputAttr()
          this->attrInfo.padDown < 0 || this->attrInfo.padHead < 0 || this->attrInfo.padTail < 0);
     if (padInvalidFlag) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: padUp=%ld, padDown=%ld, padLeft=%ld, padRight=%ld, padHead=%ld, padTail=%ld, "
-            "which must >= 0.",
+            "Invalid attributes: padUp=%ld, padDown=%ld, padLeft=%ld, padRight=%ld, padHead=%ld, padTail=%ld, "
+            "which must be >= 0.",
             this->attrInfo.padUp, this->attrInfo.padDown, this->attrInfo.padLeft, this->attrInfo.padRight,
             this->attrInfo.padHead, this->attrInfo.padTail);
         return false;
@@ -247,14 +248,14 @@ bool Conv3dTilingBase::CheckInputAttr()
 
     if (this->attrInfo.strideH <= 0 || this->attrInfo.strideW <= 0 || this->attrInfo.strideD <= 0) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: strideH=%ld, strideW=%ld, strideD=%ld, which must > 0.", this->attrInfo.strideH,
+            "Invalid attributes: strideH=%ld, strideW=%ld, strideD=%ld, which must be > 0.", this->attrInfo.strideH,
             this->attrInfo.strideW, this->attrInfo.strideD);
         return false;
     }
 
     if (this->attrInfo.dilationH <= 0 || this->attrInfo.dilationW <= 0 || this->attrInfo.dilationD <= 0) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: dilationH=%ld, dilationW=%ld, dilationD=%ld, which must > 0.",
+            "Invalid attributes: dilationH=%ld, dilationW=%ld, dilationD=%ld, which must be > 0.",
             this->attrInfo.dilationH, this->attrInfo.dilationW, this->attrInfo.dilationD);
         return false;
     }
@@ -299,8 +300,7 @@ bool Conv3dTilingBase::CheckOrgInputInfo()
     if (this->shapeInfo.orgkH <= 0 || this->shapeInfo.orgkW <= 0 || this->shapeInfo.orgCo <= 0 ||
         this->shapeInfo.orgkD <= 0) {
         TILING_LOG_ERROR(
-            "Input illegal weight shapes have set: Co=%ld, kH=%ld, kW=%ld, kD=%ld, "
-            "which must > 0.",
+            "Invalid input weight dimensions: Co=%ld, kH=%ld, kW=%ld, kD=%ld, which must be > 0.",
             this->shapeInfo.orgCo, this->shapeInfo.orgkH, this->shapeInfo.orgkW, this->shapeInfo.orgkD);
         return false;
     }
@@ -308,7 +308,7 @@ bool Conv3dTilingBase::CheckOrgInputInfo()
     if (this->shapeInfo.orgCi <= 0 || this->shapeInfo.orgHi <= 0 || this->shapeInfo.orgWi <= 0 ||
         this->shapeInfo.orgDi <= 0) {
         TILING_LOG_ERROR(
-            "Input illegal featureMap shapes have set: Ci=%ld, Hi=%ld, Wi=%ld, Di=%ld, which must > 0.",
+            "Invalid input feature map dimensions: Ci=%ld, Hi=%ld, Wi=%ld, Di=%ld, which must be > 0.",
             this->shapeInfo.orgCi, this->shapeInfo.orgHi, this->shapeInfo.orgWi, this->shapeInfo.orgDi);
         return false;
     }
@@ -323,36 +323,33 @@ bool Conv3dTilingBase::CheckSingleInputInfo()
     if (this->shapeInfo.singlekH <= 0 || this->shapeInfo.singlekW <= 0 || this->shapeInfo.singleCo <= 0 ||
         this->shapeInfo.singlekD <= 0) {
         TILING_LOG_ERROR(
-            "Illegal singleCore weight shapes have set: Co=%ld, kH=%ld, kW=%ld, kD=%ld, which must > 0.",
+            "Invalid single-core weight dimensions: Co=%ld, kH=%ld, kW=%ld, kD=%ld, which must be > 0.",
             this->shapeInfo.singleCo, this->shapeInfo.singlekH, this->shapeInfo.singlekW, this->shapeInfo.singlekD);
         return false;
     }
 
     if (this->shapeInfo.singleCo > this->shapeInfo.orgCo) {
         TILING_LOG_ERROR(
-            "Illegal singleCo have set: singleCo=%ld, orgCo=%ld, which must <= orgCo.", this->shapeInfo.singleCo,
-            this->shapeInfo.orgCo);
+            "singleCo (%ld) must not exceed orgCo (%ld).", this->shapeInfo.singleCo, this->shapeInfo.orgCo);
         return false;
     }
 
     if (this->shapeInfo.singleCi > this->shapeInfo.orgCi) {
         TILING_LOG_ERROR(
-            "Illegal singleCi have set: singleCi=%ld, orgCi=%ld, which must <= orgCi.", this->shapeInfo.singleCi,
-            this->shapeInfo.orgCi);
+            "singleCi (%ld) must not exceed orgCi (%ld).", this->shapeInfo.singleCi, this->shapeInfo.orgCi);
         return false;
     }
 
     if (this->shapeInfo.singleCi <= 0 || this->shapeInfo.singleDo <= 0 || this->shapeInfo.singleM <= 0) {
         TILING_LOG_ERROR(
-            "Illegal singleCore featureMap shapes have set: Ci=%ld, Do=%ld, M=%ld, which must > 0.",
+            "Invalid single-core feature map dimensions: Ci=%ld, Do=%ld, M=%ld, which must be > 0.",
             this->shapeInfo.singleCi, this->shapeInfo.singleDo, this->shapeInfo.singleM);
         return false;
     }
 
     if (this->shapeInfo.cinOpt <= 0 || this->shapeInfo.coutOpt <= 0) {
         TILING_LOG_ERROR(
-            "cinOpt=%ld, coutOpt=%ld are illegal, both must be greater than 0.", this->shapeInfo.cinOpt,
-            this->shapeInfo.coutOpt);
+            "Invalid channel configuration: cinOpt=%ld, coutOpt=%ld.", this->shapeInfo.cinOpt, this->shapeInfo.coutOpt);
         return false;
     }
 
@@ -373,7 +370,9 @@ bool Conv3dTilingBase::CheckInputConstraint()
 
     if (this->attrInfo.groups == 1 &&
         (this->shapeInfo.orgCi != this->shapeInfo.cinOpt || this->shapeInfo.orgCo != this->shapeInfo.coutOpt)) {
-        TILING_LOG_ERROR("cinOpt not equal to orgCi or coutOpt not equal to orgCo in groups 1");
+        TILING_LOG_ERROR(
+            "cinOpt(%ld) != orgCi(%ld) or coutOpt(%ld) != orgCo(%ld) when groups is 1.", this->shapeInfo.cinOpt,
+            this->shapeInfo.orgCi, this->shapeInfo.coutOpt, this->shapeInfo.orgCo);
         return false;
     }
 
@@ -469,15 +468,15 @@ bool Conv3dTilingBase::CheckLoad3DLimits()
     if (static_cast<uint32_t>(this->attrInfo.strideH) > LOAD3D_MAX_STRIDE_H_W ||
         static_cast<uint32_t>(this->attrInfo.strideW) > LOAD3D_MAX_STRIDE_H_W) {
         TILING_LOG_ERROR(
-            "Attrs not satisfy Load3D's limits: strideH=%ld, strideW=%ld, which must <= %u.", this->attrInfo.strideH,
-            this->attrInfo.strideW, LOAD3D_MAX_STRIDE_H_W);
+            "The attributes do not satisfy the Load3D limits: strideH=%ld, strideW=%ld, which must be <= %u.",
+            this->attrInfo.strideH, this->attrInfo.strideW, LOAD3D_MAX_STRIDE_H_W);
         return false;
     }
 
     if (static_cast<uint32_t>(this->attrInfo.dilationH) > LOAD3D_MAX_DILATION_H_W ||
         static_cast<uint32_t>(this->attrInfo.dilationW) > LOAD3D_MAX_DILATION_H_W) {
         TILING_LOG_ERROR(
-            "Attrs not satisfy Load3D's limits: dilationH=%ld, dilationW=%ld, which must <= %u.",
+            "The attributes do not satisfy the Load3D limits: dilationH=%ld, dilationW=%ld, which must be <= %u.",
             this->attrInfo.dilationH, this->attrInfo.dilationW, LOAD3D_MAX_DILATION_H_W);
         return false;
     }
@@ -489,8 +488,8 @@ bool Conv3dTilingBase::CheckLoad3DLimits()
          static_cast<uint32_t>(this->attrInfo.padDown) > LOAD3D_MAX_PAD);
     if (padLoad3dInvalid) {
         TILING_LOG_ERROR(
-            "Attrs not satisfy Load3D's limits: padUp=%ld, padDown=%ld, padLeft=%ld, padRight=%ld, "
-            "which must <= %u.",
+            "The attributes do not satisfy the Load3D limits: padUp=%ld, padDown=%ld, padLeft=%ld, padRight=%ld, "
+            "which must be <= %u.",
             this->attrInfo.padUp, this->attrInfo.padDown, this->attrInfo.padLeft, this->attrInfo.padRight,
             LOAD3D_MAX_PAD);
         return false;
@@ -498,8 +497,8 @@ bool Conv3dTilingBase::CheckLoad3DLimits()
 
     if (this->shapeInfo.orgkH > LOAD3D_MAX_FILTER_H_W || this->shapeInfo.orgkW > LOAD3D_MAX_FILTER_H_W) {
         TILING_LOG_ERROR(
-            "Weight shape not satisfy Load3D's limits: kh=%ld, kw=%ld, which must <= %u.", this->shapeInfo.orgkH,
-            this->shapeInfo.orgkW, LOAD3D_MAX_FILTER_H_W);
+            "The weight shape does not satisfy the Load3D limits: kh=%ld, kw=%ld, which must be <= %u.",
+            this->shapeInfo.orgkH, this->shapeInfo.orgkW, LOAD3D_MAX_FILTER_H_W);
         return false;
     }
 
@@ -507,7 +506,7 @@ bool Conv3dTilingBase::CheckLoad3DLimits()
     uint64_t tmpkHWSize = this->shapeInfo.orgkH * this->shapeInfo.orgkW * k0Size;
     if (tmpkHWSize > LOAD3D_MAX_DDR2L1_SIZE) {
         TILING_LOG_ERROR(
-            "Weight shape not satisfy Load3D's limits: kH*kW*k0=%lu, which must <= %u.", tmpkHWSize,
+            "The weight shape does not satisfy the Load3D limits: kH*kW*k0=%lu, which must be <= %u.", tmpkHWSize,
             LOAD3D_MAX_DDR2L1_SIZE);
         return false;
     }
@@ -536,7 +535,7 @@ bool Conv3dTilingBase::CheckLoadL1SizeLimits()
 
     uint64_t minL1LoadSize = minBiasSize + minAL1Size;
     if (minL1LoadSize > L1_SIZE) {
-        TILING_LOG_ERROR("MinL1LoadSize > L1size, current L1size: %lu, maxL1Size: %u", minL1LoadSize, L1_SIZE);
+        TILING_LOG_ERROR("The required L1 size (%lu bytes) exceeds the maximum (%u bytes).", minL1LoadSize, L1_SIZE);
         return false;
     }
     return true;
@@ -553,7 +552,7 @@ bool Conv3dTilingBase::CheckInstructionLimits()
 bool Conv3dTilingBase::CheckHF32()
 {
     if (this->hf32TransMode_) {
-        TILING_LOG_ERROR("hf32TransMode only support false.");
+        TILING_LOG_ERROR("hf32TransMode must be false.");
         return false;
     }
     if (this->hf32Enable_ && this->descInfo.fMapType.dtype != ConvCommonApi::ConvDtype::FLOAT32) {
@@ -802,8 +801,8 @@ bool Conv3dTilingBase::ShapeInitCalc()
                             1;
     if (this->shapeCalc.orgHo <= 0 || this->shapeCalc.orgWo <= 0 || this->shapeCalc.orgDo <= 0) {
         TILING_LOG_ERROR(
-            "Illegal org output shapes cal get: Ho=%lu, Wo=%lu, Do=%lu, which should > 0.", this->shapeCalc.orgHo,
-            this->shapeCalc.orgWo, this->shapeCalc.orgDo);
+            "Invalid calculated dimensions of the original output: Ho=%lu, Wo=%lu, Do=%lu, which should be > 0.",
+            this->shapeCalc.orgHo, this->shapeCalc.orgWo, this->shapeCalc.orgDo);
         return false;
     }
     if (this->shapeCalc.orgDo > MAX_ONE_DIM_SIZE) {
@@ -817,8 +816,7 @@ bool Conv3dTilingBase::ShapeInitCalc()
     }
     if (this->shapeInfo.singleDo > static_cast<int64_t>(this->shapeCalc.orgDo)) {
         TILING_LOG_ERROR(
-            "Illegal singleDo have set: singleDo=%ld, orgDo=%lu, which should <= orgDo.", this->shapeInfo.singleDo,
-            this->shapeCalc.orgDo);
+            "singleDo (%ld) should not exceed orgDo (%lu).", this->shapeInfo.singleDo, this->shapeCalc.orgDo);
         return false;
     }
     this->shapeCalc.singleCi1 = CeilDiv(this->shapeInfo.singleCi, this->cubeInfo.k0);

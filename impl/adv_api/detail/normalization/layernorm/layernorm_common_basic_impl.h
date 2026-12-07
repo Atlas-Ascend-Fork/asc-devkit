@@ -181,12 +181,12 @@ __aicore__ inline void GetLayerNormNDTensorInfo(
     params.varianceTmpTensor = stackBuffer[tiling.varianceTmpTensorPos];
     ASCENDC_ASSERT((tiling.thirdTmpStartPos + tiling.oneTmpSize <= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "thirdTmpStartPos + oneTmpSize is (%d) should <= tmpBufSize is (%d)",
+            KERNEL_ERROR, "thirdTmpStartPos + oneTmpSize (%u) must not exceed tmpBufSize (%u).",
             tiling.thirdTmpStartPos + tiling.oneTmpSize, tiling.tmpBufSize);
     });
     ASCENDC_ASSERT((stackBuffer.GetSize() >= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "stackBuffer.GetSize is (%d) should >= tiling.tmpBufSize is (%d)", stackBuffer.GetSize(),
+            KERNEL_ERROR, "stackBuffer.GetSize (%u) should be at least tiling.tmpBufSize (%u)", stackBuffer.GetSize(),
             tiling.tmpBufSize);
     });
 }
@@ -205,13 +205,13 @@ __aicore__ inline void GetLayerNormNDTensorInfo<float, false>(
 
     ASCENDC_ASSERT((tiling.thirdTmpStartPos + tiling.oneTmpSize <= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "thirdTmpStartPos + oneTmpSize is (%d) should <= tmpBufSize is (%d)",
+            KERNEL_ERROR, "thirdTmpStartPos + oneTmpSize (%u) must not exceed tmpBufSize (%u).",
             tiling.thirdTmpStartPos + tiling.oneTmpSize, tiling.tmpBufSize);
     });
 
     ASCENDC_ASSERT((stackBuffer.GetSize() >= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "stackBuffer.GetSize is (%d) >= tiling.tmpBufSize is (%d)", stackBuffer.GetSize(),
+            KERNEL_ERROR, "stackBuffer.GetSize (%u) must be at least tiling.tmpBufSize (%u)", stackBuffer.GetSize(),
             tiling.tmpBufSize);
     });
 }
@@ -230,13 +230,13 @@ __aicore__ inline void GetLayerNormNDTensorInfo<float, true>(
 
     ASCENDC_ASSERT((tiling.secondTmpStartPos + tiling.oneTmpSize <= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "secondTmpStartPos + oneTmpSize is (%d) should <= tmpBufSize is (%d)",
+            KERNEL_ERROR, "secondTmpStartPos + oneTmpSize (%u) must not exceed tmpBufSize (%u).",
             tiling.secondTmpStartPos + tiling.oneTmpSize, tiling.tmpBufSize);
     });
 
     ASCENDC_ASSERT((stackBuffer.GetSize() >= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "stackBuffer.GetSize is (%d) >= tiling.tmpBufSize is (%d)", stackBuffer.GetSize(),
+            KERNEL_ERROR, "stackBuffer.GetSize (%u) must be at least tiling.tmpBufSize (%u)", stackBuffer.GetSize(),
             tiling.tmpBufSize);
     });
 }
@@ -267,12 +267,12 @@ __aicore__ inline void GetLayerNormRstdTensorInfo(
     params.tempTensorB = stackBuffer[tiling.secondTmpStartPos];
     ASCENDC_ASSERT((tiling.secondTmpStartPos + tiling.oneTmpSize <= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "secondTmpStartPos + oneTmpSize is (%d) should <= tmpBufSize is (%d)",
+            KERNEL_ERROR, "secondTmpStartPos + oneTmpSize (%u) must not exceed tmpBufSize (%u).",
             tiling.secondTmpStartPos + tiling.oneTmpSize, tiling.tmpBufSize);
     });
     ASCENDC_ASSERT((stackBuffer.GetSize() >= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "stackBuffer.GetSize is (%d) should >= tiling.tmpBufSize is (%d)", stackBuffer.GetSize(),
+            KERNEL_ERROR, "stackBuffer.GetSize (%u) should be at least tiling.tmpBufSize (%u)", stackBuffer.GetSize(),
             tiling.tmpBufSize);
     });
 }

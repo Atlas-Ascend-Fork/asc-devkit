@@ -35,6 +35,51 @@ protected:
 };
 
 #if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 2201))
+TEST_F(TestConv3dInputTiling, RejectZeroDepthInWeightOrGradient)
+{
+    Conv3DBpInputTiling tiling;
+    ASSERT_TRUE(tiling.SetWeightShape(1, 1, 1, 1, 1));
+    ASSERT_TRUE(tiling.SetGradOutputShape(1, 1, 1, 1, 1));
+    ASSERT_TRUE(tiling.CheckInputShape());
+    tiling.shapeInfo.orgkD = 0;
+    EXPECT_FALSE(tiling.CheckInputShape());
+    tiling.shapeInfo.orgkD = 1;
+    tiling.shapeInfo.orgDo = 0;
+    EXPECT_FALSE(tiling.CheckInputShape());
+}
+
+TEST_F(TestConv3dInputTiling, RejectZeroInferredTransposeDepth)
+{
+    Conv3DBpInputTiling tiling;
+    ASSERT_TRUE(tiling.SetWeightShape(1, 1, 1, 1, 1));
+    ASSERT_TRUE(tiling.SetGradOutputShape(1, 1, 1, 1, 1));
+    tiling.SetStride(1, 1, 1);
+    tiling.SetDilation(1, 1, 1);
+    ASSERT_TRUE(tiling.SetOutputPadding(0, 0, 0));
+    ASSERT_TRUE(tiling.InferShape());
+    EXPECT_EQ(1, tiling.shapeInfo.orgDi);
+    tiling.attrInfo.padFront = 1;
+    EXPECT_FALSE(tiling.InferShape());
+    EXPECT_EQ(1, tiling.shapeInfo.orgDi);
+}
+
+TEST_F(TestConv3dInputTiling, CheckTransposeOutputPaddingLimitsPerAxis)
+{
+    Conv3DBpInputTiling tiling;
+    constexpr int64_t limit = 2;
+    tiling.SetStride(limit, 1, limit);
+    tiling.SetDilation(1, limit, limit);
+    ASSERT_TRUE(tiling.SetOutputPadding(1, 1, 1));
+    EXPECT_TRUE(tiling.CheckTransposeOutputtingRange());
+
+    ASSERT_TRUE(tiling.SetOutputPadding(limit, 1, 1));
+    EXPECT_FALSE(tiling.CheckTransposeOutputtingRange());
+    ASSERT_TRUE(tiling.SetOutputPadding(1, limit, 1));
+    EXPECT_FALSE(tiling.CheckTransposeOutputtingRange());
+    ASSERT_TRUE(tiling.SetOutputPadding(1, 1, limit));
+    EXPECT_FALSE(tiling.CheckTransposeOutputtingRange());
+}
+
 TEST_F(TestConv3dInputTiling, Init_Check_001)
 {
     optiling::Conv3DBackpropInputTilingData tilingData;

@@ -269,7 +269,8 @@ __aicore__ inline bool LogSoftMaxTilingFunc(
             isDataFormatNZ ? SOFTMAX_SHAPE_NZ_BASIC_COUNT + ndinfo.k :
                              elementNumPerBlk + FLOAT_REPEAT_SIZE + (dataTypeSize1 == B16_BYTE_SIZE ? ndinfo.k : 0);
         KERNEL_LOG(
-            KERNEL_ERROR, "tmpbuffer size %u is not enough, at least %u is required", workLocalSize, minWorkSize);
+            KERNEL_ERROR, "Temporary buffer size %u is insufficient; at least %u is required.", workLocalSize,
+            minWorkSize);
     });
     softmaxTiling.rangeM = ndinfo.m / softmaxTiling.reduceM;
     softmaxTiling.tailM = ndinfo.m % softmaxTiling.reduceM;

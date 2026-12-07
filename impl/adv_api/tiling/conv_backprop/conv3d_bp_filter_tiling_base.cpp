@@ -271,7 +271,7 @@ bool Conv3dBpFilterTilingBase::CheckInputParam()
 bool Conv3dBpFilterTilingBase::CheckInputAttr()
 {
     if (this->attrInfo.groups != 1) {
-        TILING_LOG_ERROR("Illegal attrs have set: groups=%ld.", this->attrInfo.groups);
+        TILING_LOG_ERROR("Invalid attributes: groups=%ld.", this->attrInfo.groups);
         return false;
     }
 
@@ -280,8 +280,8 @@ bool Conv3dBpFilterTilingBase::CheckInputAttr()
          this->attrInfo.padDown < 0 || this->attrInfo.padFront < 0 || this->attrInfo.padBack < 0);
     if (padInvalidFlag) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: padUp=%ld, padDown=%ld, padLeft=%ld, padRight=%ld, padFront=%ld, padBack=%ld,\
-            which must >= 0.",
+            "Invalid attributes: padUp=%ld, padDown=%ld, padLeft=%ld, padRight=%ld, padFront=%ld, padBack=%ld,\
+            which must be >= 0.",
             this->attrInfo.padUp, this->attrInfo.padDown, this->attrInfo.padLeft, this->attrInfo.padRight,
             this->attrInfo.padFront, this->attrInfo.padBack);
         return false;
@@ -289,14 +289,14 @@ bool Conv3dBpFilterTilingBase::CheckInputAttr()
 
     if (this->attrInfo.strideH <= 0 || this->attrInfo.strideW <= 0 || this->attrInfo.strideD <= 0) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: strideH=%ld, strideW=%ld, strideD=%ld, which must > 0.", this->attrInfo.strideH,
+            "Invalid attributes: strideH=%ld, strideW=%ld, strideD=%ld, which must be > 0.", this->attrInfo.strideH,
             this->attrInfo.strideW, this->attrInfo.strideD);
         return false;
     }
 
     if (this->attrInfo.dilationH <= 0 || this->attrInfo.dilationW <= 0 || this->attrInfo.dilationD <= 0) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: dilationH=%ld, dilationW=%ld, dilationD=%ld, which must > 0.",
+            "Invalid attributes: dilationH=%ld, dilationW=%ld, dilationD=%ld, which must be > 0.",
             this->attrInfo.dilationH, this->attrInfo.dilationW, this->attrInfo.dilationD);
         return false;
     }
@@ -308,21 +308,21 @@ bool Conv3dBpFilterTilingBase::CheckInputShape()
 {
     if (this->shapeInfo.orgkH <= 0 || this->shapeInfo.orgkW <= 0 || this->shapeInfo.orgkD <= 0) {
         TILING_LOG_ERROR(
-            "Illegal org weight shapes have set: kH=%ld, kW=%ld, kD=%ld, which must > 0.", this->shapeInfo.orgkH,
+            "Invalid original weight dimensions: kH=%ld, kW=%ld, kD=%ld, which must be > 0.", this->shapeInfo.orgkH,
             this->shapeInfo.orgkW, this->shapeInfo.orgkD);
         return false;
     }
 
     if (this->shapeInfo.orgkW > MAX_KW_SIZE) {
         TILING_LOG_ERROR(
-            "Illegal org weight kW have set: kW=%ld, which must <= %u.", this->shapeInfo.orgkW, MAX_KW_SIZE);
+            "Invalid original kernel width: kW=%ld, which must be <= %u.", this->shapeInfo.orgkW, MAX_KW_SIZE);
         return false;
     }
 
     if (this->shapeInfo.orgCi <= 0 || this->shapeInfo.orgHi <= 0 || this->shapeInfo.orgWi <= 0 ||
         this->shapeInfo.orgDi <= 0) {
         TILING_LOG_ERROR(
-            "Illegal org featureMap shapes have set: Ci=%ld, Hi=%ld, Wi=%ld, Di=%ld, which must > 0.",
+            "Invalid original feature map dimensions: Ci=%ld, Hi=%ld, Wi=%ld, Di=%ld, which must be > 0.",
             this->shapeInfo.orgCi, this->shapeInfo.orgHi, this->shapeInfo.orgWi, this->shapeInfo.orgDi);
         return false;
     }
@@ -330,7 +330,7 @@ bool Conv3dBpFilterTilingBase::CheckInputShape()
     if (this->shapeInfo.orgCo <= 0 || this->shapeInfo.orgHo <= 0 || this->shapeInfo.orgWo <= 0 ||
         this->shapeInfo.orgDo <= 0) {
         TILING_LOG_ERROR(
-            "Illegal org featureMap shapes have set: Co=%ld, Ho=%ld, Wo=%ld, Do=%ld, which must > 0.",
+            "Invalid original feature map dimensions: Co=%ld, Ho=%ld, Wo=%ld, Do=%ld, which must be > 0.",
             this->shapeInfo.orgCo, this->shapeInfo.orgHo, this->shapeInfo.orgWo, this->shapeInfo.orgDo);
         return false;
     }
@@ -379,8 +379,8 @@ bool Conv3dBpFilterTilingBase::CheckLoad3DLimits()
          static_cast<uint32_t>(this->attrInfo.padDown) > LOAD3D_MAX_PAD);
     if (padLoad3dInvalid) {
         TILING_LOG_ERROR(
-            "Attrs not satisfying load3d's limits: padUp=%ld, padDown=%ld, padLeft=%ld, padRight=%ld,"
-            "which must <= %u.",
+            "The padding attributes do not satisfy the Load3D limits: padUp=%ld, padDown=%ld, padLeft=%ld, "
+            "padRight=%ld, which must be <= %u.",
             this->attrInfo.padUp, this->attrInfo.padDown, this->attrInfo.padLeft, this->attrInfo.padRight,
             LOAD3D_MAX_PAD);
         return false;
@@ -388,8 +388,8 @@ bool Conv3dBpFilterTilingBase::CheckLoad3DLimits()
 
     if (this->shapeInfo.orgkH > LOAD3D_MAX_FILTER_H_W || this->shapeInfo.orgkW > LOAD3D_MAX_FILTER_H_W) {
         TILING_LOG_ERROR(
-            "Weight shape not satisfy Load3D's limits: kh=%ld, kw=%ld, which must <= %u.", this->shapeInfo.orgkH,
-            this->shapeInfo.orgkW, LOAD3D_MAX_FILTER_H_W);
+            "The weight shape does not satisfy the Load3D limits: kh=%ld, kw=%ld, which must be <= %u.",
+            this->shapeInfo.orgkH, this->shapeInfo.orgkW, LOAD3D_MAX_FILTER_H_W);
         return false;
     }
 

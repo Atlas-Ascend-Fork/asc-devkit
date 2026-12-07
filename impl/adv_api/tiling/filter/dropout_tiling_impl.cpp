@@ -32,7 +32,7 @@ void CheckDropOutParams(
         "[DropOut][%s] The value of typeSize is %u, should be 2 or 4.", funcName, typeSize);
 
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() > 0, continue, "[DropOut][%s] The dims of srcShape is %zu, should be greater than 0.",
+        srcShape.GetDimNum() > 0, continue, "[DropOut][%s] srcShape has %zu dimensions; expected at least one.",
         funcName, srcShape.GetDimNum());
 
     if (isReuseSource) {

@@ -40,7 +40,7 @@ template <typename T, bool isBasicBlock = false>
 __aicore__ inline bool IsDeepNormParamValid(DeepNormTiling& tiling)
 {
     ASCENDC_ASSERT((IsSameType<T, half>::value || IsSameType<T, float>::value), {
-        KERNEL_LOG(KERNEL_ERROR, "DeepNorm only support data type: float/half");
+        KERNEL_LOG(KERNEL_ERROR, "DeepNorm only supports float and half");
     });
     ASCENDC_ASSERT(tiling.oneTmpSize > 0, {
         KERNEL_LOG(

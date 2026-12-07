@@ -61,8 +61,8 @@ private:
         ASCENDC_ASSERT(((cumSumInfo.inner * sizeof(T) % ONE_BLK_SIZE == 0) || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[CumSum] The result of cumSumInfo.inner * sizeof(T) is %lu, "
-                "should be an integer multiple of 32.",
+                "[CumSum] The result of cumSumInfo.inner * sizeof(T) is %lu bytes and should be a "
+                "multiple of 32 bytes.",
                 cumSumInfo.inner * sizeof(T));
         });
         ASCENDC_ASSERT((srcTensor.GetSize() >= (cumSumInfo.inner * cumSumInfo.outter) || HighLevelAPIParametersPrint), {

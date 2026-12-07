@@ -574,14 +574,17 @@ __aicore__ inline void AscendQuantImpl(
             dstTensor.GetSize());
     });
     ASCENDC_ASSERT((scaleCount > 0 && scaleCount == offsetCount), {
-        KERNEL_LOG(KERNEL_ERROR, "scaleCount must be greater than 0 and equal to offsetCount!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "scaleCount %u must be greater than 0 and equal to offsetCount %u.", scaleCount, offsetCount);
     });
     ASCENDC_ASSERT((calCount % 32 == 0 && calCount % scaleCount == 0), {
         KERNEL_LOG(
             KERNEL_ERROR, "calCount is %u, scaleCount is %u, calCount must be an integer multiple of 32 and scaleCount",
             calCount, scaleCount);
     });
-    ASCENDC_ASSERT((scaleCount == offsetCount), { KERNEL_LOG(KERNEL_ERROR, "scaleCount equal to offsetCount!"); });
+    ASCENDC_ASSERT((scaleCount == offsetCount), {
+        KERNEL_LOG(KERNEL_ERROR, "scaleCount %u must equal offsetCount %u.", scaleCount, offsetCount);
+    });
     const uint32_t rowNum = calCount / scaleCount;
     if constexpr (SupportType<dstT, fp8_e4m3fn_t, fp8_e5m2_t>()) {
         QuantPerchannelForFp8<dstT, srcT>(dstTensor, srcTensor, scaleTensor, offsetTensor, scaleCount, rowNum);

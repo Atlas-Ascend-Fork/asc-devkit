@@ -66,13 +66,10 @@ __aicore__ inline void ArithProgressionImpl(
     const LocalTensor<T>& dstLocal, const T firstValue, const T diffValue, const int32_t count)
 {
     ASCENDC_ASSERT((dstLocal.GetSize() >= count), {
-        KERNEL_LOG(
-            KERNEL_ERROR, "dst length %u is invalid, which should not be less than Arange length %u",
-            dstLocal.GetSize(), count);
+        KERNEL_LOG(KERNEL_ERROR, "dstLocal has %u elements; at least %u are required.", dstLocal.GetSize(), count);
     });
     ASCENDC_ASSERT((static_cast<float>(diffValue) >= static_cast<float>(0)), {
-        KERNEL_LOG(
-            KERNEL_ERROR, "diff value %f is invalid, which should be greater than 0.", static_cast<float>(diffValue));
+        KERNEL_LOG(KERNEL_ERROR, "diffValue (%f) must be nonnegative.", static_cast<float>(diffValue));
     });
     static_assert(
         SupportType<T, int16_t, int32_t, half, float, int64_t>(),

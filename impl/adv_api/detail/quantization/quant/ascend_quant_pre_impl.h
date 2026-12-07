@@ -39,7 +39,7 @@ __aicore__ inline void IsQuantValid(
     });
     ASCENDC_ASSERT((config.calcCount <= srcTensor.GetSize()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "config.calcCount is %u, which should not be larger than srcTensor size %u", config.calcCount,
+            KERNEL_ERROR, "config.calcCount (%u) must not exceed the size of srcTensor (%u).", config.calcCount,
             srcTensor.GetSize());
     });
     ASCENDC_ASSERT((config.workLocalSize <= sharedTmpBuffer.GetSize()), {

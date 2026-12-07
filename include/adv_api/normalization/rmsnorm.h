@@ -55,7 +55,7 @@ __aicore__ inline void RmsNorm(
         return;
     }
     ASCENDC_ASSERT((IsSameType<T, half>::value || IsSameType<T, float>::value), {
-        KERNEL_LOG(KERNEL_ERROR, "RmsNorm only support data type: float/half");
+        KERNEL_LOG(KERNEL_ERROR, "RmsNorm only supports float and half.");
     });
 #if defined(__NPU_ARCH__) &&                                                                         \
     (__NPU_ARCH__ == 2201 || __NPU_ARCH__ == 2002 || __NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || \

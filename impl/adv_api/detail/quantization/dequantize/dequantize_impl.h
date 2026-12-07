@@ -270,7 +270,13 @@ __aicore__ inline void DequantizeImpl(
     } else if constexpr (config.policy == DequantizePolicy::PER_GROUP) {
         DequantizePerGroupImpl<config>(dstTensor, srcTensor, scale, offset, sharedTmpBuffer, params);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Unsupported Dequantize policy on current device"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported Dequantize policy %d on the current device; supported policies: PER_TENSOR, "
+                "PER_CHANNEL, PER_TOKEN, PER_GROUP.",
+                static_cast<int>(config.policy));
+        });
     }
 }
 
@@ -289,7 +295,13 @@ __aicore__ inline void DequantizeImpl(
     } else if constexpr (config.policy == DequantizePolicy::PER_GROUP) {
         DequantizePerGroupImpl<config>(dstTensor, srcTensor, scale, offset, params);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Unsupported Dequantize policy on current device"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported Dequantize policy %d on the current device; supported policies: PER_TENSOR, "
+                "PER_CHANNEL, PER_TOKEN, PER_GROUP.",
+                static_cast<int>(config.policy));
+        });
     }
 }
 #endif

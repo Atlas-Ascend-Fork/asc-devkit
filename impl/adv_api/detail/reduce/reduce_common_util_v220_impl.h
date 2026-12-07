@@ -322,8 +322,8 @@ __aicore__ inline void BlockReduceByLastAxis(
 {
     ASCENDC_ASSERT((dstTensor.GetSize() >= firstAxis), {
         KERNEL_LOG(
-            KERNEL_ERROR, "dstTensor must be greater than or equal to %u, current size if %u", firstAxis,
-            dstTensor.GetSize());
+            KERNEL_ERROR, "The size of dstTensor must be greater than or equal to %u; its current size is %u",
+            firstAxis, dstTensor.GetSize());
     });
     constexpr uint32_t elePerBlk = ONE_BLK_SIZE / sizeof(T);
     constexpr uint32_t elePerRep = ONE_REPEAT_BYTE_SIZE / sizeof(T);
@@ -475,7 +475,7 @@ __aicore__ inline void BinaryReduceByFirstAxis(
 {
     ASCENDC_ASSERT((dstTensor.GetSize() >= lastAxis), {
         KERNEL_LOG(
-            KERNEL_ERROR, "dstTensor must be greater than or equal to %u, current size if %u", lastAxis,
+            KERNEL_ERROR, "The size of dstTensor must be greater than or equal to %u; its current size is %u", lastAxis,
             dstTensor.GetSize());
     });
     BinaryRepeatParams defaultParam;

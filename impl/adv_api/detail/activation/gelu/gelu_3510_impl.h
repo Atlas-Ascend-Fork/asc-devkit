@@ -378,7 +378,9 @@ __aicore__ inline void FasterGeluImpl(
     bool ret = (dataSize <= srcLocal.GetSize()) && (dataSize <= dstLocal.GetSize()) && (dataSize > 0);
     ASCENDC_ASSERT(ret, {
         KERNEL_LOG(
-            KERNEL_ERROR, "DataSize %u must be greater than 0 and must not exceed src size %u or dst size %u.",
+            KERNEL_ERROR,
+            "dataSize (%u) must be positive and must not exceed the source size (%u) or destination size "
+            "(%u).",
             dataSize, srcLocal.GetSize(), dstLocal.GetSize());
     });
 #endif
@@ -410,7 +412,9 @@ __aicore__ inline void FasterGeluV2Impl(
     bool ret = (dataSize <= srcLocal.GetSize()) && (dataSize <= dstLocal.GetSize()) && (dataSize > 0);
     ASCENDC_ASSERT(ret, {
         KERNEL_LOG(
-            KERNEL_ERROR, "DataSize %u must be greater than 0 and must not exceed src size %u or dst size %u.",
+            KERNEL_ERROR,
+            "dataSize (%u) must be positive and must not exceed the source size (%u) or destination size "
+            "(%u).",
             dataSize, srcLocal.GetSize(), dstLocal.GetSize());
     });
 #endif

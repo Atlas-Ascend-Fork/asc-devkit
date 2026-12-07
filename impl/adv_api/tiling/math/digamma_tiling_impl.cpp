@@ -59,7 +59,7 @@ void GetDigammaTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNod
 {
     ASCENDC_HOST_ASSERT(
         platform_ascendc::PlatformAscendCManager::GetInstance() != nullptr, return,
-        "PlatformAscendCManager gets instance failed!");
+        "Failed to get the PlatformAscendCManager instance.");
     const auto npuArch = platform_ascendc::PlatformAscendCManager::GetInstance()->GetCurNpuArch();
     if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||
         npuArch == NpuArch::DAV_5162) {
@@ -79,7 +79,7 @@ void GetDigammaMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(inputSize > 0, return, "Input Shape size %u must be greater than 0.", inputSize);
     ASCENDC_HOST_ASSERT(
         platform_ascendc::PlatformAscendCManager::GetInstance() != nullptr, return,
-        "PlatformAscendCManager gets instance failed!");
+        "Failed to get the PlatformAscendCManager instance.");
 
     const auto npuArch = platform_ascendc::PlatformAscendCManager::GetInstance()->GetCurNpuArch();
     if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||

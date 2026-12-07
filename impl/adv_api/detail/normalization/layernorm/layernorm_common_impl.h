@@ -498,8 +498,10 @@ __aicore__ inline void WelfordUpdateImpl(
          (TPosition)inputX.GetPosition() == TPosition::VECCALC),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check tensor position of input in WelfordUpdate, support positions are "
-                              "UB(VECIN/VECOUT/VECCALC).");
+                KERNEL_ERROR,
+                "Failed to check input tensor position %d in WelfordUpdate. Supported positions are "
+                "UB(VECIN/VECOUT/VECCALC).",
+                static_cast<int>(inputX.GetPosition()));
         });
     ASCENDC_ASSERT((para.abLength <= inputX.GetSize()), {
         KERNEL_LOG(
@@ -516,12 +518,11 @@ __aicore__ inline void WelfordUpdateImpl(
     });
     ASCENDC_ASSERT((para.abComputeLength > 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check para.abComputeLength, para.abComputeLength (%u) should be greater than 0.",
-            para.abComputeLength, para.abLength);
+            KERNEL_ERROR, "Failed to check para.abComputeLength: para.abComputeLength (%u) should be greater than 0.",
+            para.abComputeLength);
     });
-    ASCENDC_ASSERT((para.rnLength == 1), {
-        KERNEL_LOG(KERNEL_ERROR, "Failed to check para.rnLength, rnLength is %u, which should is 1.", para.rnLength);
-    });
+    ASCENDC_ASSERT(
+        (para.rnLength == 1), { KERNEL_LOG(KERNEL_ERROR, "para.rnLength is %u; it must be 1.", para.rnLength); });
     ASCENDC_ASSERT((para.abLength % (ONE_BLK_SIZE / sizeof(T)) == 0), {
         KERNEL_LOG(KERNEL_ERROR, "Failed to check para.abLength, para.abLength should be 32B aligned.");
     });

@@ -51,7 +51,7 @@ void CheckPadTilingFuncParams(
     CheckPadMaxMinTmpSizeParams(srcShape, typeSize, funcName);
 
     ASCENDC_HOST_ASSERT(
-        oriSrcShape.GetDimNum() == PAD_DIM_TWO, continue, "[Pad][%s] The dims of oriSrcShape is %zu, should be 2.",
+        oriSrcShape.GetDimNum() == PAD_DIM_TWO, continue, "[Pad][%s] oriSrcShape has %zu dimensions; expected 2.",
         funcName, oriSrcShape.GetDimNum());
     ASCENDC_HOST_ASSERT(
         oriSrcShape.GetShapeSize() <= srcShape.GetShapeSize(), continue,
@@ -66,8 +66,8 @@ void CheckUnPadParams(const AscendC::TensorShape& srcShape, const uint32_t typeS
         "[UnPad][%s] The value of typeSize is %u, should be 2 or 4.", funcName, typeSize);
 
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() == PAD_DIM_TWO, continue, "[UnPad][%s] The dims of srcShape is %zu, should be 2.",
-        funcName, srcShape.GetDimNum());
+        srcShape.GetDimNum() == PAD_DIM_TWO, continue, "[UnPad][%s] srcShape has %zu dimensions; expected 2.", funcName,
+        srcShape.GetDimNum());
 }
 
 void CheckGetUnPadMaxMinTmpSizeParams(

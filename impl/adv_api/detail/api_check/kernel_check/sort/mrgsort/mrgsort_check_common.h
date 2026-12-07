@@ -98,8 +98,8 @@ private:
                 ((elementCountList[i] >= 0 && elementCountList[i] <= MAX_ELEMENT_COUNT) || HighLevelAPIParametersPrint),
                 {
                     KERNEL_LOG(
-                        KERNEL_ERROR, "[%s] The elementCountList[%u] is %u, should in range [0, %u].", this->apiName, i,
-                        elementCountList[i], MAX_ELEMENT_COUNT);
+                        KERNEL_ERROR, "[%s] elementCountList[%u] is %u; it must be in the range [0, %u].",
+                        this->apiName, i, elementCountList[i], MAX_ELEMENT_COUNT);
                 });
         }
     }
@@ -112,7 +112,7 @@ private:
         if (CheckRepeatTimeValid<T, isExhaustedSuspension>(sortList, elementCountList, validBit, ONE_PROPOSAL_SIZE)) {
             ASCENDC_ASSERT(((repeatTime >= 1 && repeatTime <= MAX_REPEAT_TIMES) || HighLevelAPIParametersPrint), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "[%s] The repeatTime is %d, should in range [1, %u].", this->apiName, repeatTime,
+                    KERNEL_ERROR, "[%s] repeatTime is %d; it must be in the range [1, %u].", this->apiName, repeatTime,
                     MAX_REPEAT_TIMES);
             });
         }
@@ -127,7 +127,7 @@ private:
                 sortList, elementCountList, validBit, ONE_PROPOSAL_SIZE * sizeof(T))) {
             ASCENDC_ASSERT(((repeatTime >= 1 && repeatTime <= MAX_REPEAT_TIMES) || HighLevelAPIParametersPrint), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "[%s] The repeatTime is %d, should in range [1, %u].", this->apiName, repeatTime,
+                    KERNEL_ERROR, "[%s] repeatTime is %d; it must be in the range [1, %u].", this->apiName, repeatTime,
                     MAX_REPEAT_TIMES);
             });
         }

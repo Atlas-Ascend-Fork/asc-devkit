@@ -91,7 +91,7 @@ __aicore__ inline void FasterGelu(
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || __NPU_ARCH__ == 5102 || \
                               __NPU_ARCH__ == 5162 || __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113)
     ASCENDC_ASSERT((IsSameType<T, half>::value || IsSameType<T, float>::value), {
-        KERNEL_LOG(KERNEL_ERROR, "FasterGelu only support data type: float/half");
+        KERNEL_LOG(KERNEL_ERROR, "FasterGelu only supports float and half.");
     });
 #endif
     FasterGeluImpl<T, highPrecision, highPerformance>(dstLocal, srcLocal, sharedTmpBuffer, dataSize);
@@ -116,7 +116,7 @@ __aicore__ inline void FasterGelu(
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || __NPU_ARCH__ == 5102 || \
                               __NPU_ARCH__ == 5162 || __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113)
     ASCENDC_ASSERT((IsSameType<T, half>::value || IsSameType<T, float>::value), {
-        KERNEL_LOG(KERNEL_ERROR, "FasterGelu only support data type: float/half");
+        KERNEL_LOG(KERNEL_ERROR, "FasterGelu only supports float and half.");
     });
 #endif
     FasterGeluImpl<T, highPrecision, highPerformance>(dstLocal, srcLocal, dataSize);
@@ -141,7 +141,7 @@ __aicore__ inline void FasterGeluV2(
         return;
     }
     ASCENDC_ASSERT((IsSameType<T, half>::value || IsSameType<T, float>::value), {
-        KERNEL_LOG(KERNEL_ERROR, "FasterGeluV2 only support data type: float/half");
+        KERNEL_LOG(KERNEL_ERROR, "FasterGeluV2 only supports float and half.");
     });
     FasterGeluV2Impl<T, highPrecision, highPerformance>(dstLocal, srcLocal, sharedTmpBuffer, dataSize);
 }
@@ -163,7 +163,7 @@ __aicore__ inline void FasterGeluV2(
         return;
     }
     ASCENDC_ASSERT((IsSameType<T, half>::value || IsSameType<T, float>::value), {
-        KERNEL_LOG(KERNEL_ERROR, "FasterGeluV2 only support data type: float/half");
+        KERNEL_LOG(KERNEL_ERROR, "FasterGeluV2 only supports float and half.");
     });
     FasterGeluV2Impl<T, highPrecision, highPerformance>(dstLocal, srcLocal, dataSize);
 }

@@ -287,10 +287,10 @@ template <typename T, bool isBasicBlock = false>
 __aicore__ inline bool IsDeepNormParamValid(DeepNormTiling& tiling)
 {
     ASCENDC_ASSERT((IsSameType<T, half>::value || IsSameType<T, float>::value), {
-        KERNEL_LOG(KERNEL_ERROR, "DeepNorm only support data type: float/half");
+        KERNEL_LOG(KERNEL_ERROR, "DeepNorm only supports float and half");
     });
     ASCENDC_ASSERT(tiling.oneTmpSize > 0, {
-        KERNEL_LOG(KERNEL_ERROR, "In DeepNorm, oneTmpSize (%d) must be > 0!", tiling.oneTmpSize);
+        KERNEL_LOG(KERNEL_ERROR, "tiling.oneTmpSize (%u) must be positive.", tiling.oneTmpSize);
     });
     const bool hDivBy64 = (tiling.hLength % 64 == 0) && (tiling.originalHLength % 64 == 0);
     const bool bsDivBy8 = ((tiling.bLength * tiling.sLength) % 8 == 0);

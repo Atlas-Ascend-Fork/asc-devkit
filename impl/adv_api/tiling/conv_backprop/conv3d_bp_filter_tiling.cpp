@@ -27,7 +27,9 @@ int64_t Conv3dBpFilterTiling::GetTiling(optiling::Conv3DBackpropFilterTilingData
 {
     int64_t ret = Compute();
     if (ret == -1) {
-        TILING_LOG_ERROR("can not gen conv3d api tiling");
+        TILING_LOG_ERROR(
+            "Conv3d backprop filter tiling failed: Compute returned %ld, N=%ld, Ci=%ld, Co=%ld.", ret, shapeInfo.orgN,
+            shapeInfo.orgCi, shapeInfo.orgCo);
         return -1;
     }
 
@@ -40,7 +42,9 @@ int64_t Conv3dBpFilterTiling::GetTiling(AscendC::tiling::Conv3DBackpropFilterTil
 {
     int64_t ret = Compute();
     if (ret == -1) {
-        TILING_LOG_ERROR("can not gen conv3d api tiling");
+        TILING_LOG_ERROR(
+            "Conv3d backprop filter tiling failed: Compute returned %ld, N=%ld, Ci=%ld, Co=%ld.", ret, shapeInfo.orgN,
+            shapeInfo.orgCi, shapeInfo.orgCo);
         return -1;
     }
 
@@ -637,7 +641,7 @@ void Conv3dBpFilterTiling::PrintTilingData() const
 {
     Conv3dBpFilterTilingBase::PrintTilingData();
 
-    TILING_LOG_DEBUG("Total L1 Cache Size:%lu", platformInfo.l1Size);
+    TILING_LOG_DEBUG("Total L1 cache size: %lu bytes", platformInfo.l1Size);
     TILING_LOG_DEBUG("Al0 Pingpong Buffer Flag:%ld", tilingParams.al0Pbuffer);
     TILING_LOG_DEBUG("Bl0 Pingpong Buffer Flag:%ld", tilingParams.bl0Pbuffer);
     TILING_LOG_DEBUG("Block Size M:%d", BLOCK_CUBE);

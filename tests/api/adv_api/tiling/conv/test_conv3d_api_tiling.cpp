@@ -333,6 +333,48 @@ TEST_F(TestConv3dTiling, GetL0Tiling_normal)
     }
 }
 
+TEST_F(TestConv3dTiling, CheckLoad3DAttributeLimits)
+{
+    Conv3dTilingApi::Conv3dTiling tiling(*ascendcPlatform);
+    tiling.descInfo.fMapType.dtype = ConvCommonApi::ConvDtype::FLOAT16;
+    tiling.shapeInfo.orgkH = tiling.shapeInfo.orgkW = 1;
+    auto& attr = tiling.attrInfo;
+    attr.strideH = attr.strideW = LOAD3D_MAX_STRIDE_H_W;
+    attr.dilationH = attr.dilationW = LOAD3D_MAX_DILATION_H_W;
+    attr.padUp = attr.padDown = attr.padLeft = attr.padRight = LOAD3D_MAX_PAD;
+    ASSERT_TRUE(tiling.CheckLoad3DLimits());
+    ++attr.strideW;
+    EXPECT_FALSE(tiling.CheckLoad3DLimits());
+    --attr.strideW;
+    ++attr.dilationW;
+    EXPECT_FALSE(tiling.CheckLoad3DLimits());
+    --attr.dilationW;
+    ++attr.padRight;
+    EXPECT_FALSE(tiling.CheckLoad3DLimits());
+}
+
+TEST_F(TestConv3dTiling, CheckSingleInputChannelLimits)
+{
+    Conv3dTilingApi::Conv3dTiling tiling(*ascendcPlatform);
+    auto& shape = tiling.shapeInfo;
+    shape.singlekH = shape.singlekW = shape.singlekD = 1;
+    shape.singleDo = shape.singleM = 1;
+    shape.orgCi = shape.singleCi = shape.cinOpt = 16;
+    shape.orgCo = shape.singleCo = shape.coutOpt = 32;
+    ASSERT_TRUE(tiling.CheckSingleInputInfo());
+
+    shape.singleCo = 33;
+    EXPECT_FALSE(tiling.CheckSingleInputInfo());
+    shape.singleCo = 32;
+    shape.singleCi = 17;
+    EXPECT_FALSE(tiling.CheckSingleInputInfo());
+    shape.singleCi = 0;
+    EXPECT_FALSE(tiling.CheckSingleInputInfo());
+    shape.singleCi = 16;
+    shape.cinOpt = 0;
+    EXPECT_FALSE(tiling.CheckSingleInputInfo());
+}
+
 // TestCase for Networks
 TEST_F(TestConv3dTiling, TilingUtil)
 {

@@ -114,7 +114,7 @@ __aicore__ inline void LayerNormGradBetaCheckParams(
 
     constexpr uint32_t alignLen = 32;
     ASCENDC_ASSERT((tiling.hLength * sizeof(T) % alignLen == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "The value of hLength * sizeof(T) must be an integer multiple of 32.");
+        KERNEL_LOG(KERNEL_ERROR, "The value of hLength * sizeof(T) must be an integer multiple of 32 bytes.");
     });
 }
 

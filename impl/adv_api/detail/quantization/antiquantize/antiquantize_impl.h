@@ -299,7 +299,13 @@ __aicore__ inline void AntiQuantizeImpl(
     } else if constexpr (config.policy == AntiQuantizePolicy::PER_GROUP) {
         AntiQuantizePerGroupImpl<config>(dstTensor, srcTensor, scale, offset, sharedTmpBuffer, params);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Unsupported AntiQuantize policy on current device"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported AntiQuantize policy %d on the current device; supported policies: "
+                "PER_TENSOR, PER_CHANNEL, PER_TOKEN, PER_GROUP.",
+                static_cast<int>(config.policy));
+        });
     }
 }
 

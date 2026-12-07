@@ -81,9 +81,7 @@ __aicore__ inline void TopKNormal(
     PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
     ASCENDC_ASSERT((stackTensor.GetSize() / sizeof(T) >= tiling.tmpLocalSize), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "The stack "
-            "buffer is insufficient, TopK api need %d, but only %ld exists.",
+            KERNEL_ERROR, "The stack buffer is too small: TopK needs %d elements, but only %zu are available.",
             tiling.tmpLocalSize, stackTensor.GetSize() / sizeof(T));
     });
     stackTensor.SetSize(tiling.tmpLocalSize * sizeof(T));
@@ -142,9 +140,7 @@ __aicore__ inline void TopKNSmall(
     PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
     ASCENDC_ASSERT((stackTensor.GetSize() / sizeof(T) >= tiling.tmpLocalSize), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "The stack "
-            "buffer is insufficient, TopK api need %d, but only %ld exists.",
+            KERNEL_ERROR, "The stack buffer is too small: TopK needs %d elements, but only %zu are available.",
             tiling.tmpLocalSize, stackTensor.GetSize() / sizeof(T));
     });
     stackTensor.SetSize(tiling.tmpLocalSize * sizeof(T));

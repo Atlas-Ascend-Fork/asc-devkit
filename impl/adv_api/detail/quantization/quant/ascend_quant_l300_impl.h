@@ -651,7 +651,9 @@ __aicore__ inline void AscendQuantImpl(
             dstTensor.GetSize());
     });
     ASCENDC_ASSERT((scaleCountReal > 0 && scaleCountReal == offsetCountReal), {
-        KERNEL_LOG(KERNEL_ERROR, "scaleCount must be greater than 0 and equal to offsetCount!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "scaleCount %u must be greater than 0 and equal to offsetCount %u.", scaleCountReal,
+            offsetCountReal);
     });
     ASCENDC_ASSERT((calCountReal % 32 == 0 && calCountReal % scaleCountReal == 0), {
         KERNEL_LOG(

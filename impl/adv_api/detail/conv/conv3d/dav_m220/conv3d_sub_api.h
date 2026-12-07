@@ -69,8 +69,8 @@ public:
                 uint64_t offset = num * limitLen;
                 tensorGmOffset += offset;
                 KERNEL_LOG(
-                    KERNEL_DEBUG, "[LoadChannelWiseL1] offset %d tensorGmOffset %d tail %d.\n", offset, tensorGmOffset,
-                    tail);
+                    KERNEL_DEBUG, "[LoadChannelWiseL1] offset %lu tensorGmOffset %lu tail %d.\n", offset,
+                    tensorGmOffset, tail);
                 SetNd2NzParams(tail, tail);
                 AscendC::DataCopy<DataTypeT>(tensorL1[offset], tensorGm[tensorGmOffset], nd2NzParams);
             }
@@ -263,7 +263,7 @@ public:
         AscendC::FixpipeParamsV220 intriParams;
         SetFixpipeIntriParams(intriParams);
         uint64_t offset = CalcFixpipeOffset();
-        KERNEL_LOG(KERNEL_DEBUG, "[CopyOut] offset %d.\n", offset);
+        KERNEL_LOG(KERNEL_DEBUG, "[CopyOut] offset %lu.\n", offset);
         AscendC::Fixpipe<typename Intf::OutputT, typename Intf::L0cT, AscendC::CFG_NZ>(
             output[offset], self_->ctx.cl0, intriParams);
     }

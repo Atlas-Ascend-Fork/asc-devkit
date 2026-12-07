@@ -37,7 +37,7 @@ constexpr uint32_t FLOAT_PER_BLOCK = 8;
 constexpr float RSQRT_EXPONENT = -0.5;
 
 struct RmsNormParams {
-    __aicore__ RmsNormParams(){};
+    __aicore__ RmsNormParams() {};
     uint32_t curBsLength = 0;
     uint32_t curBshLength = 0;
     LocalTensor<float> tmpAddr;
@@ -292,7 +292,7 @@ __aicore__ inline void RmsNormImpl(
     CHECK_FUNC_HIGHLEVEL_API(
         RmsNorm, (T, isBasicBlock), (dstLocal, srcLocal, gammaLocal, sharedTmpBuffer, epsilon, tiling));
     ASCENDC_ASSERT((IsSameType<T, half>::value || IsSameType<T, float>::value), {
-        KERNEL_LOG(KERNEL_ERROR, "RmsNorm only support data type: float/half");
+        KERNEL_LOG(KERNEL_ERROR, "RmsNorm only supports data type: float/half");
     });
 
     LocalTensor<float> tmpLocal = sharedTmpBuffer.ReinterpretCast<float>();

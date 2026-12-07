@@ -272,7 +272,7 @@ void GetLayerNormMaxMinTmpSize(
     const bool isOnlyOutput, uint32_t& maxValue, uint32_t& minValue)
 {
     ASCENDC_HOST_ASSERT(typeSize != 0, return, "typeSize=%u can not be 0!", typeSize);
-    ASCENDC_HOST_ASSERT(isOnlyOutput == false, return, "isOnlyOutput=%d current only support false.", isOnlyOutput);
+    ASCENDC_HOST_ASSERT(isOnlyOutput == false, return, "isOnlyOutput (%d) must be false.", isOnlyOutput);
     platform_ascendc::PlatformAscendC* platform = platform_ascendc::PlatformAscendCManager::GetInstance();
     ASCENDC_HOST_ASSERT((platform != nullptr), return, "Failed to get PlatformAscendC.");
     const auto npuArch = platform->GetCurNpuArch();

@@ -96,10 +96,14 @@ __aicore__ inline void InitParams(Intf* self)
     if constexpr (Intf::conv3dConfig.enableKernelSplit) {
 #ifdef ASCENDC_CPU_DEBUG
         ASCENDC_ASSERT((self->ctx.tiling_->hk >= self->ctx.tiling_->strideH), {
-            KERNEL_LOG(KERNEL_ERROR, "kernelH should be GE strideH");
+            KERNEL_LOG(
+                KERNEL_ERROR, "kernelH (%u) should be greater than or equal to strideH (%u).", self->ctx.tiling_->hk,
+                self->ctx.tiling_->strideH);
         });
         ASCENDC_ASSERT((self->ctx.tiling_->wk >= self->ctx.tiling_->strideW), {
-            KERNEL_LOG(KERNEL_ERROR, "kernelW should be GE strideW");
+            KERNEL_LOG(
+                KERNEL_ERROR, "kernelW (%u) should be greater than or equal to strideW (%u).", self->ctx.tiling_->wk,
+                self->ctx.tiling_->strideW);
         });
 #endif
         // Non-divisible scenarios need to be considered when generalizing

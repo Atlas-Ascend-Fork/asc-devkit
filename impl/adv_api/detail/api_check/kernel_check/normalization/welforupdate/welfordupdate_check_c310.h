@@ -76,24 +76,22 @@ private:
         ASCENDC_ASSERT((para.rnLength * para.abLength <= outputMean.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[WelfordUpdate] The para.rnLength is %u, para.abLength is %u, "
-                "the product of para.rnLength and para.abLength should not larger than outputMean and outputVariance "
-                "size %u.",
+                "[WelfordUpdate] para.rnLength=%u, para.abLength=%u; the product should not exceed "
+                "either tensor size (outputMean or outputVariance); outputMean size is %u.",
                 para.rnLength, para.abLength, outputMean.GetSize());
         });
         ASCENDC_ASSERT((para.rnLength * para.abLength <= inputMean.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[WelfordUpdate] The para.rnLength is %u, para.abLength is %u, "
-                "the product of para.rnLength and para.abLength should not larger than inputMean and inputVariance "
-                "size %u.",
+                "[WelfordUpdate] para.rnLength=%u, para.abLength=%u; the product should not exceed "
+                "either tensor size (inputMean or inputVariance); inputMean size is %u.",
                 para.rnLength, para.abLength, inputMean.GetSize());
         });
         ASCENDC_ASSERT((para.rnLength * para.abLength <= inputX.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[WelfordUpdate] The para.rnLength is %u, para.abLength is %u, "
-                "the product of para.rnLength and para.abLength should not larger than inputX size %u.",
+                "[WelfordUpdate] para.rnLength=%u, para.abLength=%u; the product should not exceed the "
+                "size of inputX (%u).",
                 para.rnLength, para.abLength, inputX.GetSize());
         });
     }

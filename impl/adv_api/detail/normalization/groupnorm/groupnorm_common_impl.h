@@ -459,12 +459,12 @@ __aicore__ inline void GetGroupNormNDTensorInfo(
 
     ASCENDC_ASSERT((tiling.thirdTmpStartPos + tiling.oneTmpSize <= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "thirdTmpStartPos + oneTmpSize is (%d) should <= tmpBufSize is (%d)",
+            KERNEL_ERROR, "thirdTmpStartPos + oneTmpSize (%u) must not exceed tmpBufSize (%u).",
             tiling.thirdTmpStartPos + tiling.oneTmpSize, tiling.tmpBufSize);
     });
     ASCENDC_ASSERT((stackBuffer.GetSize() >= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "stackBuffer.GetSize is (%d) should >= tmpBufSize is (%d)", stackBuffer.GetSize(),
+            KERNEL_ERROR, "stackBuffer.GetSize (%u) should be at least tmpBufSize (%u)", stackBuffer.GetSize(),
             tiling.tmpBufSize);
     });
 }
@@ -484,7 +484,7 @@ __aicore__ inline void GetGroupNormNDTensorInfo(
 
         ASCENDC_ASSERT((tiling.secondTmpStartPos + tiling.oneTmpSize <= tiling.tmpBufSize), {
             KERNEL_LOG(
-                KERNEL_ERROR, "secondTmpStartPos + oneTmpSize is (%d) should <= tmpBufSize is (%d)",
+                KERNEL_ERROR, "secondTmpStartPos + oneTmpSize (%u) must not exceed tmpBufSize (%u).",
                 tiling.secondTmpStartPos + tiling.oneTmpSize, tiling.tmpBufSize);
         });
     } else {
@@ -494,14 +494,14 @@ __aicore__ inline void GetGroupNormNDTensorInfo(
 
         ASCENDC_ASSERT((tiling.thirdTmpStartPos + tiling.oneTmpSize <= tiling.tmpBufSize), {
             KERNEL_LOG(
-                KERNEL_ERROR, "thirdTmpStartPos + oneTmpSize is (%d) should <= tmpBufSize is (%d)",
+                KERNEL_ERROR, "thirdTmpStartPos + oneTmpSize (%u) must not exceed tmpBufSize (%u).",
                 tiling.thirdTmpStartPos + tiling.oneTmpSize, tiling.tmpBufSize);
         });
     }
 
     ASCENDC_ASSERT((stackBuffer.GetSize() >= tiling.tmpBufSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "stackBuffer.GetSize is (%d) should >= tmpBufSize is (%d)", stackBuffer.GetSize(),
+            KERNEL_ERROR, "stackBuffer.GetSize (%u) should be at least tmpBufSize (%u)", stackBuffer.GetSize(),
             tiling.tmpBufSize);
     });
 }

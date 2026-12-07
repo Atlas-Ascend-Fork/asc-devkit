@@ -52,8 +52,8 @@ __aicore__ inline void CheckCompatibleTransposeTypeDataType()
          std::is_same<T, int32_t>::value || std::is_same<T, uint32_t>::value || std::is_same<T, float>::value),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "Transpose current TransposeType only support "
-                              "int16_t/uint16_t/half/int32_t/uint32_t/float data type on current device!");
+                KERNEL_ERROR, "The current TransposeType supports only "
+                              "int16_t, uint16_t, half, int32_t, uint32_t, and float on this device.");
         });
 }
 
@@ -105,8 +105,9 @@ __aicore__ inline void ConfusionTransposeImpl(
         ConfusionTransposeND2NZWithInlv(dstTensor, srcTensor, reinterpret_cast<ConfusionTranspose210Tiling&>(tiling));
 #endif
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "Transpose do not support current TransposeType on current device!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(KERNEL_ERROR, "Transpose does not support the current TransposeType on this device!");
+        });
     }
 }
 #else

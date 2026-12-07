@@ -189,8 +189,8 @@ __aicore__ inline void TopK(
     bool ans = stackTensorSize >= tiling.tmpLocalSize;
     ASCENDC_ASSERT(ans, {
         KERNEL_LOG(
-            KERNEL_ERROR, "The pop stack buffer is insufficient, topk api need %d, but only %d exists.",
-            tiling.tmpLocalSize, stackTensorSize);
+            KERNEL_ERROR, "TopK needs %d stack buffer elements, but only %d are available.", tiling.tmpLocalSize,
+            stackTensorSize);
     });
 
     TopkInputCheck<T, isInitIndex, topkMode, config>(k, topKInfo);

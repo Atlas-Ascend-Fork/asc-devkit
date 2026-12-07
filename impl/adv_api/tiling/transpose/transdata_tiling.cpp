@@ -127,10 +127,14 @@ bool GenerateShapeInfo(
         // validate n, d, h, w
         ASCENDC_HOST_ASSERT(
             param.n == dstDims[0] && param.d == dstDims[1] && param.h == dstDims[3] && param.w == dstDims[4],
-            return false, "[TransData][GetTransDataMaxMinTmpSize] shapeInfo n,d,h,w is not matched.");
+            return false,
+            "[TransData][GetTransDataMaxMinTmpSize] n,d,h,w=(%d,%d,%d,%d), expected dst dimensions (%ld,%ld,%ld,%ld).",
+            param.n, param.d, param.h, param.w, dstDims[0], dstDims[1], dstDims[3], dstDims[4]);
         ASCENDC_HOST_ASSERT(
             dstDims[5] == c0 && dstDims[2] * c0 == AlignUp(param.c, c0), return false,
-            "[TransData][GetTransDataMaxMinTmpSize] dst c0, c1 is not able to be converted to c.");
+            "[TransData][GetTransDataMaxMinTmpSize] dst C0=%ld (expected %d), C1=%ld; C1 times the expected C0 (%d) "
+            "must equal aligned C (%lld), computed from C=%d.",
+            dstDims[5], c0, dstDims[2], c0, (static_cast<long long>(param.c) + c0 - 1) / c0 * c0, param.c);
         return true;
     }
     if (config.srcFormat == DataFormat::NCDHW && config.dstFormat == DataFormat::FRACTAL_Z_3D) {
@@ -142,7 +146,8 @@ bool GenerateShapeInfo(
     if (config.srcFormat == DataFormat::NDC1HWC0 && config.dstFormat == DataFormat::NCDHW) {
         ASCENDC_HOST_ASSERT(
             srcDims.size() == 6 && dstDims.size() == 5, return false,
-            "[TransData][GetTransDataMaxMinTmpSize] input shapes are not matched with DataFormat.");
+            "[TransData][GetTransDataMaxMinTmpSize] Source rank %zu (expected 6), destination rank %zu (expected 5).",
+            srcDims.size(), dstDims.size());
         param.n = dstDims[N_INDEX];
         param.c = dstDims[C_INDEX];
         param.d = dstDims[D_INDEX];
@@ -151,10 +156,14 @@ bool GenerateShapeInfo(
         // validate n, d, h, w
         ASCENDC_HOST_ASSERT(
             param.n == srcDims[0] && param.d == srcDims[1] && param.h == srcDims[3] && param.w == srcDims[4],
-            return false, "[TransData][GetTransDataMaxMinTmpSize] shapeInfo n,d,h,w is not matched.");
+            return false,
+            "[TransData][GetTransDataMaxMinTmpSize] n,d,h,w=(%d,%d,%d,%d), expected src dimensions (%ld,%ld,%ld,%ld).",
+            param.n, param.d, param.h, param.w, srcDims[0], srcDims[1], srcDims[3], srcDims[4]);
         ASCENDC_HOST_ASSERT(
             srcDims[5] == c0 && srcDims[2] * c0 == AlignUp(param.c, c0), return false,
-            "[TransData][GetTransDataMaxMinTmpSize]  src c0, c1 is not able to be converted to c.");
+            "[TransData][GetTransDataMaxMinTmpSize] src C0=%ld (expected %d), C1=%ld; C1 times the expected C0 (%d) "
+            "must equal aligned C (%lld), computed from C=%d.",
+            srcDims[5], c0, srcDims[2], c0, (static_cast<long long>(param.c) + c0 - 1) / c0 * c0, param.c);
         return true;
     }
     return false;
@@ -198,7 +207,8 @@ bool GetTransDataMaxMinTmpSize(
         dataType == AscendC::TensorDataType::DT_FLOAT16 || dataType == AscendC::TensorDataType::DT_BF16 ||
             dataType == AscendC::TensorDataType::DT_UINT16 || dataType == AscendC::TensorDataType::DT_INT16,
         return false,
-        "[TransData][GetTransDataMaxMinTmpSize] it only supports DT_FLOAT16/DT_BF16/DT_UINT16/DT_INT16 data type");
+        "[TransData][GetTransDataMaxMinTmpSize] Got data type %d; supported: DT_FLOAT16/DT_BF16/DT_UINT16/DT_INT16.",
+        static_cast<int>(dataType));
 
     ASCENDC_HOST_ASSERT(
         ((config.srcFormat == DataFormat::NCDHW && config.dstFormat == DataFormat::FRACTAL_Z_3D) ||
@@ -206,8 +216,9 @@ bool GetTransDataMaxMinTmpSize(
          (config.srcFormat == DataFormat::NCDHW && config.dstFormat == DataFormat::NDC1HWC0) ||
          (config.srcFormat == DataFormat::NDC1HWC0 && config.dstFormat == DataFormat::NCDHW)),
         return false,
-        "[TransData][GetTransDataMaxMinTmpSize] The parameter config srcFormat/dstFormat only supports "
-        "(NCDHW, FRACTAL_Z_3D)/(FRACTAL_Z_3D, NCDHW)/(NCDHW, NDC1HWC0)/(NDC1HWC0, NCDHW)!");
+        "[TransData][GetTransDataMaxMinTmpSize] srcFormat=%d, dstFormat=%d; supported pairs: "
+        "(NCDHW, FRACTAL_Z_3D)/(FRACTAL_Z_3D, NCDHW)/(NCDHW, NDC1HWC0)/(NDC1HWC0, NCDHW)!",
+        static_cast<int>(config.srcFormat), static_cast<int>(config.dstFormat));
 
     const auto npuArch = platform.GetCurNpuArch();
     ;
@@ -215,13 +226,14 @@ bool GetTransDataMaxMinTmpSize(
         (npuArch == NpuArch::DAV_2201 || npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 ||
          npuArch == NpuArch::DAV_5102 || npuArch == NpuArch::DAV_5162 || npuArch == NpuArch::DAV_3003 ||
          npuArch == NpuArch::DAV_3113),
-        return false, "[TransData][GetTransDataMaxMinTmpSize] Unsupported NpuArch for TransData API.");
+        return false, "[TransData][GetTransDataMaxMinTmpSize] Unsupported NpuArch %u for TransData API.",
+        static_cast<uint32_t>(npuArch));
 
     TmpTransDataParams tmpParam;
 
     ASCENDC_HOST_ASSERT(
         GenerateShapeInfo(config, srcShape, dstShape, dataType, tmpParam), return false,
-        "[TransData][GetTransDataMaxMinTmpSize] failed to validate inputs informations.");
+        "[TransData][GetTransDataMaxMinTmpSize] failed to validate inputs.");
     maxValue = GetTmpBufferSize(config, tmpParam);
     minValue = maxValue;
     return true;

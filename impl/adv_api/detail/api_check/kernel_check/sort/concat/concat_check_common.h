@@ -49,7 +49,7 @@ private:
     {
         ASCENDC_ASSERT(((repeatTime >= 0 && repeatTime <= MAX_REPEAT_TIMES) || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[%s] The repeatTime is %d, should in range [0, %u].", this->apiName, repeatTime,
+                KERNEL_ERROR, "[%s] repeatTime is %d; it must be in the range [0, %u].", this->apiName, repeatTime,
                 MAX_REPEAT_TIMES);
         });
     }

@@ -84,7 +84,7 @@ bool Conv3DBpInputTiling::CheckCalPads()
     OP_TILING_CHECK(
         doExpect != shapeInfo.orgDo || hoExpect != shapeInfo.orgHo || woExpect != shapeInfo.orgWo,
         TILING_LOG_ERROR(
-            "out_backprop's shape[%ld,%ld,%ld,%ld,%ld] is not equal with inferred shape[%ld,%ld,%ld,%ld,%ld]",
+            "out_backprop's shape[%ld,%ld,%ld,%ld,%ld] is not equal to the inferred shape[%ld,%ld,%ld,%ld,%ld]",
             shapeInfo.orgN, shapeInfo.orgCo, shapeInfo.orgDo, shapeInfo.orgHo, shapeInfo.orgWo, shapeInfo.orgN,
             shapeInfo.orgCo, doExpect, hoExpect, woExpect),
         return false);
@@ -168,7 +168,7 @@ bool Conv3DBpInputTiling::CheckOutputHeight()
     OP_TILING_CHECK(
         hoModulo > attrInfo.padDown,
         TILING_LOG_ERROR(
-            "mod((fmapHPadding - filterHDilation), stride_h)=%ld is invalid, it should be less than or equal "
+            "mod((fmapHPadding - filterHDilation), stride_h)=%ld is invalid; it should be less than or equal to "
             "pad_down(%ld)",
             hoModulo, attrInfo.padDown),
         return false);
@@ -182,19 +182,19 @@ bool Conv3DBpInputTiling::CheckTransposeOutputtingRange()
     OP_TILING_CHECK(
         (attrInfo.outputPadD >= attrInfo.strideD && attrInfo.outputPadD >= attrInfo.dilationD),
         TILING_LOG_ERROR(
-            "outputPadD value[%ld] should smaller than dilationD[%ld] or strideD[%ld]", attrInfo.outputPadD,
+            "outputPadD value[%ld] should be smaller than dilationD[%ld] or strideD[%ld]", attrInfo.outputPadD,
             attrInfo.dilationD, attrInfo.strideD),
         return false);
     OP_TILING_CHECK(
         (attrInfo.outputPadH >= attrInfo.strideH && attrInfo.outputPadH >= attrInfo.dilationH),
         TILING_LOG_ERROR(
-            "outputPadH value[%ld] should smaller than dilationH[%ld] or strideH[%ld]", attrInfo.outputPadH,
+            "outputPadH value[%ld] should be smaller than dilationH[%ld] or strideH[%ld]", attrInfo.outputPadH,
             attrInfo.dilationH, attrInfo.strideH),
         return false);
     OP_TILING_CHECK(
         (attrInfo.outputPadW >= attrInfo.strideW && attrInfo.outputPadW >= attrInfo.dilationW),
         TILING_LOG_ERROR(
-            "outputPadW value[%ld] should smaller than dilationW[%ld] or strideW[%ld]", attrInfo.outputPadW,
+            "outputPadW value[%ld] should be smaller than dilationW[%ld] or strideW[%ld]", attrInfo.outputPadW,
             attrInfo.dilationW, attrInfo.strideW),
         return false);
 
@@ -212,8 +212,9 @@ bool Conv3DBpInputTiling::InferShape()
     OP_TILING_CHECK(
         (di <= 0 || hi <= 0 || wi <= 0),
         TILING_LOG_ERROR(
-            "Infer shape failed, transpose output shape size should > 0, [dout, hout, wout] = [%ld, %ld, %ld]", di, hi,
-            wi),
+            "Shape inference failed: all transpose output dimensions should be positive; [dout, hout, wout] = [%ld, "
+            "%ld, %ld]",
+            di, hi, wi),
         return false);
     shapeInfo.orgDi = di;
     shapeInfo.orgHi = hi;
@@ -235,7 +236,7 @@ bool Conv3DBpInputTiling::CheckInputParam()
 
     OP_TILING_CHECK(
         !CheckCalPads() || !CheckAttrs() || !CheckPadRange() || !CheckOutputHeight(),
-        TILING_LOG_ERROR("params is invalid."), return false);
+        TILING_LOG_ERROR("Parameters are invalid."), return false);
     return true;
 }
 
@@ -432,7 +433,7 @@ void Conv3DBpInputTiling::SetFinalTiling(AscendC::tiling::Conv3DBackpropInputTil
 
 int64_t Conv3DBpInputTiling::Compute()
 {
-    OP_TILING_CHECK(!CheckInputParam(), TILING_LOG_ERROR("Tiling compute params check don't pass."), return -1;);
+    OP_TILING_CHECK(!CheckInputParam(), TILING_LOG_ERROR("Tiling parameter validation failed."), return -1;);
 
     Conv3DBpInputTilingBase::ShapeInitCalc();
     SetBasicBlockAttrsTiling();
