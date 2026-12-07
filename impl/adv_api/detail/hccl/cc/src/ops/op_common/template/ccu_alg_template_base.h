@@ -40,7 +40,7 @@ public:
 
     virtual u64 CalcScratchMultiple(BufferType inBuffType, BufferType outBuffType);
 
-    uint64_t PointerToAddr(void* pointer) const;
+    uint64_t PointerToAddr(const void* pointer) const;
 
     HcclResult GetToken(const BuffInfo& buffinfo, uint64_t& token) const;
 

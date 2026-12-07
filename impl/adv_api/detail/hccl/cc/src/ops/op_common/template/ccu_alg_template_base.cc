@@ -72,7 +72,7 @@ u64 CcuAlgTemplateBase::CalcScratchMultiple(BufferType inBuffType, BufferType ou
     return 0;
 }
 
-uint64_t CcuAlgTemplateBase::PointerToAddr(void* pointer) const
+uint64_t CcuAlgTemplateBase::PointerToAddr(const void* pointer) const
 {
     if (pointer != nullptr) {
         return reinterpret_cast<uint64_t>(pointer);

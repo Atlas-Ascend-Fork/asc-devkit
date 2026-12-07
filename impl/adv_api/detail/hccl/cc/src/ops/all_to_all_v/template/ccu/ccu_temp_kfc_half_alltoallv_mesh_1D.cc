@@ -109,7 +109,7 @@ HcclResult CcuTempKfcHalfAlltoAllVMesh1D::KernelRun(
     CHK_RET(GetToken(buffInfo_, token));
 
     // varData 起始为 sendSize 段（2*rankSize 个 u64），紧随 sendOffset 段
-    const uint64_t varBaseAddr = PointerToAddr(const_cast<void*>(static_cast<const void*>(param.varData)));
+    const uint64_t varBaseAddr = PointerToAddr(param.varData);
     const uint64_t sliceSegBytes = static_cast<uint64_t>(templateRankSize_) * HA2AV_SLICE_SEG_NUM * sizeof(u64);
     const uint64_t sendSizeAddr = varBaseAddr;
     const uint64_t sendOffsetAddr = varBaseAddr + sliceSegBytes;
