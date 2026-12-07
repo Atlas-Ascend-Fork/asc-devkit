@@ -64,7 +64,7 @@ AscendC::LocalTensor<half> src0Local;
 AscendC::LocalTensor<half> src1Local;
 AscendC::LocalTensor<half> dstLocal;
 constexpr int32_t count = 512;    // Number of elements involved in the calculation.
-if (src1Local[0] == 0) {    // If src1Local[0] is 0, the program terminates.
+if (src1Local(0) == static_cast<half>(0)) {    // If src1Local(0) is 0, the program terminates.
     AscendC::Trap();
 } else {
     AscendC::Divs(dstLocal, src0Local, src1Local[0], count);
