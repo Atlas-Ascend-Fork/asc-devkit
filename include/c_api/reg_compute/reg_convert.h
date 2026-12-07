@@ -5728,52 +5728,52 @@ __simd_callee__ inline void asc_cast(
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int64_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
@@ -6367,121 +6367,121 @@ __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int32_t& dst, vector_float src, vector_bool mask,
@@ -6587,121 +6587,121 @@ __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int64_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
-    std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
 __simd_callee__ inline void asc_cast(
     vector_int8_t& dst, vector_half src, vector_bool mask,

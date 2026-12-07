@@ -42,7 +42,7 @@ y[i] = convert<To>(x[i])
   | 6 | `float` | `bfloat16_t` | `zero` | `rint` | `not_sat` | `float` 舍入为 `bfloat16_t` |
   | 7 | UB：`int4b_t`，寄存器：`int4x2_t` | `half` | `zero/one/two/three` | `unknown` | `unknown` | 直接加载512个`int4b_t`，通过四种 layout 分别转换每组4字节中的对应字节，每次得到128个 half，并按 layout 顺序分段写回。|
 
-  每次调用 `cast` 都必须显式传入编译期 `cast_options`。表中的 `unknown` 表示该转换不提供对应模式选择，并不表示可以替换为 `rint` 或 `not_sat`。支持的完整配置组合请参考 [cast API资料](../../../../../../docs/zh/api/SIMD-API/tensor_api/reg_vector_compute/type_conversion/cast.md)。
+  每次调用 `cast` 都必须显式传入编译期 `cast_options`。表中的 `unknown` 表示该转换不提供对应模式选择，并不表示可以替换为 `rint` 或 `not_sat`。支持的完整配置组合请参考 [cast API资料](../../../../../../docs/zh/api/SIMD-API/tensor_api/reg_vector_compute/register_convert/cast.md)。
 
   Kernel在SIMD VF外保存CTRL，清零 `CTRL[60]` 以采用单指令饱和配置，并在计算及搬出完成后同步全部流水、恢复原CTRL，避免依赖全局饱和配置。场景2的数据包含舍入中间值和超出 `int16_t` 范围的数值；场景4包含负数、255附近的边界值及 `int32_t` 的极值，用于校验饱和转换。
 
