@@ -7,6 +7,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <sstream>
@@ -375,7 +376,7 @@ HcclResult AllocCcuOpResCtx(HcclComm comm, const std::string& ctxTag, u32 rankSi
         void* cclBufferAddr = nullptr;
         uint64_t cclBufferSize = 0;
         CHK_RET(HcclGetHcclBuffer(comm, &cclBufferAddr, &cclBufferSize));
-        opResCtx.res[RES_IDX_CCL_BUFFER_ADDR] = reinterpret_cast<uint64_t>(cclBufferAddr);
+        opResCtx.res[RES_IDX_CCL_BUFFER_ADDR] = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(cclBufferAddr));
         opResCtx.res[RES_IDX_CCL_BUFFER_SIZE] = cclBufferSize;
         HCCL_INFO(
             "[AllocCcuOpResCtx] cclBuffer[0x%llx], cclBufferSize[%llu] via res[%u]/res[%u].",
