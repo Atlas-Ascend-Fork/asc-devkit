@@ -22,21 +22,26 @@ def read_json(file):
 
 
 def get_config_opts(file):
-    config = read_json(file)
+    presets = read_json(file).get("configurePresets", [])
+    arguments = []
+    for preset in presets:
+        variables = preset.get("cacheVariables")
+        if variables is None:
+            continue
+        for name, setting in variables.items():
+            if setting is None:
+                continue
+            if isinstance(setting, dict):
+                setting = setting["value"]
+            elif not isinstance(setting, (str, bool)):
+                raise TypeError(f"Unsupported cacheVariables entry for {name}")
+            arguments.append(f"-D{name}={setting}")
 
-    src_dir = os.path.abspath(os.path.dirname(file))
-    opts = ""
-
-    for conf in config:
-        if conf == "configurePresets":
-            for node in config[conf]:
-                macros = node.get("cacheVariables")
-                if macros is not None:
-                    for key in macros:
-                        opts += "-D{}={} ".format(key, macros[key]["value"])
-
-    opts = opts.replace("${sourceDir}", src_dir)
-    print(opts)
+    options = " ".join(arguments)
+    if arguments:
+        options += " "
+    source_dir = os.path.abspath(os.path.dirname(file))
+    print(options.replace("${sourceDir}", source_dir))
 
 
 if __name__ == "__main__":
