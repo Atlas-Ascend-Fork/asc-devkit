@@ -197,21 +197,21 @@ __aicore__ inline void CheckFixpipeParamsV220Common(const FixpipeParamsV220& int
                 KERNEL_ERROR,
                 "Failed to check nSize value in %s, "
                 "when isChannelSplit is true, its valid range is 0 ~ 4095 and must be divisible by 8, current value "
-                "is %u.\n",
+                "is %u.",
                 apiName, intriParams.nSize));
         ASCENDC_DEBUG_ASSERT(
             (IsSameType<PrimT<T>, float>::value && IsSameType<PrimT<U>, float>::value),
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "Failed to check isChannelSplit value in %s, isChannelSplit can be "
-                "enabled only when src and dst are float.\n",
+                "enabled only when src and dst are float.",
                 apiName));
         ASCENDC_DEBUG_ASSERT(
             (config.format != CO2Layout::ROW_MAJOR),
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR,
                 "Failed to check isChannelSplit value in %s, isChannelSplit and NZ2ND cannot be enabled at the same "
-                "time.\n",
+                "time.",
                 apiName));
     } else if constexpr (config.format == CO2Layout::ROW_MAJOR) {
         CheckValueRange<uint16_t>(intriParams.nSize, 0, UINT12_MAX, "nSize", apiName);
@@ -223,7 +223,7 @@ __aicore__ inline void CheckFixpipeParamsV220Common(const FixpipeParamsV220& int
                 "Failed to check nSize value in %s, "
                 "when isChannelSplit is false and format is NZ, its valid range is 0 ~ 4095 and must be divisible by "
                 "16, "
-                "current value is %u.\n",
+                "current value is %u.",
                 apiName, intriParams.nSize));
     }
     ReportNopWarning<uint16_t>(intriParams.nSize, "intriParams.nSize", apiName);
@@ -236,7 +236,7 @@ __aicore__ inline void CheckFixpipeParamsV220Common(const FixpipeParamsV220& int
         (intriParams.dstStride != 0),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
-            "Failed to check dstStride value in %s, its valid range is 1 ~ 4294967295, current value is %u.\n", apiName,
+            "Failed to check dstStride value in %s, its valid range is 1 ~ 4294967295, current value is %u.", apiName,
             intriParams.dstStride));
     ReportNopWarning<uint16_t>(intriParams.ndNum, "intriParams.ndNum", apiName);
 
@@ -262,7 +262,7 @@ __aicore__ inline void CheckFixpipeWorkspace(
     ASCENDC_DEBUG_ASSERT(
         (SupportType<PrimT<T>, uint64_t>()),
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "Failed to check cbufWorkspace dtype in %s, supported dtype is uint64_t.\n", apiName));
+            KERNEL_ERROR, "Failed to check cbufWorkspace dtype in %s, supported dtype is uint64_t.", apiName));
     CheckTensorPhyPosition<Hardware::L1>(cbufWorkspace, "cbufWorkspace", "L1 Buffer(C1)", apiName);
 
     ASCENDC_DEBUG_ASSERT(
@@ -339,7 +339,7 @@ __aicore__ static inline void CheckLoadData2dDatatype()
             KERNEL_ERROR, "Failed to check dtype in LoadData with LoadData2DParams,"
                           " current api support dtype combination is src and dst both: uint8_t / int8_t / uint16_t / "
                           "int16_t / half / "
-                          "bfloat16_t / uint32_t / int32_t / float / int4b_t.\n"));
+                          "bfloat16_t / uint32_t / int32_t / float / int4b_t."));
 #elif __NPU_ARCH__ == 3102
     ASCENDC_ASSERT((SupportType<PrimT<T>, uint8_t, int8_t, half, uint16_t, int16_t, int4b_t>()), {
         KERNEL_LOG(
@@ -397,13 +397,13 @@ __aicore__ static inline void CheckLoadData2dParams(const LoadData2DParams& load
                 (sizeof(T) == 2),
                 KERNEL_LOG_INTERNAL(
                     KERNEL_WARN, "ifTranspose in LoadData2DParams "
-                                 "should be enabled only when dtype is uint16_t / int16_t / half / bfloat16_t.\n"));
+                                 "should be enabled only when dtype is uint16_t / int16_t / half / bfloat16_t."));
         } else {
             ASCENDC_DEBUG_WARNING(
                 (false), KERNEL_LOG_INTERNAL(
                              KERNEL_WARN, "ifTranspose is effective in LoadData with "
                                           "LoadData2DParams when src->dst is L1 Buffer(A1)->L0A Buffer(A2) / "
-                                          "L1 Buffer(B1)->L0B Buffer(B2).\n"));
+                                          "L1 Buffer(B1)->L0B Buffer(B2)."));
         }
     }
 }
@@ -419,7 +419,7 @@ __aicore__ static inline void CheckLoadDataWithTransposeDtype(const __gm__ char*
                 KERNEL_ERROR,
                 "Failed to check dtype in %s, current api support dtype combination is "
                 "src and dst both: uint8_t / int8_t / half / bfloat16_t / uint32_t / int32_t / float when dst "
-                "position is L0A Buffer(A2).\n",
+                "position is L0A Buffer(A2).",
                 apiName));
     } else { // B1 -> B2
         ASCENDC_DEBUG_ASSERT(
@@ -428,7 +428,7 @@ __aicore__ static inline void CheckLoadDataWithTransposeDtype(const __gm__ char*
                 KERNEL_ERROR,
                 "Failed to check dtype in %s, current api support dtype "
                 "combination is src and dst both: uint8_t / int8_t / half / bfloat16_t / uint32_t / int32_t / float / "
-                "int4b_t when dst position is L0B Buffer(B2).\n",
+                "int4b_t when dst position is L0B Buffer(B2).",
                 apiName));
     }
 #endif

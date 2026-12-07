@@ -102,8 +102,7 @@ template <typename T>
 __aicore__ inline void LoadData2DL12L0BTransposeCal(
     __cb__ T* dst, __cbuf__ T* src, const LoadData2dTransposeParamsV2& loadDataParam)
 {
-    ASCENDC_REPORT_NOT_SUPPORT(
-        false, "LoadDataWithTranspose with LoadData2dTransposeParamsV2 is not supported on current device");
+    ASCENDC_REPORT_NOT_SUPPORT(false, "LoadDataWithTranspose with LoadData2dTransposeParamsV2");
 }
 
 template <typename T>
@@ -600,8 +599,12 @@ template <typename T>
 __aicore__ inline void InitL1BufferCal(__cbuf__ T* dst, const InitConstValueParams<T>& initConstValueParams)
 {
     if (static_cast<uint64_t>(initConstValueParams.repeatTimes) > 32767UL) {
-        ASCENDC_ASSERT(
-            (false), { KERNEL_LOG(KERNEL_ERROR, "InitConstValue repeatTimes out of range, max is 32767!"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "InitConstValue repeatTimes out of range, valid range is [0, 32767], current repeatTimes=%u.",
+                static_cast<unsigned int>(initConstValueParams.repeatTimes));
+        });
     }
 
     if constexpr (B16_BYTE_SIZE == sizeof(T)) {
@@ -615,7 +618,13 @@ __aicore__ inline void InitL1BufferCal(__cbuf__ T* dst, const InitConstValuePara
         config |= (uint64_t)initConstValueParams.dstGap << 32;
         set_l1_2d((__cbuf__ half*)dst, config);
     } else {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "The current data type is not supported."); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type in InitConstValue; supported element size is 2 bytes. Current element size=%u "
+                "bytes, template types: %s",
+                static_cast<unsigned int>(sizeof(T)), __PRETTY_FUNCTION__);
+        });
     }
 }
 
@@ -626,8 +635,12 @@ template <typename T>
 __aicore__ inline void InitL0ANzMatrixCal(__ca__ T* dst, const InitConstValueParams<T>& initConstValueParams)
 {
     if (static_cast<uint64_t>(initConstValueParams.repeatTimes) > 32767UL) {
-        ASCENDC_ASSERT(
-            (false), { KERNEL_LOG(KERNEL_ERROR, "InitConstValue repeatTimes out of range, max is 32767!"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "InitConstValue repeatTimes out of range, valid range is [0, 32767], current repeatTimes=%u.",
+                static_cast<unsigned int>(initConstValueParams.repeatTimes));
+        });
     }
 
     if constexpr (B16_BYTE_SIZE == sizeof(T)) {
@@ -641,7 +654,13 @@ __aicore__ inline void InitL0ANzMatrixCal(__ca__ T* dst, const InitConstValuePar
         config |= static_cast<uint64_t>(initConstValueParams.dstGap) << 32;
         set_l0a_2d((__ca__ half*)dst, config);
     } else {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "The current data type is not supported."); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type in InitConstValue; supported element size is 2 bytes. Current element size=%u "
+                "bytes, template types: %s",
+                static_cast<unsigned int>(sizeof(T)), __PRETTY_FUNCTION__);
+        });
     }
 }
 
@@ -652,8 +671,12 @@ template <typename T>
 __aicore__ inline void InitL0BNzMatrixCal(__cb__ T* dst, const InitConstValueParams<T>& initConstValueParams)
 {
     if (static_cast<uint64_t>(initConstValueParams.repeatTimes) > 32767UL) {
-        ASCENDC_ASSERT(
-            (false), { KERNEL_LOG(KERNEL_ERROR, "InitConstValue repeatTimes out of range, max is 32767!"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "InitConstValue repeatTimes out of range, valid range is [0, 32767], current repeatTimes=%u.",
+                static_cast<unsigned int>(initConstValueParams.repeatTimes));
+        });
     }
 
     if constexpr (B16_BYTE_SIZE == sizeof(T)) {
@@ -667,7 +690,13 @@ __aicore__ inline void InitL0BNzMatrixCal(__cb__ T* dst, const InitConstValuePar
         config |= static_cast<uint64_t>(initConstValueParams.dstGap) << 32;
         set_l0b_2d((__cb__ half*)dst, config);
     } else {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "The current data type is not supported."); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type in InitConstValue; supported element size is 2 bytes. Current element size=%u "
+                "bytes, template types: %s",
+                static_cast<unsigned int>(sizeof(T)), __PRETTY_FUNCTION__);
+        });
     }
 }
 

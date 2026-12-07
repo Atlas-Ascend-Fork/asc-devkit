@@ -459,7 +459,14 @@ __aicore__ inline void LoadDataImpl(
 {
 #if ASCENDC_CPU_DEBUG
     ASCENDC_ASSERT(CheckFuncLoadData3dv2Pro(dst, src, loadDataParams, "loaddata3dv2Pro"), {
-        KERNEL_LOG(KERNEL_ERROR, "check loaddata3dv2Pro instr failed");
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "LoadData3DParamsV2Pro validation failed, channelSize=%u, extConfig=%llu, filterConfig=%llu, "
+            "enTranspose=%u, enSmallK=%u",
+            static_cast<unsigned int>(loadDataParams.channelSize),
+            static_cast<unsigned long long>(loadDataParams.extConfig),
+            static_cast<unsigned long long>(loadDataParams.filterConfig),
+            static_cast<unsigned int>(loadDataParams.enTranspose), static_cast<unsigned int>(loadDataParams.enSmallK));
     });
 #endif
 
