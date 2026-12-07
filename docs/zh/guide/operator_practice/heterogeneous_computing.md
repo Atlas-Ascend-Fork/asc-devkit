@@ -14,7 +14,7 @@
 
 ## 如何合理安排算子代码<a name="section1438410488387"></a>
 
-开发者进行Ascend C算子开发时，可以将Host和Device视为一个协同的异构系统，为每个处理单元分配其擅长的工作。在Host侧推荐执行非计算密集型任务，一般为标量计算任务。在Device侧推荐进行计算密集型任务，利用Device侧NPU的SIMD\(Single Instruction Multiple Data\)指令可以高效的实现批量数据的矩阵运算、向量运算等。
+开发者进行Ascend C算子开发时，可以将Host和Device视为一个协同的异构系统，为每个处理单元分配其擅长的工作。在Host侧推荐执行非计算密集型任务，一般为标量计算任务。在Device侧推荐进行计算密集型任务，利用Device侧NPU的SIMD\(Single Instruction Multiple Data\)指令可以高效地实现批量数据的矩阵运算、向量运算等。
 
 Ascend C算子的实现主要包含两个部分：
 

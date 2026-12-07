@@ -71,7 +71,7 @@
 在非昇腾设备上，通过毕昇编译器仿真编译后生成可执行程序，可以通过msopprof simulator完成性能流水仿真。当前仅支持SIMD编程场景，SIMT编程场景不支持。
 
 -   **通过CMake方式仿真编译算子**
-    -   灵活控制不同的target是否开启仿真编译。修改CMakeList，使用target\_link\_libraries与target\_link\_directories手动配置链接库与路径：
+    -   灵活控制不同的target是否开启仿真编译。修改CMakeLists.txt，使用target\_link\_libraries与target\_link\_directories手动配置链接库与路径：
 
         ```
         find_package(ASC REQUIRED)
@@ -120,7 +120,7 @@
         ```
 
         >[!NOTE]说明
-        >使用命令行往CMake传入变量的方式全局生效，会对CMakeList中所有的target开启sim模式。
+        >使用命令行往CMake传入变量的方式全局生效，会对CMakeLists中所有的target开启sim模式。
 
 -   **通过命令行方式仿真编译算子可执行程序**
 

@@ -4,6 +4,7 @@
 >本节内容为针对分离模式，使用基础API进行矩阵乘法的编程指导。
 
 针对[分离模式](../../../programming_guide/advanced_programming/hardware_implementation/basic_architecture.md#section1574769433)，由于硬件架构差异，在使用基础API进行矩阵乘法算子的实现上存在差异：
+
 - 分离模式中，Cube计算单元与Vector计算单元分离部署，每个核有自己的Scalar单元，能独立加载自己的代码段。在核函数（Kernel）编写时，可通过函数类型限定符\_\_cube\_\_标识该核函数（Kernel）在设备端aicore上的Cube计算单元执行。
 - 分离模式中支持Fixpipe硬件加速，支持从L0C Buffer直接搬出数据到L1 Buffer/Global Memory/Unified Buffer（UB）的同时，完成量化、反量化、数据排布格式转换等功能。
 
@@ -49,16 +50,16 @@ __global__ __cube__ void mmad_custom(__gm__ uint8* a, __gm__ uint8* b, __gm__ ui
 
 在分离模式中，一个Matmul矩阵乘算子的实现分为以下四步流水。
 
-1.  CopyIn任务（Globale Memory --> L1 Buffer）  
+1.  CopyIn任务（Global Memory --> L1 Buffer）  
     使用[DataCopy（GMToL1随路转换-ND2NZ搬运）](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ.md)接口将Global Memory 中的数据搬运到L1 Buffer，将ND格式转换为NZ格式。
 
 2.  Split任务（L1 Buffer--> L0 Buffer）    
     使用[LoadData（2D矩阵搬运）](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D.md)接口将数据从L1 Buffer中搬运到L0A Buffer/L0B Buffer，同时完成NZ到ZZ/ZN的格式转换。
 
 3.  Compute任务（矩阵乘计算）    
-    使用[Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)接口在完成矩阵乘计算，结果存放在L0C Buffer。
+    使用[Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)接口完成矩阵乘计算，结果存放在L0C Buffer。
 
-4.  CopyOut任务（L0C Buffer--> Globale Memory）    
+4.  CopyOut任务（L0C Buffer--> Global Memory）    
     使用[Fixpipe（L0C到GM数据搬运）](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)接口将结果从L0C Buffer直接搬运到Global Memory，同时利用Fixpipe的随路格式转换功能将NZ格式转回ND格式。
 
 一个典型的Matmul算子类的代码框架如下所示。

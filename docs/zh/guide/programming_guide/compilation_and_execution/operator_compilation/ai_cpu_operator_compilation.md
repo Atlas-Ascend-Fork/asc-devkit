@@ -64,7 +64,7 @@ bisheng --npu-arch=dav-2201 main.asc -c -o main.asc.o
 bisheng hello_world.aicpu.o main.asc.o -o demo
 ```
 
-上文我们通过一个入门示例介绍了使用bisheng命令行编译生成可执行文件的示例。除此之外，使用bisheng命令行也支持编译生成AI CPU算子的动态库与静态库，用户可在asc代码中通过内核调用符<<<...\>\>\>调用AI CPU算子的核函数（Kernel），并在编译asc代码源文件生成可执行文件的时候，链接AI CPU动态库或者静态库，注意：若单独编译AI CPU算子代码生成动态库、静态库时，需要手动链接[表格中的库文件](ai_core_operator_compilation.md#内置链接库)。
+上文我们通过一个入门示例介绍了使用bisheng命令行编译生成可执行文件的方法。除此之外，使用bisheng命令行也支持编译生成AI CPU算子的动态库与静态库，用户可在asc代码中通过内核调用符<<<...\>\>\>调用AI CPU算子的核函数（Kernel），并在编译asc代码源文件生成可执行文件的时候，链接AI CPU动态库或者静态库，注意：若单独编译AI CPU算子代码生成动态库、静态库时，需要手动链接[表格中的库文件](ai_core_operator_compilation.md#内置链接库)。
 
 -   编译生成算子动态库
 
@@ -216,7 +216,7 @@ target_compile_options(demo PRIVATE
 
 各产品型号对应的架构版本号请通过[对应关系表](../../language_extension/simd_builtin_keywords.md#npu-arch)进行查询。
 
-如果需要CMake编译编译生成动态库、静态库，下面提供了更详细具体的编译示例：
+如果需要CMake编译生成动态库、静态库，下面提供了更详细具体的编译示例：
 
 -   编译.cpp文件生成动态库
 

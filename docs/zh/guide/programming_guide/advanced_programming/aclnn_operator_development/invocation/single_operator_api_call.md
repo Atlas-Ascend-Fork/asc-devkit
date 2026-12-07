@@ -182,7 +182,7 @@ aclnnFinalize();
     )
     ```
 
--   链接cust\_opapi链接库。
+-   链接cust\_opapi库。
 
     ```
     target_link_libraries(execute_add_op PRIVATE

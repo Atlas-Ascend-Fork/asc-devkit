@@ -24,7 +24,7 @@
 
     ```
     ERROR: failed to create temporary archive: /tmp/mkself133003.tar
-    CMake Error at /root/r00882787/Customproj/addcustom/cmake/makeself.cmake:12 (message):
+    CMake Error at /addcustom/cmake/makeself.cmake:12 (message):
       CPack Command error: 1
     
       Header is 672 lines long
@@ -51,4 +51,3 @@
 -   文件路径过长报错
 
     [完成工程编译相关配置](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#compile-configuration)时，如果在CMakePresets.json文件中配置vendor\_name，编译时会在vendor目录下生成以vendor\_name为名称的路径。如果因为此类文件路径过长报错，应减少配置的vendor\_name长度。
-

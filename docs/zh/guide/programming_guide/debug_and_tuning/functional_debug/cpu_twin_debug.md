@@ -15,18 +15,19 @@
 
 推荐使用CMake编译方式，可在最小化修改的情况下快速开启CPU域孪生调试功能。
 
-1.  通过在CMake配置阶段传入变量CMAKE\_ASC\_RUN\_MODE和CMAKE\_ASC\_ARCHITECTURES即可开启CPU域编译。命令示例如下：
+通过在CMake配置阶段传入变量CMAKE\_ASC\_RUN\_MODE和CMAKE\_ASC\_ARCHITECTURES即可开启CPU域编译。命令示例如下：
 
-    ```
-    cmake -B build -DCMAKE_ASC_RUN_MODE=cpu -DCMAKE_ASC_ARCHITECTURES=dav-2201
-    ```
+```
+cmake -B build -DCMAKE_ASC_RUN_MODE=cpu -DCMAKE_ASC_ARCHITECTURES=dav-2201
+```
 
-    cpu表示开启CPU域编译，dav-后为NPU架构版本号，请根据实际情况参考[对应关系表](../../language_extension/simd_builtin_keywords.md#npu-arch)进行填写。
+cpu表示开启CPU域编译，dav-后为NPU架构版本号，请根据实际情况参考[对应关系表](../../language_extension/simd_builtin_keywords.md#npu-arch)进行填写。
 
-    其他CMakeLists.txt项目配置[通过CMake编译](../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002428982142)进行编写。
+其他CMakeLists.txt项目配置[通过CMake编译](../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002428982142)进行编写。
 
 >[!NOTE]说明 
 >为了实现CPU域与NPU域代码归一，框架在CPU域中仅对部分acl接口进行适配，开发者在使用CPU域调测功能时，仅支持使用如下acl接口，并且不支持用户自行链接**ascendcl库**：
+>
 >- 有实际功能接口，支持CPU域调用
 >    - aclDataTypeSize、aclFloat16ToFloat、aclFloatToFloat16。
 >    - aclrtMalloc、aclrtFree、aclrtMallocHost、aclrtFreeHost、aclrtMemset、aclrtMemsetAsync、aclrtMemcpy、aclrtMemcpyAsync、aclrtMemcpy2d、aclrtMemcpy2dAsync、aclrtCreateContext、aclrtDestroyContext。
@@ -38,8 +39,11 @@
 >    - 运行时管理
 >        aclrtSetDevice、aclrtResetDevice、aclrtCreateStream、aclrtCreateStreamWithConfig、aclrtDestroyStream、aclrtDestroyStreamForce、aclrtSynchronizeStream、aclrtCreateContext、aclrtDestroyContext。
 
+<!-- -->
+
 > [!CAUTION] 注意
 > 在CPU孪生调试模式下，编译器不识别Ascend C提供的[SIMD-BuiltIn关键字](../../language_extension/simd_builtin_keywords.md)及[SIMT-BuiltIn关键字](../../language_extension/simt_builtin_keywords.md)，包括
+>
 > - **函数执行空间限定符**：如`__aicore__`、`__global__`、`__host__`等;
 > - **函数标记宏**：如`__simd_vf__`、`__simd_callee__`、`__simt_vf__`等；
 > - **地址空间限定符**：如`__gm__` 、`__ubuf__`等。
@@ -48,22 +52,25 @@
 > 由于这种置空处理，**仅通过BuiltIn关键字区分的函数签名将被视为相同**，会导致重定义编译错误。
 > 
 > 典型问题场景包括：
-> 1. **Device侧函数与Host侧函数同名**
-> 
-> <blockquote>
-> 如下例中，`add`函数仅通过`__aicore__`区分运行域，在CPU孪生调试模式下两个声明将冲突：
-> 	<pre><code class="language-asc">__aicore__ inline void add(int x, int y);  // Device侧
-> void add(int x, int y);                    // Host侧（等同于 __host__）</code></pre>
-> </blockquote>
 >
-> 2. **参数类型仅有地址空间限定符不同**
-> 
-> <blockquote>
-> 如下例中，两个Device侧函数仅在指针的地址空间限定符上不同：
-> 	<pre><code class="language-asc">__aicore__ inline void process(__gm__ void* data, int size);
-> __aicore__ inline void process(__ubuf__ void* data, int size); </code></pre>
-> </blockquote>
-> 
+> - **Device侧函数与Host侧函数同名**
+>
+>   如下例中，`add`函数仅通过`__aicore__`区分运行域，在CPU孪生调试模式下两个声明将冲突：
+>
+>   ```asc
+>   __aicore__ inline void add(int x, int y);  // Device侧
+>   void add(int x, int y);                    // Host侧（等同于 __host__）
+>   ```
+>
+> - **参数类型仅有地址空间限定符不同**
+>
+>   如下例中，两个Device侧函数仅在指针的地址空间限定符上不同：
+>
+>   ```asc
+>   __aicore__ inline void process(__gm__ void* data, int size);
+>   __aicore__ inline void process(__ubuf__ void* data, int size);
+>   ```
+>
 > **在孪生调试场景下需特别注意**：请勿定义仅依赖BuiltIn关键字来区分的函数。
 
 ## gdb调试<a name="section13838280458"></a>
@@ -122,7 +129,7 @@
       2    process 19626
     ```
 
-    这个时候可以使用切换到第二个进程，也就是第一个子进程，再打上断点进行调试，此时主进程是暂停状态：
+    这个时候可以切换到第二个进程，也就是第一个子进程，再打上断点进行调试，此时主进程是暂停状态：
 
     ```
     (gdb) inferior 2

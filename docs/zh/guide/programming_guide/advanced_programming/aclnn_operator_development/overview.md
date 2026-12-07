@@ -2,7 +2,6 @@
 
 本文是基础内容，说明Aclnn算子工程化开发这组文档的范围、阅读顺序和前置条件。建议先确认环境满足要求，再按[快速入门](./aclnn_quick_start.md)跑通AddCustom示例，跑通后回到对应章节逐步补齐细节。
 
-
 ## 什么是工程化算子开发
 
 ### 关键术语
@@ -41,12 +40,14 @@
 ### 设计与实现
 
 `[基础]`（按顺序阅读）：
+
 - [算子功能设计](./design_and_implementation/operator_function_design.md) — 支持范围、场景划分、核函数（Kernel）组织。
 - [算子原型定义](./design_and_implementation/operator_prototype_definition.md) — 输入输出属性定义、Shape推导。
 - [Host侧Tiling实现](./design_and_implementation/host_tiling_implementation.md) — Tiling函数与数据结构、使用约束。
 - [核函数（Kernel）侧算子实现](./design_and_implementation/kernel_operator_implementation.md) — 核函数（Kernel）编程与API使用。
 
 `[扩展]`（遇到具体问题时查阅）：
+
 - [通过TilingData传递属性信息](./design_and_implementation/tiling_data_attributes.md) — 适用于算子属性需要传递到核函数（Kernel）侧的场景。
 - [多分支策略](./design_and_implementation/multi_branch_strategy.md) — 适用于算子需要按场景拆分核函数（Kernel）入口的场景。
 - [GenSimplifiedKey回调实现](./design_and_implementation/gen_simplified_key.md) — 适用于需要按自定义Key选择预编译binary的场景。
@@ -56,9 +57,11 @@
 ### 编译与部署
 
 `[基础]`：
+
 - [编译与部署基本流程](./compilation_and_deployment/basic_process.md) — 编译配置、算子包打包与部署。
 
 `[扩展]`：
+
 - [多算子包组织](./compilation_and_deployment/multi_operator_package.md) — 多算子包拆分策略。
 - [算子动态库和静态库编译](./compilation_and_deployment/dynamic_static_lib_compilation.md) — 适用于需要以库形式集成到应用的场景。
 - [交叉编译](./compilation_and_deployment/cross_compilation.md) — 适用于开发环境与运行环境架构不同的场景。
@@ -69,9 +72,11 @@
 ### 调用验证
 
 `[基础]`：
+
 - [单算子API调用](./invocation/single_operator_api_call.md) — 通过aclnn API调用验证算子功能。
 
 `[扩展]`：
+
 - [运行时加载机制](./invocation/runtime_loading_mechanism.md) — 适用于需要了解二段式调用模型和代码写法如何影响运行表现的场景。
 - [基于simplified key的运行时选择流程](./invocation/simplified_key_runtime_flow.md) — 适用于需要了解运行时如何选择预编译binary的场景。
 

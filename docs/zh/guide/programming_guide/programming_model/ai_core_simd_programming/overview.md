@@ -24,10 +24,10 @@ AI Core是昇腾NPU的基础核心计算单元，采用「控制单元\+异构�
 
 - **本地存储**：AI Core片内高速存储体系，用于缓存计算中间数据，规避频繁访问低速全局内存的性能损耗，降低访存延迟。其中Cube计算单元配套[L1 Buffer](../../advanced_programming/hardware_implementation/basic_architecture.md)、[L0C Buffer](../../advanced_programming/hardware_implementation/basic_architecture.md)等；Vector计算单元配套统一缓存[Unified Buffer（UB）](../../advanced_programming/hardware_implementation/basic_architecture.md)。<!-- npu="950" id1 -->Ascend 950PR&950DT系列产品的AI Core向量单元新增可编程向量寄存器（Register），单寄存器大小为256B。<!-- end id1 -->
 
-
 ### 基于硬件单元的三类标准算子
 
 根据算子核心计算逻辑对硬件单元的依赖差异，AI Core算子可划分为三大标准类型，通过专属修饰符标准化硬件资源调度规则，统一全域算子开发规范：
+
 - **矢量类算子**：核心计算逻辑完全由Vector计算单元承载，无矩阵密集运算，以元素级、逻辑类、数据重组类计算为主，适配访存密集、灵活度要求高的场景。核函数（Kernel）通过[\_\_vector\_\_](../../language_extension/simd_builtin_keywords.md)修饰。
 - **矩阵类算子**：核心计算逻辑完全由Cube计算单元承载，以大维度矩阵乘、张量卷积等规整算力密集计算为主，追求极致硬件吞吐，核函数（Kernel）通过 [\_\_cube\_\_](../../language_extension/simd_builtin_keywords.md)修饰。
 - **融合类算子**：工业界主流复杂算子形态，可联动调度Cube计算单元与Vector计算单元协同计算，兼顾矩阵高密度算力运算与向量灵活逻辑处理，核函数（Kernel）通过[\_\_mix\_\_(cube, vec)](../../language_extension/simd_builtin_keywords.md)修饰，其中\_\_mix\_\_(cube, vec)表示启动的Cube核与Vector核的配比，支持的配比包括(1, 0)、(0, 1)、(1, 1)、(1, 2)。
@@ -43,6 +43,7 @@ AI Core是昇腾NPU的基础核心计算单元，采用「控制单元\+异构�
 ### 算子核函数（Kernel）通用开发四步法
 
 基于SIMD的AI Core算子开发包含四个主要步骤，适配绝大多数算子开发场景：
+
 1. **Tiling（分块）设计**：对全局超大张量数据进行均匀切分，为各AI Core分配大小均衡的独立数据分片，精准适配SPMD多核并行架构，规避单核算力瓶颈，实现全域负载均衡。
 2. **数据搬入**：调用SIMD编程接口，将全局内存中的待计算数据，批量搬运至L1 Buffer、UB等AI Core片内高速本地内存。
 3. **数据计算**：根据算子类型调度Cube计算单元或Vector计算单元，依托片内高速缓存数据，完成矩阵、向量或混合逻辑计算；针对同一计算任务，后续章节将介绍多级差异化编程接口，可分别适配开发效率、极致性能、C/C\+\+编程习惯等不同开发诉求。
@@ -94,7 +95,7 @@ Ascend C提供三层梯度化可编程接口，全层级均支持完整AI Core�
 | API层级 | 语言 | 特点 | 主要用途 |
 |----------|------|------|----------|
 | **TPipe/TQue框架编程API** | **C++** | 基于**Tensor**编程，通过**TPipe/TQue**自动管理内存搬运与同步，屏蔽底层细节。 | 使用框架自动编排数据搬运和计算，提升编程易用性与开发效率。 |
-| **基础API** | **C++** | 基于**Tensor**编程，提供**C++完备编程能力**，通过`LocalMemoryAllocator`等分配Tensor，由开发者自主管理同步。|自主管理同步与内存布局，适配C\+\+ Tensor开发习惯，开放全部底层硬件能力，支撑精细化调优与极致性能实现。|
+| **基础API** | **C++** | 基于**Tensor**编程，提供**C++完备编程能力**，通过`LocalMemAllocator`等分配Tensor，由开发者自主管理同步。|自主管理同步与内存布局，适配C\+\+ Tensor开发习惯，开放全部底层硬件能力，支撑精细化调优与极致性能实现。|
 | **语言扩展层SIMD API** | **C** | 基于**指针**编程，提供**C完备编程能力**，通过声明静态数组管理本地内存，由开发者自主管理同步。 | 自主管理同步与内存，适配C语言开发习惯，开放全部底层硬件能力，支撑精细化调优与极致性能实现。|
 
 开发者可结合自身编程习惯、项目开发效率诉求与性能优化场景，灵活选用对应层级接口完成算子开发。

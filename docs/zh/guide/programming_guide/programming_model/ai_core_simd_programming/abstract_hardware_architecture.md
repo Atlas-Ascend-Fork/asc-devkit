@@ -69,5 +69,6 @@ AI Core中的计算单元主要包括Scalar、Vector和Cube三类。
 | Regbase | 寄存器（VF Reg） | 中间结果可暂存寄存器，减少UB读写 | NPU架构版本3510 |
 
 >[!NOTE]说明
+>
 >- 不同产品型号和NPU架构版本的对应关系请参考[__NPU_ARCH__](../../language_extension/simd_builtin_keywords.md#npu-arch)。
 >- 详细架构变更请参考[2201到3510架构变更](../../../cross_gen_migration_guide/3510_arch_migration/2201_to_3510_arch_changes.md)。

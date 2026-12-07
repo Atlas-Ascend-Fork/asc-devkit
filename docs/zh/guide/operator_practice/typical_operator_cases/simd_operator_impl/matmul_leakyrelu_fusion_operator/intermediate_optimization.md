@@ -44,6 +44,7 @@ GM ──(MTE2)──> L1 ──(MTE1)──> L0A/L0B ──(Cube)──> L0C �
 ### 性能数据
 
 以Ascend 950PR芯片数据为例：
+
 - 单独Gelu任务耗时348.868μs，单独Matmul任务耗时2601.311μs
 - Scenario 1融合后总耗时2606.91μs，与Matmul单独执行时间基本一致
 

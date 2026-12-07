@@ -190,7 +190,7 @@ npu_op_library(my_opapi ACLNN
 )
 ```
 
-同时，将`npu_op_package_add`中的`cust_opapi`改为`my_opapi`。`CONFIG`中的值是是否启用自定义库名的开关，实际库名由第一个参数`my_opapi`决定。
+同时，将`npu_op_package_add`中的`cust_opapi`改为`my_opapi`。`CONFIG`中的值用于控制是否启用自定义库名，实际库名由第一个参数`my_opapi`决定。
 
 ### npu_op_kernel_library
 
@@ -229,6 +229,7 @@ npu_op_kernel_options(<target_name> <op_type> [COMPUTE_UNIT <soc_version>... | S
 - `<op_type>`（必选）：指定编译选项的生效范围。填写`ALL`表示对所有算子生效；填写具体的算子类型（如`AddCustom`）表示仅对该算子生效。
 - `[COMPUTE_UNIT <soc_version>...]`（可选）：用于设置算子在具体AI处理器型号上的编译选项，不填写该选项时默认对所有型号生效。与`SOC_SERIES`不能同时使用。
 - `[SOC_SERIES <series>...]`（可选）：用于按AI处理器系列设置编译选项。输入不区分大小写；与`COMPUTE_UNIT`不能同时使用。`SOC_SERIES`关键字后必须提供至少一个值；同一次调用同时提供`SOC_SERIES`和`COMPUTE_UNIT`，或只提供`SOC_SERIES`关键字不提供值，CMake配置阶段会报错。
+
 >[!NOTE]说明 
 >其中，AI处理器型号`soc_version`请通过以下方式获取：
 ><!-- npu="910b,910,310p,310b" id1 -->

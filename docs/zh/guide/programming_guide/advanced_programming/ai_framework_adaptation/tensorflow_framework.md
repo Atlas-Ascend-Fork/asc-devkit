@@ -108,7 +108,7 @@ REGISTER_CUSTOM_OP("FlashAttentionScore")
     -   FrameworkType：TENSORFLOW代表原始框架为TensorFlow。
     -   OriginOpType：算子在原始框架中的类型。对于TensorFlow自定义算子，还需要完成[TensorFlow自定义算子的开发](#li312982016383)，这里的OriginOpType与REGISTER\_OP注册算子名相同，对于TensorFlow原生算子，即为原生算子名。
     -   ParseParamsByOperatorFn：用来注册解析算子参数实现映射关系的回调函数，需要用户自定义实现回调函数ParseParamByOpFunc。原始TensorFlow算子中参数与CANN算子中参数一一对应时，可直接使用自动映射回调函数AutoMappingByOpFn自动实现映射。
-    -   ParseOpToGraphFn：当TensorFlow算子与CANN算子原型定义不一致（比如CANN算子原型定义原型中有可选输入，但TensorFlow原型定义中不支持可选输入，没有可选输入）的情况时，用来注册调整算子原型映射关系的回调函数。
+    -   ParseOpToGraphFn：当TensorFlow算子与CANN算子原型定义不一致（比如CANN算子原型定义中有可选输入，但TensorFlow原型定义中不支持可选输入，没有可选输入）的情况时，用来注册调整算子原型映射关系的回调函数。
 
 ## TensorFlow原生算子映射到CANN算子<a name="section6342138121512"></a>
 
@@ -361,7 +361,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
 
 1.  适配插件开发
 
-    和上文中介绍的简单的一对一映射不同，进行插件适配开发时，需要调用ParseOpToGraphFn注册回调函数，回调函数中用于调整算子原型映射关系。此时：
+    和上文中介绍的简单的一对一映射不同，进行插件适配开发时，需要调用ParseOpToGraphFn注册回调函数，回调函数用于调整算子原型映射关系。此时：
 
     -   通过ParseParamsByOperatorFn注册回调函数，回调函数中将TensorFlow原生算子映射到一个IR和TensorFlow一致的中间算子（调用AutoMappingByOpFn完成属性映射）。
     -   通过ParseOpToGraphFn注册回调函数，调整算子原型映射关系，将中间算子最终映射到CANN算子库中的算子，这里映射到Graph图的概念是指一个算子构成的单算子图。

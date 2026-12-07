@@ -6,7 +6,7 @@ AI Core中Scalar计算单元负责各类型的标量数据运算和程序的流�
 
 <img src="../../../figures/aicore_31.png" alt="" width="600px" height="475px">
 
-如上图所示，Scalar读写GM数据时会经过DataCache，DataCache主要用于提高标量访存指令的执行效率，每一个AIC/AIV核内均有一个独立的DataCache。下面通过一个具体示例来讲解DataCache的具体工作机制。
+如上图所示，Scalar读写GM数据时会经过DCache，DCache主要用于提高标量访存指令的执行效率，每一个AIC/AIV核内均有一个独立的DCache。下面通过一个具体示例来讲解DCache的具体工作机制。
 
 globalTensor1是位于GM上的Tensor：
 

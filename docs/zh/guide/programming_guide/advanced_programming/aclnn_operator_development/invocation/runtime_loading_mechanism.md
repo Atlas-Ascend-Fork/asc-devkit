@@ -4,9 +4,9 @@
 
 ## 1. 算子是如何被调用的
 
-### 二段式接口
+### 两段式接口
 
-单算子API采用二段式调用：`aclnnXxxGetWorkspaceSize`和`aclnnXxx`。
+单算子API采用两段式调用：`aclnnXxxGetWorkspaceSize`和`aclnnXxx`。
 
 **第一阶段：GetWorkspaceSize**
 
@@ -15,12 +15,14 @@ aclnnXxxGetWorkspaceSize(input0, input1, output, &workspaceSize, &executor);
 ```
 
 此阶段主要在Host侧完成执行前准备：
+
 1. 根据OpType、SoC、输入输出dtype/format/shape、属性等信息，优先尝试匹配aclnn参数缓存；缓存命中时复用已保存的binary和Tiling执行信息，跳过后续binary匹配和TilingFunc调用。
 2. 缓存未命中时，根据算子注册信息和当前参数匹配可用的核函数（Kernel）binary，或者调用算子注册的TilingFunc计算当前输入对应的TilingData、TilingKey、BlockDim。
 3. 根据匹配到的binary配置和TilingKey，确定本次执行的核函数（Kernel）入口。
 4. 返回workspaceSize（需要分配的Device内存大小）和executor（承载调度上下文）。
 
 此阶段可能触发的耗时操作：
+
 - **TilingFunc调用**：执行Host侧C++函数。
 - **Binary查找**：在文件系统中检索.o文件，涉及文件I/O。
 

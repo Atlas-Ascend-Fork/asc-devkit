@@ -22,13 +22,13 @@
 
 <img src="../../../figures/reduce_opt.png" alt="" width="600px" height="317px">
 
-避免同地址访问的方法主要是**调整数据访问顺序**。下文介绍配套的样例请参考[DataCopy最佳实践样例](../../../../../../examples/01_simd_cpp_api/05_best_practices/04_memory_access/data_copy)中的优化点4。
+避免同地址访问的方法主要是**调整数据访问顺序**。配套的样例请参考[DataCopy最佳实践样例](../../../../../../examples/01_simd_cpp_api/05_best_practices/04_memory_access/data_copy)中的优化点4。
 
 **调整数据访问顺序**
 
 本节以Atlas A2系列产品或Atlas A3系列产品上一个形状为 [6144, 512]的half类型输入进行GM到Unified Buffer（UB）搬运这一种场景为例，说明如何通过调整数据访问顺序规避同地址访问冲突，该场景使用48个核参与搬运，即`numBlocks=48`。
 
-为了体现同地址冲突的影响，上述场景关闭L2Cache hint。输入每行数据大小为1024字节（512个half），Tile为 \([128, 64]\)，通过`DataCopyPad`完成GM到UB搬运。每个核都会完整载入一遍输入矩阵，N方向按64列切分，单次搬运数据量为`128 * 64 * 2`字节。原始实现中，所有核按相同的mBlockIdx顺序访问同一输入矩阵，容易在同一时刻访问相同的GM地址段；优化实现中，每个核按 \((mBlockIdx + blockIdx) \% numBlocks\)在块组内轮转访问顺序，降低同地址访问冲突概率。
+为了体现同地址冲突的影响，上述场景关闭L2 Cache hint。输入每行数据大小为1024字节（512个half），Tile为 \([128, 64]\)，通过`DataCopyPad`完成GM到UB搬运。每个核都会完整载入一遍输入矩阵，N方向按64列切分，单次搬运数据量为`128 * 64 * 2`字节。原始实现中，所有核按相同的mBlockIdx顺序访问同一输入矩阵，容易在同一时刻访问相同的GM地址段；优化实现中，每个核按 \((mBlockIdx + blockIdx) \% numBlocks\)在块组内轮转访问顺序，降低同地址访问冲突概率。
 
 下文示意图中，M0-M47表示输入矩阵沿M方向切分后的48个分块，T0-T47表示时间轴上的48个搬运时刻。<a name="table69111151111819"></a>
 
@@ -94,8 +94,10 @@ for (uint32_t mBlockIdx = 0;
 </table>
 
 >[!NOTE]说明 
->你可以通过执行如下命令行，通过msOpProf工具获取上述示例的性能数据并进行对比。
+>你可以执行如下命令行，通过msOpProf工具获取上述示例的性能数据并进行对比。
+>
 >```
 >msopprof ./demo
 >```
+>
 >重点关注op\_summary\_\*.csv中的MTE2搬运相关指标。

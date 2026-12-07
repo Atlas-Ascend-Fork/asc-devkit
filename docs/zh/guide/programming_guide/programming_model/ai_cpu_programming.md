@@ -36,6 +36,7 @@ __global__ __aicpu__ uint32_t hello_world(void *args)
 
 >[!NOTE]说明 
 >编程时需要遵循如下规范：
+>
 >- \_\_aicpu\_\_ \_\_global\_\_函数不能是void返回类型，并且入参只能是一个指针。
 >- \_\_aicpu\_\_ \_\_global\_\_函数不能是类的成员函数，也不能存在于匿名空间下。
 >- 尽管AI CPU的核函数（Kernel）有返回值，但该返回值仅用于Runtime组件报告运行状态，开发者无需编写返回逻辑，也无法使用该返回值。因此，对于用户而言，AI CPU核函数（Kernel）等同于void类型，不能作为右值使用。
@@ -54,6 +55,7 @@ hello_world<<<numBlocks, nullptr, stream>>>(&args, sizeof(KernelArgs));
 
 >[!NOTE]说明 
 >在编写调用代码时需要遵循如下规范：
+>
 >- \_\_aicpu\_\_ \_\_global\_\_函数不能在.asc文件中进行定义，只能声明，且需要使用extern。
 >- Host侧调用\_\_global\_\_ \_\_aicpu\_\_函数时必须使用<<<\>\>\>异构调用语法，输入的函数入参在入参指针的基础上需要输入从指针中读取的数据大小。
 >- 在Host侧使用内核调用符<<<...\>\>\>调用AI Core与AI CPU算子时不能使用同一条stream。

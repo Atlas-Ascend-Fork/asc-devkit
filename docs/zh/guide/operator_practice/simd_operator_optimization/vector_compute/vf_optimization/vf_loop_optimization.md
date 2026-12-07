@@ -20,7 +20,7 @@ Ascend 950PR&950DT系列产品对应的架构中，Vector Function（VF）是实
 
     循环起始值从0开始。
 
-    每次迭代的步长必须是递增1。
+    每次迭代的步长必须递增1。
 
 -   循环嵌套层数
 
@@ -69,7 +69,6 @@ Ascend 950PR&950DT系列产品对应的架构中，Vector Function（VF）是实
 
 > [!NOTE] 说明
 > C API实现部分仅适用于Ascend 950PR&950DT系列产品。
-
 
 ### C API
 

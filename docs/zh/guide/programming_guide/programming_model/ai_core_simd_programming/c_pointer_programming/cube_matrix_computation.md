@@ -5,6 +5,7 @@
 ## Cube矩阵计算核心步骤
 
 Cube矩阵计算整体分为数据搬入、数据加载、矩阵计算、数据搬出四个阶段，完整流程如下：
+
 1. 通过DMA将数据从Global Memory搬运至L1 Buffer；
 2. 将L1 Buffer中的数据加载至L0A Buffer、L0B Buffer；
 3. 执行矩阵计算，结果存入L0C Buffer；
@@ -43,6 +44,7 @@ Cube单元采用分块计算逻辑，硬件最小计算粒度为分形块，可�
 分形粒度是Cube单元的基础计算规范，[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)、[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)全系列产品均遵循该规范，但具体分形形状因数据类型而异。昇腾Cube单元为极致发挥算力，采用不同于通用CPU的存储规则，输入、输出数据都需要匹配指定分形格式。使用Ascend C的Mmad接口开发算子时，掌握各类分形格式，是保证数据搬运、分块逻辑正确以及性能优化的关键。
 
 为便于理解与记忆，文档采用“大Y小x”的直观命名法：
+
 - 大Y（Z/N）：表示分形矩阵之间的排列顺序（Z为行主序，N为列主序）。
 - 小x（z/n）：表示分形矩阵内部元素的排列顺序（z为行主序，n为列主序）。
 
@@ -68,10 +70,10 @@ Nz格式主要用于L1 Buffer和L0C Buffer中存放数据。针对[NPU架构版�
 
 <img src="../../../../figures/nz_format.png" alt="Nz数据排布格式" width="400"/>
 
-
 Nz是Ascend架构的中间格式，介于线性数据(ND)和计算专用数据(Zz/Zn)之间，便于格式转换。大N排布（列主序Block）的设计通常是为了配合多核并行或后续算子（如Vector向量计算）在处理通道（Channel）维度数据时的便利性。
 
 > 📌 Nz格式在不同Buffer中的应用场景：
+>
 > - **L0C Buffer**: 存储矩阵乘法结果。分形形状取决于数据类型：half为16×16（256元素），int8为16×32或32×16。适合Cube计算单元高效运算。
 > - **L1 Buffer**: 存储中间数据。分形形状为16×(32B/sizeof(DataType))，便于转换为Zz和Zn格式。对于half类型，大小为16×16=256元素（512字节）；对于int8类型，大小为16×32或32×16=512元素（512字节）。
 > - **L0A Buffer（仅[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)）**: 存储左矩阵。
@@ -82,7 +84,6 @@ Nz是Ascend架构的中间格式，介于线性数据(ND)和计算专用数据(Z
 
 <img src="../../../../figures/zz_half.png" alt="Zz 格式(以half类型为例)" width="400"/>
 
-
 在矩阵乘法中，A矩阵逐行读取数据。Zz格式的行主序特性使同一行元素物理地址连续，与计算访问模式匹配，便于Cube单元左侧通道通过DMA连续读取，避免跨步访问，提升数据搬运效率。
 
 #### Zn 格式
@@ -90,7 +91,6 @@ Nz是Ascend架构的中间格式，介于线性数据(ND)和计算专用数据(Z
 Zn格式主要用于L0B Buffer中存放数据，如果离线处理好的右矩阵数据直接为Zn格式，则在`Global Memory`和`L1 Buffer`上存储该格式。该格式采用大Z（外部行主序）+ 小n（内部列主序）。
 
 <img src="../../../../figures/zn_half.png" alt="Zn 格式(以half类型为例)" width="300px" height="312px"/>
-
 
 矩阵乘法需读取B矩阵列向量。普通行主序存储导致列数据地址跳跃。Zn格式在分形内部按列存储，使列数据在L0B中紧凑排列，便于Cube单元右侧通道线性读取完整列向量，避免跨步访问。
 
@@ -101,6 +101,7 @@ Global Memory中的原始数据为ND通用线性格式，而L1 Buffer要求使�
 <img src="../../../../figures/nd2nz_conv.png" alt="ND2NZ格式转换" width="920px" height="427px"/>
 
 以上图为例，图中展示了一个具体的M=40, K=56的矩阵（数据类型为half），在从Global Memory（GM）搬运至L1 Buffer并转换为Nz格式时的内存排布变化：
+
 - 原始数据 (ND 格式)：
   左侧GM中存储的是原始矩阵，shape为40×56。
   数据呈线性连续排布（图中长箭头所示），遵循行主序（Row Major）规则。
@@ -126,7 +127,7 @@ C语言编程提供了`asc_set_gm2l1_nz_para`和`asc_copy_gm2l1_nd2nz`接口来�
 
 结合上述数据流和分形知识，C语言编程提供以下矩阵搬入能力（完整接口见API参考手册）：
 
-| 数据通路 | 功能    | C语言编程接口  | 分行支持情况 |
+| 数据通路 | 功能    | C语言编程接口  | 分形支持情况 |
 |---------|---------|---------------|-------------|
 | Global Memory → L1 Buffer   | 随路转换ND2NZ搬运  | `asc_copy_gm2l1_nd2nz` | <img src="../../../../figures/ND_Nz.png" alt="ND-&gt;Nz" width="300px" height="180px"> |
 | L1 Buffer → L0A Buffer  | 将L1 Buffer数据搬运到L0A Buffer中  | `asc_copy_l12l0a` | <img src="../../../../figures/Nz_Zz.png" alt="Nz-&gt;Zz" width="300px" height="173px"><br>[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)上L0A分形为Nz，搬运时为Nz-Nz |
@@ -175,7 +176,7 @@ asc_copy_gm2l1_nd2nz(dst, src, src_d_value, l2_cache_ctrl, n_value, d_value, src
 
 #### L12L0 数据搬运
 
-该能力主要实现将矩阵从L1 Buffer搬运至L0A/L0B Buffer并支持从Nz分型转换到Zz或Zn格式，C语言编程提供了`asc_copy_l12l0a`和`asc_copy_l12l0b`接口。其中针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)的`asc_copy_l12l0a`接口可将L1 Buffer中512B大小的矩阵搬运到L0A Buffer，支持2D搬运、转置搬运、3D搬运等模式。
+该能力主要实现将矩阵从L1 Buffer搬运至L0A/L0B Buffer并支持从Nz分形转换到Zz或Zn格式，C语言编程提供了`asc_copy_l12l0a`和`asc_copy_l12l0b`接口。其中针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)的`asc_copy_l12l0a`接口可将L1 Buffer中512B大小的矩阵搬运到L0A Buffer，支持2D搬运、转置搬运、3D搬运等模式。
 
 <img src="../../../../figures/l1_l0a_copy.png" alt="L12L0A非转置搬运" width="920px" height="433px"/>
 
@@ -258,7 +259,6 @@ __aicore__ inline void asc_set_l0c_copy_lrelu_alpha(float scalar_relu_pre_alpha)
 ```
 
 详细说明可参考接口说明文档[Cube接口说明](../../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm.md)。
-
 
 ## 矩阵计算能力说明
 

@@ -75,7 +75,7 @@ mssanitizer --tool=memcheck --tool=racecheck --tool=initcheck --tool=synccheck .
 
 **内存异常报告解析**
 
-内存检测异常报告会输出多种不同类型的异常信息，以下将对非法读写给出了简单的异常信息示例：
+内存检测异常报告会输出多种不同类型的异常信息，以下将对非法读写给出简单的异常信息示例：
 
 ```shell
 ====== ERROR: illegal read of size 224  // 异常的基本信息,包含非法读写的类型以及被非法访问的字节数,非法读写包括read(非法读取)和write(非法写入)

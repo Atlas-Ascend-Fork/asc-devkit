@@ -19,7 +19,7 @@
 
 下表列出了不同类型的算子对上述实现代码的要求。
 
-**表1**  不同的类型的算子对入图实现代码的要求<a name="table772183710452"></a>
+**表1**  不同类型的算子对入图实现代码的要求<a name="table772183710452"></a>
 
 <table><thead align="left"><tr id="row1372110374457"><th class="cellrowborder" valign="top" width="35.8%" id="mcps1.2.3.1.1"><p id="p572263714456"><a name="p572263714456"></a><a name="p572263714456"></a>分类</p>
 </th>
@@ -86,7 +86,7 @@ public:
             .ParamType(REQUIRED)
             .DataType({ge::DT_FLOAT16, ge::DT_FLOAT, ge::DT_INT32})
             .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
-        // 根据用户的算子调用方式决定需不需要注册图模式调用方式下需要
+        // 根据用户的算子调用方式决定需不需要注册图模式
         this->SetInferShape(ge::InferShape);
         this->SetInferShapeRange(ge::InferShapeRange);
         this->SetInferDataType(ge::InferDataType);
@@ -181,6 +181,7 @@ if (shape_tensor->GetDataType() == ge::DT_INT32) {
 InferShapeContext public继承自ExtendedKernelContext，因此ExtendedKernelContext中提供的方法如获取算子type、name、属性等接口均可以在InferShapeContext实例中调用。
 
 >[!CAUTION]注意 
+>
 >- InferShape推导函数和Follow接口不能混用，即不支持部分输出采用Infershape推导、部分输出采用Follow推导的情况。若用户同时使用了InferShape函数和Follow接口，以用户的InferShape函数为准，需要保证在InferShape函数中能够推导出所有的输出shape。
 >- 为了效率考虑，调用InferShape函数时，框架不会为输出shape做初始化，因此，在InferShape函数中，可以认为输出是**未初始化**的状态。如果在InferShape时，希望通过Append方式操作输出shape，需要先将输出shape的DimNum清零，以防止出现未定义行为。
 
@@ -292,6 +293,7 @@ static graphStatus InferSymbolForConcatAxis1(gert::InferSymbolContext *context)
 `InferSymbolContext`同样public继承自`ExtendedKernelContext`，获取算子属性及访问`OPTIONAL`、`DYNAMIC`、`REQUIRED`输入的方式与`InferShapeContext`一致，对应`GetAttrs()`、`GetOptionalInputSymbolShape`、`GetDynamicInputSymbolShape`、`GetRequiredInputSymbolShape`等接口。
 
 >[!CAUTION]注意
+>
 >- 符号化推导阶段，输入对应的符号对象可能尚未生成，此时`GetInputSymbolShape`、`GetInputSymbolTensor`等接口会返回`nullptr`。访问前必须判空，无法推导时返回`ge::GRAPH_NOT_CHANGED`，由框架跳过该节点的自定义符号推导并按常规流程继续编译。
 >- 通过`GetInputSymbolTensor`等接口读取输入符号值前，需确保已在算子原型中为该输入声明`ValueDepend`，并在调用`GetValue(idx)`前先通过`HasValue()`和`GetValueCount()`检查符号值是否存在及索引是否合法。
 >- 通过`SymbolShape::SetDimNum`扩展出的新维度为默认构造的无效表达式，需通过`SetDim`逐维赋值后再返回成功；直接调用`GetDim`/`SetDim`时须保证`idx < GetDimNum()`。
@@ -510,5 +512,6 @@ ge::graphStatus InferShapeForReshape(InferShapeContext *context) {
 ```
 
 >[!CAUTION]注意 
+>
 >- 只有声明过数据依赖的输入，才可以在InferShape时调用GetInputTensor等获取tensor的接口获取其对应的tensor数据。若对一个未声明数据依赖的输入调用GetInputTensor等获取tensor的接口，只能在tensor中获取到正确的shape、format、datatype信息，无法获取到真实的tensor数据地址（获取到的地址为nullptr）。
 >- 从tensor中获取tensor\_data时\(GetData<int32\_t\>或GetData<int64\_t\>\)，使用者需要保证获取的数据类型是正确的，否则行为是未定义的。

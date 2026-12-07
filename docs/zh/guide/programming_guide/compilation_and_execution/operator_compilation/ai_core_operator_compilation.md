@@ -105,7 +105,6 @@ AI Core SIMT的基本编译流程如下：Host代码使用Host编译器编译成
 |动态库编译|bisheng **-shared** <source_file>.asc -o \<output_file\>**.so** --npu-arch=dav-\<npu architecture\> **-fPIC**| bisheng **-shared** <source_file>.asc -o <output_file>**.so** --npu-arch=dav-\<npu architecture\> **--enable-simt** **-fPIC**|
 |静态库编译|bisheng **-lib** <source_file>.asc -o \<output_file\>**.a** --npu-arch=dav-\<npu architecture\>| bisheng **-lib** <source_file>.asc -o <output_file>**.a** --npu-arch=dav-\<npu architecture\> **--enable-simt**|
 
-
 ## 常用的编译选项<a name="ZH-CN_TOPIC_0000002462746461"></a>
 
 | 选项 | 是否必需 | 说明 |
@@ -188,7 +187,6 @@ AI Core SIMT的基本编译流程如下：Host代码使用Host编译器编译成
 ><!-- npu="950" id7 -->
 >- 针对Ascend 950PR&950DT系列产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取Chip Name和NPU Name信息，实际配置值为`Chip Name_NPU Name`。例如Chip Name取值为Ascendxxx，NPU Name取值为1234，实际配置值为Ascendxxx_1234。<br>其中：`id`为设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。
 ><!-- end id7 -->
-
 
 ## CMake方式编译<a name="ZH-CN_TOPIC_0000002428982142"></a>
 
@@ -284,16 +282,20 @@ add_executable(demo
 ### 内置编译宏开关<a name="section57020345148"></a>
 
 内置编译宏开关列表如下：
+
  -   **ASCENDC\_DUMP** 用于控制Dump开关，默认开关打开，开发者调用printf/DumpTensor/assert后会有信息打印（需要注意直调工程的核函数（Kernel）文件内存在host函数，如果在host函数内调用了printf接口，也会触发核函数（Kernel）内的printf相关初始化动作，进而影响核函数（Kernel）的执行性能\)；设置为0后，表示开关关闭。示例如下：
+
      ```shell
      # 关闭所有算子的printf打印功能
      bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_DUMP=0
      ```
  <!-- npu="910b,310p" id8 -->
  -   **ASCENDC\_DEBUG** 用于控制Ascend C API的调测开关，默认开关关闭；增加该编译宏后，表示开关打开，此时接口内部的assert校验生效，校验不通过会有assert日志打屏。开启该功能会对算子实际运行的性能带来一定影响，通常在调测阶段使用。示例如下：
+
      ```shell
      bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_DEBUG
      ```
+
      当前ASCENDC\_DEBUG功能支持的产品型号为：
      <!-- npu="310p" id9 -->
      Atlas推理系列产品
@@ -305,9 +307,11 @@ add_executable(demo
 
  <!-- npu="950" id11 -->
  -   **ENABLE\_CV\_COMM\_VIA\_SSBUF** 用于控制是否使用SSBuffer以及UB到L1 Buffer的硬通道，在涉及CV通信（AIC和AIV）或使用数据搬运API时需关注此选项。开启该选项可以提高相关API的性能或拓展使用更多功能。默认开关关闭；设置为true后，表示开关打开。示例如下：
+
      ```shell
      bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DENABLE_CV_COMM_VIA_SSBUF=true
      ```
+
      仅在Ascend 950PR&950DT系列产品支持该选项。
      -   从其它硬件平台移植到此平台的算子，开关默认关闭以保持兼容性。
      -   在该平台新开发的算子，以下场景需要打开：使用矩阵计算Matmul高阶API，且使用SetTensorScaleA等接口，这些接口属于Ascend 950PR&950DT系列产品新增的功能，其内部实现使用了SSBuffer；使用DataCopy接口从UB拷贝数据到L1 Buffer。
@@ -320,25 +324,30 @@ add_executable(demo
 
  <!-- npu="950" id20 -->
  -   **ASCENDC\_USE\_LEGACY\_PRECISION** 用于控制SIMT API的实现版本，默认开关关闭。针对Ascend 950PR&950DT系列产品，CANN 9.2.0版本对部分SIMT API的实现做了精度提升。如果您的算子对精度不敏感且发现性能发生劣化，可以开启此宏，让相关SIMT API回退到旧版本实现，以恢复原有性能水平，示例如下：
+
      ```shell
      bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_USE_LEGACY_PRECISION
      ```
+
      该选项仅在Ascend 950PR&950DT系列产品上支持，且用于保证CANN 9.2.0之前版本开发的算子在SIMT API实现变更后仍保持兼容；在CANN 9.2.0版本之后开发的算子不推荐使用该选项。
  <!-- end id20 -->
 
  <!-- npu="950" id21 -->
  -   **ASC_SIMT_SIMULATION_CHECK** 用于开启SIMT软仿接口提示，默认开关关闭。开启后，编译器会在软仿接口定义处输出提示信息，帮助开发者识别当前接口是否直接映射到单条硬件指令。提示格式如下：
+
      ```text
      warning: Hardware lacks native support for `<API名>`. Falling back to software emulation.
      ```
+
      示例如下：
+
      ```shell
      bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASC_SIMT_SIMULATION_CHECK
      ```
+
      该选项仅在Ascend 950PR&950DT系列产品上支持，且在CANN 9.3.0后该选项才生效。
      
  <!-- end id21 -->
-
 
 ### 内置链接库<a name="section57020345148"></a>
 

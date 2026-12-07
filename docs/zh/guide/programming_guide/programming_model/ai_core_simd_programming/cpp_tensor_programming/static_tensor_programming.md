@@ -9,6 +9,7 @@
 <img src="../../../../figures/op_flow.png" alt="" width="920px" height="410px">
 
 >[!NOTE]说明
+>
 >- 静态Tensor编程的使用约束和限制请参考[使用约束和限制](#section19853161834615)。
 >- 本节涉及的完整样例请参考[静态Tensor编程样例](../../../../../../../examples/01_simd_cpp_api/05_best_practices/00_vector_compute/add_high_performance)。
 

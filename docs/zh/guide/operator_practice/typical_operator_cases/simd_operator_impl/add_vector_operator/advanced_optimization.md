@@ -51,6 +51,7 @@ static constexpr uint32_t xAddrPongBC = MAX_DATA_COPY_LEN * sizeof(half) * 2;
 | 端到端提升 | 1x | 4695x | **6711x** |
 
 **关键验证指标**：
+
 - 端到端耗时从入门版的1.24秒降至**184.52μs**，提升**6711倍**
 - 向量指令耗时从12.846μs降至**6.954μs**，接近Atlas A2训练系列48核理论vector耗时5.904μs
 - Case 6的读写混合带宽达到**2.3456 TB/s**，接近硬件带宽上限
