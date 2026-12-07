@@ -60,14 +60,14 @@ __simd_vf__ inline void VecUnaryLevel0VFImpl(
 {
     uint32_t count =
         VecMicroGetCount<isSetMask, isNormalMode, isMaskBitMode>(maskArrayStruct.maskArray, maskCount, maskBuf);
-    uint16_t newRepeatTimes = 0;
-    newRepeatTimes = VecMicroGetRepeatTimes<T, isNormalMode>(count, repeatTimes);
+    uint16_t newRepeatTime = 0;
+    newRepeatTime = VecMicroGetRepeatTimes<T, isNormalMode>(count, repeatTimes);
     Reg::MaskReg maskReg;
     if constexpr (isNormalMode) {
         maskReg = VecMicroGetMaskReg<T, isSetMask, isNormalMode, isMaskBitMode>(maskBuf, count);
     }
     constexpr uint8_t ElePerBlkT = GetDataBlockSizeInBytes() / sizeof(T);
-    for (uint16_t index = 0; index < newRepeatTimes; ++index) {
+    for (uint16_t index = 0; index < newRepeatTime; ++index) {
         if constexpr (!isNormalMode) {
             maskReg = VecMicroGetMaskReg<T, isSetMask, isNormalMode, isMaskBitMode>(maskBuf, count);
         }
@@ -93,14 +93,14 @@ __aicore__ inline void VecUnaryLevel0Template(
         ASCENDC_ASSERT(maskArray == nullptr, "maskArray must be nullptr when isMaskBitMode is false.");
     }
     __ubuf__ uint64_t* maskBuf = nullptr;
-    uint16_t maskArraySize = (maskArray == nullptr) ? 0 : MASK_ARRAY_SIZE;
+    uint16_t maskArraySizeList = (maskArray == nullptr) ? 0 : MASK_ARRAY_SIZE;
     BasicAPIMaskStruct maskArrayStruct;
-    for (uint16_t i = 0; i < maskArraySize; i++) {
+    for (uint16_t i = 0; i < maskArraySizeList; i++) {
         maskArrayStruct.maskArray[i] = maskArray[i];
     }
     if (Internal::IsCounterMode()) {
         if constexpr (!isSetMask) {
-            maskBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2); // maskReg 256bit PK-> 128bit
+            maskBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2);
         }
         VecUnaryLevel0VFImpl<func, isSetMask, isMaskBitMode, false, T>(
             dst, src, maskArrayStruct, maskCount, repeatTimes, repeatParams, maskBuf);
@@ -111,19 +111,19 @@ __aicore__ inline void VecUnaryLevel0Template(
         if constexpr (isMaskBitMode) {
             if constexpr (SupportBytes<T, 1>()) {
                 ASCENDC_ASSERT(isSetMask, "mask must be set when sizeof(T) is 1.");
-                auto eventIDV2S = GetTPipePtr()->FetchEventID(HardEvent::V_S);
-                SetFlag<HardEvent::V_S>(eventIDV2S);
-                WaitFlag<HardEvent::V_S>(eventIDV2S);
+                auto eventIDV2SS = GetTPipePtr()->FetchEventID(HardEvent::V_S);
+                SetFlag<HardEvent::V_S>(eventIDV2SS);
+                WaitFlag<HardEvent::V_S>(eventIDV2SS);
                 maskBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 4);
                 maskBuf[0] = maskArray[0];
                 maskBuf[1] = maskArray[1];
                 maskBuf[2] = maskArray[2];
                 maskBuf[3] = maskArray[3];
-                auto eventIDS2V = GetTPipePtr()->FetchEventID(HardEvent::S_V);
-                SetFlag<HardEvent::S_V>(eventIDS2V);
-                WaitFlag<HardEvent::S_V>(eventIDS2V);
+                auto eventIDS2VV = GetTPipePtr()->FetchEventID(HardEvent::S_V);
+                SetFlag<HardEvent::S_V>(eventIDS2VV);
+                WaitFlag<HardEvent::S_V>(eventIDS2VV);
             } else if constexpr (isSetMask) {
-                SetVectorMask<T>(maskArray[1], maskArray[0]); // set mask to SPR.MASK, movp in VF
+                SetVectorMask<T>(maskArray[1], maskArray[0]);
             }
         }
         // when isSetMask is false, normal mode, maskBuf = nullptr, not support B8
@@ -206,16 +206,16 @@ __aicore__ inline void VecUnaryLevel0Template(
             RegTensor<DATA_TYPE> vreg0;                                                                      \
             RegTensor<DATA_TYPE> vreg1;                                                                      \
             MaskReg preg = MovePredicate<DATA_TYPE>();                                                       \
-            uint32_t strideConfig0 = static_cast<uint32_t>(repeatParams.srcBlkStride);                       \
-            uint32_t repeatStrideConfig0 = static_cast<uint32_t>(repeatParams.srcRepStride);                 \
-            uint32_t strideConfig1 = static_cast<uint32_t>(repeatParams.dstBlkStride);                       \
-            uint32_t repeatStrideConfig1 = static_cast<uint32_t>(repeatParams.dstRepStride);                 \
+            uint32_t strideConfig00 = static_cast<uint32_t>(repeatParams.srcBlkStride);                      \
+            uint32_t repeatStrideConfig00 = static_cast<uint32_t>(repeatParams.srcRepStride);                \
+            uint32_t strideConfig11 = static_cast<uint32_t>(repeatParams.dstBlkStride);                      \
+            uint32_t repeatStrideConfig11 = static_cast<uint32_t>(repeatParams.dstRepStride);                \
             for (uint16_t i = 0; i < (uint16_t)repeatTimes; ++i) {                                           \
                 DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(                                          \
-                    vreg0, src, strideConfig0, repeatStrideConfig0, preg);                                   \
+                    vreg0, src, strideConfig00, repeatStrideConfig00, preg);                                 \
                 OP_NAME(vreg1, vreg0, preg);                                                                 \
                 DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(                                          \
-                    dst, vreg1, strideConfig1, repeatStrideConfig1, preg);                                   \
+                    dst, vreg1, strideConfig11, repeatStrideConfig11, preg);                                 \
             }                                                                                                \
         }                                                                                                    \
     }

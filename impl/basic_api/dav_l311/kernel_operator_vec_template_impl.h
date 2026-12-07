@@ -115,43 +115,43 @@ __aicore__ inline void VecBinaryVFImpl(
     const uint8_t repeatTime, const BinaryRepeatParams repeatParams, __ubuf__ uint64_t* maskBuf)
 {
     uint32_t count = VecMicroGetCount<isSetMask, isNormalMode, isMaskBitMode>(maskArray, maskCount, maskBuf);
-    uint16_t newRepeatTimes = 0;
+    uint16_t newRepeatTimesList = 0;
     constexpr bool TUCompare = sizeof(T) > sizeof(U);
     using TT = typename Conditional<TUCompare, T, U>::type;
-    newRepeatTimes = VecMicroGetRepeatTimes<TT, isNormalMode>(count, repeatTime);
+    newRepeatTimesList = VecMicroGetRepeatTimes<TT, isNormalMode>(count, repeatTime);
     Reg::MaskReg maskReg;
     Reg::MaskReg maskRegDst;
-    Reg::MaskReg maskRegSrc;
+    Reg::MaskReg maskRegSrcs;
     if constexpr (isNormalMode) {
         maskReg = VecMicroGetMaskReg<TT, isSetMask, isNormalMode, isMaskBitMode>(maskBuf, count);
-        maskRegSrc = maskReg;
+        maskRegSrcs = maskReg;
         maskRegDst = maskReg;
         if constexpr (sizeof(U) == 2 * sizeof(T)) {
             Reg::MaskPack(maskRegDst, maskReg);
         } else if constexpr (sizeof(T) == 2 * sizeof(U)) {
-            Reg::MaskPack(maskRegSrc, maskReg);
+            Reg::MaskPack(maskRegSrcs, maskReg);
         }
     }
     constexpr uint8_t ElePerBlkT = GetDataBlockSizeInBytes() / sizeof(T);
     constexpr uint8_t ElePerBlkU = GetDataBlockSizeInBytes() / sizeof(U);
-    for (uint16_t index = 0; index < newRepeatTimes; ++index) {
+    for (uint16_t index = 0; index < newRepeatTimesList; ++index) {
         if constexpr (!isNormalMode) {
             maskReg = VecMicroGetMaskReg<TT, isSetMask, isNormalMode, isMaskBitMode>(maskBuf, count);
-            maskRegSrc = maskReg;
+            maskRegSrcs = maskReg;
             maskRegDst = maskReg;
             if constexpr (sizeof(U) == 2 * sizeof(T)) {
                 Reg::MaskPack(maskRegDst, maskReg);
             } else if constexpr (sizeof(T) == 2 * sizeof(U)) {
-                Reg::MaskPack(maskRegSrc, maskReg);
+                Reg::MaskPack(maskRegSrcs, maskReg);
             }
         }
         Reg::RegTensor<T> dstVreg;
         Reg::RegTensor<U> srcVreg0, srcVreg1;
         Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::VEC_LOAD>();
         Reg::DataCopy<U, Reg::DataCopyMode::DATA_BLOCK_COPY>(
-            srcVreg0, src0 + index * repeatParams.src0RepStride * ElePerBlkU, repeatParams.src0BlkStride, maskRegSrc);
+            srcVreg0, src0 + index * repeatParams.src0RepStride * ElePerBlkU, repeatParams.src0BlkStride, maskRegSrcs);
         Reg::DataCopy<U, Reg::DataCopyMode::DATA_BLOCK_COPY>(
-            srcVreg1, src1 + index * repeatParams.src1RepStride * ElePerBlkU, repeatParams.src1BlkStride, maskRegSrc);
+            srcVreg1, src1 + index * repeatParams.src1RepStride * ElePerBlkU, repeatParams.src1BlkStride, maskRegSrcs);
         if constexpr (funcMode == BinaryFuncMode::DST_SRC_INPUT) {
             Reg::DataCopy<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(
                 dstVreg, dst + index * repeatParams.dstRepStride * ElePerBlkT, repeatParams.dstBlkStride, maskRegDst);
@@ -191,17 +191,17 @@ __aicore__ inline void VecBinaryImplTemplate(
         if constexpr (isMaskBitMode) {
             if constexpr (SupportBytes<TT, 1>()) {
                 ASCENDC_ASSERT(isSetMask, "mask must be set when sizeof(T) is 1.");
-                auto eventIDV2S = GetTPipePtr()->FetchEventID(HardEvent::V_S);
-                SetFlag<HardEvent::V_S>(eventIDV2S);
-                WaitFlag<HardEvent::V_S>(eventIDV2S);
+                auto eventIDV2SV_S = GetTPipePtr()->FetchEventID(HardEvent::V_S);
+                SetFlag<HardEvent::V_S>(eventIDV2SV_S);
+                WaitFlag<HardEvent::V_S>(eventIDV2SV_S);
                 maskBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 4);
                 maskBuf[0] = maskArray[0];
                 maskBuf[1] = maskArray[1];
                 maskBuf[2] = maskArray[2];
                 maskBuf[3] = maskArray[3];
-                auto eventIDS2V = GetTPipePtr()->FetchEventID(HardEvent::S_V);
-                SetFlag<HardEvent::S_V>(eventIDS2V);
-                WaitFlag<HardEvent::S_V>(eventIDS2V);
+                auto eventIDS2VS_V = GetTPipePtr()->FetchEventID(HardEvent::S_V);
+                SetFlag<HardEvent::S_V>(eventIDS2VS_V);
+                WaitFlag<HardEvent::S_V>(eventIDS2VS_V);
             } else if constexpr (isSetMask) {
                 SetVectorMask<TT>(maskArray[1], maskArray[0]); // set mask to SPR.MASK, movp in VF
             }
