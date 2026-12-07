@@ -147,6 +147,7 @@ constexpr const char* Ascend950PR_9599 = "Ascend950PR_9599";
 constexpr const char* Ascend950PR_958a = "Ascend950PR_958a";
 constexpr const char* Ascend950PR_9589 = "Ascend950PR_9589";
 constexpr const char* Ascend950PR_958b = "Ascend950PR_958b";
+constexpr const char* Ascend950PR_958d = "Ascend950PR_958d";
 constexpr const char* Ascend950PR_9579 = "Ascend950PR_9579";
 constexpr const char* Ascend950PR_957b = "Ascend950PR_957b";
 constexpr const char* Ascend950PR_957bx = "Ascend950PR_957bx";
@@ -679,20 +680,21 @@ private:
                                            MC62DM22AE,         MC62CM12AF,        MC62DM22AF,        MC62CM12AB,
                                            MC62DM22AB,         KirinX90,          Kirin8020,         Kirin9030,
                                            Kirin9030s,         Ascend950PR_9599,  Ascend950PR_958a,  Ascend950PR_9589,
-                                           Ascend950PR_958b,   Ascend950PR_9579,  Ascend950PR_957b,  Ascend950PR_957bx,
-                                           Ascend950PR_957c,   Ascend950PR_957d,  Ascend950PR_950z,  Ascend950DT_950x,
-                                           Ascend950DT_950y,   Ascend950DT_95A1,  Ascend950DT_95A2,  Ascend950DT_9591,
-                                           Ascend950DT_9592,   Ascend950DT_9595,  Ascend950DT_9596,  Ascend950DT_9581,
-                                           Ascend950DT_9581x,  Ascend950DT_9582,  Ascend950DT_9582x, Ascend950DT_9583,
-                                           Ascend950DT_9584,   Ascend950DT_9585,  Ascend950DT_9586,  Ascend950DT_9587,
-                                           Ascend950DT_9588,   Ascend950DT_9571,  Ascend950DT_9572,  Ascend950DT_9573,
-                                           Ascend950DT_9574,   Ascend950DT_9575,  Ascend950DT_9576,  Ascend950DT_9577,
-                                           Ascend950DT_9578,   MC32DM11AA,        MC32DM11AB,        MC32DM11AC,
-                                           Ascend350_354f,     Ascend350_355e,    Kirin9050,         KirinDev0001,
-                                           KirinDev0002,       KirinDev0003,      Ascend960DT_969B5, Ascend960DT_968B7,
-                                           Ascend960DT_966B7,  Ascend960DT_969B6, Ascend960DT_966B8, Ascend960DT_966B8Z,
-                                           Ascend960DT_961BZ,  Ascend960DT_961BY, Ascend960PR,       Ascend960PR_969A1,
-                                           Ascend960PR_963A1,  Ascend960PR_964A1, Ascend_5162A,      Kirin9020};
+                                           Ascend950PR_958b,   Ascend950PR_958d,  Ascend950PR_9579,  Ascend950PR_957b,
+                                           Ascend950PR_957bx,  Ascend950PR_957c,  Ascend950PR_957d,  Ascend950PR_950z,
+                                           Ascend950DT_950x,   Ascend950DT_950y,  Ascend950DT_95A1,  Ascend950DT_95A2,
+                                           Ascend950DT_9591,   Ascend950DT_9592,  Ascend950DT_9595,  Ascend950DT_9596,
+                                           Ascend950DT_9581,   Ascend950DT_9581x, Ascend950DT_9582,  Ascend950DT_9582x,
+                                           Ascend950DT_9583,   Ascend950DT_9584,  Ascend950DT_9585,  Ascend950DT_9586,
+                                           Ascend950DT_9587,   Ascend950DT_9588,  Ascend950DT_9571,  Ascend950DT_9572,
+                                           Ascend950DT_9573,   Ascend950DT_9574,  Ascend950DT_9575,  Ascend950DT_9576,
+                                           Ascend950DT_9577,   Ascend950DT_9578,  MC32DM11AA,        MC32DM11AB,
+                                           MC32DM11AC,         Ascend350_354f,    Ascend350_355e,    Kirin9050,
+                                           KirinDev0001,       KirinDev0002,      KirinDev0003,      Ascend960DT_969B5,
+                                           Ascend960DT_968B7,  Ascend960DT_966B7, Ascend960DT_969B6, Ascend960DT_966B8,
+                                           Ascend960DT_966B8Z, Ascend960DT_961BZ, Ascend960DT_961BY, Ascend960PR,
+                                           Ascend960PR_969A1,  Ascend960PR_963A1, Ascend960PR_964A1, Ascend_5162A,
+                                           Kirin9020};
     enum platformconf::TIK_VERSION current_tik_version_ = platformconf::TIK_VERSION::TIK_1_0;
     const std::map<const std::string, platformconf::TIK_VERSION> kStringToTikVersion = {
         {"TIK1.0", platformconf::TIK_VERSION::TIK_1_0}, {"TIK1.5", platformconf::TIK_VERSION::TIK_1_5}};

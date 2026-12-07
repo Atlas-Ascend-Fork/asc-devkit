@@ -49,6 +49,7 @@ SOC_TO_SHORT_SOC_MAP = {
     "ascend950pr_958a": "ascend950",
     "ascend950pr_9589": "ascend950",
     "ascend950pr_958b": "ascend950",
+    "ascend950pr_958d": "ascend950",
     "ascend950pr_9579": "ascend950",
     "ascend950pr_957b": "ascend950",
     "ascend950pr_957c": "ascend950",
