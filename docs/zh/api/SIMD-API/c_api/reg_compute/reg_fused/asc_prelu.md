@@ -62,7 +62,7 @@ version_changes:
 
 $$
 dst_i = \begin{cases}
-src0_i, & src0_i >= 0 \\
+src0_i, & src0_i \geq 0 \\
 src0_i \times \alpha_i, & src0_i < 0
 \end{cases}
 $$
