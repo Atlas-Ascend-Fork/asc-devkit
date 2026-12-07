@@ -9,7 +9,6 @@
  */
 #include "hcomm_exception_dl.h"
 #include <dlfcn.h>
-#include <stdio.h>
 #include <stdlib.h>
 
 // asccomm 错误通知注册桥
