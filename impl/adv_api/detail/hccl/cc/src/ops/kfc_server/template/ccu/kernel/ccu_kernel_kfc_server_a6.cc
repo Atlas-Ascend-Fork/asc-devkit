@@ -288,7 +288,7 @@ static void DispatchKfcSubKernel(ccu::Array<ccu::Variable>& param, KfcServerCont
     } else if (srvCtx.arg->opParam.opType == HcclCMDType::HCCL_CMD_ALLREDUCE) {
         if (srvCtx.arg->role == KfcServerRole::ALL_REDUCE_SOLE_NHR) {
             // SoleNHR（CcuSchedAllReduceSoleNHR）单帧布局见 KfcAllReduceSoleNhrParamIndex
-            // （[0]=INPUT 兼作哨兵；die 切分/分片尺寸/末片尺寸由 AIV prepare 写入；token 走 srvCtx.token）。
+            // （[0]=opId 哨兵；die 切分/分片尺寸/末片尺寸由 AIV prepare 写入；token 走 srvCtx.token）。
             CcuKernelKfcAllReduceNHR1DMem2MemKernel(
                 param[KFC_AR_SOLE_NHR_INPUT], param[KFC_AR_SOLE_NHR_OUTPUT], srvCtx.token,
                 param[KFC_AR_SOLE_NHR_IS_INPUT_OUTPUT_EQUAL], param[KFC_AR_SOLE_NHR_DIE0_SIZE],
