@@ -131,7 +131,7 @@ u64 CcuTempKfcAllGatherMesh1DMem2Mem::CalcScratchMultiple(BufferType inBuffType,
 }
 
 HcclResult CcuTempKfcAllGatherMesh1DMem2Mem::FlattenChannelsToSingleDie(
-    HcclComm comm, std::vector<HcclChannelDesc>& channels)
+    HcclComm comm, std::vector<HcclChannelDesc>& channels) const
 {
     std::map<u32, std::vector<HcclChannelDesc>> rankIdToChannelDesc;
     CHK_RET(RestoreChannelMap(channels, rankIdToChannelDesc));

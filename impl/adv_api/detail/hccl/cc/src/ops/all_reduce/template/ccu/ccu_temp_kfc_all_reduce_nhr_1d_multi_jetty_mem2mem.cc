@@ -208,7 +208,7 @@ HcclResult CcuTempKfcAllReduceNHR1DMultiJettyMem2Mem::GetAllGatherStepInfo(
 }
 
 // rankSize-1 的二进制位数；rankSize <= 1 直接 0，防回绕。
-uint32_t CcuTempKfcAllReduceNHR1DMultiJettyMem2Mem::GetNHRStepNum(const uint32_t rankSize)
+uint32_t CcuTempKfcAllReduceNHR1DMultiJettyMem2Mem::GetNHRStepNum(uint32_t rankSize)
 {
     uint32_t nSteps = 0;
     if (rankSize <= 1U) {
