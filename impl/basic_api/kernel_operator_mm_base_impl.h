@@ -402,7 +402,14 @@ __aicore__ inline __inout_pipe__(MTE2) void LoadDataImpl(
     }
 #endif
     else {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "dst only supports L1 Buffer(A1/B1)"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported dst position in LoadData with Nd2NzParamsV2, supported positions are %s, current hardware "
+                "position=%d",
+                __NPU_ARCH__ == 5162 ? "L1 Buffer(A1/B1)/L0B Buffer(B2)" : "L1 Buffer(A1/B1)",
+                static_cast<int>(dstScope));
+        });
     }
 }
 #endif
@@ -487,7 +494,14 @@ __aicore__ inline void LoadDataImpl(
 {
 #if ASCENDC_CPU_DEBUG
     ASCENDC_ASSERT(CheckFuncLoadData3dv2Pro(dst, src, loadDataParams, "loaddata3dv2Pro"), {
-        KERNEL_LOG(KERNEL_ERROR, "check loaddata3dv2Pro instr failed");
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "LoadData3DParamsV2Pro validation failed, channelSize=%u, extConfig=%llu, filterConfig=%llu, "
+            "enTranspose=%u, enSmallK=%u",
+            static_cast<unsigned int>(loadDataParams.channelSize),
+            static_cast<unsigned long long>(loadDataParams.extConfig),
+            static_cast<unsigned long long>(loadDataParams.filterConfig),
+            static_cast<unsigned int>(loadDataParams.enTranspose), static_cast<unsigned int>(loadDataParams.enSmallK));
     });
 #endif
 

@@ -372,8 +372,13 @@ __aicore__ inline void LoadData3DV2L12L0BCal(
             loadDataParams.filterSizeW, loadDataParams.filterSizeH, loadDataParams.enTranspose,
             loadDataParams.fMatrixCtrl, loadDataParams.channelSize);
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "unsupported data type for loaddata_3d_v2 on current device"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type for loaddata_3d_v2; supported types are int16_t / uint16_t / half. Current "
+                "template types: %s",
+                __PRETTY_FUNCTION__);
+        });
     }
 }
 
@@ -383,7 +388,7 @@ __aicore__ inline void LoadData3DV2L12UBCal(
 {
     ASCENDC_ASSERT(false, {
         KERNEL_LOG(
-            KERNEL_ERROR, "unsupported loaddata_3d_v2 from L1 Buffer(A1/B1) L1 Buffer(A1/B1) to UB "
+            KERNEL_ERROR, "unsupported loaddata_3d_v2 from L1 Buffer(A1/B1) to UB "
                           "on current device");
     });
 }
@@ -458,8 +463,13 @@ __aicore__ inline void InitL1BufferCal(__cbuf__ T* dst, const InitConstValuePara
     } else if constexpr (IsSameType<T, int16_t>::value || IsSameType<T, uint16_t>::value) {
         create_cbuf_matrix(dst, repeatBit, GetScalarBitcodeToHalf(initConstValueParams.initValue));
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "InitConstValue doesn't support current data type on current device"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type in InitConstValue; supported types are half / int16_t / uint16_t. Current "
+                "template types: %s",
+                __PRETTY_FUNCTION__);
+        });
     }
 }
 
@@ -478,8 +488,13 @@ __aicore__ inline void InitL0ANzMatrixCal(__ca__ T* dst, const InitConstValuePar
     } else if constexpr (IsSameType<T, int16_t>::value || IsSameType<T, uint16_t>::value) {
         create_ca_matrix(dst, repeatBit, GetScalarBitcodeToHalf(initConstValueParams.initValue));
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "InitConstValue doesn't support current data type on current device"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type in InitConstValue; supported types are half / int16_t / uint16_t. Current "
+                "template types: %s",
+                __PRETTY_FUNCTION__);
+        });
     }
 }
 
@@ -498,8 +513,13 @@ __aicore__ inline void InitL0BNzMatrixCal(__cb__ T* dst, const InitConstValuePar
     } else if constexpr (IsSameType<T, int16_t>::value || IsSameType<T, uint16_t>::value) {
         create_cb_matrix(dst, repeatBit, GetScalarBitcodeToHalf(initConstValueParams.initValue));
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "InitConstValue doesn't support current data type on current device"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type in InitConstValue; supported types are half / int16_t / uint16_t. Current "
+                "template types: %s",
+                __PRETTY_FUNCTION__);
+        });
     }
 }
 

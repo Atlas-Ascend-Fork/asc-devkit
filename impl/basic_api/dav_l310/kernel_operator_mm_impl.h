@@ -440,10 +440,13 @@ __aicore__ inline void MmadCal(__cc__ T* c, __ca__ U* a, __cb__ S* b, const Mmad
             Tuple<int32_t, uint8_t, int8_t>, Tuple<int32_t, int16_t, int8_t>, Tuple<int32_t, int8_t, int4b_t>>()),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in Mmad, current api support dtype combination is "
-                              "dst: int32_t, fm: uint8_t, filter: uint8_t; dst: int32_t, fm: int8_t, filter: int8_t; "
-                              "dst: half, fm: half, filter: half; dst: int32_t, fm: uint8_t, filter: int8_t; "
-                              "dst: int32_t, fm: int16_t, filter: int8_t; dst: int32_t, fm: int8_t, filter: int4b_t.");
+                KERNEL_ERROR,
+                "Failed to check dtype in Mmad, supported dtype combinations are "
+                "dst: int32_t, fm: uint8_t, filter: uint8_t; dst: int32_t, fm: int8_t, filter: int8_t; "
+                "dst: half, fm: half, filter: half; dst: int32_t, fm: uint8_t, filter: int8_t; "
+                "dst: int32_t, fm: int16_t, filter: int8_t; dst: int32_t, fm: int8_t, filter: int4b_t. Current "
+                "template types: %s",
+                __PRETTY_FUNCTION__);
         });
     uint64_t config = 0;
     uint64_t gemvCtrl = 0;
@@ -474,7 +477,10 @@ __aicore__ inline void MmadCal(
     __cc__ T* c, __ca__ U* a, __cb__ S* b, uint64_t bias, const MmadParams& mmadParams, bool cmatrixSource)
 {
     ASCENDC_ASSERT((cmatrixSource == mmadParams.cmatrixSource), {
-        KERNEL_LOG(KERNEL_ERROR, "Mmad cmatrixSource param config error");
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Mmad cmatrixSource param config error, configured cmatrixSource=%u, derived from bias position=%u",
+            static_cast<unsigned int>(mmadParams.cmatrixSource), static_cast<unsigned int>(cmatrixSource));
     });
     ASCENDC_ASSERT(
         (SupportType<
@@ -482,10 +488,13 @@ __aicore__ inline void MmadCal(
             Tuple<int32_t, uint8_t, int8_t>, Tuple<int32_t, int16_t, int8_t>, Tuple<int32_t, int8_t, int4b_t>>()),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in Mmad, current api support dtype combination is "
-                              "dst: int32_t, fm: uint8_t, filter: uint8_t; dst: int32_t, fm: int8_t, filter: int8_t; "
-                              "dst: half, fm: half, filter: half; dst: int32_t, fm: uint8_t, filter: int8_t; "
-                              "dst: int32_t, fm: int16_t, filter: int8_t; dst: int32_t, fm: int8_t, filter: int4b_t.");
+                KERNEL_ERROR,
+                "Failed to check dtype in Mmad, supported dtype combinations are "
+                "dst: int32_t, fm: uint8_t, filter: uint8_t; dst: int32_t, fm: int8_t, filter: int8_t; "
+                "dst: half, fm: half, filter: half; dst: int32_t, fm: uint8_t, filter: int8_t; "
+                "dst: int32_t, fm: int16_t, filter: int8_t; dst: int32_t, fm: int8_t, filter: int4b_t. Current "
+                "template types: %s",
+                __PRETTY_FUNCTION__);
         });
     uint64_t config = 0;
     uint64_t gemvCtrl = 0;
@@ -514,10 +523,13 @@ __aicore__ inline void MmadCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b,
             Tuple<int32_t, int8_t, int4b_t>>()),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in Mmad, current api support dtype combination is "
-                              "dst: int32_t, fm: uint8_t, filter: uint8_t; dst: int32_t, fm: int8_t, filter: int8_t; "
-                              "dst: half, fm: half, filter: half; dst: int32_t, fm: uint8_t, filter: int8_t; "
-                              "dst: int32_t, fm: int16_t, filter: int8_t; dst: int32_t, fm: int8_t, filter: int4b_t.");
+                KERNEL_ERROR,
+                "Failed to check dtype in Mmad, supported dtype combinations are "
+                "dst: int32_t, fm: uint8_t, filter: uint8_t; dst: int32_t, fm: int8_t, filter: int8_t; "
+                "dst: half, fm: half, filter: half; dst: int32_t, fm: uint8_t, filter: int8_t; "
+                "dst: int32_t, fm: int16_t, filter: int8_t; dst: int32_t, fm: int8_t, filter: int4b_t. Current "
+                "template types: %s",
+                __PRETTY_FUNCTION__);
         });
     if constexpr (SupportType<DstT, int32_t>() && SupportType<Src0T, int8_t>() && SupportType<Src1T, int4b_t>()) {
         mad_s8s4(c, a, b, 0, mmadParams.GetConfig0());
@@ -537,10 +549,13 @@ __aicore__ inline void MmadCal(
             Tuple<int32_t, int8_t, int4b_t>>()),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in Mmad, current api support dtype combination is "
-                              "dst: int32_t, fm: uint8_t, filter: uint8_t; dst: int32_t, fm: int8_t, filter: int8_t; "
-                              "dst: half, fm: half, filter: half; dst: int32_t, fm: uint8_t, filter: int8_t; "
-                              "dst: int32_t, fm: int16_t, filter: int8_t; dst: int32_t, fm: int8_t, filter: int4b_t.");
+                KERNEL_ERROR,
+                "Failed to check dtype in Mmad, supported dtype combinations are "
+                "dst: int32_t, fm: uint8_t, filter: uint8_t; dst: int32_t, fm: int8_t, filter: int8_t; "
+                "dst: half, fm: half, filter: half; dst: int32_t, fm: uint8_t, filter: int8_t; "
+                "dst: int32_t, fm: int16_t, filter: int8_t; dst: int32_t, fm: int8_t, filter: int4b_t. Current "
+                "template types: %s",
+                __PRETTY_FUNCTION__);
         });
     if constexpr (SupportType<DstT, int32_t>() && SupportType<Src0T, int8_t>() && SupportType<Src1T, int4b_t>()) {
         mad_s8s4(c, a, b, bias, mmadParams.GetConfig0());
@@ -674,8 +689,12 @@ template <typename T>
 __aicore__ inline void InitL1BufferCal(__cbuf__ T* dst, const InitConstValueParams<T>& initConstValueParams)
 {
     if (static_cast<uint64_t>(initConstValueParams.repeatTimes) > 32767UL) {
-        ASCENDC_ASSERT(
-            (false), { KERNEL_LOG(KERNEL_ERROR, "InitConstValue repeatTimes out of range, max is 32767!"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "InitConstValue repeatTimes out of range, valid range is [0, 32767], current repeatTimes=%u.",
+                static_cast<unsigned int>(initConstValueParams.repeatTimes));
+        });
     }
 
     if constexpr (2 == sizeof(T)) {
@@ -689,7 +708,13 @@ __aicore__ inline void InitL1BufferCal(__cbuf__ T* dst, const InitConstValuePara
         config |= (uint64_t)initConstValueParams.dstGap << 32;
         set_l1_2d((__cbuf__ half*)dst, config);
     } else {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported the data type!"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type in InitConstValue; supported element size is 2 bytes. Current element size=%u "
+                "bytes, template types: %s",
+                static_cast<unsigned int>(sizeof(T)), __PRETTY_FUNCTION__);
+        });
     }
 }
 
@@ -700,8 +725,12 @@ template <typename T>
 __aicore__ inline void InitL0ANzMatrixCal(__ca__ T* dst, const InitConstValueParams<T>& initConstValueParams)
 {
     if (static_cast<uint64_t>(initConstValueParams.repeatTimes) > 32767UL) {
-        ASCENDC_ASSERT(
-            (false), { KERNEL_LOG(KERNEL_ERROR, "InitConstValue repeatTimes out of range, max is 32767!"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "InitConstValue repeatTimes out of range, valid range is [0, 32767], current repeatTimes=%u.",
+                static_cast<unsigned int>(initConstValueParams.repeatTimes));
+        });
     }
 
     if constexpr (2 == sizeof(T)) {
@@ -715,7 +744,13 @@ __aicore__ inline void InitL0ANzMatrixCal(__ca__ T* dst, const InitConstValuePar
         config |= static_cast<uint64_t>(initConstValueParams.dstGap) << 32;
         set_l0a_2d((__ca__ half*)dst, config);
     } else {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported the data type!"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type in InitConstValue; supported element size is 2 bytes. Current element size=%u "
+                "bytes, template types: %s",
+                static_cast<unsigned int>(sizeof(T)), __PRETTY_FUNCTION__);
+        });
     }
 }
 
@@ -726,8 +761,12 @@ template <typename T>
 __aicore__ inline void InitL0BNzMatrixCal(__cb__ T* dst, const InitConstValueParams<T>& initConstValueParams)
 {
     if (static_cast<uint64_t>(initConstValueParams.repeatTimes) > 32767UL) {
-        ASCENDC_ASSERT(
-            (false), { KERNEL_LOG(KERNEL_ERROR, "InitConstValue repeatTimes out of range, max is 32767!"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "InitConstValue repeatTimes out of range, valid range is [0, 32767], current repeatTimes=%u.",
+                static_cast<unsigned int>(initConstValueParams.repeatTimes));
+        });
     }
 
     if constexpr (2 == sizeof(T)) {
@@ -741,7 +780,13 @@ __aicore__ inline void InitL0BNzMatrixCal(__cb__ T* dst, const InitConstValuePar
         config |= static_cast<uint64_t>(initConstValueParams.dstGap) << 32;
         set_l0b_2d((__cb__ half*)dst, config);
     } else {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported the data type!"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported data type in InitConstValue; supported element size is 2 bytes. Current element size=%u "
+                "bytes, template types: %s",
+                static_cast<unsigned int>(sizeof(T)), __PRETTY_FUNCTION__);
+        });
     }
 }
 

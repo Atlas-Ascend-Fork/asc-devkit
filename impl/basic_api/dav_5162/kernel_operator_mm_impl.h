@@ -58,7 +58,7 @@ __aicore__ inline void LoadData2DL12L0BCal(__cb__ T* dst, __cbuf__ T* src, const
         SupportType<
             T, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, fp8_e5m2_t, fp8_e4m3fn_t, hifloat8_t, half,
             bfloat16_t, uint16_t, int16_t>(),
-        "LoadData 2dv2 L1 to L0B Buffer(B2) only support int4b_t, "
+        "LoadData 2dv2 L1 to L0B Buffer(B2) only supports int4b_t, "
         "fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, fp8_e5m2_t, fp8_e4m3fn_t, hifloat8_t, half, "
         "bfloat16_t, uint16_t, int16_t on current device!");
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
@@ -121,7 +121,7 @@ __aicore__ inline void LoadData2DL12L0BCal(__cb__ T* dst, __cbuf__ T* src, const
         SupportType<
             T, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, fp8_e5m2_t, fp8_e4m3fn_t, hifloat8_t, half,
             bfloat16_t, uint16_t, int16_t>(),
-        "LoadData 2dv2 only support  int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, fp8_e5m2_t, fp8_e4m3fn_t, "
+        "LoadData 2dv2 only supports int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, fp8_e5m2_t, fp8_e4m3fn_t, "
         "hifloat8_t, half, bfloat16_t, uint16_t, int16_t on current device!");
     if constexpr (SupportType<T, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t>()) {
         if (loadDataParam.ifTranspose) {
@@ -279,7 +279,7 @@ __aicore__ inline void LoadData2DGM2L1Cal(
         SupportType<
             T, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, hifloat8_t, fp8_e5m2_t, fp8_e4m3fn_t, half,
             bfloat16_t, uint16_t, int16_t, float, int32_t, uint32_t>(),
-        "LoadData 2dv2 only support int4b_t fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, hifloat8_t, fp8_e5m2_t, "
+        "LoadData 2dv2 only supports int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, hifloat8_t, fp8_e5m2_t, "
         "fp8_e4m3fn_t, "
         "half, bfloat16_t, uint16_t, int16_t, float, int32_t, uint32_t on current device!");
     set_mte2_src_para(uint64_t(loadDataParam.srcStride));
@@ -301,7 +301,7 @@ __aicore__ inline void LoadData2DL12L1Cal(__cbuf__ T* dst, __cbuf__ T* src, cons
         SupportType<
             T, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, fp8_e5m2_t, fp8_e4m3fn_t, hifloat8_t, half,
             bfloat16_t, uint16_t, int16_t>(),
-        "LoadData 2dv2 only support  int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, fp8_e5m2_t, fp8_e4m3fn_t, "
+        "LoadData 2dv2 only supports int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, uint8_t, int8_t, fp8_e5m2_t, fp8_e4m3fn_t, "
         "hifloat8_t, half, bfloat16_t, uint16_t, int16_t on current device!");
     if constexpr (SupportType<T, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t>()) {
         if (loadDataParam.ifTranspose) {
