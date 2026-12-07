@@ -10143,7 +10143,7 @@ __simd_callee__ inline void asc_cast(
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode)
 {
     if ASC_IS_AIV {
-        vcvt(dst, src, mask, RS_DISABLE, ROUND_C, MODE_ZEROING);
+        vcvt(dst, src, mask, RS_DISABLE, ROUND_R, MODE_ZEROING);
     }
 }
 
@@ -10153,7 +10153,7 @@ __simd_callee__ inline void asc_cast(
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode)
 {
     if ASC_IS_AIV {
-        vcvt(dst, src, mask, RS_ENABLE, ROUND_C, MODE_ZEROING);
+        vcvt(dst, src, mask, RS_ENABLE, ROUND_R, MODE_ZEROING);
     }
 }
 

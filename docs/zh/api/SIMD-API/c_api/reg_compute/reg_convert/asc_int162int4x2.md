@@ -128,7 +128,6 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2(vector_int16_t src,
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - 位置选择标签参数仅能使用上述编译期常量。
 - 使用饱和或非饱和模式时，需要通过[asc_set_saturation_strategy](../../spr/asc_set_saturation_strategy.md)接口选择饱和策略。选择`asc_override_strategy::USE_API`时，饱和行为由接口名是否包含`_sat`决定；选择`asc_override_strategy::USE_GLOBAL`时，由[asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md)接口配置的`asc_saturation_mode::CAST`全局开关控制。
-- 当`mask`掩码位为0，`dst`将根据函数原型不同具有不同的结果：若通过引用参数输出结果，`dst`对应元素置0；若通过函数返回值返回结果，`dst`对应元素值未定义。
 
 ## 调用示例
 

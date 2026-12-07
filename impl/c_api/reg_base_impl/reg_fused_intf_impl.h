@@ -160,14 +160,14 @@ __simd_callee__ inline vector_float asc_exp_sub(vector_float src0, vector_float 
 __simd_callee__ inline void asc_prelu(vector_float& dst, vector_float src0, vector_float alpha, vector_bool mask)
 {
     if ASC_IS_AIV {
-        vprelu(dst, src0, alpha, mask, MODE_UNKNOWN);
+        vprelu(dst, src0, alpha, mask, MODE_ZEROING);
     }
 }
 
 __simd_callee__ inline void asc_prelu(vector_half& dst, vector_half src0, vector_half alpha, vector_bool mask)
 {
     if ASC_IS_AIV {
-        vprelu(dst, src0, alpha, mask, MODE_UNKNOWN);
+        vprelu(dst, src0, alpha, mask, MODE_ZEROING);
     }
 }
 

@@ -197,7 +197,7 @@ PIPE_MTE3
 
 ### 高维切分数据搬运约束
 
-- `len_burst`需满足dtype字节对齐：dtype为b16时需为2的倍数，dtype为b32时需为4的倍数。
+- `burst_len`需满足dtype字节对齐：dtype为b16时需为2的倍数，dtype为b32时需为4的倍数。
 - 当`src_stride`不等于`burst_len`时，`src_stride`要求32字节对齐。
 - 当`src_stride`设置为0时，可能会出现**硬件未定义行为**。如需将同一个源数据块Broadcast到GM的多个连续位置，建议使用loop功能，具体请参考[关键特性说明](#关键特性说明)。
 
