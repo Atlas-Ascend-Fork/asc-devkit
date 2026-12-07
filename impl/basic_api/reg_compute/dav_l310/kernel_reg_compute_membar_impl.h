@@ -23,6 +23,7 @@
 #ifndef ASCENDC_MODULE_REG_COMPUTE_MEMBAR_IMPL_H
 #define ASCENDC_MODULE_REG_COMPUTE_MEMBAR_IMPL_H
 
+#include "../../kernel_log.h"
 #include "../../../../include/basic_api/reg_compute/kernel_reg_compute_utils.h"
 
 namespace AscendC {
@@ -56,7 +57,11 @@ __simd_callee__ inline void LocalMemBarImpl()
     } else if constexpr (src == MemType::SCALAR_ALL && dst == MemType::VEC_ALL) {
         mem_bar(SV_ALL);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current MemType Combination is not supported!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "LocalMemBar does not support MemType combination: src=%u, dst=%u",
+                static_cast<uint32_t>(src), static_cast<uint32_t>(dst));
+        });
     }
 }
 

@@ -31,7 +31,7 @@ __aicore__ inline void SetAtomicAddImpl()
 {
     ASCENDC_ASSERT((SupportType<T, half, float, int16_t, int32_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check dtype in SetAtomicAdd, current api support dtype is: "
+            KERNEL_ERROR, "Failed to check dtype in SetAtomicAdd, supported dtypes for this API are: "
                           "half / float / int16_t / int32_t");
     });
 }

@@ -20,6 +20,7 @@
 #endif
 #ifndef ASCENDC_MODULE_OPERATOR_COMMON_IMPL_H
 #define ASCENDC_MODULE_OPERATOR_COMMON_IMPL_H
+#include "../kernel_log.h"
 #include "../../../include/basic_api/kernel_struct_mm.h"
 namespace AscendC {
 
@@ -59,7 +60,7 @@ __aicore__ inline GM_ADDR GetUserWorkspace(GM_ADDR workspace)
 template <atomic_type_t type, atomic_op_t op>
 __aicore__ inline void SetStoreAtomicConfigImpl()
 {
-    ASCENDC_ASSERT((false), "SetStoreAtomicConfig is not supported on current device");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "SetStoreAtomicConfig is not supported on current device"); });
 }
 
 __aicore__ inline int64_t GetStoreAtomicConfigImpl()
@@ -70,7 +71,7 @@ __aicore__ inline int64_t GetStoreAtomicConfigImpl()
 
 __aicore__ inline void GetStoreAtomicConfigImpl(uint16_t& atomicType, uint16_t& atomicOp)
 {
-    ASCENDC_ASSERT((false), "GetStoreAtomicConfig is not supported on current device");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "GetStoreAtomicConfig is not supported on current device"); });
 }
 
 __aicore__ inline void CheckLocalMemoryIAImpl(const CheckLocalMemoryIAParam& checkParams)

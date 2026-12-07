@@ -28,9 +28,9 @@ __aicore__ inline void SetAtomicTypeImpl()
 {
     ASCENDC_ASSERT((SupportType<T, half, float, int16_t, int32_t, int8_t, bfloat16_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "Failed to check dtype in SetAtomicType, current api support dtype is: half / float / int16_t / int32_t / "
-            "int8_t / bfloat16_t");
+            KERNEL_ERROR, "Failed to check dtype in SetAtomicType, supported dtypes for this API are: half / float / "
+                          "int16_t / int32_t / "
+                          "int8_t / bfloat16_t");
     });
     if constexpr (IsSameType<T, float>::value) {
         set_atomic_f32();
@@ -56,9 +56,9 @@ __aicore__ inline void SetAtomicAddImpl()
 {
     ASCENDC_ASSERT((SupportType<T, half, float, int16_t, int32_t, int8_t, bfloat16_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "Failed to check dtype in SetAtomicAdd, current api support dtype is: half / float / int16_t / int32_t / "
-            "int8_t / bfloat16_t");
+            KERNEL_ERROR, "Failed to check dtype in SetAtomicAdd, supported dtypes for this API are: half / float / "
+                          "int16_t / int32_t / "
+                          "int8_t / bfloat16_t");
     });
     set_atomic_add();
     SetAtomicTypeImpl<T>();
@@ -70,9 +70,9 @@ __aicore__ inline void SetAtomicMaxImpl()
 {
     ASCENDC_ASSERT((SupportType<T, half, float, int16_t, int32_t, int8_t, bfloat16_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "Failed to check dtype in SetAtomicMax, current api support dtype is: half / float / int16_t / int32_t / "
-            "int8_t / bfloat16_t");
+            KERNEL_ERROR, "Failed to check dtype in SetAtomicMax, supported dtypes for this API are: half / float / "
+                          "int16_t / int32_t / "
+                          "int8_t / bfloat16_t");
     });
     set_atomic_max();
     SetAtomicTypeImpl<T>();
@@ -84,9 +84,9 @@ __aicore__ inline void SetAtomicMinImpl()
 {
     ASCENDC_ASSERT((SupportType<T, half, float, int16_t, int32_t, int8_t, bfloat16_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "Failed to check dtype in SetAtomicMin, current api support dtype is: half / float / int16_t / int32_t / "
-            "int8_t / bfloat16_t");
+            KERNEL_ERROR, "Failed to check dtype in SetAtomicMin, supported dtypes for this API are: half / float / "
+                          "int16_t / int32_t / "
+                          "int8_t / bfloat16_t");
     });
     set_atomic_min();
     SetAtomicTypeImpl<T>();

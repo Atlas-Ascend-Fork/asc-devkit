@@ -872,7 +872,7 @@ __aicore__ inline void NotifyEventCompatibleImpl(uint16_t flagId)
 {
     ASCENDC_ASSERT((g_sysCV11CompatCV12WorkSpace != nullptr), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Compatible Workspace pointer is nullptr! Try set environment variable "
+            KERNEL_ERROR, "Compatible Workspace pointer is nullptr! Try setting environment variable "
                           "ASCEND_OP_COMPATIBILITY_MODE=1 and retry");
     });
     if constexpr (modeId == 4) {
@@ -1017,7 +1017,7 @@ __aicore__ inline void WaitEventCompatibleImpl(uint16_t flagId)
 {
     ASCENDC_ASSERT((g_sysCV11CompatCV12WorkSpace != nullptr), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Compatible Workspace pointer is nullptr! Try set environment variable "
+            KERNEL_ERROR, "Compatible Workspace pointer is nullptr! Try setting environment variable "
                           "ASCEND_OP_COMPATIBILITY_MODE=1 and retry");
     });
     if constexpr (modeId == 4) {
