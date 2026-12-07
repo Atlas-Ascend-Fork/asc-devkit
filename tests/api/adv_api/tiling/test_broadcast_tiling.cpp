@@ -17,6 +17,7 @@
 // The platform stub supplies a 256-byte vector register on these UT targets.
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 5102)
 extern void platfrom_stub_set_npuarch(const char* num);
+extern const char* platfrom_stub_get_npuarch();
 
 namespace {
 struct BroadcastScratchCase {
@@ -28,7 +29,11 @@ struct BroadcastScratchCase {
 
 class BroadcastScratchTilingTest : public testing::TestWithParam<BroadcastScratchCase> {
 protected:
-    void TearDown() override { platfrom_stub_set_npuarch("3510"); }
+    void SetUp() override { originalNpuArch_ = platfrom_stub_get_npuarch(); }
+    void TearDown() override { platfrom_stub_set_npuarch(originalNpuArch_); }
+
+private:
+    const char* originalNpuArch_ = nullptr;
 };
 
 TEST_P(BroadcastScratchTilingTest, ExactSizeOnRegbaseArchitectures)
