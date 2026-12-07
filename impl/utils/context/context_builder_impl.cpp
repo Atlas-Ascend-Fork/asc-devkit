@@ -54,8 +54,7 @@ const std::map<ge::DataType, SetConstDataFunc> SET_CONST_DATA_FUNC_MAP = {
     {ge::DT_UINT64, context_ascendc::DataUtils::SetConstData<uint64_t>},
     {ge::DT_FLOAT, context_ascendc::DataUtils::SetConstData<float>},
     {ge::DT_DOUBLE, context_ascendc::DataUtils::SetConstData<double>},
-    {ge::DT_FLOAT16, context_ascendc::DataUtils::SetConstDataWithFloat16},
-    {ge::DT_BF16, context_ascendc::DataUtils::SetConstDataWithBF16}};
+    {ge::DT_FLOAT16, context_ascendc::DataUtils::SetConstDataWithFloat16}};
 } // namespace
 ContextBuilderImpl::ContextBuilderImpl()
 {
@@ -175,15 +174,17 @@ void ContextBuilderImpl::AddInputTd(
     size_t totalSize = 0UL;
     auto tensorPtr = gert::Tensor::CreateFollowing(dtype, static_cast<size_t>(tensorSize), totalSize);
     auto iter = SET_CONST_DATA_FUNC_MAP.find(dtype);
-    if (iter != SET_CONST_DATA_FUNC_MAP.cend()) {
-        auto res = iter->second(constValues, static_cast<size_t>(tensorSize), totalSize, tensorPtr);
-        if (!res) {
-            CXT_ASCENDC_LOGE("Set const data failed, input idx : %d", index);
-            errFlag_ = true;
-            return;
-        }
-    } else {
+    if (dtype != ge::DT_BF16 && iter == SET_CONST_DATA_FUNC_MAP.cend()) {
         CXT_ASCENDC_LOGE("Cannot find set const data function for Input idx :%d, please check dtype.", index);
+        errFlag_ = true;
+        return;
+    }
+    const bool success =
+        dtype == ge::DT_BF16 ?
+            DataUtils::SetConstDataWithBF16(index, constValues, static_cast<size_t>(tensorSize), totalSize, tensorPtr) :
+            iter->second(constValues, static_cast<size_t>(tensorSize), totalSize, tensorPtr);
+    if (!success) {
+        CXT_ASCENDC_LOGE("Set const data failed, input idx : %d", index);
         errFlag_ = true;
         return;
     }
@@ -214,7 +215,7 @@ void ContextBuilderImpl::AddInputTd(
         return;
     }
     if (!context_ascendc::DataUtils::ReadBinFile(filePath, buffer, static_cast<size_t>(tensorSize))) {
-        CXT_ASCENDC_LOGE("Failed to read constant data from file for input idx %d.", index);
+        CXT_ASCENDC_LOGE("Failed to read constant data from file for input idx %d: [%s].", index, filePath.c_str());
         free(buffer);
         buffer = nullptr;
         errFlag_ = true;
@@ -499,7 +500,8 @@ bool SetConstDataWithFloat16(void* rawData, int64_t bufferLen, int64_t holderSiz
     return true;
 }
 
-bool SetConstDataWithBF16(void* rawData, int64_t bufferLen, int64_t holderSize, std::unique_ptr<uint8_t[]>& dstData)
+bool SetConstDataWithBF16(
+    int32_t index, void* rawData, int64_t bufferLen, int64_t holderSize, std::unique_ptr<uint8_t[]>& dstData)
 {
     auto tensor = reinterpret_cast<gert::Tensor*>(dstData.get());
     auto floatValues = std::vector<float>(
@@ -519,7 +521,7 @@ bool SetConstDataWithBF16(void* rawData, int64_t bufferLen, int64_t holderSize, 
         tensor->GetData<uint8_t>(), holderSize - sizeof(gert::Tensor), bf16Values.data(),
         bf16Values.size() * sizeof(uint16_t));
     if (err != EOK) {
-        CXT_ASCENDC_LOGE("Set Const Data Failed!");
+        CXT_ASCENDC_LOGE("Failed to set BF16 const data for input idx %d: memcpy_s returned %d.", index, err);
         return false;
     }
     return true;

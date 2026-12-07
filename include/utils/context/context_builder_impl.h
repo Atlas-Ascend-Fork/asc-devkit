@@ -122,7 +122,8 @@ uint16_t FloatToUint16(const float value);
 uint16_t FloatToBF16(const ge::float32_t value);
 int64_t GetTensorSizeByStorageShape(const gert::StorageShape &storageShape, const ge::DataType &dtype);
 bool SetConstDataWithFloat16(void *rawData, int64_t bufferLen, int64_t holderSize, std::unique_ptr<uint8_t[]> &dstData);
-bool SetConstDataWithBF16(void *rawData, int64_t bufferLen, int64_t holderSize, std::unique_ptr<uint8_t[]> &dstData);
+bool SetConstDataWithBF16(
+    int32_t index, void *rawData, int64_t bufferLen, int64_t holderSize, std::unique_ptr<uint8_t[]> &dstData);
 template <typename T>
 bool SetConstData(void *rawData, int64_t bufferLen, int64_t holderSize, std::unique_ptr<uint8_t[]> &dstData);
 }  // namespace DataUtils
