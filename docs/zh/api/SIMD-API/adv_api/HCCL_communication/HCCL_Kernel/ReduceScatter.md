@@ -117,6 +117,9 @@ __aicore__ inline HcclHandle ReduceScatter(GM_ADDR sendBuf, GM_ADDR recvBuf, uin
 <!-- npu="950" id9 -->
 -   对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
 -   对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，最大支持8卡的全连接，默认仅支持FullMesh算法，并且单次最大通信数据量不能超过256M。
+-   对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，ReduceScatter过程中部分算法会在sendBuf上就地完成归约（write+reduce），导致sendBuf中的数据被修改（污染）。因此用户需保证：
+    -   调用本接口后，sendBuf中的数据不再作为原始输入使用；
+    -   如需保留原始输入数据，请在调用前自行备份sendBuf。
 <!-- end id9 -->
 
 ## 调用示例
