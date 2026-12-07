@@ -39,8 +39,9 @@ HcclResult CcuTempAllToAllVMesh1DMultiJetty::CalcRes(
     CHK_PRT_RET(
         tempRankSize_ < 2U || tempRankSize_ > CCU_MAX_RANK_SIZE || mySubCommRank_ >= tempRankSize_,
         HCCL_ERROR(
-            "[CcuTempAllToAllVMesh1DMultiJetty::CalcRes] invalid rank metadata, rankSize[%u], rankId[%u].",
-            tempRankSize_, mySubCommRank_),
+            "[CcuTempAllToAllVMesh1DMultiJetty::CalcRes] rankSize[%u] must be in [2, %llu] and rankId[%u] "
+            "must be less than rankSize.",
+            tempRankSize_, static_cast<u64>(CCU_MAX_RANK_SIZE), mySubCommRank_),
         HCCL_E_PARA);
     CHK_RET(GetRes(resourceRequest));
     resourceRequest.ccuKernelNum.push_back(1U);
@@ -67,7 +68,8 @@ HcclResult CcuTempAllToAllVMesh1DMultiJetty::CalcResByChannelDescsImpl(
     CHK_PRT_RET(
         channelDescs.size() + 1U != tempRankSize_,
         HCCL_ERROR(
-            "[CcuTempAllToAllVMesh1DMultiJetty::CalcRes] invalid channel count[%zu] for rankSize[%u].",
+            "[CcuTempAllToAllVMesh1DMultiJetty::CalcRes] invalid channel count[%zu] for rankSize[%u], expected one "
+            "channel per remote rank (rankSize - 1).",
             channelDescs.size(), tempRankSize_),
         HCCL_E_INTERNAL);
 

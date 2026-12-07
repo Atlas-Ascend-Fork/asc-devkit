@@ -47,14 +47,26 @@ HcclResult BuildResourceHierarchyInfo(
         param.engine != CommEngine::COMM_ENGINE_AIV) {
         CHK_PRT_RET(
             algHierarchyInfo.infos[0].size() != 2U,
-            HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] MESH_1D_CLOS requires two level-0 instances."), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[InsV2AlltoAllVSoleExecutor] MESH_1D_CLOS requires two level-0 instances, got %zu.",
+                algHierarchyInfo.infos[0].size()),
+            HCCL_E_PARA);
         if (topoInfo.topoLevelNums == 1U || param.engine == CommEngine::COMM_ENGINE_CCU) {
             templateHierarchyInfo = {algHierarchyInfo.infos[0][1]};
         } else {
             CHK_PRT_RET(
                 algHierarchyInfo.infos.size() <= 1U || algHierarchyInfo.infos[1].empty() ||
                     algHierarchyInfo.infos[0][1].size() >= algHierarchyInfo.infos[1][0].size(),
-                HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] invalid MESH_1D_CLOS hierarchy sizes."), HCCL_E_PARA);
+                HCCL_ERROR(
+                    "[InsV2AlltoAllVSoleExecutor] MESH_1D_CLOS requires more ranks in level1 group0 than in "
+                    "level0 group1: levels[%zu], level1Groups[%zu], level1Group0Ranks[%zu], level0Group1Ranks[%zu].",
+                    algHierarchyInfo.infos.size(),
+                    algHierarchyInfo.infos.size() <= 1U ? 0 : algHierarchyInfo.infos[1].size(),
+                    algHierarchyInfo.infos.size() <= 1U || algHierarchyInfo.infos[1].empty() ?
+                        0 :
+                        algHierarchyInfo.infos[1][0].size(),
+                    algHierarchyInfo.infos[0][1].size()),
+                HCCL_E_PARA);
             templateHierarchyInfo = {algHierarchyInfo.infos[0][1], algHierarchyInfo.infos[1][0]};
         }
     } else {
@@ -74,7 +86,10 @@ HcclResult BuildExecutionHierarchyInfo(
         param.engine != CommEngine::COMM_ENGINE_AIV && algHierarchyInfo.infos.size() > 1U) {
         CHK_PRT_RET(
             algHierarchyInfo.infos[0].size() != 2U,
-            HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] MESH_1D_CLOS requires two level-0 instances."), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[InsV2AlltoAllVSoleExecutor] MESH_1D_CLOS requires two level-0 instances, got %zu.",
+                algHierarchyInfo.infos[0].size()),
+            HCCL_E_PARA);
         if (topoInfo.topoLevelNums == 1U) {
             templateHierarchyInfo = {algHierarchyInfo.infos[0][1]};
         } else {
@@ -149,7 +164,10 @@ HcclResult InsV2AlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::ValidateAnd
         HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] invalid rank[%u]/rankSize[%u].", myRank_, rankSize_), HCCL_E_PARA);
     CHK_PRT_RET(
         !IsValidDataType(param.all2AllVDataDes.sendType) || !IsValidDataType(param.all2AllVDataDes.recvType),
-        HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] invalid send/recv datatype."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsV2AlltoAllVSoleExecutor] invalid sendType[%u] or recvType[%u].",
+            static_cast<u32>(param.all2AllVDataDes.sendType), static_cast<u32>(param.all2AllVDataDes.recvType)),
+        HCCL_E_PARA);
     CHK_PRT_RET(
         param.all2AllVDataDes.sendType != param.all2AllVDataDes.recvType,
         HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] send/recv datatype must match."), HCCL_E_PARA);
@@ -278,7 +296,11 @@ HcclResult InsV2AlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchestrate
             loop + 1U == loopTimes ? maxSendOrRecvDataCount - processedDataCount : maxDataCountPerLoop;
         CHK_PRT_RET(
             MultiplyOverflows(processedDataCount, dataTypeSize_) || MultiplyOverflows(currDataCount, dataTypeSize_),
-            HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] loop byte offset overflows."), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[InsV2AlltoAllVSoleExecutor] loop byte offset overflows, processedDataCount[%llu], "
+                "currDataCount[%llu], dataTypeSize[%llu bytes].",
+                processedDataCount, currDataCount, dataTypeSize_),
+            HCCL_E_PARA);
         tempAlgParams.count = currDataCount;
         tempAlgParams.dataType = dataType_;
         tempAlgParams.buffInfo.inBuffBaseOff = processedDataCount * dataTypeSize_;

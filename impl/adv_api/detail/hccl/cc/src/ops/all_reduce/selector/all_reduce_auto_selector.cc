@@ -295,7 +295,9 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpu(
             return SelectMeshAlgoAicpuUBX(topoInfo, opParam, dataSize, selectAlgName, isDataTypeOrReduceTypeSpecial);
         }
     } else {
-        HCCL_ERROR("[AllReduceAutoSelector] topo not match");
+        HCCL_ERROR(
+            "[AllReduceAutoSelector] no matching AICPU algorithm, level0Topo[%u], topoLevelNums[%u].",
+            static_cast<u32>(topoInfo->level0Topo), topoInfo->topoLevelNums);
         return SelectorStatus::NOT_MATCH;
     }
 
@@ -497,7 +499,7 @@ SelectorStatus AllReduceAutoSelector::SelectCcuScheduleLevel0AlgoMesh1D(
         SelectorStatus::NOT_MATCH);
     double ratio;
     if (topoInfo->userRankSize == 0) {
-        HCCL_DEBUG("[AllReduceAutoSelector] the selector userRankSize not set");
+        HCCL_DEBUG("[AllReduceAutoSelector] userRankSize is not set");
         ratio = 1;
     } else {
         ratio = DEFAULT_RANK_SIZE / topoInfo->userRankSize / topoInfo->userRankSize;

@@ -66,8 +66,9 @@ HcclResult InsTempAllGatherNHRDPU::KernelRun(
         return HCCL_E_INTERNAL;
     }
 
-    if (HcommThreadSynchronize(templateResource.threads[0]) != 0) {
-        HCCL_ERROR("HcommThreadSynchronize failed");
+    const int32_t syncRet = HcommThreadSynchronize(templateResource.threads[0]);
+    if (syncRet != 0) {
+        HCCL_ERROR("HcommThreadSynchronize failed, rank[%u], ret[%d].", myRank_, syncRet);
         return HCCL_E_INTERNAL;
     }
 
@@ -80,10 +81,13 @@ HcclResult InsTempAllGatherNHRDPU::KernelRun(
     auto dpuRunInfoSeqData = dpuRunInfo.Serialize();
 
     u32 sendMsgId = 0;
-    if (HcommSendRequest(
-            reinterpret_cast<uint64_t>(templateResource.npu2DpuShmemPtr), param.algTag,
-            static_cast<void*>(dpuRunInfoSeqData.data()), dpuRunInfoSeqData.size(), &sendMsgId) != 0) {
-        HCCL_ERROR("HcommSendRequest failed");
+    const int32_t sendRet = HcommSendRequest(
+        reinterpret_cast<uint64_t>(templateResource.npu2DpuShmemPtr), param.algTag,
+        static_cast<void*>(dpuRunInfoSeqData.data()), dpuRunInfoSeqData.size(), &sendMsgId);
+    if (sendRet != 0) {
+        HCCL_ERROR(
+            "HcommSendRequest failed, tag[%s], requestSize[%zu bytes], ret[%d].", param.algTag,
+            dpuRunInfoSeqData.size(), sendRet);
         return HCCL_E_INTERNAL;
     }
     HCCL_INFO("HcommSendRequest run over, sendMsgId[%u]", sendMsgId);
@@ -91,8 +95,10 @@ HcclResult InsTempAllGatherNHRDPU::KernelRun(
     // 等待DPU数据传输，然后回写结果回来
     void* recvData = nullptr;
     u32 recvMsgId = 0;
-    if (HcommWaitResponse(reinterpret_cast<uint64_t>(templateResource.dpu2NpuShmemPtr), recvData, 0, &recvMsgId) != 0) {
-        HCCL_ERROR("HcommWaitResponse failed");
+    const int32_t waitRet =
+        HcommWaitResponse(reinterpret_cast<uint64_t>(templateResource.dpu2NpuShmemPtr), recvData, 0, &recvMsgId);
+    if (waitRet != 0) {
+        HCCL_ERROR("HcommWaitResponse failed, sendMsgId[%u], ret[%d].", sendMsgId, waitRet);
         return HCCL_E_INTERNAL;
     }
     HCCL_INFO("HcommWaitResponse run over, recvMsgId[%u]", recvMsgId);

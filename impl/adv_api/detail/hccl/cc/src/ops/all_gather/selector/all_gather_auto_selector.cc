@@ -342,7 +342,9 @@ SelectorStatus AllGatherAutoSelector::SelectAicpuAlgo(
         } else if (topoInfo->level0Topo == Level0Shape::CLOS) {
             selectAlgName = "AicpuAllGatherSoleNHRMultiLink";
         } else {
-            HCCL_ERROR("[AllGatherAutoSelector] topo not match");
+            HCCL_ERROR(
+                "[AllGatherAutoSelector] no matching AICPU algorithm, level0Topo[%u], topoLevelNums[%u].",
+                static_cast<u32>(topoInfo->level0Topo), topoInfo->topoLevelNums);
             return SelectorStatus::NOT_MATCH;
         }
     }

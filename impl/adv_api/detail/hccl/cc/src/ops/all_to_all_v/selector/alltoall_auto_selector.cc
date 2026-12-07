@@ -104,7 +104,7 @@ SelectorStatus AlltoAllAutoSelector::SelectSingleLevelAlgo(
             return SelectorStatus::NOT_MATCH;
         }
         if (topoInfo->level0MeshType == Level0MeshType::TWO_DIE_NOT_REGULAR) {
-            HCCL_WARNING("[AlltoAllAutoSelector][%s] TWO_DIE_NOT_REGULAR not match", __func__);
+            HCCL_WARNING("[AlltoAllAutoSelector][%s] unsupported mesh type TWO_DIE_NOT_REGULAR", __func__);
             return SelectorStatus::NOT_MATCH;
         }
         uint64_t dataSize = CalcDataSize(opParam, topoInfo);

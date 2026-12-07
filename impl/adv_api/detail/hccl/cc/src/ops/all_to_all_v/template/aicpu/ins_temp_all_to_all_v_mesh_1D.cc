@@ -58,7 +58,11 @@ HcclResult CalcCclSliceOffset(u32 bufferIndex, u64 sliceStride, u64 baseOffset, 
     const u64 bufferOffset = static_cast<u64>(bufferIndex) * sliceStride;
     CHK_PRT_RET(
         AddOverflows(bufferOffset, baseOffset) || AddOverflows(bufferOffset + baseOffset, splitOffset),
-        HCCL_ERROR("[InsTempAlltoAllVMesh1D] CCL buffer offset overflows."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsTempAlltoAllVMesh1D] CCL buffer offset overflows: bufferOffset[%llu bytes], baseOffset[%llu bytes], "
+            "splitOffset[%llu bytes].",
+            bufferOffset, baseOffset, splitOffset),
+        HCCL_E_PARA);
     byteOffset = bufferOffset + baseOffset + splitOffset;
     return HCCL_SUCCESS;
 }
@@ -341,7 +345,7 @@ HcclResult InsTempAlltoAllVMesh1D::LocalCopyForMyRank(
         tempAlgParams.buffInfo.outputPtr, destinationOffset, destinationSize, tempAlgParams.recvCounts[myAlgRank]);
     CHK_RET(static_cast<HcclResult>(LocalCopy(thread, srcSlice, dstSlice)));
     HCCL_DEBUG(
-        "[InsTempAlltoAllVMesh1D] local copy on thread[%u], data size[%llu].", queIdx,
+        "[InsTempAlltoAllVMesh1D] local copy on thread[%u], data size[%llu bytes].", queIdx,
         static_cast<unsigned long long>(sourceSize));
     return HCCL_SUCCESS;
 }

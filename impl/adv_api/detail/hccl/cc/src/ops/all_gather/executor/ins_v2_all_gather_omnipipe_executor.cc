@@ -358,7 +358,7 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
     double eqBw1 = endpointAttrBw[1];
     double eqBw2 = endpointAttrBw[2];
 
-    HCCL_DEBUG("eqBw0[%f], eqBw1[%f], eqBw2[%f]", eqBw0, eqBw1, eqBw2);
+    HCCL_DEBUG("eqBw0[%f GB/s], eqBw1[%f GB/s], eqBw2[%f GB/s]", eqBw0, eqBw1, eqBw2);
 
     eqBw1 = rankSizeLevel_[OMNIPIPE_LEVEL1] > 1 ? eqBw1 / (rankSizeLevel_[OMNIPIPE_LEVEL1] - 1) : eqBw1;
     eqBw2 = rankSizeLevel_[OMNIPIPE_LEVEL2] > 1 ? eqBw2 / (rankSizeLevel_[OMNIPIPE_LEVEL2] - 1) : eqBw2;
@@ -367,8 +367,8 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
         !std::isfinite(eqBw0) || !std::isfinite(eqBw1) || !std::isfinite(eqBw2) || eqBw0 <= 0 || eqBw1 <= 0 ||
             eqBw2 <= 0,
         HCCL_ERROR(
-            "[InsV2AllGatherOmniPipeExecutor][OrchestrateLoop] invalid endpoint bandwidth, eqBw0[%f], eqBw1[%f], "
-            "eqBw2[%f]. All three bandwidths must be finite and greater than zero.",
+            "[InsV2AllGatherOmniPipeExecutor][OrchestrateLoop] invalid endpoint bandwidth, eqBw0[%f GB/s], "
+            "eqBw1[%f GB/s], eqBw2[%f GB/s]. All three bandwidths must be finite and greater than zero.",
             eqBw0, eqBw1, eqBw2),
         HCCL_E_PARA);
 
@@ -379,8 +379,9 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
     CHK_PRT_RET(
         maxCountPerLoop == 0,
         HCCL_ERROR(
-            "[%s] maxCountPerLoop is 0, maxTmpMemSize_[%llu bytes], rankSize_[%u], dataTypeSize_[%llu bytes]", __func__,
-            maxTmpMemSize_, rankSize_, dataTypeSize_),
+            "[%s] maxCountPerLoop must be at least 1, got 0, maxTmpMemSize_[%llu bytes], rankSize_[%u], "
+            "dataTypeSize_[%llu bytes]",
+            __func__, maxTmpMemSize_, rankSize_, dataTypeSize_),
         HCCL_E_INTERNAL);
     u64 loopTimes = dataCount_ / maxCountPerLoop + static_cast<u64>(dataCount_ % maxCountPerLoop != 0);
 
@@ -471,7 +472,7 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
         CHK_PRT_RET(
             omniPipeSliceInfo.dataSliceLevel2.size() == 0,
             HCCL_ERROR(
-                "[InsV2AllGatherOmniPipeExecutor][OrchestrateLoop][rank:%u] omniPipeSliceInfo Level2 slice size is 0.",
+                "[InsV2AllGatherOmniPipeExecutor][OrchestrateLoop][rank:%u] Level2 requires at least one slice, got 0.",
                 myRank_),
             HCCL_E_PARA);
 

@@ -164,7 +164,7 @@ HcclResult CcuTempAllGatherNHR1DMem2Mem::KernelRun(
     u32 kernelNum = templateResource.ccuKernels.size();
 
     if (templateDataParams.sliceSize == 0 && templateDataParams.tailSize == 0) {
-        HCCL_INFO("[CcuTempAllGatherNHR1DMem2Mem] sliceSize is 0, no need do, just success.");
+        HCCL_INFO("[CcuTempAllGatherNHR1DMem2Mem] Both sliceSize and tailSize are zero. Skipping the kernel.");
         return HCCL_SUCCESS;
     }
     uint64_t die0Size = 0;

@@ -209,7 +209,7 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::ProcessSingleChannel(
         myRank_, connectedRank, connectedAlgRank);
     u64 sliceSize = CalcSliceSizeForChannel(myAlgRank, connectedAlgRank, dmaRead);
     u64 sliceCount = sliceSize / dataTypeSize;
-    HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceCount[%u]", sliceCount);
+    HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceCount[%llu]", sliceCount);
     elemCountOut_.clear();
     sizeOut_.clear();
     elemOffset_.clear();

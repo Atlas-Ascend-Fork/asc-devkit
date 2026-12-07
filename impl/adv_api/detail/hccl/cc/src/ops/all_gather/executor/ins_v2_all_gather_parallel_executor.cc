@@ -53,7 +53,10 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
     if (param.algName != nullptr && std::strcmp(param.algName, "CcuSchedAllGatherParallelMeshNHRMultiLink") == 0 &&
         (topoInfo->level0Topo != Level0Shape::MESH_1D_CLOS || topoInfo->level0PcieMix ||
          topoInfo->topoLevelNums != 1U)) {
-        HCCL_ERROR("[ParallelAllGather] requires a single Mesh/CLOS topology layer");
+        HCCL_ERROR(
+            "[ParallelAllGather] expected one MESH_1D_CLOS layer without PCIe mixing, got level0Topo[%u], "
+            "level0PcieMix[%d], topoLevelNums[%u].",
+            static_cast<u32>(topoInfo->level0Topo), topoInfo->level0PcieMix, topoInfo->topoLevelNums);
         return HCCL_E_NOT_SUPPORT;
     }
     // 构建template
@@ -62,7 +65,11 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
     if (topoInfo->level0Topo == Level0Shape::MESH_1D_CLOS && !topoInfo->level0PcieMix) {
         CHK_PRT_RET(
             algHierarchyInfo.infos.empty() || algHierarchyInfo.infos[0].size() < REQUIRED_HIERARCHY_INFO_NUM,
-            HCCL_ERROR("[%s] algHierarchyInfo.infos[0] is invalid (empty or size < 2).", __func__), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[%s] expected at least %u groups at level 0, got levels[%zu], level0Groups[%zu].", __func__,
+                REQUIRED_HIERARCHY_INFO_NUM, algHierarchyInfo.infos.size(),
+                algHierarchyInfo.infos.empty() ? 0U : algHierarchyInfo.infos[0].size()),
+            HCCL_E_PARA);
         intraHierarchyInfo = {algHierarchyInfo.infos[0][0]};
         std::vector<u32> closRanks;
         u32 meshSize = algHierarchyInfo.infos[0][0].size();
@@ -77,7 +84,13 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
         CHK_PRT_RET(
             algHierarchyInfo.infos.size() < REQUIRED_HIERARCHY_INFO_NUM || algHierarchyInfo.infos[0].empty() ||
                 algHierarchyInfo.infos[1].empty(),
-            HCCL_ERROR("[InsAllGatherParallelExecutor][CalcRes] Invalid topoInfo"), HcclResult::HCCL_E_INTERNAL);
+            HCCL_ERROR(
+                "[InsAllGatherParallelExecutor][CalcRes] expected at least %u levels with groups at levels 0 and 1, "
+                "got levels[%zu], level0Groups[%zu], level1Groups[%zu].",
+                REQUIRED_HIERARCHY_INFO_NUM, algHierarchyInfo.infos.size(),
+                algHierarchyInfo.infos.empty() ? 0U : algHierarchyInfo.infos[0].size(),
+                algHierarchyInfo.infos.size() < REQUIRED_HIERARCHY_INFO_NUM ? 0U : algHierarchyInfo.infos[1].size()),
+            HcclResult::HCCL_E_INTERNAL);
         intraHierarchyInfo = algHierarchyInfo.infos[0];
         interHierarchyInfo = algHierarchyInfo.infos[1];
     }
@@ -95,7 +108,10 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
         // Server 的 Mesh rankId 当作全局 rank，也不能由 Server 猜 NHR 步骤。
         CHK_PRT_RET(
             intraTempRequest.ccuKernelInfos.size() != 1U || interTempRequest.ccuKernelInfos.size() != 1U,
-            HCCL_ERROR("[ParallelAllGather] expected one Mesh and one NHR kernel"), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[ParallelAllGather] expected one Mesh and one NHR kernel, got meshKernels[%zu], nhrKernels[%zu].",
+                intraTempRequest.ccuKernelInfos.size(), interTempRequest.ccuKernelInfos.size()),
+            HCCL_E_PARA);
         auto mesh = std::make_shared<CcuKernelArgBase>();
         intraTempRequest.ccuKernelInfos[0].setKernelArg(mesh);
         auto* nhr =
@@ -176,7 +192,7 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
     }
     HCCL_DEBUG(
         "[InsV2AllGatherParallelExecutor][CalcRes] myRank[%u], notifyNumOnMainThread[%u], slaveThreadNum[%u], "
-        "channels[%u]",
+        "channels[%zu]",
         myRank_, resourceRequest.notifyNumOnMainThread, resourceRequest.slaveThreadNum,
         resourceRequest.channels.size());
     for (auto i = 0; i < resourceRequest.notifyNumPerThread.size(); i++) {
@@ -218,7 +234,7 @@ void InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplat
     tempAlgParamsIntra0.enableRemoteMemAccess = param.opMode == OpMode::OFFLOAD;
 
     HCCL_DEBUG(
-        "[InsV2AllGatherParallelExecutor][GenTemplateAlgParamsIntra0] rank[%d] inBuffBaseOff[%llu] "
+        "[InsV2AllGatherParallelExecutor][GenTemplateAlgParamsIntra0] rank[%u] inBuffBaseOff[%llu] "
         "outBuffBaseOff[%llu] scratchBuffBaseOff[%llu] sliceSize[%llu] outputSliceStride[%llu] rankSizeLevel0[%u] "
         "rankSizeLevel1[%u] rankIdxLevel0[%u] rankIdxLevel1[%u]",
         myRank_, tempAlgParamsIntra0.buffInfo.inBuffBaseOff, tempAlgParamsIntra0.buffInfo.outBuffBaseOff,
@@ -354,7 +370,9 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
     const OpParam& param, const AlgResourceCtxSerializable& resCtx)
 {
     if (resCtx.algHierarchyInfo.infos.empty() || resCtx.algHierarchyInfo.infos.size() < REQUIRED_HIERARCHY_INFO_NUM) {
-        HCCL_ERROR("[%s] algHierarchyInfo.infos is invalid (empty or size < 2).", __func__);
+        HCCL_ERROR(
+            "[%s] expected at least %u hierarchy levels, got %zu.", __func__, REQUIRED_HIERARCHY_INFO_NUM,
+            resCtx.algHierarchyInfo.infos.size());
         return HCCL_E_PARA;
     }
     HCCL_INFO("[InsV2AllGatherParallelExecutor][Orchestrate] Orchestrate Start");
@@ -442,7 +460,10 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
 
     CHK_PRT_RET(
         threads_.size() < 1 + intraThreadsNum + interThreadsNum,
-        HCCL_ERROR("[%s] threads resource is not enough.", __func__), HCCL_E_INTERNAL);
+        HCCL_ERROR(
+            "[%s] insufficient threads: available[%zu], required[%u].", __func__, threads_.size(),
+            1 + intraThreadsNum + interThreadsNum),
+        HCCL_E_INTERNAL);
     intraThreads_.assign(threads_.begin() + 1, threads_.begin() + 1 + intraThreadsNum);
     interThreads_.assign(
         threads_.begin() + 1 + intraThreadsNum, threads_.begin() + 1 + intraThreadsNum + interThreadsNum);

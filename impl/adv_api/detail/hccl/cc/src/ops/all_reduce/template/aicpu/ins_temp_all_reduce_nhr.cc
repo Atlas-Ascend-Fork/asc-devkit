@@ -49,7 +49,7 @@ HcclResult InsTempAllReduceNHR::CalcRes(
     resourceRequest.channels.push_back(level1Channels);
     channelsPerRank_ = CalcChannelsPerRank(level1Channels);
     if (isUBX && channelsPerRank_ > MAX_JETTY_NUM) {
-        HCCL_ERROR(
+        HCCL_WARNING(
             " %s channelsPerRank_ %u is greater than MAX_JETTY_NUM %u", __func__, channelsPerRank_, MAX_JETTY_NUM);
     } else {
         HCCL_DEBUG(" %s channelsPerRank_ is %u ", __func__, channelsPerRank_);

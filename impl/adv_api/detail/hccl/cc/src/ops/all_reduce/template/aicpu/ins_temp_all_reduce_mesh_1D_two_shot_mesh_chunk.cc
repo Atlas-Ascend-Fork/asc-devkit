@@ -44,7 +44,7 @@ HcclResult InsTempAllReduceMesh1DTwoShotMeshChunk::CalcRes(
     HCCL_WARNING("Resource calculation is temporarily not performed in the template.");
     HCCL_INFO(
         "[InsTempAllReduceMesh1DTwoShotMeshChunk] Calculate resource finished."
-        " resource request: threadNum[%u], main thread notifyNum[%u], channelNum[%u]",
+        " resource request: threadNum[%u], main thread notifyNum[%u], channelNum[%zu]",
         resourceRequest.slaveThreadNum + 1, resourceRequest.notifyNumOnMainThread,
         resourceRequest.channels.at(0).size());
     return HcclResult::HCCL_SUCCESS;

@@ -71,7 +71,7 @@ HcclResult InsTempAllToAllVPairwise::CheckAndDeriveTopology()
     // 防御校验：选择链保证 rankSize 为 16 的倍数（2 流集合 × 8 卡/板），非整除时截断除法会丢板、静默错配
     if (templateRankSize_ % (THREAD_SET_NUM * RANK_NUM_PER_BOARD) != 0) {
         HCCL_ERROR(
-            "[InsTempAllToAllVPairwise][CheckAndDeriveTopology] templateRankSize_[%u] not divisible by "
+            "[InsTempAllToAllVPairwise][CheckAndDeriveTopology] templateRankSize_[%u] is not divisible by "
             "THREAD_SET_NUM[%u] * RANK_NUM_PER_BOARD[%u], check selector guard",
             templateRankSize_, THREAD_SET_NUM, RANK_NUM_PER_BOARD);
         return HCCL_E_INTERNAL;
@@ -288,9 +288,9 @@ HcclResult InsTempAllToAllVPairwise::PostCopy(
         DataSlice usrOutSlice = DataSlice(
             tempAlgParams.buffInfo.outputPtr, tempAlgParams.rdispls[remoteRank] * dataTypeSize_ + recvOffsetSplit[ch],
             recvSizeSplit[ch], recvSizeSplit[ch] / dataTypeSize_);
-        HCCL_INFO(
-            "[PostCopy] ch[%u] src hcclBuff+offset[%llu] size[%llu] -> "
-            "dst outputPtr+offset[%llu] size[%llu]",
+        HCCL_DEBUG(
+            "[PostCopy] ch[%u] src hcclBuff+offset[%llu bytes] size[%llu bytes] -> "
+            "dst outputPtr+offset[%llu bytes] size[%llu bytes]",
             ch, cclBuffOffsetBase + recvOffsetSplit[ch], recvSizeSplit[ch],
             tempAlgParams.rdispls[remoteRank] * dataTypeSize_ + recvOffsetSplit[ch], recvSizeSplit[ch]);
         CHK_RET(LocalCopy(thread, cclBuffSlice, usrOutSlice));
@@ -373,9 +373,9 @@ HcclResult InsTempAllToAllVPairwise::RunRingStep(
                 sendSizeSplit_[ch], sendCountsSplit_[ch]);
             std::vector<DataSlice> txSrcSlices{txSrcSlice};
             std::vector<DataSlice> txDstSlices{txDstSlice};
-            HCCL_INFO(
-                "[RunRingStep] ch[%u] TX src inputPtr+offset[%llu] size[%llu] -> "
-                "dst remoteCclMem+offset[%llu] size[%llu]",
+            HCCL_DEBUG(
+                "[RunRingStep] ch[%u] TX src inputPtr+offset[%llu bytes] size[%llu bytes] -> "
+                "dst remoteCclMem+offset[%llu bytes] size[%llu bytes]",
                 ch, tempAlgParams.sdispls[targetRank] * dataTypeSize_ + sendOffsetSplit_[ch], sendSizeSplit_[ch],
                 (CCL_BUFF_BASE_SLOT + remoteCclBuffIdx + ch) * scratchBufferSizePerRank_ + sendOffsetSplit_[ch],
                 sendSizeSplit_[ch]);
@@ -424,9 +424,9 @@ HcclResult InsTempAllToAllVPairwise::RunRing(
         if (targetRank >= templateRankSize_) {
             // 配对矩阵推导保证不越界，触发即内部缺陷；跳过会丢该 pair 数据，直接报错退出
             HCCL_ERROR(
-                "[InsTempAllToAllVPairwise][RunRing] targetRank[%u] out of range, myAlgRank_[%u], "
-                "round[%u] isInterStreamSet[%d] targetBoard[%u]",
-                targetRank, myAlgRank_, round, isInterStreamSet, targetBoard);
+                "[InsTempAllToAllVPairwise][RunRing] targetRank[%u] must be less than templateRankSize[%u], "
+                "myAlgRank_[%u], round[%u] isInterStreamSet[%d] targetBoard[%u]",
+                targetRank, templateRankSize_, myAlgRank_, round, isInterStreamSet, targetBoard);
             return HCCL_E_INTERNAL;
         }
 

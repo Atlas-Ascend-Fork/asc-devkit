@@ -74,11 +74,12 @@ HcclResult InsV2HalfAlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchest
         resCtx.algHierarchyInfo.infos.empty() || resCtx.algHierarchyInfo.infos[0].empty(),
         HCCL_ERROR("[InsV2HalfAlltoAllVSoleExecutor] hierarchy info is empty."), HCCL_E_PARA);
     // MC2 变长区必须按 4 段 * rankSize * u64 布局，kernel 依赖该约定读取分片信息
+    const u64 expectedVarMemSize = ALL_TO_ALL_V_VECTOR_NUM * static_cast<u64>(rankSize_) * sizeof(u64);
     CHK_PRT_RET(
-        param.varMemSize != ALL_TO_ALL_V_VECTOR_NUM * static_cast<u64>(rankSize_) * sizeof(u64),
+        param.varMemSize != expectedVarMemSize,
         HCCL_ERROR(
-            "[InsV2HalfAlltoAllVSoleExecutor] invalid varMemSize[%llu] for rankSize[%u].",
-            static_cast<unsigned long long>(param.varMemSize), rankSize_),
+            "[InsV2HalfAlltoAllVSoleExecutor] invalid varMemSize[%llu bytes] for rankSize[%u], expected[%llu bytes].",
+            static_cast<unsigned long long>(param.varMemSize), rankSize_, expectedVarMemSize),
         HCCL_E_PARA);
 
     dataType_ = param.all2AllVDataDes.sendType;

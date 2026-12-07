@@ -126,7 +126,9 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
                 return SelectorStatus::NOT_MATCH;
             }
             if (topoInfo->userRankSize > A2AV_CCU_MAX_RANK_SIZE) {
-                HCCL_WARNING("[Algo][AlltoAllVAutoSelector] rankSize > 64 is not supported yet for ccu_schedule mode.");
+                HCCL_WARNING(
+                    "[Algo][AlltoAllVAutoSelector] rankSize[%u] exceeds the ccu_schedule limit[%u].",
+                    topoInfo->userRankSize, A2AV_CCU_MAX_RANK_SIZE);
                 return SelectorStatus::NOT_MATCH;
             }
             // 与单级路径契约一致：2Die 形态与 pcie 混插未全连通的 level0 不选 SoleMesh
@@ -164,7 +166,7 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
             return SelectorStatus::NOT_MATCH;
         }
         if (topoInfo->level0MeshType == Level0MeshType::TWO_DIE_NOT_REGULAR) {
-            HCCL_WARNING("[AlltoAllVAutoSelector][%s] TWO_DIE_NOT_REGULAR not match", __func__);
+            HCCL_WARNING("[AlltoAllVAutoSelector][%s] unsupported mesh type TWO_DIE_NOT_REGULAR", __func__);
             return SelectorStatus::NOT_MATCH;
         }
         // 模板 CalcRes 的 CCU_MAX_RANK_SIZE=16 元数据守卫（alg_param.h）：

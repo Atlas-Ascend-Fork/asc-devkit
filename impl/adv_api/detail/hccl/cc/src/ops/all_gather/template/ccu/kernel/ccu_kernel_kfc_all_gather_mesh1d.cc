@@ -36,7 +36,7 @@ static CcuResult InitResource(KfcAllGatherMesh1DContext& ctx)
     uint32_t channelIdx = 0;
 
     if (ctx.channelCount == 0) {
-        HCCL_ERROR("[CcuKfcAllGatherMesh1D] channels is empty!");
+        HCCL_ERROR("[CcuKfcAllGatherMesh1D] No channels available.");
         return CcuResult::CCU_E_INTERNAL;
     }
 

@@ -28,7 +28,9 @@ HcclResult InsTempAllGatherOmniPipeNHRDPU::KernelRun(
     HCCL_INFO("[InsTempAllGatherOmniPipeNHRDPU] Run Start");
 
     if (templateResource.threads.size() < 1) {
-        HCCL_ERROR("[InsTempAllGatherOmniPipeNHRDPU] Rank[%u], required thread error.", myRank_);
+        HCCL_ERROR(
+            "[InsTempAllGatherOmniPipeNHRDPU] Rank[%u] requires at least one thread, got %zu.", myRank_,
+            templateResource.threads.size());
         return HCCL_E_INTERNAL;
     }
 
@@ -39,12 +41,14 @@ HcclResult InsTempAllGatherOmniPipeNHRDPU::KernelRun(
 
     // 转换成eager-mode，保障AICPU指令下发执行完成
     if (asccomm_batch_mode_end(param.algTag) != HCCL_SUCCESS) {
-        HCCL_ERROR("[InsTempAllGatherOmniPipeNHRDPU] failed set eager mode, tag is %s.", param.algTag);
+        HCCL_ERROR("[InsTempAllGatherOmniPipeNHRDPU] failed to enter eager mode, tag is %s.", param.algTag);
         return HCCL_E_INTERNAL;
     }
 
-    if (HcommThreadSynchronize(templateResource.threads[0]) != 0) {
-        HCCL_ERROR("[InsTempAllGatherOmniPipeNHRDPU] HcommThreadSynchronize failed");
+    const int32_t syncRet = HcommThreadSynchronize(templateResource.threads[0]);
+    if (syncRet != 0) {
+        HCCL_ERROR(
+            "[InsTempAllGatherOmniPipeNHRDPU] HcommThreadSynchronize failed, rank[%u], ret[%d].", myRank_, syncRet);
         return HCCL_E_INTERNAL;
     }
 
@@ -57,10 +61,13 @@ HcclResult InsTempAllGatherOmniPipeNHRDPU::KernelRun(
     auto dpuRunInfoSeqData = dpuRunInfo.Serialize();
 
     u32 sendMsgId = 0;
-    if (HcommSendRequest(
-            reinterpret_cast<uint64_t>(templateResource.npu2DpuShmemPtr), param.algTag,
-            static_cast<void*>(dpuRunInfoSeqData.data()), dpuRunInfoSeqData.size(), &sendMsgId) != 0) {
-        HCCL_ERROR("[InsTempAllGatherOmniPipeNHRDPU] HcommSendRequest failed");
+    const int32_t sendRet = HcommSendRequest(
+        reinterpret_cast<uint64_t>(templateResource.npu2DpuShmemPtr), param.algTag,
+        static_cast<void*>(dpuRunInfoSeqData.data()), dpuRunInfoSeqData.size(), &sendMsgId);
+    if (sendRet != 0) {
+        HCCL_ERROR(
+            "[InsTempAllGatherOmniPipeNHRDPU] HcommSendRequest failed, tag[%s], requestSize[%zu bytes], ret[%d].",
+            param.algTag, dpuRunInfoSeqData.size(), sendRet);
         return HCCL_E_INTERNAL;
     }
     HCCL_INFO("[InsTempAllGatherOmniPipeNHRDPU] HcommSendRequest run over, sendMsgId[%u]", sendMsgId);
@@ -81,7 +88,7 @@ HcclResult InsTempAllGatherOmniPipeNHRDPU::KernelRun(
 
     // 将执行模式转换回到batch
     if (asccomm_batch_mode_start(param.algTag) != HCCL_SUCCESS) {
-        HCCL_ERROR("[InsTempAllGatherOmniPipeNHRDPU] failed set eager mode, tag is %s.", param.algTag);
+        HCCL_ERROR("[InsTempAllGatherOmniPipeNHRDPU] failed to restore batch mode, tag is %s.", param.algTag);
         return HCCL_E_INTERNAL;
     }
 

@@ -167,7 +167,11 @@ HcclResult DuplicateNhrUbChannels(std::vector<HcclChannelDesc>& channels, size_t
     const std::vector<HcclChannelDesc> newChannels(channels.begin() + first, channels.end());
     CHK_PRT_RET(
         newChannels.size() > (channels.max_size() - channels.size()) / (channelNum - 1),
-        HCCL_ERROR("[NHRMultiLink] channel count overflow"), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[NHRMultiLink] channel duplication exceeds max_size[%zu]: existing[%zu], newChannels[%zu], "
+            "channelNum[%u].",
+            channels.max_size(), channels.size(), newChannels.size(), channelNum),
+        HCCL_E_PARA);
     for (const auto& desc : newChannels) {
         if (desc.channelProtocol != CommProtocol::COMM_PROTOCOL_UBC_CTP) {
             continue;
@@ -207,7 +211,10 @@ HcclResult CalcAllReduceNHRMultiLinkChannels(
     CHK_PRT_RET(
         subcommInfo.size() != 1 || subcommInfo[0].empty(), HCCL_ERROR("[NHRMultiLink] invalid subcomm"), HCCL_E_PARA);
     const auto& ranks = subcommInfo[0];
-    CHK_PRT_RET(ranks.size() > nhrMultiLinkMaxRankSize, HCCL_ERROR("[NHRMultiLink] rank count overflow"), HCCL_E_PARA);
+    CHK_PRT_RET(
+        ranks.size() > nhrMultiLinkMaxRankSize,
+        HCCL_ERROR("[NHRMultiLink] rank count[%zu] exceeds maximum[%u].", ranks.size(), nhrMultiLinkMaxRankSize),
+        HCCL_E_PARA);
     auto it = std::find(ranks.begin(), ranks.end(), topoInfo->userRank);
     CHK_PRT_RET(it == ranks.end(), HCCL_ERROR("[NHRMultiLink] local rank missing"), HCCL_E_PARA);
     std::set<u32> connectRanks;

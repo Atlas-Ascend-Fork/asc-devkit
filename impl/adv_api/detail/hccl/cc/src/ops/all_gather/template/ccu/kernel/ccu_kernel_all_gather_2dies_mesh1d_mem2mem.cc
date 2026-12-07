@@ -89,7 +89,7 @@ HcclResult CcuKernelAllGather2DiesMeshMem2Mem1D::InitResource()
             output_.push_back(CreateVariable());
             token_.push_back(CreateVariable());
         } else { // rankId == rankIdGroup_[channelIdx]
-            HCCL_INFO(
+            HCCL_DEBUG(
                 "[CcuKernelArgAllGather2DiesMeshMem2Mem1D] MyRank[%u], PeerId[%llu], ChannelId[%u]", rankId_, peerId,
                 channelIdx);
 

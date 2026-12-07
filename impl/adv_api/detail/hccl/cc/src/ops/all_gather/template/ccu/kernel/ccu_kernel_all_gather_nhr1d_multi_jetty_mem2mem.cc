@@ -305,8 +305,9 @@ std::vector<uint64_t> CcuKernelAllGatherNHR1DMultiJettyMem2Mem::GeneArgs(const C
 
     HCCL_INFO(
         "[CcuKernelAllGatherNHR1DMultiJettyMem2Mem] TaskArgs: inputAddr[%llu], outputAddr[%llu], "
-        "sliceSize[%llu], sliceSizePerJetty[%llu], lastSliceSizePerJetty[%llu], repeatNumInv[%llu],"
-        "inputSliceStride[%llu], outputSliceStride[%llu], inputRepeatStride[%llu], outputRepeatStride[%llu], "
+        "sliceSize[%llu bytes], sliceSizePerJetty[%llu bytes], lastSliceSizePerJetty[%llu bytes], repeatNumInv[%llu],"
+        "inputSliceStride[%llu bytes], outputSliceStride[%llu bytes], inputRepeatStride[%llu bytes], "
+        "outputRepeatStride[%llu bytes], "
         "isInputOutputEqual[%llu]",
         inputAddr, outputAddr, sliceSize, sliceSizePerJetty, lastSliceSizePerJetty, repeatNumInv, inputSliceStride,
         outputSliceStride, inputRepeatStride, outputRepeatStride, isInputOutputEqual);

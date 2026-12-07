@@ -97,7 +97,7 @@ HcclResult InsTempAllReduceAicpuReduceNHR::KernelRun(
     count_ = tempAlgParams.count;
     dataType_ = param.DataDes.dataType;
     HCCL_INFO(
-        "[KernelRun] sliceSize: %u, count_: %u, typeSize: %u", tempAlgParams.sliceSize, count_,
+        "[KernelRun] sliceSize: %llu bytes, count_: %llu elements, typeSize: %u bytes", tempAlgParams.sliceSize, count_,
         DATATYPE_SIZE_TABLE[dataType_]);
 
     const std::map<u32, std::vector<ChannelInfo>>& channels = templateResource.channels;
