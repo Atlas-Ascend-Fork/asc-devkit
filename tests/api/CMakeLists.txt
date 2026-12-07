@@ -10,6 +10,8 @@
 project(ascendc_api_tests)
 cmake_minimum_required(VERSION 3.16.0)
 
+set(KIRIN_PRODUCT_TYPE_LIST kirinx90 kirin9030 kirin9050 kirindev0001 kirindev0002 kirindev0003)
+
 add_subdirectory(adv_api)
 add_subdirectory(aicpu_api)
 add_subdirectory(basic_api)

@@ -18,8 +18,12 @@ adv_test_targets=(
     ascendc_ut_adv_api_kernel_ascend310B1
     ascendc_ut_adv_api_kernel_ascend910B1_AIC
     ascendc_ut_adv_api_kernel_ascend910B1_AIV
-    ascendc_ut_adv_api_kernel_KirinX90_AIV
-    ascendc_ut_adv_api_kernel_Kirin9030_AIV
+    ascendc_ut_adv_api_kernel_kirinx90
+    ascendc_ut_adv_api_kernel_kirin9030
+    # ascendc_ut_adv_api_kernel_kirin9050
+    ascendc_ut_adv_api_kernel_kirindev0001
+    ascendc_ut_adv_api_kernel_kirindev0002
+    ascendc_ut_adv_api_kernel_kirindev0003
     ascendc_ut_adv_api_tiling_ascend310p
     ascendc_ut_adv_api_tiling_ascend310B1
     ascendc_ut_adv_api_tiling_ascend910B1_AIC
@@ -79,6 +83,12 @@ basic_test_two_targets=(
     # ascendc_ut_reg_compute_mc62cm12aa
     # ascendc_ut_simt_api_mc62cm12aa
     ascendc_ut_basic_api_ascend950pr_9599_AIC
+    ascendc_ut_basic_api_kirinx90
+    ascendc_ut_basic_api_kirin9030
+    # ascendc_ut_basic_api_kirin9050
+    ascendc_ut_basic_api_kirindev0001
+    ascendc_ut_basic_api_kirindev0002
+    ascendc_ut_basic_api_kirindev0003
 )
 
 basic_test_three_targets=(
@@ -122,6 +132,12 @@ basic_test_five_targets=(
     ascendc_ut_c_api_ascend960dt_AIC
     ascendc_ut_c_api_ascend960dt_AIV
     ascendc_ut_reg_compute_ascend950pr_9599
+    ascendc_ut_reg_compute_kirinx90
+    ascendc_ut_reg_compute_kirin9030
+    # ascendc_ut_reg_compute_kirin9050
+    ascendc_ut_reg_compute_kirindev0001
+    ascendc_ut_reg_compute_kirindev0002
+    ascendc_ut_reg_compute_kirindev0003
     ascendc_ut_tensor_api_NPU_ARCH_3510_AIC
     ascendc_ut_tensor_api_NPU_ARCH_3510_AIV
     ascendc_run_all_tensor_api_header_checks_npu

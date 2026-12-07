@@ -16,11 +16,16 @@ set(ASCENDC_ADV_API_INCLUDE ${ASCENDC_DIR}/include/adv_api)
 set(ASCENDC_ADV_API_IMPL ${ASCENDC_DIR}/impl/adv_api)
 set(ASCENDC_UTILS_INCLUDE ${ASCENDC_DIR}/include/utils)
 
-set(PRODUCT_TYPE_LIST_INIT ascend610 ascend310p ascend910B1_AIC ascend910B1_AIV ascend950pr_9599_AIC ascend950pr_9599_AIV ascend310B1 KirinX90_AIV Kirin9030_AIV)
+set(PRODUCT_TYPE_LIST_INIT ascend610 ascend310p ascend910B1_AIC ascend910B1_AIV ascend950pr_9599_AIC ascend950pr_9599_AIV ascend310B1 ${KIRIN_PRODUCT_TYPE_LIST})
 set(PRODUCT_TYPE_LIST ${PRODUCT_TYPE_LIST_INIT} CACHE STRING "Supported product types")
 set(TILING_PRODUCT_TYPE_LIST ${PRODUCT_TYPE_LIST})
 # The shared tiling cases assert server-side matmul parameters and are not valid for Kirin platforms.
-list(REMOVE_ITEM TILING_PRODUCT_TYPE_LIST KirinX90_AIV Kirin9030_AIV)
+list(REMOVE_ITEM TILING_PRODUCT_TYPE_LIST ${KIRIN_PRODUCT_TYPE_LIST})
+foreach(_kirin_type ${KIRIN_PRODUCT_TYPE_LIST})
+    if(NOT TARGET tikicpulib::${_kirin_type})
+        list(REMOVE_ITEM PRODUCT_TYPE_LIST ${_kirin_type})
+    endif()
+endforeach()
 
 set(ASCENDC_DEP_HEADER_DIR
     ${ASCEND_CANN_PACKAGE_PATH}/include
@@ -233,8 +238,8 @@ file(GLOB ASCENDC_TEST_ascend910B1_AIC_CASE_SRC_FILES
     matmul/kfc/test_matmul_server_c220.cpp
 )
 
-# KirinX90 aiv test cases
-file(GLOB ASCENDC_TEST_KirinX90_AIV_CASE_SRC_PART_FILES
+# KirinX90 test cases
+file(GLOB ASCENDC_TEST_kirinx90_CASE_SRC_PART_FILES
     math/asin/test_operator_asin.cpp
     math/acos/test_operator_acos.cpp
     math/atan/test_operator_atan.cpp
@@ -273,12 +278,12 @@ file(GLOB ASCENDC_TEST_KirinX90_AIV_CASE_SRC_PART_FILES
     activation/softmax/test_operator_softmax_v220.cpp
 )
 
-set(ASCENDC_TEST_KirinX90_AIV_CASE_SRC_FILES
-    ${ASCENDC_TEST_KirinX90_AIV_CASE_SRC_PART_FILES}
+set(ASCENDC_TEST_kirinx90_CASE_SRC_FILES
+    ${ASCENDC_TEST_kirinx90_CASE_SRC_PART_FILES}
 )
 
-# Kirin9030 aiv test cases
-file(GLOB ASCENDC_TEST_Kirin9030_AIV_CASE_SRC_PART_FILES
+# Kirin9030 test cases
+file(GLOB ASCENDC_TEST_kirin9030_CASE_SRC_PART_FILES
     math/asin/test_operator_asin.cpp
     math/acos/test_operator_acos.cpp
     math/atan/test_operator_atan.cpp
@@ -317,8 +322,52 @@ file(GLOB ASCENDC_TEST_Kirin9030_AIV_CASE_SRC_PART_FILES
     activation/silu/test_operator_silu.cpp
 )
 
-set(ASCENDC_TEST_Kirin9030_AIV_CASE_SRC_FILES
-    ${ASCENDC_TEST_Kirin9030_AIV_CASE_SRC_PART_FILES}
+set(ASCENDC_TEST_kirin9030_CASE_SRC_FILES
+    ${ASCENDC_TEST_kirin9030_CASE_SRC_PART_FILES}
+)
+
+# kirin9050 test cases
+file(GLOB ASCENDC_TEST_kirin9050_CASE_SRC_PART_FILES
+    math/acos/test_operator_acos.cpp
+    activation/gelu/test_operator_gelu.cpp
+    activation/gelu/test_operator_fast_gelu.cpp
+    activation/geglu/test_operator_geglu.cpp
+    activation/swiglu/test_operator_swiglu.cpp
+    transpose/confusion_transpose/test_operator_confusion_transpose.cpp
+)
+
+set(ASCENDC_TEST_kirin9050_CASE_SRC_FILES
+    ${ASCENDC_TEST_kirin9050_CASE_SRC_PART_FILES}
+)
+
+# kirindev0001 test cases
+file(GLOB ASCENDC_TEST_kirindev0001_CASE_SRC_PART_FILES
+    math/acos/test_operator_acos.cpp
+    normalization/rmsnorm/test_operator_rmsnorm.cpp
+)
+
+set(ASCENDC_TEST_kirindev0001_CASE_SRC_FILES
+    ${ASCENDC_TEST_kirindev0001_CASE_SRC_PART_FILES}
+)
+
+# kirindev0002 test cases
+file(GLOB ASCENDC_TEST_kirindev0002_CASE_SRC_PART_FILES
+    math/acos/test_operator_acos.cpp
+    normalization/rmsnorm/test_operator_rmsnorm.cpp
+)
+
+set(ASCENDC_TEST_kirindev0002_CASE_SRC_FILES
+    ${ASCENDC_TEST_kirindev0002_CASE_SRC_PART_FILES}
+)
+
+# kirindev0003 test cases
+file(GLOB ASCENDC_TEST_kirindev0003_CASE_SRC_PART_FILES
+    math/acos/test_operator_acos.cpp
+    normalization/rmsnorm/test_operator_rmsnorm.cpp
+)
+
+set(ASCENDC_TEST_kirindev0003_CASE_SRC_FILES
+    ${ASCENDC_TEST_kirindev0003_CASE_SRC_PART_FILES}
 )
 
 # ascend950pr_9599 test cases
@@ -479,8 +528,12 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend310p>:../common/tik_pv_wrapper.cpp>
         $<$<STREQUAL:${product_type},ascend910B1_AIC>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend910B1_AIV>:../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},KirinX90_AIV>:../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},Kirin9030_AIV>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirinx90>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirin9030>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirin9050>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirindev0001>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirindev0002>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirindev0003>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIC>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend310B1>:../common/k3_pvwrap.cpp>
@@ -497,8 +550,12 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend910B1_AIV>:__NPU_ARCH__=2201;__DAV_C220__;__DAV_C220_VEC__;__DAV_VEC__>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIC>:__NPU_ARCH__=3510;__DAV_C310__;__DAV_C310_CUBE__;__DAV_CUBE__>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV>:__NPU_ARCH__=3510;__DAV_C310__;__DAV_C310_VEC__>
-        $<$<STREQUAL:${product_type},KirinX90_AIV>:__NPU_ARCH__=3003;__DAV_L300__;__DAV_L300_VEC__;__DAV_L300_VEC__>
-        $<$<STREQUAL:${product_type},Kirin9030_AIV>:__NPU_ARCH__=3113;__DAV_L311__;__DAV_L311_VEC__;__DAV_L311_VEC__>
+        $<$<STREQUAL:${product_type},kirinx90>:__NPU_ARCH__=3003;__DAV_L300__;__DAV_L300_VEC__;__DAV_L300_VEC__>
+        $<$<STREQUAL:${product_type},kirin9030>:__NPU_ARCH__=3113;__DAV_L311__;__DAV_L311_VEC__;__DAV_L311_VEC__>
+        $<$<STREQUAL:${product_type},kirin9050>:__NPU_ARCH__=5101>
+        $<$<STREQUAL:${product_type},kirindev0001>:__NPU_ARCH__=5161>
+        $<$<STREQUAL:${product_type},kirindev0002>:__NPU_ARCH__=5165>
+        $<$<STREQUAL:${product_type},kirindev0003>:__NPU_ARCH__=5163>
         $<$<STREQUAL:${product_type},ascend310B1>:__NPU_ARCH__=3002;__DAV_M300__>
         __disable_kernel_type_autoinfer__=
         __callee__=
@@ -515,6 +572,14 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         -UASCENDC_DEBUG
     )
 
+    list(FIND KIRIN_PRODUCT_TYPE_LIST ${product_type} _is_kirin)
+    if(_is_kirin GREATER -1)
+        target_compile_options(ascendc_ut_adv_api_kernel_${product_type} PRIVATE
+            -fpermissive
+            -Wno-error
+        )
+    endif()
+
     target_link_libraries(ascendc_ut_adv_api_kernel_${product_type} PRIVATE
         $<BUILD_INTERFACE:intf_llt_pub_basic>
         kernel_tiling
@@ -522,8 +587,12 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend610>:tikicpulib::ascend610>
         $<$<STREQUAL:${product_type},ascend910B1_AIC>:tikicpulib::ascend910B1>
         $<$<STREQUAL:${product_type},ascend910B1_AIV>:tikicpulib::ascend910B1>
- 	    $<$<STREQUAL:${product_type},KirinX90_AIV>:tikicpulib::KirinX90>
- 	    $<$<STREQUAL:${product_type},Kirin9030_AIV>:tikicpulib::Kirin9030>
+        $<$<STREQUAL:${product_type},kirinx90>:tikicpulib::kirinx90>
+        $<$<STREQUAL:${product_type},kirin9030>:tikicpulib::kirin9030>
+        $<$<STREQUAL:${product_type},kirin9050>:tikicpulib::kirin9050>
+        $<$<STREQUAL:${product_type},kirindev0001>:tikicpulib::kirindev0001>
+        $<$<STREQUAL:${product_type},kirindev0002>:tikicpulib::kirindev0002>
+        $<$<STREQUAL:${product_type},kirindev0003>:tikicpulib::kirindev0003>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIC>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},ascend310B1>:tikicpulib::ascend310B1>
@@ -590,8 +659,12 @@ foreach(product_type ${TILING_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIC>:__NPU_ARCH__=3510>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV>:__NPU_ARCH__=3510>
         $<$<STREQUAL:${product_type},ascend310B1>:__NPU_ARCH__=3002>
- 	    $<$<STREQUAL:${product_type},KirinX90_AIV>:__NPU_ARCH__=3003>
- 	    $<$<STREQUAL:${product_type},Kirin9030_AIV>:__NPU_ARCH__=3113>
+  	    $<$<STREQUAL:${product_type},kirinx90>:__NPU_ARCH__=3003>
+  	    $<$<STREQUAL:${product_type},kirin9030>:__NPU_ARCH__=3113>
+  	    $<$<STREQUAL:${product_type},kirin9050>:__NPU_ARCH__=5101>
+  	    $<$<STREQUAL:${product_type},kirindev0001>:__NPU_ARCH__=5161>
+  	    $<$<STREQUAL:${product_type},kirindev0002>:__NPU_ARCH__=5165>
+  	    $<$<STREQUAL:${product_type},kirindev0003>:__NPU_ARCH__=5163>
     )
 
     target_include_directories(ascendc_ut_adv_api_tiling_${product_type} PRIVATE

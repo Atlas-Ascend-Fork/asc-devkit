@@ -730,13 +730,13 @@ __aicore__ inline void FixpipeL1ToL1Cal(__cbuf__ DstT* dst, __cbuf__ SrcT* src, 
 
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
     fix_cbuf_to_cbuf(
-        dst, src, params.GetLoop2DstStride(), params.GetLoop3Size(), params.GetTransMode(), params.GetLoop4DstStride(),
-        params.GetLoop2Size());
+        dst, src, params.GetLoop2DstStride(), params.GetLoop3Size(),
+        static_cast<fixp_trans_mode_t>(params.GetTransMode()), params.GetLoop4DstStride(), params.GetLoop2Size());
 
 #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
     fix_cbuf_to_cbuf(
         dst, src, params.GetLoop3Size(), params.GetLoop2Size(), params.GetLoop2DstStride(), params.GetLoop3SrcStride(),
-        params.GetLoop2SrcStride(), params.GetTransMode());
+        params.GetLoop2SrcStride(), static_cast<fixp_trans_mode_t>(params.GetTransMode()));
 #endif
 }
 
@@ -768,13 +768,13 @@ __aicore__ inline void FixpipeL1ToUbCal(__ubuf__ DstT* dst, __cbuf__ SrcT* src, 
 
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
     fix_cbuf_to_ubuf(
-        dst, src, params.GetLoop2DstStride(), params.GetLoop3Size(), params.GetTransMode(), params.GetLoop4DstStride(),
-        params.GetLoop2Size());
+        dst, src, params.GetLoop2DstStride(), params.GetLoop3Size(),
+        static_cast<fixp_trans_mode_t>(params.GetTransMode()), params.GetLoop4DstStride(), params.GetLoop2Size());
 
 #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
     fix_cbuf_to_ubuf(
         dst, src, params.GetLoop3Size(), params.GetLoop2Size(), params.GetLoop2DstStride(), params.GetLoop3SrcStride(),
-        params.GetLoop2SrcStride(), params.GetTransMode());
+        params.GetLoop2SrcStride(), static_cast<fixp_trans_mode_t>(params.GetTransMode()));
 #endif
 }
 
@@ -807,13 +807,14 @@ __aicore__ inline void FixpipeL1ToGmCal(__gm__ DstT* dst, __cbuf__ SrcT* src, co
 
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
     fix_cbuf_to_gm(
-        dst, src, params.GetLoop2DstStride(), params.GetLoop3Size(), params.GetTransMode(), params.GetLoop4DstStride(),
-        params.GetLoop2Size(), params.GetSid());
+        dst, src, params.GetLoop2DstStride(), params.GetLoop3Size(),
+        static_cast<fixp_trans_mode_t>(params.GetTransMode()), params.GetLoop4DstStride(), params.GetLoop2Size(),
+        params.GetSid());
 
 #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
     fix_cbuf_to_gm(
         dst, src, params.GetLoop3Size(), params.GetLoop2Size(), params.GetLoop2DstStride(), params.GetLoop3SrcStride(),
-        params.GetLoop2SrcStride(), params.GetTransMode(), params.GetSid());
+        params.GetLoop2SrcStride(), static_cast<fixp_trans_mode_t>(params.GetTransMode()), params.GetSid());
 #endif
 }
 } // namespace AscendC

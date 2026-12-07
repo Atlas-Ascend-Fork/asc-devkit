@@ -27,8 +27,14 @@ set(BASIC_UT_PRODUCT_TYPE_LIST_INIT
     ascend950pr_9599_AIC
     ascend950pr_9599_AIV_BASIC
     ascend950pr_9599_AIV_FRAMEWORK
+    ${KIRIN_PRODUCT_TYPE_LIST}
 )
 set(BASIC_UT_PRODUCT_TYPE_LIST ${BASIC_UT_PRODUCT_TYPE_LIST_INIT} CACHE STRING "Supported product types")
+foreach(_kirin_type ${KIRIN_PRODUCT_TYPE_LIST})
+    if(NOT TARGET tikicpulib::${_kirin_type})
+        list(REMOVE_ITEM BASIC_UT_PRODUCT_TYPE_LIST ${_kirin_type})
+    endif()
+endforeach()
 
 set(ASCENDC_TEST_HEADER_FILES
     common
@@ -164,6 +170,36 @@ file(GLOB ASCENDC_TEST_mc62cm12aa_AIC_CASE_SRC_FILES
     ascendc_case_mc62cm12aa/ascendc_case_mc62cm12aa_aic/*.cpp
 )
 
+# kirinx90 test cases
+file(GLOB ASCENDC_TEST_kirinx90_CASE_SRC_FILES
+    ascendc_case_kirinx90/*.cpp
+)
+
+# kirin9030 test cases
+file(GLOB ASCENDC_TEST_kirin9030_CASE_SRC_FILES
+    ascendc_case_kirin9030/*.cpp
+)
+
+# kirin9050 test cases
+file(GLOB ASCENDC_TEST_kirin9050_CASE_SRC_FILES
+    ascendc_case_kirin9050/*.cpp
+)
+
+# kirindev0001 test cases
+file(GLOB ASCENDC_TEST_kirindev0001_CASE_SRC_FILES
+    ascendc_case_kirindev0001/*.cpp
+)
+
+# kirindev0002 test cases
+file(GLOB ASCENDC_TEST_kirindev0002_CASE_SRC_FILES
+    ascendc_case_kirindev0002/*.cpp
+)
+
+# kirindev0003 test cases
+file(GLOB ASCENDC_TEST_kirindev0003_CASE_SRC_FILES
+    ascendc_case_kirindev0003/*.cpp
+)
+
 foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
     add_executable(ascendc_ut_basic_api_${product_type}
         ${ASCENDC_DIR}/tests/main_global.cpp
@@ -185,6 +221,12 @@ foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_BASIC>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_FRAMEWORK>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirinx90>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirin9030>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirin9050>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirindev0001>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirindev0002>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirindev0003>:../common/k3_pvwrap.cpp>
         ${ASCENDC_TEST_${product_type}_CASE_SRC_FILES}
         $<$<STREQUAL:${product_type},ascend910B1_AIV_MSTX>:${ASCENDC_TEST_ascend910B1_AIV_MSTX_CASE_SRC_FILES}>
     )
@@ -207,6 +249,12 @@ foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:__NPU_ARCH__=5102>
         $<$<STREQUAL:${product_type},mc62cm12aa_BASIC>:__NPU_ARCH__=5102>
         $<$<STREQUAL:${product_type},mc62cm12aa_FRAMEWORK>:__NPU_ARCH__=5102>
+        $<$<STREQUAL:${product_type},kirinx90>:__NPU_ARCH__=3003;__DAV_L300__;__DAV_L300_VEC__;__DAV_L300_VEC__>
+        $<$<STREQUAL:${product_type},kirin9030>:__NPU_ARCH__=3113;__DAV_L311__;__DAV_L311_VEC__;__DAV_L311_VEC__>
+        $<$<STREQUAL:${product_type},kirin9050>:__NPU_ARCH__=5101>
+        $<$<STREQUAL:${product_type},kirindev0001>:__NPU_ARCH__=5161>
+        $<$<STREQUAL:${product_type},kirindev0002>:__NPU_ARCH__=5165>
+        $<$<STREQUAL:${product_type},kirindev0003>:__NPU_ARCH__=5163>
         __disable_kernel_type_autoinfer__=
         __callee__=
     )
@@ -222,6 +270,14 @@ foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
         -Werror
         -UASCENDC_DEBUG
     )
+
+    list(FIND KIRIN_PRODUCT_TYPE_LIST ${product_type} _is_kirin)
+    if(_is_kirin GREATER -1)
+        target_compile_options(ascendc_ut_basic_api_${product_type} PRIVATE
+            -fpermissive
+            -Wno-error
+        )
+    endif()
 
     target_link_libraries(ascendc_ut_basic_api_${product_type} PRIVATE
         $<BUILD_INTERFACE:intf_llt_pub_basic>
@@ -240,6 +296,12 @@ foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:tikicpulib::mc62cm12aa>
         $<$<STREQUAL:${product_type},mc62cm12aa_BASIC>:tikicpulib::mc62cm12aa>
         $<$<STREQUAL:${product_type},mc62cm12aa_FRAMEWORK>:tikicpulib::mc62cm12aa>
+        $<$<STREQUAL:${product_type},kirinx90>:tikicpulib::kirinx90>
+        $<$<STREQUAL:${product_type},kirin9030>:tikicpulib::kirin9030>
+        $<$<STREQUAL:${product_type},kirin9050>:tikicpulib::kirin9050>
+        $<$<STREQUAL:${product_type},kirindev0001>:tikicpulib::kirindev0001>
+        $<$<STREQUAL:${product_type},kirindev0002>:tikicpulib::kirindev0002>
+        $<$<STREQUAL:${product_type},kirindev0003>:tikicpulib::kirindev0003>
         -Wl,--no-as-needed
         error_manager
         mmpa

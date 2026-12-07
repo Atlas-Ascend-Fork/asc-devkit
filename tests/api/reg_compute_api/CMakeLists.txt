@@ -14,8 +14,13 @@ find_package(tikicpulib REQUIRED)
 
 add_subdirectory(ascendc_reg_header_checker)
 
-set(MICRO_PRODUCT_TYPE_LIST_INIT ascend950pr_9599)
+set(MICRO_PRODUCT_TYPE_LIST_INIT ascend950pr_9599 ${KIRIN_PRODUCT_TYPE_LIST})
 set(MICRO_PRODUCT_TYPE_LIST ${MICRO_PRODUCT_TYPE_LIST_INIT} CACHE STRING "Supported product types")
+foreach(_kirin_type ${KIRIN_PRODUCT_TYPE_LIST})
+    if(NOT TARGET tikicpulib::${_kirin_type})
+        list(REMOVE_ITEM MICRO_PRODUCT_TYPE_LIST ${_kirin_type})
+    endif()
+endforeach()
 
 set(ASCENDC_TEST_HEADER_FILES
     ../common
@@ -40,6 +45,36 @@ file(GLOB ASCENDC_TEST_mc62cm12aa_MICRO_CASE_SRC_FILES
     ascendc_case_mc62cm12aa_reg_compute/*.cpp
 )
 
+# kirinx90 reg_compute test cases
+file(GLOB ASCENDC_TEST_kirinx90_MICRO_CASE_SRC_FILES
+    ascendc_case_kirinx90_reg_compute/*.cpp
+)
+
+# kirin9030 reg_compute test cases
+file(GLOB ASCENDC_TEST_kirin9030_MICRO_CASE_SRC_FILES
+    ascendc_case_kirin9030_reg_compute/*.cpp
+)
+
+# kirin9050 reg_compute test cases
+file(GLOB ASCENDC_TEST_kirin9050_MICRO_CASE_SRC_FILES
+    ascendc_case_kirin9050_reg_compute/*.cpp
+)
+
+# kirindev0001 reg_compute test cases
+file(GLOB ASCENDC_TEST_kirindev0001_MICRO_CASE_SRC_FILES
+    ascendc_case_kirindev0001_reg_compute/*.cpp
+)
+
+# kirindev0002 reg_compute test cases
+file(GLOB ASCENDC_TEST_kirindev0002_MICRO_CASE_SRC_FILES
+    ascendc_case_kirindev0002_reg_compute/*.cpp
+)
+
+# kirindev0003 reg_compute test cases
+file(GLOB ASCENDC_TEST_kirindev0003_MICRO_CASE_SRC_FILES
+    ascendc_case_kirindev0003_reg_compute/*.cpp
+)
+
 foreach(product_type ${MICRO_PRODUCT_TYPE_LIST})
     add_executable(ascendc_ut_reg_compute_${product_type}
         ${ASCENDC_DIR}/tests/main_global.cpp
@@ -53,6 +88,12 @@ foreach(product_type ${MICRO_PRODUCT_TYPE_LIST})
         ASCENDC_DUMP=0
         $<$<STREQUAL:${product_type},ascend950pr_9599>:__NPU_ARCH__=3510;__DAV_C310__;__DAV_C310_VEC__>
         $<$<STREQUAL:${product_type},mc62cm12aa>:__NPU_ARCH__=5102>
+        $<$<STREQUAL:${product_type},kirinx90>:__NPU_ARCH__=3003;__DAV_L300__;__DAV_L300_VEC__;__DAV_L300_VEC__>
+        $<$<STREQUAL:${product_type},kirin9030>:__NPU_ARCH__=3113;__DAV_L311__;__DAV_L311_VEC__;__DAV_L311_VEC__>
+        $<$<STREQUAL:${product_type},kirin9050>:__NPU_ARCH__=5101>
+        $<$<STREQUAL:${product_type},kirindev0001>:__NPU_ARCH__=5161>
+        $<$<STREQUAL:${product_type},kirindev0002>:__NPU_ARCH__=5165>
+        $<$<STREQUAL:${product_type},kirindev0003>:__NPU_ARCH__=5163>
         __callee__=
     )
 
@@ -67,10 +108,24 @@ foreach(product_type ${MICRO_PRODUCT_TYPE_LIST})
         -UASCENDC_DEBUG
     )
 
+    list(FIND KIRIN_PRODUCT_TYPE_LIST ${product_type} _is_kirin)
+    if(_is_kirin GREATER -1)
+        target_compile_options(ascendc_ut_reg_compute_${product_type} PRIVATE
+            -fpermissive
+            -Wno-error
+        )
+    endif()
+
     target_link_libraries(ascendc_ut_reg_compute_${product_type} PRIVATE
         $<BUILD_INTERFACE:intf_llt_pub_basic>
         $<$<STREQUAL:${product_type},ascend950pr_9599>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},mc62cm12aa>:tikicpulib::mc62cm12aa>
+        $<$<STREQUAL:${product_type},kirinx90>:tikicpulib::kirinx90>
+        $<$<STREQUAL:${product_type},kirin9030>:tikicpulib::kirin9030>
+        $<$<STREQUAL:${product_type},kirin9050>:tikicpulib::kirin9050>
+        $<$<STREQUAL:${product_type},kirindev0001>:tikicpulib::kirindev0001>
+        $<$<STREQUAL:${product_type},kirindev0002>:tikicpulib::kirindev0002>
+        $<$<STREQUAL:${product_type},kirindev0003>:tikicpulib::kirindev0003>
         kernel_tiling
         -Wl,--no-as-needed
         error_manager

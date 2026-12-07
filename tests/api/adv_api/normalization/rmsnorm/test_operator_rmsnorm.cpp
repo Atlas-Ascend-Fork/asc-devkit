@@ -187,7 +187,10 @@ INSTANTIATE_TEST_CASE_P(
     ::testing::Values(
         RmsnormTestParams{2, 32, 64, sizeof(half), main_rmsnorm_test<half, true>},
         RmsnormTestParams{4, 8, 512, sizeof(half), main_rmsnorm_test<half, false>}
-#if !(defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113)) // 用例超出kirinx90 9030 ub size
+#if !(                                                                                               \
+    defined(__NPU_ARCH__) &&                                                                         \
+    (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || \
+     __NPU_ARCH__ == 5163)) // 用例超出kirinx90 9030 ub size / Cast<float,float> unsupported on dav_5161
         ,
         RmsnormTestParams{1, 7, 2048, sizeof(float), main_rmsnorm_test<float, true>},
         RmsnormTestParams{2, 256, 32, sizeof(float), main_rmsnorm_test<float, false>}
