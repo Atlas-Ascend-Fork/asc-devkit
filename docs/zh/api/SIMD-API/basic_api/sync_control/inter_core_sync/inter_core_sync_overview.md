@@ -12,7 +12,7 @@ AIC/AIV多核结构如下图2所示，AIC/AIV按group划分。一个group内包�
 算子按计算特征可分为三类：Cube算子（矩阵计算）、Vector算子（矢量计算）和Mix算子（同时包含矩阵和矢量计算）。如表1所示，算子类型决定了其所需的核间同步方式和可选的group配置模式。其中Mix算子通过函数执行空间限定符指定AIC与AIV的block/subblock关系；Cube算子和Vector算子为单类核执行，不涉及block/subblock划分。AIV为block且AIC为subblock的配置（即Vector核为主、Cube核为辅的模式）当前不支持。表2总结了核间同步接口及其支持的同步场景。
 
 **图2**  block和subblock之间关系（灰色部分表示一个group，即1个block和N个subblock）<a name="zh-cn_topic_0000002542605351_fig52727114018"></a>
-![](../../../../figures/block_subblock_relationship_3510.png "（NPU架构版本3510）block和subblock之间关系（灰色部分表示一个group，即1个block和N个subblock）")
+![](../../../../figures/svg/block_subblock_relationship_3510_normalized.drawio.svg "（NPU架构版本3510）block和subblock之间关系（灰色部分表示一个group，即1个block和N个subblock）")
 
 **表1**  group配置<a name="zh-cn_topic_0000002542605351_table17238184964217"></a>
 

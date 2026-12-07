@@ -12,7 +12,7 @@ AI Core采用分层存储架构。计算单元包括Cube、Vector和Scalar；存
 
 **图1** NPU架构版本2201下的AI Core硬件架构
 
-![NPU架构版本2201下的AI Core硬件架构](../../../../figures/atlas_a2_a3_architecture.png "NPU架构版本2201下的AI Core硬件架构")
+![NPU架构版本2201下的AI Core硬件架构](../../../../figures/svg/atlas_a2_a3_architecture_normalized.drawio.svg "NPU架构版本2201下的AI Core硬件架构")
 
 [NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)的内部结构如图2所示。与图1相比，数据通路主要有以下变化：
 

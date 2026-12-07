@@ -9,7 +9,7 @@ AI Core内部的执行单元（如MTE2搬运单元、Vector计算单元等）以
 针对[NPU架构2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，硬件架构图如下，高亮部分展示了并行执行的计算单元和搬运单元。
 
 **图 1**  架构图<a name="zh-cn_topic_0000002542725361_fig11732135516285"></a>  
-![](../../../../figures/atlas_a2_a3_architecture.png "Atlas_A2_A3_硬件架构图")
+![](../../../../figures/svg/atlas_a2_a3_architecture_normalized.drawio.svg "Atlas_A2_A3_硬件架构图")
 
 <!-- end id1 -->
 

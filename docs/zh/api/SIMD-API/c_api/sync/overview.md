@@ -47,7 +47,7 @@ AI Core内部的执行单元（如MTE2搬运单元、Vector计算单元等）以
 
 **图2**  NPU架构版本2201架构图
 
-![](../../../figures/atlas_a2_a3_architecture.png)
+![](../../../figures/svg/atlas_a2_a3_architecture_normalized.drawio.svg)
 
 <!-- end id3 -->
 
@@ -154,7 +154,7 @@ AIC/AIV多核结构如下图6所示，AIC/AIV按group划分。一个group内包�
 
 **图6**  block和subblock之间关系（灰色部分表示一个group，即1个block和N个subblock）<a id="fig_block_subblock_relationship"></a>
 
-![](../../../figures/block_subblock_relationship_3510.png)
+![](../../../figures/svg/block_subblock_relationship_3510_normalized.drawio.svg)
 
 **表4** group配置
 

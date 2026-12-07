@@ -18,7 +18,7 @@ Cache（缓存）的主要作用是在搬运单元或Scalar单元与外部存储
 
 **图2**  三类Cache在AI Core中的位置关系示意图<a name="zh-cn_topic_0000002583420201_fig496311278412"></a>
 
-![](../../../../api/figures/atlas_a2_a3_cache_architecture_diagram.png "atlas_a2_a3_cache_architecture_diagram")
+![](../../../../api/figures/svg/atlas_a2_a3_cache_architecture_diagram_normalized.drawio.svg "atlas_a2_a3_cache_architecture_diagram")
 <!-- end id2 -->
 
 **表1**  Cache类型及功能说明 <a name="table1"></a>

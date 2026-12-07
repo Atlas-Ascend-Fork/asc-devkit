@@ -11,7 +11,7 @@ AI Core是AI处理器的核心计算单元，以[NPU架构版本2201](../../../.
 
 **图 1**  NPU架构版本2201下，AI Core硬件架构示意图  
 
-![](../../../../figures/atlas_a2_a3_architecture.png)
+![](../../../../figures/svg/atlas_a2_a3_architecture_normalized.drawio.svg)
 <!-- end id1 -->
 
 <!-- npu="950" id2 -->
