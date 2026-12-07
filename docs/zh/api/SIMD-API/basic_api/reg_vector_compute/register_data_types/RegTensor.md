@@ -93,33 +93,40 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
 
 ## 调用示例<a name="section1398164912391"></a>
 
--   示例一
+以下示例使用`__simd_vf__`修饰符定义VF函数，在`__aicore__`函数中通过[asc_vf_call](../vf_call/asc_vf_call.md)调用。使用时需包含头文件`kernel_operator.h`。传入的UB地址须按32字节对齐，输入数据须在调用前准备就绪，输出须在VF执行完成后使用。
+
+-   示例一：对64个uint32_t元素加1。src和dst均须至少容纳256字节。
 
     ```cpp
-    AscendC::Reg::RegTensor<uint32_t> reg;
-    AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<uint32_t>();
-    AscendC::Reg::LoadAlign(reg, src, 0);
-    AscendC::Reg::Adds(reg, reg, 1);
-    AscendC::Reg::StoreAlign(dst, reg, 0, mask);
+    __simd_vf__ inline void AddsVF(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* src)
+    {
+        AscendC::Reg::RegTensor<uint32_t> reg;
+        AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<uint32_t>();
+        AscendC::Reg::LoadAlign(reg, src);
+        AscendC::Reg::Adds(reg, reg, static_cast<uint32_t>(1), mask);
+        AscendC::Reg::StoreAlign(dst, reg, mask);
+    }
     ```
 
--   示例二
+<!-- npu="950" id13 -->
+-   示例二（仅适用于Ascend 950PR&950DT系列产品）：使用RegTraitNumTwo完成uint64_t加法。每次处理64个元素；输入缓冲区容量须向上补齐到64个元素的整数倍，因为LoadAlign会读取完整寄存器的数据。dst须至少容纳count个元素，尾块通过mask控制写入。
 
     ```cpp
-    // 针对B64,可以传入RegTraitNumTwo
-    template<typename T, const AscendC::Reg::RegTrait& Trait = AscendC::Reg::RegTraitNumOne>
-    __simd_vf__ inline void AddVF(__ubuf__ T* dstAddr, __ubuf__ T* src0Addr, __ubuf__ T* src1Addr, uint32_t count, uint16_t oneRepeatSize, uint16_t repeatTimes)
+    __simd_vf__ inline void AddVF(__ubuf__ uint64_t* dstAddr, __ubuf__ uint64_t* src0Addr,
+                                 __ubuf__ uint64_t* src1Addr, uint32_t count)
     {
-        AscendC::Reg::RegTensor<T,Trait> srcReg0;
-        AscendC::Reg::RegTensor<T,Trait> srcReg1;
-        AscendC::Reg::RegTensor<T,Trait> dstReg;
-        AscendC::Reg::MaskReg mask;
-        for (uint16_t i = 0; i < repeatTimes; i++) {
-            mask = AscendC::Reg::UpdateMask<T,Trait>(count);
-            AscendC::Reg::LoadAlign(srcReg0, src0Addr + i * oneRepeatSize);
-            AscendC::Reg::LoadAlign(srcReg1, src1Addr + i * oneRepeatSize);
+        constexpr uint32_t elementsPerRepeat = 64; // 两个256字节寄存器容纳64个uint64_t元素
+        AscendC::Reg::RegTensor<uint64_t, AscendC::Reg::RegTraitNumTwo> srcReg0;
+        AscendC::Reg::RegTensor<uint64_t, AscendC::Reg::RegTraitNumTwo> srcReg1;
+        AscendC::Reg::RegTensor<uint64_t, AscendC::Reg::RegTraitNumTwo> dstReg;
+        const uint32_t repeatTimes = count / elementsPerRepeat + (count % elementsPerRepeat != 0);
+        for (uint32_t i = 0; i < repeatTimes; ++i) {
+            auto mask = AscendC::Reg::UpdateMask<uint64_t, AscendC::Reg::RegTraitNumTwo>(count);
+            AscendC::Reg::LoadAlign(srcReg0, src0Addr + i * elementsPerRepeat);
+            AscendC::Reg::LoadAlign(srcReg1, src1Addr + i * elementsPerRepeat);
             AscendC::Reg::Add(dstReg, srcReg0, srcReg1, mask);
-            AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
+            AscendC::Reg::StoreAlign(dstAddr + i * elementsPerRepeat, dstReg, mask);
         }
     }
     ```
+<!-- end id13 -->
