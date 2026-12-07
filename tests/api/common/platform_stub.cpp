@@ -67,6 +67,8 @@ void platfrom_stub_set_ctl(const char* num) { g_core_type_list = num; }
 
 void platfrom_stub_set_npuarch(const char* num) { g_npu_arch = num; }
 
+const char* platfrom_stub_get_npuarch() { return g_npu_arch; }
+
 void platfrom_stub_set_chip_version(const char* num) { g_chip_version = num; }
 
 void platfrom_stub_set_num(uint32_t num) { g_core_num = num; }

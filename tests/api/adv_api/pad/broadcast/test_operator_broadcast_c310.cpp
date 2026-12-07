@@ -559,3 +559,60 @@ TEST_P(BroadcastTestsuite_dim9, BroadcastTestCase)
         EXPECT_EQ(dstGm[i], 0x00);
     }
 }
+
+namespace {
+class BroadcastSharedTmpTest : public testing::Test {
+protected:
+    void SetUp() override
+    {
+        savedPipe = g_tPipePtr;
+        g_tPipePtr = nullptr;
+    }
+    void TearDown() override { g_tPipePtr = savedPipe; }
+
+private:
+    AscendC::TPipe* savedPipe = nullptr;
+};
+
+template <typename T, int32_t axis>
+void CheckBroadcastSharedTmp(uint32_t columns)
+{
+    constexpr uint32_t rank = 2;
+    constexpr uint32_t rows = 2;
+    constexpr uint32_t tensorBytes = 4096;
+    constexpr uint32_t scratchBytes = sizeof(T) == sizeof(uint8_t) ? 512 : 256;
+    AscendC::LocalTensor<T> src(AscendC::TPosition::VECIN, 0, tensorBytes / sizeof(T));
+    AscendC::LocalTensor<T> dst(AscendC::TPosition::VECOUT, tensorBytes, tensorBytes / sizeof(T));
+    AscendC::LocalTensor<uint8_t> scratch(AscendC::TPosition::VECCALC, tensorBytes * 2, scratchBytes);
+    ASSERT_EQ(GetTPipePtr(), nullptr);
+    // Check the caller's exact allocation is used, without falling back to the stack pool.
+    auto indices = AscendC::BroadcastInternal::GetBroadcastIndexBuffer<T>(&scratch);
+    EXPECT_EQ(reinterpret_cast<uintptr_t>(indices.GetPhyAddr()), reinterpret_cast<uintptr_t>(scratch.GetPhyAddr()));
+    EXPECT_EQ(indices.GetSize() * sizeof(T), scratchBytes);
+    const uint32_t srcShape[rank] = {axis == 0 ? 1 : rows, axis == 0 ? columns : 1};
+    const uint32_t dstShape[rank] = {rows, columns};
+    AscendC::Broadcast<T, rank, axis>(dst, src, dstShape, srcShape, scratch);
+    EXPECT_EQ(GetTPipePtr(), nullptr);
+}
+
+TEST_F(BroadcastSharedTmpTest, FloatWithoutPipe)
+{
+    CheckBroadcastSharedTmp<float, 0>(8);
+    CheckBroadcastSharedTmp<float, 1>(3);
+    CheckBroadcastSharedTmp<float, 1>(31);
+}
+
+TEST_F(BroadcastSharedTmpTest, HalfwordWithoutPipe)
+{
+    CheckBroadcastSharedTmp<uint16_t, 0>(16);
+    CheckBroadcastSharedTmp<uint16_t, 1>(3);
+    CheckBroadcastSharedTmp<uint16_t, 1>(63);
+}
+
+TEST_F(BroadcastSharedTmpTest, ByteWithoutPipe)
+{
+    CheckBroadcastSharedTmp<uint8_t, 0>(32);
+    CheckBroadcastSharedTmp<uint8_t, 1>(3);
+    CheckBroadcastSharedTmp<uint8_t, 1>(127);
+}
+} // namespace

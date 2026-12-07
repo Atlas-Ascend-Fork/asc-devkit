@@ -170,7 +170,8 @@ __aicore__ inline void GetBroadcastTilingInfoImpl(
 template <typename T, int32_t constRank>
 __aicore__ inline void BroadcastCompute(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t* dstShape, const uint32_t* dstStride,
-    const uint32_t* srcStride, int32_t dim, uint32_t srcSize, uint32_t dstSize, uint32_t loopNum)
+    const uint32_t* srcStride, int32_t dim, uint32_t srcSize, uint32_t dstSize, uint32_t loopNum,
+    const LocalTensor<uint8_t>* sharedTmpBuffer = nullptr)
 {
     BroadcastInternal::DstShapeCheck(dstShape, dim);
     using BrcType = typename AscendC::BroadcastInternal::ExtractUnsignedTypeBySize<sizeof(T)>::T;
@@ -185,14 +186,15 @@ __aicore__ inline void BroadcastCompute(
     } else {
         if (srcStride[dim - 1] == 0) {
             if constexpr (constRank == 2) {
-                BroadcastInternal::BrcLastWrapperForTwoDim<BrcType, constRank>(dstUb, srcUb, dstShape);
+                BroadcastInternal::BrcLastWrapperForTwoDim<BrcType, constRank>(dstUb, srcUb, dstShape, sharedTmpBuffer);
             } else if constexpr (constRank == 3) {
                 BroadcastInternal::BrcLastWrapperForThreeDim<BrcType, constRank>(dstUb, srcUb, dstShape, srcStride);
             } else if constexpr (constRank == 4) {
                 BroadcastInternal::BrcLastWrapperForFourDim<BrcType, constRank>(dstUb, srcUb, dstShape, srcStride);
             } else {
                 if (dim == 2) {
-                    isReduceBranch = BroadcastInternal::BrcLastWrapperForTwoDim<BrcType>(dstUb, srcUb, dstShape);
+                    isReduceBranch =
+                        BroadcastInternal::BrcLastWrapperForTwoDim<BrcType>(dstUb, srcUb, dstShape, sharedTmpBuffer);
                 } else if (dim == 3) {
                     isReduceBranch =
                         BroadcastInternal::BrcLastWrapperForThreeDim<BrcType>(dstUb, srcUb, dstShape, srcStride);
@@ -210,10 +212,12 @@ __aicore__ inline void BroadcastCompute(
                         BroadcastInternal::BrcNlastWrapperForThreeDim<BrcType, constRank>(
                             dstUb, srcUb, dstShape, srcStride);
                     } else {
-                        BroadcastInternal::BrcNlastWrapperForTwoDim<BrcType, constRank>(dstUb, srcUb, dstShape);
+                        BroadcastInternal::BrcNlastWrapperForTwoDim<BrcType, constRank>(
+                            dstUb, srcUb, dstShape, sharedTmpBuffer);
                     }
                 } else {
-                    BroadcastInternal::BrcNlastWrapperForTwoDim<BrcType, constRank>(dstUb, srcUb, dstShape);
+                    BroadcastInternal::BrcNlastWrapperForTwoDim<BrcType, constRank>(
+                        dstUb, srcUb, dstShape, sharedTmpBuffer);
                 }
             } else if constexpr (constRank == 3) {
                 if constexpr (sizeof(T) == sizeof(uint64_t)) {
@@ -242,7 +246,8 @@ __aicore__ inline void BroadcastCompute(
                 }
             } else {
                 if (dim == 2) {
-                    isReduceBranch = BroadcastInternal::BrcNlastWrapperForTwoDim<BrcType>(dstUb, srcUb, dstShape);
+                    isReduceBranch =
+                        BroadcastInternal::BrcNlastWrapperForTwoDim<BrcType>(dstUb, srcUb, dstShape, sharedTmpBuffer);
                 } else if (dim == 3) {
                     isReduceBranch =
                         BroadcastInternal::BrcNlastWrapperForThreeDim<BrcType>(dstUb, srcUb, dstShape, srcStride);
@@ -386,7 +391,7 @@ __aicore__ inline void BroadCast(
 template <typename T, int32_t dim, int32_t axis, bool isReuseSource = false>
 __aicore__ inline void BroadCastCommon(
     const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const uint32_t dstShape[dim],
-    const uint32_t srcShape[dim])
+    const uint32_t srcShape[dim], const LocalTensor<uint8_t>* sharedTmpBuffer = nullptr)
 {
     static_assert(SupportBytes<T, 1, 2, 4>(), "Broadcast only supports type b8/b16/b32 on current device");
     ASCENDC_ASSERT((dim <= 2 && dim > 0), {
@@ -418,7 +423,8 @@ __aicore__ inline void BroadCastCommon(
             lastSrcStride *= srcShape[i];
         }
     }
-    BroadcastCompute<T, dim>(dstLocal, srcLocal, dstShape, dstStride, srcStride, dim, srcSize, dstSize, 0);
+    BroadcastCompute<T, dim>(
+        dstLocal, srcLocal, dstShape, dstStride, srcStride, dim, srcSize, dstSize, 0, sharedTmpBuffer);
 }
 
 template <typename T, int32_t dim, int32_t axis, bool isReuseSource = false>
@@ -426,7 +432,7 @@ __aicore__ inline void BroadCastCommon(
     const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const uint32_t dstShape[dim],
     const uint32_t srcShape[dim], LocalTensor<uint8_t>& sharedTmpBuffer)
 {
-    BroadCast<T, dim, axis, isReuseSource>(dstLocal, srcLocal, dstShape, srcShape);
+    BroadCastCommon<T, dim, axis, isReuseSource>(dstLocal, srcLocal, dstShape, srcShape, &sharedTmpBuffer);
 }
 
 #else
