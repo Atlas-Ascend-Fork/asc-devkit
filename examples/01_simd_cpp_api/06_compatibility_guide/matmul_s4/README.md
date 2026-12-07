@@ -88,6 +88,8 @@
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`cpu`、`sim` | 运行模式：NPU 运行、CPU调试、NPU仿真 |
   | `CMAKE_ASC_ARCHITECTURES` | `dav-2201`（默认）、`dav-3510` | NPU 架构：dav-2201 对应 Atlas A2系列产品和 Atlas A3系列产品，dav-3510 对应 Ascend 950PR&950DT系列产品 |
 
+  > **说明：** 选择 `dav-3510` 时，本样例会在 ASC 编译选项中追加 [`--cce-disable-vf-stack-reserved-ubuf`](../../../../docs/zh/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461) 和 [`--cce-disable-asc-reserved-ubuf`](../../../../docs/zh/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)。在 int4 解压场景下，3510 的用户可用 UB 由 248KB 扩展为 256KB，用于放置 Unzip 阶段的三个 Buffer。两个选项会分别禁用 6KB SIMD VF 栈预留空间和 2KB Ascend C 预留 UB 空间，具体约束请参考链接中的选项说明。若复用本样例编译选项，请结合实际调用的 API 重载和 3510 真实编译结果确认兼容性。
+
 - 执行结果
 
   执行结果如下，说明精度对比成功：
