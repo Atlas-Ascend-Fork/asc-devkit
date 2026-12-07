@@ -13,8 +13,11 @@
  * \brief
  */
 #if !defined(__ASCENDC_INCLUDE_INTERNAL_HEADERS__)
-#pragma message( \
-    "impl/basic_api/dav_l300/kernel_operator_vec_scatter_impl.h is an internal header file and must not be used directly. Functions or variables defined in this file may be removed in the future. Please use \"#include \"basic_api/kernel_vec_intf.h\"\" and use public functions or variables defined in interface headers files.")
+#pragma message("impl/basic_api/dav_l300/kernel_operator_vec_scatter_impl.h "                \
+                "is an internal header file and must not be used directly. "                 \
+                "Functions or variables defined in this file may be removed in the future. " \
+                "Please use #include \"basic_api/kernel_operator_vec_scatter_intf.h\" "      \
+                "and use public functions or variables defined in interface header files.")
 #define __ASCENDC_INCLUDE_INTERNAL_HEADERS__
 #define __UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_OPERATOR_VEC_SCATTER_IMPL_H__
 #endif
@@ -170,7 +173,7 @@ __aicore__ inline void ScatterImpl(
     __ubuf__ T* dstLocal, __ubuf__ T* srcLocal, __ubuf__ uint32_t* dstOffsetLocal, const uint32_t dstLength,
     const uint32_t dstBaseAddr, const uint64_t mask, const uint8_t repeatTime, const uint8_t srcRepStride)
 {
-    static_assert(SupportBytes<T, 2, 4>(), "Scatter only support type b16/b32 on current device");
+    static_assert(SupportBytes<T, 2, 4>(), "Scatter only supports type b16/b32 on current device");
     bool isNormalMode = !Internal::IsCounterMode();
     uint32_t dstBaseOffset = dstBaseAddr / sizeof(T);
     if (isNormalMode) {
@@ -198,7 +201,7 @@ __aicore__ inline void ScatterImpl(
     __ubuf__ T* dstLocal, __ubuf__ T* srcLocal, __ubuf__ uint32_t* dstOffsetLocal, const uint32_t dstLength,
     const uint32_t dstBaseAddr, const uint64_t mask[], const uint8_t repeatTime, const uint8_t srcRepStride)
 {
-    static_assert(SupportBytes<T, 2, 4>(), "Scatter only support type b16/b32 on current device");
+    static_assert(SupportBytes<T, 2, 4>(), "Scatter only supports type b16/b32 on current device");
     bool isNormalMode = !Internal::IsCounterMode();
     uint32_t dstBaseOffset = dstBaseAddr / sizeof(T);
     if (isNormalMode) {

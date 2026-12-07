@@ -1018,8 +1018,7 @@ typename std::enable_if_t<
         value> __aicore__ inline VselImpl(__ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, __ubuf__ T* src1, SELMODE selMode, uint32_t calCount)
 {
     ASCENDC_ASSERT(false, {
-        KERNEL_LOG(
-            KERNEL_ERROR, "CompareScalar does not support the supplied types. Instantiation: %s", __PRETTY_FUNCTION__);
+        KERNEL_LOG(KERNEL_ERROR, "Select does not support the supplied types. Instantiation: %s", __PRETTY_FUNCTION__);
     });
 }
 
