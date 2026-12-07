@@ -13,7 +13,7 @@
 
 #if !defined(ASCENDC_TENSOR_API_INCLUDE_COMPILER_INTERNAL_HEADERS)
 #warning \\
-    "impl/tensor_api/arch/cube/mmad_compute_config/mmad_compute_config_impl.h is an internal header file and must not be used directly. Functions or variables defined in this file maybe removed in the future. Please use \\"#include \\"tensor_api/arch/cube/mmad_compute_config/mmad_compute_config.h\\" and use public functions or variables defined in interface headers files."
+    "impl/tensor_api/arch/cube/mmad_compute_config/mmad_compute_config_impl.h is an internal header file and must not be used directly. Functions or variables defined in this file may be removed in the future. Please use \\"#include \\"tensor_api/arch/cube/mmad_compute_config/mmad_compute_config.h\\" and use public functions or variables defined in interface headers files."
 #define ASCENDC_TENSOR_API_INCLUDE_COMPILER_INTERNAL_HEADERS
 #define UNDEF_ASCENDC_TENSOR_API_INCLUDE_COMPILER_INTERNAL_HEADERS_MMAD_COMPUTE_CONFIG_IMPL_H
 #endif
