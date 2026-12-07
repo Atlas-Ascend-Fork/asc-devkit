@@ -306,7 +306,7 @@ static CcuResult DispatchReduceScatterSubKernel(ccu::Array<ccu::Variable>& param
 }
 
 // SoleNHR（CcuSchedAllReduceSoleNHR）单帧布局见 KfcAllReduceSoleNhrParamIndex
-// （[0]=INPUT 兼作哨兵；die 切分/分片尺寸/末片尺寸由 AIV prepare 写入；token 走 ctx.token）。
+// （[0]=opId 哨兵；die 切分/分片尺寸/末片尺寸由 AIV prepare 写入；token 走 ctx.token）。
 static CcuResult DispatchAllReduceSoleNhrKernel(ccu::Array<ccu::Variable>& param, KfcServerContext& ctx)
 {
     return CcuKernelKfcAllReduceNHR1DMem2MemKernel(

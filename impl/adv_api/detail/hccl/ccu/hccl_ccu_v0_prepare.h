@@ -447,6 +447,7 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     const uint64_t die1LastSliceSize = die1Size - (rankNum - 1U) * die1SliceSize;
     const uint64_t isInputOutputEqual = (inputBase == outputBase) ? 1U : 0U;
 
+    xnData_[KFC_AR_SOLE_NHR_OP_ID] = GetOpId(commParam);
     xnData_[KFC_AR_SOLE_NHR_INPUT] = inputBase;
     xnData_[KFC_AR_SOLE_NHR_OUTPUT] = outputBase;
     xnData_[KFC_AR_SOLE_NHR_DIE0_SIZE] = die0Size;
