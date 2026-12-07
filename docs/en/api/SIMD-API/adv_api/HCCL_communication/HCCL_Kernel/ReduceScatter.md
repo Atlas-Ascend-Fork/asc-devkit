@@ -80,6 +80,9 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 <!-- npu="950" id9 -->
 -   For Ascend 950PR&950DT products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
 -   For Ascend 950PR&950DT products, when the communication server is CCU, a maximum of 8 cards in full connection are supported, only the FullMesh algorithm is supported by default, and the maximum communication data volume in a single operation must not exceed 256 MB.
+-   For Ascend 950PR&950DT products, when the communication server is CCU, some algorithms perform in-place reduction (write+reduce) on sendBuf during ReduceScatter, causing the data in sendBuf to be modified (corrupted). Therefore, ensure that:
+    -   After this API is called, the data in sendBuf is no longer used as the original input;
+    -   If the original input data needs to be retained, back up sendBuf before the call.
 <!-- end id9 -->
 
 ## Examples
