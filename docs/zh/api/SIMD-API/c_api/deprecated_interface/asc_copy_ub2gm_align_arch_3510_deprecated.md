@@ -18,10 +18,20 @@ dependencies:
 version: ">=9.0.0"
 version_changes:
   - since: "9.2.0"
+    kind: parameter_changed
+    scope: "param:burst_count"
+    scope_basis: resolved
+    note: "3510对齐搬运重载的块数参数由n_burst更名为burst_count并扩宽为uint32_t；本页12个废弃重载已按当前公开声明更新原型和参数表。"
+  - since: "9.2.0"
+    kind: parameter_changed
+    scope: "param:burst_len"
+    scope_basis: resolved
+    note: "3510对齐搬运重载的长度参数由len_burst更名为burst_len；本页12个废弃重载已按当前公开声明更新原型和参数表。"
+  - since: "9.2.0"
     kind: deprecated
     scope: "page"
     scope_basis: kind_default
-    note: "9.2.0 起 include 中该 7 参数 uint8_t l2_cache_mode 形式标记 ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_store_l2_cache_mode)，正文同步建议改用 asc_store_l2_cache_mode 枚举；同版本头文件把搬运参数名由 n_burst/len_burst 调整为 burst_count/burst_len，导致本页原型与当前声明不可安全匹配（doc_overrides 报无可定位声明），该差异只登记在本文档标注中、未改正文。"
+    note: "9.2.0起include中该7参数uint8_t l2_cache_mode形式标记ASC_DEPRECATED(9.2.0, \"2027/09/07\", asc_store_l2_cache_mode)，正文同步建议改用asc_store_l2_cache_mode枚举；接口仍保留可用。"
 ---
 # asc_copy_ub2gm_align（NPU架构版本3510，废弃）
 
@@ -58,35 +68,35 @@ version_changes:
 
 本接口为高维切分搬运方式，不支持设置填充值。若搬运数据长度非32字节对齐，硬件在读取UB数据时补充dummy假数据，将搬运数据补齐至32字节对齐。写入GM时会丢弃补充的dummy假数据。可通过配置参数`src_stride`选择Normal模式或Compact模式：
 
-- Compact模式：将`src_stride`设置为`len_burst`。多个数据块在UB中紧密排列，在32字节补齐处理上被视为一个整体；若所有数据块的总长度非32字节对齐，则仅在整体末尾补充dummy假数据至32字节对齐，写入GM时会丢弃补充的dummy假数据。
-- Normal模式：将`src_stride`设置为不等于`len_burst`且满足32字节对齐的值，每个数据块单独进行32字节对齐处理。
-    - 若`len_burst`为32字节对齐，不会读取dummy假数据，从UB读取的所有数据都会写入GM。
-    - 若`len_burst`非32字节对齐，读取UB数据时会补充dummy假数据至32字节对齐，写入GM时会丢弃补充的dummy假数据。
+- Compact模式：将`src_stride`设置为`burst_len`。多个数据块在UB中紧密排列，在32字节补齐处理上被视为一个整体；若所有数据块的总长度非32字节对齐，则仅在整体末尾补充dummy假数据至32字节对齐，写入GM时会丢弃补充的dummy假数据。
+- Normal模式：将`src_stride`设置为不等于`burst_len`且满足32字节对齐的值，每个数据块单独进行32字节对齐处理。
+    - 若`burst_len`为32字节对齐，不会读取dummy假数据，从UB读取的所有数据都会写入GM。
+    - 若`burst_len`非32字节对齐，读取UB数据时会补充dummy假数据至32字节对齐，写入GM时会丢弃补充的dummy假数据。
 
 例如，搬运3个长度为48字节的数据块时：
 
 - Compact模式下将`src_stride`设置为48，各数据块在UB中的起始偏移依次为0、48、96，仅在144字节有效数据的末尾补充16字节dummy假数据。
 - Normal模式下将`src_stride`设置为64，各数据块在UB中的起始偏移依次为0、64、128，每个数据块分别补充16字节dummy假数据。
 
-两种模式下，dummy假数据均不会写入GM。当只搬运1个数据块，或`len_burst`已经32字节对齐时，两种模式的搬运结果相同。
+两种模式下，dummy假数据均不会写入GM。当只搬运1个数据块，或`burst_len`已经32字节对齐时，两种模式的搬运结果相同。
 
 ## 函数原型
 
 - 高维切分搬运
 
     ```cpp
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ int8_t* dst, __ubuf__ int8_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ hifloat8_t* dst, __ubuf__ hifloat8_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e5m2_t* dst, __ubuf__ fp8_e5m2_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e4m3fn_t* dst, __ubuf__ fp8_e4m3fn_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ int16_t* dst, __ubuf__ int16_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint16_t* dst, __ubuf__ uint16_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ half* dst, __ubuf__ half* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ bfloat16_t* dst, __ubuf__ bfloat16_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ int32_t* dst, __ubuf__ int32_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint32_t* dst, __ubuf__ uint32_t* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
-    __aicore__ inline void asc_copy_ub2gm_align(__gm__ float* dst, __ubuf__ float* src, uint16_t n_burst, uint32_t len_burst, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ int8_t* dst, __ubuf__ int8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ hifloat8_t* dst, __ubuf__ hifloat8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e5m2_t* dst, __ubuf__ fp8_e5m2_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e4m3fn_t* dst, __ubuf__ fp8_e4m3fn_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ int16_t* dst, __ubuf__ int16_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint16_t* dst, __ubuf__ uint16_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ half* dst, __ubuf__ half* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ bfloat16_t* dst, __ubuf__ bfloat16_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ int32_t* dst, __ubuf__ int32_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
+    __aicore__ inline void asc_copy_ub2gm_align(__gm__ float* dst, __ubuf__ float* src, uint32_t burst_count, uint32_t burst_len, uint8_t l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
     ```
 
 ## 参数说明
@@ -97,11 +107,11 @@ version_changes:
 | :--- | :--- | :--- |
 | dst | 输出 | 目的GM的起始地址。需要1字节对齐。 |
 | src | 输入 | 源UB的起始地址。需要32字节对齐。 |
-| n_burst | 输入 | 待搬运的连续传输数据块个数。取值范围：[0, 4095]。 |
-| len_burst | 输入 | 待搬运的每个连续传输数据块的长度，单位为字节。取值范围：[0, 2097151]。 |
+| burst_count | 输入 | 待搬运的连续传输数据块个数。取值范围：[0, 4095]。 |
+| burst_len | 输入 | 待搬运的每个连续传输数据块的长度，单位为字节。取值范围：[0, 2097151]。 |
 | l2_cache_mode | 输入 | L2 Cache管理策略配置。该参数类型为`uint8_t`，建议改用[asc_store_l2_cache_mode](../defs/enum/asc_store_l2_cache_mode.md)类型的枚举值。 |
-| dst_stride | 输入 | 目的操作数相邻连续数据块的距离（前面一个数据块的头与后面一个数据块的头的间隔），单位为字节。<br>只搬运1个数据块，即`n_burst`设置为1时，可以将此参数设置为0。 |
-| src_stride | 输入 | 源操作数相邻连续数据块的距离（前面一个数据块的头与后面一个数据块的头的间隔），单位为字节，用于选择数据搬运模式。<br>&bull; 等于`len_burst`：Compact模式，源数据块在UB中紧密排列，`src_stride`支持字节对齐。<br>&bull; 不等于`len_burst`：Normal模式，`src_stride`需要满足32字节对齐要求。 |
+| dst_stride | 输入 | 目的操作数相邻连续数据块的距离（前面一个数据块的头与后面一个数据块的头的间隔），单位为字节。<br>只搬运1个数据块，即`burst_count`设置为1时，可以将此参数设置为0。 |
+| src_stride | 输入 | 源操作数相邻连续数据块的距离（前面一个数据块的头与后面一个数据块的头的间隔），单位为字节，用于选择数据搬运模式。<br>&bull; 等于`burst_len`：Compact模式，源数据块在UB中紧密排列，`src_stride`支持字节对齐。<br>&bull; 不等于`burst_len`：Normal模式，`src_stride`需要满足32字节对齐要求。 |
 
 ## 返回值说明
 
@@ -114,6 +124,6 @@ PIPE_MTE3
 ## 约束说明
 
 - 各存储单元的空间大小和对齐要求请参考[存储单元说明](../general_description_and_constraints.md#存储单元说明)。
-- 当`n_burst`、`len_burst`中任意一个值为0时，该接口被视为NOP（空操作）。
+- 当`burst_count`、`burst_len`中任意一个值为0时，该接口被视为NOP（空操作）。
 - 如果需要执行多条`asc_copy_ub2gm_align`指令，且`asc_copy_ub2gm_align`指令的目的地址存在重叠，需要插入同步指令（[asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md)和[asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md)），保证多个`asc_copy_ub2gm_align`指令的串行化，防止出现异常数据。
-- 当`src_stride`不等于`len_burst`时，`src_stride`要求32字节对齐。
+- 当`src_stride`不等于`burst_len`时，`src_stride`要求32字节对齐。

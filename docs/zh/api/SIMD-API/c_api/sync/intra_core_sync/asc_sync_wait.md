@@ -100,7 +100,7 @@ PIPE_S
 - 相同源流水、相同目标流水、相同`id`下，连续使用`asc_sync_wait`会引发未定义行为。
 - 本接口需与`asc_sync_notify`配对使用，配对的两条调用其`pipe`、`tpipe`、`id`三个参数必须完全一致。
 - `pipe`与`tpipe`均不可取`PIPE_ALL`，否则触发异常。
-- 每对`pipe`与`tpipe`组合各自拥有8个独立的同步事件ID。例如`PIPE_M`与`PIPE_V`的组合和`PIPE_V`与`PIPE_MTE3`的组合可同时使用相同的`id`值而互不干扰。
+- 每对`pipe`与`tpipe`组合各自拥有8个独立的同步事件ID。例如AIV上的`PIPE_MTE2`与`PIPE_V`组合、`PIPE_V`与`PIPE_MTE3`组合可同时使用相同的`id`值而互不干扰。
 - 本接口可能阻塞`tpipe`（目标流水）的后续指令，直到对应的硬件标志位被置1。
 
 ## 调用示例

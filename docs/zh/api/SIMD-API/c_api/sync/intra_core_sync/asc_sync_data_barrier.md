@@ -68,6 +68,9 @@ PIPE_S
 
 - mem_dsb_t类型的入参必须直接传递枚举值字面量。
 - 等待的内存位置取值为DSB_ALL时，只能等待GM和Unified Buffer（UB）的访问指令，不包括其他内存位置，例如L0C Buffer、L1 Buffer。
+<!-- npu="950" id10 -->
+- 针对Ascend 950PR&950DT系列产品，当内存位置参数取值为`DSB_UB`时，仅在AIV上支持；在AIC上调用时不执行任何操作。
+<!-- end id10 -->
 
 ## 调用示例
 

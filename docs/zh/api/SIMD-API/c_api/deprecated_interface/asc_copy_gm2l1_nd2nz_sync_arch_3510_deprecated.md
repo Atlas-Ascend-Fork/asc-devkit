@@ -81,7 +81,7 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz_sync(__cbuf__ <dtype>* dst,
                                                  uint16_t n_value,
                                                  uint32_t d_value,
                                                  uint64_t loop4_src_stride,
-                                                 bool enable_small_c0)
+                                                 bool smallc0_en)
 ```
 
 ### dtype支持数据类型

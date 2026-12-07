@@ -84,7 +84,10 @@ PIPE_S
 
 - Scalar流水之间的同步由硬件自动保证，`asc_sync_pipe`接口不支持`PIPE_S`单流水的同步。
 <!-- npu="950" id9 -->
-- 针对Ascend 950PR&950DT系列产品，`PIPE_V`之间的同步由硬件自动保证。
+- 针对Ascend 950PR&950DT系列产品：
+  - AIC支持`PIPE_M`、`PIPE_MTE1`、`PIPE_MTE2`、`PIPE_FIX`和`PIPE_ALL`。
+  - AIV支持`PIPE_MTE2`、`PIPE_MTE3`和`PIPE_ALL`；`PIPE_V`同步由硬件自动保证。
+  - 其他流水取值在对应核类型下不会触发本接口的屏障。
 <!-- end id9 -->
 - `asc_sync_pipe(PIPE_ALL)`会等待所有流水中所有先前提交的接口完成，这会对性能产生影响。若仅阻塞单条流水即可解决问题，应避免随意调用`asc_sync_pipe(PIPE_ALL)`。
 - `PIPE_MTE2`/`PIPE_MTE3`在搬运的目的地址有重叠的情况下需要开发者插入同步，保证多个搬运指令的串行化，防止出现异常数据。

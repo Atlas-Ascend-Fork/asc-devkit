@@ -128,7 +128,7 @@ __aicore__ inline void asc_ndim_copy_gm2ub(__ubuf__ float* dst, __gm__ float* sr
 | loop0_lp_count | 输入 | 表示0维左侧需要补齐的元素个数。<br> 单位为元素个数，取值范围为[0, 255]。 |
 | loop0_rp_count | 输入 | 表示0维右侧需要补齐的元素个数。<br> 单位为元素个数，取值范围为[0, 255]。 |
 | padding_mode | 输入 | 表示Padding值填取方式。<br>&bull; true：使用常数填充方式，即所有Padding值为固定值pad_value。<br>&bull; false：使用最近值填充方式，即左右Padding值会选取当前维度最左或最右的值进行填充。 |
-| l2_cache_mode | 输入 | [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md)类型的枚举值，配置数据在L2 Cache中的管理策略。 |
+| cache_mode | 输入 | 参数类型为`uint8_t`，用于配置数据在L2 Cache中的管理策略。取值沿用[asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md)的数值编码：0、1、2、4、5或6；本废弃原型仍接收整数参数。 |
 
 ## 返回值说明
 
@@ -192,5 +192,6 @@ pad_count_config.loop1_rp_count = loop1_rp_count;
 asc_set_ndim_pad_count(pad_count_config);
 
 asc_ndim_copy_gm2ub(dst, src, loop0_size, loop1_size, loop2_size, loop3_size, loop4_size,
-    loop0_lp_count, loop0_rp_count, padding_mode, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
+    loop0_lp_count, loop0_rp_count, padding_mode,
+    static_cast<uint8_t>(asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM));
 ```
