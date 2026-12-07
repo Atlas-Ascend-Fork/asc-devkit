@@ -139,20 +139,19 @@ template <
     typename RegT, typename RegShiftT>
 __simd_callee__ inline void ShiftLeftImpl(RegT& dstReg, RegT& srcReg0, RegShiftT& srcReg1, MaskReg& mask)
 {
-    using ActualT = typename RegT::ActualT;
-    using ActualShiftT = typename RegShiftT::ActualT;
-    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
+    using ActT = typename RegT::ActualT;
+    using ActShiftT = typename RegShiftT::ActualT;
+    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActT>, "T type is not correct!");
+    static_assert(Std::is_same_v<SHIFT_T, DefaultType> || Std::is_same_v<SHIFT_T, ActShiftT>, "T type is not correct!");
     static_assert(
-        Std::is_same_v<SHIFT_T, DefaultType> || Std::is_same_v<SHIFT_T, ActualShiftT>, "T type is not correct!");
-    static_assert(
-        SupportType<ActualT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t>(),
+        SupportType<ActT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t>(),
         "current data type is not supported on current device!");
     static_assert(
-        SupportType<ActualShiftT, int8_t, int16_t, int32_t>(),
+        SupportType<ActShiftT, int8_t, int16_t, int32_t>(),
         "current src1 data type is not supported on current device!");
 
-    constexpr auto modeValue = GetMaskMergeMode<mode>();
-    vshl(dstReg, srcReg0, srcReg1, mask, modeValue);
+    constexpr auto modeVal = GetMaskMergeMode<mode>();
+    vshl(dstReg, srcReg0, srcReg1, mask, modeVal);
 }
 
 template <
@@ -160,20 +159,20 @@ template <
     typename RegT, typename RegShiftT>
 __simd_callee__ inline void ShiftRightImpl(RegT& dstReg, RegT& srcReg0, RegShiftT& srcReg1, MaskReg& mask)
 {
-    using ActualT = typename RegT::ActualT;
-    using ActualShiftT = typename RegShiftT::ActualT;
-    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
+    using RealT = typename RegT::ActualT;
+    using RealShiftT = typename RegShiftT::ActualT;
+    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, RealT>, "T type is not correct!");
     static_assert(
-        Std::is_same_v<SHIFT_T, DefaultType> || Std::is_same_v<SHIFT_T, ActualShiftT>, "T type is not correct!");
+        Std::is_same_v<SHIFT_T, DefaultType> || Std::is_same_v<SHIFT_T, RealShiftT>, "T type is not correct!");
     static_assert(
-        SupportType<ActualT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t>(),
+        SupportType<RealT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t>(),
         "current data type is not supported on current device!");
     static_assert(
-        SupportType<ActualShiftT, int8_t, int16_t, int32_t>(),
+        SupportType<RealShiftT, int8_t, int16_t, int32_t>(),
         "current src1 data type is not supported on current device!");
 
-    constexpr auto modeValue = GetMaskMergeMode<mode>();
-    vshr(dstReg, srcReg0, srcReg1, mask, modeValue);
+    constexpr auto mergeMode = GetMaskMergeMode<mode>();
+    vshr(dstReg, srcReg0, srcReg1, mask, mergeMode);
 }
 
 template <typename T = DefaultType, MaskMergeMode mode = MaskMergeMode::ZEROING, typename RegT>

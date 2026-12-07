@@ -71,10 +71,10 @@ __aicore__ inline int64_t GetGatherMaskRemainCountImpl()
                 uint32_t sreg0;                                                                                        \
                 uint32_t strideConfig0 = (((uint32_t)reducev2Params.src0BlockStride) << 16);                           \
                 uint32_t repeatElm = VECTOR_REG_WIDTH / sizeof(half);                                                  \
-                uint16_t counterLoop = (mask + repeatElm - 1) / repeatElm;                                             \
+                uint16_t countLoop = (mask + repeatElm - 1) / repeatElm;                                               \
                 for (uint16_t i = 0; i < (uint16_t)reducev2Params.repeatTimes; ++i) {                                  \
                     sreg0 = mask;                                                                                      \
-                    for (uint16_t j = 0; j < (uint16_t)counterLoop; ++j) {                                             \
+                    for (uint16_t j = 0; j < (uint16_t)countLoop; ++j) {                                               \
                         preg0 = plt_b16(sreg0, POST_UPDATE);                                                           \
                         vsldb(                                                                                         \
                             vreg0,                                                                                     \
@@ -296,7 +296,7 @@ REGISTER_GATHER_MASK_SOLID_B16(int16_t, s16)
         __ubuf__ data_type* dst, __ubuf__ data_type* src0, const uint8_t src1Pattern, const bool reduceMode,   \
         const uint32_t mask, const GatherMaskParams& reducev2Params, uint64_t& rsvdCnt)                        \
     {                                                                                                          \
-        __ubuf__ uint8_t* tempBuf = AscendCUtils::GetTemporaryBufferAddr<uint8_t>(TMP_UB_OFFSET, 16);          \
+        __ubuf__ uint8_t* tempBuff = AscendCUtils::GetTemporaryBufferAddr<uint8_t>(TMP_UB_OFFSET, 16);         \
         event_t eventIdSToV = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::S_V));               \
         SetFlag<HardEvent::S_V>(eventIdSToV);                                                                  \
         WaitFlag<HardEvent::S_V>(eventIdSToV);                                                                 \
@@ -316,9 +316,9 @@ REGISTER_GATHER_MASK_SOLID_B16(int16_t, s16)
                 vector_bool preg3;                                                                             \
                 vector_bool preg4;                                                                             \
                 vdup(vreg0, pattern[src1Pattern], preg0, MODE_ZEROING);                                        \
-                vsts(vreg0, ((__ubuf__ uint32_t*)tempBuf), 0, NORM_B32, preg0);                                \
+                vsts(vreg0, ((__ubuf__ uint32_t*)tempBuff), 0, NORM_B32, preg0);                               \
                 Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::VEC_LOAD>();                           \
-                plds(preg2, ((__ubuf__ uint32_t*)tempBuf), 0, US);                                             \
+                plds(preg2, ((__ubuf__ uint32_t*)tempBuff), 0, US);                                            \
                 punpack(preg3, preg2, LOWER);                                                                  \
                 sprclr(SPR_AR);                                                                                \
                 uint64_t hoist_let_var0 = ((uint64_t)dst);                                                     \
@@ -354,9 +354,9 @@ REGISTER_GATHER_MASK_SOLID_B16(int16_t, s16)
                 vector_bool preg2;                                                                             \
                 vector_bool preg3;                                                                             \
                 vdup(vreg0, pattern[src1Pattern], preg0, MODE_ZEROING);                                        \
-                vsts(vreg0, ((__ubuf__ uint32_t*)tempBuf), 0, NORM_B32, preg0);                                \
+                vsts(vreg0, ((__ubuf__ uint32_t*)tempBuff), 0, NORM_B32, preg0);                               \
                 Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::VEC_LOAD>();                           \
-                plds(preg2, ((__ubuf__ uint32_t*)tempBuf), 0, US);                                             \
+                plds(preg2, ((__ubuf__ uint32_t*)tempBuff), 0, US);                                            \
                 punpack(preg3, preg2, LOWER);                                                                  \
                 sprclr(SPR_AR);                                                                                \
                 uint64_t hoist_let_var0 = ((uint64_t)dst);                                                     \
@@ -369,7 +369,7 @@ REGISTER_GATHER_MASK_SOLID_B16(int16_t, s16)
                 vstar(ureg0, ((__ubuf__ data_type*)dst));                                                      \
             }                                                                                                  \
         }                                                                                                      \
-        AscendCUtils::FreeTemporaryBuffer<uint8_t>(tempBuf);                                                   \
+        AscendCUtils::FreeTemporaryBuffer<uint8_t>(tempBuff);                                                  \
         rsvdCnt = get_ar() / 4;                                                                                \
     }
 

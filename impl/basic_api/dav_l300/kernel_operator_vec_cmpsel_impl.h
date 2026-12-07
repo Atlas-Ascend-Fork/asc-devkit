@@ -31,82 +31,33 @@ constexpr uint32_t maskBitToByte = 8;
 /* ***************************************************************************************
  * ************************************** Compare ****************************************
  * ************************************************************************************** */
-#define COUNTER_MODE_B8_VCMPV_VF(cmpMode)                                                    \
-    __VEC_SCOPE__                                                                            \
-    {                                                                                        \
-        RegTensor<T> vSrc0;                                                                  \
-        RegTensor<T> vSrc1;                                                                  \
-        uint32_t sreg = (uint32_t)calCount;                                                  \
-        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));                       \
-        uint16_t repeatTimes = CeilDivision(calCount, sregLower);                            \
-        MaskReg preg;                                                                        \
-        MaskReg dstReg;                                                                      \
-        AddrReg dstOffset;                                                                   \
-        for (uint16_t i = 0; i < repeatTimes; ++i) {                                         \
-            preg = CreatePredicate<T>(sreg);                                                 \
-            dstReg = CreatePredicate<T>();                                                   \
-            dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);         \
-            DataCopy(vSrc0, src0, i* sregLower);                                             \
-            DataCopy(vSrc1, src1, i* sregLower);                                             \
-            Compare<T, cmpMode>(dstReg, vSrc0, vSrc1, preg);                                 \
-            DataCopy<uint32_t, Dist::DIST_NORM>((__ubuf__ uint32_t*)dst, dstReg, dstOffset); \
-        }                                                                                    \
+#define COUNTER_MODE_VCMPV_VF(cmpMode, distMode)                                      \
+    __VEC_SCOPE__                                                                     \
+    {                                                                                 \
+        RegTensor<T> vSrc0;                                                           \
+        RegTensor<T> vSrc1;                                                           \
+        uint32_t sreg = (uint32_t)calCount;                                           \
+        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));                \
+        uint16_t repeatTimes = CeilDivision(calCount, sregLower);                     \
+        MaskReg preg;                                                                 \
+        MaskReg dstReg;                                                               \
+        AddrReg dstOffset;                                                            \
+        for (uint16_t i = 0; i < repeatTimes; ++i) {                                  \
+            preg = CreatePredicate<T>(sreg);                                          \
+            dstReg = CreatePredicate<T>();                                            \
+            dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);  \
+            DataCopy(vSrc0, src0, i* sregLower);                                      \
+            DataCopy(vSrc1, src1, i* sregLower);                                      \
+            Compare<T, cmpMode>(dstReg, vSrc0, vSrc1, preg);                          \
+            DataCopy<uint32_t, distMode>((__ubuf__ uint32_t*)dst, dstReg, dstOffset); \
+        }                                                                             \
     }
 
-#define COUNTER_MODE_B16_VCMPV_VF(cmpMode)                                                 \
-    __VEC_SCOPE__                                                                          \
-    {                                                                                      \
-        RegTensor<T> vSrc0;                                                                \
-        RegTensor<T> vSrc1;                                                                \
-        uint32_t sreg = (uint32_t)calCount;                                                \
-        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));                     \
-        uint16_t repeatTimes = CeilDivision(calCount, sregLower);                          \
-        MaskReg preg;                                                                      \
-        MaskReg dstReg;                                                                    \
-        AddrReg dstOffset;                                                                 \
-        for (uint16_t i = 0; i < repeatTimes; ++i) {                                       \
-            preg = CreatePredicate<T>(sreg);                                               \
-            dstReg = CreatePredicate<T>();                                                 \
-            dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);       \
-            DataCopy(vSrc0, src0, i* sregLower);                                           \
-            DataCopy(vSrc1, src1, i* sregLower);                                           \
-            Compare<T, cmpMode>(dstReg, vSrc0, vSrc1, preg);                               \
-            DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg, dstOffset); \
-        }                                                                                  \
-    }
-
-#define COUNTER_MODE_B32_VCMPV_VF(cmpMode)                                                                        \
-    uint32_t sreg = (uint32_t)calCount;                                                                           \
-    uint32_t sregLower = VECTOR_REG_WIDTH / sizeof(T);                                                            \
-    uint16_t repeatTimes = CeilDivision(calCount, sregLower);                                                     \
-    uint16_t halfRepeatTimes = repeatTimes / 2;                                                                   \
-    if (halfRepeatTimes > 0) {                                                                                    \
-        __VEC_SCOPE__                                                                                             \
-        {                                                                                                         \
-            for (uint16_t i = 0; i < halfRepeatTimes; ++i) {                                                      \
-                RegTensor<T> vSrc00, vSrc01;                                                                      \
-                RegTensor<T> vSrc10, vSrc11;                                                                      \
-                MaskReg dstReg0 = CreatePredicate<T>();                                                           \
-                MaskReg dstReg1 = CreatePredicate<T>();                                                           \
-                MaskReg dstReg2 = CreatePredicate<T>();                                                           \
-                MaskReg dstReg3 = CreatePredicate<T>();                                                           \
-                MaskReg preg = CreatePredicate<T>(sreg);                                                          \
-                AddrReg dstOffset = CreateAddrReg<U>(2 * sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);              \
-                DataCopy(vSrc00, src0, 2 * i * sregLower);                                                        \
-                DataCopy(vSrc10, src1, 2 * i * sregLower);                                                        \
-                DataCopy(vSrc01, src0 + sregLower, 2 * i * sregLower);                                            \
-                DataCopy(vSrc11, src1 + sregLower, 2 * i * sregLower);                                            \
-                Compare<T, cmpMode>(dstReg0, vSrc00, vSrc10, preg);                                               \
-                Compare<T, cmpMode>(dstReg1, vSrc01, vSrc11, preg);                                               \
-                PredicateDeInterleave<uint8_t>(dstReg2, dstReg3, dstReg0, dstReg1);                               \
-                DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg2, dstOffset);                   \
-            }                                                                                                     \
-        }                                                                                                         \
-    }                                                                                                             \
+#define COUNTER_MODE_B32_TAIL_VF(cmpMode, src1TailDecl, src1CopyStmt, compareStmt)                                \
     uint16_t tailTimes = repeatTimes - halfRepeatTimes * 2;                                                       \
     if (tailTimes > 0) {                                                                                          \
         __ubuf__ T* src0Tail = src0 + sregLower * halfRepeatTimes * 2;                                            \
-        __ubuf__ T* src1Tail = src1 + sregLower * halfRepeatTimes * 2;                                            \
+        src1TailDecl;                                                                                             \
         __ubuf__ U* dstTail = (__ubuf__ U*)dst + halfRepeatTimes * sregLower * 2 / sizeof(U) / ONE_BYTE_BIT_SIZE; \
         __VEC_SCOPE__                                                                                             \
         {                                                                                                         \
@@ -117,35 +68,48 @@ constexpr uint32_t maskBitToByte = 8;
                 AddrReg dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);                  \
                 MaskReg preg = CreatePredicate<T>(sreg);                                                          \
                 DataCopy(vSrc0, src0Tail, i* sregLower);                                                          \
-                DataCopy(vSrc1, src1Tail, i* sregLower);                                                          \
-                Compare<T, cmpMode>(dstReg0, vSrc0, vSrc1, preg);                                                 \
+                src1CopyStmt;                                                                                     \
+                compareStmt;                                                                                      \
                 PredicatePack(dstReg1, dstReg0);                                                                  \
                 DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dstTail, dstReg1, dstOffset);               \
             }                                                                                                     \
         }                                                                                                         \
     }
 
-// level 0, mask count mode
-#define CONTINUOUS_MODE_B8_VCMPV_VF(cmpMode)                                                        \
-    __VEC_SCOPE__                                                                                   \
-    {                                                                                               \
-        RegTensor<T> vSrc0;                                                                         \
-        RegTensor<T> vSrc1;                                                                         \
-        uint32_t sreg = (uint32_t)mask;                                                             \
-        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));                              \
-        uint32_t dstCalcElm = sregLower / ONE_BYTE_BIT_SIZE;                                        \
-        MaskReg preg = CreatePredicate<T>(sreg);                                                    \
-        MaskReg dstReg = CreatePredicate<T>();                                                      \
-        for (uint16_t i = 0; i < repeatTimes; ++i) {                                                \
-            uint32_t dstOffsetUint32 = i * dstCalcElm;                                              \
-            DataCopy(vSrc0, src0, repeatParams.src0BlkStride, i* repeatParams.src0RepStride, preg); \
-            DataCopy(vSrc1, src1, repeatParams.src1BlkStride, i* repeatParams.src1RepStride, preg); \
-            Compare<T, cmpMode>(dstReg, vSrc0, vSrc1, preg);                                        \
-            DataCopy<uint32_t, Dist::DIST_NORM>((__ubuf__ uint32_t*)dst, dstReg, dstOffsetUint32);  \
-        }                                                                                           \
-    }
+#define COUNTER_MODE_B32_VCMPV_VF(cmpMode)                                                           \
+    uint32_t sreg = (uint32_t)calCount;                                                              \
+    uint32_t sregLower = VECTOR_REG_WIDTH / sizeof(T);                                               \
+    uint16_t repeatTimes = CeilDivision(calCount, sregLower);                                        \
+    uint16_t halfRepeatTimes = repeatTimes / 2;                                                      \
+    if (halfRepeatTimes > 0) {                                                                       \
+        __VEC_SCOPE__                                                                                \
+        {                                                                                            \
+            for (uint16_t i = 0; i < halfRepeatTimes; ++i) {                                         \
+                RegTensor<T> vSrc00, vSrc01;                                                         \
+                RegTensor<T> vSrc10, vSrc11;                                                         \
+                MaskReg dstReg0 = CreatePredicate<T>();                                              \
+                MaskReg dstReg1 = CreatePredicate<T>();                                              \
+                MaskReg dstReg2 = CreatePredicate<T>();                                              \
+                MaskReg dstReg3 = CreatePredicate<T>();                                              \
+                MaskReg preg = CreatePredicate<T>(sreg);                                             \
+                AddrReg dstOffset = CreateAddrReg<U>(2 * sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE); \
+                DataCopy(vSrc00, src0, 2 * i * sregLower);                                           \
+                DataCopy(vSrc10, src1, 2 * i * sregLower);                                           \
+                DataCopy(vSrc01, src0 + sregLower, 2 * i * sregLower);                               \
+                DataCopy(vSrc11, src1 + sregLower, 2 * i * sregLower);                               \
+                Compare<T, cmpMode>(dstReg0, vSrc00, vSrc10, preg);                                  \
+                Compare<T, cmpMode>(dstReg1, vSrc01, vSrc11, preg);                                  \
+                PredicateDeInterleave<uint8_t>(dstReg2, dstReg3, dstReg0, dstReg1);                  \
+                DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg2, dstOffset);      \
+            }                                                                                        \
+        }                                                                                            \
+    }                                                                                                \
+    COUNTER_MODE_B32_TAIL_VF(                                                                        \
+        cmpMode, __ubuf__ T* src1Tail = src1 + sregLower * halfRepeatTimes * 2,                      \
+        DataCopy(vSrc1, src1Tail, i * sregLower), (Compare<T, cmpMode>(dstReg0, vSrc0, vSrc1, preg)))
 
-#define CONTINUOUS_MODE_B16_VCMPV_VF(cmpMode)                                                       \
+// level 0, mask count mode
+#define CONTINUOUS_MODE_VCMPV_VF(cmpMode, distMode)                                                 \
     __VEC_SCOPE__                                                                                   \
     {                                                                                               \
         RegTensor<T> vSrc0;                                                                         \
@@ -160,7 +124,7 @@ constexpr uint32_t maskBitToByte = 8;
             DataCopy(vSrc0, src0, repeatParams.src0BlkStride, i* repeatParams.src0RepStride, preg); \
             DataCopy(vSrc1, src1, repeatParams.src1BlkStride, i* repeatParams.src1RepStride, preg); \
             Compare<T, cmpMode>(dstReg, vSrc0, vSrc1, preg);                                        \
-            DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg, dstOffsetUint32);    \
+            DataCopy<uint32_t, distMode>((__ubuf__ uint32_t*)dst, dstReg, dstOffsetUint32);         \
         }                                                                                           \
     }
 
@@ -223,7 +187,7 @@ constexpr uint32_t maskBitToByte = 8;
         uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));                              \
         uint32_t dstCalcElm = sregLower / ONE_BYTE_BIT_SIZE;                                        \
         MaskReg preg;                                                                               \
-        DataCopy<uint32_t, Dist::DIST_US>(preg, ((__ubuf__ uint32_t*)tempBuf), 0);                  \
+        DataCopy<uint32_t, Dist::DIST_US>(preg, ((__ubuf__ uint32_t*)tempBuff), 0);                 \
         for (uint16_t i = 0; i < repeatTimes; ++i) {                                                \
             MaskReg dstReg = CreatePredicate<T>();                                                  \
             uint32_t dstOffsetUint32 = i * dstCalcElm;                                              \
@@ -308,27 +272,27 @@ typename std::
 {
     switch (cmpMode) {
         case CMPMODE::LT: {
-            COUNTER_MODE_B8_VCMPV_VF(CMPMODE::LT);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::LT, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::GT: {
-            COUNTER_MODE_B8_VCMPV_VF(CMPMODE::GT);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::GT, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::EQ: {
-            COUNTER_MODE_B8_VCMPV_VF(CMPMODE::EQ);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::EQ, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::LE: {
-            COUNTER_MODE_B8_VCMPV_VF(CMPMODE::LE);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::LE, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::GE: {
-            COUNTER_MODE_B8_VCMPV_VF(CMPMODE::GE);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::GE, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::NE: {
-            COUNTER_MODE_B8_VCMPV_VF(CMPMODE::NE);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::NE, Dist::DIST_NORM);
             break;
         }
         default:
@@ -344,27 +308,27 @@ typename std::enable_if_t<
 {
     switch (cmpMode) {
         case CMPMODE::LT: {
-            COUNTER_MODE_B16_VCMPV_VF(CMPMODE::LT);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::LT, Dist::DIST_PK);
             break;
         }
         case CMPMODE::GT: {
-            COUNTER_MODE_B16_VCMPV_VF(CMPMODE::GT);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::GT, Dist::DIST_PK);
             break;
         }
         case CMPMODE::EQ: {
-            COUNTER_MODE_B16_VCMPV_VF(CMPMODE::EQ);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::EQ, Dist::DIST_PK);
             break;
         }
         case CMPMODE::LE: {
-            COUNTER_MODE_B16_VCMPV_VF(CMPMODE::LE);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::LE, Dist::DIST_PK);
             break;
         }
         case CMPMODE::GE: {
-            COUNTER_MODE_B16_VCMPV_VF(CMPMODE::GE);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::GE, Dist::DIST_PK);
             break;
         }
         case CMPMODE::NE: {
-            COUNTER_MODE_B16_VCMPV_VF(CMPMODE::NE);
+            COUNTER_MODE_VCMPV_VF(CMPMODE::NE, Dist::DIST_PK);
             break;
         }
         default:
@@ -428,27 +392,27 @@ typename std::
 {
     switch (cmpMode) {
         case CMPMODE::LT: {
-            CONTINUOUS_MODE_B8_VCMPV_VF(CMPMODE::LT);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::LT, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::GT: {
-            CONTINUOUS_MODE_B8_VCMPV_VF(CMPMODE::GT);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::GT, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::EQ: {
-            CONTINUOUS_MODE_B8_VCMPV_VF(CMPMODE::EQ);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::EQ, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::LE: {
-            CONTINUOUS_MODE_B8_VCMPV_VF(CMPMODE::LE);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::LE, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::GE: {
-            CONTINUOUS_MODE_B8_VCMPV_VF(CMPMODE::GE);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::GE, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::NE: {
-            CONTINUOUS_MODE_B8_VCMPV_VF(CMPMODE::NE);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::NE, Dist::DIST_NORM);
             break;
         }
         default:
@@ -464,27 +428,27 @@ typename std::
 {
     switch (cmpMode) {
         case CMPMODE::LT: {
-            CONTINUOUS_MODE_B16_VCMPV_VF(CMPMODE::LT);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::LT, Dist::DIST_PK);
             break;
         }
         case CMPMODE::GT: {
-            CONTINUOUS_MODE_B16_VCMPV_VF(CMPMODE::GT);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::GT, Dist::DIST_PK);
             break;
         }
         case CMPMODE::EQ: {
-            CONTINUOUS_MODE_B16_VCMPV_VF(CMPMODE::EQ);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::EQ, Dist::DIST_PK);
             break;
         }
         case CMPMODE::LE: {
-            CONTINUOUS_MODE_B16_VCMPV_VF(CMPMODE::LE);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::LE, Dist::DIST_PK);
             break;
         }
         case CMPMODE::GE: {
-            CONTINUOUS_MODE_B16_VCMPV_VF(CMPMODE::GE);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::GE, Dist::DIST_PK);
             break;
         }
         case CMPMODE::NE: {
-            CONTINUOUS_MODE_B16_VCMPV_VF(CMPMODE::NE);
+            CONTINUOUS_MODE_VCMPV_VF(CMPMODE::NE, Dist::DIST_PK);
             break;
         }
         default:
@@ -545,9 +509,9 @@ typename std::
         __ubuf__ U* dst, __ubuf__ T* src0, __ubuf__ T* src1, CMPMODE cmpMode, const uint64_t mask[2],
         uint16_t repeatTimes, const BinaryRepeatParams& repeatParams)
 {
-    __ubuf__ uint8_t* tempBuf = AscendCUtils::GetTemporaryBufferAddr<uint8_t>(TMP_UB_OFFSET, 16);
-    (*(__ubuf__ uint64_t*)((__ubuf__ uint64_t*)tempBuf)) = ((uint64_t)mask[0]);
-    (*(__ubuf__ uint64_t*)((__ubuf__ uint64_t*)tempBuf + 1)) = ((uint64_t)mask[1]);
+    __ubuf__ uint8_t* tempBuff = AscendCUtils::GetTemporaryBufferAddr<uint8_t>(TMP_UB_OFFSET, 16);
+    (*(__ubuf__ uint64_t*)((__ubuf__ uint64_t*)tempBuff)) = ((uint64_t)mask[0]);
+    (*(__ubuf__ uint64_t*)((__ubuf__ uint64_t*)tempBuff + 1)) = ((uint64_t)mask[1]);
 
     event_t eventIdSToV = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::S_V));
     SetFlag<HardEvent::S_V>(eventIdSToV);
@@ -581,7 +545,7 @@ typename std::
         default:
             break;
     }
-    AscendCUtils::FreeTemporaryBuffer<uint8_t>(tempBuf);
+    AscendCUtils::FreeTemporaryBuffer<uint8_t>(tempBuff);
 }
 
 template <typename T, typename U, bool isSetMask = true>
@@ -633,95 +597,85 @@ typename std::
  * *********************************** CompareScalar *************************************
  * ************************************************************************************** */
 // CompareScalar::Level 2
-#define COUNTER_MODE_B8_VCMPVS_VF(cmpMode)                                                   \
-    __VEC_SCOPE__                                                                            \
-    {                                                                                        \
-        RegTensor<T> vSrc0;                                                                  \
-        uint32_t sreg = (uint32_t)calCount;                                                  \
-        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));                       \
-        uint16_t repeatTimes = CeilDivision(calCount, sregLower);                            \
-        MaskReg preg;                                                                        \
-        MaskReg dstReg;                                                                      \
-        AddrReg dstOffset;                                                                   \
-        for (uint16_t i = 0; i < repeatTimes; ++i) {                                         \
-            preg = CreatePredicate<T>(sreg);                                                 \
-            dstReg = CreatePredicate<T>();                                                   \
-            dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);         \
-            DataCopy(vSrc0, src0, i* sregLower);                                             \
-            CompareScalar<T, cmpMode>(dstReg, vSrc0, src1Scalar, preg);                      \
-            DataCopy<uint32_t, Dist::DIST_NORM>((__ubuf__ uint32_t*)dst, dstReg, dstOffset); \
-        }                                                                                    \
+#define COUNTER_MODE_VCMPVS_VF(cmpMode, distMode)                                     \
+    __VEC_SCOPE__                                                                     \
+    {                                                                                 \
+        RegTensor<T> vSrc0;                                                           \
+        uint32_t sreg = (uint32_t)calCount;                                           \
+        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));                \
+        uint16_t repeatTimes = CeilDivision(calCount, sregLower);                     \
+        MaskReg preg;                                                                 \
+        MaskReg dstReg;                                                               \
+        AddrReg dstOffset;                                                            \
+        for (uint16_t i = 0; i < repeatTimes; ++i) {                                  \
+            preg = CreatePredicate<T>(sreg);                                          \
+            dstReg = CreatePredicate<T>();                                            \
+            dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);  \
+            DataCopy(vSrc0, src0, i* sregLower);                                      \
+            CompareScalar<T, cmpMode>(dstReg, vSrc0, src1Scalar, preg);               \
+            DataCopy<uint32_t, distMode>((__ubuf__ uint32_t*)dst, dstReg, dstOffset); \
+        }                                                                             \
     }
 
-#define COUNTER_MODE_B16_VCMPVS_VF(cmpMode)                                                \
-    __VEC_SCOPE__                                                                          \
-    {                                                                                      \
-        RegTensor<T> vSrc0;                                                                \
-        uint32_t sreg = (uint32_t)calCount;                                                \
-        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));                     \
-        uint16_t repeatTimes = CeilDivision(calCount, sregLower);                          \
-        MaskReg preg;                                                                      \
-        MaskReg dstReg;                                                                    \
-        AddrReg dstOffset;                                                                 \
-        for (uint16_t i = 0; i < repeatTimes; ++i) {                                       \
-            preg = CreatePredicate<T>(sreg);                                               \
-            dstReg = CreatePredicate<T>();                                                 \
-            dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);       \
-            DataCopy(vSrc0, src0, i* sregLower);                                           \
-            CompareScalar<T, cmpMode>(dstReg, vSrc0, src1Scalar, preg);                    \
-            DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg, dstOffset); \
-        }                                                                                  \
-    }
-
-#define COUNTER_MODE_B32_VCMPVS_VF(cmpMode)                                                                       \
-    uint32_t sreg = (uint32_t)calCount;                                                                           \
-    uint32_t sregLower = VECTOR_REG_WIDTH / sizeof(T);                                                            \
-    uint16_t repeatTimes = CeilDivision(calCount, sregLower);                                                     \
-    uint16_t halfRepeatTimes = repeatTimes / 2;                                                                   \
-    if (halfRepeatTimes > 0) {                                                                                    \
-        __VEC_SCOPE__                                                                                             \
-        {                                                                                                         \
-            for (uint16_t i = 0; i < halfRepeatTimes; ++i) {                                                      \
-                RegTensor<T> vSrc00, vSrc01;                                                                      \
-                MaskReg dstReg0 = CreatePredicate<T>();                                                           \
-                MaskReg dstReg1 = CreatePredicate<T>();                                                           \
-                MaskReg dstReg2 = CreatePredicate<T>();                                                           \
-                MaskReg dstReg3 = CreatePredicate<T>();                                                           \
-                MaskReg preg = CreatePredicate<T>(sreg);                                                          \
-                AddrReg dstOffset = CreateAddrReg<U>(2 * sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);              \
-                DataCopy(vSrc00, src0, 2 * i * sregLower);                                                        \
-                DataCopy(vSrc01, src0 + sregLower, 2 * i * sregLower);                                            \
-                CompareScalar<T, cmpMode>(dstReg0, vSrc00, src1Scalar, preg);                                     \
-                CompareScalar<T, cmpMode>(dstReg1, vSrc01, src1Scalar, preg);                                     \
-                PredicateDeInterleave<uint8_t>(dstReg2, dstReg3, dstReg0, dstReg1);                               \
-                DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg2, dstOffset);                   \
-            }                                                                                                     \
-        }                                                                                                         \
-    }                                                                                                             \
-    uint16_t tailTimes = repeatTimes - halfRepeatTimes * 2;                                                       \
-    if (tailTimes > 0) {                                                                                          \
-        __ubuf__ T* src0Tail = src0 + sregLower * halfRepeatTimes * 2;                                            \
-        __ubuf__ U* dstTail = (__ubuf__ U*)dst + halfRepeatTimes * sregLower * 2 / sizeof(U) / ONE_BYTE_BIT_SIZE; \
-        __VEC_SCOPE__                                                                                             \
-        {                                                                                                         \
-            for (uint16_t i = 0; i < tailTimes; ++i) {                                                            \
-                RegTensor<T> vSrc0, vSrc1;                                                                        \
-                MaskReg dstReg0 = CreatePredicate<T>();                                                           \
-                MaskReg dstReg1 = CreatePredicate<T>();                                                           \
-                AddrReg dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);                  \
-                MaskReg preg = CreatePredicate<T>(sreg);                                                          \
-                DataCopy(vSrc0, src0Tail, i* sregLower);                                                          \
-                CompareScalar<T, cmpMode>(dstReg0, vSrc0, src1Scalar, preg);                                      \
-                PredicatePack(dstReg1, dstReg0);                                                                  \
-                DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dstTail, dstReg1, dstOffset);               \
-            }                                                                                                     \
-        }                                                                                                         \
-    }
+#define COUNTER_MODE_B32_VCMPVS_VF(cmpMode)                                                          \
+    uint32_t sreg = (uint32_t)calCount;                                                              \
+    uint32_t sregLower = VECTOR_REG_WIDTH / sizeof(T);                                               \
+    uint16_t repeatTimes = CeilDivision(calCount, sregLower);                                        \
+    uint16_t halfRepeatTimes = repeatTimes / 2;                                                      \
+    if (halfRepeatTimes > 0) {                                                                       \
+        __VEC_SCOPE__                                                                                \
+        {                                                                                            \
+            for (uint16_t i = 0; i < halfRepeatTimes; ++i) {                                         \
+                RegTensor<T> vSrc00, vSrc01;                                                         \
+                MaskReg dstReg0 = CreatePredicate<T>();                                              \
+                MaskReg dstReg1 = CreatePredicate<T>();                                              \
+                MaskReg dstReg2 = CreatePredicate<T>();                                              \
+                MaskReg dstReg3 = CreatePredicate<T>();                                              \
+                MaskReg preg = CreatePredicate<T>(sreg);                                             \
+                AddrReg dstOffset = CreateAddrReg<U>(2 * sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE); \
+                DataCopy(vSrc00, src0, 2 * i * sregLower);                                           \
+                DataCopy(vSrc01, src0 + sregLower, 2 * i * sregLower);                               \
+                CompareScalar<T, cmpMode>(dstReg0, vSrc00, src1Scalar, preg);                        \
+                CompareScalar<T, cmpMode>(dstReg1, vSrc01, src1Scalar, preg);                        \
+                PredicateDeInterleave<uint8_t>(dstReg2, dstReg3, dstReg0, dstReg1);                  \
+                DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg2, dstOffset);      \
+            }                                                                                        \
+        }                                                                                            \
+    }                                                                                                \
+    COUNTER_MODE_B32_TAIL_VF(cmpMode, (void)0, (void)0, (CompareScalar<T, cmpMode>(dstReg0, vSrc0, src1Scalar, preg)))
 
 /* ***************************************************************************************
  * ************************************** CompareScalar ****************************************
  * ************************************************************************************** */
 // CompareScalar::Level 0 - bit mode / continuous mode
+#define CMPSEL_HALF_BODY_VF()                                                                                \
+    do {                                                                                                     \
+        RegTensor<T> vSrc00, vSrc01;                                                                         \
+        MaskReg dstReg0 = CreatePredicate<T>();                                                              \
+        MaskReg dstReg1 = CreatePredicate<T>();                                                              \
+        MaskReg dstReg2 = CreatePredicate<T>();                                                              \
+        MaskReg dstReg3 = CreatePredicate<T>();                                                              \
+        uint32_t dstOffsetUint32 = i * dstCalcElm;                                                           \
+        DataCopy(vSrc00, src0, repeatParams.srcBlkStride, 2 * i * repeatParams.srcRepStride, maskReg);       \
+        DataCopy(vSrc01, src0, repeatParams.srcBlkStride, (2 * i + 1) * repeatParams.srcRepStride, maskReg); \
+        CompareScalar<T, cmpMode>(dstReg0, vSrc00, src1, maskReg);                                           \
+        CompareScalar<T, cmpMode>(dstReg1, vSrc01, src1, maskReg);                                           \
+        PredicateDeInterleave<uint8_t>(dstReg2, dstReg3, dstReg0, dstReg1);                                  \
+        DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg2, dstOffsetUint32);                \
+    } while (0)
+
+#define CMPSEL_TAIL_BODY_VF()                                                               \
+    do {                                                                                    \
+        RegTensor<T> vSrc0;                                                                 \
+        MaskReg dstReg0 = CreatePredicate<T>();                                             \
+        MaskReg dstReg1 = CreatePredicate<T>();                                             \
+        AddrReg dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);    \
+        DataCopy(vSrc0, src0Tail, repeatParams.srcBlkStride, 0, maskReg);                   \
+        CompareScalar<T, cmpMode>(dstReg0, vSrc0, src1, maskReg);                           \
+        PredicatePack(dstReg1, dstReg0);                                                    \
+        DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dstTail, dstReg1, dstOffset); \
+    } while (0)
+
 template <typename T, typename U, CMPMODE cmpMode, bool isSetMask>
 __simd_vf__ inline void CompareScalarLevel0CounterMode(
     __ubuf__ U* dst, __ubuf__ T* src0, const T src1, const uint64_t mask, __ubuf__ uint64_t* tempBuf,
@@ -760,18 +714,7 @@ __simd_vf__ inline void CompareScalarLevel0CounterMode(
         if (halfRepeatTimes > 0) {
             for (uint16_t i = 0; i < halfRepeatTimes; ++i) {
                 maskReg = Reg::UpdateMask<T>(sreg);
-                RegTensor<T> vSrc00, vSrc01;
-                MaskReg dstReg0 = CreatePredicate<T>();
-                MaskReg dstReg1 = CreatePredicate<T>();
-                MaskReg dstReg2 = CreatePredicate<T>();
-                MaskReg dstReg3 = CreatePredicate<T>();
-                uint32_t dstOffsetUint32 = i * dstCalcElm;
-                DataCopy(vSrc00, src0, repeatParams.srcBlkStride, 2 * i * repeatParams.srcRepStride, maskReg);
-                DataCopy(vSrc01, src0, repeatParams.srcBlkStride, (2 * i + 1) * repeatParams.srcRepStride, maskReg);
-                CompareScalar<T, cmpMode>(dstReg0, vSrc00, src1, maskReg);
-                CompareScalar<T, cmpMode>(dstReg1, vSrc01, src1, maskReg);
-                PredicateDeInterleave<uint8_t>(dstReg2, dstReg3, dstReg0, dstReg1);
-                DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg2, dstOffsetUint32);
+                CMPSEL_HALF_BODY_VF();
             }
         }
         uint16_t tailTimes = newRepeatTimes - halfRepeatTimes * 2;
@@ -780,14 +723,7 @@ __simd_vf__ inline void CompareScalarLevel0CounterMode(
             __ubuf__ U* dstTail = (__ubuf__ U*)dst + halfRepeatTimes * dstCalcElm;
             for (uint16_t i = 0; i < tailTimes; ++i) {
                 maskReg = Reg::UpdateMask<T>(sreg);
-                RegTensor<T> vSrc0;
-                MaskReg dstReg0 = CreatePredicate<T>();
-                MaskReg dstReg1 = CreatePredicate<T>();
-                AddrReg dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);
-                DataCopy(vSrc0, src0Tail, repeatParams.srcBlkStride, 0, maskReg);
-                CompareScalar<T, cmpMode>(dstReg0, vSrc0, src1, maskReg);
-                PredicatePack(dstReg1, dstReg0);
-                DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dstTail, dstReg1, dstOffset);
+                CMPSEL_TAIL_BODY_VF();
             }
         }
     }
@@ -829,18 +765,7 @@ __simd_vf__ inline void CompareScalarLevel0NormalMode(
 
         if (halfRepeatTimes > 0) {
             for (uint16_t i = 0; i < halfRepeatTimes; ++i) {
-                RegTensor<T> vSrc00, vSrc01;
-                MaskReg dstReg0 = CreatePredicate<T>();
-                MaskReg dstReg1 = CreatePredicate<T>();
-                MaskReg dstReg2 = CreatePredicate<T>();
-                MaskReg dstReg3 = CreatePredicate<T>();
-                uint32_t dstOffsetUint32 = i * dstCalcElm;
-                DataCopy(vSrc00, src0, repeatParams.srcBlkStride, 2 * i * repeatParams.srcRepStride, maskReg);
-                DataCopy(vSrc01, src0, repeatParams.srcBlkStride, (2 * i + 1) * repeatParams.srcRepStride, maskReg);
-                CompareScalar<T, cmpMode>(dstReg0, vSrc00, src1, maskReg);
-                CompareScalar<T, cmpMode>(dstReg1, vSrc01, src1, maskReg);
-                PredicateDeInterleave<uint8_t>(dstReg2, dstReg3, dstReg0, dstReg1);
-                DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dst, dstReg2, dstOffsetUint32);
+                CMPSEL_HALF_BODY_VF();
             }
         }
         uint16_t tailTimes = repeatTime - halfRepeatTimes * 2;
@@ -848,14 +773,7 @@ __simd_vf__ inline void CompareScalarLevel0NormalMode(
             __ubuf__ T* src0Tail = src0 + sregLower * halfRepeatTimes * 2 * repeatParams.srcBlkStride;
             __ubuf__ U* dstTail = (__ubuf__ U*)dst + halfRepeatTimes * dstCalcElm;
             for (uint16_t i = 0; i < tailTimes; ++i) {
-                RegTensor<T> vSrc0;
-                MaskReg dstReg0 = CreatePredicate<T>();
-                MaskReg dstReg1 = CreatePredicate<T>();
-                AddrReg dstOffset = CreateAddrReg<U>(sregLower / sizeof(U) / ONE_BYTE_BIT_SIZE);
-                DataCopy(vSrc0, src0Tail, repeatParams.srcBlkStride, 0, maskReg);
-                CompareScalar<T, cmpMode>(dstReg0, vSrc0, src1, maskReg);
-                PredicatePack(dstReg1, dstReg0);
-                DataCopy<uint32_t, Dist::DIST_PK>((__ubuf__ uint32_t*)dstTail, dstReg1, dstOffset);
+                CMPSEL_TAIL_BODY_VF();
             }
         }
     }
@@ -871,42 +789,42 @@ __aicore__ inline void VcmpvsImpl(
     static_assert(SupportType<U, uint8_t>(), "current data type is not supported!");
     bool isCounterMode = Internal::IsCounterMode();
     if (isCounterMode) {
-        __ubuf__ uint64_t* tempBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2);
+        __ubuf__ uint64_t* tempBuff = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2);
         switch (cmpMode) {
             case CMPMODE::LT: {
                 CompareScalarLevel0CounterMode<T, U, CMPMODE::LT, isSetMask>(
-                    dst, src0, src1, mask[0], tempBuf, repeatParams);
+                    dst, src0, src1, mask[0], tempBuff, repeatParams);
                 break;
             }
             case CMPMODE::GT: {
                 CompareScalarLevel0CounterMode<T, U, CMPMODE::GT, isSetMask>(
-                    dst, src0, src1, mask[0], tempBuf, repeatParams);
+                    dst, src0, src1, mask[0], tempBuff, repeatParams);
                 break;
             }
             case CMPMODE::EQ: {
                 CompareScalarLevel0CounterMode<T, U, CMPMODE::EQ, isSetMask>(
-                    dst, src0, src1, mask[0], tempBuf, repeatParams);
+                    dst, src0, src1, mask[0], tempBuff, repeatParams);
                 break;
             }
             case CMPMODE::LE: {
                 CompareScalarLevel0CounterMode<T, U, CMPMODE::LE, isSetMask>(
-                    dst, src0, src1, mask[0], tempBuf, repeatParams);
+                    dst, src0, src1, mask[0], tempBuff, repeatParams);
                 break;
             }
             case CMPMODE::GE: {
                 CompareScalarLevel0CounterMode<T, U, CMPMODE::GE, isSetMask>(
-                    dst, src0, src1, mask[0], tempBuf, repeatParams);
+                    dst, src0, src1, mask[0], tempBuff, repeatParams);
                 break;
             }
             case CMPMODE::NE: {
                 CompareScalarLevel0CounterMode<T, U, CMPMODE::NE, isSetMask>(
-                    dst, src0, src1, mask[0], tempBuf, repeatParams);
+                    dst, src0, src1, mask[0], tempBuff, repeatParams);
                 break;
             }
             default:
                 break;
         }
-        AscendCUtils::FreeTemporaryBuffer<uint64_t>(tempBuf);
+        AscendCUtils::FreeTemporaryBuffer<uint64_t>(tempBuff);
     } else {
         if constexpr (isSetMask) {
             SetVectorMask<T>(mask[1], mask[0]);
@@ -1051,27 +969,27 @@ typename std::
 {
     switch (cmpMode) {
         case CMPMODE::LT: {
-            COUNTER_MODE_B8_VCMPVS_VF(CMPMODE::LT);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::LT, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::GT: {
-            COUNTER_MODE_B8_VCMPVS_VF(CMPMODE::GT);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::GT, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::EQ: {
-            COUNTER_MODE_B8_VCMPVS_VF(CMPMODE::EQ);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::EQ, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::LE: {
-            COUNTER_MODE_B8_VCMPVS_VF(CMPMODE::LE);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::LE, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::GE: {
-            COUNTER_MODE_B8_VCMPVS_VF(CMPMODE::GE);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::GE, Dist::DIST_NORM);
             break;
         }
         case CMPMODE::NE: {
-            COUNTER_MODE_B8_VCMPVS_VF(CMPMODE::NE);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::NE, Dist::DIST_NORM);
             break;
         }
         default:
@@ -1087,27 +1005,27 @@ typename std::enable_if_t<
 {
     switch (cmpMode) {
         case CMPMODE::LT: {
-            COUNTER_MODE_B16_VCMPVS_VF(CMPMODE::LT);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::LT, Dist::DIST_PK);
             break;
         }
         case CMPMODE::GT: {
-            COUNTER_MODE_B16_VCMPVS_VF(CMPMODE::GT);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::GT, Dist::DIST_PK);
             break;
         }
         case CMPMODE::EQ: {
-            COUNTER_MODE_B16_VCMPVS_VF(CMPMODE::EQ);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::EQ, Dist::DIST_PK);
             break;
         }
         case CMPMODE::LE: {
-            COUNTER_MODE_B16_VCMPVS_VF(CMPMODE::LE);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::LE, Dist::DIST_PK);
             break;
         }
         case CMPMODE::GE: {
-            COUNTER_MODE_B16_VCMPVS_VF(CMPMODE::GE);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::GE, Dist::DIST_PK);
             break;
         }
         case CMPMODE::NE: {
-            COUNTER_MODE_B16_VCMPVS_VF(CMPMODE::NE);
+            COUNTER_MODE_VCMPVS_VF(CMPMODE::NE, Dist::DIST_PK);
             break;
         }
         default:
@@ -1166,33 +1084,36 @@ typename std::enable_if_t<
     ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
 }
 
+#define VSEL_LEVEL2_IMPL(distMode)                                                            \
+    __VEC_SCOPE__                                                                             \
+    {                                                                                         \
+        RegTensor<T> vSrc0, vSrc1;                                                            \
+        RegTensor<T> vDst;                                                                    \
+        uint32_t sreg = (uint32_t)calCount;                                                   \
+        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));                        \
+        uint16_t repeatTimes = CeilDivision(calCount, sregLower);                             \
+        uint32_t selMaskOffset;                                                               \
+        if (selMode == SELMODE::VSEL_CMPMASK_SPR) {                                           \
+            selMaskOffset = 0;                                                                \
+        } else if (selMode == SELMODE::VSEL_TENSOR_TENSOR_MODE) {                             \
+            selMaskOffset = sregLower / ONE_BYTE_BIT_SIZE;                                    \
+        }                                                                                     \
+        for (uint16_t i = 0; i < repeatTimes; ++i) {                                          \
+            MaskReg preg;                                                                     \
+            DataCopy<uint32_t, distMode>(preg, ((__ubuf__ uint32_t*)sel), i * selMaskOffset); \
+            MaskReg dstReg = CreatePredicate<T>(sreg);                                        \
+            DataCopy(vSrc0, src0, i* sregLower);                                              \
+            DataCopy(vSrc1, src1, i* sregLower);                                              \
+            Select<T>(vDst, vSrc0, vSrc1, preg);                                              \
+            DataCopy(dst, vDst, i* sregLower, dstReg);                                        \
+        }                                                                                     \
+    }
+
 template <typename T, typename U>
 typename std::enable_if_t<std::is_same<T, uint8_t>::value || std::is_same<T, int8_t>::value> __aicore__ inline VselImpl(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, __ubuf__ T* src1, SELMODE selMode, uint32_t calCount)
 {
-    __VEC_SCOPE__
-    {
-        RegTensor<T> vSrc0, vSrc1;
-        RegTensor<T> vDst;
-        uint32_t sreg = (uint32_t)calCount;
-        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));
-        uint16_t repeatTimes = CeilDivision(calCount, sregLower);
-        uint32_t selMaskOffset;
-        if (selMode == SELMODE::VSEL_CMPMASK_SPR) {
-            selMaskOffset = 0;
-        } else if (selMode == SELMODE::VSEL_TENSOR_TENSOR_MODE) {
-            selMaskOffset = sregLower / ONE_BYTE_BIT_SIZE;
-        }
-        for (uint16_t i = 0; i < repeatTimes; ++i) {
-            MaskReg preg;
-            DataCopy<uint32_t, Dist::DIST_NORM>(preg, ((__ubuf__ uint32_t*)sel), i * selMaskOffset);
-            MaskReg dstReg = CreatePredicate<T>(sreg);
-            DataCopy(vSrc0, src0, i * sregLower);
-            DataCopy(vSrc1, src1, i * sregLower);
-            Select<T>(vDst, vSrc0, vSrc1, preg);
-            DataCopy(dst, vDst, i * sregLower, dstReg);
-        }
-    }
+    VSEL_LEVEL2_IMPL(Dist::DIST_NORM);
 }
 
 template <typename T, typename U>
@@ -1200,29 +1121,7 @@ typename std::
     enable_if_t<std::is_same<T, uint16_t>::value || std::is_same<T, int16_t>::value || std::is_same<T, half>::value> __aicore__ inline VselImpl(
         __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, __ubuf__ T* src1, SELMODE selMode, uint32_t calCount)
 {
-    __VEC_SCOPE__
-    {
-        RegTensor<T> vSrc0, vSrc1;
-        RegTensor<T> vDst;
-        uint32_t sreg = (uint32_t)calCount;
-        uint32_t sregLower = (uint32_t)(VECTOR_REG_WIDTH / sizeof(T));
-        uint16_t repeatTimes = CeilDivision(calCount, sregLower);
-        uint32_t selMaskOffset;
-        if (selMode == SELMODE::VSEL_CMPMASK_SPR) {
-            selMaskOffset = 0;
-        } else if (selMode == SELMODE::VSEL_TENSOR_TENSOR_MODE) {
-            selMaskOffset = sregLower / ONE_BYTE_BIT_SIZE;
-        }
-        for (uint16_t i = 0; i < repeatTimes; ++i) {
-            MaskReg preg;
-            DataCopy<uint32_t, Dist::DIST_US>(preg, ((__ubuf__ uint32_t*)sel), i * selMaskOffset);
-            MaskReg dstReg = CreatePredicate<T>(sreg);
-            DataCopy(vSrc0, src0, i * sregLower);
-            DataCopy(vSrc1, src1, i * sregLower);
-            Select<T>(vDst, vSrc0, vSrc1, preg);
-            DataCopy(dst, vDst, i * sregLower, dstReg);
-        }
-    }
+    VSEL_LEVEL2_IMPL(Dist::DIST_US);
 }
 
 template <typename T, typename U>
@@ -1307,11 +1206,11 @@ __simd_callee__ inline void SelectWithoutMaskMode0ImplVF(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, __ubuf__ uint64_t* tempBuf, int32_t repeat,
     const BinaryRepeatParams& repeatParams)
 {
-    Reg::RegTensor<T> srcReg0, srcReg1, dstReg;
+    Reg::RegTensor<T> srcReg00, srcReg01, dstReg;
     Reg::MaskReg maskReg, selMask;
     Reg::RegTensor<uint32_t> selReg;
     Reg::UnalignReg ureg;
-    uint16_t newRepeatTimes = repeat;
+    uint16_t newRepeatTime = repeat;
     uint32_t sreg;
     constexpr uint32_t oneRepSize = GetVecLen() / sizeof(T);
     constexpr uint32_t blockElm = GetDataBlockSizeInBytes() / sizeof(T);
@@ -1327,21 +1226,21 @@ __simd_callee__ inline void SelectWithoutMaskMode0ImplVF(
         Reg::DataCopy<uint64_t, Reg::MaskDist::DIST_PACK>(tempBuf, maskReg);
         Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::SCALAR_LOAD>();
         sreg = static_cast<uint32_t>(tempBuf[0]);
-        newRepeatTimes = CeilDivision(sreg, oneRepSize);
+        newRepeatTime = CeilDivision(sreg, oneRepSize);
     } else {
         maskReg = Reg::MoveMask<T>();
     }
-    for (uint16_t i = 0; i < newRepeatTimes; ++i) {
+    for (uint16_t i = 0; i < newRepeatTime; ++i) {
         if constexpr (isCounterMode) {
             maskReg = Reg::UpdateMask<T>(sreg);
         }
         Reg::DataCopy<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(
-            srcReg0, src0 + i * blockElm * repeatParams.src0RepStride,
+            srcReg00, src0 + i * blockElm * repeatParams.src0RepStride,
             static_cast<uint32_t>(repeatParams.src0BlkStride), maskReg);
         Reg::DataCopy<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(
-            srcReg1, src1 + i * blockElm * repeatParams.src1RepStride,
+            srcReg01, src1 + i * blockElm * repeatParams.src1RepStride,
             static_cast<uint32_t>(repeatParams.src1BlkStride), maskReg);
-        Reg::Select(dstReg, srcReg0, srcReg1, selMask);
+        Reg::Select(dstReg, srcReg00, srcReg01, selMask);
         Reg::DataCopy<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(
             dst + i * blockElm * repeatParams.dstRepStride, dstReg, static_cast<uint32_t>(repeatParams.dstBlkStride),
             maskReg);
@@ -1503,6 +1402,19 @@ __aicore__ inline void SelectCal(
 
 // ============ select mode: 0/2 ============
 // ================Level2====================
+#define SELECT_MASK_SETUP_VF()                           \
+    if constexpr (isCounterMode) {                       \
+        sreg = static_cast<uint32_t>(mask);              \
+        newRepeatTimes = CeilDivision(sreg, oneRepSize); \
+    } else {                                             \
+        if constexpr (isBitMap) {                        \
+            maskReg = Reg::MoveMask<T>();                \
+        } else {                                         \
+            sreg = static_cast<uint32_t>(mask);          \
+            maskReg = Reg::UpdateMask<T>(sreg);          \
+        }                                                \
+    }
+
 template <typename T, typename U, bool isBitMap, bool isCounterMode>
 __simd_callee__ inline void SelectMode0Level0(
     __ubuf__ T* dst, __ubuf__ U* sel, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
@@ -1514,17 +1426,7 @@ __simd_callee__ inline void SelectMode0Level0(
     Reg::MaskReg maskReg;
     uint32_t sreg;
     uint16_t newRepeatTimes = repeatTime;
-    if constexpr (isCounterMode) {
-        sreg = static_cast<uint32_t>(mask);
-        newRepeatTimes = CeilDivision(sreg, oneRepSize);
-    } else {
-        if constexpr (isBitMap) {
-            maskReg = Reg::MoveMask<T>();
-        } else {
-            sreg = static_cast<uint32_t>(mask);
-            maskReg = Reg::UpdateMask<T>(sreg);
-        }
-    }
+    SELECT_MASK_SETUP_VF();
     Reg::MaskReg selMask;
     Reg::DataCopy<U, Reg::MaskDist::DIST_US>(selMask, sel);
     if constexpr (sizeof(T) == 4) {
@@ -1561,17 +1463,7 @@ __simd_callee__ inline void SelectMode2Level0(
         constexpr uint32_t selOffset = GetVecLen() / CmpSelInternal::maskBitToByte / sizeof(T) * unRollConstant;
         Reg::RegTensor<T> src0Reg, src1Reg, src2Reg, src3Reg, dst0Reg, dst1Reg;
         Reg::MaskReg maskReg;
-        if constexpr (isCounterMode) {
-            sreg = static_cast<uint32_t>(mask);
-            newRepeatTimes = CeilDivision(sreg, oneRepSize);
-        } else {
-            if constexpr (isBitMap) {
-                maskReg = Reg::MoveMask<T>();
-            } else {
-                sreg = static_cast<uint32_t>(mask);
-                maskReg = Reg::UpdateMask<T>(sreg);
-            }
-        }
+        SELECT_MASK_SETUP_VF();
 
         Reg::MaskReg selMask0, selMask1, tmpMask0;
         Reg::MaskReg tmpMask1 = Reg::CreateMask<uint8_t, Reg::MaskPattern::ALL>();
@@ -1632,17 +1524,7 @@ __simd_callee__ inline void SelectMode2Level0(
         constexpr uint32_t selOffset = GetVecLen() / CmpSelInternal::maskBitToByte / sizeof(T);
         Reg::RegTensor<T> src0Reg, src1Reg, dstReg;
         Reg::MaskReg maskReg;
-        if constexpr (isCounterMode) {
-            sreg = static_cast<uint32_t>(mask);
-            newRepeatTimes = CeilDivision(sreg, oneRepSize);
-        } else {
-            if constexpr (isBitMap) {
-                maskReg = Reg::MoveMask<T>();
-            } else {
-                sreg = static_cast<uint32_t>(mask);
-                maskReg = Reg::UpdateMask<T>(sreg);
-            }
-        }
+        SELECT_MASK_SETUP_VF();
         Reg::MaskReg selMask;
         for (uint16_t i = 0; i < static_cast<uint16_t>(newRepeatTimes); ++i) {
             if constexpr (isCounterMode) {
@@ -1693,8 +1575,8 @@ __aicore__ inline void VselImpl(
     const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
 {
     static_assert(
-        SupportType<T, half, int16_t, uint16_t, int32_t, uint32_t, float>(), "current data type is not supported!");
-    static_assert(SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>(), "current data type is not supported!");
+        SupportType<T, half, int16_t, uint16_t, int32_t, uint32_t, float>(), "current data type is unsupported!");
+    static_assert(SupportType<U, uint8_t, uint16_t, uint32_t, uint64_t>(), "current data type is unsupported!");
     SetVectorMask<T>(mask[1], mask[0]);
     bool isCounterMode = Internal::IsCounterMode();
     if (isCounterMode) {
@@ -1728,17 +1610,7 @@ __simd_callee__ inline void SelectMode1Level0(
         Reg::Duplicate(src1Reg, (const T&)src1);
         Reg::MaskReg maskReg;
         constexpr uint32_t selOffset = GetVecLen() / CmpSelInternal::maskBitToByte / sizeof(T);
-        if constexpr (isCounterMode) {
-            sreg = static_cast<uint32_t>(mask);
-            newRepeatTimes = CeilDivision(sreg, oneRepSize);
-        } else {
-            if constexpr (isBitMap) {
-                maskReg = Reg::MoveMask<T>();
-            } else {
-                sreg = static_cast<uint32_t>(mask);
-                maskReg = Reg::UpdateMask<T>(sreg);
-            }
-        }
+        SELECT_MASK_SETUP_VF();
         Reg::MaskReg selMask;
         for (uint16_t i = 0; i < static_cast<uint16_t>(newRepeatTimes); ++i) {
             if constexpr (isCounterMode) {
@@ -1758,17 +1630,7 @@ __simd_callee__ inline void SelectMode1Level0(
         Reg::MaskReg maskReg;
         constexpr uint32_t unRollConstant = 2;
         constexpr uint32_t selOffset = GetVecLen() / CmpSelInternal::maskBitToByte / sizeof(T) * unRollConstant;
-        if constexpr (isCounterMode) {
-            sreg = static_cast<uint32_t>(mask);
-            newRepeatTimes = CeilDivision(sreg, oneRepSize);
-        } else {
-            if constexpr (isBitMap) {
-                maskReg = Reg::MoveMask<T>();
-            } else {
-                sreg = static_cast<uint32_t>(mask);
-                maskReg = Reg::UpdateMask<T>(sreg);
-            }
-        }
+        SELECT_MASK_SETUP_VF();
         Reg::MaskReg selMask0, selMask1, tmpMask0;
         Reg::MaskReg tmpMask1 = Reg::CreateMask<uint8_t, Reg::MaskPattern::ALL>();
         uint16_t tail = newRepeatTimes % unRollConstant;
@@ -1863,17 +1725,7 @@ __simd_vf__ inline void SelectSrc0ScalarMode1Level0(
     constexpr uint16_t oneRepSize = GetVecLen() / sizeof(T);
     uint16_t newRepeatTimes = repeatTime;
     Reg::MaskReg maskReg;
-    if constexpr (isCounterMode) {
-        sreg = static_cast<uint32_t>(mask);
-        newRepeatTimes = CeilDivision(sreg, oneRepSize);
-    } else {
-        if constexpr (isBitMap) {
-            maskReg = Reg::MoveMask<T>();
-        } else {
-            sreg = static_cast<uint32_t>(mask);
-            maskReg = Reg::UpdateMask<T>(sreg);
-        }
-    }
+    SELECT_MASK_SETUP_VF();
     if constexpr (sizeof(T) == 2) {
         constexpr uint32_t selOffset = GetVecLen() / CmpSelInternal::maskBitToByte / sizeof(T);
         Reg::RegTensor<T> src0Reg, src1Reg, dstReg;
@@ -1990,17 +1842,7 @@ __simd_vf__ inline void SelectBothTensorMode1Level0(
     constexpr uint16_t oneRepSize = GetVecLen() / sizeof(T);
     uint32_t sreg;
     Reg::MaskReg maskReg, selMask;
-    if constexpr (isCounterMode) {
-        sreg = static_cast<uint32_t>(mask);
-        newRepeatTimes = CeilDivision(sreg, oneRepSize);
-    } else {
-        if constexpr (isBitMap) {
-            maskReg = Reg::MoveMask<T>();
-        } else {
-            sreg = static_cast<uint32_t>(mask);
-            maskReg = Reg::UpdateMask<T>(sreg);
-        }
-    }
+    SELECT_MASK_SETUP_VF();
     if constexpr (scalarIdx == 0) {
         if constexpr (sizeof(T) == 2) {
             constexpr uint32_t selOffset = GetVecLen() / CmpSelInternal::maskBitToByte / sizeof(T);
@@ -2217,9 +2059,9 @@ __simd_vf__ inline void SelectMode1Level2(__ubuf__ T* dst, __ubuf__ U* sel, __ub
         Reg::MaskReg selMask0, selMask1, tmpMask0;
         Reg::MaskReg tmpMask1 = Reg::CreateMask<uint8_t, Reg::MaskPattern::ALL>();
         uint16_t tail = repeatTime % unRollConstant;
-        uint16_t newRepeatTimes = repeatTime / unRollConstant;
+        uint16_t newRepeatTime = repeatTime / unRollConstant;
         Reg::Duplicate(scalarReg, (const T&)src1);
-        for (uint16_t i = 0; i < static_cast<uint16_t>(newRepeatTimes); ++i) {
+        for (uint16_t i = 0; i < static_cast<uint16_t>(newRepeatTime); ++i) {
             Reg::LoadAlign<uint8_t, Reg::MaskDist::DIST_US>(tmpMask0, (__ubuf__ uint8_t*)sel + i * selOffset);
             Reg::MaskInterleave<uint16_t>(selMask0, selMask1, tmpMask0, tmpMask1);
             maskReg = Reg::UpdateMask<T>(sreg);
@@ -2233,8 +2075,8 @@ __simd_vf__ inline void SelectMode1Level2(__ubuf__ T* dst, __ubuf__ U* sel, __ub
         }
         RegT src2Reg, dst2Reg;
         Reg::MaskReg selMask2;
-        uint32_t offset = newRepeatTimes * unRollConstant * repeatElm;
-        uint32_t newSelOffset = newRepeatTimes * selOffset;
+        uint32_t offset = newRepeatTime * unRollConstant * repeatElm;
+        uint32_t newSelOffset = newRepeatTime * selOffset;
         for (uint16_t i = 0; i < static_cast<uint16_t>(tail); ++i) {
             Reg::LoadAlign<uint8_t, Reg::MaskDist::DIST_US>(selMask2, (__ubuf__ uint8_t*)sel + newSelOffset);
             Reg::MaskUnPack(selMask2, selMask2);
@@ -2279,7 +2121,7 @@ __simd_vf__ inline void SelectSrc0ScalarMode1Level2(
     __ubuf__ T* dst, __ubuf__ U* sel, T src0, __ubuf__ T* src1, uint32_t calCount)
 {
     constexpr uint32_t repeatElm = GetVecLen() / sizeof(T) * RegT::trait.REG_NUM;
-    uint32_t repeatTime = CeilDivision(calCount, repeatElm);
+    uint32_t repeatTimes = CeilDivision(calCount, repeatElm);
     uint32_t sreg = static_cast<uint32_t>(calCount);
     if constexpr (sizeof(T) == 4) {
         constexpr uint32_t unRollConstant = 2;
@@ -2288,10 +2130,10 @@ __simd_vf__ inline void SelectSrc0ScalarMode1Level2(
         Reg::MaskReg maskReg;
         Reg::MaskReg selMask0, selMask1, tmpMask0;
         Reg::MaskReg tmpMask1 = Reg::CreateMask<uint8_t, Reg::MaskPattern::ALL>();
-        uint16_t tail = repeatTime % unRollConstant;
-        uint16_t newRepeatTimes = repeatTime / unRollConstant;
+        uint16_t tail = repeatTimes % unRollConstant;
+        uint16_t newRepeatTime = repeatTimes / unRollConstant;
         Reg::Duplicate(scalarReg, (const T&)src0);
-        for (uint16_t i = 0; i < static_cast<uint16_t>(newRepeatTimes); ++i) {
+        for (uint16_t i = 0; i < static_cast<uint16_t>(newRepeatTime); ++i) {
             Reg::LoadAlign<uint8_t, Reg::MaskDist::DIST_US>(tmpMask0, (__ubuf__ uint8_t*)sel + i * selOffset);
             Reg::MaskInterleave<uint16_t>(selMask0, selMask1, tmpMask0, tmpMask1);
             maskReg = Reg::UpdateMask<T>(sreg);
@@ -2305,8 +2147,8 @@ __simd_vf__ inline void SelectSrc0ScalarMode1Level2(
         }
         RegT src2Reg, dst2Reg;
         Reg::MaskReg selMask2;
-        uint32_t offset = newRepeatTimes * unRollConstant * repeatElm;
-        uint32_t newSelOffset = newRepeatTimes * selOffset;
+        uint32_t offset = newRepeatTime * unRollConstant * repeatElm;
+        uint32_t newSelOffset = newRepeatTime * selOffset;
         for (uint16_t i = 0; i < static_cast<uint16_t>(tail); ++i) {
             Reg::LoadAlign<uint8_t, Reg::MaskDist::DIST_US>(selMask2, (__ubuf__ uint8_t*)sel + newSelOffset);
             Reg::MaskUnPack(selMask2, selMask2);
@@ -2320,7 +2162,7 @@ __simd_vf__ inline void SelectSrc0ScalarMode1Level2(
         RegT src0Reg, src1Reg, dstReg;
         Reg::MaskReg maskReg, selMask;
         Reg::Duplicate(src0Reg, (const T&)src0);
-        for (uint16_t i = 0; i < static_cast<uint16_t>(repeatTime); ++i) {
+        for (uint16_t i = 0; i < static_cast<uint16_t>(repeatTimes); ++i) {
             if constexpr (sizeof(T) == 2) {
                 Reg::LoadAlign<uint8_t, Reg::MaskDist::DIST_US>(selMask, (__ubuf__ uint8_t*)sel + i * selOffset);
             } else {

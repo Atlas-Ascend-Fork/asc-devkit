@@ -31,65 +31,65 @@ namespace Reg {
 template <typename T = DefaultType, typename ScalarT, MaskMergeMode mode = MaskMergeMode::ZEROING, typename RegT>
 __simd_callee__ inline void AddsImpl(RegT& dstReg, RegT& srcReg0, ScalarT scalarValue, MaskReg& mask)
 {
-    using ActualT = typename RegT::ActualT;
-    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
+    using ActT = typename RegT::ActualT;
+    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActT>, "T type is not correct!");
     static_assert(
-        SupportType<ActualT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
+        SupportType<ActT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current data type is not supported on current device!");
     static_assert(
         SupportType<ScalarT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current scalarValue data type is not supported on current device!");
 
-    constexpr auto modeValue = GetMaskMergeMode<mode>();
-    vadds(dstReg, srcReg0, scalarValue, mask, modeValue);
+    constexpr auto modeVal = GetMaskMergeMode<mode>();
+    vadds(dstReg, srcReg0, scalarValue, mask, modeVal);
 }
 
 template <typename T = DefaultType, typename ScalarT, MaskMergeMode mode = MaskMergeMode::ZEROING, typename RegT>
 __simd_callee__ inline void MulsImpl(RegT& dstReg, RegT& srcReg0, ScalarT scalarValue, MaskReg& mask)
 {
-    using ActualT = typename RegT::ActualT;
-    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
+    using RealT = typename RegT::ActualT;
+    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, RealT>, "T type is not correct!");
     static_assert(
-        SupportType<ActualT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
+        SupportType<RealT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current data type is not supported on current device!");
     static_assert(
         SupportType<ScalarT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current scalarValue data type is not supported on current device!");
 
-    constexpr auto modeValue = GetMaskMergeMode<mode>();
-    vmuls(dstReg, srcReg0, scalarValue, mask, modeValue);
+    constexpr auto mergeMode = GetMaskMergeMode<mode>();
+    vmuls(dstReg, srcReg0, scalarValue, mask, mergeMode);
 }
 
 template <typename T = DefaultType, typename ScalarT, MaskMergeMode mode = MaskMergeMode::ZEROING, typename RegT>
 __simd_callee__ inline void MaxsImpl(RegT& dstReg, RegT& srcReg0, ScalarT scalarValue, MaskReg& mask)
 {
-    using ActualT = typename RegT::ActualT;
-    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
+    using TrueT = typename RegT::ActualT;
+    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, TrueT>, "T type is not correct!");
     static_assert(
-        SupportType<ActualT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
+        SupportType<TrueT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current data type is not supported on current device!");
     static_assert(
         SupportType<ScalarT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current scalarValue data type is not supported on current device!");
 
-    constexpr auto modeValue = GetMaskMergeMode<mode>();
-    vmaxs(dstReg, srcReg0, scalarValue, mask, modeValue);
+    constexpr auto maskMode = GetMaskMergeMode<mode>();
+    vmaxs(dstReg, srcReg0, scalarValue, mask, maskMode);
 }
 
 template <typename T = DefaultType, typename ScalarT, MaskMergeMode mode = MaskMergeMode::ZEROING, typename RegT>
 __simd_callee__ inline void MinsImpl(RegT& dstReg, RegT& srcReg0, ScalarT scalarValue, MaskReg& mask)
 {
-    using ActualT = typename RegT::ActualT;
-    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ActualT>, "T type is not correct!");
+    using ElemT = typename RegT::ActualT;
+    static_assert(Std::is_same_v<T, DefaultType> || Std::is_same_v<T, ElemT>, "T type is not correct!");
     static_assert(
-        SupportType<ActualT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
+        SupportType<ElemT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current data type is not supported on current device!");
     static_assert(
         SupportType<ScalarT, uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float>(),
         "current scalarValue data type is not supported on current device!");
 
-    constexpr auto modeValue = GetMaskMergeMode<mode>();
-    vmins(dstReg, srcReg0, scalarValue, mask, modeValue);
+    constexpr auto opMode = GetMaskMergeMode<mode>();
+    vmins(dstReg, srcReg0, scalarValue, mask, opMode);
 }
 
 template <typename T = DefaultType, typename ScalarT, MaskMergeMode mode = MaskMergeMode::ZEROING, typename RegT>

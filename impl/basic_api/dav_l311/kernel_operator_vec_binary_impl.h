@@ -61,72 +61,66 @@ const uint32_t L1_DUMP_UB_SIZE = TOTAL_UB_SIZE - 32 * 1024;
  * bit mask                                         *
  * ************************************************************************************************* */
 // Level 0
-#define BINARY_OP_IMPL(FUNC_NAME, OP_NAME, DATA_TYPE)                                                        \
-    template <typename T, bool isSetMask = true>                                                             \
-    __aicore__ inline void FUNC_NAME(                                                                        \
-        __ubuf__ DATA_TYPE* dst, __ubuf__ DATA_TYPE* src0, __ubuf__ DATA_TYPE* src1, const uint64_t mask[2], \
-        const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)                                    \
-    {                                                                                                        \
-        if constexpr (isSetMask) {                                                                           \
-            SetVectorMask<DATA_TYPE>(mask[1], mask[0]);                                                      \
-        }                                                                                                    \
-        __VEC_SCOPE__                                                                                        \
-        {                                                                                                    \
-            RegTensor<DATA_TYPE> vreg0;                                                                      \
-            RegTensor<DATA_TYPE> vreg1;                                                                      \
-            RegTensor<DATA_TYPE> vreg2;                                                                      \
-            MaskReg preg = MovePredicate<DATA_TYPE>();                                                       \
-            uint32_t strideConfig0 = (uint32_t)repeatParams.src0BlkStride;                                   \
-            uint32_t repeatStrideConfig0 = (uint32_t)repeatParams.src0RepStride;                             \
-            uint32_t strideConfig1 = (uint32_t)repeatParams.src1BlkStride;                                   \
-            uint32_t repeatStrideConfig1 = (uint32_t)repeatParams.src1RepStride;                             \
-            uint32_t strideConfig2 = (uint32_t)repeatParams.dstBlkStride;                                    \
-            uint32_t repeatStrideConfig2 = (uint32_t)repeatParams.dstRepStride;                              \
-            for (uint16_t i = 0; i < (uint16_t)repeatTime; ++i) {                                            \
-                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(                                          \
-                    vreg0, src0, strideConfig0, repeatStrideConfig0, preg);                                  \
-                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(                                          \
-                    vreg1, src1, strideConfig1, repeatStrideConfig1, preg);                                  \
-                OP_NAME(vreg2, vreg0, vreg1, preg);                                                          \
-                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(                                          \
-                    dst, vreg2, strideConfig2, repeatStrideConfig2, preg);                                   \
-            }                                                                                                \
-        }                                                                                                    \
+#define BINARY_OP_IMPL(FUNC_NAME, OP_NAME, DATA_TYPE)                                                               \
+    template <typename T, bool isSetMask = true>                                                                    \
+    __aicore__ inline void FUNC_NAME(                                                                               \
+        __ubuf__ DATA_TYPE* dst, __ubuf__ DATA_TYPE* src0, __ubuf__ DATA_TYPE* src1, const uint64_t mask[2],        \
+        const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)                                           \
+    {                                                                                                               \
+        if constexpr (isSetMask) {                                                                                  \
+            SetVectorMask<DATA_TYPE>(mask[1], mask[0]);                                                             \
+        }                                                                                                           \
+        __VEC_SCOPE__                                                                                               \
+        {                                                                                                           \
+            RegTensor<DATA_TYPE> vReg0;                                                                             \
+            RegTensor<DATA_TYPE> vReg1;                                                                             \
+            RegTensor<DATA_TYPE> vReg2;                                                                             \
+            MaskReg predReg = MovePredicate<DATA_TYPE>();                                                           \
+            uint32_t src0BlkStep = (uint32_t)repeatParams.src0BlkStride;                                            \
+            uint32_t src0RepStep = (uint32_t)repeatParams.src0RepStride;                                            \
+            uint32_t src1BlkStep = (uint32_t)repeatParams.src1BlkStride;                                            \
+            uint32_t src1RepStep = (uint32_t)repeatParams.src1RepStride;                                            \
+            uint32_t dstBlkStep = (uint32_t)repeatParams.dstBlkStride;                                              \
+            uint32_t dstRepStep = (uint32_t)repeatParams.dstRepStride;                                              \
+            for (uint16_t repIdx = 0; repIdx < (uint16_t)repeatTime; ++repIdx) {                                    \
+                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(vReg0, src0, src0BlkStep, src0RepStep, predReg); \
+                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(vReg1, src1, src1BlkStep, src1RepStep, predReg); \
+                OP_NAME(vReg2, vReg0, vReg1, predReg);                                                              \
+                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(dst, vReg2, dstBlkStep, dstRepStep, predReg);    \
+            }                                                                                                       \
+        }                                                                                                           \
     }
 
 /* **************************************************************************************************
  * continuous mask                                            *
  * ************************************************************************************************* */
 // Level 0
-#define BINARY_OP_CONTINUOUS_MASK_IMPL(FUNC_NAME, OP_NAME, DATA_TYPE)                                     \
-    template <typename T, bool isSetMask = true>                                                          \
-    __aicore__ inline void FUNC_NAME(                                                                     \
-        __ubuf__ DATA_TYPE* dst, __ubuf__ DATA_TYPE* src0, __ubuf__ DATA_TYPE* src1, const uint64_t mask, \
-        const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)                                 \
-    {                                                                                                     \
-        __VEC_SCOPE__                                                                                     \
-        {                                                                                                 \
-            RegTensor<DATA_TYPE> vreg0;                                                                   \
-            RegTensor<DATA_TYPE> vreg1;                                                                   \
-            RegTensor<DATA_TYPE> vreg2;                                                                   \
-            uint32_t sreg = (uint32_t)mask;                                                               \
-            MaskReg preg = CreatePredicate<DATA_TYPE>(sreg);                                              \
-            uint32_t strideConfig0 = (uint32_t)repeatParams.src0BlkStride;                                \
-            uint32_t repeatStrideConfig0 = (uint32_t)repeatParams.src0RepStride;                          \
-            uint32_t strideConfig1 = (uint32_t)repeatParams.src1BlkStride;                                \
-            uint32_t repeatStrideConfig1 = (uint32_t)repeatParams.src1RepStride;                          \
-            uint32_t strideConfig2 = (uint32_t)repeatParams.dstBlkStride;                                 \
-            uint32_t repeatStrideConfig2 = (uint32_t)repeatParams.dstRepStride;                           \
-            for (uint16_t i = 0; i < (uint16_t)repeatTime; ++i) {                                         \
-                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(                                       \
-                    vreg0, src0, strideConfig0, repeatStrideConfig0, preg);                               \
-                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(                                       \
-                    vreg1, src1, strideConfig1, repeatStrideConfig1, preg);                               \
-                OP_NAME(vreg2, vreg0, vreg1, preg);                                                       \
-                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(                                       \
-                    dst, vreg2, strideConfig2, repeatStrideConfig2, preg);                                \
-            }                                                                                             \
-        }                                                                                                 \
+#define BINARY_OP_CONTINUOUS_MASK_IMPL(FUNC_NAME, OP_NAME, DATA_TYPE)                                                 \
+    template <typename T, bool isSetMask = true>                                                                      \
+    __aicore__ inline void FUNC_NAME(                                                                                 \
+        __ubuf__ DATA_TYPE* dst, __ubuf__ DATA_TYPE* src0, __ubuf__ DATA_TYPE* src1, const uint64_t mask,             \
+        const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)                                             \
+    {                                                                                                                 \
+        __VEC_SCOPE__                                                                                                 \
+        {                                                                                                             \
+            RegTensor<DATA_TYPE> vRegBuf0;                                                                            \
+            RegTensor<DATA_TYPE> vRegBuf1;                                                                            \
+            RegTensor<DATA_TYPE> vRegBuf2;                                                                            \
+            uint32_t sregVal = (uint32_t)mask;                                                                        \
+            MaskReg predMask = CreatePredicate<DATA_TYPE>(sregVal);                                                   \
+            uint32_t src0BlkGap = (uint32_t)repeatParams.src0BlkStride;                                               \
+            uint32_t src0RepGap = (uint32_t)repeatParams.src0RepStride;                                               \
+            uint32_t src1BlkGap = (uint32_t)repeatParams.src1BlkStride;                                               \
+            uint32_t src1RepGap = (uint32_t)repeatParams.src1RepStride;                                               \
+            uint32_t dstBlkGap = (uint32_t)repeatParams.dstBlkStride;                                                 \
+            uint32_t dstRepGap = (uint32_t)repeatParams.dstRepStride;                                                 \
+            for (uint16_t loopIdx = 0; loopIdx < (uint16_t)repeatTime; ++loopIdx) {                                   \
+                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(vRegBuf0, src0, src0BlkGap, src0RepGap, predMask); \
+                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(vRegBuf1, src1, src1BlkGap, src1RepGap, predMask); \
+                OP_NAME(vRegBuf2, vRegBuf0, vRegBuf1, predMask);                                                      \
+                DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(dst, vRegBuf2, dstBlkGap, dstRepGap, predMask);    \
+            }                                                                                                         \
+        }                                                                                                             \
     }
 /* **************************************************************************************************
  * And                                                                                              *

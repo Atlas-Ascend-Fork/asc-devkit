@@ -37,55 +37,59 @@ __simd_vf__ inline void BilinearInterpolationRepeatModeLevel0VFImpl(
     uint32_t count = VecMicroGetCount<true, true, isMaskBitMode>(maskArrayStruct.maskArray, maskCount, maskBuf);
     Reg::MaskReg maskFull = Reg::CreateMask<T>();
     ;
-    Reg::MaskReg maskReg = VecMicroGetMaskReg<T, true, true, isMaskBitMode>(maskBuf, count);
-    Reg::RegTensor<T> dstReg;
-    Reg::RegTensor<T> srcReg0;
-    Reg::RegTensor<T> srcReg1;
-    Reg::RegTensor<T> tmpReg;
-    Reg::RegTensor<uint32_t> indexReg;
+    Reg::MaskReg maskRegVal = VecMicroGetMaskReg<T, true, true, isMaskBitMode>(maskBuf, count);
+    Reg::RegTensor<T> dstVReg;
+    Reg::RegTensor<T> srcVReg0;
+    Reg::RegTensor<T> srcVReg1;
+    Reg::RegTensor<T> tmpVReg;
+    Reg::RegTensor<uint32_t> idxReg;
 
-    for (uint16_t i = 0; i < static_cast<uint16_t>(vRepeat); ++i) {
-        Reg::Duplicate(dstReg, static_cast<T>(0), maskFull);
-        for (uint16_t j = 0; j < static_cast<uint16_t>(hRepeat); ++j) {
-            Reg::LoadAlign(indexReg, src0Offset + i * hRepeat * DEFAULT_REPEAT_STRIDE + j * DEFAULT_REPEAT_STRIDE);
-            Reg::GatherB(srcReg0, src0, indexReg, maskFull);
+    for (uint16_t rowIdx = 0; rowIdx < static_cast<uint16_t>(vRepeat); ++rowIdx) {
+        Reg::Duplicate(dstVReg, static_cast<T>(0), maskFull);
+        for (uint16_t colIdx = 0; colIdx < static_cast<uint16_t>(hRepeat); ++colIdx) {
+            Reg::LoadAlign(
+                idxReg, src0Offset + rowIdx * hRepeat * DEFAULT_REPEAT_STRIDE + colIdx * DEFAULT_REPEAT_STRIDE);
+            Reg::GatherB(srcVReg0, src0, idxReg, maskFull);
 
             Reg::LoadAlign<T, Reg::LoadDist::DIST_E2B_B16>(
-                srcReg1, src1 + i * hRepeat * DEFAULT_BLK_NUM + j * DEFAULT_BLK_NUM);
+                srcVReg1, src1 + rowIdx * hRepeat * DEFAULT_BLK_NUM + colIdx * DEFAULT_BLK_NUM);
 
-            Reg::Mul(tmpReg, srcReg0, srcReg1, maskReg);
-            Reg::Add(dstReg, tmpReg, dstReg, maskReg);
+            Reg::Mul(tmpVReg, srcVReg0, srcVReg1, maskRegVal);
+            Reg::Add(dstVReg, tmpVReg, dstVReg, maskRegVal);
         }
-        Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(dst + i * vROffset, dstReg, dstBlkStride, maskReg);
+        Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(
+            dst + rowIdx * vROffset, dstVReg, dstBlkStride, maskRegVal);
     }
 }
 
 template <bool isMaskBitMode, typename T>
 __simd_vf__ inline void BilinearInterpolationNoRepeatModeLevel0VFImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ uint32_t* src0Offset, __ubuf__ T* src1,
-    const BasicAPIMaskStruct maskArrayStruct, const uint64_t maskCount, const uint8_t hRepeat, const uint8_t vRepeat,
-    uint16_t dstBlkStride, uint16_t vROffset, __ubuf__ uint64_t* maskBuf)
+    const BasicAPIMaskStruct maskArrStruct, const uint64_t maskCnt, const uint8_t hRepeat, const uint8_t vRepeat,
+    uint16_t dstBlkStride, uint16_t vROffset, __ubuf__ uint64_t* maskBuffer)
 {
-    uint32_t count = VecMicroGetCount<true, true, isMaskBitMode>(maskArrayStruct.maskArray, maskCount, maskBuf);
-    Reg::MaskReg maskFull = Reg::CreateMask<T>();
-    Reg::MaskReg maskReg = VecMicroGetMaskReg<T, true, true, isMaskBitMode>(maskBuf, count);
-    Reg::RegTensor<T> dstReg;
-    Reg::RegTensor<T> srcReg0;
-    Reg::RegTensor<T> srcReg1;
-    Reg::RegTensor<T> tmpReg;
-    Reg::RegTensor<uint32_t> indexReg;
+    uint32_t elemCount = VecMicroGetCount<true, true, isMaskBitMode>(maskArrStruct.maskArray, maskCnt, maskBuffer);
+    Reg::MaskReg fullMask = Reg::CreateMask<T>();
+    Reg::MaskReg maskRegBuffer = VecMicroGetMaskReg<T, true, true, isMaskBitMode>(maskBuffer, elemCount);
+    Reg::RegTensor<T> dstVRegBuf;
+    Reg::RegTensor<T> srcVRegBuf0;
+    Reg::RegTensor<T> srcVRegBuf1;
+    Reg::RegTensor<T> tmpVRegBuf;
+    Reg::RegTensor<uint32_t> idxRegBuf;
 
-    for (uint16_t i = 0; i < static_cast<uint16_t>(vRepeat); ++i) {
-        Reg::Duplicate(dstReg, static_cast<T>(0), maskFull);
-        for (uint16_t j = 0; j < static_cast<uint16_t>(hRepeat); ++j) {
-            Reg::LoadAlign(indexReg, src0Offset + i * hRepeat * DEFAULT_REPEAT_STRIDE + j * DEFAULT_REPEAT_STRIDE);
-            Reg::GatherB(srcReg0, src0, indexReg, maskFull);
+    for (uint16_t vIdx = 0; vIdx < static_cast<uint16_t>(vRepeat); ++vIdx) {
+        Reg::Duplicate(dstVRegBuf, static_cast<T>(0), fullMask);
+        for (uint16_t hIdx = 0; hIdx < static_cast<uint16_t>(hRepeat); ++hIdx) {
+            Reg::LoadAlign(
+                idxRegBuf, src0Offset + vIdx * hRepeat * DEFAULT_REPEAT_STRIDE + hIdx * DEFAULT_REPEAT_STRIDE);
+            Reg::GatherB(srcVRegBuf0, src0, idxRegBuf, fullMask);
 
-            Reg::LoadAlign<T, Reg::LoadDist::DIST_BRC_B16>(srcReg1, src1 + i * hRepeat + j);
-            Reg::Mul(tmpReg, srcReg0, srcReg1, maskReg);
-            Reg::Add(dstReg, tmpReg, dstReg, maskReg);
+            Reg::LoadAlign<T, Reg::LoadDist::DIST_BRC_B16>(srcVRegBuf1, src1 + vIdx * hRepeat + hIdx);
+            Reg::Mul(tmpVRegBuf, srcVRegBuf0, srcVRegBuf1, maskRegBuffer);
+            Reg::Add(dstVRegBuf, tmpVRegBuf, dstVRegBuf, maskRegBuffer);
         }
-        Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(dst + i * vROffset, dstReg, dstBlkStride, maskReg);
+        Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(
+            dst + vIdx * vROffset, dstVRegBuf, dstBlkStride, maskRegBuffer);
     }
 }
 
@@ -97,10 +101,10 @@ __aicore__ inline void VecBilinearInterpolationLevel0Template(
 {
     BasicAPIMaskStruct maskArrayStruct;
     if constexpr (isMaskBitMode) {
-        ASCENDC_ASSERT(maskCount == 0, "maskCount must be 0 when isMaskBitMode is true.");
+        ASCENDC_ASSERT(maskCount == 0, "In bit mask mode, maskCount is expected to be zero.");
         maskArrayStruct = *(reinterpret_cast<const BasicAPIMaskStruct*>(maskArray));
     } else {
-        ASCENDC_ASSERT(maskArray == nullptr, "maskArray must be nullptr when isMaskBitMode is false.");
+        ASCENDC_ASSERT(maskArray == nullptr, "In normal mask mode, maskArray pointer should be null.");
     }
 
     if constexpr (isMaskBitMode) {

@@ -337,10 +337,10 @@ __simd_vf__ inline void DeInterleaveImplNormal(
     Reg::MaskReg preg;
 
     uint32_t sregLower = static_cast<uint32_t>(VECTOR_REG_WIDTH / sizeof(T));
-    uint16_t repeatTime = CeilDivision(halfCount, sregLower);
+    uint16_t repeatTimes = CeilDivision(halfCount, sregLower);
     uint32_t sreg = halfCount;
     // first process src0Local
-    for (uint16_t i = 0; i < repeatTime; ++i) {
+    for (uint16_t i = 0; i < repeatTimes; ++i) {
         Reg::DataCopy(src0Reg, src0Local + i * 2 * sregLower);
         Reg::DataCopy(src1Reg, src0Local + i * 2 * sregLower + sregLower);
         Reg::DeInterleave(dst0Reg, dst1Reg, src0Reg, src1Reg);
@@ -354,7 +354,7 @@ __simd_vf__ inline void DeInterleaveImplNormal(
     // second process src1Local
     if constexpr (!hasUnalign) {
         sreg = halfCount;
-        for (uint16_t i = 0; i < repeatTime; ++i) {
+        for (uint16_t i = 0; i < repeatTimes; ++i) {
             Reg::DataCopy(src0Reg, src1Local + i * 2 * sregLower);
             Reg::DataCopy(src1Reg, src1Local + i * 2 * sregLower + sregLower);
             Reg::DeInterleave(dst0Reg, dst1Reg, src0Reg, src1Reg);
@@ -365,7 +365,7 @@ __simd_vf__ inline void DeInterleaveImplNormal(
     } else {
         Reg::UnalignReg ureg;
         // split main and tail, because dst copy element is different with main block
-        for (uint16_t i = 0; i < repeatTime - 1; ++i) {
+        for (uint16_t i = 0; i < repeatTimes - 1; ++i) {
             Reg::DataCopy(src0Reg, src1Local + i * 2 * sregLower);
             Reg::DataCopy(src1Reg, src1Local + i * 2 * sregLower + sregLower);
             Reg::DeInterleave(dst0Reg, dst1Reg, src0Reg, src1Reg);
@@ -377,13 +377,13 @@ __simd_vf__ inline void DeInterleaveImplNormal(
             Reg::DataCopyUnAlign(dst1LocalTmp, dst1Reg, ureg, sregLower);
             Reg::DataCopyUnAlignPost(dst1LocalTmp, ureg, 0);
         }
-        Reg::DataCopy(src0Reg, src1Local + (repeatTime - 1) * 2 * sregLower);
-        Reg::DataCopy(src1Reg, src1Local + (repeatTime - 1) * 2 * sregLower + sregLower);
+        Reg::DataCopy(src0Reg, src1Local + (repeatTimes - 1) * 2 * sregLower);
+        Reg::DataCopy(src1Reg, src1Local + (repeatTimes - 1) * 2 * sregLower + sregLower);
         Reg::DeInterleave(dst0Reg, dst1Reg, src0Reg, src1Reg);
         // cal tail num
-        uint32_t tailNum = halfCount - (repeatTime - 1) * sregLower;
-        __ubuf__ T* dst0LocalTmp = dst0Local + halfCount + (repeatTime - 1) * sregLower;
-        __ubuf__ T* dst1LocalTmp = dst1Local + halfCount + (repeatTime - 1) * sregLower;
+        uint32_t tailNum = halfCount - (repeatTimes - 1) * sregLower;
+        __ubuf__ T* dst0LocalTmp = dst0Local + halfCount + (repeatTimes - 1) * sregLower;
+        __ubuf__ T* dst1LocalTmp = dst1Local + halfCount + (repeatTimes - 1) * sregLower;
         Reg::DataCopyUnAlign(dst0LocalTmp, dst0Reg, ureg, tailNum);
         Reg::DataCopyUnAlignPost(dst0LocalTmp, ureg, 0);
         Reg::DataCopyUnAlign(dst1LocalTmp, dst1Reg, ureg, tailNum);

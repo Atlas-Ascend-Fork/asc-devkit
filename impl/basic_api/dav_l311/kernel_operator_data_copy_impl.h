@@ -234,8 +234,8 @@ __aicore__ inline void TransND2NZ(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint
     ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported data copy from ub to gm nd2nz on this version"); });
 }
 
-template <typename T>
-__aicore__ inline void DataCopyGM2L1ND2NZImplB16(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
+template <typename T, typename CopyT>
+__aicore__ inline void DataCopyGM2L1ND2NZImplBase(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
 {
     if constexpr (g_gm_overflow_check) {
         __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
@@ -255,8 +255,14 @@ __aicore__ inline void DataCopyGM2L1ND2NZImplB16(__cbuf__ T* dst, __gm__ T* src,
     uint64_t loop1SrcStride = intriParams.srcDValue * sizeof(T);
     uint64_t loop4SrcStride = intriParams.srcNdMatrixStride * sizeof(T);
     copy_gm_to_cbuf_multi_nd2nz(
-        (__cbuf__ half*)dst, (__gm__ half*)src, 0, loop1SrcStride, intriParams.nValue, intriParams.dValue,
+        (__cbuf__ CopyT*)dst, (__gm__ CopyT*)src, 0, loop1SrcStride, intriParams.nValue, intriParams.dValue,
         loop4SrcStride, false, false);
+}
+
+template <typename T>
+__aicore__ inline void DataCopyGM2L1ND2NZImplB16(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
+{
+    DataCopyGM2L1ND2NZImplBase<T, half>(dst, src, intriParams);
 }
 
 __aicore__ inline void DataCopyGM2L1ND2NZImpl(__cbuf__ half* dst, __gm__ half* src, const Nd2NzParams& intriParams)
@@ -279,26 +285,7 @@ __aicore__ inline void DataCopyGM2L1ND2NZImpl(
 template <typename T>
 __aicore__ inline void DataCopyGM2L1ND2NZImplB32(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
 {
-    if constexpr (g_gm_overflow_check) {
-        __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
-        AscendCUtils::CheckGmMemOverflowNd2Nz(src, workSpace, true, intriParams);
-    }
-
-    uint16_t loop2DstStride = intriParams.dstNzNStride;  // loop2_dst_stride = dst_nz_n_stride
-    uint16_t loop3DstStride = intriParams.dstNzC0Stride; // loop3_dst_stride = dst_nz_c0_Stride
-    uint16_t loop4DstStride = static_cast<uint16_t>(intriParams.dstNzMatrixStride * sizeof(T) / ONE_BLOCK_SIZE);
-
-    uint64_t mte2NzPara = static_cast<uint64_t>(loop4DstStride) << 48; // MTE2_NZ_PARA[63:48]
-    mte2NzPara |= static_cast<uint64_t>(loop3DstStride) << 32;         // MTE2_NZ_PARA[47:32]
-    mte2NzPara |= static_cast<uint64_t>(loop2DstStride) << 16;         // MTE2_NZ_PARA[31:16]
-    mte2NzPara |= static_cast<uint64_t>(intriParams.ndNum);            // MTE2_NZ_PARA[15:0]
-    set_mte2_nz_para(mte2NzPara); // CCE: store parameters for ND2NZ DMA instructions
-
-    uint64_t loop1SrcStride = intriParams.srcDValue * sizeof(T);
-    uint64_t loop4SrcStride = intriParams.srcNdMatrixStride * sizeof(T);
-    copy_gm_to_cbuf_multi_nd2nz(
-        (__cbuf__ float*)dst, (__gm__ float*)src, 0, loop1SrcStride, intriParams.nValue, intriParams.dValue,
-        loop4SrcStride, false, false);
+    DataCopyGM2L1ND2NZImplBase<T, float>(dst, src, intriParams);
 }
 
 __aicore__ inline void DataCopyGM2L1ND2NZImpl(__cbuf__ float* dst, __gm__ float* src, const Nd2NzParams& intriParams)
@@ -321,26 +308,7 @@ __aicore__ inline void DataCopyGM2L1ND2NZImpl(
 template <typename T>
 __aicore__ inline void DataCopyGM2L1ND2NZImplB8(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
 {
-    if constexpr (g_gm_overflow_check) {
-        __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
-        AscendCUtils::CheckGmMemOverflowNd2Nz(src, workSpace, true, intriParams);
-    }
-
-    uint16_t loop2DstStride = intriParams.dstNzNStride;  // loop2_dst_stride = dst_nz_n_stride
-    uint16_t loop3DstStride = intriParams.dstNzC0Stride; // loop3_dst_stride = dst_nz_c0_Stride
-    uint16_t loop4DstStride = static_cast<uint16_t>(intriParams.dstNzMatrixStride * sizeof(T) / ONE_BLOCK_SIZE);
-
-    uint64_t mte2NzPara = static_cast<uint64_t>(loop4DstStride) << 48; // MTE2_NZ_PARA[63:48]
-    mte2NzPara |= static_cast<uint64_t>(loop3DstStride) << 32;         // MTE2_NZ_PARA[47:32]
-    mte2NzPara |= static_cast<uint64_t>(loop2DstStride) << 16;         // MTE2_NZ_PARA[31:16]
-    mte2NzPara |= static_cast<uint64_t>(intriParams.ndNum);            // MTE2_NZ_PARA[15:0]
-    set_mte2_nz_para(mte2NzPara); // CCE: store parameters for ND2NZ DMA instructions
-
-    uint64_t loop1SrcStride = intriParams.srcDValue * sizeof(T);
-    uint64_t loop4SrcStride = intriParams.srcNdMatrixStride * sizeof(T);
-    copy_gm_to_cbuf_multi_nd2nz(
-        (__cbuf__ int8_t*)dst, (__gm__ int8_t*)src, 0, loop1SrcStride, intriParams.nValue, intriParams.dValue,
-        loop4SrcStride, false, false);
+    DataCopyGM2L1ND2NZImplBase<T, int8_t>(dst, src, intriParams);
 }
 
 __aicore__ inline void DataCopyGM2L1ND2NZImpl(__cbuf__ int8_t* dst, __gm__ int8_t* src, const Nd2NzParams& intriParams)
@@ -709,8 +677,8 @@ __aicore__ inline void DataCopyPadUB2GMInternal(
     CopyUbufToGmAlignV2(dst, src, blockCount, blockLen, srcStride, dstStride, true);
 }
 
-template <typename T>
-__aicore__ inline void DataCopyPadUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, const DataCopyParams& intriParams)
+template <typename T, typename ParamsT>
+__aicore__ inline void DataCopyPadUB2GMImplBase(__gm__ T* dst, __ubuf__ T* src, const ParamsT& intriParams)
 {
 #if ASCENDC_CPU_DEBUG
     uint64_t absUbAddr = (uint8_t*)src - (uint8_t*)(GetTPipePtr()->GetBaseAddr((int8_t)TPosition::VECIN));
@@ -723,53 +691,46 @@ __aicore__ inline void DataCopyPadUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, cons
         AscendCUtils::CheckGmMemOverflowNormal(dst, workSpace, false, (uint64_t) true, intriParams);
     }
     DataCopyPadUB2GMInternal(
-        dst, src, intriParams.blockCount, (uint32_t)intriParams.blockLen, (uint32_t)intriParams.dstStride,
-        (uint32_t)intriParams.srcStride);
+        dst, src, intriParams.blockCount, static_cast<uint32_t>(intriParams.blockLen),
+        static_cast<uint32_t>(intriParams.dstStride), static_cast<uint32_t>(intriParams.srcStride));
+}
+
+template <typename T>
+__aicore__ inline void DataCopyPadUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, const DataCopyParams& intriParams)
+{
+    DataCopyPadUB2GMImplBase<T>(dst, src, intriParams);
 }
 
 template <typename T>
 __aicore__ inline void DataCopyPadUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, const DataCopyExtParams& intriParams)
 {
-#if ASCENDC_CPU_DEBUG
-    uint64_t absUbAddr = (uint8_t*)src - (uint8_t*)(GetTPipePtr()->GetBaseAddr((int8_t)TPosition::VECIN));
-    ASCENDC_ASSERT((absUbAddr % ONE_BLK_SIZE == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "absUbAddr is 0x%lx, which must be 32B aligned", absUbAddr);
-    });
-#endif
+    DataCopyPadUB2GMImplBase<T>(dst, src, intriParams);
+}
+
+template <typename T, typename ParamsT>
+__aicore__ inline void DataCopyPadL12GMImplBase(__gm__ T* dst, __cbuf__ T* src, const ParamsT& intriParams)
+{
     if constexpr (g_gm_overflow_check) {
         __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
         AscendCUtils::CheckGmMemOverflowNormal(dst, workSpace, false, (uint64_t) true, intriParams);
     }
-    DataCopyPadUB2GMInternal(
-        dst, src, intriParams.blockCount, intriParams.blockLen, intriParams.dstStride, intriParams.srcStride);
+
+    uint64_t srcStride = AlignUp(intriParams.srcStride * BYTE_32_ALIGN + intriParams.blockLen, BYTE_32_ALIGN);
+    uint32_t dstStride = intriParams.blockLen + intriParams.dstStride;
+
+    copy_cbuf_to_gm_align_v2(dst, src, 0, intriParams.blockCount, intriParams.blockLen, dstStride, srcStride);
 }
 
 template <typename T>
 __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, const DataCopyParams& intriParams)
 {
-    if constexpr (g_gm_overflow_check) {
-        __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
-        AscendCUtils::CheckGmMemOverflowNormal(dst, workSpace, false, (uint64_t) true, intriParams);
-    }
-
-    uint64_t srcStride = AlignUp(intriParams.srcStride * BYTE_32_ALIGN + intriParams.blockLen, BYTE_32_ALIGN);
-    uint32_t dstStride = intriParams.blockLen + intriParams.dstStride;
-
-    copy_cbuf_to_gm_align_v2(dst, src, 0, intriParams.blockCount, intriParams.blockLen, dstStride, srcStride);
+    DataCopyPadL12GMImplBase<T>(dst, src, intriParams);
 }
 
 template <typename T>
 __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, const DataCopyExtParams& intriParams)
 {
-    if constexpr (g_gm_overflow_check) {
-        __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
-        AscendCUtils::CheckGmMemOverflowNormal(dst, workSpace, false, (uint64_t) true, intriParams);
-    }
-
-    uint64_t srcStride = AlignUp(intriParams.srcStride * BYTE_32_ALIGN + intriParams.blockLen, BYTE_32_ALIGN);
-    uint32_t dstStride = intriParams.blockLen + intriParams.dstStride;
-
-    copy_cbuf_to_gm_align_v2(dst, src, 0, intriParams.blockCount, intriParams.blockLen, dstStride, srcStride);
+    DataCopyPadL12GMImplBase<T>(dst, src, intriParams);
 }
 
 template <typename T>

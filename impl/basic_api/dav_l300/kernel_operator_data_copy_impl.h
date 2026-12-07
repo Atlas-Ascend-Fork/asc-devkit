@@ -531,7 +531,7 @@ __aicore__ inline void VecCopyLevel0Template(
     const CopyRepeatParams& repeatParams)
 {
     if constexpr (isMaskBitMode) {
-        ASCENDC_ASSERT(maskCount == 0, "maskCount must be 0 when isMaskBitMode is true.");
+        ASCENDC_ASSERT(maskCount == 0, "maskCount must be zero when isMaskBitMode is true.");
     } else {
         ASCENDC_ASSERT(maskArray == nullptr, "maskArray must be nullptr when isMaskBitMode is false.");
     }
@@ -632,13 +632,10 @@ __aicore__ inline void DataCopySliceUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, co
     }
 }
 
-template <typename T>
-__aicore__ inline void DataCopyPadGm2UBImpl(
-    __ubuf__ T* dst, __gm__ T* src, const DataCopyParams& intriParams, const DataCopyPadParams& padParams)
+template <typename T, typename ParamsT, typename PadParamsT>
+__aicore__ inline void DataCopyPadGm2UBImplBase(
+    __ubuf__ T* dst, __gm__ T* src, const ParamsT& intriParams, const PadParamsT& padParams)
 {
-    if (padParams.isPad) {
-        set_mov_pad_val(padParams.paddingValue);
-    }
     if constexpr (g_gm_overflow_check) {
         __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
         AscendCUtils::CheckGmMemOverflowNormal(src, workSpace, true, static_cast<uint64_t>(true), intriParams);
@@ -670,36 +667,22 @@ __aicore__ inline void DataCopyPadGm2UBImpl(
 
 template <typename T>
 __aicore__ inline void DataCopyPadGm2UBImpl(
+    __ubuf__ T* dst, __gm__ T* src, const DataCopyParams& intriParams, const DataCopyPadParams& padParams)
+{
+    if (padParams.isPad) {
+        set_mov_pad_val(padParams.paddingValue);
+    }
+    DataCopyPadGm2UBImplBase<T>(dst, src, intriParams, padParams);
+}
+
+template <typename T>
+__aicore__ inline void DataCopyPadGm2UBImpl(
     __ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& intriParams, const DataCopyPadExtParams<T>& padParams)
 {
     if (padParams.isPad) {
         set_mov_pad_val(GetScalarBitcodeValue((T)padParams.paddingValue));
     }
-    if constexpr (g_gm_overflow_check) {
-        __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
-        AscendCUtils::CheckGmMemOverflowNormal(src, workSpace, true, static_cast<uint64_t>(true), intriParams);
-    }
-    uint32_t unitOfBytes = 1;
-    uint32_t burstLength = intriParams.blockLen * unitOfBytes;
-    uint64_t srcGap300 = intriParams.srcStride * unitOfBytes;
-    uint32_t dstGap300 = intriParams.dstStride;
-    if constexpr (sizeof(T) == 8) {
-        copy_gm_to_ubuf_align(
-            (__ubuf__ uint32_t*)dst, (__gm__ uint32_t*)src, 0, intriParams.blockCount, burstLength,
-            padParams.leftPadding * 2, padParams.rightPadding * 2, srcGap300, dstGap300);
-    } else if constexpr (sizeof(T) == 4) {
-        copy_gm_to_ubuf_align(
-            (__ubuf__ uint32_t*)dst, (__gm__ uint32_t*)src, 0, intriParams.blockCount, burstLength,
-            padParams.leftPadding, padParams.rightPadding, srcGap300, dstGap300);
-    } else if constexpr (sizeof(T) == 2) {
-        copy_gm_to_ubuf_align(
-            (__ubuf__ uint16_t*)dst, (__gm__ uint16_t*)src, 0, intriParams.blockCount, burstLength,
-            padParams.leftPadding, padParams.rightPadding, srcGap300, dstGap300);
-    } else if constexpr (sizeof(T) == 1) {
-        copy_gm_to_ubuf_align(
-            (__ubuf__ uint8_t*)dst, (__gm__ uint8_t*)src, 0, intriParams.blockCount, burstLength, padParams.leftPadding,
-            padParams.rightPadding, srcGap300, dstGap300);
-    }
+    DataCopyPadGm2UBImplBase<T>(dst, src, intriParams, padParams);
 }
 
 template <typename T>
@@ -734,8 +717,8 @@ __aicore__ inline void DataCopyPadGm2L1Impl(
         intriParams.srcStride, intriParams.dstStride);
 }
 
-template <typename T>
-__aicore__ inline void DataCopyPadUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, const DataCopyParams& intriParams)
+template <typename T, typename ParamsT>
+__aicore__ inline void DataCopyPadUB2GMImplBase(__gm__ T* dst, __ubuf__ T* src, const ParamsT& intriParams)
 {
 #if ASCENDC_CPU_DEBUG
     uint64_t absUbAddr = (uint8_t*)src - (uint8_t*)(GetTPipePtr()->GetBaseAddr((int8_t)TPosition::VECIN));
@@ -753,21 +736,15 @@ __aicore__ inline void DataCopyPadUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, cons
 }
 
 template <typename T>
+__aicore__ inline void DataCopyPadUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, const DataCopyParams& intriParams)
+{
+    DataCopyPadUB2GMImplBase<T>(dst, src, intriParams);
+}
+
+template <typename T>
 __aicore__ inline void DataCopyPadUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, const DataCopyExtParams& intriParams)
 {
-#if ASCENDC_CPU_DEBUG
-    uint64_t absUbAddr = (uint8_t*)src - (uint8_t*)(GetTPipePtr()->GetBaseAddr((int8_t)TPosition::VECIN));
-    ASCENDC_ASSERT((absUbAddr % ONE_BLK_SIZE == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "absUbAddr is 0x%lx, which must be 32B aligned", absUbAddr);
-    });
-#endif
-    if constexpr (g_gm_overflow_check) {
-        __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
-        AscendCUtils::CheckGmMemOverflowNormal(dst, workSpace, false, (uint64_t) true, intriParams);
-    }
-    copy_ubuf_to_gm_align(
-        (__gm__ uint8_t*)dst, (__ubuf__ uint8_t*)src, 0, intriParams.blockCount, intriParams.blockLen,
-        static_cast<uint32_t>(intriParams.srcStride), static_cast<uint32_t>(intriParams.dstStride));
+    DataCopyPadUB2GMImplBase<T>(dst, src, intriParams);
 }
 
 template <typename T>

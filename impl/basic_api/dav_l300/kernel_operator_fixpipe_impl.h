@@ -24,6 +24,14 @@
 #include "kernel_operator_set_spr_impl.h"
 #include "../../../include/basic_api/kernel_struct_fixpipe.h"
 
+#define FIXPIPE_ASSERT_DTYPE(SrcT, DstT)                                                                              \
+    static_assert(                                                                                                    \
+        SupportType<                                                                                                  \
+            Tuple<SrcT, DstT>, Tuple<half, int4b_t>, Tuple<half, int8_t>, Tuple<half, uint8_t>, Tuple<half, int16_t>, \
+            Tuple<half, half>, Tuple<int32_t, int4b_t>, Tuple<int32_t, int8_t>, Tuple<int32_t, uint8_t>,              \
+            Tuple<int32_t, int16_t>, Tuple<int32_t, int32_t>, Tuple<int32_t, half>>(),                                \
+        "Failed to check dtype in Fixpipe")
+
 namespace AscendC {
 
 __aicore__ inline void SetFixPipeClipReluImpl(uint64_t config) { set_fix_clip_relu(config); }
@@ -204,6 +212,22 @@ __aicore__ inline void CopyDeqTensorToFbuf(
     AscendCUtils::FreeTemporaryFbBuffer<uint64_t>(deqTensorTempBuf);
 }
 
+template <typename DstT, typename SrcT, const FixpipeConfig& config>
+__aicore__ inline uint32_t FixpipeDstOffset(
+    const FixpipeParamsL300<config.format>& intriParams, const FixpipeTiling& fixpipeTiling, uint16_t nIterIndex,
+    uint16_t cburstNum, bool& nz2ndEn)
+{
+    uint32_t dstOffset = 0;
+    nz2ndEn = false;
+    if constexpr (config.format == CO2Layout::ROW_MAJOR) {
+        dstOffset = nIterIndex * fixpipeTiling.nSize;
+        nz2ndEn = true;
+    } else {
+        dstOffset = cburstNum * nIterIndex * intriParams.dstStride * DEFAULT_C0_SIZE / sizeof(DstT);
+    }
+    return dstOffset;
+}
+
 template <const FixpipeConfig& config>
 __aicore__ inline void SetLoop3Para(const FixpipeParamsL300<config.format>& intriParams)
 {
@@ -232,6 +256,16 @@ __aicore__ inline void SetLoop3Para(const FixpipeParamsL300<config.format>& intr
     }
 }
 
+template <const FixpipeConfig& config>
+__aicore__ inline void FixpipePrelude(const FixpipeParamsL300<config.format>& intriParams)
+{
+    SetLoop3Para<config>(intriParams);
+    if constexpr (config.format == CO2Layout::COLUMN_MAJOR) {
+        uint64_t channelPara = static_cast<uint64_t>(intriParams.params.srcNzC0Stride) << 48; // CHANNEL_PARA[63:48]
+        set_channel_para(channelPara);
+    }
+}
+
 // contains loop info and cal n size for each loop
 // move data L0C->L1
 template <typename DstT, typename SrcT, const FixpipeConfig& config>
@@ -244,25 +278,15 @@ __aicore__ inline void FixpipeL0cToL1(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR, "Failed to check isChannelSplit in Fixpipe, when src position is "
                           "L0C Buffer(CO1) and dst position is L1 Buffer(C1), isChannelSplit must be set as false\n"));
-    static_assert(
-        SupportType<
-            Tuple<SrcT, DstT>, Tuple<half, int4b_t>, Tuple<half, int8_t>, Tuple<half, uint8_t>, Tuple<half, int16_t>,
-            Tuple<half, half>, Tuple<int32_t, int4b_t>, Tuple<int32_t, int8_t>, Tuple<int32_t, uint8_t>,
-            Tuple<int32_t, int16_t>, Tuple<int32_t, int32_t>, Tuple<int32_t, half>>(),
-        "Failed to check dtype in Fixpipe");
+    FIXPIPE_ASSERT_DTYPE(SrcT, DstT);
     uint16_t cburstNum = fixpipeTiling.nSize / BLOCK_CUBE;
     // Loop1_src_stride in unit of C0_size
     uint32_t srcOffset = cburstNum * nIterIndex * intriParams.srcStride * BLOCK_CUBE;
-    uint32_t dstOffset = 0;
     // If NZ2ND/NZ2DN is enabled, it is the dst_D value in unit of element. Loop2_dst_stride
     // If NZ2ND/NZ2DN is disabled, it is in unit of element, Loop1_dst_stride
     bool nz2ndEn = false;
-    if constexpr (config.format == CO2Layout::ROW_MAJOR) {
-        dstOffset = nIterIndex * fixpipeTiling.nSize;
-        nz2ndEn = true;
-    } else {
-        dstOffset = cburstNum * nIterIndex * intriParams.dstStride * DEFAULT_C0_SIZE / sizeof(DstT);
-    }
+    const uint32_t dstOffset =
+        FixpipeDstOffset<DstT, SrcT, config>(intriParams, fixpipeTiling, nIterIndex, cburstNum, nz2ndEn);
     // LOC -> L1 only n direction need fixpipeTiling, m no need fixpipeTiling
     if constexpr (std::is_same<DstT, int4b_t>::value) {
         return copy_matrix_cc_to_cbuf_s4(
@@ -286,25 +310,15 @@ __aicore__ inline void FixpipeL0cToUB(
     __ubuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsL300<config.format>& intriParams,
     const FixpipeTiling& fixpipeTiling, uint16_t calNSize, uint16_t nIterIndex = 0)
 {
-    static_assert(
-        SupportType<
-            Tuple<SrcT, DstT>, Tuple<half, int4b_t>, Tuple<half, int8_t>, Tuple<half, uint8_t>, Tuple<half, int16_t>,
-            Tuple<half, half>, Tuple<int32_t, int4b_t>, Tuple<int32_t, int8_t>, Tuple<int32_t, uint8_t>,
-            Tuple<int32_t, int16_t>, Tuple<int32_t, int32_t>, Tuple<int32_t, half>>(),
-        "Failed to check dtype in Fixpipe");
+    FIXPIPE_ASSERT_DTYPE(SrcT, DstT);
     uint16_t cburstNum = fixpipeTiling.nSize / BLOCK_CUBE;
     // Loop1_src_stride in unit of C0_size
     uint32_t srcOffset = cburstNum * nIterIndex * intriParams.srcStride * BLOCK_CUBE;
-    uint32_t dstOffset = 0;
     // If NZ2ND/NZ2DN is enabled, it is the dst_D value in unit of element. Loop2_dst_stride
     // If NZ2ND/NZ2DN is disabled, it is in unit of element, Loop1_dst_stride
     bool nz2ndEn = false;
-    if constexpr (config.format == CO2Layout::ROW_MAJOR) {
-        dstOffset = nIterIndex * fixpipeTiling.nSize;
-        nz2ndEn = true;
-    } else {
-        dstOffset = cburstNum * nIterIndex * intriParams.dstStride * DEFAULT_C0_SIZE / sizeof(DstT);
-    }
+    const uint32_t dstOffset =
+        FixpipeDstOffset<DstT, SrcT, config>(intriParams, fixpipeTiling, nIterIndex, cburstNum, nz2ndEn);
     // LOC -> UB only n direction need fixpipeTiling, m no need fixpipeTiling
     if constexpr (std::is_same<DstT, int4b_t>::value) {
         return copy_matrix_cc_to_ub_s4(
@@ -364,14 +378,9 @@ __aicore__ inline void FixpipeL0cToOut(
     }
     uint16_t cburstNum = fixpipeTiling.nSize / BLOCK_CUBE;
     uint32_t srcOffset = cburstNum * nIterIndex * intriParams.srcStride * BLOCK_CUBE;
-    uint32_t dstOffset = 0;
     bool nz2ndEn = false;
-    if constexpr (config.format == CO2Layout::ROW_MAJOR) {
-        dstOffset = nIterIndex * fixpipeTiling.nSize;
-        nz2ndEn = true;
-    } else {
-        dstOffset = cburstNum * nIterIndex * intriParams.dstStride * DEFAULT_C0_SIZE / sizeof(DstT);
-    }
+    const uint32_t dstOffset =
+        FixpipeDstOffset<DstT, SrcT, config>(intriParams, fixpipeTiling, nIterIndex, cburstNum, nz2ndEn);
     if constexpr (g_gm_overflow_check) {
         bool isSrc = false;
         uint16_t dstEleSize = sizeof(DstT);
@@ -439,15 +448,7 @@ template <typename DstT, typename SrcT, const FixpipeConfig& config>
 __aicore__ inline void FixpipeL0C2L1Impl(
     __cbuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsL300<config.format>& intriParams)
 {
-    // nz2nd/nz2dn need set LOOP3_PARA
-    SetLoop3Para<config>(intriParams);
-
-    // nz2dn mode need set CHANNEL_PARA extra
-    if constexpr (config.format == CO2Layout::COLUMN_MAJOR) {
-        // Loop0_dst_stride in uint of CO_SIZE
-        uint64_t channelPara = static_cast<uint64_t>(intriParams.params.srcNzC0Stride) << 48; // CHANNEL_PARA[63:48]
-        set_channel_para(channelPara);
-    }
+    FixpipePrelude<config>(intriParams);
     /*
     make code for scalar quant mode:
     1. copy deq scalar u64 immediate
@@ -468,15 +469,7 @@ __aicore__ inline void FixpipeL0C2L1Impl(
     __cbuf__ DstT* dst, __cc__ SrcT* src, __cbuf__ uint64_t* cbufWorkspace,
     const FixpipeParamsL300<config.format>& intriParams)
 {
-    // nz2nd/nz2dn need set LOOP3_PARA
-    SetLoop3Para<config>(intriParams);
-
-    // nz2dn mode need set CHANNEL_PARA extra
-    if constexpr (config.format == CO2Layout::COLUMN_MAJOR) {
-        // Loop0_dst_stride in uint of CO_SIZE
-        uint64_t channelPara = static_cast<uint64_t>(intriParams.params.srcNzC0Stride) << 48; // CHANNEL_PARA[63:48]
-        set_channel_para(channelPara);
-    }
+    FixpipePrelude<config>(intriParams);
     /*
     make code for vector quant mode:
     1. generate fixpipeTiling
@@ -502,15 +495,7 @@ template <typename DstT, typename SrcT, const FixpipeConfig& config>
 __aicore__ inline void FixpipeL0C2UBImpl(
     __ubuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsL300<config.format>& intriParams)
 {
-    // nz2nd/nz2dn need set LOOP3_PARA
-    SetLoop3Para<config>(intriParams);
-
-    // nz2dn mode need set CHANNEL_PARA extra
-    if constexpr (config.format == CO2Layout::COLUMN_MAJOR) {
-        // Loop0_dst_stride in uint of CO_SIZE
-        uint64_t channelPara = static_cast<uint64_t>(intriParams.params.srcNzC0Stride) << 48; // CHANNEL_PARA[63:48]
-        set_channel_para(channelPara);
-    }
+    FixpipePrelude<config>(intriParams);
     /*
     make code for scalar quant mode:
     1. copy deq scalar u64 immediate
@@ -531,15 +516,7 @@ __aicore__ inline void FixpipeL0C2UBImpl(
     __ubuf__ DstT* dst, __cc__ SrcT* src, __cbuf__ uint64_t* cbufWorkspace,
     const FixpipeParamsL300<config.format>& intriParams)
 {
-    // nz2nd/nz2dn need set LOOP3_PARA
-    SetLoop3Para<config>(intriParams);
-
-    // nz2dn mode need set CHANNEL_PARA extra
-    if constexpr (config.format == CO2Layout::COLUMN_MAJOR) {
-        // Loop0_dst_stride in uint of CO_SIZE
-        uint64_t channelPara = static_cast<uint64_t>(intriParams.params.srcNzC0Stride) << 48; // CHANNEL_PARA[63:48]
-        set_channel_para(channelPara);
-    }
+    FixpipePrelude<config>(intriParams);
     /*
     make code for vector quant mode:
     1. generate fixpipeTiling
@@ -566,13 +543,7 @@ template <typename DstT, typename SrcT, const FixpipeConfig& config>
 __aicore__ inline void FixpipeL0C2GMImpl(
     __gm__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsL300<config.format>& intriParams)
 {
-    // nz2nd/nz2dn need set LOOP3_PARA
-    SetLoop3Para<config>(intriParams);
-    // nz2dn mode need set CHANNEL_PARA extra
-    if constexpr (config.format == CO2Layout::COLUMN_MAJOR) {
-        uint64_t channelPara = static_cast<uint64_t>(intriParams.params.srcNzC0Stride) << 48; // CHANNEL_PARA[63:48]
-        set_channel_para(channelPara);
-    }
+    FixpipePrelude<config>(intriParams);
     /*
     make code for scalar quant mode:
     1. copy deq scalar u64 immediate
@@ -592,13 +563,7 @@ __aicore__ inline void FixpipeL0C2GMImpl(
     __gm__ DstT* dst, __cc__ SrcT* src, __cbuf__ uint64_t* cbufWorkspace,
     const FixpipeParamsL300<config.format>& intriParams)
 {
-    // nz2nd/nz2dn need set LOOP3_PARA
-    SetLoop3Para<config>(intriParams);
-    // nz2dn mode need set CHANNEL_PARA extra
-    if constexpr (config.format == CO2Layout::COLUMN_MAJOR) {
-        uint64_t channelPara = static_cast<uint64_t>(intriParams.params.srcNzC0Stride) << 48; // CHANNEL_PARA[63:48]
-        set_channel_para(channelPara);
-    }
+    FixpipePrelude<config>(intriParams);
     /*
     make code for vector quant mode:
     1. generate fixpipeTiling
@@ -693,6 +658,113 @@ __aicore__ inline void FixpipeL0C2UBImpl(
     FixpipeParamsL300<config.format> params;
     TransFixpipeParamsV220ToFixpipeParamsL300(intriParams, params);
     FixpipeL0C2UBImpl<DstT, SrcT, config>(dst, src, cbufWorkspace, params);
+}
+
+/* **************************************************************************************************
+ * Fixpipe                                             *
+ * ************************************************************************************************* */
+__aicore__ inline void SetFixpipeConfigImpl(uint64_t config) { set_fpc(config); }
+
+// SetFixpipePreQuantFlagImpl reuse
+
+__aicore__ inline void SetFixPipeReluAlphaImpl(uint64_t config) { set_relu_alpha(config); }
+
+__aicore__ inline void SetFixpipePostQuantFlagImpl(uint64_t config) { set_quant_post(config); }
+
+// SetFixPipeClipReluImpl reuse
+
+__aicore__ inline void SetFixpipeLoop3ParaImpl(uint64_t config) { set_loop3_para(config); }
+
+__aicore__ inline void SetFixpipeLoop4ParaImpl(uint64_t config) { set_loop4_para(config); }
+
+__aicore__ inline void SetFixpipeChannelParaImpl(uint64_t config) { set_channel_para(config); }
+
+__aicore__ inline void SetFixpipeEltAntiqImpl(uint64_t config) { set_elt_antiq_para(config); }
+
+__aicore__ inline void SetFixPipeAddrImpl(uint64_t config) { set_elt_src_para(config); }
+
+template <typename DstT, typename SrcT, const FixpipeConfig& config>
+__aicore__ inline void FixpipeL0C2L1Impl(
+    __cbuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsArch3003<config.format>& params)
+{
+    static_assert(SupportType<SrcT, half, int32_t>(), "CO1 only support half/int32_t on current device");
+
+    ASCENDC_DEBUG_ASSERT(
+        (config.format != CO2Layout::COLUMN_MAJOR),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "unsupported Fixpipe CO2Layout::COLUMN_MAJOR on current device\n"));
+    constexpr bool nz2ndEn = (config.format == CO2Layout::ROW_MAJOR) ? true : false;
+
+    if constexpr (IsSameType<DstT, int4b_t>::value) {
+        return copy_matrix_cc_to_cbuf_s4(
+            (__cbuf__ void*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    } else {
+        return copy_matrix_cc_to_cbuf(
+            (__cbuf__ DstT*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    }
+}
+
+template <typename DstT, typename SrcT, const FixpipeConfig& config>
+__aicore__ inline void FixpipeL0C2UBImpl(
+    __ubuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsArch3003<config.format>& params)
+{
+    static_assert(SupportType<SrcT, half, int32_t>(), "CO1 only support half/int32_t on current device");
+
+    ASCENDC_DEBUG_ASSERT(
+        (config.format != CO2Layout::COLUMN_MAJOR),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "unsupported Fixpipe CO2Layout::COLUMN_MAJOR on current device\n"));
+    constexpr bool nz2ndEn = (config.format == CO2Layout::ROW_MAJOR) ? true : false;
+
+    if constexpr (IsSameType<DstT, int4b_t>::value) {
+        return copy_matrix_cc_to_ub_s4(
+            (__ubuf__ void*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    } else {
+        return copy_matrix_cc_to_ub(
+            (__ubuf__ DstT*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    }
+}
+
+template <typename DstT, typename SrcT, const FixpipeConfig& config>
+__aicore__ inline void FixpipeL0C2GMImpl(
+    __gm__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsArch3003<config.format>& params)
+{
+    static_assert(SupportType<SrcT, half, int32_t>(), "CO1 only support half/int32_t on current device");
+
+    ASCENDC_DEBUG_ASSERT(
+        (config.format != CO2Layout::COLUMN_MAJOR),
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "unsupported Fixpipe CO2Layout::COLUMN_MAJOR on current device\n"));
+    constexpr bool nz2ndEn = (config.format == CO2Layout::ROW_MAJOR) ? true : false;
+
+    if constexpr (IsSameType<DstT, int4b_t>::value) {
+        return copy_matrix_cc_to_gm_s4(
+            (__gm__ void*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    } else {
+        return copy_matrix_cc_to_gm(
+            (__gm__ DstT*)dst, (__cc__ SrcT*)src, params.sid, params.nSize, params.mSize, params.dstStride,
+            params.srcStride, (uint8_t)params.preClipReluMode, params.unitFlag, (uint64_t)params.quantPre,
+            (uint8_t)params.preReluMode, params.isChannelSplit, nz2ndEn, (uint64_t)params.quantPost,
+            (uint8_t)params.postReluMode, (bool)params.postClipReluMode, params.loopEnhanceEn, params.eltwiseOp,
+            (uint8_t)params.eltwiseAntiqCfg, params.loopEnhanceMergeEn, params.c0PadEn, params.winoPostEn);
+    }
 }
 
 } // namespace AscendC

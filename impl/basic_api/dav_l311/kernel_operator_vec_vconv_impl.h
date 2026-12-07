@@ -647,31 +647,35 @@ __aicore__ inline void GenStoreL0(
         static_cast<uint32_t>(repeatParams.dstRepStride), preg);
 }
 
-template <typename T, typename U, RoundMode roundMode>
-__aicore__ inline void CastIntrinsicsImplVF2(
-    __ubuf__ T* dst, __ubuf__ U* src, const uint64_t mask[], uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+template <typename T, typename U, bool isSetMask>
+__aicore__ inline void GenCastMask(
+    Reg::MaskReg& ldPreg, Reg::MaskReg& exPreg, Reg::MaskReg& stPreg, Reg::MaskReg& dumpPreg, uint32_t sreg)
 {
-    static constexpr Reg::CastTrait castTrait = {
-        Reg::RegLayout::ZERO, Reg::SatMode::SAT, Reg::MaskMergeMode::ZEROING, roundMode};
-    Reg::MaskReg ldPreg;
-    Reg::MaskReg exPreg;
-    Reg::MaskReg stPreg;
-    Reg::MaskReg dumpPreg;
-    Reg::RegTensor<U> srcVreg;
-    Reg::RegTensor<T> dstVreg;
     if constexpr (sizeof(T) == sizeof(U)) {
-        ldPreg = Reg::MoveMask<U>();
+        if constexpr (isSetMask) {
+            ldPreg = Reg::UpdateMask<U>(sreg);
+        } else {
+            ldPreg = Reg::MoveMask<U>();
+        }
         exPreg = ldPreg;
         stPreg = ldPreg;
     } else if constexpr (sizeof(T) < sizeof(U)) {
-        ldPreg = Reg::MoveMask<U>();
+        if constexpr (isSetMask) {
+            ldPreg = Reg::UpdateMask<U>(sreg);
+        } else {
+            ldPreg = Reg::MoveMask<U>();
+        }
         exPreg = ldPreg;
         Reg::MaskPack(stPreg, ldPreg);
         if constexpr ((SupportType<T, int4b_t>() && sizeof(U) == 2) || (sizeof(T) == 1 && sizeof(U) == 4)) {
             Reg::MaskPack(stPreg, stPreg);
         }
     } else if constexpr (sizeof(T) > sizeof(U)) {
-        stPreg = Reg::MoveMask<T>();
+        if constexpr (isSetMask) {
+            stPreg = Reg::UpdateMask<T>(sreg);
+        } else {
+            stPreg = Reg::MoveMask<T>();
+        }
         exPreg = stPreg;
         Reg::MaskPack(ldPreg, stPreg);
         if constexpr ((SupportType<U, int4b_t>() && sizeof(T) == 2) || (sizeof(U) == 1 && sizeof(T) == 4)) {
@@ -683,17 +687,44 @@ __aicore__ inline void CastIntrinsicsImplVF2(
             }
         }
     }
-    for (uint16_t i = 0; i < repeatTime; ++i) {
-        GenLoadL0<T, U>(srcVreg, src, ldPreg, repeatParams);
-        if constexpr (Std::is_same_v<U, int32_t> && Std::is_same_v<T, half>) {
-            Reg::Cast<float, U, castTrait>((Reg::RegTensor<float>&)dstVreg, srcVreg, exPreg);
-            Reg::Cast<T, float, castTrait>(dstVreg, (Reg::RegTensor<float>&)dstVreg, exPreg);
-        } else if constexpr (Std::is_same_v<U, float> && Std::is_same_v<T, float>) {
-            Reg::Truncate<T, roundMode>(dstVreg, srcVreg, exPreg);
-        } else {
-            Reg::Cast<T, U, castTrait>(dstVreg, srcVreg, exPreg);
+}
+
+template <typename T, typename U, RoundMode roundMode, bool hasDeq>
+__aicore__ inline void GenCastL0(
+    __ubuf__ T*& dst, __ubuf__ U*& src, Reg::RegTensor<U>& srcVreg, Reg::RegTensor<T>& dstVreg, Reg::MaskReg& ldPreg,
+    Reg::MaskReg& exPreg, Reg::MaskReg& stPreg, const UnaryRepeatParams& repeatParams)
+{
+    static constexpr Reg::CastTrait castTrait = {
+        Reg::RegLayout::ZERO, Reg::SatMode::SAT, Reg::MaskMergeMode::ZEROING, roundMode};
+    GenLoadL0<T, U>(srcVreg, src, ldPreg, repeatParams);
+    if constexpr (Std::is_same_v<U, int32_t> && Std::is_same_v<T, half>) {
+        Reg::Cast<float, U, castTrait>((Reg::RegTensor<float>&)dstVreg, srcVreg, exPreg);
+        if constexpr (hasDeq) {
+            float deqValueTmp = static_cast<float>(g_deqValue);
+            Reg::Muls((Reg::RegTensor<float>&)dstVreg, (Reg::RegTensor<float>&)dstVreg, deqValueTmp, exPreg);
         }
-        GenStoreL0<T, U>(dst, dstVreg, stPreg, repeatParams);
+        Reg::Cast<T, float, castTrait>(dstVreg, (Reg::RegTensor<float>&)dstVreg, exPreg);
+    } else if constexpr (Std::is_same_v<U, float> && Std::is_same_v<T, float>) {
+        Reg::Truncate<T, roundMode>(dstVreg, srcVreg, exPreg);
+    } else {
+        Reg::Cast<T, U, castTrait>(dstVreg, srcVreg, exPreg);
+    }
+    GenStoreL0<T, U>(dst, dstVreg, stPreg, repeatParams);
+}
+
+template <typename T, typename U, RoundMode roundMode>
+__aicore__ inline void CastIntrinsicsImplVF2(
+    __ubuf__ T* dst, __ubuf__ U* src, const uint64_t mask[], uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+{
+    Reg::MaskReg ldPreg;
+    Reg::MaskReg exPreg;
+    Reg::MaskReg stPreg;
+    Reg::MaskReg dumpPreg;
+    Reg::RegTensor<U> srcVreg;
+    Reg::RegTensor<T> dstVreg;
+    GenCastMask<T, U, false>(ldPreg, exPreg, stPreg, dumpPreg, 0);
+    for (uint16_t i = 0; i < repeatTime; ++i) {
+        GenCastL0<T, U, roundMode, false>(dst, src, srcVreg, dstVreg, ldPreg, exPreg, stPreg, repeatParams);
     }
 }
 
@@ -702,9 +733,6 @@ __aicore__ inline void CastIntrinsicsImplCounterVF(
     __ubuf__ T* dst, __ubuf__ U* src, const uint64_t mask, __ubuf__ uint64_t* maskBuf, uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    static constexpr Reg::CastTrait castTrait = {
-        Reg::RegLayout::ZERO, Reg::SatMode::SAT, Reg::MaskMergeMode::ZEROING, roundMode};
-    uint32_t sreg = static_cast<uint32_t>(mask);
     Reg::MaskReg ldPreg;
     Reg::MaskReg exPreg;
     Reg::MaskReg stPreg;
@@ -726,40 +754,8 @@ __aicore__ inline void CastIntrinsicsImplCounterVF(
     }
     uint16_t newRepeatTimes = CeilDivision(countSreg, oneRepSize);
     for (uint16_t i = 0; i < newRepeatTimes; ++i) {
-        if constexpr (sizeof(T) == sizeof(U)) {
-            ldPreg = Reg::UpdateMask<U>(countSreg);
-            exPreg = ldPreg;
-            stPreg = ldPreg;
-        } else if constexpr (sizeof(T) < sizeof(U)) {
-            ldPreg = Reg::UpdateMask<U>(countSreg);
-            exPreg = ldPreg;
-            Reg::MaskPack(stPreg, ldPreg);
-            if constexpr ((SupportType<T, int4b_t>() && sizeof(U) == 2) || (sizeof(T) == 1 && sizeof(U) == 4)) {
-                Reg::MaskPack(stPreg, stPreg);
-            }
-        } else if constexpr (sizeof(T) > sizeof(U)) {
-            stPreg = Reg::UpdateMask<T>(countSreg);
-            exPreg = stPreg;
-            Reg::MaskPack(ldPreg, stPreg);
-            if constexpr ((SupportType<U, int4b_t>() && sizeof(T) == 2) || (sizeof(U) == 1 && sizeof(T) == 4)) {
-                Reg::MaskPack(ldPreg, ldPreg);
-                if constexpr (SupportType<U, int4b_t>() && sizeof(T) == 2) {
-                    Reg::MaskUnPack(stPreg, ldPreg);
-                    Reg::MaskUnPack(exPreg, stPreg);
-                    Reg::MaskInterleave<uint16_t>(stPreg, dumpPreg, stPreg, stPreg);
-                }
-            }
-        }
-        GenLoadL0<T, U>(srcVreg, src, ldPreg, repeatParams);
-        if constexpr (Std::is_same_v<U, int32_t> && Std::is_same_v<T, half>) {
-            Reg::Cast<float, U, castTrait>((Reg::RegTensor<float>&)dstVreg, srcVreg, exPreg);
-            Reg::Cast<T, float, castTrait>(dstVreg, (Reg::RegTensor<float>&)dstVreg, exPreg);
-        } else if constexpr (Std::is_same_v<U, float> && Std::is_same_v<T, float>) {
-            Reg::Truncate<T, roundMode>(dstVreg, srcVreg, exPreg);
-        } else {
-            Reg::Cast<T, U, castTrait>(dstVreg, srcVreg, exPreg);
-        }
-        GenStoreL0<T, U>(dst, dstVreg, stPreg, repeatParams);
+        GenCastMask<T, U, true>(ldPreg, exPreg, stPreg, dumpPreg, countSreg);
+        GenCastL0<T, U, roundMode, false>(dst, src, srcVreg, dstVreg, ldPreg, exPreg, stPreg, repeatParams);
     }
 }
 
@@ -805,8 +801,6 @@ template <typename T, typename U, RoundMode roundMode, bool isSetMask>
 __aicore__ inline void CastIntrinsicsImplVF1(
     __ubuf__ T* dst, __ubuf__ U* src, const uint64_t mask, uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
 {
-    static constexpr Reg::CastTrait castTrait = {
-        Reg::RegLayout::ZERO, Reg::SatMode::SAT, Reg::MaskMergeMode::ZEROING, roundMode};
     uint32_t sreg = static_cast<uint32_t>(mask);
     Reg::MaskReg ldPreg;
     Reg::MaskReg exPreg;
@@ -814,55 +808,9 @@ __aicore__ inline void CastIntrinsicsImplVF1(
     Reg::MaskReg dumpPreg;
     Reg::RegTensor<U> srcVreg;
     Reg::RegTensor<T> dstVreg;
-    if constexpr (sizeof(T) == sizeof(U)) {
-        if constexpr (isSetMask) {
-            ldPreg = Reg::UpdateMask<U>(sreg);
-        } else {
-            ldPreg = Reg::MoveMask<U>();
-        }
-        exPreg = ldPreg;
-        stPreg = ldPreg;
-    } else if constexpr (sizeof(T) < sizeof(U)) {
-        if constexpr (isSetMask) {
-            ldPreg = Reg::UpdateMask<U>(sreg);
-        } else {
-            ldPreg = Reg::MoveMask<U>();
-        }
-        exPreg = ldPreg;
-        Reg::MaskPack(stPreg, ldPreg);
-        if constexpr ((SupportType<T, int4b_t>() && sizeof(U) == 2) || (sizeof(T) == 1 && sizeof(U) == 4)) {
-            Reg::MaskPack(stPreg, stPreg);
-        }
-    } else if constexpr (sizeof(T) > sizeof(U)) {
-        if constexpr (isSetMask) {
-            stPreg = Reg::UpdateMask<T>(sreg);
-        } else {
-            stPreg = Reg::MoveMask<T>();
-        }
-        exPreg = stPreg;
-        Reg::MaskPack(ldPreg, stPreg);
-        if constexpr ((SupportType<U, int4b_t>() && sizeof(T) == 2) || (sizeof(U) == 1 && sizeof(T) == 4)) {
-            Reg::MaskPack(ldPreg, ldPreg);
-            if constexpr (SupportType<U, int4b_t>() && sizeof(T) == 2) {
-                Reg::MaskUnPack(stPreg, ldPreg);
-                Reg::MaskUnPack(exPreg, stPreg);
-                Reg::MaskInterleave<uint16_t>(stPreg, dumpPreg, stPreg, stPreg);
-            }
-        }
-    }
+    GenCastMask<T, U, isSetMask>(ldPreg, exPreg, stPreg, dumpPreg, sreg);
     for (uint16_t i = 0; i < repeatTime; ++i) {
-        GenLoadL0<T, U>(srcVreg, src, ldPreg, repeatParams);
-        if constexpr (Std::is_same_v<U, int32_t> && Std::is_same_v<T, half>) {
-            Reg::Cast<float, U, castTrait>((Reg::RegTensor<float>&)dstVreg, srcVreg, exPreg);
-            float deqValueTmp = static_cast<float>(g_deqValue);
-            Reg::Muls((Reg::RegTensor<float>&)dstVreg, (Reg::RegTensor<float>&)dstVreg, deqValueTmp, exPreg);
-            Reg::Cast<T, float, castTrait>(dstVreg, (Reg::RegTensor<float>&)dstVreg, exPreg);
-        } else if constexpr (Std::is_same_v<U, float> && Std::is_same_v<T, float>) {
-            Reg::Truncate<T, roundMode>(dstVreg, srcVreg, exPreg);
-        } else {
-            Reg::Cast<T, U, castTrait>(dstVreg, srcVreg, exPreg);
-        }
-        GenStoreL0<T, U>(dst, dstVreg, stPreg, repeatParams);
+        GenCastL0<T, U, roundMode, true>(dst, src, srcVreg, dstVreg, ldPreg, exPreg, stPreg, repeatParams);
     }
 }
 
@@ -1048,6 +996,34 @@ __aicore__ inline void AddReluCastImpl(
     Internal::VecBinaryImplTemplate<func, isSetMask, true>(dst, src0, src1, mask, 0, repeatTime, repeatParams);
 }
 
+template <typename T1, typename T2, bool isAdd, const Reg::CastTrait& castTrait>
+__simd_vf__ inline void AddSubReluCastB64Impl(
+    __ubuf__ T1* dst, __ubuf__ T2* src0, __ubuf__ T2* src1, const uint32_t calCount)
+{
+    constexpr uint32_t sregLower = static_cast<uint32_t>(B64_DATA_NUM_PER_REPEAT * 2);
+    const uint16_t repeatTime = static_cast<uint16_t>(CeilDivision(calCount, sregLower));
+    const T2 scalarValue = 0;
+    uint32_t sreg = static_cast<uint32_t>(calCount);
+    Reg::RegTensor<T1> vDstReg0;
+    Reg::RegTensor<T2, Reg::RegTraitNumTwo> vDstReg1;
+    Reg::RegTensor<T2, Reg::RegTraitNumTwo> vSrcReg0;
+    Reg::RegTensor<T2, Reg::RegTraitNumTwo> vSrcReg1;
+    Reg::MaskReg mask;
+    for (uint16_t i = 0; i < repeatTime; ++i) {
+        mask = Reg::UpdateMask<T2, Reg::RegTraitNumTwo>(sreg);
+        Reg::LoadAlign(vSrcReg0, src0 + i * sregLower);
+        Reg::LoadAlign(vSrcReg1, src1 + i * sregLower);
+        if constexpr (isAdd) {
+            Reg::Add(vDstReg1, vSrcReg0, vSrcReg1, mask);
+        } else {
+            Reg::Sub(vDstReg1, vSrcReg0, vSrcReg1, mask);
+        }
+        Reg::Maxs(vDstReg1, vDstReg1, scalarValue, mask);
+        Reg::Cast<T1, T2, castTrait>(vDstReg0, vDstReg1, mask);
+        Reg::StoreAlign(dst + i * sregLower, vDstReg0, mask);
+    }
+}
+
 // AddReluCast::Level 2
 template <typename T1, typename T2>
 __simd_vf__ inline void AddReluCastImpl(__ubuf__ T1* dst, __ubuf__ T2* src0, __ubuf__ T2* src1, const uint32_t calCount)
@@ -1062,22 +1038,7 @@ __simd_vf__ inline void AddReluCastImpl(__ubuf__ T1* dst, __ubuf__ T2* src0, __u
     uint32_t sreg = static_cast<uint32_t>(calCount);
     const T2 scalarValue = 0;
     if constexpr (sizeof(T2) == 8) {
-        constexpr uint32_t sregLower = static_cast<uint32_t>(B64_DATA_NUM_PER_REPEAT * 2);
-        const uint16_t repeatTime = static_cast<uint16_t>(CeilDivision(calCount, sregLower));
-        Reg::RegTensor<T1> vDstReg0;
-        Reg::RegTensor<T2, Reg::RegTraitNumTwo> vDstReg1;
-        Reg::RegTensor<T2, Reg::RegTraitNumTwo> vSrcReg0;
-        Reg::RegTensor<T2, Reg::RegTraitNumTwo> vSrcReg1;
-        Reg::MaskReg mask;
-        for (uint16_t i = 0; i < repeatTime; ++i) {
-            mask = Reg::UpdateMask<T2, Reg::RegTraitNumTwo>(sreg);
-            Reg::LoadAlign(vSrcReg0, src0 + i * sregLower);
-            Reg::LoadAlign(vSrcReg1, src1 + i * sregLower);
-            Reg::Add(vDstReg1, vSrcReg0, vSrcReg1, mask);
-            Reg::Maxs(vDstReg1, vDstReg1, scalarValue, mask);
-            Reg::Cast<T1, T2, CastParam::AddReluCastTrait>(vDstReg0, vDstReg1, mask);
-            Reg::StoreAlign(dst + i * sregLower, vDstReg0, mask);
-        }
+        AddSubReluCastB64Impl<T1, T2, true, CastParam::AddReluCastTrait>(dst, src0, src1, calCount);
     } else {
         constexpr uint32_t sregLower = static_cast<uint32_t>(GetVecLen() / sizeof(T2));
         const uint16_t repeatTime = static_cast<uint16_t>(CeilDivision(calCount, sregLower));
@@ -1177,22 +1138,7 @@ __simd_vf__ inline void SubReluCastImpl(__ubuf__ T1* dst, __ubuf__ T2* src0, __u
     const T2 scalarValue = 0;
 
     if constexpr (sizeof(T2) == 8) {
-        constexpr uint32_t sregLower = static_cast<uint32_t>(B64_DATA_NUM_PER_REPEAT * 2);
-        const uint16_t repeatTime = static_cast<uint16_t>(CeilDivision(calCount, sregLower));
-        Reg::RegTensor<T1> vDstReg0;
-        Reg::RegTensor<T2, Reg::RegTraitNumTwo> vDstReg1;
-        Reg::RegTensor<T2, Reg::RegTraitNumTwo> vSrcReg0;
-        Reg::RegTensor<T2, Reg::RegTraitNumTwo> vSrcReg1;
-        Reg::MaskReg mask;
-        for (uint16_t i = 0; i < repeatTime; ++i) {
-            mask = Reg::UpdateMask<T2, Reg::RegTraitNumTwo>(sreg);
-            Reg::LoadAlign(vSrcReg0, src0 + i * sregLower);
-            Reg::LoadAlign(vSrcReg1, src1 + i * sregLower);
-            Reg::Sub(vDstReg1, vSrcReg0, vSrcReg1, mask);
-            Reg::Maxs(vDstReg1, vDstReg1, scalarValue, mask);
-            Reg::Cast<T1, T2, CastParam::SubReluCastTrait>(vDstReg0, vDstReg1, mask);
-            Reg::StoreAlign(dst + i * sregLower, vDstReg0, mask);
-        }
+        AddSubReluCastB64Impl<T1, T2, false, CastParam::SubReluCastTrait>(dst, src0, src1, calCount);
     } else {
         const uint32_t repeatStride = static_cast<uint32_t>(GetVecLen() / sizeof(T2));
         const uint16_t repeatTime = static_cast<uint16_t>(CeilDivision(calCount, repeatStride));

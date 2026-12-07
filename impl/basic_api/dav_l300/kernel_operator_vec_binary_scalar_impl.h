@@ -25,56 +25,56 @@
 #include "../../../include/basic_api/kernel_struct_unary.h"
 
 namespace AscendC {
-#define BIT_BY_BIT_FUNC(OP_NAME, DATA_TYPE, dst, src, scalarValue, mask, repeatTimes, repeatParams)            \
-    __VEC_SCOPE__                                                                                              \
-    {                                                                                                          \
-        RegTensor<DATA_TYPE> srcReg, dstReg;                                                                   \
-        MaskReg preg = MovePredicate<DATA_TYPE>();                                                             \
-        uint32_t srcBlkStride = static_cast<uint32_t>(repeatParams.srcBlkStride);                              \
-        uint32_t dstBlkStride = static_cast<uint32_t>(repeatParams.dstBlkStride);                              \
-        uint32_t srcRepStride = static_cast<uint32_t>(repeatParams.srcRepStride);                              \
-        uint32_t dstRepStride = static_cast<uint32_t>(repeatParams.dstRepStride);                              \
-        for (uint16_t i = 0; i < (uint16_t)(repeatTimes); ++i) {                                               \
-            DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(srcReg, src, srcBlkStride, srcRepStride, preg); \
-            OP_NAME(dstReg, srcReg, scalarValue, preg);                                                        \
-            DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(dst, dstReg, dstBlkStride, dstRepStride, preg); \
-        }                                                                                                      \
+#define BIT_BY_BIT_FUNC(OP_NAME, DATA_TYPE, dst, src, scalarValue, mask, repeatTimes, repeatParams)      \
+    __VEC_SCOPE__                                                                                        \
+    {                                                                                                    \
+        RegTensor<DATA_TYPE> srcReg, dstReg;                                                             \
+        MaskReg preg = MovePredicate<DATA_TYPE>();                                                       \
+        uint32_t srcBlkGap = static_cast<uint32_t>(repeatParams.srcBlkStride);                           \
+        uint32_t dstBlkGap = static_cast<uint32_t>(repeatParams.dstBlkStride);                           \
+        uint32_t srcRepGap = static_cast<uint32_t>(repeatParams.srcRepStride);                           \
+        uint32_t dstRepGap = static_cast<uint32_t>(repeatParams.dstRepStride);                           \
+        for (uint16_t repIdx = 0; repIdx < (uint16_t)(repeatTimes); ++repIdx) {                          \
+            DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(srcReg, src, srcBlkGap, srcRepGap, preg); \
+            OP_NAME(dstReg, srcReg, scalarValue, preg);                                                  \
+            DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(dst, dstReg, dstBlkGap, dstRepGap, preg); \
+        }                                                                                                \
     }
 
-#define CONTINUOUS_MODE_FUNC(OP_NAME, DATA_TYPE, dst, src, scalarValue, mask, repeatTimes, repeatParams)       \
-    __VEC_SCOPE__                                                                                              \
-    {                                                                                                          \
-        RegTensor<DATA_TYPE> srcReg, dstReg;                                                                   \
-        uint32_t sreg = (uint32_t)(mask);                                                                      \
-        MaskReg preg = CreatePredicate<DATA_TYPE>(sreg);                                                       \
-        uint32_t srcBlkStride = static_cast<uint32_t>(repeatParams.srcBlkStride);                              \
-        uint32_t dstBlkStride = static_cast<uint32_t>(repeatParams.dstBlkStride);                              \
-        uint32_t srcRepStride = static_cast<uint32_t>(repeatParams.srcRepStride);                              \
-        uint32_t dstRepStride = static_cast<uint32_t>(repeatParams.dstRepStride);                              \
-        for (uint16_t i = 0; i < (uint16_t)(repeatTimes); ++i) {                                               \
-            DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(srcReg, src, srcBlkStride, srcRepStride, preg); \
-            OP_NAME(dstReg, srcReg, scalarValue, preg);                                                        \
-            DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(dst, dstReg, dstBlkStride, dstRepStride, preg); \
-        }                                                                                                      \
+#define CONTINUOUS_MODE_FUNC(OP_NAME, DATA_TYPE, dst, src, scalarValue, mask, repeatTimes, repeatParams)   \
+    __VEC_SCOPE__                                                                                          \
+    {                                                                                                      \
+        RegTensor<DATA_TYPE> srcReg, dstReg;                                                               \
+        uint32_t sreg = (uint32_t)(mask);                                                                  \
+        MaskReg preg = CreatePredicate<DATA_TYPE>(sreg);                                                   \
+        uint32_t srcBlkStep = static_cast<uint32_t>(repeatParams.srcBlkStride);                            \
+        uint32_t dstBlkStep = static_cast<uint32_t>(repeatParams.dstBlkStride);                            \
+        uint32_t srcRepStep = static_cast<uint32_t>(repeatParams.srcRepStride);                            \
+        uint32_t dstRepStep = static_cast<uint32_t>(repeatParams.dstRepStride);                            \
+        for (uint16_t i = 0; i < (uint16_t)(repeatTimes); ++i) {                                           \
+            DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(srcReg, src, srcBlkStep, srcRepStep, preg); \
+            OP_NAME(dstReg, srcReg, scalarValue, preg);                                                    \
+            DataCopy<DATA_TYPE, PostLiteral::POST_MODE_UPDATE>(dst, dstReg, dstBlkStep, dstRepStep, preg); \
+        }                                                                                                  \
     }
 
 // for Level 0 bit-by-bit mode binary scalar op
-#define BINARY_SCALAR_OP_LEVEL0_BIT_BY_BIT_MODE_IMPL_NOT_SUPPORT(FUNC_NAME)                                 \
-    template <typename T, bool isSetMask = true>                                                            \
-    __aicore__ inline void FUNC_NAME(                                                                       \
-        __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[2], const uint8_t repeatTimes, \
-        const UnaryRepeatParams& repeatParams)                                                              \
-    {                                                                                                       \
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });        \
+#define BINARY_SCALAR_OP_LEVEL0_BIT_BY_BIT_MODE_IMPL_NOT_SUPPORT(FUNC_NAME)                                     \
+    template <typename T, bool isSetMask = true>                                                                \
+    __aicore__ inline void FUNC_NAME(                                                                           \
+        __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[2], const uint8_t repeatTimes,     \
+        const UnaryRepeatParams& repeatParams)                                                                  \
+    {                                                                                                           \
+        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "bit-by-bit scalar: data type is not supported!"); }); \
     }
 
-#define BINARY_SCALAR_OP_SHIFTRIGHT_LEVEL0_BIT_BY_BIT_MODE_IMPL_NOT_SUPPORT(FUNC_NAME)                      \
-    template <typename T, bool isSetMask = true>                                                            \
-    __aicore__ inline void FUNC_NAME(                                                                       \
-        __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[2], const uint8_t repeatTimes, \
-        const UnaryRepeatParams& repeatParams, bool roundEn = false)                                        \
-    {                                                                                                       \
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });        \
+#define BINARY_SCALAR_OP_SHIFTRIGHT_LEVEL0_BIT_BY_BIT_MODE_IMPL_NOT_SUPPORT(FUNC_NAME)                              \
+    template <typename T, bool isSetMask = true>                                                                    \
+    __aicore__ inline void FUNC_NAME(                                                                               \
+        __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[2], const uint8_t repeatTimes,         \
+        const UnaryRepeatParams& repeatParams, bool roundEn = false)                                                \
+    {                                                                                                               \
+        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "shiftright bit-by-bit: data type is not supported!"); }); \
     }
 
 #define BINARY_SCALAR_OP_LEVEL0_BIT_BY_BIT_MODE_IMPL(FUNC_NAME, OP_NAME, DATA_TYPE)                      \
@@ -96,28 +96,28 @@ namespace AscendC {
         const uint8_t repeatTimes, const UnaryRepeatParams& repeatParams, bool roundEn)                  \
     {                                                                                                    \
         if constexpr (isSetMask) {                                                                       \
-            SetVectorMask<DATA_TYPE>(mask[1], mask[0]);                                                  \
+            SetVectorMask<DATA_TYPE>(mask[1], mask[0])                                                   \
         }                                                                                                \
-        BIT_BY_BIT_FUNC(OP_NAME, DATA_TYPE, dst, src, scalarValue, mask, repeatTimes, repeatParams);     \
+        BIT_BY_BIT_FUNC(OP_NAME, DATA_TYPE, dst, src, scalarValue, mask, repeatTimes, repeatParams)      \
     }
 
 // for Level 0 continuous mode binary scalar op
-#define BINARY_SCALAR_OP_LEVEL0_CONTINUOUS_MODE_IMPL_NOT_SUPPORT(FUNC_NAME)                              \
-    template <typename T, bool isSetMask = true>                                                         \
-    __aicore__ inline void FUNC_NAME(                                                                    \
-        __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTimes, \
-        const UnaryRepeatParams& repeatParams)                                                           \
-    {                                                                                                    \
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });     \
+#define BINARY_SCALAR_OP_LEVEL0_CONTINUOUS_MODE_IMPL_NOT_SUPPORT(FUNC_NAME)                                     \
+    template <typename T, bool isSetMask = true>                                                                \
+    __aicore__ inline void FUNC_NAME(                                                                           \
+        __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTimes,        \
+        const UnaryRepeatParams& repeatParams)                                                                  \
+    {                                                                                                           \
+        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "continuous scalar: data type is not supported!"); }); \
     }
 
-#define BINARY_SCALAR_OP_SHIFTRIGHT_LEVEL0_CONTINUOUS_MODE_IMPL_NOT_SUPPORT(FUNC_NAME)                   \
-    template <typename T, bool isSetMask = true>                                                         \
-    __aicore__ inline void FUNC_NAME(                                                                    \
-        __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTimes, \
-        const UnaryRepeatParams& repeatParams, bool roundEn = false)                                     \
-    {                                                                                                    \
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });     \
+#define BINARY_SCALAR_OP_SHIFTRIGHT_LEVEL0_CONTINUOUS_MODE_IMPL_NOT_SUPPORT(FUNC_NAME)                              \
+    template <typename T, bool isSetMask = true>                                                                    \
+    __aicore__ inline void FUNC_NAME(                                                                               \
+        __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTimes,            \
+        const UnaryRepeatParams& repeatParams, bool roundEn = false)                                                \
+    {                                                                                                               \
+        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "shiftright continuous: data type is not supported!"); }); \
     }
 
 #define BINARY_SCALAR_OP_LEVEL0_CONTINUOUS_MODE_IMPL(FUNC_NAME, OP_NAME, DATA_TYPE)                      \
@@ -139,11 +139,11 @@ namespace AscendC {
     }
 
 // for Level 2 binary scalar op
-#define BINARY_SCALAR_OP_LEVEL2_IMPL_NOT_SUPPORT(FUNC_NAME)                                                    \
-    template <typename T, bool isSetMask>                                                                      \
-    __aicore__ inline void FUNC_NAME(__ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const int32_t& calCount) \
-    {                                                                                                          \
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });           \
+#define BINARY_SCALAR_OP_LEVEL2_IMPL_NOT_SUPPORT(FUNC_NAME)                                                        \
+    template <typename T, bool isSetMask>                                                                          \
+    __aicore__ inline void FUNC_NAME(__ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const int32_t& calCount)     \
+    {                                                                                                              \
+        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "level2 binary scalar: data type is not supported!"); }); \
     }
 
 #define BINARY_SCALAR_OP_LEVEL2_IMPL(FUNC_NAME, OP_NAME, DATA_TYPE)                                       \
@@ -201,27 +201,29 @@ __simd_vf__ inline void VecBinaryScalarLevel0VFImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const BasicAPIMaskStruct maskArrayStruct, const uint64_t maskCount,
     const uint8_t repeatTime, const UnaryRepeatParams repeatParams, __ubuf__ uint64_t* maskBuf)
 {
-    uint32_t count =
+    uint32_t scalarCount =
         VecMicroGetCount<isSetMask, isNormalMode, isMaskBitMode>(maskArrayStruct.maskArray, maskCount, maskBuf);
-    uint16_t newRepeatTimes = 0;
-    newRepeatTimes = VecMicroGetRepeatTimes<T, isNormalMode>(count, repeatTime);
-    Reg::MaskReg maskReg;
+    uint16_t scalarRepeatTimes = 0;
+    scalarRepeatTimes = VecMicroGetRepeatTimes<T, isNormalMode>(scalarCount, repeatTime);
+    Reg::MaskReg maskRegScalar;
     if constexpr (isNormalMode) {
-        maskReg = VecMicroGetMaskReg<T, isSetMask, isNormalMode, isMaskBitMode>(maskBuf, count);
+        maskRegScalar = VecMicroGetMaskReg<T, isSetMask, isNormalMode, isMaskBitMode>(maskBuf, scalarCount);
     }
-    constexpr uint8_t ElePerBlkT = GetDataBlockSizeInBytes() / sizeof(T);
-    for (uint16_t index = 0; index < newRepeatTimes; ++index) {
+    constexpr uint8_t elemPerBlkScalar = GetDataBlockSizeInBytes() / sizeof(T);
+    for (uint16_t scalarIdx = 0; scalarIdx < scalarRepeatTimes; ++scalarIdx) {
         if constexpr (!isNormalMode) {
-            maskReg = VecMicroGetMaskReg<T, isSetMask, isNormalMode, isMaskBitMode>(maskBuf, count);
+            maskRegScalar = VecMicroGetMaskReg<T, isSetMask, isNormalMode, isMaskBitMode>(maskBuf, scalarCount);
         }
-        Reg::RegTensor<T> dstVreg;
-        Reg::RegTensor<T> srcVreg;
+        Reg::RegTensor<T> dstVRegScalar;
+        Reg::RegTensor<T> srcVRegScalar;
         Reg::LocalMemBar<Reg::MemType::VEC_STORE, Reg::MemType::VEC_LOAD>();
         Reg::DataCopy<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(
-            srcVreg, src + index * repeatParams.srcRepStride * ElePerBlkT, repeatParams.srcBlkStride, maskReg);
-        func(dstVreg, srcVreg, scalarValue, maskReg);
+            srcVRegScalar, src + scalarIdx * repeatParams.srcRepStride * elemPerBlkScalar, repeatParams.srcBlkStride,
+            maskRegScalar);
+        func(dstVRegScalar, srcVRegScalar, scalarValue, maskRegScalar);
         Reg::DataCopy<T, Reg::DataCopyMode::DATA_BLOCK_COPY>(
-            dst + index * repeatParams.dstRepStride * ElePerBlkT, dstVreg, repeatParams.dstBlkStride, maskReg);
+            dst + scalarIdx * repeatParams.dstRepStride * elemPerBlkScalar, dstVRegScalar, repeatParams.dstBlkStride,
+            maskRegScalar);
     }
 }
 
@@ -231,49 +233,51 @@ __aicore__ inline void VecBinaryScalarLevel0Template(
     const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
 {
     if constexpr (isMaskBitMode) {
-        ASCENDC_ASSERT(maskCount == 0, "maskCount must be 0 when isMaskBitMode is true.");
+        ASCENDC_ASSERT(maskCount == 0, "maskCount should be 0 in bit mask mode.");
     } else {
-        ASCENDC_ASSERT(maskArray == nullptr, "maskArray must be nullptr when isMaskBitMode is false.");
+        ASCENDC_ASSERT(maskArray == nullptr, "maskArray pointer should be null in normal mask mode.");
     }
-    __ubuf__ uint64_t* maskBuf = nullptr;
-    uint16_t maskArraySize = (maskArray == nullptr) ? 0 : MASK_ARRAY_SIZE;
-    BasicAPIMaskStruct maskArrayStruct;
-    for (uint16_t i = 0; i < maskArraySize; i++) {
-        maskArrayStruct.maskArray[i] = maskArray[i];
+    __ubuf__ uint64_t* maskBufScalar = nullptr;
+    uint16_t maskScalarSz = (maskArray == nullptr) ? 0 : MASK_ARRAY_SIZE;
+    BasicAPIMaskStruct maskArrScalar;
+    for (uint16_t arrIdx = 0; arrIdx < maskScalarSz; arrIdx++) {
+        maskArrScalar.maskArray[arrIdx] = maskArray[arrIdx];
     }
     if (Internal::IsCounterMode()) {
         if constexpr (!isSetMask) {
-            maskBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2); // maskReg 256bit PK-> 128bit
+            maskBufScalar =
+                AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2); // maskReg 256bit PK-> 128bit
         }
         VecBinaryScalarLevel0VFImpl<func, isSetMask, isMaskBitMode, false, T>(
-            dst, src, scalarValue, maskArrayStruct, maskCount, repeatTime, repeatParams, maskBuf);
+            dst, src, scalarValue, maskArrScalar, maskCount, repeatTime, repeatParams, maskBufScalar);
         if constexpr (!isSetMask) {
-            AscendCUtils::FreeTemporaryBuffer<uint64_t>(maskBuf);
+            AscendCUtils::FreeTemporaryBuffer<uint64_t>(maskBufScalar);
         };
     } else {
         if constexpr (isMaskBitMode) {
             if constexpr (SupportBytes<T, 1>()) {
-                ASCENDC_ASSERT(isSetMask, "mask must be set when sizeof(T) is 1.");
-                auto eventIDV2S = GetTPipePtr()->FetchEventID(HardEvent::V_S);
-                SetFlag<HardEvent::V_S>(eventIDV2S);
-                WaitFlag<HardEvent::V_S>(eventIDV2S);
-                maskBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 4);
-                maskBuf[0] = maskArray[0];
-                maskBuf[1] = maskArray[1];
-                maskBuf[2] = maskArray[2];
-                maskBuf[3] = maskArray[3];
-                auto eventIDS2V = GetTPipePtr()->FetchEventID(HardEvent::S_V);
-                SetFlag<HardEvent::S_V>(eventIDS2V);
-                WaitFlag<HardEvent::S_V>(eventIDS2V);
+                ASCENDC_ASSERT(
+                    isSetMask, "When element size is 1 byte, the mask parameter must be explicitly configured.");
+                auto evtIDV2S = GetTPipePtr()->FetchEventID(HardEvent::V_S);
+                SetFlag<HardEvent::V_S>(evtIDV2S);
+                WaitFlag<HardEvent::V_S>(evtIDV2S);
+                maskBufScalar = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 4);
+                maskBufScalar[0] = maskArray[0];
+                maskBufScalar[1] = maskArray[1];
+                maskBufScalar[2] = maskArray[2];
+                maskBufScalar[3] = maskArray[3];
+                auto evtIDS2V = GetTPipePtr()->FetchEventID(HardEvent::S_V);
+                SetFlag<HardEvent::S_V>(evtIDS2V);
+                WaitFlag<HardEvent::S_V>(evtIDS2V);
             } else if constexpr (isSetMask) {
                 SetVectorMask<T>(maskArray[1], maskArray[0]); // set mask to SPR.MASK, movp in VF
             }
         }
-        // when isSetMask is false, normal mode, maskBuf = nullptr, not support B8
+        // when isSetMask is false, normal mode, maskBufScalar = nullptr, not support B8
         VecBinaryScalarLevel0VFImpl<func, isSetMask, isMaskBitMode, true, T>(
-            dst, src, scalarValue, maskArrayStruct, maskCount, repeatTime, repeatParams, maskBuf);
+            dst, src, scalarValue, maskArrScalar, maskCount, repeatTime, repeatParams, maskBufScalar);
         if constexpr (isMaskBitMode && SupportBytes<T, 1>()) {
-            AscendC::AscendCUtils::FreeTemporaryBuffer<uint64_t>(maskBuf);
+            AscendC::AscendCUtils::FreeTemporaryBuffer<uint64_t>(maskBufScalar);
         }
     }
 }
@@ -328,28 +332,28 @@ __aicore__ inline void VecBinaryScalarLevel0Template(
     } else {
         ASCENDC_ASSERT(maskArray == nullptr, "maskArray must be nullptr when isMaskBitMode is false.");
     }
-    __ubuf__ uint64_t* maskBuf = nullptr;
-    uint16_t maskArraySize = (maskArray == nullptr) ? 0 : MASK_ARRAY_SIZE;
-    BasicAPIMaskStruct maskArrayStruct;
-    for (uint16_t i = 0; i < maskArraySize; i++) {
-        maskArrayStruct.maskArray[i] = maskArray[i];
+    __ubuf__ uint64_t* maskBuffer = nullptr;
+    uint16_t maskArrSize = (maskArray == nullptr) ? 0 : MASK_ARRAY_SIZE;
+    BasicAPIMaskStruct maskStruct;
+    for (uint16_t loopIdx = 0; loopIdx < maskArrSize; loopIdx++) {
+        maskStruct.maskArray[loopIdx] = maskArray[loopIdx];
     }
     if (Internal::IsCounterMode()) {
         if constexpr (!isSetMask) {
-            maskBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2); // maskReg 256bit PK-> 128bit
+            maskBuffer = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2); // maskReg 256bit PK-> 128bit
         }
         VecBinaryScalarLevel0VFImpl<func, isSetMask, isMaskBitMode, false, T, pattern, scalarIdx>(
-            dst, src0, src1, maskArrayStruct, maskCount, repeatTime, repeatParams, maskBuf);
+            dst, src0, src1, maskStruct, maskCount, repeatTime, repeatParams, maskBuffer);
         if constexpr (!isSetMask) {
-            AscendCUtils::FreeTemporaryBuffer<uint64_t>(maskBuf);
+            AscendCUtils::FreeTemporaryBuffer<uint64_t>(maskBuffer);
         };
     } else {
         if constexpr (isMaskBitMode && isSetMask) {
             SetVectorMask<T>(maskArray[1], maskArray[0]); // set mask to SPR.MASK, movp in VF
         }
-        // when isSetMask is false, normal mode, maskBuf = nullptr, not support B8
+        // when isSetMask is false, normal mode, maskBuffer = nullptr, not support B8
         VecBinaryScalarLevel0VFImpl<func, isSetMask, isMaskBitMode, true, T, pattern, scalarIdx>(
-            dst, src0, src1, maskArrayStruct, maskCount, repeatTime, repeatParams, maskBuf);
+            dst, src0, src1, maskStruct, maskCount, repeatTime, repeatParams, maskBuffer);
     }
 }
 } // namespace Internal

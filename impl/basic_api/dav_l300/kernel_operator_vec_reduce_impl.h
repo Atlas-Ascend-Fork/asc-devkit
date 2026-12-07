@@ -199,40 +199,40 @@ __aicore__ inline void ReduceTemplate(
 {
     constexpr uint32_t ONE_BLK_ELEMENT_NUM = GetDataBlockSizeInBytes() / sizeof(T);
     bool isCounterMode = Internal::IsCounterMode();
-    __ubuf__ uint64_t* maskBuf = nullptr;
+    __ubuf__ uint64_t* maskBuff = nullptr;
     if (isCounterMode) {
         if constexpr (!isSetMask) {
-            maskBuf = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2);
+            maskBuff = AscendCUtils::GetTemporaryBufferAddr<uint64_t>(TMP_UB_OFFSET, 2);
         }
         if (dstRepStride == 0 && repeat > 0) {
             uint32_t srcStrideOffset = srcRepStride * ONE_BLK_ELEMENT_NUM;
             __ubuf__ T* newSrc = src + srcStrideOffset * (repeat - 1);
             ReduceUnalignCall<isSetMask, isBitMask, true, true, func, T, U>(
-                dst, newSrc, 1, oneRepOffset, 0, srcBlkStride, srcRepStride, maskReg, maskBuf);
+                dst, newSrc, 1, oneRepOffset, 0, srcBlkStride, srcRepStride, maskReg, maskBuff);
         } else if (dstRepStride == 1 && repeat > 0) {
             ReduceUnalignCall<isSetMask, isBitMask, true, false, func, T, U>(
-                dst, src, repeat, oneRepOffset, 0, srcBlkStride, srcRepStride, maskReg, maskBuf);
+                dst, src, repeat, oneRepOffset, 0, srcBlkStride, srcRepStride, maskReg, maskBuff);
         } else {
             uint32_t dstRepOffsetPost = oneRepOffset * (dstRepStride - 1);
             ReduceUnalignCall<isSetMask, isBitMask, true, true, func, T, U>(
-                dst, src, repeat, oneRepOffset, dstRepOffsetPost, srcBlkStride, srcRepStride, maskReg, maskBuf);
+                dst, src, repeat, oneRepOffset, dstRepOffsetPost, srcBlkStride, srcRepStride, maskReg, maskBuff);
         }
         if constexpr (!isSetMask) {
-            AscendCUtils::FreeTemporaryBuffer<uint64_t>(maskBuf);
+            AscendCUtils::FreeTemporaryBuffer<uint64_t>(maskBuff);
         }
     } else {
         if (dstRepStride == 0 && repeat > 0) {
             uint32_t srcStrideOffset = srcRepStride * ONE_BLK_ELEMENT_NUM;
             __ubuf__ T* newSrc = src + srcStrideOffset * (repeat - 1);
             ReduceUnalignCall<isSetMask, isBitMask, false, true, func, T, U>(
-                dst, newSrc, 1, oneRepOffset, 0, srcBlkStride, srcRepStride, maskReg, maskBuf);
+                dst, newSrc, 1, oneRepOffset, 0, srcBlkStride, srcRepStride, maskReg, maskBuff);
         } else if (dstRepStride == 1 && repeat > 0) {
             ReduceUnalignCall<isSetMask, isBitMask, false, false, func, T, U>(
-                dst, src, repeat, oneRepOffset, 0, srcBlkStride, srcRepStride, maskReg, maskBuf);
+                dst, src, repeat, oneRepOffset, 0, srcBlkStride, srcRepStride, maskReg, maskBuff);
         } else {
             uint32_t dstRepOffsetPost = oneRepOffset * (dstRepStride - 1);
             ReduceUnalignCall<isSetMask, isBitMask, false, true, func, T, U>(
-                dst, src, repeat, oneRepOffset, dstRepOffsetPost, srcBlkStride, srcRepStride, maskReg, maskBuf);
+                dst, src, repeat, oneRepOffset, dstRepOffsetPost, srcBlkStride, srcRepStride, maskReg, maskBuff);
         }
     }
 }
@@ -413,8 +413,8 @@ __aicore__ inline void WholeReduceMaxImpl(
         (order == ReduceOrder::ORDER_VALUE_INDEX || order == ReduceOrder::ORDER_INDEX_VALUE) ? 2 : 1;
 
     // save the src address and count for GetReduceMaxMinCountImpl
-    LocalTensor<uint64_t> popBuffer;
-    const bool ret = PopStackBuffer<uint64_t, TPosition::LCM>(popBuffer);
+    LocalTensor<uint64_t> popBuf;
+    const bool ret = PopStackBuffer<uint64_t, TPosition::LCM>(popBuf);
     // 124 indicating this is a max call, this value also works as a parity for GetReduceMaxMinCountImpl
     uint16_t maxMinParity = 124;
     // similarly, 110 indicating this is a bitwise mask
@@ -424,12 +424,12 @@ __aicore__ inline void WholeReduceMaxImpl(
     packed_value |= (static_cast<uint64_t>(bitNonbitParity) << 32);
     packed_value |= (static_cast<uint64_t>(isSetMask) << 16);
     packed_value |= static_cast<uint64_t>(repeat);
-    popBuffer.SetValue(0, packed_value);
-    popBuffer.SetValue(1, reinterpret_cast<uint64_t>(srcLocal));
-    popBuffer.SetValue(2, (static_cast<uint64_t>(srcRepStride) << 32) | srcBlkStride);
-    popBuffer.SetValue(3, mask[0]);
+    popBuf.SetValue(0, packed_value);
+    popBuf.SetValue(1, reinterpret_cast<uint64_t>(srcLocal));
+    popBuf.SetValue(2, (static_cast<uint64_t>(srcRepStride) << 32) | srcBlkStride);
+    popBuf.SetValue(3, mask[0]);
     if constexpr (sizeof(T) == 2) {
-        popBuffer.SetValue(4, mask[1]);
+        popBuf.SetValue(4, mask[1]);
     }
     ReduceTemplate<isSetMask, true, Reg::ReduceMax<T, Reg::MaskMergeMode::ZEROING, Reg::RegTensor<T>>>(
         dstLocal, srcLocal, repeat, dstRepStride, oneRepOffset, srcBlkStride, srcRepStride, mask[0], order);
@@ -449,8 +449,8 @@ __aicore__ inline void WholeReduceMaxImpl(
         (order == ReduceOrder::ORDER_VALUE_INDEX || order == ReduceOrder::ORDER_INDEX_VALUE) ? 2 : 1;
 
     // save the src address and count for GetReduceMaxMinCountImpl
-    LocalTensor<uint64_t> popBuffer;
-    const bool ret = PopStackBuffer<uint64_t, TPosition::LCM>(popBuffer);
+    LocalTensor<uint64_t> popBuff;
+    const bool ret = PopStackBuffer<uint64_t, TPosition::LCM>(popBuff);
     // 124 indicating this is a max call, this value also works as a parity for GetReduceMaxMinCountImpl
     uint32_t maxMinParity = 124;
     // similarly, 111 indicating this is a continuous mask
@@ -460,10 +460,10 @@ __aicore__ inline void WholeReduceMaxImpl(
     packed_value |= (static_cast<uint64_t>(bitNonbitParity) << 32);
     packed_value |= (static_cast<uint64_t>(isSetMask) << 16);
     packed_value |= static_cast<uint64_t>(repeat);
-    popBuffer.SetValue(0, packed_value);
-    popBuffer.SetValue(1, reinterpret_cast<uint64_t>(srcLocal));
-    popBuffer.SetValue(2, (static_cast<uint64_t>(srcRepStride) << 32) | srcBlkStride);
-    popBuffer.SetValue(3, static_cast<uint64_t>(mask));
+    popBuff.SetValue(0, packed_value);
+    popBuff.SetValue(1, reinterpret_cast<uint64_t>(srcLocal));
+    popBuff.SetValue(2, (static_cast<uint64_t>(srcRepStride) << 32) | srcBlkStride);
+    popBuff.SetValue(3, static_cast<uint64_t>(mask));
 
     ReduceTemplate<isSetMask, false, Reg::ReduceMax<T, Reg::MaskMergeMode::ZEROING, Reg::RegTensor<T>>>(
         dstLocal, srcLocal, repeat, dstRepStride, oneRepOffset, srcBlkStride, srcRepStride, maskReg, order);
