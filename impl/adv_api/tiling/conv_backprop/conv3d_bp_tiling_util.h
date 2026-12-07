@@ -116,7 +116,7 @@ const int32_t K_NUM_TWO = 2;
 #define CUBE_INNER_ERR_REPORT(op_name, err_msg, ...)                                                     \
     do {                                                                                                 \
         OP_LOGE_WITHOUT_REPORT(op_name, err_msg, ##__VA_ARGS__);                                         \
-        REPORT_INNER_ERROR("E69999", "op[%s], " err_msg, get_cstr(get_op_info(op_name)), ##__VA_ARGS__); \
+        REPORT_INNER_ERROR("EZ9999", "op[%s], " err_msg, get_cstr(get_op_info(op_name)), ##__VA_ARGS__); \
     } while (0)
 
 /**
