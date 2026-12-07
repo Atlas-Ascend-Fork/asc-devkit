@@ -36,4 +36,4 @@
 -   **[SIMD算子性能优化](simd_operator_optimization/simd_operator_optimization.md)**：介绍性能优化的手段。目的是让开发者结合算子性能瓶颈点，开展性能优化工作。将主要的优化建议分成搬运优化、内存优化、API使用优化、流水优化以及Tiling优化。有一些优化建议是对上述分类的综合体现，则写在了相关性比较大的章节。这些建议按优先级进行分类，优先级是综合考虑性能效果及其范围来设定：为大多数Ascend C算子带来性能收益的建议具有最高优先级，而仅影响特定情况的手段被给予较低优先级。开发者不必熟悉所有优化手段，可以根据分析得到的算子性能瓶颈，获取对应的优化手段，逐渐了解优化策略全貌。
 -   **[SIMD与SIMT混合算子性能优化](simd_simt_hybrid_optimization/simd_simt_hybrid_optimization.md)**：介绍SIMD与SIMT混合编程场景的性能优化建议。包括内存访问优化、计算优化等。
 -   **[SIMT算子性能优化](simt_operator_optimization/simt_operator_optimization.md)**：介绍SIMT算子的性能优化建议，当前包含内存访问和执行配置两类优化内容。
--   **[优秀实践](best_practices/best_practices.md)**：介绍算子性能优化的优秀实践案例。目的是让开发者结合实例更深入的理解上文内容，同时参考其中的优化手段和优化思路，完成算子的性能优化，实现从理论到实践的过渡。
+-   **[优秀实践](best_practices/best_practices.md)**：介绍算子性能优化的优秀实践案例。目的是让开发者结合实例更深入地理解上文内容，同时参考其中的优化手段和优化思路，完成算子的性能优化，实现从理论到实践的过渡。

@@ -9,7 +9,7 @@
 -   减少不必要的TilingData结构变量；
 -   根据Tiling的数据范围选择合适的变量类型；
 -   合理排布TilingData结构；
--   TilingData整体结构要求8字节补齐。
+-   TilingData整体结构要求8字节对齐。
 
 【反例】
 
@@ -92,4 +92,3 @@ BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint32_t, alignNum);
 END_TILING_DATA_DEF;
 ```
-

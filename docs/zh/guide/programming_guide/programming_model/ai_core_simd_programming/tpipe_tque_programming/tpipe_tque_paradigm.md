@@ -14,6 +14,7 @@
 <img src="../../../../figures/pipe_parallel.png" alt="流水线并行示意图" width="920px" height="201px">
 
 结合上一章的阐述可总结出：Ascend C流水线体系由两大核心模块共同支撑：
+
 - **[TPipe](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/TPipe.md)** 资源管理器：统一管理系统内存资源和用于同步的事件等；
 - **[TQue](../../../../../api/SIMD-API/basic_api/resource_management/TQue/TQue.md)** 队列：完成Stage任务之间的同步和通信。
 

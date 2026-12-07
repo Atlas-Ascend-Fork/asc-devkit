@@ -52,7 +52,7 @@
 
     **场景二：ureg不为空**
 
-    -   执行**StoreUnalign**，此时ureg内有有效数据，系统将ureg中UB地址32 \~ dstAddr对应的数据与srcReg中UB地址dstAddr \~ 288对应的数据进行拼接，结果写入UB地址dstAddr。同步将srcReg中对应UB地址288 \~ 320的数据缓存至ureg。连续非对齐搬出时，由于当ureg不为空时，下一次非对齐搬出会读本次非对齐搬出缓存至ureg中数据，所以本次搬出不需调用StoreUnalignPost，只需在搬出后调用一次StoreUnalignPost，从而实现非对齐搬出的性能优化。
+    -   执行**StoreUnalign**，此时ureg内有有效数据，系统将ureg中UB地址32 \~ dstAddr对应的数据与srcReg中UB地址dstAddr \~ 288对应的数据进行拼接，结果写入UB地址dstAddr。同步将srcReg中对应UB地址288 \~ 320的数据缓存至ureg。连续非对齐搬出时，由于ureg不为空时，下一次非对齐搬出会读本次非对齐搬出缓存至ureg中数据，所以本次搬出不需调用StoreUnalignPost，只需在搬出后调用一次StoreUnalignPost，从而实现非对齐搬出的性能优化。
     -   执行**StoreUnalignPost**进行非对齐搬出后处理。将ureg中缓存的UB地址288 \~ 320对应的有效数据写入UB。
 
     **图3**  非对齐数据搬出（ureg不为空）    
@@ -102,7 +102,6 @@
 
 > [!NOTE] 说明
 > C API实现部分仅适用于Ascend 950PR&950DT系列产品。
-
 
 ### C API
 

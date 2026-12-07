@@ -459,7 +459,7 @@ __ubuf__ int * __gm__ ptr;
 
 | 常量名 | 取值 | 功能 |
 |--------|------|------|
-| constexpr int32_t g_coreType | AscendC::AIC<br>AscendC::AIV | 常量值由框架自动设置，AIC核下，配置为AscendC::AIC，AIV核下，配置为AscendC::AIV。可以通过对该常量值的判断，来实现了AIV与AIC核代码的区分和隔离。功能等同于直接使用ASCEND_IS_AIV、ASCEND_IS_AIC。 |
+| constexpr int32_t g_coreType | AscendC::AIC<br>AscendC::AIV | 常量值由框架自动设置，AIC核下，配置为AscendC::AIC，AIV核下，配置为AscendC::AIV。可以通过对该常量值的判断，来实现AIV与AIC核代码的区分和隔离。功能等同于直接使用ASCEND_IS_AIV、ASCEND_IS_AIC。 |
 | constexpr uint64_t ASC_UB_SIZE | 取值由当前AI处理器决定，若该AI处理器不存在这块空间，则默认配置为0。 | 表示当前AI处理器架构下UB的容量，可用于编译期获取UB资源大小。 |
 | constexpr uint64_t ASC_L1_SIZE | 取值由当前AI处理器决定，若该AI处理器不存在这块空间，则默认配置为0。 | 表示当前AI处理器架构下L1 Buffer的容量，可用于编译期获取L1 Buffer大小。 |
 | constexpr uint64_t ASC_L0A_SIZE | 取值由当前AI处理器决定，若该AI处理器不存在这块空间，则默认配置为0。 | 表示当前AI处理器架构下L0A Buffer的容量，可用于编译期获取L0A Buffer大小。 |
@@ -480,14 +480,11 @@ __ubuf__ int * __gm__ ptr;
 | sub_block_num | 组合中当前类型的核的数量。 | 非内置变量，通过[GetSubBlockNum](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetSubBlockNum_ISASI.md)或[asc_get_sub_block_num](../../../api/SIMD-API/c_api/utils/sys_var/asc_get_sub_block_num.md)获取。 |
 | sub_block_idx | 当前核在组合内的位置。 | 非内置变量，通过[GetSubBlockIdx](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetSubBlockIdx_ISASI.md)或[asc_get_sub_block_id](../../../api/SIMD-API/c_api/utils/sys_var/asc_get_sub_block_id.md)获取。 |
 
-
-
 在多核切分场景中，需要得到每个核的真实逻辑位置（logic_idx），不同执行场景下，上述变量的取值不同，对应logic_idx的计算方式不同。Mix场景下，一个组合由1个Cube Core（AIC）和若干个Vector Core（AIV）组成，组合内每个AIV的block_idx相同，因此组合内有多个AIV核时，不能仅通过block_idx定位，还需结合sub_block_idx，计算公式如下：
 
 $$
 \text{logic\_idx} = \text{block\_idx} \times \text{sub\_block\_num} + \text{sub\_block\_idx}
 $$
-
 
 下表以$\text{block\_num} = 4$为例，介绍不同场景下各个变量的取值以及logic_idx的计算方式（使用基础API [GetBlockIdx](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetBlockIdx.md)可以直接获取logic_idx）：
 
@@ -564,6 +561,7 @@ $$
 ```
 
 其中：
+
 -   numBlocks：规定了核函数（Kernel）将会在几个核上执行。每个执行该核函数（Kernel）的核会被分配一个逻辑ID，即block\_idx，可以在核函数（Kernel）的实现中使用内置变量[block_idx](../language_extension/simd_builtin_keywords.md#内置变量)获取；
 
     >[!NOTE]说明 

@@ -1,10 +1,10 @@
-# 较小矩阵长驻L1 Buffer，仅分次搬运较大矩阵
+# 较小矩阵常驻L1 Buffer，仅分次搬运较大矩阵
 
 【优先级】高
 
 ## 优化原理
 
-在进行cube计算时，当L1 Buffer无法全载左右矩阵时，可以让较小的矩阵长驻于L1 Buffer上，只分次搬运较大的矩阵，减少搬运次数。
+在进行cube计算时，当L1 Buffer无法全载左右矩阵时，可以让较小的矩阵常驻于L1 Buffer上，只分次搬运较大的矩阵，减少搬运次数。
 
 【反例】
 
@@ -15,7 +15,7 @@
 
 【正例】
 
-将较小的右矩阵一次性搬入L1 Buffer并长存于L1 Buffer上，循环内不断搬运A矩阵，当循环次数为2时，共需要3次GM到L1搬运。对应代码见下文[Basic API正例](#basic_l1_resident_example)。
+将较小的右矩阵一次性搬入L1 Buffer并常驻于L1 Buffer上，循环内不断搬运A矩阵，当循环次数为2时，共需要3次GM到L1搬运。对应代码见下文[Basic API正例](#basic_l1_resident_example)。
 
 ## 不同API下的实现
 
@@ -23,7 +23,6 @@
 
 > [!NOTE] 说明
 > C API实现部分仅适用于Ascend 950PR&950DT系列产品。
-
 
 ### C API
 

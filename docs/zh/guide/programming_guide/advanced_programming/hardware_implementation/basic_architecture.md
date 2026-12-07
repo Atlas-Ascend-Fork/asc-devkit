@@ -1,6 +1,6 @@
 # 基本架构<a name="ZH-CN_TOPIC_0000002380477945"></a>
 
-如下图所示，基于Ascend C开发的算子运行在AI Core上。Ascend C编程模型基于AI Core硬件架构的抽象进行介绍，了解硬件架构能够帮助开发者更好的理解编程模型；对于需要完成高性能编程的深度开发者，更需要了解硬件架构相关知识，算子实践参考中很多内容都以本章为基础进行介绍。
+如下图所示，基于Ascend C开发的算子运行在AI Core上。Ascend C编程模型基于AI Core硬件架构的抽象进行介绍，了解硬件架构能够帮助开发者更好地理解编程模型；对于需要完成高性能编程的深度开发者，更需要了解硬件架构相关知识，算子实践参考中很多内容都以本章为基础进行介绍。
 
 <img src="../../../figures/overview.png" alt="" width="920px" height="405px">
 
@@ -200,6 +200,7 @@ AI处理器中的计算资源要想发挥强劲算力，必要条件是保证输
 </table>
 
 >[!NOTE]说明 
+>
 >- 不同类型的AI处理器，存储单元大小不同，开发者可通过[GetCoreMemSize](../../../../api/Utils-API/platform_info/PlatformAscendC/GetCoreMemSize.md)接口获取。
 >- 所有通过搬运单元读写GM的数据都缺省被缓存在L2Cache，以此加快访问速度，提高访问效率。核外L2Cache以Cache Line为单位加载数据，根据硬件规格不同，Cache Line大小不同（128/256/512Byte等）。
 
@@ -239,4 +240,4 @@ AI处理器中的计算资源要想发挥强劲算力，必要条件是保证输
 
 Ascend C提供同步控制API，开发者可以使用这类API来自行完成同步控制。需要注意的是，通常情况下，开发者基于[编程模型](../../programming_model/programming_model_overview.md)中介绍的编程模型和范式进行编程时不需要关注同步，编程模型帮助开发者完成了同步控制；使用编程模型和范式是我们推荐的编程方式，自行同步控制可能会带来一定的编程复杂度。
 
-但是我们仍然希望开发者可以理解同步的基本原理，便于后续更好的理解设计并行计算程序；同时少数情况需要开发者手动插入同步，您可以通过[什么时候需要开发者手动插入同步](../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md)来了解具体内容。
+但是我们仍然希望开发者可以理解同步的基本原理，便于后续更好地理解设计并行计算程序；同时少数情况需要开发者手动插入同步，您可以通过[什么时候需要开发者手动插入同步](../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md)来了解具体内容。

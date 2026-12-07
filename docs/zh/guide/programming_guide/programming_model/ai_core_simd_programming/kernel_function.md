@@ -2,7 +2,6 @@
 
 核函数（Kernel）是在设备侧并行执行的C/C++函数。它由主机端代码调用，调用时被实例化为多份并行副本，分别调度到多个AI Core上运行（每个AI Core被抽象为一个Block）。这些Block利用AI Core的计算能力，协同完成某一算子的计算。
 
-
 ## 核函数（Kernel）的定义<a name="zh-cn_topic_0000001447989210_section1915102519220"></a>
 
 定义核函数（Kernel）时需要遵循以下规则。
@@ -93,10 +92,12 @@ aclrtSynchronizeStream的具体用法参考《[Runtime运行时API](https://gitc
 在通过 <<<numBlocks, ...>>> 启动多核并行计算后，多个AI Core会同时执行同一份核函数（Kernel）代码。为了避免多个核重复处理同一块数据，我们需要在代码中对全局数据进行切分。
 
 Ascend C提供了内置变量block_idx和block_num，帮助每个核精准定位自己需要处理的数据切片：
+
 -   block_num：获取当前核函数（Kernel）被分配的逻辑核总数（其值等于内核调用时配置的numBlocks）。
 -   block_idx：获取当前执行代码的逻辑核ID，取值范围为[0, block_num - 1]。
 
 在Mix场景（使用`__mix__`函数执行空间限定符）下，Vector核（AIV）还需要通过sub_block_idx来确定在组合内的位置：
+
 -   sub_block_num：获取当前组合内Vector核的数量（即每个组合中AIV的个数）。
 -   sub_block_idx：获取当前Vector核在组合内的索引，取值范围为[0, sub_block_num - 1]。
 
@@ -133,6 +134,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
 ```
 
 假设我们通过add_kernel<<<8, 0, stream>>>(x, y, z);启动了上述核函数（Kernel）（即block_num = 8）。
+
 -   当block_idx = 0的核执行时，它的offset = 0，将负责处理全局数组中索引从0到1023的数据。
 -   当block_idx = 1的核执行时，它的offset = 1024，将负责处理全局数组中索引从1024到2047的数据。
 -   以此类推，8个核完全并行且互不干扰地完成了8192个数据的计算。通过这种分片机制，block_idx实现了软硬件之间的一一映射。

@@ -18,7 +18,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
 
 ## torch.library<a name="section9528173218278"></a>
 
-下面代码以add\_custom（Add自定义算子为例）算子为例，介绍通过torch.library如何调用算子核函数（Kernel）程序，文档中仅介绍核心步骤，完整样例请参考[torch.library样例](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/00_pytorch/torch_library)。
+下面代码以Add自定义算子add\_custom为例，介绍通过torch.library如何调用算子核函数（Kernel）程序，文档中仅介绍核心步骤，完整样例请参考[torch.library样例](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/00_pytorch/torch_library)。
 
 1.  环境准备。
 
@@ -36,7 +36,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
     namespace ascendc_ops {
     at::Tensor ascendc_add(const at::Tensor& x, const at::Tensor& y)
     {
-        // 运行资源申请，通过c10_npu::getCurrentNPUStream()的函数获取当前NPU上的流
+        // 运行资源申请，通过c10_npu::getCurrentNPUStream()函数获取当前NPU上的流
         auto aclStream = c10_npu::getCurrentNPUStream().stream(true);
         // 分配Device侧输出内存
         at::Tensor z = at::empty_like(x);
@@ -110,7 +110,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
     namespace ascendc_ops {
     at::Tensor ascendc_add(const at::Tensor& x, const at::Tensor& y)
     {
-        // 运行资源申请，通过c10_npu::getCurrentNPUStream()的函数获取当前NPU上的流
+        // 运行资源申请，通过c10_npu::getCurrentNPUStream()函数获取当前NPU上的流
         auto aclStream = c10_npu::getCurrentNPUStream().stream(true);
         // 分配Device侧输出内存
         at::Tensor z = at::empty_like(x);

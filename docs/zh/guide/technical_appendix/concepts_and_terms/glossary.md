@@ -84,7 +84,7 @@
 | SIMT | SIMT：Single Instruction, Multiple Threads，一条指令被多个线程并行执行，每个线程处理不同的数据。 |
 | SPMD | Single-Program Multiple-Data，一种并行程序设计模型，其主要思想是使用同一个程序在多个核上并行执行，但每个核处理不同数据。 |
 | SSBuffer | AI Core内部物理存储单元，分离模式下，Cube Core和Vector Core 1:2通信可选择使用SSBuffer在Cube Core和Vector Core的Scalar单元之间通信。 |
-| SuperKernel | SuperKernel是一种算子的二进制融合技术，与源码融合不同，它聚焦于核函数（Kernel）的二进制的调度方案，展开深度优化，于已编译的二进制代码基础上融合创建一个超级核函数（Kernel）（SuperKernel），以调用子函数的方式调用多个其他核函数（Kernel），也就是子核函数（Kernel）。相对于单算子下发，SuperKernel技术可以减少任务调度等待时间和调度开销，同时利用Task间隙资源进一步优化算子头开销。 |
+| SuperKernel | SuperKernel是一种算子的二进制融合技术，与源码融合不同，它聚焦于核函数（Kernel）二进制的调度方案，展开深度优化，于已编译的二进制代码基础上融合创建一个超级核函数（Kernel）（SuperKernel），以调用子函数的方式调用多个其他核函数（Kernel），也就是子核函数（Kernel）。相对于单算子下发，SuperKernel技术可以减少任务调度等待时间和调度开销，同时利用Task间隙资源进一步优化算子头开销。 |
 | Tensor | Tensor张量是算子计算数据的容器，是N维数据结构，最常见的是标量、矢量或矩阵。张量的元素可以包含整数值、浮点值或字符串值。 |
 | Thread Block | 线程块，一个线程块最大支持2048个线程（Thread）。SIMT VF一次在AI Core上运行一个线程块（Block）。 |
 | Tiling | Tiling指数据的切分和分块。计算数据量较大时，需要将数据进行多核切分、每个核也需要分块多次计算。 |

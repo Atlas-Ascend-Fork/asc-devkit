@@ -25,7 +25,7 @@
     </thead>
     <tbody><tr id="row358314316175"><td class="cellrowborder" valign="top" width="18.85%" headers="mcps1.1.3.1.1 "><p id="p1158311438177"><a name="p1158311438177"></a><a name="p1158311438177"></a>SIMT DCache</p>
     </td>
-    <td class="cellrowborder" valign="top" width="81.15%" headers="mcps1.1.3.1.2 "><p id="p658313438176"><a name="p658313438176"></a><a name="p658313438176"></a>SIMT访问GM需要经过SIMT DCache中转，SIMT支持最大128KB Data Cache，Data Cache直接复用UB作为cacheline，SIMT所有对外访存都是以128B为粒度。</p>
+    <td class="cellrowborder" valign="top" width="81.15%" headers="mcps1.1.3.1.2 "><p id="p658313438176"><a name="p658313438176"></a><a name="p658313438176"></a>SIMT访问GM需要经过SIMT DCache中转，SIMT支持最大128KB Data Cache，Data Cache直接复用UB作为Cache Line，SIMT所有对外访存都是以128B为粒度。</p>
     </td>
     </tr>
     <tr id="row97402054191814"><td class="cellrowborder" valign="top" width="18.85%" headers="mcps1.1.3.1.1 "><p id="p17741125491813"><a name="p17741125491813"></a><a name="p17741125491813"></a>Warp Scheduler</p>
@@ -53,8 +53,8 @@
 
 -   Vector计算单元支持U8、U16、U32、S8、S16、S32、BF16、FP16、FP32数据类型。
 -   Vector计算单元每拍可处理256字节的数据。
--   Vector计算单元处理的数据来源来自于Register。
--   在本架构版本中，高维切分接口中的传入的掩码值会被转化为MaskReg传入Vector计算单元，而在[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md#npu-arch)中，掩码值从特殊的掩码寄存器中读取。
+-   Vector计算单元处理的数据来源于Register。
+-   在本架构版本中，高维切分接口中传入的掩码值会被转化为MaskReg传入Vector计算单元，而在[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md#npu-arch)中，掩码值从特殊的掩码寄存器中读取。
 
     **图1**  NPU架构版本2201高维切分<a name="fig7285103215410"></a>
     <img src="../../../../figures/npu_arch_2201_high_dim_split.png" alt="NPU架构版本2201高维切分" width="920px" height="445px">
@@ -99,7 +99,7 @@
 | 掩码寄存器 | 32B | 8 |
 | 地址寄存器 | 4B | 8 |
 | 非对齐搬入寄存器 | 32B | 4 |
-| 非对齐搬入出寄存器 | 32B | 4 |
+| 非对齐搬出寄存器 | 32B | 4 |
 
 > [!NOTE]说明<a id="compile-options-description"></a>
 >
@@ -111,6 +111,7 @@
 > - 编译时开启[--cce-disable-asc-reserved-ubuf](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)选项，此时常量ASC_UB_RESERVE = 2K，原本用于支持[部分Ascend C API](../../../programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md#使用预留ub空间的api范围)的2KB UB空间可作为普通UB空间使用。开启该选项后，上述API不可用，调用时会产生编译错误。
 >
 > 编程场景：
+>
 > - 在SIMD编程场景下，开启上述两个编译选项后，用户可使用的实际UB空间大小为：`248KB + 6KB + 2KB = 256KB`。
 > 
 > - 在SIMD与SIMT混合编程场景下，开启上述两个编译选项后，用户最多可使用的实际UB空间大小为：`248KB + 6KB + 2KB - 32KB = 224KB`。因为需要从UB中划分32KB到128KB作为Data Cache，用于缓存SIMT线程访问Global Memory时的数据。
@@ -224,7 +225,7 @@ Channel merge支持S8、U8、S4和U4数据类型，而Channel split支持FP32数
 
 -   Channel merge（S4和U4数据类型）：
 
-    对于转换为S4或U4的目标数据类型，分形矩阵通过硬件从16x16转换为16x64，如果输出通道数N是64的倍数，则N方向上每4个相邻的16x16分形矩阵将合并为1个单个的16x64分形矩阵。
+    对于转换为S4或U4的目标数据类型，分形矩阵通过硬件从16x16转换为16x64，如果输出通道数N是64的倍数，则N方向上每4个相邻的16x16分形矩阵将合并为1个16x64分形矩阵。
 
     例如，这里目标数据类型为S4，M为32，N为64，首先将第1行16x16分形矩阵合并为一个16x64矩阵，然后将第2行16x16分形矩阵也合并。
 
@@ -255,7 +256,7 @@ Channel merge支持S8、U8、S4和U4数据类型，而Channel split支持FP32数
 
 ## AIC AIV核间通信<a name="section1965819584325"></a>
 
-该架构支持AIC: AIV为1:1和1:2的核间通信，核间通信通过SSBuf进行，这一点和NPU220架构有所不同，NPU220架构中核间通信通过GM来完成。
+该架构支持AIC: AIV为1:1和1:2的核间通信，核间通信通过SSBuffer进行，这一点和NPU220架构有所不同，NPU220架构中核间通信通过GM来完成。
 
 <img src="../../../../figures/fig_1b2.png" alt="" width="600px" height="331px">
 

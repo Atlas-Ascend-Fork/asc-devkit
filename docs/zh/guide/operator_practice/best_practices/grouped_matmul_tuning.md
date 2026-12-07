@@ -171,11 +171,11 @@ for i in range(g):
     }
     ```
 
--   AIC和AIV启动比例设置为1:2后，出现Cube和Vector计算各自都有间隙、相互之间都有等待耗时的情况。分析原因是因为Vector和Cube计算存在使用一份workspace进行数据传递的场景，通过4份workspace的方案进行优化：host按4倍baseM \* baseN申请workspace，Cube侧代码在计算前可以跳过前4轮的等待。
+-   AIC和AIV启动比例设置为1:2后，出现Cube和Vector计算各自都有间隙、相互之间都有等待耗时的情况。分析原因是Vector和Cube计算存在使用一份workspace进行数据传递的场景，通过4份workspace的方案进行优化：host按4倍baseM \* baseN申请workspace，Cube侧代码在计算前可以跳过前4轮的等待。
 
     ```
     if ASCEND_IS_AIC {
-        if (cubeCount >= tiling->parallNum) {  // tiling->parallNum设置为4
+        if (cubeCount >= tiling->parallelNum) {  // tiling->parallelNum设置为4
             CrossCoreWaitFlag<2>(SYNC_AIV_TO_AIC);
         }
         mm.SetOrgShape(mnConfig.m, tiling->n, tiling->k);

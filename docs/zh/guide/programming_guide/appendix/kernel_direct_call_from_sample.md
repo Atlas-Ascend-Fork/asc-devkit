@@ -165,9 +165,11 @@ AddKernelInvocationNeo
 
     >[!NOTE]说明 
     >针对<<<\>\>\>调用方式在[核函数（Kernel）](../programming_model/ai_core_simd_programming/kernel_function.md)章节已有说明，这里仅对ACLRT\_LAUNCH\_KERNEL调用接口的使用方法介绍如下：
+    >
     >```
     >ACLRT_LAUNCH_KERNEL(kernel_name)(numBlocks, stream, argument list);
     >```
+    >
     >- kernel\_name：算子核函数（Kernel）的名称。
     >- numBlocks：规定了核函数（Kernel）将会在几个核上执行。每个执行该核函数（Kernel）的核会被分配一个逻辑ID，即block\_idx，可以在核函数（Kernel）的实现中调用[GetBlockIdx](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetBlockIdx.md)来获取block\_idx。
     >- stream，类型为aclrtStream，stream用于维护一些异步操作的执行顺序，确保按照应用程序中的代码调用顺序在Device上执行。stream创建等管理接口请参考[《Runtime运行时API》](https://gitcode.com/cann/runtime/blob/9.3.0/docs/zh/api_ref/README.md)。
@@ -175,7 +177,7 @@ AddKernelInvocationNeo
 
 ## CMake编译配置文件编写<a name="section185111259496"></a>
 
-本节会介绍CMake文件中一些关键环境变量和Cmake命令参数的说明，通常情况下不需要开发者修改，但是这些参数可以帮助开发者更好的理解编译原理，方便有能力的开发者对Cmake进行定制化处理。
+本节会介绍CMake文件中一些关键环境变量和Cmake命令参数的说明，通常情况下不需要开发者修改，但是这些参数可以帮助开发者更好地理解编译原理，方便有能力的开发者对Cmake进行定制化处理。
 
 **表1**  环境变量说明<a name="table8269104175818"></a>
 
@@ -236,7 +238,7 @@ AddKernelInvocationNeo
 <td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p83571846498"><a name="p83571846498"></a><a name="p83571846498"></a>使用指定的核函数（Kernel）源文件向项目（project）添加库。语法格式如下：</p>
 <pre class="screen" id="screen894213141527"><a name="screen894213141527"></a><a name="screen894213141527"></a>ascendc_library(&lt;target_name&gt; [STATIC | SHARED]
             [&lt;source&gt;...]) </pre>
-<p id="p211019713522"><a name="p211019713522"></a><a name="p211019713522"></a>其中&lt;target_name&gt;表示库文件的名字，该库文件会根据命令里列出的源文件来建立。STATIC、SHARED的作用是指定生成的库文件的类型。STATIC库是目标文件的归档文件，在连接其它目标的时候使用。SHARED库会被动态连接（动态连接库），在运行时会被加载。&lt;source&gt;表示核函数（Kernel）源文件。</p>
+<p id="p211019713522"><a name="p211019713522"></a><a name="p211019713522"></a>其中&lt;target_name&gt;表示库文件的名字，该库文件会根据命令里列出的源文件来建立。STATIC、SHARED的作用是指定生成的库文件的类型。STATIC库是目标文件的归档文件，在链接其它目标的时候使用。SHARED库会被动态链接（动态链接库），在运行时会被加载。&lt;source&gt;表示核函数（Kernel）源文件。</p>
 </td>
 </tr>
 <tr id="row7914182912215"><td class="cellrowborder" valign="top" width="24.67%" headers="mcps1.2.3.1.1 "><p id="p11914929132219"><a name="p11914929132219"></a><a name="p11914929132219"></a>ascendc_fatbin_library</p>
@@ -372,6 +374,7 @@ if __name__ == '__main__':
 
 >[!NOTE]说明 
 >**样例中提供的一键式编译运行脚本并不能适用于所有的算子运行验证场景，使用时请根据实际情况进行修改。**
+>
 >- 根据Ascend C算子的算法原理的不同，自行实现输入和真值数据的生成脚本。
 
 完成上述文件的编写后，可以执行一键式编译运行脚本，编译和运行应用程序。
@@ -528,6 +531,7 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 
 >[!NOTE]说明 
 >为了实现CPU域与NPU域代码归一，仅对部分acl接口进行适配，开发者在使用CPU域调测功能时，仅支持使用如下acl接口：
+>
 >- 有实际功能接口，支持CPU域调用
 >    - aclDataTypeSize、aclFloat16ToFloat、aclFloatToFloat16。
 >    - aclrtMalloc、aclrtFree、aclrtMallocHost、aclrtFreeHost、aclrtMemset、aclrtMemsetAsync、aclrtMemcpy、aclrtMemcpyAsync、aclrtMemcpy2d、aclrtMemcpy2dAsync、aclrtCreateContext、aclrtDestroyContext。

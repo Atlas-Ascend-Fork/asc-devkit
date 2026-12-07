@@ -129,6 +129,7 @@ Vector计算单元每个迭代会从UB中取出8个DataBlock（每个DataBlock�
 #### 地址间隔配置
 
 矢量计算单元还支持带地址间隔的向量计算能力，可通过dataBlockStride和repeatStride两个参数精准配置：
+
 - dataBlockStride：单次迭代内不同DataBlock间的地址步长，取值不得超过UB的空间大小限制；
 - repeatStride：相邻迭代间相同DataBlock的地址步长（下文详细说明）。
 

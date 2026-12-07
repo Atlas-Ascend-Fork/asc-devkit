@@ -13,7 +13,6 @@
 
 上述编译过程示意图如下：
 
-
 <img src="../../../../figures/operator_project_compilation_diagram.png" alt="算子工程编译示意图" width="600px" height="390px">
 
 ## 基本流程
@@ -208,6 +207,7 @@ source /usr/local/Ascend/cann/set_env.sh
 | 指定目录安装 | `./custom_opp_*.run --install-path=<path>` | `<path>/vendors/<vendor_name>` | 是，需要source环境变量 | 较高 |
 
 > [!NOTE]说明
+>
 > - 默认安装路径权限与CANN软件包安装用户和配置有关，如果因权限不足导致安装失败，可使用指定目录安装或联系CANN安装用户修改权限。
 > - 默认安装时，安装脚本会将当前vendor写入默认算子包优先级配置，供框架发现算子包；如果应用通过系统动态链接器加载aclnn动态库，还需要将`${ASCEND_OPP_PATH}/vendors/<vendor_name>/op_api/lib/`加入`LD_LIBRARY_PATH`，或使用应用自身的动态库搜索路径配置。
 > - 指定目录安装后，在调用算子前需要执行`source <path>/vendors/<vendor_name>/bin/set_env.bash`。该脚本会将算子包目录`<path>/vendors/<vendor_name>`添加到`ASCEND_CUSTOM_OPP_PATH`环境变量的首部，供框架在运行时查找自定义算子包；同时将`<path>/vendors/<vendor_name>/op_api/lib/`添加到`LD_LIBRARY_PATH`环境变量的首部，供系统动态链接器查找算子动态库。
@@ -331,6 +331,7 @@ source /usr/local/Ascend/cann/set_env.sh
 ```
 
 > [!NOTE]说明
+>
 > - 更新算子包后，需要重新source环境变量（指定目录安装场景）。
 > - 如果需要回退到旧版本，建议先备份旧版本算子包。
 
@@ -391,6 +392,7 @@ endif()
 ```
 
 **TYPE参数说明**：
+
 - `RUN`：生成run包，用于算子部署。
 - `SHARED`：生成动态库，用于集成到应用。
 - `STATIC`：生成静态库，用于静态链接。
@@ -616,14 +618,15 @@ npu_op_package_add(${package_name}
 )
 ```
 
-
 > [!NOTE]说明
+>
 > - 示例在顶层集中列出各算子的Host源文件和核函数（Kernel）源码信息，是为了展示`npu_op_*`接口的调用关系；如果工程有自己的目录封装，只要最终传给`npu_op_code_gen`的Host源文件、传给`npu_op_kernel_sources`的`OP_TYPE`/`KERNEL_DIR`/`KERNEL_FILE`，以及传给`npu_op_kernel_library`的`SRC_BASE`匹配即可。
 > - `npu_op_kernel_sources`依赖`npu_op_code_gen`设置的自动生成文件路径，因此需要在`npu_op_code_gen`之后调用。
 > - `OP_TYPE`需要与算子原型注册中的OpType一致；当核函数（Kernel）文件名不是OpType默认转换后的文件名时，需要显式指定`KERNEL_FILE`。
 > - 新增算子时，只需要新增算子子目录，在`ops_srcs`中追加Host源文件，并新增一组`npu_op_kernel_sources`配置。
 
 **与"按Host/核函数（Kernel）划分"的关键差异**：
+
 - Host侧源文件按算子目录列出，顶层统一调用`npu_op_code_gen`。
 - 核函数（Kernel）源码信息按算子目录声明，顶层在`npu_op_code_gen`后统一调用`npu_op_kernel_sources`。
 - `SRC_BASE`指向所有算子目录共同的源码根目录，`KERNEL_DIR`指向具体算子子目录。
@@ -665,6 +668,7 @@ npu_op_kernel_options(ascendc_kernels AddCustom SOC_SERIES Ascendxxx OPTIONS -DA
 ```
 
 > [!NOTE]说明
+>
 > - 编译选项是基于“算子类型+AI处理器型号系列”进行配置的，也就是说不同的“算子类型+AI处理器型号系列”可以配置不同的编译选项。
 > - 对相同算子类型+AI处理器型号系列，做多次编译选项配置，以后配置的为准。
 > - 对ALL生效的编译选项和对单一算子生效的编译选项如果没有冲突，同时生效，如果有冲突，以单一算子的编译选项为准。
@@ -690,7 +694,7 @@ Ascend C框架提供的编译选项介绍如下：
     
     该选项对算子写法有约束，以下情形不支持该选项：
 
-    1. 算子代码中不允许有用Tiling结构体定义非const对象，也不允许对Tiling对象的成员进行赋值操作。否则会有编译错误。原因是静态常量无法被重新赋值。
+    1. 算子代码中不允许用Tiling结构体定义非const对象，也不允许对Tiling对象的成员进行赋值操作。否则会有编译错误。原因是静态常量无法被重新赋值。
 
     2. 算子代码中不允许有`reinterpret_cast<OtherType*>(tiling_data)`的行为，否则会得到非预期的结果。这是因为Tiling结构体所有成员都是常量，该类型的对象没有实体，size恒为1字节，对`tiling_data`的`reinterpret_cast`会产生未定义的行为。
 

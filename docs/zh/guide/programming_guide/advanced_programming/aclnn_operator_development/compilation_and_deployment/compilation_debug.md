@@ -22,7 +22,6 @@ build/autogen/
 └── ...
 ```
 
-
 ### 常见问题排查场景
 
 | 问题 | 查看什么 |
@@ -60,8 +59,8 @@ cmake --build build --target binary package --verbose -j$(nproc)
 cd /data/asc-devkit/AddCustom/build/op_host && /usr/bin/c++ -D_FORTIFY_SOURCE=2 -D_GLIBCXX_USE_CXX11_ABI=0 -I/usr/local/Ascend/cann-9.1.0/include -fvisibility=hidden -fPIC -fvisibility-inlines-hidden -O2 -fstack-protector-strong -MD -MT op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o -MF CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o.d -o CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o -c /data/asc-devkit/AddCustom/build/autogen/aclnn_add_custom.cpp
 ```
 
-
 每行输出包含完整的编译器调用，可以看到：
+
 - 实际的编译器路径（如`/usr/bin/c++`）。
 - 宏定义（`-D`）和头文件搜索路径（`-I`）。
 - 编译选项（如`-fvisibility=hidden`、`-g`、`-O2`）。
@@ -121,7 +120,6 @@ build/op_kernel/AddCustom_ascendxxyy/kernel_*/kernel_meta_<kernel_name>/kernel_m
 - **目标文件**（`.o`）：链接前的目标文件，可用于确认符号是否正确导出。
 - **编译日志**（`.log`）：单个核函数（Kernel）的编译日志，可用于查看编译器调用和诊断信息。
 - **生成源码**（`*_kernel.cpp`、`*_tiling_data.h`等）：编译框架生成的核函数（Kernel）源码和Tiling数据结构文件。
-
 
 ### 常见问题排查场景
 
@@ -219,6 +217,7 @@ build/_CPack_Packages/Linux/External/custom_opp_*.run/packages/vendors/<vendor_n
 `TYPE SHARED`或`TYPE STATIC`安装模式下，产物通常位于`${CMAKE_INSTALL_PREFIX}/include`和`${CMAKE_INSTALL_PREFIX}/lib`。
 
 **检查要点**：
+
 - `build/autogen/`或staging目录的`op_api/include/`下是否生成`aclnn_<op>.h`。
 - `build/op_host/`或staging目录的`op_api/lib/`下是否生成`libcust_opapi.so`。
 - staging目录或安装目录的`op_impl`下是否包含目标芯片型号的核函数（Kernel）二进制和Tiling动态库。

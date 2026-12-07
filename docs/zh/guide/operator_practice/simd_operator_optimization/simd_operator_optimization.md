@@ -15,7 +15,7 @@
 - [内存访问](./memory_access/memory_access.md)
   - [尽量一次搬运较大的数据块](./memory_access/transfer_larger_data_blocks.md)
   - [GM地址尽量512B对齐](./memory_access/gm_address_512b_alignment.md)
-  - [高效的使用搬运API](./memory_access/efficient_transfer_api.md)
+  - [高效地使用搬运API](./memory_access/efficient_transfer_api.md)
   - [非对齐场景减少无效数据的搬运](./memory_access/reduce_invalid_data_transfer.md)
   - [非连续搬运场景减少搬运次数](./memory_access/reduce_non_contiguous_transfer.md)
   - [避免同地址访问](./memory_access/avoid_same_address_access.md)

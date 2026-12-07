@@ -1,8 +1,8 @@
 # 高级极限打磨
 
-本节基于C++ Tensor编程范式，在上文中级性能优化的基础上，进一步介绍Matmul基础API算子的高级极限打磨方法，通过5个高级优化步骤（大包搬运、LoadData3D替代LoadData2D、常量Tiling、UnitFlag优化、L2Cache优化），深入挖掘硬件性能极限。 
+本节基于C++ Tensor编程范式，在上文中级性能优化的基础上，进一步介绍Matmul基础API算子的高级极限打磨方法，通过5个高级优化步骤（大包搬运、LoadData3D替代LoadData2D、常量Tiling、UnitFlag优化、L2 Cache优化），深入挖掘硬件性能极限。 
 
-## 优化路径：
+## 优化路径
 
 | 编号 | 优化手段 | 等级 | 定位 |
 |------|---------|------|------|
@@ -14,7 +14,7 @@
 | **6** | **[LoadData3D替代LoadData2D](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#6-loaddata3d-替代-loaddata2d减少指令队列占用)** | **高级** | **指令队列优化** |
 | **7** | **[常量Tiling](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#7-常量-tiling)** | **高级** | **编译期优化** |
 | **8** | **[UnitFlag优化](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#8-unitflag-优化)** | **高级** | **MMAD-FIXPIPE流水重叠** |
-| **9** | **[L2Cache优化](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#9-l2cache-优化)** | **高级** | **MTE2带宽压榨** |
+| **9** | **[L2 Cache优化](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#9-l2cache-优化)** | **高级** | **MTE2带宽压榨** |
 
 ## 从中级到高级
 
@@ -28,7 +28,7 @@
 | **MTE1指令队列压力大** | LoadData2D需按 `CUBE_BLOCK`（16B）粒度循环发射多条指令，MTE1队列深度仅32，容易成为瓶颈 | LoadData3D → 单条指令完成整个base切片搬运 |
 | **Scalar运行时开销** | Tiling参数在核函数（Kernel）内用Scalar动态计算，增加流水线停顿 | 常量Tiling → 模板参数编译期确定，消除Scalar开销 |
 | **Cube/Fixpipe串行** | Mmad与Fixpipe指令级同步，Cube需等待结果全部写回才能开始下一轮计算 | UnitFlag → 512B粒度MMAD-FIXPIPE流水重叠 |
-| **MTE2带宽瓶颈** | 中级优化多核并行后，B矩阵被多核反复从GM读取，MTE2成为性能瓶颈 | L2Cache优化 → B矩阵跨轮驻留L2Cache，减少GM访问 |
+| **MTE2带宽瓶颈** | 中级优化多核并行后，B矩阵被多核反复从GM读取，MTE2成为性能瓶颈 | L2 Cache优化 → B矩阵跨轮驻留L2Cache，减少GM访问 |
 
 ## 详细内容
 
@@ -38,7 +38,7 @@
 - 6、**[LoadData3D替代 LoadData2D](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#6-loaddata3d-替代-loaddata2d减少指令队列占用)**：使用 `LoadData3DParamsV2` 单条指令替代LoadData2D的多条循环发射，降低MTE1指令队列占用
 - 7、**[常量Tiling](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#7-常量-tiling)**：所有Tiling参数通过模板参数在编译期确定，消除运行时Scalar动态计算开销
 - 8、**[UnitFlag优化](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#8-unitflag-优化)**：开启UnitFlag实现MMAD-FIXPIPE 512B 粒度流水并行，Cube计算与结果写回重叠执行
-- 9、**[L2Cache优化](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#9-l2cache-优化)**：通过M轴分轮调度使B矩阵跨轮驻留 L2Cache，缓解MTE2带宽压力
+- 9、**[L2 Cache优化](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README.md#9-l2cache-优化)**：通过M轴分轮调度使B矩阵跨轮驻留 L2Cache，缓解MTE2带宽压力
 
 每步优化均包含原理说明与数据流向说明，并附有功能调试（printf、DumpTensor）与性能调试（msOpProf）方法说明。
 

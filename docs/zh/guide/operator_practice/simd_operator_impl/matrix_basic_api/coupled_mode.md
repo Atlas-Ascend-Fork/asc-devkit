@@ -360,7 +360,7 @@ mBlocks、 nBlocks、 kBlocks为m、n、k所占分形数量，half类型一个�
 
 Init函数主要完成以下内容：
 
--   设置输入输出Global Tensor的Global Memory内存地址。
+-   设置输入输出GlobalTensor的Global Memory内存地址。
 
     以设置输入a在Global Memory上的内存偏移地址为例：
 

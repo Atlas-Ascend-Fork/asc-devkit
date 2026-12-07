@@ -175,7 +175,7 @@ if __name__ == "__main__":
 
 ### 关键点说明
 
-- `torchair.scope.super_kernel(scope, options)`：用`with`语句块标定SuperKernel融合范围。`scope`表示该范围内算子被融合的SuperKernel名称，相同的scope代表相同的范围，由用户控制。若传入None，表示该范围内的算子不进行SuperKernel融合。`options`表示融合SuperKernel的编译选项，格式形如`"<option1>=<value1>:<option2>=<value2>"`，多个选项用英文冒号分割。编译选项说明请参见[图内标定SuperKernel范围](https://gitcode.com/Ascend/torchair/blob/26.3.0/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md)。
+- `torchair.scope.super_kernel(scope, options)`：用`with`语句块标定SuperKernel融合范围。`scope`表示该范围内算子被融合的SuperKernel名称，相同的scope代表相同的范围，由用户控制。若传入None，表示该范围内的算子不进行SuperKernel融合。`options`表示融合SuperKernel的编译选项，格式形如`"<option1>=<value1>:<option2>=<value2>"`，多个选项用英文冒号分隔。编译选项说明请参见[图内标定SuperKernel范围](https://gitcode.com/Ascend/torchair/blob/26.3.0/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md)。
 - `torch.compile(model, backend=npu_backend, dynamic=False)`：通过GE图模式下发图，仅支持静态图（`dynamic=False`）。
 - **满核场景验证**：SuperKernel启动核数由其内部子算子的最大启动核数决定。在实际整网场景中，融合的算子较多，SuperKernel通常会启动满核（如24 Cube + 48 Vector）；但单算子验证时，单个算子的启动核数可能远未达到满核，导致SuperKernel也不会启动满核，从而无法充分验证[算子适配说明](operator_adaptation.md)中与核数相关的约束（如全核同步、硬同步等）。为此，可通过`options`中的`debug-aic-num`和`debug-aiv-num`选项强制指定SuperKernel的启动核数，模拟满核场景进行验证。例如，强制SuperKernel以24 Cube + 48 Vector启动：
 

@@ -222,7 +222,7 @@ AscendC::Reg::StoreUnalignPost(dstAddr, storeUreg, 0);
 
 矢量计算接口直接操作`RegTensor<T>`或`MaskReg`，通常带有`MaskReg mask`控制有效元素。
 
-####  `RegTensor<T>`与`RegTensor<T>`计算
+#### `RegTensor<T>`与`RegTensor<T>`计算
 
 基础算术接口完成寄存器之间的逐元素计算，标量算术接口完成寄存器与标量的逐元素计算。
 
@@ -233,7 +233,7 @@ AscendC::Reg::Adds(dstReg, srcReg, scalarValue, mask);
 AscendC::Reg::Muls(dstReg, srcReg, scalarValue, mask);
 ```
 
-####  `MaskReg`计算
+#### `MaskReg`计算
 
 逻辑接口可操作`RegTensor`或`MaskReg`；比较接口通常输出比较结果，选择接口按mask在两个源操作数之间选择。
 
@@ -314,7 +314,7 @@ __aicore__ inline void Compute()
 
     constexpr uint32_t oneRepeatSize = 256 / sizeof(T);
     uint16_t repeatTimes = TILE_LENGTH / oneRepeatSize;
-	// 使用LocalTensor作为参数
+    // 使用LocalTensor作为参数
     asc_vf_call<AddVFv1<T>>(dst, src0, src1, oneRepeatSize, repeatTimes);
     
     __ubuf__ T* dstAddr = (__ubuf__ T*)dst.GetPhyAddr();

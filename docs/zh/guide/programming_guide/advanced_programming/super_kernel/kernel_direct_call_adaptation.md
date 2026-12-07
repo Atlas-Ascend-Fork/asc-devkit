@@ -94,6 +94,7 @@ struct MyArgs {
 ```
 
 > **注意**：
+>
 > - 结构体必须根据用户实际算子核函数（Kernel）（global函数）的参数进行定义，不要直接复制示例中的字段名。
 > - 结构体字段必须按原函数参数顺序排列。
 > - 对于size小于4字节的类型（如`int16_t`、`int8_t`、`uint16_t`、`uint8_t`），必须使用`alignas(4)`确保内存对齐（ABI要求）。
@@ -128,6 +129,7 @@ __sk__ __vector__ void func_sk(const ArgsStruct *args)
 ```
 
 > **注意**：
+>
 > - `sk::SkSystemArgs *sysArgs`参数是可选的，如果算子不需要使用该结构体提供的系统信息或初始化系统变量，则无需在函数入口传入`sysArgs`参数。结构体成员和接口请参见[SkSystemArgs](../../../../api/Utils-API/SuperKernel/SkSystemArgs.md)。
 > - 用户需要根据实际情况修改原代码中的`AscendC::GetBlockNum()`调用：
 >   - 直接使用`sysArgs->skNumBlocks`访问成员变量。
@@ -184,6 +186,7 @@ SK_BIND(original_func, 0, sk_func<0>, sk_func<1>, sk_func<2>, sk_func<3>);
 | 16 | blockdim_scale_up |
 
 > **注意**：
+>
 > - SK子函数使用模板参数实例化出多个符号（推荐，代码更简洁）。
 > - 模板参数仅用于实例化出不同的符号，不影响函数逻辑。
 

@@ -22,7 +22,7 @@
 -   将量化参数搬运到UB上，和矩阵乘的结果一起在UB上进行一系列量化计算；
 -   将最终量化结果从UB搬运到GM上。
 
-相比于正确示例多增加了L0C Buffer（CO1）-\>workspace、workspace-\>UB的搬运过程和量化的vector计算。
+相比于正确示例增加了L0C Buffer（CO1）-\>workspace、workspace-\>UB的搬运过程和量化的vector计算。
 
 ```
 ...

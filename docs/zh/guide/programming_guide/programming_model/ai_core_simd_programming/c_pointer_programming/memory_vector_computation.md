@@ -180,7 +180,7 @@ Memory矢量计算包含连续计算和高维切分计算两种模式，同时�
 
 #### 地址间隔配置
 
-矢量计算单元还支持带间隔的向量计算，通过`data_block_stride`（单次迭代内不同DataBlock间地址步长）和`repeat_stride`（相邻迭代间相同DataBlock的地址步长）来进行配置。`data_block_stride`是指单次迭代内不同DataBlock间地址步长。其取值不能超过UB大小限制。
+矢量计算单元还支持带间隔的向量计算，通过`data_block_stride`（单次迭代内不同DataBlock间地址步长）和`repeat_stride`（相邻迭代间相同DataBlock的地址步长）来进行配置。其取值不能超过UB大小限制。
 连续计算，`data_block_stride`设置为1，对同一迭代内的8个DataBlock数据连续进行处理。
 非连续计算，`data_block_stride`值大于1（如取2），同一迭代内不同DataBlock之间在读取数据时出现一个DataBlock的间隔，如下图所示。
 

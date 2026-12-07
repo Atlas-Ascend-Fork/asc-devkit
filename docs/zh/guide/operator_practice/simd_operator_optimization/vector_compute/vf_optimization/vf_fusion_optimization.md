@@ -8,12 +8,14 @@ VF融合是将代码中多个VF函数融合成一个VF函数，有效提升性�
 
 > [!NOTE] 说明
 >
-> VF并不是写的越长，融合得越多越好。VF融合带来的正向收益包含：
+> VF并不是写得越长，融合得越多越好。VF融合带来的正向收益包含：
+>
 > - 消除冗余VF启动开销；
 > - 冗余Load/Store指令对消；
 > - Hardware Loop融合；
 >
 > 当存在负向收益，则不满足融合条件:
+>
 > - 寄存器超出限制，数据写回Unified Buffer（UB）引起的性能下降；
 > - 循环内存在依赖关系过多的指令，指令双发几率降低，队列中指令被换出，Icache命中率降低。
 
@@ -33,7 +35,7 @@ VF融合优化可分为三个阶段：VF浅度融合、VF深度融合和VF内自
 
 ### VF融合编写指导
 
-1.  多个VF函数自动融合：如果多个VF函数的控制流等价，且满足均为[Hardware Loop循环](vf_loop_optimization.md#hardware_loop_rules)，编译器会执行VF融合优化特性。
+1.  多个VF函数自动融合：如果多个VF函数的控制流等价，且均为[Hardware Loop循环](vf_loop_optimization.md#hardware_loop_rules)，编译器会执行VF融合优化特性。
 
 【正例】VF函数DivVF和AddVF会被编译器融合成一个VF函数，并且能优化多余的Load/Store指令。
 
@@ -49,7 +51,6 @@ VF融合优化可分为三个阶段：VF浅度融合、VF深度融合和VF内自
 
 > [!NOTE] 说明
 > C API实现部分仅适用于Ascend 950PR&950DT系列产品。
-
 
 ### C API
 

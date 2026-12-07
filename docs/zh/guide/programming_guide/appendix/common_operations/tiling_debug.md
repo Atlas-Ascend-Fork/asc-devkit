@@ -69,7 +69,7 @@
     ```
 
     -   `${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
-    -   开发者根据需要链接依赖的动态库，必需链接的动态库有：
+    -   开发者根据需要链接依赖的动态库，必须链接的动态库有：
         -   libtiling\_api.so：Tiling功能相关的动态库，包含ContextBuilder类、OpTilingRegistry类等。
         -   libc\_sec.so：安全函数库，libtiling\_api.so依赖该库。
         -   libgraph\_base.so：基础数据结构与接口库，libtiling\_api.so依赖该库。

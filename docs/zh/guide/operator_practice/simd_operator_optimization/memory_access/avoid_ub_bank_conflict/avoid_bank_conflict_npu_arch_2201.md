@@ -76,7 +76,7 @@ bank冲突主要可以分为以下三种场景：
     </td>
     <td class="cellrowborder" valign="top" width="31.36372725454909%" headers="mcps1.2.7.1.5 "><p id="p86756421472"><a name="p86756421472"></a><a name="p86756421472"></a><span>bank_group_id0 =</span><span>= </span><span>bank_group_id1</span></p>
     </td>
-    <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p1667544264720"><a name="p1667544264720"></a><a name="p1667544264720"></a>src地址和dst地址的地址都在bank17，故存在冲突。</p>
+    <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p1667544264720"><a name="p1667544264720"></a><a name="p1667544264720"></a>src地址和dst地址都在bank17，故存在冲突。</p>
     </td>
     </tr>
     </tbody>
@@ -252,7 +252,7 @@ bank冲突主要可以分为以下三种场景：
 
 >[!NOTE]说明 
 >通过msOpProf工具可以进行资源冲突占比的相关性能数据采集。
->工具的具体使用方法和资源冲突占比文件性能数据文件说明请参考[《msOpProf用户指南》](https://gitcode.com/Ascend/msopprof/blob/26.3.0/docs/zh/user_guide/msopprof_user_guide.md)。
+>工具的具体使用方法和资源冲突占比性能数据文件说明请参考[《msOpProf用户指南》](https://gitcode.com/Ascend/msopprof/blob/26.3.0/docs/zh/user_guide/msopprof_user_guide.md)。
 
 ## 如何避免bank冲突<a name="section12501642143515"></a>
 
@@ -314,20 +314,21 @@ bank冲突主要可以分为以下三种场景：
     实现方案对比如下：
 
     - 原始实现：不做地址优化及搬运步长，Copy时步长为144，各个Tensor的地址分别为：
-        - ND矩阵：起始地址0x0，tensor长度为144 * 128 * sizeof(half)字节
-        - NZ矩阵：起始地址0x12000，tensor长度为144 * 128 * sizeof(half)字节
+        - ND矩阵：起始地址0x0，tensor长度为144 \* 128 \* sizeof(half)字节
+        - NZ矩阵：起始地址0x12000，tensor长度为144 \* 128 \* sizeof(half)字节
         - 在每个Copy搬运操作内，8个Datablock同时写一个bank group，单条Copy从一拍拉长为8拍。
 
     ![](../../../../figures/mat_pos_69.png)
 
     - 优化实现：优化地址及搬运步长，为NZ矩阵多申请256字节（即多申请一行UB内存空间），Copy时步长为145，各个Tensor的地址分别为：
-        - ND矩阵：起始地址0x0，tensor长度为144 * 128 * sizeof(half)字节
-        - NZ矩阵：起始地址0x12000，tensor长度为145 * 128 * sizeof(half)字节
+        - ND矩阵：起始地址0x0，tensor长度为144 \* 128 \* sizeof(half)字节
+        - NZ矩阵：起始地址0x12000，tensor长度为145 \* 128 \* sizeof(half)字节
         - NZ矩阵多申请256字节，且将Copy时步长增大1，避免Copy搬运时8个Datablock同时写一个bank group，单条Copy在一拍内完成。
 
     ![](../../../../figures/mat_pos_70.png)
 
     - 原始实现示例代码：
+
         ```cpp
         AscendC::LocalTensor<half> nd(AscendC::TPosition::VECIN, 0, 144 * 128);
         AscendC::LocalTensor<half> nz(AscendC::TPosition::VECOUT, 2 * 144 * 128 * sizeof(half), 144 * 128);
@@ -340,7 +341,9 @@ bank冲突主要可以分为以下三种场景：
         AscendC::Copy(nz[0], nd[0],
             static_cast<uint64_t>(128), static_cast<uint8_t>(144), copyParams);
         ```
+
     - 优化实现示例代码：
+
         ```cpp
         AscendC::LocalTensor<half> nd(AscendC::TPosition::VECIN, 0, 144 * 128);
         AscendC::LocalTensor<half> nz(AscendC::TPosition::VECOUT, 2 * 144 * 128 * sizeof(half), 145 * 128); // 多申请256字节

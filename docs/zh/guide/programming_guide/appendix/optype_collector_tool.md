@@ -9,6 +9,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
 - `ASCEND_CUSTOM_OPP_PATH`指定的一个或多个自定义算子包路径。
 
 >[!NOTE]说明
+>
 >- OpType表示算子类型名称，是算子原型、算子实现和算子包管理中的关键标识。自定义算子OpType应避免与内置算子或其他自定义算子重复。
 >- 冲突检测模式会覆盖如下两类场景：
 >    - 自定义算子包与CANN内置算子包之间的OpType重名。
@@ -51,7 +52,6 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
 ## 命令格式<a name="section_optype_collector_command"></a>
 
 本文中的`{soc_version}`表示AI处理器的型号。
-
 
 -   配置说明如下：
 

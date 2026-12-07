@@ -23,4 +23,3 @@
     add\_ops\_compile\_options的具体使用方法请参考[支持自定义编译选项](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#custom-compile-options)。
 
 2.  重新编译该算子。正常编译无报错。
-

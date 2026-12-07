@@ -32,7 +32,7 @@ Host侧Tiling的输出主要包括`TilingData`、`numBlocks`、workspace大小�
 
 AddCustom基础样例只定义`totalLength`和`tileNum`。其中，`totalLength`表示总元素数；`tileNum`表示样例中总数据的分块数量。核函数（Kernel）通过`totalLength / tileNum`计算单次处理的数据量，并与`numBlocks`共同确定每个Block的循环次数。
 
-AscendC推荐使用**标准C++语法**定义Tiling结构体。这种方式便于组织固定大小、可直接复制的字段，且允许不同算子使用同名结构体。字段类型、数组写法和Host/核函数（Kernel）侧一致性约束见[使用约束](#tilingdata-constraints)。
+Ascend C推荐使用**标准C++语法**定义Tiling结构体。这种方式便于组织固定大小、可直接复制的字段，且允许不同算子使用同名结构体。字段类型、数组写法和Host/核函数（Kernel）侧一致性约束见[使用约束](#tilingdata-constraints)。
 
 > [!NOTE] 何时使用宏定义方式
 > 具体API对Tiling结构体定义方式有特殊要求时，以对应API文档为准。维护使用`BEGIN_TILING_DATA_DEF`开发的旧项目时，也可以继续使用宏定义方式。

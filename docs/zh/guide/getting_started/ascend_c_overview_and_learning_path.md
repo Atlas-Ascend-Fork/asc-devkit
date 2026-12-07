@@ -22,7 +22,7 @@ CANN基于分层架构设计，实现了上层应用与底层硬件的无缝衔�
 - **算子模板库**：基于模板提供算子的完整实现参考，降低Tiling开发复杂度，支持用户自定义扩展。
 - **Python前端PyAsc**：基于Python原生接口（参见 [PyAsc](https://gitcode.com/cann/pyasc)），提供芯片底层完备编程能力，并将逐步引入Layout化Tensor编程、SIMT编程等，实现用Python开发高性能算子。
 
-> 💡 如何选择多级API，可参考 [Ascend C多级API选择指南](../../asc_how_to_choose_api.md)。
+💡 如何选择多级API，可参考 [Ascend C多级API选择指南](../../asc_how_to_choose_api.md)。
 
 > [!NOTE]说明
 > Ascend C支持在如下AI处理器型号上使用：
@@ -46,6 +46,7 @@ CANN基于分层架构设计，实现了上层应用与底层硬件的无缝衔�
 > <!-- end id7 -->
 
 ---
+
 # Ascend C学习路径
 
 <div style="display: flex; gap: 20px; margin: 30px 0; flex-wrap: wrap;">

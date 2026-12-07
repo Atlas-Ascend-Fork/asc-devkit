@@ -15,6 +15,7 @@ Ascend C提供一组类库API，开发者使用标准C++语法和类库API进行
 
 >[!NOTE]说明 
 >Ascend C API所在头文件目录为：
+>
 > - 语言扩展层C API：`${INSTALL_DIR}/asc/include/c_api`
 > - 基础API：`${INSTALL_DIR}/asc/include/basic_api`
 > - 高阶API：（注意，如下目录头文件中包含的接口如果未在资料中声明，属于间接调用接口，开发者无需关注）
@@ -24,6 +25,7 @@ Ascend C提供一组类库API，开发者使用标准C++语法和类库API进行
 >`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
 > 
 > 使用Ascend C API依赖的库文件说明如下：
+>
 > - 语言扩展层C API：不涉及 
 > - 基础API：不涉及
 > - 高阶API：因高阶API配套Host Tiling接口，需要链接libtiling\_api.a。

@@ -39,7 +39,7 @@ Host侧通过调用**CANN Runtime API**完成与Device的协同工作。典型�
 1. **分配内存**：在Device Memory中申请输入/输出所需的空间。
 2. **数据搬入**：将输入数据从Host Memory拷贝到Device Memory（数据需进入Device侧才能被NPU访问）。
 3. **启动NPU计算任务**：调用Device侧预先编写的[核函数（Kernel）](../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md)，NPU开始并行计算。
-4. **同步等待**：Host端等待NPU执行完成，确保数据计算完整（避免未完成就读取结果）。
+4. **同步等待**：Host端等待NPU执行完成，确保数据计算完成（避免未完成就读取结果）。
 5. **数据搬出**：将计算结果从Device Memory拷贝回Host Memory，供后续处理。
 
 >[!NOTE]说明 
@@ -111,6 +111,7 @@ NPU是Device侧的计算核心，而 **AI Core**则是NPU内部的“最小计�
 
 >[!NOTE]说明 
 >**快速选型建议**：
+>
 > - 开发常规高性能算子（如矩阵乘、逐元素算子）时，建议使用SIMD编程模型。该模型支持昇腾全系列产品，且具有较高的能效比。
 > - 对于涉及离散数据或复杂分支逻辑的算子，建议使用SIMT编程模型。
 

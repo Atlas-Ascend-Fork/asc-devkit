@@ -4,9 +4,9 @@
 
 ## 详细内容
 
-详细内容请参考 [matmul样例](../../../../../../../examples/01_simd_cpp_api/00_introduction/02_matrix/matmul_basic_api)，该样例涵盖：
+详细内容请参考 [matmul样例](../../../../../../../examples/01_simd_cpp_api/00_introduction/02_matrix/matmul_basic_api/README.md)，该样例涵盖：
 
-- 算子实现：Global Tensor与Local Tensor的使用、DataCopy数据搬运、Matmul计算
+- 算子实现：GlobalTensor与LocalTensor的使用、DataCopy数据搬运、Matmul计算
 - 功能调试：printf格式化输出、DumpTensor张量数据打印
 - 编译运行：bisheng编译与执行
 - 性能调试：msOpProf工具上板与仿真性能采集
@@ -25,6 +25,6 @@
 | **Tiling参数运行时计算** | 核内使用Scalar逐级计算各维度参数，引入额外指令开销 | 编译期确定参数，减少运行时开销 |
 | **Fixpipe与Cube串行** | L0C 写回必须等Mmad全部完成后才开始，写回期间Cube空闲 | 细粒度Fixpipe发射，令写回与计算流水重叠 |
 | **B矩阵搬运顺序** | A、B数据依次等量搬运，较大的矩阵场景下B数据到位晚可能成为流水线瓶颈 | 优先搬运B矩阵，缓解数据紧张 |
-| **L2Cache未充分利用** | 当前实现中B矩阵每次均从GM读取，多核反复访问GM导致MTE2带宽压力大；L2Cache纯读带宽约3~4倍于GM，但当前实现未能利用这一特性 | 沿M方向切分A矩阵，使B矩阵跨轮驻留L2Cache，减少GM访问次数，有效降低MTE2耗时 |
+| **L2 Cache未充分利用** | 当前实现中B矩阵每次均从GM读取，多核反复访问GM导致MTE2带宽压力大；L2 Cache纯读带宽约3~4倍于GM，但当前实现未能利用这一特性 | 沿M方向切分A矩阵，使B矩阵跨轮驻留L2 Cache，减少GM访问次数，有效降低MTE2耗时 |
 
 > 以上各优化方向的详细实现方案，请参见[中级性能优化](./intermediate_optimization.md)和[高级极限打磨](./advanced_extreme_optimization.md)。

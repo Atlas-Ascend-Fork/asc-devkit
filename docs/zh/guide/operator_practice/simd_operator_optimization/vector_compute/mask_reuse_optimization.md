@@ -20,4 +20,4 @@
 **图1**  代码优化  
 ![](../../../figures/code_optimization.png)<a id="图1-代码优化"></a>
 
-理论分析：SetMaskCount、SetMask、ResetMask、SetMaskNorm四个接口，每个接口调用耗时1cycle，连续调用180次Adds计算接口，共节省4×180 = 720cycles。
+理论分析：SetMaskCount、SetVectorMask、ResetMask、SetMaskNorm四个接口，每个接口调用耗时1cycle，连续调用180次Adds计算接口，共节省4×180 = 720cycles。

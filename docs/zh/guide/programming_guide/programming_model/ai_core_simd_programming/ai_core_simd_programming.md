@@ -1,4 +1,4 @@
-# AI-Core-SIMD编程
+# AI Core SIMD编程
 
 - [概述](./overview.md)
 - [抽象硬件架构](./abstract_hardware_architecture.md)

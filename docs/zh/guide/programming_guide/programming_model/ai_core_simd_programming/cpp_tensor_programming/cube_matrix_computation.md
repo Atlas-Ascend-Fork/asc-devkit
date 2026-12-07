@@ -49,6 +49,7 @@ __global__ __cube__ void matmul_custom(...)
 为解决上述问题，引入了矩阵分形存储格式。该格式通过软件层对数据进行重排，使每个16×16计算块在物理内存中连续存放。硬件仅需发起一次连续读取，即可将整个数据块加载至片上寄存器，避免了多地址寻址开销，从而大幅提升矩阵计算单元的数据吞吐率。对于half数据类型，16×16是矩阵计算单元的基本分形粒度，当前支持Cube计算的产品型号包括[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)和[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)。
 昇腾AI处理器的矩阵计算单元为追求极高的数据吞吐率与计算密度，采用了专有的硬件架构设计。与通用CPU常用的连续线性存储不同，该单元要求输入输出数据必须符合特定的分形存储格式。在使用Ascend C的Mmad类接口进行算子开发时，深入理解这些数据格式对于实现正确的数据搬运、分块及性能优化至关重要。
 为便于理解与记忆，文档采用“大Y小x”的直观命名法：
+
  - 大Y（Z/N）：表示分形矩阵之间的排列顺序（Z为行主序，N为列主序）。
  - 小x（z/n）：表示分形矩阵内部元素的排列顺序（z为行主序，n为列主序）。
 
@@ -77,6 +78,7 @@ Nz格式主要用于L1 Buffer和L0C Buffer中存放数据。针对[NPU架构版�
 Nz是Ascend架构的中间格式，介于线性数据(ND)和计算专用数据(Zz/Zn)之间，便于格式转换。大N排布（列主序Block）的设计通常是为了配合多核并行或后续算子（如Vector向量计算）在处理通道（Channel）维度数据时的便利性。
 
 > 📌 Nz格式在不同Buffer中的应用场景：
+>
 > - **L0C Buffer**: 存储矩阵乘法结果。分形形状为16×16（对于half数据类型，256元素），适合Cube计算单元高效运算。
 > - **L1 Buffer**: 存储中间数据。分形形状为16×(32B/sizeof(DataType))，大小512字节，便于转换为Zz和Zn格式。
 > - **L0A Buffer（仅[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)）**: 存储左矩阵。
@@ -104,6 +106,7 @@ Zn格式主要用于L0B Buffer中存放数据，如果离线处理好的右矩�
 <img src="../../../../figures/nd2nz_conv.png" alt="ND2NZ格式转换" width="920px" height="427px">
 
 以上图为例，图中展示了一个具体的M=40、K=56的矩阵（数据类型为half），在从GM搬运至L1 Buffer并转换为Nz格式时的内存排布变化：
+
 - 原始数据（ND格式）：左侧GM中存储的是原始矩阵，shape为40×56。数据呈线性连续排布（图中长箭头所示），遵循行主序规则。
 - 对齐与填充：由于Cube单元的分形要求，目标矩阵必须能够被16×16的Block整除（假设数据类型为half，即32/sizeof(half)=16)。M轴填充：原始M = 40不能被16整除，需向上补齐至48（16×3）。K轴填充：原始K=56不能被16整除，需向上补齐至64（16×4）。图中灰色区域即为补齐产生的无效数据，白色区域为原始有效数据。
 - 重排布（Nz格式）：右侧L1 Buffer中，数据被重组为3×4个分形块。Z字流动：每个16×16的小方块内部以及方块之间，均按照特定的Z字形顺序存储（如图中折线箭头所示），完成了从“线性”到“分形”的物理映射，做好了进入Cube计算的准备。
@@ -431,7 +434,7 @@ __global__ __cube__ void matmul_kernel(__gm__ half* x, __gm__ half* y, __gm__ fl
 [NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)在Tensor基础上引入Layout布局概念，将Shape和Stride移到编译期确定，实现类型安全和分形布局自动生成。开发者只需定义Tensor的Layout，搬运和计算接口自动推断底层参数，大幅降低矩阵算子开发难度。
 
 > 📌 扩展Tensor（带有Layout）能力从[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)开始支持。
-
+>
 > [!NOTE]说明
 > 本节扩展Tensor示例使用Tensor API接口。对于本节使用的Nz布局，`asc::te::make_frame_layout`的类型模板参数可按需省略；示例显式传入`half`，用于确保Layout的类型和C0推导与Tensor数据类型一致，并非接口新增了强制参数。在使用`asc::te::make_tensor`封装原始指针、以及调用搬运接口时，需遵循如下规范：原始内存指针必须经由`asc::te::make_mem_ptr`做封装处理，禁止直接传入裸指针调用`make_tensor`；执行数据搬运时，应先通过`asc::te::make_copy`构造与搬运通路相匹配的`copy_atom`对象，再以`asc::te::copy(atom, dst, src)`的形式完成搬运。
 

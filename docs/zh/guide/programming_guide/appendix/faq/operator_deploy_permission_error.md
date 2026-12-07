@@ -14,7 +14,7 @@
 
 当前操作用户缺少对部署路径下vendors目录的写权限。
 
-自定义算子包默认安装路径`${INSTALL_DIR}/opp/vendors`的目录权限与CANN软件包安装用户和安装配置有关：root用户安装CANN，`${INSTALL_DIR}/opp/vendors`权限为755；非root用户携带--install for all参数安装CANN，该目录权限为755，非root用户不带--install for all参数安装CANN时，该目录权限为750。
+自定义算子包默认安装路径`${INSTALL_DIR}/opp/vendors`的目录权限与CANN软件包安装用户和安装配置有关：root用户安装CANN，`${INSTALL_DIR}/opp/vendors`权限为755；非root用户携带--install-for-all参数安装CANN，该目录权限为755，非root用户不带--install-for-all参数安装CANN时，该目录权限为750。
 
 例如，root用户安装CANN软件包后，HwHiAiUser属组用户在对应目录部署自定义算子包，因为其他用户没有写权限，会出现上述报错信息，提示权限不足导致自定义算子包部署失败。
 

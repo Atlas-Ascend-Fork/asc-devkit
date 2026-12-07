@@ -57,7 +57,7 @@
 <tr id="row952142912317"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p4521132952319"><a name="p4521132952319"></a><a name="p4521132952319"></a><a href="memory_access/gm_address_512b_alignment.md">GM地址尽量512B对齐</a></p>
 </td>
 </tr>
-<tr id="row18583183214231"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p20583932132320"><a name="p20583932132320"></a><a name="p20583932132320"></a><a href="memory_access/efficient_transfer_api.md">高效的使用搬运API</a></p>
+<tr id="row18583183214231"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p20583932132320"><a name="p20583932132320"></a><a name="p20583932132320"></a><a href="memory_access/efficient_transfer_api.md">高效地使用搬运API</a></p>
 </td>
 </tr>
 <tr id="row919045611594"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p219010567596"><a name="p219010567596"></a><a name="p219010567596"></a><a href="memory_access/avoid_same_address_access.md">避免同地址访问</a></p>
