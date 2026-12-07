@@ -641,7 +641,7 @@ __simd_callee__ inline void Log2Impl(U& dstReg, U& srcReg, MaskReg& mask)
         }
     } else {
         if constexpr (SupportType<ActualT, half>()) {
-            LogXImpl<mode>(dstReg, srcReg, mask, ln2Reciprocal);
+            LogXImpl<sprMode.mrgMode>(dstReg, srcReg, mask, ln2Reciprocal);
         } else {
             vln(dstReg, srcReg, mask, modeValue);
             vmuls(dstReg, dstReg, ln2Reciprocal, mask, modeValue);
@@ -708,7 +708,7 @@ __simd_callee__ inline void Log10Impl(U& dstReg, U& srcReg, MaskReg& mask)
         }
     } else {
         if constexpr (SupportType<ActualT, half>()) {
-            LogXImpl<mode>(dstReg, srcReg, mask, ln10Reciprocal);
+            LogXImpl<sprMode.mrgMode>(dstReg, srcReg, mask, ln10Reciprocal);
         } else {
             vln(dstReg, srcReg, mask, modeValue);
             vmuls(dstReg, dstReg, ln10Reciprocal, mask, modeValue);
