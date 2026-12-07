@@ -347,7 +347,7 @@ HcclResult CcuTempKfcServer::CalcRes(
     }
 
     HCCL_DEBUG(
-        "[CcuTempKfcServer::CalcRes] dimsize=%llu, ccuKernelInfos.size()=%llu", subCommRanks_[0].size(),
+        "[CcuTempKfcServer::CalcRes] dimsize=%zu, ccuKernelInfos.size()=%zu", subCommRanks_[0].size(),
         resourceRequest.ccuKernelInfos.size());
 
     return HcclResult::HCCL_SUCCESS;

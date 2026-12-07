@@ -47,7 +47,10 @@ HcclResult TopoMatchAllReduceNHRMultiLink::MatchTopo(
     auto& sources = algHierarchyInfo.physicalIdxForAlgoLevels[0];
     const auto anchorIdx = static_cast<u32>(sources[0]);
     CHK_PRT_RET(
-        anchorIdx >= topoInfo->physicalLevels.size(), HCCL_ERROR("[NHRMultiLink] invalid physical anchor"),
+        anchorIdx >= topoInfo->physicalLevels.size(),
+        HCCL_ERROR(
+            "[NHRMultiLink] physical anchor index[%u] must be less than physicalLevels.size()[%zu].", anchorIdx,
+            topoInfo->physicalLevels.size()),
         HCCL_E_INTERNAL);
     const auto& anchor = topoInfo->physicalLevels[anchorIdx];
     if (!anchor.hasTopoInst || anchor.topoType != CommTopo::COMM_TOPO_CLOS) {

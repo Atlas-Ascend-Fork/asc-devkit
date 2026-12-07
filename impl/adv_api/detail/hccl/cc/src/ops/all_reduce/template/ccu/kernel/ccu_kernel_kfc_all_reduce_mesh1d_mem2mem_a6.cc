@@ -82,7 +82,7 @@ static CcuResult InitResource(KfcAllReduceMesh1DMem2MemContext& ctx)
     uint32_t channelIdx = 0;
 
     if (ctx.channelCount == 0) {
-        HCCL_ERROR("[CcuAllReduceMeshMem2Mem1D] channels is empty!");
+        HCCL_ERROR("[CcuAllReduceMeshMem2Mem1D] No channels available.");
         return CcuResult::CCU_E_INTERNAL;
     }
     HCCL_INFO("[CcuAllReduceMeshMem2Mem1D] channels.size: [%u]", ctx.channelCount);

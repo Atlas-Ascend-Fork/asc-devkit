@@ -237,7 +237,7 @@ HcclResult InsTempAllGatherMesh1D::RunAllGatherMesh(
         u32 connectedAlgRank = (myAlgRank + rankIdx) % templateRankSize_;
         u32 connectedRank = subCommRanks_[0][connectedAlgRank];
 
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[InsTempAllGatherMesh1D] RunAllGatherMesh RankIDs[%d], connectedRank[%d], connectedAlgRank[%d].", myRank_,
             connectedRank, connectedAlgRank);
 

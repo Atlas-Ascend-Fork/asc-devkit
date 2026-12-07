@@ -341,7 +341,11 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
     for (u64 multiplier : scratchMultipliers) {
         CHK_PRT_RET(
             AddOverflows(multiplierSum, multiplier),
-            HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] scratch multiplier overflows."), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[InsV2AllToAllConcurrentExecutor] scratch multiplier sum overflows, multiplierSum[%llu], "
+                "multiplier[%llu], maximum sum[%llu].",
+                multiplierSum, multiplier, std::numeric_limits<u64>::max()),
+            HCCL_E_PARA);
         multiplierSum += multiplier;
     }
     maxDataCountPerLoop.assign(CONCURRENT_TEMPLATE_NUM, 0U);
@@ -354,7 +358,11 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
         maxDataCountPerLoop[index] = maxDataSize / dataTypeSize_ / rankSize_;
         CHK_PRT_RET(
             maxDataCountPerLoop[index] == 0U,
-            HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] max data count per loop is zero."), HCCL_E_INTERNAL);
+            HCCL_ERROR(
+                "[InsV2AllToAllConcurrentExecutor] max data count per loop is zero for template[%u]: "
+                "maxDataSize[%llu bytes], dataTypeSize[%llu bytes], rankSize[%u].",
+                index, maxDataSize, dataTypeSize_, rankSize_),
+            HCCL_E_INTERNAL);
     }
     return HCCL_SUCCESS;
 }
@@ -454,12 +462,21 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
     CHK_PRT_RET(
         resCtx.topoInfo.level0Topo != Level0Shape::MESH_1D_CLOS || resCtx.topoInfo.level0PcieMix ||
             resCtx.algHierarchyInfo.infos.empty() || resCtx.algHierarchyInfo.infos[0].size() != CONCURRENT_TEMPLATE_NUM,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] invalid topology context."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor] expected MESH_1D_CLOS without PCIe mixing and %u level-0 groups, "
+            "got level0Topo[%u], level0PcieMix[%d], levels[%zu], level0Groups[%zu].",
+            CONCURRENT_TEMPLATE_NUM, static_cast<u32>(resCtx.topoInfo.level0Topo), resCtx.topoInfo.level0PcieMix,
+            resCtx.algHierarchyInfo.infos.size(),
+            resCtx.algHierarchyInfo.infos.empty() ? 0U : resCtx.algHierarchyInfo.infos[0].size()),
+        HCCL_E_PARA);
     algHierarchyInfo_ = resCtx.algHierarchyInfo;
     dataType_ = param.all2AllVDataDes.sendType;
     dataTypeSize_ = DATATYPE_SIZE_TABLE[dataType_];
     CHK_PRT_RET(
-        dataTypeSize_ == 0U, HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] datatype size is zero."), HCCL_E_PARA);
+        dataTypeSize_ == 0U,
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor] dataType[%u] has zero element size.", static_cast<u32>(dataType_)),
+        HCCL_E_PARA);
     maxTmpMemSize_ = resCtx.cclMem.size;
     if (param.engine == CommEngine::COMM_ENGINE_CCU) {
         tmp0CcuKernels_.assign(resCtx.ccuKernels.begin(), resCtx.ccuKernels.begin() + resCtx.ccuKernelNum[0]);
@@ -547,7 +564,11 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
         maxCount1 / maxDataCountPerLoop[1] + static_cast<u64>(maxCount1 % maxDataCountPerLoop[1] != 0U);
     CHK_PRT_RET(
         resCtx.slaveThreadNum < resCtx.notifyNumOnMainThread || resCtx.notifyNumOnMainThread == 0U,
-        HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] invalid synchronization notify counts."), HCCL_E_INTERNAL);
+        HCCL_ERROR(
+            "[InsV2AllToAllConcurrentExecutor] notifyNumOnMainThread[%u] must be nonzero and at most "
+            "slaveThreadNum[%u].",
+            resCtx.notifyNumOnMainThread, resCtx.slaveThreadNum),
+        HCCL_E_INTERNAL);
     const std::vector<u32> preSyncNotify = {resCtx.slaveThreadNum - resCtx.notifyNumOnMainThread};
     const std::vector<u32> postSyncNotify = {resCtx.notifyNumOnMainThread - 1U};
     CHK_RET(PreSyncInterThreads(resource0.threads[0], {resource1.threads[0]}, preSyncNotify));

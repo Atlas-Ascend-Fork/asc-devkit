@@ -40,10 +40,14 @@ HcclResult InsV2AllReduceNHRMultiLinkExecutor<AlgTopoMatch, InsAlgTemplate>::Cal
     const AlgHierarchyInfoForAllLevel& algHierarchyInfo, AlgResourceRequest& resourceRequest)
 {
     CHK_PTR_NULL(topoInfo);
+    const bool supported = IsAllReduceNHRMultiLinkSupported(param, *topoInfo);
     CHK_PRT_RET(
-        !IsAllReduceNHRMultiLinkSupported(param, *topoInfo) || param.engine != CommEngine::COMM_ENGINE_AICPU_TS ||
-            algHierarchyInfo.infos.size() != 1,
-        HCCL_ERROR("[NHRMultiLink] invalid CalcRes input"), HCCL_E_NOT_SUPPORT);
+        !supported || param.engine != CommEngine::COMM_ENGINE_AICPU_TS || algHierarchyInfo.infos.size() != 1,
+        HCCL_ERROR(
+            "[NHRMultiLink] invalid CalcRes input: supported[%d], engine[%u] (expected AICPU_TS), "
+            "hierarchyLevels[%zu] (expected 1).",
+            supported, static_cast<u32>(param.engine), algHierarchyInfo.infos.size()),
+        HCCL_E_NOT_SUPPORT);
     // 构建template
     std::shared_ptr<InsAlgTemplate> algTemplate =
         std::make_shared<InsAlgTemplate>(param, topoInfo->userRank, algHierarchyInfo.infos[0]);
@@ -60,10 +64,14 @@ HcclResult InsV2AllReduceNHRMultiLinkExecutor<AlgTopoMatch, InsAlgTemplate>::Orc
     // maxTmpMemSize_设定为cclIn的大小，op中将申请的HcclBuff全给了cclIn
     maxTmpMemSize_ = resCtx.cclMem.size;
     // 给channels_和threads_赋值
+    const bool supported = IsAllReduceNHRMultiLinkSupported(param, resCtx.topoInfo);
     CHK_PRT_RET(
-        !IsAllReduceNHRMultiLinkSupported(param, resCtx.topoInfo) || param.engine != CommEngine::COMM_ENGINE_AICPU_TS ||
-            resCtx.algHierarchyInfo.infos.size() != 1,
-        HCCL_ERROR("[NHRMultiLink] invalid Orchestrate input"), HCCL_E_NOT_SUPPORT);
+        !supported || param.engine != CommEngine::COMM_ENGINE_AICPU_TS || resCtx.algHierarchyInfo.infos.size() != 1,
+        HCCL_ERROR(
+            "[NHRMultiLink] invalid Orchestrate input: supported[%d], engine[%u] (expected AICPU_TS), "
+            "hierarchyLevels[%zu] (expected 1).",
+            supported, static_cast<u32>(param.engine), resCtx.algHierarchyInfo.infos.size()),
+        HCCL_E_NOT_SUPPORT);
     remoteRankToChannelInfo_.clear();
     CHK_RET(RestoreChannelMap(resCtx, remoteRankToChannelInfo_));
     if (param.supportSymmetricMemory) {
@@ -78,7 +86,10 @@ HcclResult InsV2AllReduceNHRMultiLinkExecutor<AlgTopoMatch, InsAlgTemplate>::Orc
     dataCount_ = param.DataDes.count;
     dataType_ = param.DataDes.dataType;
     CHK_PRT_RET(
-        static_cast<u32>(dataType_) >= HCCL_DATA_TYPE_RESERVED, HCCL_ERROR("[NHRMultiLink] invalid data type"),
+        static_cast<u32>(dataType_) >= HCCL_DATA_TYPE_RESERVED,
+        HCCL_ERROR(
+            "[NHRMultiLink] dataType[%u] must be less than HCCL_DATA_TYPE_RESERVED[%u].", static_cast<u32>(dataType_),
+            static_cast<u32>(HCCL_DATA_TYPE_RESERVED)),
         HCCL_E_PARA);
     dataTypeSize_ = DATATYPE_SIZE_TABLE[dataType_];
     CHK_PRT_RET(dataTypeSize_ == 0, HCCL_ERROR("[NHRMultiLink] zero data type size"), HCCL_E_PARA);
@@ -96,7 +107,11 @@ HcclResult InsV2AllReduceNHRMultiLinkExecutor<AlgTopoMatch, InsAlgTemplate>::Orc
         CHK_PRT_RET(
             (param.inputSize != 0 && dataSize_ > param.inputSize) ||
                 (param.outputSize != 0 && dataSize_ > param.outputSize),
-            HCCL_ERROR("[NHRMultiLink] data exceeds buffer capacity"), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[NHRMultiLink] dataSize[%llu bytes] exceeds buffer capacity: "
+                "inputSize[%llu bytes], outputSize[%llu bytes].",
+                dataSize_, param.inputSize, param.outputSize),
+            HCCL_E_PARA);
     }
     HcclResult ret = OrchestrateLoop(param, resCtx);
     CHK_PRT_RET(

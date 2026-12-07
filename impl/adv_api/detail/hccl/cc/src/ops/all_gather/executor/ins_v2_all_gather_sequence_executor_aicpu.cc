@@ -120,7 +120,14 @@ HcclResult InsV2AllGatherSequenceExecutorAicpu<AlgTopoMatch, InsAlgTemplate0, In
     if (algHierarchyInfo_.infos.size() < SEQUENCE_EXECUTOR_LEVEL_NUM || algHierarchyInfo_.infos[0].empty() ||
         algHierarchyInfo_.infos[1].empty() || algHierarchyInfo_.infos[0][0].empty() ||
         algHierarchyInfo_.infos[1][0].empty()) {
-        HCCL_ERROR("[%s] invalid algHierarchyInfo infos.", __func__);
+        const auto& levels = algHierarchyInfo_.infos;
+        const size_t groups0 = levels.empty() ? 0 : levels[0].size();
+        const size_t groups1 = levels.size() < SEQUENCE_EXECUTOR_LEVEL_NUM ? 0 : levels[1].size();
+        HCCL_ERROR(
+            "[%s] Expected at least %u levels with a nonempty first rank group, got %zu levels. "
+            "level0Groups[%zu], level0FirstGroupRanks[%zu], level1Groups[%zu], level1FirstGroupRanks[%zu].",
+            __func__, SEQUENCE_EXECUTOR_LEVEL_NUM, levels.size(), groups0, groups0 == 0 ? 0 : levels[0][0].size(),
+            groups1, groups1 == 0 ? 0 : levels[1][0].size());
         return HCCL_E_PARA;
     }
     rankSizeLevel0_ = algHierarchyInfo_.infos[0][0].size();
@@ -162,7 +169,7 @@ void InsV2AllGatherSequenceExecutorAicpu<AlgTopoMatch, InsAlgTemplate0, InsAlgTe
     interTempDataParams.inputRepeatStride = 0;
     interTempDataParams.outputRepeatStride = 0;
 
-    HCCL_INFO(
+    HCCL_DEBUG(
         "[InsV2AllGatherSequenceExecutorAicpu] loop[%llu] interTempDataParams.inputSliceStride[%llu] "
         "interTempDataParams.outputSliceStride[%llu] interTempDataParams.sliceSize[%llu] "
         "interTempDataParams.buffInfo.inBuffBaseOff[%llu] interTempDataParams.buffInfo.outBuffBaseOff[%llu] "
@@ -196,7 +203,7 @@ void InsV2AllGatherSequenceExecutorAicpu<AlgTopoMatch, InsAlgTemplate0, InsAlgTe
     intraTempDataParams.inputRepeatStride = currDataCount * dataTypeSize_;
     intraTempDataParams.outputRepeatStride = rankStrideBytes * rankSizeLevel0_;
 
-    HCCL_INFO(
+    HCCL_DEBUG(
         "[InsV2AllGatherSequenceExecutorAicpu] loop[%llu] intraTempDataParams.inputSliceStride[%llu] "
         "intraTempDataParams.outputSliceStride[%llu] intraTempDataParams.sliceSize[%llu] "
         "intraTempDataParams.buffInfo.inBuffBaseOff[%llu] intraTempDataParams.buffInfo.outBuffBaseOff[%llu] "
@@ -220,7 +227,7 @@ HcclResult InsV2AllGatherSequenceExecutorAicpu<AlgTopoMatch, InsAlgTemplate0, In
     if (channelLevelIdx >= remoteRankToChannelInfo_.size()) {
         HCCL_ERROR(
             "[InsV2AllGatherSequenceExecutorAicpu][GenTempResource] channelLevelIdx[%u] should be lower "
-            "than remoteRankToChannelInfo_.size()[%u]",
+            "than remoteRankToChannelInfo_.size()[%zu]",
             channelLevelIdx, remoteRankToChannelInfo_.size());
         return HCCL_E_INTERNAL;
     }

@@ -64,7 +64,10 @@ HcclResult CcuTempKfcHalfAlltoAllVMesh1D::CalcRes(
             comm, param, topoInfo, subCommRanks_, channelDescs, CommTopo::COMM_TOPO_1DMESH));
         for (const auto& channel : channelDescs) {
             if (channel.channelProtocol != COMM_PROTOCOL_UBC_CTP) {
-                HCCL_ERROR("[CcuTempKfcHalfAlltoAllVMesh1D][CalcRes] channelProtocol: %u", channel.channelProtocol);
+                HCCL_ERROR(
+                    "[CcuTempKfcHalfAlltoAllVMesh1D][CalcRes] unsupported channelProtocol: %u, expected "
+                    "COMM_PROTOCOL_UBC_CTP",
+                    channel.channelProtocol);
                 return HCCL_E_INTERNAL;
             }
         }

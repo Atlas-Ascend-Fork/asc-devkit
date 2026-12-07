@@ -93,7 +93,8 @@ HcclResult CcuTempKfcAllReduceMesh1DMem2Mem::FlattenChannelsToSingleDie(
     CHK_RET(GetDieInfoFromChannelDescs(comm, rankIdToChannelDesc, myRank_, enableDieNum, enableDieId));
     CHK_PRT_RET(
         enableDieNum < 1 || enableDieNum > CCU_DIE_NUM_MAX_2,
-        HCCL_ERROR("[CcuTempKfcAllReduceMesh1DMem2Mem] get channelDescs fail, dieNum[%u].", enableDieNum),
+        HCCL_ERROR(
+            "[CcuTempKfcAllReduceMesh1DMem2Mem] dieNum[%u] is outside [1, %u].", enableDieNum, CCU_DIE_NUM_MAX_2),
         HCCL_E_INTERNAL);
 
     std::vector<std::vector<HcclChannelDesc>> channelsPerDie(enableDieNum);

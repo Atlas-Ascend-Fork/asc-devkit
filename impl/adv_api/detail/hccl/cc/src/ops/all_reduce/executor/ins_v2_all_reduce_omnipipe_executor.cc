@@ -566,7 +566,7 @@ HcclResult InsV2AllReduceOmniPipeExecutor<
     std::vector<u64> loopInfo = CalcOmniPipeScratchInfo(scratchParam);
     u64 maxCountPerLoop = loopInfo[0];
     u64 loopTimes = loopInfo[1];
-    HCCL_DEBUG("maxCountPerLoop[%u], loopTimes[%u]", maxCountPerLoop, loopTimes);
+    HCCL_DEBUG("maxCountPerLoop[%llu], loopTimes[%llu]", maxCountPerLoop, loopTimes);
 
     auto multiLoopAllRankSplitData =
         OmniPipeSplitRankDataLoop(allRankSplitData, maxCountPerLoop, loopTimes, dataTypeSize_);
@@ -585,7 +585,10 @@ HcclResult InsV2AllReduceOmniPipeExecutor<
     for (u64 loop = 0; loop < loopTimes; loop++) {
         CHK_PRT_RET(
             multiLoopAllRankSplitData.size() <= loop,
-            HCCL_ERROR("[InsV2AllReduceOmniPipeExecutor][Orchestrate] multiLoopAllRankSplitData.size() <= loop"),
+            HCCL_ERROR(
+                "[InsV2AllReduceOmniPipeExecutor][Orchestrate] loop index[%llu] must be less than split data "
+                "size[%zu].",
+                loop, multiLoopAllRankSplitData.size()),
             HCCL_E_PARA);
 
         if (loop == 0 || !isSameLoop(multiLoopAllRankSplitData[loop - 1], multiLoopAllRankSplitData[loop])) {
@@ -709,7 +712,9 @@ HcclResult InsV2AllReduceOmniPipeExecutor<
         tempAlgParams, allRankSplitData, curLoopAllRankSplitData, srcDataSlice, dstDataSlice, dataTypeSize_));
     CHK_PRT_RET(
         srcDataSlice.size() != dstDataSlice.size(),
-        HCCL_ERROR("[InsV2AllReduceOmniPipeExecutor][DoLocalCopy] srcDataSlice.size != dstDataSlice.size"),
+        HCCL_ERROR(
+            "[InsV2AllReduceOmniPipeExecutor][DoLocalCopy] slice count mismatch: src[%zu], dst[%zu].",
+            srcDataSlice.size(), dstDataSlice.size()),
         HCCL_E_PARA);
     for (u32 i = 0; i < srcDataSlice.size(); ++i) {
         CHK_RET(static_cast<HcclResult>(LocalCopy(thread, srcDataSlice[i], dstDataSlice[i])));

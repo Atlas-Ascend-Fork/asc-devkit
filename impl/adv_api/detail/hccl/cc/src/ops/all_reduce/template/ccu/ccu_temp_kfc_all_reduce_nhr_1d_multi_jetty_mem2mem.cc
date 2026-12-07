@@ -62,7 +62,9 @@ HcclResult CcuTempKfcAllReduceNHR1DMultiJettyMem2Mem::CalcRes(
     for (const auto& channel : channelDescsTemp) {
         CHK_PRT_RET(
             channel.channelProtocol != COMM_PROTOCOL_UBC_CTP,
-            HCCL_ERROR("[CcuTempKfcAllReduceNHR1DMultiJettyMem2Mem] invalid protocol[%u]", channel.channelProtocol),
+            HCCL_ERROR(
+                "[CcuTempKfcAllReduceNHR1DMultiJettyMem2Mem] invalid protocol[%u], expected COMM_PROTOCOL_UBC_CTP",
+                channel.channelProtocol),
             HCCL_E_INTERNAL);
         const uint32_t remoteSubRank = RemoteRankIdToSubRank(channel.remoteRank);
         CHK_PRT_RET(
