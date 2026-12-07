@@ -56,8 +56,7 @@ HcclResult haclrtGetCaptureInfo(aclrtStream stream, aclmdlRICaptureStatus& captu
 #include <cstdio>
 
 extern "C" {
-
-void HcommDlInit(void) {}
+void Mc2HcommDlInit(void) {}
 
 int GetHcommVersion(void) { return 90000009; }
 
