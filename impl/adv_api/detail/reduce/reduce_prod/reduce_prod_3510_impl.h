@@ -61,7 +61,7 @@ __aicore__ inline void ReduceProd(Reg::RegTensor<T>& dst, Reg::RegTensor<T> src,
         Reg::Mul(src, dst, src, mask);
     }
     // fold from (VL/sizeof(T)) lanes down to 2 -- VL-general fold count
-    // (3510: 256B reg -> 64 float lanes -> 5 folds; 5162: 32B reg -> 8 float lanes -> 2 folds)
+    // (3510: 256B reg -> 64 float lanes -> 5 folds)
     constexpr uint32_t preFolds = (sizeof(T) == 1 ? 1u : 0u) + (sizeof(T) <= 2 ? 1u : 0u);
     constexpr uint32_t lanesAfterPre = (GetVecLen() / sizeof(T)) >> preFolds;
     constexpr uint32_t midFolds = Log2FloorU32(lanesAfterPre) - 1;

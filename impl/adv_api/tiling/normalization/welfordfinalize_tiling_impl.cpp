@@ -27,8 +27,8 @@ void GetWelfordFinalizeMaxMinTmpSize(
     platform_ascendc::PlatformAscendC* platform = platform_ascendc::PlatformAscendCManager::GetInstance();
     ASCENDC_HOST_ASSERT((platform != nullptr), return, "Failed to get PlatformAscendC.");
     const auto npuArch = platform->GetCurNpuArch();
-    if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5162 ||
-        npuArch == NpuArch::DAV_3003 || npuArch == NpuArch::DAV_3113) {
+    if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003 ||
+        npuArch == NpuArch::DAV_3113) {
         ASCENDC_HOST_ASSERT(!shapeDims.empty(), return, "srcShape must not be empty.");
         const uint32_t srcK = shapeDims.back();
         const uint32_t vecLenB32 = platform->GetVecRegLen() / sizeof(float);

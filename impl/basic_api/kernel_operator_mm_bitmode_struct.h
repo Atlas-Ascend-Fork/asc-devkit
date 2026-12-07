@@ -34,8 +34,6 @@
 #include "dav_l311/kernel_operator_mm_bitmode_impl_311.h"
 #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
 #include "dav_5161/kernel_operator_mm_bitmode_impl_5161.h"
-#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
-#include "dav_5162/kernel_operator_mm_bitmode_impl.h"
 #endif
 #endif // ASCENDC_MODULE_OPERATOR_MM_BIT_MODE_STRUCT_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_OPERATOR_MM_BITMODE_STRUCT_H__)

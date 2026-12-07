@@ -8338,7 +8338,6 @@ void add_custom()
                 with (
                     mock.patch.object(CommonUtility, "is_v220", return_value=False),
                     mock.patch.object(CommonUtility, "is_c310", return_value=False),
-                    mock.patch.object(CommonUtility, "is_516r2", return_value=True),
                     mock.patch.object(KernelInfoInfer, "_gen_tiling_key_struct_map", return_value={}),
                 ):
                     result = KernelInfoInfer.infer_info_from_ifile(

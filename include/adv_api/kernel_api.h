@@ -25,7 +25,7 @@
 #ifndef LIB_KERNEL_API_H
 #define LIB_KERNEL_API_H
 
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ != 5162
+#if defined(__NPU_ARCH__)
 #include "hccl/hccl.h"
 #endif
 

@@ -38,8 +38,6 @@
 #include "dav_9201/kernel_operator_determine_compute_sync_impl.h"
 #elif __NPU_ARCH__ == 9202
 #include "dav_9202/kernel_operator_determine_compute_sync_impl.h"
-#elif (__NPU_ARCH__ == 5162)
-#include "dav_5162/kernel_operator_determine_compute_sync_impl.h"
 #elif __NPU_ARCH__ == 3003
 #include "dav_l300/kernel_operator_determine_compute_sync_impl.h"
 #elif __NPU_ARCH__ == 3103

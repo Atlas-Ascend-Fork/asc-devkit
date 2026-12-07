@@ -157,7 +157,7 @@ class TestCompileSourceRefactor(TestCase):
             module = _load_adapter_signature_functions() if mirror == "adapter" else compile_op
             for mode in ("normal", "super", "combine"):
                 with self.subTest(mirror=mirror, mode=mode), ExitStack() as stack:
-                    for arch in ("is_c310", "is_v100", "is_v200", "is_920r1", "is_920r2", "is_516r2"):
+                    for arch in ("is_c310", "is_v100", "is_v200", "is_920r1", "is_920r2"):
                         stack.enter_context(mock.patch.object(module.CommonUtility, arch, return_value=False))
                     stack.enter_context(
                         mock.patch.object(module.global_var_storage, "get_variable", return_value=mode != "normal")

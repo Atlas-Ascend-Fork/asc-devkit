@@ -42,8 +42,7 @@ void GetIsNanMaxMinTmpSize(
     auto npuArch = ascendcPlatform.GetCurNpuArch();
 
     ASCENDC_HOST_ASSERT(
-        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5162), return,
-        "Unsupported NpuArch of IsNan API.");
+        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return, "Unsupported NpuArch of IsNan API.");
     maxValue = 0u;
     minValue = 0u;
 }
@@ -57,8 +56,7 @@ void GetIsNanTmpBufferFactorSize(
     }
     auto npuArch = ascendcPlatform.GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
-        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5162), return,
-        "Unsupported NpuArch of IsNan API.");
+        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return, "Unsupported NpuArch of IsNan API.");
     extraBuf = 0u;
     maxLivedNodeCount = 0u;
 }

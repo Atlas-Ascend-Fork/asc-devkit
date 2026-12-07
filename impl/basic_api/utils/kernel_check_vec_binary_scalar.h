@@ -68,7 +68,7 @@ bool CheckFuncVecBinaryScalarCmp(
     return CheckFuncVecBinaryScalarCmpImpl(chkParams, intriName);
 }
 
-#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 template <const BinaryConfig& config, typename T, typename U, typename S>
 bool CheckFuncVecBinaryScalarCmp(
     const T& dstLocal, const U& src0, const S& src1, const int32_t& count, const char* intriName)
@@ -259,8 +259,8 @@ bool CheckFunVecBinaryScalar(
     return CheckFunVecBinaryScalarImpl(chkParams, intriName);
 }
 
-#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || \
-    (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || \
+    (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 template <const BinaryConfig& config, typename T, typename S>
 check::VecBinaryScalarApiParams BuildVecUnaryParamsPos0(
     const T& dstLocal, const S& src1, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)

@@ -27,10 +27,6 @@
 #include "../sort_common_utils.h"
 #include "../../../../../include/adv_api/sort/sort_utils.h"
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
-#include "sort_5162_impl.h"
-#endif
-
 namespace AscendC {
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003)
 constexpr auto singleSortElementCount = singleSortElementCountL300;
@@ -42,7 +38,6 @@ constexpr auto singleSortElementCount = singleSortElementCountArch3510;
 
 namespace Reg {
 namespace internal {
-#if !(defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162))
 __simd_callee__ inline void ConvertRegToWithShift(
     __ubuf__ uint32_t*& input, RegTensor<uint8_t>& dst, const int16_t offset)
 {
@@ -181,7 +176,6 @@ __simd_vf__ inline void GetExclusiveSum(
     Reg::StoreAlign<uint16_t, PostLiteral::POST_MODE_UPDATE>(
         exclusiveSum, exclusiveSumP1, GetVecLen() / sizeof(uint16_t), b16FullMask);
 }
-#endif
 
 __simd_vf__ inline void EightBitsSort(
     __ubuf__ uint8_t* srcValueU8, __ubuf__ uint8_t* srcValueU8Back, __ubuf__ uint8_t* inputIndexAddr,
@@ -311,7 +305,6 @@ __simd_vf__ inline void EightBitsSort(
     }
 }
 
-#if !(defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162))
 __simd_vf__ inline void LocalSort(
     __ubuf__ uint8_t* srcU8, __ubuf__ uint16_t* tmpIndexU16, __ubuf__ uint16_t* exclusiveSumOrigin,
     __ubuf__ uint32_t* sortedLocalIndex, uint32_t count)
@@ -430,7 +423,6 @@ __simd_vf__ inline void LocalSort(
         Add(bucketOffset1, bucketOffset1, distributionHist1, fullMaskB16);
     }
 }
-#endif
 
 // Gather B64 elements based on uint32_t offset and store at the corresponding memory.
 __simd_callee__ inline void GatherAndStoreB64Elements(

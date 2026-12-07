@@ -23,7 +23,6 @@
 
 #include "kernel_utils.h"
 #include "../../include/basic_api/kernel_struct_aipp.h"
-#include "../../include/basic_api/kernel_struct_waipp.h"
 
 namespace AscendC {
 constexpr uint64_t MASK_PLACEHOLDER = 0;
@@ -67,23 +66,16 @@ __aicore__ inline void ResetMaskImpl()
     }
 }
 
-#if defined(__NPU_ARCH__) && \
-    ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <pipe_t pipe>
 __aicore__ inline void PipeBarrierImpl()
 {
-#if (__NPU_ARCH__ == 5162)
-    if constexpr (pipe == PIPE_MTE3) {
-        return;
-    }
-#else
     static_assert(pipe != PIPE_S, "PipeBarrier<PIPE_S> is not supported on current device!");
     if ASCEND_IS_AIC {
         if constexpr (pipe == PIPE_MTE3) {
             return;
         }
     }
-#endif
     if constexpr (pipe != PIPE_V) {
         pipe_barrier(pipe);
     }
@@ -103,7 +95,7 @@ __aicore__ inline void PipeBarrierImpl()
 #endif
 #if (                                                                                               \
     __NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5101 || \
-    __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163 || __NPU_ARCH__ == 5162)
+    __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
     if constexpr (pipe == PIPE_V) {
         return;
     }
@@ -119,7 +111,7 @@ __aicore__ inline void PipeBarrierImpl()
 #endif
     pipe_barrier(pipe);
 
-#if (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163 || __NPU_ARCH__ == 5162)
+#if (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
     if constexpr (pipe == PIPE_ALL || pipe == PIPE_S) {
         dcci((__gm__ uint64_t*)0, cache_line_t::ENTIRE_DATA_CACHE, dcci_dst_t::CACHELINE_OUT);
     }
@@ -134,8 +126,7 @@ enum class DcciDst : uint64_t { CACHELINE_ALL = 0, CACHELINE_UB, CACHELINE_OUT, 
 #if defined(__NPU_ARCH__) &&                                                                                 \
     ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 3003) || \
      (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || \
-     (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
-     (__NPU_ARCH__ == 9202))
+     (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <typename T, CacheLine entireType, DcciDst dcciDst>
 __aicore__ inline void DcciGMImpl(__gm__ T* dst)
 {
@@ -152,8 +143,8 @@ __aicore__ inline void DcciUBImpl(__ubuf__ T* dst)
 #if defined(__NPU_ARCH__) &&                                                                                 \
     ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3510) || \
      (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 5101) || \
-     (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162) || \
-     (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+     (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 9201) || \
+     (__NPU_ARCH__ == 9202))
 template <typename T, CacheLine entireType>
 __aicore__ inline void DcciGMImpl(__gm__ T* dst)
 {
@@ -166,8 +157,6 @@ __aicore__ inline void SetMaskCountImpl()
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 5101))
     constexpr uint32_t CTRL_COUNTER = 56;
     set_ctrl(sbitset1(get_ctrl(), CTRL_COUNTER));
-#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
-    // through-pass 5162 not use
 #else
     set_mask_count();
 #endif
@@ -178,8 +167,6 @@ __aicore__ inline void SetMaskNormImpl()
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 5101))
     constexpr uint32_t CTRL_COUNTER = 56;
     set_ctrl(sbitset0(get_ctrl(), CTRL_COUNTER));
-#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
-    // through-pass 5162 not use
 #else
     set_mask_norm();
 #endif
@@ -231,9 +218,8 @@ __aicore__ inline void SetCastOverflowModeImpl()
     }
 }
 
-#if defined(__NPU_ARCH__) &&                                                                                 \
-    ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3510) || \
-     (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 3002) || \
+                              (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <typename T>
 __aicore__ inline void SetAippFunctionsImpl0(__gm__ T* src0)
 {
@@ -487,125 +473,13 @@ __aicore__ inline void SetAippFunctionsImpl9(AippInputFormat format, AippParams<
     }
 
     aippConfig9 |= (static_cast<uint64_t>(config.paddingParams.paddingMode) & 0x3) << AIPP_OFFSET_PADDING_MODE;
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3002)
     aippConfig9 |= (static_cast<uint64_t>(config.dtcParams.dtcRoundMode) & 0x1) << AIPP_OFFSET_DTC_ROUND_MODE;
 #endif
     aippConfig9 |= (static_cast<uint64_t>(config.cPaddingParams.cPaddingMode) & 0x1) << AIPP_OFFSET_CPADDING_MODE;
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
-    aippConfig9 |= (static_cast<uint64_t>(config.flipParams.isHorizontalFlip) & 0x1) << AIPP_OFFSET_HORIZ_FLIP;
-    aippConfig9 |= (static_cast<uint64_t>(config.flipParams.isVerticalFlip) & 0x1) << AIPP_OFFSET_VERT_FLIP;
-    aippConfig9 |= ((static_cast<uint64_t>(format) & 0x3f) >> 5) << AIPP_OFFSET_FORMAT_EXT;
-    aippConfig9 |= (static_cast<uint64_t>(config.startComponent) & 0x3) << AIPP_OFFSET_START_COMPONENT;
-    aippConfig9 |= (static_cast<uint64_t>(config.patternIndicator) & 0x1) << AIPP_OFFSET_PATTERN_INDICATOR;
-    aippConfig9 |= (static_cast<uint64_t>(config.concatMode) & 0x3) << AIPP_OFFSET_CONCAT_MODE;
-    aippConfig9 |= (static_cast<uint64_t>(config.channelTransformMode) & 0x7) << AIPP_OFFSET_CHANNEL_TRANSFORM_MODE;
-#endif
     set_aipp_spr_9(aippConfig9);
 }
-
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
-template <typename T>
-__aicore__ inline void SetAippFunctionsImpl10(AippParams<T>& config)
-{
-    uint64_t aippConfig10 = (static_cast<uint64_t>(config.outputStride) & 0xff) << AIPP_OFFSET_OUTPUT_STRIDE;
-    set_aipp_spr_10(aippConfig10);
-}
-
-template <typename T>
-__aicore__ inline void SetAippFunctionsImpl12(AippParams<T>& config)
-{
-    uint64_t aippConfig12 = 0;
-
-    aippConfig12 |= (static_cast<uint64_t>(config.scalingParams.outputHeight - 1) & 0xfff)
-                    << AIPP_OFFSET_SCALE_OUT_HEIGHT;
-    aippConfig12 |= (static_cast<uint64_t>(config.scalingParams.outputWidth - 1) & 0xfff)
-                    << AIPP_OFFSET_SCALE_OUT_WIDTH;
-    set_aipp_spr_12(aippConfig12);
-}
-
-template <typename T>
-__aicore__ inline void SetAippFunctionsImpl13(AippParams<T>& config)
-{
-    uint64_t aippConfig13 = 0;
-
-    aippConfig13 |= (static_cast<uint64_t>(config.scalingParams.isVertScaling) & 0x1) << AIPP_OFFSET_VERT_SCALING_EN;
-    aippConfig13 |= (static_cast<uint64_t>(config.scalingParams.isHorizScaling) & 0x1) << AIPP_OFFSET_HORIZ_SCALING_EN;
-    aippConfig13 |= (static_cast<uint64_t>(config.scalingParams.vertFirst) & 0x1) << AIPP_OFFSET_VERT_FIRST;
-    aippConfig13 |= (static_cast<uint64_t>(config.scalingParams.vertScalingMethod[0]) & 0x1)
-                    << AIPP_OFFSET_VERT_SCALE_METHOD_CH0;
-    aippConfig13 |= (static_cast<uint64_t>(config.scalingParams.vertScalingMethod[1]) & 0x1)
-                    << AIPP_OFFSET_VERT_SCALE_METHOD_CH1;
-    aippConfig13 |= (static_cast<uint64_t>(config.scalingParams.horizScalingMethod[0]) & 0x1)
-                    << AIPP_OFFSET_HORIZ_SCALE_METHOD_CH0;
-    aippConfig13 |= (static_cast<uint64_t>(config.scalingParams.horizScalingMethod[1]) & 0x1)
-                    << AIPP_OFFSET_HORIZ_SCALE_METHOD_CH1;
-    aippConfig13 |= (static_cast<uint64_t>(config.scalingParams.raw12Square) & 0x1) << AIPP_OFFSET_RAW12_SQUARE;
-    aippConfig13 |= (static_cast<uint64_t>(config.scalingParams.raw12SquareRShift) & 0xf)
-                    << AIPP_OFFSET_RAW12_SQUARE_RSHIFT;
-    set_aipp_spr_13(aippConfig13);
-}
-
-template <typename T>
-__aicore__ inline void SetAippFunctionsImpl14(AippParams<T>& config)
-{
-    uint64_t aippConfig14 = 0;
-
-    aippConfig14 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.dtcParams.dtcGainCh0)) & 0xffff)
-                    << AIPP_OFFSET_CH0;
-    aippConfig14 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.dtcParams.dtcGainCh1)) & 0xffff)
-                    << AIPP_OFFSET_CH1;
-    aippConfig14 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.dtcParams.dtcGainCh2)) & 0xffff)
-                    << AIPP_OFFSET_CH2;
-    aippConfig14 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.dtcParams.dtcGainCh3)) & 0xffff)
-                    << AIPP_OFFSET_CH3;
-    set_aipp_spr_14(aippConfig14);
-}
-
-template <typename T>
-__aicore__ inline void SetAippFunctionsImpl15(AippParams<T>& config)
-{
-    uint64_t aippConfig15 = 0;
-
-    aippConfig15 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.scalingParams.vertInitialPhase)) & 0x3fffffff)
-                    << AIPP_OFFSET_VERT_INITIAL_PHASE;
-    aippConfig15 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.scalingParams.horizInitialPhase)) & 0x3fffffff)
-                    << AIPP_OFFSET_HORIZ_INITIAL_PHASE;
-    set_aipp_spr_15(aippConfig15);
-}
-
-template <typename T>
-__aicore__ inline void SetAippFunctionsImpl16(AippParams<T>& config)
-{
-    uint64_t aippConfig16 = 0;
-
-    aippConfig16 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.scalingParams.vertScalingFactor)) & 0xffffff)
-                    << AIPP_OFFSET_VERT_SCALING_FACTOR;
-    aippConfig16 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.scalingParams.horizScalingFactor)) & 0xffffff)
-                    << AIPP_OFFSET_HORIZ_SCALING_FACTOR;
-    set_aipp_spr_16(aippConfig16);
-}
-
-template <typename T>
-__aicore__ inline void SetAippFunctionsImpl17(AippParams<T>& config)
-{
-    uint64_t aippConfig17 = 0;
-    if (config.dtcParams.isDtcBypass) {
-        set_aipp_spr_17(static_cast<uint64_t>(1) << AIPP_OFFSET_DTC_BYPASS);
-        return;
-    }
-    aippConfig17 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.dtcParams.dtcOffsetChn0)) & 0xfffff)
-                    << AIPP_OFFSET_DTC_OFFSET_CHN0;
-    aippConfig17 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.dtcParams.dtcOffsetChn1)) & 0xfffff)
-                    << AIPP_OFFSET_DTC_OFFSET_CHN1;
-    aippConfig17 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.dtcParams.dtcOffsetChn2)) & 0xfffff)
-                    << AIPP_OFFSET_DTC_OFFSET_CHN2;
-    aippConfig17 |= (static_cast<uint64_t>(GetScalarBitcodeValue(config.dtcParams.dtcPadMode)) & 0x1)
-                    << AIPP_OFFSET_DTC_PAD_MODE;
-
-    set_aipp_spr_17(aippConfig17);
-}
-#endif
 
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3002)
 template <typename T>
@@ -656,8 +530,7 @@ __aicore__ inline void SetAippFunctionsImpl21(AippParams<T>& config)
 }
 #endif
 
-#if defined(__NPU_ARCH__) && \
-    ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <typename T>
 __aicore__ inline void SetAippFunctionsImpl22(AippInputFormat format, AippParams<T>& config)
 {
@@ -691,15 +564,6 @@ __aicore__ inline void SetAippFunctionsImpl22(AippInputFormat format, AippParams
 
     Internal::g_aippArgs |= (static_cast<uint64_t>(config.cPaddingParams.cPaddingMode) & 0x1)
                             << AIPP_OFFSET_CPADDING_MODE;
-#elif defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162))
-    uint64_t aippConfig22 = 0;
-
-    aippConfig22 |= (static_cast<uint64_t>(config.cscParams.cscBiasIn0 & 0x3ff) >> 8) << AIPP_OFFSET_CSC_BIAS_IN0;
-    aippConfig22 |= (static_cast<uint64_t>(config.cscParams.cscBiasIn1 & 0x3ff) >> 8) << AIPP_OFFSET_CSC_BIAS_IN1;
-    aippConfig22 |= (static_cast<uint64_t>(config.cscParams.cscBiasIn2 & 0x3ff) >> 8) << AIPP_OFFSET_CSC_BIAS_IN2;
-
-    aippConfig22 |= static_cast<uint64_t>(config.dtcParams.dtcOffsetChn3 & 0xfffff) << AIPP_OFFSET_DTC_OFFSET_CHN3;
-    set_aipp_spr_22(aippConfig22);
 #endif
 }
 #endif
@@ -718,10 +582,6 @@ __aicore__ inline void SetAippFunctionsImpl(
     static_assert(
         SupportType<U, uint8_t, int8_t, half>(),
         "Output type U only supports uint8_t, int8_t, half on current device.");
-#elif defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162))
-    static_assert(
-        SupportType<U, int16_t, uint8_t, int8_t, half>(),
-        "Output type U only supports int16_t, uint8_t, int8_t, half on current device.");
 #endif
 #if __NPU_ARCH__ == 3002
     SetAippFunctionsImpl0<T>(src0);
@@ -735,22 +595,6 @@ __aicore__ inline void SetAippFunctionsImpl(
     SetAippFunctionsImpl19<U>(config);
     SetAippFunctionsImpl20<U>(config);
     SetAippFunctionsImpl21<U>(config);
-#elif __NPU_ARCH__ == 5162
-    SetAippFunctionsImpl0<T>(src0);
-    SetAippFunctionsImpl1<T, U>(src1, config);
-    SetAippFunctionsImpl2<U>(config);
-    SetAippFunctionsImpl3<U>(config);
-    SetAippFunctionsImpl4<U>(config);
-    SetAippFunctionsImpl8<U>(config);
-    SetAippFunctionsImpl9<U>(format, config);
-    SetAippFunctionsImpl10<U>(config);
-    SetAippFunctionsImpl12<U>(config);
-    SetAippFunctionsImpl13<U>(config);
-    SetAippFunctionsImpl14<U>(config);
-    SetAippFunctionsImpl15<U>(config);
-    SetAippFunctionsImpl16<U>(config);
-    SetAippFunctionsImpl17<U>(config);
-    SetAippFunctionsImpl22<U>(format, config);
 #else
     SetAippFunctionsImpl0<T>(src0);
     SetAippFunctionsImpl1<T, U>(src1, config);
@@ -780,12 +624,6 @@ __aicore__ inline void SetAippFunctionsImpl(__gm__ T* src0, AippInputFormat form
     SetAippFunctionsImpl(src0, reinterpret_cast<__gm__ T*>(0), format, config);
 }
 #endif // (__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 3002)
-
-template <typename T>
-__aicore__ inline void SetWaippFunctionsImpl(WaippParams<T>& params)
-{
-    return;
-}
 
 } // namespace AscendC
 #endif // ASCENDC_KERNEL_REG_IMPL_H
