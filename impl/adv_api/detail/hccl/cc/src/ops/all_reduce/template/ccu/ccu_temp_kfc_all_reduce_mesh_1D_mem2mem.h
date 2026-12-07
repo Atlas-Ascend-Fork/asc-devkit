@@ -41,7 +41,7 @@ public:
 
 private:
     // 跨 die 通道集归一到单 die（对齐 hccl ProcessFlattenLink），保证单 kernel 全 channel 同 die
-    HcclResult FlattenChannelsToSingleDie(HcclComm comm, std::vector<HcclChannelDesc>& channels);
+    HcclResult FlattenChannelsToSingleDie(HcclComm comm, std::vector<HcclChannelDesc>& channels) const;
 };
 
 } // namespace mc2_ops_hccl

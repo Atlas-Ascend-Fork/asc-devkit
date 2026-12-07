@@ -274,7 +274,7 @@ void InsTempAllToAllVPairwise::GetNotifyIdxSubToMain(std::vector<u32>& notifyIdx
 
 HcclResult InsTempAllToAllVPairwise::PostCopy(
     const TemplateDataParams& tempAlgParams, const ThreadHandle& thread, u32 myCclBuffIdx, u32 remoteRank,
-    const std::vector<u64>& recvOffsetSplit, const std::vector<u64>& recvSizeSplit)
+    const std::vector<u64>& recvOffsetSplit, const std::vector<u64>& recvSizeSplit) const
 {
     // 对端 SendRecvWrite 已把数据写入本端 cclBuff 的 myCclBuffIdx 槽，此处拷到 OUTPUT 的 rdispls[remoteRank] 处
     u64 cclBuffOffsetBase = (CCL_BUFF_BASE_SLOT + myCclBuffIdx) * scratchBufferSizePerRank_;

@@ -74,7 +74,7 @@ private:
         u32 myCclBuffIdx, u32 remoteCclBuffIdx, const std::vector<ThreadHandle>& subThreads);
     HcclResult PostCopy(
         const TemplateDataParams& tempAlgParams, const ThreadHandle& thread, u32 myCclBuffIdx, u32 remoteRank,
-        const std::vector<u64>& recvOffsetSplit, const std::vector<u64>& recvSizeSplit);
+        const std::vector<u64>& recvOffsetSplit, const std::vector<u64>& recvSizeSplit) const;
 
     u64 dataTypeSize_{0};
     u32 boardNumPerStreamSet_{0};  // 每套流集合负责的板数，由 templateRankSize_ 推导
