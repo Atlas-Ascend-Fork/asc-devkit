@@ -132,7 +132,9 @@ public:
         const int32_t height, const int32_t width, const int32_t gCol, bool kAlignToC0Size = false)
     {
         ASCENDC_ASSERT(gCol >= width, {
-            KERNEL_LOG(KERNEL_ERROR, "Copy ND block ub->L1 width larger than origin matrix width.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "Copy ND block ub->L1 width larger than origin matrix width. width is %d, gCol is %d.",
+                width, gCol);
         });
         int32_t calcWidth = width / c0Size_; // cube block numbers that do not need to be pad zero
         int32_t dstOffset = 0;

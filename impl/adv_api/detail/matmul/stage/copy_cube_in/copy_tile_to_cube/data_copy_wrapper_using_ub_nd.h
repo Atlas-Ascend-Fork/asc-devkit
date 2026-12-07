@@ -54,7 +54,7 @@ public:
         const int width, const int gCol)
     {
         if constexpr (ToMatmulConfig(MM_CFG).enableL1CacheUB) {
-            ASCENDC_ASSERT(DoMatmulMDL(MM_CFG), { KERNEL_LOG(KERNEL_ERROR, "Only MDL version support L1CacheUB."); });
+            ASCENDC_ASSERT(DoMatmulMDL(MM_CFG), { KERNEL_LOG(KERNEL_ERROR, "Only MDL version supports L1CacheUB."); });
         }
         int calcWidth = CeilT(width, c0Size_);
         bool isBankConflict =
@@ -97,7 +97,7 @@ public:
         }
 
         if constexpr (IsSameTypeV<TransT, half> && IsSameTypeV<SrcT, int8_t>) {
-            ASCENDC_ASSERT(DoMatmulMDL(MM_CFG), { KERNEL_LOG(KERNEL_ERROR, "Only MDL version support AntiQuant."); });
+            ASCENDC_ASSERT(DoMatmulMDL(MM_CFG), { KERNEL_LOG(KERNEL_ERROR, "Only MDL version supports AntiQuant."); });
             if (!MATMUL_MODULE(CopyCubeInParams)->IsTranspose()) {
                 enQueEvtID = GetTPipePtr()->FetchEventID(HardEvent::MTE2_S);
                 SetFlag<HardEvent::MTE2_S>(enQueEvtID);
@@ -145,8 +145,8 @@ public:
     };
 
     template <typename SrcTensor, typename DstTensor>
-    __ASC_USE_RESERVED_UBUF__(3510,
-        "Matmul is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+    __ASC_USE_RESERVED_UBUF__(
+        3510, "Matmul is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
     __aicore__ inline void CopyND2NZOnTheFly(
         const DstTensor& dst, const SrcTensor& src, int row, int col, int height, int width, int gCol)
     {

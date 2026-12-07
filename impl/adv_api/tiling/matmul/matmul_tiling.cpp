@@ -51,7 +51,7 @@ int64_t MatmulApiTiling::GetTiling(AscendC::tiling::TCubeTiling& tiling)
 int64_t MatmulApiTiling::Compute()
 {
     if (!CheckSetParam()) {
-        TILING_LOG_INFO("Tiling compute params check don't pass.");
+        TILING_LOG_INFO("Tiling compute params check does not pass.");
         return -1;
     }
 

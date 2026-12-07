@@ -501,19 +501,27 @@ int32_t MatmulApiTilingBase::SetBufferSpace(int32_t l1Size, int32_t l0CSize, int
     TILING_LOG_DEBUG("Set Size UBSize: %d", ubSize);
     TILING_LOG_DEBUG("Set Size BtSize: %d", btSize);
     if (l1Size < -1 || (l1Size > this->bufferPool_.l1Size)) {
-        TILING_LOG_INFO("Provided L1 size is out of range");
+        TILING_LOG_INFO(
+            "Provided L1 size is out of range. L1 size is %d, valid range is [-1, %d].", l1Size,
+            this->bufferPool_.l1Size);
         return -1;
     }
     if (l0CSize < -1 || (l0CSize > this->bufferPool_.l0CSize)) {
-        TILING_LOG_INFO("Provided L0c size is out of range");
+        TILING_LOG_INFO(
+            "Provided L0c size is out of range. L0c size is %d, valid range is [-1, %d].", l0CSize,
+            this->bufferPool_.l0CSize);
         return -1;
     }
     if (ubSize < -1 || (ubSize > this->bufferPool_.ubSize)) {
-        TILING_LOG_INFO("Provided Ub size is out of range");
+        TILING_LOG_INFO(
+            "Provided Ub size is out of range. Ub size is %d, valid range is [-1, %d].", ubSize,
+            this->bufferPool_.ubSize);
         return -1;
     }
     if (btSize < -1 || (btSize > this->bufferPool_.btSize)) {
-        TILING_LOG_INFO("Provided Bt size is out of range");
+        TILING_LOG_INFO(
+            "Provided Bt size is out of range. Bt size is %d, valid range is [-1, %d].", btSize,
+            this->bufferPool_.btSize);
         return -1;
     }
 
@@ -638,7 +646,10 @@ bool MatmulApiTilingBase::CheckSetParam()
     if (this->baseM != -1 && this->baseK != -1) {
         // set baseM, baseK, L0A limited
         if (this->baseM * this->baseK * dataBits / BITS_PER_BYTE > this->bufferPool_.l0ASize) {
-            TILING_LOG_INFO("baseM * baseK is larger than L0ASize");
+            TILING_LOG_INFO(
+                "baseM * baseK is larger than L0ASize. baseM is %d, baseK is %d, required size is %d, L0ASize is %d.",
+                this->baseM, this->baseK, this->baseM * this->baseK * dataBits / BITS_PER_BYTE,
+                this->bufferPool_.l0ASize);
             return false;
         }
     }
@@ -647,7 +658,10 @@ bool MatmulApiTilingBase::CheckSetParam()
     if (this->baseK != -1 && this->baseN != -1) {
         // set baseM, baseK, L0B limited
         if (this->baseK * this->baseN * dataBits / BITS_PER_BYTE > this->bufferPool_.l0BSize) {
-            TILING_LOG_INFO("baseN * baseK is larger than l0BSize");
+            TILING_LOG_INFO(
+                "baseN * baseK is larger than l0BSize. baseN is %d, baseK is %d, required size is %d, l0BSize is %d.",
+                this->baseN, this->baseK, this->baseK * this->baseN * dataBits / BITS_PER_BYTE,
+                this->bufferPool_.l0BSize);
             return false;
         }
     }
@@ -655,13 +669,17 @@ bool MatmulApiTilingBase::CheckSetParam()
     if (this->baseM != -1 && this->baseN != -1) {
         // set baseM, baseN, L0C limited
         if (this->baseM * this->baseN * FP32_BYTES > this->bufferPool_.l0CSize) {
-            TILING_LOG_INFO("baseM * baseN is larger than L0CSize");
+            TILING_LOG_INFO(
+                "baseM * baseN is larger than L0CSize. baseM is %d, baseN is %d, required size is %d, L0CSize is %d.",
+                this->baseM, this->baseN, this->baseM * this->baseN * FP32_BYTES, this->bufferPool_.l0CSize);
             return false;
         }
     }
 
     if (this->singleM == 0 || this->singleN == 0 || this->singleK == 0) {
-        TILING_LOG_INFO("singleM/N/K can not be zero");
+        TILING_LOG_INFO(
+            "singleM/N/K can not be zero. singleM is %d, singleN is %d, singleK is %d.", this->singleM, this->singleN,
+            this->singleK);
         return false;
     }
     return true;

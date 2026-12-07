@@ -54,7 +54,7 @@ public:
         SetWorkspace(localBuffer);
 #else
         ASCENDC_ASSERT(
-            (false), { KERNEL_LOG(KERNEL_ERROR, "current version do not support SetLocalWorkspace interface!"); });
+            (false), { KERNEL_LOG(KERNEL_ERROR, "Current version does not support SetLocalWorkspace interface!"); });
 #endif
     }
 
@@ -191,7 +191,7 @@ public:
         SetWorkspace(localBuffer);
 #else
         ASCENDC_ASSERT(
-            (false), { KERNEL_LOG(KERNEL_ERROR, "current version do not support SetLocalWorkspace interface!"); });
+            (false), { KERNEL_LOG(KERNEL_ERROR, "Current version does not support SetLocalWorkspace interface!"); });
 #endif
     }
 

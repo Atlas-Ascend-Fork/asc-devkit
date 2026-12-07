@@ -93,7 +93,7 @@ private:
             CopyOutNZ2NZ<enSequentialWrite>(
                 dst, co1Local, curRow, curCol, baseHeight, baseWidth, baseBlockHeight, baseBlockWidth);
         } else {
-            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Copy: unsupport Matmul format type."); });
+            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Copy: unsupported Matmul format type."); });
         }
     }
 
@@ -109,7 +109,7 @@ private:
             CopyOutNZ2NZ<enSequentialWrite>(
                 dst, co2Local, co1Local, curRow, curCol, baseHeight, baseWidth, baseBlockHeight, baseBlockWidth);
         } else {
-            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Copy: unsupport Matmul format type."); });
+            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Copy: unsupported Matmul format type."); });
         }
     }
 
@@ -184,7 +184,7 @@ private:
         if constexpr (A_TYPE::format == CubeFormat::VECTOR) {
             ASCENDC_ASSERT((MATMUL_MODULE(MatmulShapeInfo)->GetOrgM() == 1), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "M_ is %d, which should be equal with 1.", MATMUL_MODULE(MatmulShapeInfo)->GetOrgM());
+                    KERNEL_ERROR, "M_ is %d, which should be equal to 1.", MATMUL_MODULE(MatmulShapeInfo)->GetOrgM());
             });
 
             DataCopyParams dataCopyInfo;

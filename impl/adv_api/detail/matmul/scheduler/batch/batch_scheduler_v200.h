@@ -71,7 +71,7 @@ public:
         const uint32_t matrixStrideB, const uint32_t matrixStrideC)
     {
         if (A_TYPE::layout != LayoutMode::NORMAL) {
-            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "BMM only support LayoutMode::NORMAL on 310P"); });
+            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "BMM only supports LayoutMode::NORMAL on 310P"); });
         }
 
         // loop unrelated calculation
