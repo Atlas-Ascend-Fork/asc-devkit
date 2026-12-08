@@ -48,6 +48,8 @@
   <tr><td align="center">selected_count</td><td align="center">[1]</td><td align="center">uint32</td><td align="center">-</td></tr>
   </table>
 
+  > 注：样例实际使用的线程块数量取运行时查询到的设备AIV物理核数与64中的较小值，本文描述以64核设备为例，相关性能数据也是在64核设备上采集得到。
+
 ## 样例实现
 
 该样例采用多核分块并行计算：64个线程块各负责一段8192元素的region（总输入524288个int32，命中约50%），每个线程块内1024个线程分8轮tile处理（8192/1024）。由于后面的线程块在计算rank时需要知道前面的线程块命中元素的数量，所以所有case的kernel通过两次VF函数调用实现：第一个VF函数用来统计block_counts（位于Global Memory，方便核间共享）及相关数据，第二个VF函数用来计算output，中间需要通过添加核间同步控制。
