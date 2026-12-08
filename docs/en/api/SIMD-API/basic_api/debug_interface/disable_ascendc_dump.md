@@ -26,10 +26,3 @@ When debugging APIs (such as the on-board printing and exception detection APIs 
         // Use npu_op_kernel_options to disable the print function of all operators.
         ascendc_compile_definitions(ascendc_kernels ALL OPTIONS -DASCENDC_DUMP=0)
         ```
-
-    - Macro definition control method
-        Add **#define ASCENDC_DUMP 0** at the beginning of the kernel code file. The following is an example:
-        ```cpp
-        #define ASCENDC_DUMP 0 // Add this before including the header file.
-        #include "..." // Include the required header file.
-        ```

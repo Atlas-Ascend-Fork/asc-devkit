@@ -40,35 +40,35 @@ To use this API, include the `"utils/debug/asc_dump.h"` header file.
 ```cpp
 // Print the data in GM memory.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump_gm(__gm__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump_gm(__gm__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Print the data in Unified Buffer (UB) memory.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump_ubuf(__ubuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump_ubuf(__ubuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Print the data in L1 memory.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump_l1buf(__cbuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump_l1buf(__cbuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Print the data in L0C memory.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump_cbuf(__cc__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump_cbuf(__cc__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Print the data in GM memory.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__gm__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__gm__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Print the data in UB memory.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__ubuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__ubuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Print data in L1 memory.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__cbuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__cbuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Print data in L0C memory.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__cc__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__cc__ T* input, uint32_t desc, uint32_t dump_size)
 ```
 
 <!-- npu="950" id13 -->
@@ -77,11 +77,11 @@ The following APIs are supported only on Ascend 950PR&950DT products.
 ```cpp
 // Print data in the BiasTable Buffer.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__biasbuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__biasbuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Print data in the Fixpipe Buffer.
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__fbuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__fbuf__ T* input, uint32_t desc, uint32_t dump_size)
 ```
 <!-- end id13 -->
 

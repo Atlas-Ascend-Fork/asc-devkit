@@ -38,35 +38,35 @@
 ```cpp
 // GM内存上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump_gm(__gm__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump_gm(__gm__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Unified Buffer（UB）内存上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump_ubuf(__ubuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump_ubuf(__ubuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // L1内存上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump_l1buf(__cbuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump_l1buf(__cbuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // L0C内存上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump_cbuf(__cc__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump_cbuf(__cc__ T* input, uint32_t desc, uint32_t dump_size)
 
 // GM内存上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__gm__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__gm__ T* input, uint32_t desc, uint32_t dump_size)
 
 // UB内存上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__ubuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__ubuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // L1内存上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__cbuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__cbuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // L0C内存上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__cc__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__cc__ T* input, uint32_t desc, uint32_t dump_size)
 ```
 
 <!-- npu="950" id13 -->
@@ -75,11 +75,11 @@ __aicore__ static __attribute__((noinline)) void asc_dump(__cc__ T* input, uint3
 ```cpp
 // BiasTable Buffer上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__biasbuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__biasbuf__ T* input, uint32_t desc, uint32_t dump_size)
 
 // Fixpipe Buffer上的数据打印
 template<typename T>
-__aicore__ static __attribute__((noinline)) void asc_dump(__fbuf__ T* input, uint32_t desc, uint32_t dump_size)
+__aicore__ __attribute__((noinline)) void asc_dump(__fbuf__ T* input, uint32_t desc, uint32_t dump_size)
 ```
 <!-- end id13 -->
 

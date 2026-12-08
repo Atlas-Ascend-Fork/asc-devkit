@@ -40,7 +40,7 @@ In the implementation code on the operator kernel function (Kernel) side, call t
 
 ```cpp
 template <class... Args>
-__aicore__ static __attribute__((noinline)) void printf( const __gm__ char* fmt, Args&&... args)
+__aicore__ __attribute__((noinline)) void printf( const __gm__ char* fmt, Args&&... args)
 ```
 
 <!-- npu="950" id9 -->
