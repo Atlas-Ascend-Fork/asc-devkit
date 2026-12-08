@@ -26,8 +26,7 @@
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/tensor_api/reg_vector_compute/register_fused/relu_res.md#id1 -->
 
 ## 功能说明
-
-头文件路径：`"tensor_api/experimental/arch/vector/compute/register_arith.h"`。
+头文件路径：`"tensor_api/experimental/arch/vector/compute/register_fused.h"`。
 
 该接口根据输入reg_tensor携带的mask，对源操作数按元素执行ReLU计算，并返回计算结果。计算公式如下：
 

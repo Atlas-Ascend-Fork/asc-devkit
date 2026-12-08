@@ -290,7 +290,7 @@ AscendC::LocalTensor<float> tensor1 = AscendC::LocalTensor<float>(AscendC::TPosi
 // 根据传入的TensorTrait信息、起始地址128构造出Tensor对象
 // 其逻辑位置为VECIN，数据类型为float，Tensor元素个数为16*16*16
 template <uint32_t v>
-using UIntImm = Std::integral_constant<uint32_t, v>;
+using UIntImm = AscendC::Std::integral_constant<uint32_t, v>;
 ...
 auto shape = AscendC::MakeShape(UIntImm<16>{}, UIntImm<16>{}, UIntImm<16>{});
 auto stride = AscendC::MakeStride(UIntImm<0>{}, UIntImm<0>{}, UIntImm<0>{});

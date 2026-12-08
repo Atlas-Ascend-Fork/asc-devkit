@@ -27,7 +27,7 @@
 
 ## 功能说明
 
-头文件路径：`"tensor_api/experimental/arch/vector/compute/register_arith.h"`。
+头文件路径：`"tensor_api/experimental/arch/vector/compute/register_fused.h"`。
 
 该接口根据`src`携带的mask，对源操作数按元素执行PReLU计算，并返回计算结果。`src`大于等于0时直接返回`src`，否则将`src`与`slope`相乘后返回。注：源操作数为浮点数正零（+0）时按正数处理并直接返回；为浮点数负零（-0）时按负数处理并与`slope`相乘。`src.mask`对应位置为1的元素参与计算，为0的元素在返回结果中置零。计算公式如下：
 
