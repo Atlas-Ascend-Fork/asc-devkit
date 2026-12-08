@@ -564,13 +564,19 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
 
     // D4 双 die 切分（RS 2die SplitDataFor2Dies 口径）：permille ∈ (0,1000) 且非小数据
     // （>rankNum*4 元素）才切分；单 die（permille=1000）不切分，die1Size=0
+    constexpr uint64_t dieSplitAlign = 128U;
     const uint64_t sliceCount = sliceSize / dataTypeSize;
     uint64_t die0Size = sliceSize;
     uint64_t die1Size = 0;
     if (ccuParam_.dieSplitRatioPermille > 0U && ccuParam_.dieSplitRatioPermille < 1000U &&
         sliceCount > ccuParam_.rankNum * 4U) {
         die0Size = sliceCount * ccuParam_.dieSplitRatioPermille / 1000U * dataTypeSize;
-        die1Size = sliceSize - die0Size;
+        die0Size = die0Size / dieSplitAlign * dieSplitAlign;
+        if (die0Size == 0U) {
+            die0Size = sliceSize;
+        } else {
+            die1Size = sliceSize - die0Size;
+        }
     }
     xnData_[KFC_AG_SOLE_NHR_OP_ID] = GetOpId(commParam);
     xnData_[KFC_AG_SOLE_NHR_INPUT] = inputBase;
