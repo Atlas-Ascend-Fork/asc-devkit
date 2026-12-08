@@ -63,7 +63,7 @@ AFFECTED_MESSAGES = {
     ],
     "impl/basic_api/dav_9201/kernel_operator_vec_bilinearinterpolation_impl.h": [
         ('"maskArray must be nullptr when isMaskBitMode is false."',),
-        ('"maskCount must be 0 when isMaskBitMode is true."',),
+        ('"maskCount must be 0 when isMaskBitMode is true, but got %llu."',),
     ],
     "impl/basic_api/dav_9201/kernel_operator_vec_binary_scalar_impl.h": [
         ('"mask must be set when sizeof(T) is 1."',),
@@ -86,8 +86,8 @@ AFFECTED_MESSAGES = {
     "impl/basic_api/dav_9201/kernel_operator_vec_template_impl.h": [
         ('"mask must be set when sizeof(T) is 1."',),
         ('"maskArray must be nullptr when isMaskBitMode is false."',),
-        ('"maskCount must be 0 when isMaskBitMode is true."',),
-        ('"unsupported dtype on current device!"',),
+        ('"maskCount must be 0 when isMaskBitMode is true, but got %llu."',),
+        ('"unsupported dtype on current device! Instantiation: %s"',),
     ],
     "impl/basic_api/dav_9201/kernel_operator_vec_ternary_scalar_impl.h": [
         ('"maskArray must be nullptr when isMaskBitMode is false."',),

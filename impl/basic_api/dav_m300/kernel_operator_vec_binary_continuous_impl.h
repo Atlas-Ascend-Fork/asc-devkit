@@ -40,7 +40,9 @@ namespace AscendC {
 template <typename T>
 __aicore__ inline void AddImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 // Emit the original overloads with their existing vector scope and intrinsic order.
@@ -80,7 +82,9 @@ ASC_M300_DEFINE_CONTIGUOUS_1(AddImpl, float, vector_f32, 64, plt_b32, vadd, NORM
 template <typename T>
 __aicore__ inline void SubImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_CONTIGUOUS_1(SubImpl, half, vector_f16, 128, plt_b16, vsub, NORM_B16)
@@ -95,7 +99,9 @@ ASC_M300_DEFINE_CONTIGUOUS_1(SubImpl, float, vector_f32, 64, plt_b32, vsub, NORM
 template <typename T>
 __aicore__ inline void MulImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_CONTIGUOUS_1(MulImpl, half, vector_f16, 128, plt_b16, vmul, NORM_B16)
@@ -110,7 +116,9 @@ ASC_M300_DEFINE_CONTIGUOUS_1(MulImpl, float, vector_f32, 64, plt_b32, vmul, NORM
 template <typename T>
 __aicore__ inline void DivImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_CONTIGUOUS_1(DivImpl, half, vector_f16, 128, plt_b16, vdiv, NORM_B16)
@@ -123,7 +131,9 @@ ASC_M300_DEFINE_CONTIGUOUS_1(DivImpl, float, vector_f32, 64, plt_b32, vdiv, NORM
 template <typename T>
 __aicore__ inline void MaxImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_CONTIGUOUS_1(MaxImpl, half, vector_f16, 128, plt_b16, vmax, NORM_B16)
@@ -138,7 +148,9 @@ ASC_M300_DEFINE_CONTIGUOUS_1(MaxImpl, float, vector_f32, 64, plt_b32, vmax, NORM
 template <typename T>
 __aicore__ inline void MinImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_CONTIGUOUS_1(MinImpl, half, vector_f16, 128, plt_b16, vmin, NORM_B16)
@@ -153,7 +165,9 @@ ASC_M300_DEFINE_CONTIGUOUS_1(MinImpl, float, vector_f32, 64, plt_b32, vmin, NORM
 template <typename T>
 __aicore__ inline void AndImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_CONTIGUOUS_1(AndImpl, int16_t, vector_s16, 128, plt_b16, vand, NORM_B16)
@@ -166,7 +180,9 @@ ASC_M300_DEFINE_CONTIGUOUS_1(AndImpl, uint16_t, vector_u16, 128, plt_b16, vand, 
 template <typename T>
 __aicore__ inline void OrImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_CONTIGUOUS_1(OrImpl, int16_t, vector_s16, 128, plt_b16, vor, NORM_B16)
@@ -181,7 +197,9 @@ ASC_M300_DEFINE_CONTIGUOUS_1(OrImpl, uint16_t, vector_u16, 128, plt_b16, vor, NO
 template <typename T>
 __aicore__ inline void AddReluImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_CONTIGUOUS_2(DataType, VectorType, ElementCount, MaskIntrinsic, NORM_B16Arg)                \
@@ -217,7 +235,9 @@ ASC_M300_DEFINE_CONTIGUOUS_2(float, vector_f32, 64, plt_b32, NORM_B32)
 template <typename T>
 __aicore__ inline void FusedMulAddImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_CONTIGUOUS_3(DataType, VectorType, ElementCount, MaskIntrinsic, NORM_B16Arg)          \
@@ -253,7 +273,9 @@ ASC_M300_DEFINE_CONTIGUOUS_3(float, vector_f32, 64, plt_b32, NORM_B32)
 template <typename T>
 __aicore__ inline void FusedMulAddReluImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_CONTIGUOUS_4(DataType, VectorType, ElementCount, MaskIntrinsic, NORM_B16Arg)              \
@@ -296,7 +318,9 @@ ASC_M300_DEFINE_CONTIGUOUS_4(float, vector_f32, 64, plt_b32, NORM_B32)
 template <typename T, typename U>
 __aicore__ inline void MulAddDstImpl(__ubuf__ T* dst, __ubuf__ U* src0, __ubuf__ U* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_CONTIGUOUS_5(DataType, VectorType, ElementCount, MaskIntrinsic, NORM_B16Arg)               \

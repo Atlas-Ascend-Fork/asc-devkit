@@ -345,7 +345,8 @@ __aicore__ inline void ShiftRightIntrinsicsImpl(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check dtype in ShiftRight, current api support dtype combination is src and dst both: int16_t / "
-            "uint16_t / int32_t / uint32_t.\n"));
+            "uint16_t / int32_t / uint32_t. Instantiation: %s",
+            __PRETTY_FUNCTION__));
     ASCENDC_DEBUG_WARNING(
         (!(SupportType<T, uint16_t, uint32_t>() && roundEn)),
         KERNEL_LOG_INTERNAL(

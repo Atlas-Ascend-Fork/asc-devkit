@@ -60,7 +60,9 @@ __aicore__ inline void AddsImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[], const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 // Emit the original overloads with their existing vector scope and intrinsic order.
@@ -94,7 +96,9 @@ __aicore__ inline void AddsImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_SCALAR_2(DataType, Function, VectorType, MaskIntrinsic, ElementCount, VectorIntrinsic) \
@@ -123,7 +127,9 @@ ASC_M300_DEFINE_SCALAR_2(float, AddsImpl, vector_f32, plt_b32, 8, vadds)
 template <typename T, bool isSetMask = true>
 __aicore__ inline void AddsImpl(__ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_SCALAR_3(                                                                   \
@@ -158,7 +164,9 @@ __aicore__ inline void MulsImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[], const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_1(half, MulsImpl, vector_f16, movp_b16, 16, vmuls)
@@ -201,7 +209,9 @@ __aicore__ inline void MulsImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_2(half, MulsImpl, vector_f16, plt_b16, 16, vmuls)
@@ -213,7 +223,9 @@ ASC_M300_DEFINE_SCALAR_2(float, MulsImpl, vector_f32, plt_b32, 8, vmuls)
 template <typename T, bool isSetMask = true>
 __aicore__ inline void MulsImpl(__ubuf__ T* dst, __ubuf__ T* src, const T scalarValue, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_3(half, MulsImpl, vector_f16, 128, plt_b16, vmuls, NORM_B16)
@@ -230,7 +242,9 @@ __aicore__ inline void MaxsImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[], const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_1(half, MaxsImpl, vector_f16, movp_b16, 16, vmaxs)
@@ -243,7 +257,9 @@ __aicore__ inline void MaxsImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_2(half, MaxsImpl, vector_f16, plt_b16, 16, vmaxs)
@@ -255,7 +271,9 @@ ASC_M300_DEFINE_SCALAR_2(float, MaxsImpl, vector_f32, plt_b32, 8, vmaxs)
 template <typename T, bool isSetMask = true>
 __aicore__ inline void MaxsImpl(__ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_3(half, MaxsImpl, vector_f16, 128, plt_b16, vmaxs, NORM_B16)
@@ -272,7 +290,9 @@ __aicore__ inline void MinsImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[], const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_1(half, MinsImpl, vector_f16, movp_b16, 16, vmins)
@@ -285,7 +305,9 @@ __aicore__ inline void MinsImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_2(half, MinsImpl, vector_f16, plt_b16, 16, vmins)
@@ -297,7 +319,9 @@ ASC_M300_DEFINE_SCALAR_2(float, MinsImpl, vector_f32, plt_b32, 8, vmins)
 template <typename T, bool isSetMask = true>
 __aicore__ inline void MinsImpl(__ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_3(half, MinsImpl, vector_f16, 128, plt_b16, vmins, NORM_B16)
@@ -314,7 +338,9 @@ __aicore__ inline void ShiftLeftImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[], const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_SCALAR_5(DataType, VectorType, MaskIntrinsic, ElementCount)                    \
@@ -350,7 +376,9 @@ __aicore__ inline void ShiftLeftImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_SCALAR_6(DataType, VectorType, MaskIntrinsic, ElementCount)                      \
@@ -381,7 +409,9 @@ ASC_M300_DEFINE_SCALAR_6(uint32_t, vector_u32, plt_b32, 8)
 template <typename T, bool isSetMask = true>
 __aicore__ inline void ShiftLeftImpl(__ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_SCALAR_7(                                                                   \
@@ -416,7 +446,9 @@ __aicore__ inline void ShiftRightImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[], const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams, bool roundEn)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_SCALAR_8(DataType, VectorType, MaskIntrinsic, ElementCount)                    \
@@ -475,7 +507,9 @@ __aicore__ inline void ShiftRightImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, const uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams, bool roundEn)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_SCALAR_9(DataType, VectorType, MaskIntrinsic, ElementCount)                      \
@@ -527,7 +561,9 @@ ASC_M300_DEFINE_SCALAR_9(uint32_t, vector_u32, plt_b32, 8)
 template <typename T, bool isSetMask = true>
 __aicore__ inline void ShiftRightImpl(__ubuf__ T* dst, __ubuf__ T* src, const T scalarValue, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_7(uint16_t, ShiftRightImpl, vector_u16, 128, plt_b16, vshrs, NORM_B16)
@@ -546,7 +582,9 @@ __aicore__ inline void LeakyReluImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask[], uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_1(float, LeakyReluImpl, vector_f32, movp_b32, 8, vlrelu)
@@ -559,7 +597,9 @@ __aicore__ inline void LeakyReluImpl(
     __ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const uint64_t mask, uint8_t repeatTime,
     const UnaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_2(float, LeakyReluImpl, vector_f32, plt_b32, 8, vlrelu)
@@ -571,7 +611,9 @@ ASC_M300_DEFINE_SCALAR_2(half, LeakyReluImpl, vector_f16, plt_b16, 16, vlrelu)
 template <typename T, bool isSetMask = true>
 __aicore__ inline void LeakyReluImpl(__ubuf__ T* dst, __ubuf__ T* src, T scalarValue, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_SCALAR_3(float, LeakyReluImpl, vector_f32, 64, plt_b32, vlrelu, NORM_B32)

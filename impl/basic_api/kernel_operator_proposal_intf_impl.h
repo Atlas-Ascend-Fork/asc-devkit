@@ -108,7 +108,10 @@ __aicore__ inline void MrgSort4(const LocalTensor<T>& dst, const MrgSortSrcList<
         ASCENDC_CHECK_VALUE_RANGE(params.elementLengths[i], 0, 4095, "elementLengths", "MrgSort4");
     }
     ASCENDC_ASSERT((params.validBit == 3 || params.validBit == 7 || params.validBit == 15), {
-        KERNEL_LOG(KERNEL_ERROR, "Failed to check validBit value in MrgSort4, its valid value is 3 / 7 / 15");
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Failed to check validBit value in MrgSort4, its valid value is 3 / 7 / 15, current value is %u.",
+            static_cast<uint32_t>(params.validBit));
     });
 #if ASCENDC_CPU_DEBUG
     if (!CheckFunProposal(dst, src, params, sizeof(PrimType) * Internal::REGION_PROPOSAL_ELEMENT_NUM, "MrgSort4")) {
@@ -183,7 +186,10 @@ __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T
         ASCENDC_CHECK_VALUE_RANGE(params.elementLengths[i], 0, 4095, "elementLengths", "MrgSort");
     }
     ASCENDC_ASSERT((params.validBit == 3 || params.validBit == 7 || params.validBit == 15), {
-        KERNEL_LOG(KERNEL_ERROR, "Failed to check validBit value in MrgSort, its valid value is 3 / 7 / 15");
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Failed to check validBit value in MrgSort, its valid value is 3 / 7 / 15, current value is %u.",
+            static_cast<uint32_t>(params.validBit));
     });
 #if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG)
     ReportNopWarning<uint8_t>(params.repeatTimes, "params.repeatTimes", "MrgSort");

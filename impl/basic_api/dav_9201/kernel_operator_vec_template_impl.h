@@ -34,8 +34,11 @@ __aicore__ inline BasicAPIMaskStruct GetVecMaskArrayStruct(const uint64_t maskAr
 {
     BasicAPIMaskStruct maskArrayStruct;
     if constexpr (isMaskBitMode) {
-        ASCENDC_ASSERT(
-            maskCount == 0, { KERNEL_LOG(KERNEL_ERROR, "maskCount must be 0 when isMaskBitMode is true."); });
+        ASCENDC_ASSERT(maskCount == 0, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "maskCount must be 0 when isMaskBitMode is true, but got %llu.",
+                static_cast<unsigned long long>(maskCount));
+        });
         maskArrayStruct = *(reinterpret_cast<const BasicAPIMaskStruct*>(maskArray));
     } else {
         ASCENDC_ASSERT(maskArray == nullptr, {
@@ -183,7 +186,9 @@ __simd_callee__ inline Reg::MaskReg VecMicroGetMaskReg(__ubuf__ uint64_t* maskBu
         if constexpr (SupportBytes<T, 2, 4>()) {
             maskReg = Reg::MoveMask<T>();
         } else {
-            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported dtype on current device!"); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(KERNEL_ERROR, "unsupported dtype on current device! Instantiation: %s", __PRETTY_FUNCTION__);
+            });
         }
     } else if constexpr (isNormalMode && isMaskBitMode) {
         if constexpr (SupportBytes<T, 1>()) {

@@ -137,30 +137,33 @@ __aicore__ inline void VecUnaryLevel0Template(
 } // namespace Internal
 
 // Macros for level-0 api with type not support
-#define UNARY_VEC_NORMAL_NOT_SUPPORT(FUNC_NAME)                                                      \
-    template <typename T, bool isSetMask = true>                                                     \
-    __aicore__ inline void FUNC_NAME(                                                                \
-        __ubuf__ T* dst, __ubuf__ T* src, const uint64_t mask, const uint8_t repeatTimes,            \
-        const UnaryRepeatParams& reapeatParams)                                                      \
-    {                                                                                                \
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); }); \
+#define UNARY_VEC_NORMAL_NOT_SUPPORT(FUNC_NAME)                                                                   \
+    template <typename T, bool isSetMask = true>                                                                  \
+    __aicore__ inline void FUNC_NAME(                                                                             \
+        __ubuf__ T* dst, __ubuf__ T* src, const uint64_t mask, const uint8_t repeatTimes,                         \
+        const UnaryRepeatParams& reapeatParams)                                                                   \
+    {                                                                                                             \
+        ASCENDC_ASSERT(                                                                                           \
+            false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! %s", __PRETTY_FUNCTION__); }); \
     }
 
-#define UNARY_VEC_BITWISE_NOT_SUPPORT(FUNC_NAME)                                                     \
-    template <typename T, bool isSetMask = true>                                                     \
-    __aicore__ inline void FUNC_NAME(                                                                \
-        __ubuf__ T* dst, __ubuf__ T* src, const uint64_t mask[2], const uint8_t repeatTimes,         \
-        const UnaryRepeatParams& reapeatParams)                                                      \
-    {                                                                                                \
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); }); \
+#define UNARY_VEC_BITWISE_NOT_SUPPORT(FUNC_NAME)                                                                  \
+    template <typename T, bool isSetMask = true>                                                                  \
+    __aicore__ inline void FUNC_NAME(                                                                             \
+        __ubuf__ T* dst, __ubuf__ T* src, const uint64_t mask[2], const uint8_t repeatTimes,                      \
+        const UnaryRepeatParams& reapeatParams)                                                                   \
+    {                                                                                                             \
+        ASCENDC_ASSERT(                                                                                           \
+            false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! %s", __PRETTY_FUNCTION__); }); \
     }
 
 // Macros for level-2 api with type not support
-#define UNARY_VEC_COUNTER_NOT_SUPPORT(FUNC_NAME)                                                     \
-    template <typename T>                                                                            \
-    __aicore__ inline void FUNC_NAME(__ubuf__ T* dst, __ubuf__ T* src, const int32_t& calCount)      \
-    {                                                                                                \
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); }); \
+#define UNARY_VEC_COUNTER_NOT_SUPPORT(FUNC_NAME)                                                                  \
+    template <typename T>                                                                                         \
+    __aicore__ inline void FUNC_NAME(__ubuf__ T* dst, __ubuf__ T* src, const int32_t& calCount)                   \
+    {                                                                                                             \
+        ASCENDC_ASSERT(                                                                                           \
+            false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! %s", __PRETTY_FUNCTION__); }); \
     }
 
 // Macros for level-0 api
