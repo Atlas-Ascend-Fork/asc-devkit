@@ -48,6 +48,8 @@ This example uses the stable stream compaction operator to demonstrate how to us
   <tr><td align="center">selected_count</td><td align="center">scalar</td><td align="center">uint32</td><td align="center">-</td></tr>
   </table>
 
+  > Note: The number of thread blocks actually used by the example is the smaller of the device's physical AIV core count queried at runtime and 64. This document describes a 64-core device as an example, and the related performance data was also collected on a 64-core device.
+
 ## Example Implementation
 
 The example adopts block-partitioned multi-core parallel computing: 64 thread blocks each handle one 8192-element region (524288 int32 elements in total, about 50% of which are selected), and the 1024 threads within each thread block process the region in 8 tile rounds (8192/1024). Because a later thread block must know how many elements the preceding thread blocks selected when computing its ranks, the kernels of all cases are implemented through two VF function calls: the first VF function counts `block_counts` (located in Global Memory, convenient for cross-kernel sharing) and other statistics, and the second VF function produces `output`, with cross-kernel synchronization in between.
