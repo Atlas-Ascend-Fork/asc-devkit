@@ -22,7 +22,6 @@
 #ifndef INCLUDE_TENSOR_API_ARCH_SYNC_MUTEX_H
 #define INCLUDE_TENSOR_API_ARCH_SYNC_MUTEX_H
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
 namespace asc {
 namespace te {
 
@@ -82,6 +81,7 @@ private:
 } // namespace te
 } // namespace asc
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
 #include "impl/tensor_api/arch/sync/mutex_impl.h"
 #endif
 

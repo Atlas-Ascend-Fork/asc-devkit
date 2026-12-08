@@ -36,14 +36,11 @@ namespace Std = AscendC::Std;
 
 enum class unit_flag_mode : uint8_t { disable = 0, enable_keep = 2, enable_update = 3 };
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 /** @brief Saturation mode used by special-register interfaces. */
 enum class saturation_mode : uint8_t { float_mode = 48, float8_mode = 50, int_mode = 53, cast_mode = 59 };
 
 /** @brief Override strategy for the global saturation configuration. */
 enum class override_strategy : uint8_t { use_api = 0, use_global = 1 };
-#endif
 
 /** @brief Initialize the device state of the current AI Core. */
 __aicore__ inline void init_soc_state();
@@ -88,7 +85,6 @@ __aicore__ inline int64_t get_system_cycle();
 /** @brief Insert one no-operation instruction. */
 __aicore__ inline void nop();
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 /** @brief Return whether saturation is enabled for a mode. */
 __aicore__ inline bool get_saturation_flag(saturation_mode mode);
 
@@ -103,9 +99,6 @@ __aicore__ inline void set_saturation_flag(saturation_mode mode, bool enable_sat
 
 /** @brief Set the saturation strategy. */
 __aicore__ inline void set_saturation_strategy(override_strategy strategy);
-
-#endif
-#endif
 
 using _0 = Std::Int<0>;
 using _1 = Std::Int<1>;

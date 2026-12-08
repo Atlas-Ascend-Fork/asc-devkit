@@ -18,8 +18,6 @@
 #ifndef INCLUDE_TENSOR_API_ARCH_SCALAR_COMPUTE_SCALAR_COMPUTE_BIT_H
 #define INCLUDE_TENSOR_API_ARCH_SCALAR_COMPUTE_SCALAR_COMPUTE_BIT_H
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
-
 namespace asc {
 namespace te {
 
@@ -50,6 +48,7 @@ __aicore__ inline int64_t zero_bits_cnt(uint64_t value);
 } // namespace te
 } // namespace asc
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 #include "impl/tensor_api/arch/scalar_compute/scalar_compute_bit_impl.h"
 #endif
 
