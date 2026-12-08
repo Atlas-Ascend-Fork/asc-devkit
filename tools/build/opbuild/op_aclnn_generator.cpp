@@ -164,7 +164,7 @@ const std::map<std::string, std::string> SOC_SUPPORT_MAP = {
     {"ascend910_55", "SOC_VERSION_ASCEND910_55"},
     {"mc61am21a", "SOC_VERSION_MC61AM21A"},
     {"mc62cm12a", "SOC_VERSION_MC62CM12A"},
-    {"ascend960DT", "SOC_VERSION_ASCEND960DT"},
+    {"ascend960dt", "SOC_VERSION_ASCEND960DT"},
     {"kirinx90", "SOC_VERSION_KIRINX90"},
     {"kirin9020", "SOC_VERSION_KIRIN9020"},
     {"kirin9030", "SOC_VERSION_KIRIN9030"},
@@ -173,7 +173,7 @@ const std::map<std::string, std::string> SOC_SUPPORT_MAP = {
     {"kirindev0002", "SOC_VERSION_KIRINDEV0002"},
     {"kirindev0003", "SOC_VERSION_KIRINDEV0003"},
     {"ascend350", "SOC_VERSION_ASCEND350"},
-    {"ascend960PR", "SOC_VERSION_ASCEND960PR"},
+    {"ascend960pr", "SOC_VERSION_ASCEND960PR"},
     {"ascend5162", "SOC_VERSION_ASCEND5162"}};
 
 const std::map<int, std::string> DTYPE_SUPPORT_MAP = {
