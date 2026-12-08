@@ -71,5 +71,5 @@ for (int h = 0; h < dnNum; h++) {
 - srcStride = 80，表示源NZ矩阵中相邻Z排布的起始地址之间的间隔为80 \* C0\_Size\(C0\_Size = 16\*sizeof\(T\)，T为操作数的数据类型\)字节。
 - dstStride = 80，表示目的DN矩阵每一行中的元素个数为80。
 - srcNzMatrixStride = 240，表示不同源NZ矩阵的起始地址的间隔为240 \* C0\_Size。
-- dstDnMatrixStride = 48 \* 80，表示相邻目的DN矩阵起始地址间的间隔为48 \* 80 =3840个元素，40为间隔行数，80为dstStride （每行的元素个数）。
+- dstDnMatrixStride = 48 \* 80，表示相邻目的DN矩阵起始地址间的间隔为48 \* 80 =3840个元素，48为间隔行数，80为dstStride （每行的元素个数）。
 - srcNzC0Stride = 1：表示源矩阵NZ分形相邻行的地址偏移为1 \* C0\_Size。

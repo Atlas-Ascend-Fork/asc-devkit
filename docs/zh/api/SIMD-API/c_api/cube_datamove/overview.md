@@ -17,9 +17,9 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 | [asc_copy_gm2l1（NPU架构版本3510，高维切分数据搬运）](cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md) | 将GM数据按高维切分方式搬运到L1 Buffer，支持按通道插入或移除Padding。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1（NPU架构版本3510，2D矩阵搬运模式）](cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md) | 以512字节分形为单位，将GM中的2D矩阵数据切分搬运到L1 Buffer，搬运过程中不进行分形格式转换。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1_align](cube_compute_load/asc_copy_gm2l1_align.md) | 将GM中的数据padding后搬运到L1中。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_gm2l1_dn2nz](cube_compute_load/asc_copy_gm2l1_dn2nz.md) | 将GM中的数据搬运到L1中，在此过程中执行DN->NZ/NCHW->NC1HWC0/NCHW->C1HWNC0操作。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_gm2l1_dn2nz](cube_compute_load/asc_copy_gm2l1_dn2nz.md) | 将GM中的数据搬运到L1中，在此过程中执行DN->Nz/NCHW->NC1HWC0/NCHW->C1HWNC0操作。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1_nd2nz](cube_compute_load/asc_copy_gm2l1_nd2nz.md) | 将GM数据搬运到L1 Buffer，并将ND格式转换为Nz分形格式。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_gm2l1_nd2nz（NPU架构版本2201）](cube_compute_load/asc_copy_gm2l1_nd2nz_arch_2201.md) | 将GM数据搬运到L1 Buffer，支持ND格式到NZ格式的转换。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_gm2l1_nd2nz（NPU架构版本2201）](cube_compute_load/asc_copy_gm2l1_nd2nz_arch_2201.md) | 将GM数据搬运到L1 Buffer，支持ND格式到Nz格式的转换。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1_nd2nz（NPU架构版本3510）](cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md) | 将GM中的ND格式数据搬运到L1 Buffer，并转换为Nz分形排布。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l0a](cube_compute_load/asc_copy_gm2l0a.md) | 将GM中的数据搬运到L0A中。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l0b](cube_compute_load/asc_copy_gm2l0b.md) | 将GM中的数据搬运到L0B中。 | `c_api/cube_datamove/cube_datamove.h` |
@@ -31,8 +31,8 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 | [asc_copy_l12l0b（NPU架构版本2201）](cube_compute_load/asc_copy_l12l0b_arch_2201.md) | 用于搬运存放在L1 Buffer里的512B大小的矩阵到L0B Buffer里。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b（NPU架构版本3510，2D矩阵搬运）](cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md) | 以512字节分形为单位，将L1 Buffer中的2D矩阵搬运到L0B Buffer，支持非转置和转置搬运。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b（NPU架构版本3510，3D矩阵搬运）](cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md) | 将L1 Buffer中的Feature Map执行img2col展开后搬运到L0B Buffer，也支持2D矩阵数据搬运。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12l0a_mx](cube_compute_load/asc_copy_l12l0a_mx.md) | 将Mx scale矩阵从L1 Buffer搬运到L0A Buffer。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12l0b_mx](cube_compute_load/asc_copy_l12l0b_mx.md) | 将Mx scale矩阵从L1 Buffer搬运到L0B Buffer。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12l0a_mx](cube_compute_load/asc_copy_l12l0a_mx.md) | 将Mx scale矩阵从L1 Buffer搬运到L0A_MX Buffer。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12l0b_mx](cube_compute_load/asc_copy_l12l0b_mx.md) | 将Mx scale矩阵从L1 Buffer搬运到L0B_MX Buffer。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0a_trans](cube_compute_load/asc_copy_l12l0a_trans.md) | 该接口实现带转置的2D格式数据从L1 Buffer到L0A Buffer的加载。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b_trans](cube_compute_load/asc_copy_l12l0b_trans.md) | 该接口实现带转置的2D格式数据从L1 Buffer到L0B Buffer的加载。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b_trans（NPU架构版本2201）](cube_compute_load/asc_copy_l12l0b_trans_arch_2201.md) | 该接口实现带转置的2D格式数据从L1 Buffer到L0B Buffer的加载。 | `c_api/cube_datamove/cube_datamove.h` |
@@ -78,11 +78,11 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
 | [asc_copy_l0c2gm](cube_compute_store/asc_copy_l0c2gm.md) | 将L0C中的数据搬运到GM中。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l0c2gm（NPU架构版本2201）](cube_compute_store/asc_copy_l0c2gm_arch_2201.md) | 将L0C Buffer中的矩阵计算结果搬运到GM，支持随路量化处理。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l0c2gm（NPU架构版本2201）](cube_compute_store/asc_copy_l0c2gm_arch_2201.md) | 将L0C Buffer中的矩阵计算结果搬运到GM，支持随路量化、激活、格式转换、通道拆分或合并等处理。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l0c2gm（NPU架构版本3510）](cube_compute_store/asc_copy_l0c2gm_arch_3510.md) | 将矩阵计算结果从L0C Buffer搬运至Global Memory，搬运过程中可同步支持随路量化、随路激活、随路格式转换（Nz2ND/Nz2DN）等能力组合。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l0c2l1](cube_compute_store/asc_copy_l0c2l1.md) | 矩阵计算完成后，对结果进行量化处理，之后将处理结果搬运到L1中。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l0c2l1（NPU架构版本2201）](cube_compute_store/asc_copy_l0c2l1_arch_2201.md) | 将L0C Buffer中的矩阵计算结果搬运到L1 Buffer，支持随路量化处理。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l0c2l1（NPU架构版本3510）](cube_compute_store/asc_copy_l0c2l1_arch_3510.md) | 将矩阵计算结果从L0C Buffer搬运到L1 Buffer，支持随路量化、ReLU、Nz2ND格式转换和通道拆分。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l0c2l1（NPU架构版本2201）](cube_compute_store/asc_copy_l0c2l1_arch_2201.md) | 将L0C Buffer中的矩阵计算结果搬运到L1 Buffer，支持随路量化、激活、格式转换、通道拆分或合并等处理。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l0c2l1（NPU架构版本3510）](cube_compute_store/asc_copy_l0c2l1_arch_3510.md) | 将矩阵计算结果从L0C Buffer搬运到L1 Buffer，支持随路量化、ReLU、Nz2ND/Nz2DN格式转换和通道拆分等能力组合。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l0c2ub](cube_compute_store/asc_copy_l0c2ub.md) | 将L0C中的数据搬运到UB中。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12gm](cube_compute_store/asc_copy_l12gm.md) | 将数据从L1搬运到GM。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12ub](cube_compute_store/asc_copy_l12ub.md) | 将数据从L1 Buffer搬运到UB中。 | `c_api/cube_datamove/cube_datamove.h` |
@@ -99,7 +99,7 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 | [asc_set_l0c_copy_channel_para](cube_store_aux_config/asc_set_l0c_copy_channel_para.md) | 配置Nz2DN格式转换时源Nz矩阵中相邻行的地址偏移。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_set_l0c_copy_config](cube_store_aux_config/asc_set_l0c_copy_config.md) | 设置L0C Buffer搬出场景下随路tensor量化、随路tensor激活和UnitFlag功能的相关配置。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_set_l0c_copy_lrelu_alpha](cube_store_aux_config/asc_set_l0c_copy_lrelu_alpha.md) | 在L0C Buffer搬出过程中进行随路Scalar激活时，配置激活计算所需的缩放系数。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_set_l0c_copy_nz_para](cube_store_aux_config/asc_set_l0c_copy_nz_para.md) | 数据搬运过程中进行随路格式转换（NZ格式转换为ND格式）时，设置格式转换的相关配置。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_set_l0c_copy_params](cube_store_aux_config/asc_set_l0c_copy_params.md) | 将L0C Buffer数据搬运到Global Memory或L1 Buffer并进行随路格式转换（NZ格式转换为ND格式）时，通过该接口设置格式转换的相关配置。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_set_l0c_copy_nz_para](cube_store_aux_config/asc_set_l0c_copy_nz_para.md) | 数据搬运过程中进行随路格式转换（Nz格式转换为ND或DN格式）时，设置格式转换的相关配置。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_set_l0c_copy_params](cube_store_aux_config/asc_set_l0c_copy_params.md) | 将L0C Buffer数据搬运到Global Memory或L1 Buffer并进行随路格式转换（Nz格式转换为ND格式）时，通过该接口设置格式转换的相关配置。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_set_l0c_copy_prequant](cube_store_aux_config/asc_set_l0c_copy_prequant.md) | 数据搬运过程中进行随路量化时，通过调用该接口设置量化流程中的标量量化参数。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_set_l0c_copy_relu_alpha](cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md) | 在L0C Buffer搬出过程中进行随路Scalar激活时，配置激活计算所需的缩放系数。 | `c_api/cube_datamove/cube_datamove.h` |

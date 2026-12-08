@@ -45,7 +45,7 @@ __aicore__ inline void SetFixpipeNz2dnFlag(uint16_t dnNum, uint16_t srcNzMatrixS
 | ---------- | ---------- | ---------- |
 | dnNum | 输入 | 传输DN矩阵的数目，取值范围为dnNum∈[0, 65535]。注：dnNum=0表示不执行搬运，该接口将被视为NOP（空操作）。 |
 | srcNzMatrixStride | 输入 | 不同源Nz矩阵的偏移（头与头），取值范围srcNzMatrixStride∈[0, 65535]，单位C0_SIZE。当dnNum配置为1时，srcNzMatrixStride配置为0即可，不生效。 |
-| dstDnMatrixStride | 输入 | 目的相邻ND矩阵起始地址之间的偏移，取值范围dstDnMatrixStride∈[0, 2^32 -1]，单位为element。当dnNum配置为1时，dstDnMatrixStride配置为0即可，不生效。 |
+| dstDnMatrixStride | 输入 | 目的相邻DN矩阵起始地址之间的偏移，取值范围dstDnMatrixStride∈[0, 2^32 -1]，单位为element。当dnNum配置为1时，dstDnMatrixStride配置为0即可，不生效。 |
 | srcNzC0Stride | 输入 | 源矩阵Nz分形中相邻行的地址偏移（头与头），取值范围srcNzC0Stride∈[0, 65535]，单位C0_SIZE。当启用Nz2DN时，srcNzC0Stride不能为0。 |
 
 ## 返回值说明
