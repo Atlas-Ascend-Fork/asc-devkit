@@ -31,6 +31,23 @@ __aicore__ inline void asc_vf_call(Args&&... args)
     }
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+/**
+ * @brief Prefetches a SIMD VF to reduce instruction-cache miss latency; effective only on AIV in __aicore__ space.
+ *
+ * @archs 3510
+ * @tparam Func Compile-time SIMD VF address: function name, &function, (void *)function, or constexpr function pointer.
+ * @override_id asc_vf_prefetch__z
+ */
+template <auto Func>
+__aicore__ inline void asc_vf_prefetch()
+{
+    if ASCEND_IS_AIV {
+        asc::details::asc_vf_prefetch_impl<Func>();
+    }
+}
+#endif
+
 #endif // INCLUDE_UTILS_BASE_HELPERS_H
 
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_UTILS_BASE_HELPERS_H__)
