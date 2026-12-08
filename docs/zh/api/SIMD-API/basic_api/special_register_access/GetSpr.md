@@ -100,7 +100,7 @@ __aicore__ inline void Process()
     __ubuf__ float* xAddr = reinterpret_cast<__ubuf__ float*>(xLocal.GetPhyAddr());
     __ubuf__ float* yAddr = reinterpret_cast<__ubuf__ float*>(yLocal.GetPhyAddr());
     constexpr uint32_t oneRepeatSize = AscendC::GetVecLen() / sizeof(float);
-    uint16_t repeatTimes = DivCeil(256, oneRepeatSize);
+    uint16_t repeatTimes = AscendC::DivCeil(256, oneRepeatSize);
 
     asc_vf_call<SqueezeVF<float>>(xAddr, yAddr, repeatTimes, oneRepeatSize);
     AscendC::SetFlag<AscendC::HardEvent::V_S>(EVENT_ID0);

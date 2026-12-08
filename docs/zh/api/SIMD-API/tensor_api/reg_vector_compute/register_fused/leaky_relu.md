@@ -26,7 +26,7 @@
 
 ## 功能说明
 
-头文件路径：`"tensor_api/experimental/arch/vector/compute/register_arith.h"`。
+头文件路径：`"tensor_api/experimental/arch/vector/compute/register_fused.h"`。
 
 该接口根据src携带的mask，使用标量斜率对源操作数按元素执行Leaky ReLU计算，并返回计算结果。计算公式如下：
 
