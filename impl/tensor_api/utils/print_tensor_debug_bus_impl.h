@@ -292,6 +292,127 @@ struct debug_bus_tensor_reader {
         emit_element_as<Data>(session, debug_value_from_bits<Data>(chunk.bits(bit_offset, ELEMENT_BITS)));
     }
 };
+
+__aicore__ inline uint64_t l0c_element_byte_offset(
+    int64_t batch, int64_t row, int64_t column, int64_t row_count, int64_t column_count)
+{
+    constexpr int64_t FRACTAL_ROW = 16;
+    constexpr int64_t FRACTAL_COL = 16;
+    constexpr int64_t FRACTAL_BYTES = 1024;
+    const int64_t row_blocks = (row_count + FRACTAL_ROW - 1) / FRACTAL_ROW;
+    const int64_t column_blocks = (column_count + FRACTAL_COL - 1) / FRACTAL_COL;
+    const int64_t fractal_index =
+        batch * row_blocks * column_blocks + row / FRACTAL_ROW + (column / FRACTAL_COL) * row_blocks;
+    const int64_t in_row = row % FRACTAL_ROW;
+    const int64_t in_column = column % FRACTAL_COL;
+    const int64_t in_fractal_offset =
+        128 * (in_row / 2) + 32 * (in_column / 4) + 16 * (in_row % 2) + 4 * (in_column % 4);
+    return static_cast<uint64_t>(fractal_index * FRACTAL_BYTES + in_fractal_offset);
+}
+
+// Reader dedicated to L0C. It reuses the debug-bus chunk helpers and only replaces the coordinate
+// to byte offset mapping, because the L0C result layout differs from the NZ layout used for L1.
+template <typename Data, typename Tensor>
+struct l0c_debug_bus_tensor_reader {
+    const Tensor& tensor;
+    debug_bus_chunk chunk;
+    uint64_t cached_chunk_address = ~0ULL;
+    bool read_succeeded = true;
+
+    // Row-major index over the leading batch axes: ((b0 * n1 + b1) * n2 + b2) ...
+    template <typename Coord, size_t... BatchIs>
+    __aicore__ inline int64_t batch_index(const Coord& coord, std::index_sequence<BatchIs...>) const
+    {
+        // Fold from the last batch axis backwards so each leading axis is multiplied by the
+        // extent of the axes that follow it: index = (b0 * n1 + b1) * n2 + b2 ...
+        return batch_index_impl(coord, std::index_sequence<BatchIs...>{});
+    }
+
+    template <typename Coord>
+    __aicore__ inline int64_t batch_index_impl(const Coord&, std::index_sequence<>) const
+    {
+        return 0;
+    }
+
+    template <typename Coord, size_t First, size_t... Rest>
+    __aicore__ inline int64_t batch_index_impl(const Coord& coord, std::index_sequence<First, Rest...>) const
+    {
+        const int64_t tail = batch_index_impl(coord, std::index_sequence<Rest...>{});
+        const int64_t leading = static_cast<int64_t>(Std::get<First>(coord));
+        int64_t trailing_extent = 1;
+        ((trailing_extent *= static_cast<int64_t>(size<Rest>(tensor.layout()))), ...);
+        return leading * trailing_extent + tail;
+    }
+
+    template <typename Coord>
+    __aicore__ inline uint64_t bit_address(const Coord& coord) const
+    {
+        constexpr size_t COORD_RANK = Std::tuple_size_v<Std::remove_cvref_t<Coord>>;
+        // A rank-1 L0C tensor has no matrix axes; keep the generic layout index for it.
+        if constexpr (COORD_RANK < 2) {
+            return reinterpret_cast<uint64_t>(tensor.data().get()) * bits_per_byte +
+                   static_cast<uint64_t>(tensor.layout()(coord)) * sizeof(Data) * bits_per_byte;
+        } else {
+            const auto& layout = tensor.layout();
+            // An L0C tensor is either ((row), (column)) or (batch..., ((row), (column))): the
+            // matrix is always the last shape element and the leading elements are batch axes.
+            // Printing flattens the matrix into one row-major coordinate, so the last coordinate
+            // is split back into (row, column) and every leading coordinate is folded into the
+            // batch index.
+            // The last top-level shape entry holds one matrix axis without batch axes, i.e.
+            // (c0, n1) whose nesting depth is 2. With batch axes the matrix stays whole in that
+            // entry, i.e. ((m0, m1), (n0, n1)) whose nesting depth is 4. Note nesting_depth is a
+            // recursive sum, so comparing it against 2 tells the two cases apart.
+            constexpr size_t LAST_AXIS = Tensor::layout_type::rank_size - 1;
+            using last_shape_type = Std::remove_cvref_t<decltype(tensor.layout().template shape<LAST_AXIS>())>;
+            constexpr bool HAS_BATCH = nesting_depth_v<last_shape_type> > 2;
+            int64_t batch = 0;
+            int64_t row = 0;
+            int64_t column = 0;
+            int64_t row_count = 0;
+            int64_t column_count = 0;
+            if constexpr (HAS_BATCH) {
+                batch = batch_index(coord, std::make_index_sequence<COORD_RANK - 1>{});
+                const int64_t row_major = static_cast<int64_t>(Std::get<COORD_RANK - 1>(coord));
+                row_count = static_cast<int64_t>(size<1, 0>(layout));
+                column_count = static_cast<int64_t>(size<1, 1>(layout));
+                // The flattened matrix coordinate arrives in the digit order crd2idx_itt expects
+                // (the leading axes form the row), so the row is the remainder and the column the
+                // quotient.
+                row = row_major % row_count;
+                column = row_major / row_count;
+            } else {
+                row = static_cast<int64_t>(Std::get<0>(coord));
+                column = static_cast<int64_t>(Std::get<1>(coord));
+                row_count = static_cast<int64_t>(size<0>(layout));
+                column_count = static_cast<int64_t>(size<1>(layout));
+            }
+            return reinterpret_cast<uint64_t>(tensor.data().get()) * bits_per_byte +
+                   l0c_element_byte_offset(batch, row, column, row_count, column_count) * bits_per_byte;
+        }
+    }
+
+    template <typename Coord>
+    __aicore__ inline void emit(print_session& session, const Coord& coord)
+    {
+        constexpr uint32_t ELEMENT_BITS = is_b4_type<Data> ? b4_element_bits : sizeof(Data) * bits_per_byte;
+        constexpr uint64_t CHUNK_BYTES = get_debug_bus_loop_steplen<AscendC::Hardware::L0C>();
+        constexpr size_t COORD_RANK = Std::tuple_size_v<Std::remove_cvref_t<Coord>>;
+        const uint64_t element_bit_address = bit_address(coord);
+        uint64_t chunk_address = (element_bit_address >> bits_per_byte_shift) & ~(CHUNK_BYTES - 1U);
+        if (chunk_address != cached_chunk_address) {
+            read_succeeded = read_debug_bus_chunk<AscendC::Hardware::L0C>(chunk_address, chunk);
+            cached_chunk_address = chunk_address;
+        }
+        if (!read_succeeded) {
+            print_fragment(session, (__gm__ const char*)"?  ");
+            return;
+        }
+        uint32_t bit_offset = static_cast<uint32_t>(element_bit_address - chunk_address * bits_per_byte);
+        emit_element_as<Data>(session, debug_value_from_bits<Data>(chunk.bits(bit_offset, ELEMENT_BITS)));
+    }
+};
+
 #endif
 
 } // namespace detail

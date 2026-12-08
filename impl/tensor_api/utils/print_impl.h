@@ -29,6 +29,11 @@ namespace asc {
 namespace te {
 namespace detail {
 
+// Re-encodes a row-major flat index into the digit order crd2idx_itt applies to a bare integer.
+// Declared up front because print_layout, which is defined before the implementation, uses it.
+template <typename Shape>
+__aicore__ inline int encode_coord_index(const Shape& shape, int row_major);
+
 template <typename Data, typename Tensor>
 struct addressable_tensor_reader {
     const Tensor& tensor;
@@ -72,7 +77,12 @@ __aicore__ inline void emit_layout_table(print_session& session, const T& layout
         print_fragment(session, (__gm__ const char*)"  ");
         for (int n = 0; n < static_cast<int>(size<1>(layout)); ++n) {
             print_fragment(session, (__gm__ const char*)"| ");
-            emit_padded_int(session, static_cast<long long>(layout(make_coord(m, n))), idx_width - 2);
+            emit_padded_int(
+                session,
+                static_cast<long long>(layout(make_coord(
+                    encode_coord_index(layout.template shape<0>(), m),
+                    encode_coord_index(layout.template shape<1>(), n)))),
+                idx_width - 2);
             print_fragment(session, (__gm__ const char*)" ");
         }
         print_fragment(session, (__gm__ const char*)"|\n");
@@ -96,6 +106,114 @@ __aicore__ inline void emit_tensor_separator(print_session& session, int width, 
     print_fragment(session, (__gm__ const char*)"\n");
 }
 
+// A print layout has at most four top-level entries and each entry nests a small number of axes,
+// so a fixed-size buffer holds every leaf extent without dynamic allocation.
+constexpr int PRINT_MAX_LEAVES = 16;
+
+// Collects the extents of all leaf axes in shape order, e.g. ((m0, m1), (n0, n1)) fills
+// [m0, m1, n0, n1].
+template <typename Shape, size_t... Is>
+__aicore__ inline void collect_leaf_extents_impl(const Shape& shape, int* out, int& count, Std::index_sequence<Is...>);
+
+template <typename Shape>
+__aicore__ inline void collect_leaf_extents(const Shape& shape, int* out, int& count)
+{
+    if constexpr (Std::is_tuple_v<Shape>) {
+        collect_leaf_extents_impl(shape, out, count, Std::make_index_sequence<Std::tuple_size_v<Shape>>{});
+    } else {
+        out[count++] = static_cast<int>(shape);
+    }
+}
+
+template <typename Shape, size_t... Is>
+__aicore__ inline void collect_leaf_extents_impl(const Shape& shape, int* out, int& count, Std::index_sequence<Is...>)
+{
+    (collect_leaf_extents(Std::get<Is>(shape), out, count), ...);
+}
+
+// Assembles per-leaf digits in the order crd2idx_itt expects: the first shape entry occupies the
+// low digits and later entries the high ones. Returns the encoded index and the number of leaves
+// consumed so the caller can continue with the remaining entries.
+struct coord_encode_result {
+    int index;
+    int leaves;
+};
+
+template <typename Shape>
+__aicore__ inline coord_encode_result assemble_coord(const Shape& shape, const int* digits, int pos);
+
+template <typename Shape, size_t I, size_t... Is>
+__aicore__ inline coord_encode_result assemble_coord_impl(
+    const Shape& shape, const int* digits, int pos, Std::index_sequence<I, Is...>);
+
+template <typename Shape, size_t I, size_t... Is>
+__aicore__ inline coord_encode_result assemble_coord_impl(
+    const Shape& shape, const int* digits, int pos, Std::index_sequence<I, Is...>)
+{
+    const auto first = assemble_coord(Std::get<I>(shape), digits, pos);
+    if constexpr (sizeof...(Is) == 0) {
+        return first;
+    } else {
+        const auto rest = assemble_coord_impl(shape, digits, pos + first.leaves, Std::index_sequence<Is...>{});
+        const int scale = static_cast<int>(product{}(Std::get<I>(shape)));
+        return {first.index + scale * rest.index, first.leaves + rest.leaves};
+    }
+}
+
+template <typename Shape>
+__aicore__ inline coord_encode_result assemble_coord(const Shape& shape, const int* digits, int pos)
+{
+    if constexpr (Std::is_tuple_v<Shape>) {
+        return assemble_coord_impl(shape, digits, pos, Std::make_index_sequence<Std::tuple_size_v<Shape>>{});
+    } else {
+        return {digits[pos], 1};
+    }
+}
+
+// Re-encodes a row-major flat index into the digit order crd2idx_itt applies to a bare integer.
+// crd2idx_itt gives the first shape entry the low digits, while the print traversal walks the
+// leaves in row-major order with the last one varying fastest, so the two orders differ whenever a
+// shape entry nests more than one axis. The conversion follows the shape nesting only and is the
+// exact inverse of crd2idx_itt, so it applies to any nesting depth and any layout pattern.
+template <typename Shape>
+__aicore__ inline int encode_coord_index(const Shape& shape, int row_major)
+{
+    // A single-direction entry such as (c0, n1) already has its first leaf in the low digits, so
+    // crd2idx_itt decodes it in row-major order. A whole matrix entry such as ((m0, m1), (n0, n1))
+    // nests both directions, and there the leaf order has to be re-encoded.
+    if constexpr (!Std::is_tuple_v<Shape> || nesting_depth_v<Shape> <= 2) {
+        return row_major;
+    } else {
+        int extents[PRINT_MAX_LEAVES] = {};
+        int digits[PRINT_MAX_LEAVES] = {};
+        int count = 0;
+        collect_leaf_extents(shape, extents, count);
+        // Row-major: the first leaf carries the highest weight, i.e. the product of all the
+        // extents that follow it, and the last leaf varies fastest.
+        for (int i = 0; i < count; ++i) {
+            int weight = 1;
+            for (int j = i + 1; j < count; ++j) {
+                weight *= extents[j];
+            }
+            digits[i] = (row_major / weight) % extents[i];
+        }
+        return assemble_coord(shape, digits, 0).index;
+    }
+}
+
+// Splits a row-major flat index of a whole matrix entry into (row, column). This is the decoding
+// side of encode_coord_index: the leading axes of the entry form the row and the trailing ones the
+// column, both in row-major order within their own extent.
+template <typename Shape>
+__aicore__ inline int coord_row_count(const Shape& shape)
+{
+    if constexpr (Std::is_tuple_v<Shape> && Std::tuple_size_v<Shape> > 1) {
+        return static_cast<int>(product{}(Std::get<0>(shape)));
+    } else {
+        return 1;
+    }
+}
+
 template <typename Reader, typename T>
 __aicore__ inline void emit_rank_one_tensor(print_session& session, const T& tensor, Reader& reader)
 {
@@ -110,7 +228,10 @@ __aicore__ inline void emit_rank_two_tensor(print_session& session, const T& ten
 {
     for (int m = 0; m < static_cast<int>(size<0>(tensor.layout())); ++m) {
         for (int n = 0; n < static_cast<int>(size<1>(tensor.layout())); ++n) {
-            reader.emit(session, make_coord(m, n));
+            reader.emit(
+                session, make_coord(
+                             encode_coord_index(tensor.layout().template shape<0>(), m),
+                             encode_coord_index(tensor.layout().template shape<1>(), n)));
         }
         print_fragment(session, (__gm__ const char*)"\n");
     }
@@ -121,7 +242,10 @@ __aicore__ inline void emit_rank_three_plane(print_session& session, const T& te
 {
     for (int m = 0; m < static_cast<int>(size<0>(tensor.layout())); ++m) {
         for (int n = 0; n < static_cast<int>(size<1>(tensor.layout())); ++n) {
-            reader.emit(session, make_coord(m, n, k));
+            reader.emit(
+                session, make_coord(
+                             encode_coord_index(tensor.layout().template shape<0>(), m),
+                             encode_coord_index(tensor.layout().template shape<1>(), n), k));
         }
         print_fragment(session, (__gm__ const char*)"\n");
     }
@@ -144,7 +268,10 @@ __aicore__ inline void emit_rank_four_plane(print_session& session, const T& ten
 {
     for (int m = 0; m < static_cast<int>(size<0>(tensor.layout())); ++m) {
         for (int n = 0; n < static_cast<int>(size<1>(tensor.layout())); ++n) {
-            reader.emit(session, make_coord(m, n, k, p));
+            reader.emit(
+                session, make_coord(
+                             encode_coord_index(tensor.layout().template shape<0>(), m),
+                             encode_coord_index(tensor.layout().template shape<1>(), n), k, p));
         }
         print_fragment(session, (__gm__ const char*)"\n");
     }
@@ -230,6 +357,14 @@ __aicore__ inline void emit_debug_bus_tensor_content(print_session& session, con
     debug_bus_tensor_reader<Data, T, Hardware> reader{tensor};
     emit_tensor_with_reader(session, tensor, reader);
 }
+
+// L0C has its own result layout, so it uses a dedicated reader instead of the generic one above.
+template <typename Data, typename T>
+__aicore__ inline void emit_l0c_tensor_content(print_session& session, const T& tensor)
+{
+    l0c_debug_bus_tensor_reader<Data, T> reader{tensor};
+    emit_tensor_with_reader(session, tensor, reader);
+}
 #endif
 
 template <typename T>
@@ -254,7 +389,7 @@ __aicore__ inline void emit_tensor_content(print_session& session, const T& tens
     } else if constexpr (Std::is_same_v<tensor_location, location::l1>) {
         emit_debug_bus_tensor_content<data_type, AscendC::Hardware::L1>(session, tensor);
     } else if constexpr (Std::is_same_v<tensor_location, location::l0c>) {
-        emit_debug_bus_tensor_content<data_type, AscendC::Hardware::L0C>(session, tensor);
+        emit_l0c_tensor_content<data_type>(session, tensor);
     } else if constexpr (Std::is_same_v<tensor_location, location::bias>) {
         emit_debug_bus_tensor_content<data_type, AscendC::Hardware::BIAS>(session, tensor);
 #endif
