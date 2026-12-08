@@ -24,7 +24,6 @@
 - Atlas训练系列产品：不支持
 <!-- end id9 -->
 
-
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/RTC/aclrtcGetLoweredName_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>

@@ -245,7 +245,7 @@ struct mmad_trait {
 
 ### 结果矩阵C初始化
 
-不传bias时，`init_with_zero`控制是否初始化结果矩阵C。通常第一次K方向累加时设置为`true`，后续K分块累加设置为`false`。如果多K分块累加场景中首次`mmad`如果设为`false`，将导致C矩阵包含L0C Buffer残留数据，计算结果错误。
+不传bias时，`init_with_zero`控制是否初始化结果矩阵C。通常第一次K方向累加时设置为`true`，后续K分块累加设置为`false`。如果多K分块累加场景中首次`mmad`设为`false`，将导致C矩阵包含L0C Buffer残留数据，计算结果错误。
 
 ### 同步优化说明
 
@@ -272,7 +272,7 @@ if ((m / 16) * (n / 16) < 10) {
 
 `unit_flag`用于控制`mmad`与后续矩阵数据搬出的细粒度并行：
 
-- `unit_flag_mode::disable`：不启用unit flag；
+- `unit_flag_mode::disable`：不启用UnitFlag；
 - `unit_flag_mode::enable_keep`：执行完成后保持单元标志状态，通常用于K方向累加的前N-1次计算；
 - `unit_flag_mode::enable_update`：执行完成后更新单元标志状态，通常用于K方向累加的最后一次计算。
 

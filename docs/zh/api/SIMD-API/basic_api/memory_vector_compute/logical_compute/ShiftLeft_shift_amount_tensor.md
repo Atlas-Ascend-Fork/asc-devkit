@@ -73,7 +73,7 @@ Ascend 950PR&950DT系列产品，T支持的数据类型为：int8_t、uint8_t、
 -   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 
 -   对于逻辑位移（无符号数据类型），如果位移量大于数据类型位宽，则输出为0。
--   对于算数位移（有符号数据类型），如果src0小于0，src1小于0，并且位移量大于数据类型位宽，则输出-1；如果src0大于0，并且位移量大于数据类型位宽，则输出0。
+-   对于算术位移（有符号数据类型），如果src0小于0，src1小于0，并且位移量大于数据类型位宽，则输出-1；如果src0大于0，并且位移量大于数据类型位宽，则输出0。
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftLeft_shift_amount_tensor_res.md#id3 -->
 
 ## 调用示例<a name="section132384819392"></a>

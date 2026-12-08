@@ -184,7 +184,7 @@ layout_trait用于指定C0维度基数。make_frame_layout支持以下四种传�
 
 ## 返回值说明
 
-返回`layout<shape, stride, Std::tuple<LayoutPattern, Trait>>`类型的对象，其中形状和步长由Layout Pattern和构造参数在编译期推导。
+返回`layout<shape, stride, Std::tuple<LayoutPattern, Trait>>`类型的对象，其中形状和步长由LayoutPattern和构造参数在编译期推导。
 
 ## 约束说明
 

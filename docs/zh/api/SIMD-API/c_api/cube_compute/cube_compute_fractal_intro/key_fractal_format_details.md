@@ -224,7 +224,7 @@ description: "详述矩阵分形存储格式如何适配不同产品形态的读
 
 **定义：** NC1HWC0是一种用于卷积加速的数据格式。通过将NHWC数据在C维度进行split，变成C1份NHWC0，然后将C1份NHWC0在内存中连续排列，变成NC1HWC0。
 
-C0表示元素个数。对于这里的输入FeatureMap，`C0 = 32B / sizeof(Datatype)`，`C1 = ceil(C / C0)`；尾块补齐到C0个元素。L0C Buffer输出分形的通道粒度固定为16个累加元素，不能沿用输入的32B规则。
+C0表示元素个数。对于这里的输入Feature Map，`C0 = 32B / sizeof(Datatype)`，`C1 = ceil(C / C0)`；尾块补齐到C0个元素。L0C Buffer输出分形的通道粒度固定为16个累加元素，不能沿用输入的32B规则。
 
 **图7** NHWC->NC1HWC0  
 ![](../../../../figures/nhwc2nc1hwc0.png "NHWC--NC1HWC0")

@@ -24,7 +24,6 @@
 - Atlas训练系列产品：支持
 <!-- end id9 -->
 
-
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/log/ASC_CPU_LOG_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>

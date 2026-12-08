@@ -74,6 +74,7 @@ __simd_callee__ inline vector_int8_t asc_half2int8_<round_mode><sat_mode>(vector
 ```
 
 **占位符说明如下：**
+
 - `<round_mode>`支持`rd`（FLOOR）、`rn`（RINT）、`rna`（ROUND）、`ru`（CEIL）和`rz`（TRUNC）。
 - `<sat_mode>`表示饱和/非饱和模式，为空时表示非饱和模式，取值为`_sat`时表示饱和模式。
 

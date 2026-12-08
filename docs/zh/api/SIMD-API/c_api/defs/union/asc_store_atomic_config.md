@@ -14,7 +14,7 @@ version_changes: []
 
 头文件路径为：`"c_api/defs/union.h"`。
 
-asc_store_atomic_config参数包含原子操作启用位与原子操作类型，用于[asc_get_store_atomic_config](../../atomic/scalar_atomic/asc_get_store_atomic_config.md)接口使用。
+asc_store_atomic_config参数包含原子操作启用位与原子操作类型，供[asc_get_store_atomic_config](../../atomic/scalar_atomic/asc_get_store_atomic_config.md)接口使用。
 
 ## 结构体具体定义
 

@@ -88,6 +88,7 @@ __simd_callee__ inline vector_int32_t asc_int642int32<sat_mode>(vector_int64_t s
 ```
 
 **占位符说明如下：**
+
 - `<sat_mode>`表示饱和/非饱和模式，为空时表示非饱和模式，取值为`_sat`时表示饱和模式。
 
 ### 函数原型典型示例

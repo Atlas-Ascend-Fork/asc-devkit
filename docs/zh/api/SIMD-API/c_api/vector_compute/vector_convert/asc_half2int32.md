@@ -48,7 +48,7 @@ version_changes:
 
 头文件路径为：`"c_api/vector_compute/compute/vector_convert.h"`。
 
-将half类型转化为int32_t类型，并支持多种舍入模式：
+将half类型转换为int32_t类型，并支持多种舍入模式：
 
 * RINT舍入模式：四舍六入五成双舍入
 * ROUND舍入模式：四舍五入舍入

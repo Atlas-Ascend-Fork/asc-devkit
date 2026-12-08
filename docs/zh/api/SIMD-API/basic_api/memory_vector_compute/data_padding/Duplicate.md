@@ -86,7 +86,7 @@ def Duplicate(scalarValue, dst, count):
     ```
 <!-- end id10 -->
 
-- tensor高维切分计算，mask逐比特模式
+- tensor高维切分计算，mask逐bit模式
 
     ```cpp
     template <typename T, bool isSetMask = true>
@@ -165,7 +165,7 @@ KirinDev0003处理器系列产品，T支持的数据类型为：bool, int8_t, ui
 <!-- end id34 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/Duplicate_res.md#id2 -->
 
-## 返回值说明<a name="section640mcpsimp"></a>	 
+## 返回值说明<a name="section640mcpsimp"></a>  
 
 无
 

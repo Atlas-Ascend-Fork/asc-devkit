@@ -145,4 +145,4 @@
 
 ## 调用示例<a name="section642mcpsimp"></a>
 
-调用样例请参考[SPMBuffer调用示例](WriteSpmBuffer.md#section642mcpsimp)。
+调用样例请参考[SPM Buffer调用示例](WriteSpmBuffer.md#section642mcpsimp)。

@@ -47,21 +47,20 @@ OpDef算子定义，OpDef请参考[OpDef](OpDef.md)。
 ```
 AddCustom(const char* name) : OpDef(name)
 {
-	this->Input("x")
-		.ParamType(REQUIRED)
-		.DataType({ge::DT_FLOAT})
-		.FormatList({ge::FORMAT_NCHW});
-	this->Input("y")
-		.ParamType(REQUIRED)
-		.DataType({ge::DT_FLOAT})
-		.FormatList({ge::FORMAT_NHWC});
-	this->Output("z")
-		.ParamType(REQUIRED)
-		.DataType({ge::DT_FLOAT})
-		.FormatList({ge::FORMAT_ND});
-	this->AICore().SetTiling(optiling::TilingFunc);
-	this->AICore().AddConfig("ascendxxx");
-        this->FormatMatchMode(FormatCheckOption::STRICT);
+    this->Input("x")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_FLOAT})
+        .FormatList({ge::FORMAT_NCHW});
+    this->Input("y")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_FLOAT})
+        .FormatList({ge::FORMAT_NHWC});
+    this->Output("z")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_FLOAT})
+        .FormatList({ge::FORMAT_ND});
+    this->AICore().SetTiling(optiling::TilingFunc);
+    this->AICore().AddConfig("ascendxxx");
+    this->FormatMatchMode(FormatCheckOption::STRICT);
 }
 ```
-

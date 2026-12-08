@@ -81,6 +81,7 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_bfloat162e2m1x2_<round_mode>(vect
 ```
 
 **占位符说明如下：**
+
 - `<round_mode>`支持`rd`（FLOOR）、`rn`（RINT）、`rna`（ROUND）、`ru`（CEIL）和`rz`（TRUNC）。
 
 `<quarter_pos>`支持`asc_position_quarter_mode`枚举类的四个取值：

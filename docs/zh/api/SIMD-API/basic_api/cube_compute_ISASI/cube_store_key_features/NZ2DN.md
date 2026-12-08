@@ -47,7 +47,7 @@ for (int h = 0; h < dnNum; h++) {
 - dstStride表示目的DN矩阵每一行中的元素个数，单位为element。
 - srcNzMatrixStride表示不同源NZ矩阵的起始地址的间隔，单位为C0\_Size。
 - dstDnMatrixStride表示相邻目的DN矩阵起始地址间的间隔，单位为element。
-- srcNzC0Stride表示源矩阵NZ分形相邻行的地址偏移为，单位为C0\_Size。
+- srcNzC0Stride表示源矩阵NZ分形相邻行的地址偏移，单位为C0\_Size。
 
 ## 特性约束
 

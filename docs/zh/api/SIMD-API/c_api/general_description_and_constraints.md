@@ -46,7 +46,7 @@ AI Core内外包含多级存储单元，各存储单元的主要用途如下：
 使用高维切分计算接口时，为了节省地址空间，开发者可以申请一块内存，供源操作数与目的操作数同时使用（即地址重叠）。使用时需要注意以下约束：
 
 - 单次迭代内：源操作数与目的操作数必须100%完全重叠，不支持部分重叠。
-- 多次迭代间：不支持前序迭代的目的操作数与后序迭代的源操作数重叠。例如，第N次迭代的目的操作数是第N+1次的源操作数（如下图所示）。在这种情况下，第N次迭代可能会改写覆盖源操作数的数值，导致无法得到预期结果。特别地，对于部分双目计算类的API（asc_add，asc_sub，asc_mul等），当数据类型为half、int32_t、float时，支持前序迭代的目的操作数与后序迭代的源操作数重叠：仅针对目的操作数和第二个源操作数重叠的情况，且src1RepStride或者dstRepStride必须为0。
+- 多次迭代间：不支持前序迭代的目的操作数与后序迭代的源操作数重叠。例如，第N次迭代的目的操作数是第N+1次的源操作数（如下图所示）。在这种情况下，第N次迭代可能会改写源操作数的数值，导致无法得到预期结果。特别地，对于部分双目计算类的API（asc_add，asc_sub，asc_mul等），当数据类型为half、int32_t、float时，支持前序迭代的目的操作数与后序迭代的源操作数重叠：仅针对目的操作数和第二个源操作数重叠的情况，且src1RepStride或者dstRepStride必须为0。
 
 **图1**  地址重叠示例（不支持）
 
@@ -59,6 +59,7 @@ AI Core内外包含多级存储单元，各存储单元的主要用途如下：
 ## 如何使用高维切分计算API
 
 > [!NOTE]说明 
+>
 > - 本章节对矢量计算API中的高维切分计算接口做解释说明。
 > - 下文中的repeatTime、dataBlockStride、repeatStride为通用描述，其命名不一定与具体指令中的参数命名完全对应。比如，单次迭代内不同DataBlock间地址步长dataBlockStride参数，在单目API中，对应为dst_block_stride，src_block_stride参数；在双目API中，对应为dst_block_stride，src0_block_stride，src1_block_stride参数。您可以在具体接口的参数说明中，找到参数含义的描述。
 > - dataBlockStride、repeatStride参数的单位默认为DataBlock（32Byte）。API中有特殊说明的，以API中的说明为准。
@@ -71,7 +72,7 @@ AI Core内外包含多级存储单元，各存储单元的主要用途如下：
 
 ![单次迭代内的8个DataBlock进行Exp计算示意图](../../figures/in_repeat_datablock.png)
 
-- 矢量计算API支持开发者通过repeatTime来配置迭代次数，从而控制指令的多次迭代执行。假设repeatTime设置为2，矢量计算单元会进行2个迭代的计算，可计算出2 * 8（每个迭代8个DataBlock）* 32Byte（每个DataBlock 32Byte） = 512Byte的结果。如果数据类型为half，则计算了256个元素。下图展示了2次迭代Exp计算的示意图。由于硬件限制，repeatTime不能超过255。
+- 矢量计算API支持开发者通过repeatTime来配置迭代次数，从而控制指令的多次迭代执行。假设repeatTime设置为2，矢量计算单元会进行2个迭代的计算，可计算出2 \* 8（每个迭代8个DataBlock）\* 32Byte（每个DataBlock 32Byte） = 512Byte的结果。如果数据类型为half，则计算了256个元素。下图展示了2次迭代Exp计算的示意图。由于硬件限制，repeatTime不能超过255。
 
     **图3** 2次迭代Exp计算
 
@@ -102,6 +103,7 @@ AI Core内外包含多级存储单元，各存储单元的主要用途如下：
 ### dataBlockStride
 
 dataBlockStride是指同一迭代内不同DataBlock的地址步长。
+
 - 连续计算，dataBlockStride设置为1，对同一迭代内的8个DataBlock数据连续进行处理。
 - 非连续计算，dataBlockStride值大于1（如取2），同一迭代内不同DataBlock之间在读取数据时出现一个DataBlock的间隔，如下图所示。 <br/>
 
@@ -198,7 +200,7 @@ mask={6148914691236517205, 0}（注：6148914691236517205表示64位二进制数
 
 编译器支持以数组方式申请内存。但需注意以下约束：
 
-- 数组方式的申请方式，和asc_get_phy_buf_addr API接口不能混用。否则可能导致地址重叠。
+- 数组方式的申请，和asc_get_phy_buf_addr API接口不能混用。否则可能导致地址重叠。
 - 不支持多维数组和嵌套的数组。
 - 封装到数据结构中时，不支持隐式构造。
 - 不支持动态数组。

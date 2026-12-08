@@ -4,7 +4,7 @@
 
 - **[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)**
 
-- **[L1 Buffer-L0A Buffer/L0B Buffer内存结构介绍](L1_L0A_B_memory_structure_intro.md)**
+- **[L1 Buffer、L0A Buffer/L0B Buffer内存结构介绍](L1_L0A_B_memory_structure_intro.md)**
 
 - **[LoadData（GMToL1-2D矩阵搬运）](LoadData_GMToL1_2D.md)**
 
@@ -48,6 +48,6 @@
 
 - **[BroadCastVecToMM(ISASI)](BroadCastVecToMM_ISASI.md)**
 
-- **[DataCopy（L1ToBiasTable-Buffer数据搬运）](DataCopy_L1ToBiasTable.md)**
+- **[DataCopy（L1ToBiasTable Buffer数据搬运）](DataCopy_L1ToBiasTable.md)**
 
 - **[DataCopy（L1ToFixpipe-Buffer数据搬运）](DataCopy_L1ToFixpipe.md)**

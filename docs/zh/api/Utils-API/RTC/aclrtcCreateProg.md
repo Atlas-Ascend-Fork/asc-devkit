@@ -24,7 +24,6 @@
 - Atlas训练系列产品：不支持
 <!-- end id9 -->
 
-
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/RTC/aclrtcCreateProg_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -116,8 +115,8 @@ const char *src = R""""(
 
 extern "C" __global__ __aicore__ void hello_world(GM_ADDR x)
 {
-	KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIC_ONLY);
-	*x = *x + MY_CONST_A + MY_CONST_B;
+    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIC_ONLY);
+    *x = *x + MY_CONST_A + MY_CONST_B;
 }
 )"""";
 const char* headerSrcA = R"(

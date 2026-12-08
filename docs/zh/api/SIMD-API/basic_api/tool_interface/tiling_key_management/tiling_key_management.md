@@ -1,4 +1,4 @@
-# Tiling Key管理
+# TilingKey管理
 
 - **[TILING_KEY_IS](TILING_KEY_IS.md)**
 

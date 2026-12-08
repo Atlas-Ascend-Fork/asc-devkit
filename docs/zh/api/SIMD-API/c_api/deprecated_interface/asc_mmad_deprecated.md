@@ -418,13 +418,13 @@ PIPE_M
   <!-- npu="A3,910b" id11 -->
   - 针对如下产品型号：
 
- 	  <!-- npu="A3" id16 -->
+    <!-- npu="A3" id16 -->
     Atlas A3系列产品
- 	  <!-- end id16 -->
- 	  <!-- npu="910b" id17 -->
- 	  Atlas A2系列产品
- 	  <!-- end id17 -->
- 	  L0C Buffer大小为128KB，L0A Buffer和L0B Buffer大小均为64KB。BiasTable Buffer大小为1KB。矩阵的起始地址和占用空间不能超出对应Buffer的范围。
+    <!-- end id16 -->
+    <!-- npu="910b" id17 -->
+    Atlas A2系列产品
+    <!-- end id17 -->
+    L0C Buffer大小为128KB，L0A Buffer和L0B Buffer大小均为64KB。BiasTable Buffer大小为1KB。矩阵的起始地址和占用空间不能超出对应Buffer的范围。
   <!-- end id11 -->
 
 - 同步约束说明：

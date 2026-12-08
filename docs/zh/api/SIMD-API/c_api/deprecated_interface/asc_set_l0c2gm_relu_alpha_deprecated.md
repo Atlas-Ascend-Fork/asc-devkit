@@ -51,7 +51,7 @@ version_changes:
 
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
-对RELU_ALPHA寄存器中的值进行设置。这是一个64bit的寄存器，存储在fixpipe或cube指令中进行Scalar ReLU时使用的alpha值。
+对RELU_ALPHA寄存器中的值进行设置。这是一个64bit的寄存器，存储fixpipe或cube指令中进行Scalar ReLU时使用的alpha值。
 
 其中各bit含义如下：
 

@@ -13,6 +13,7 @@ description: "核间同步关键特性：按模式0、模式1、模式2和模式
 
 > [!NOTE]说明
 > `asc_sync_inter_wait`、`asc_sync_subblock_wait`、`asc_sync_block_wait`接口阻塞的流水类型因NPU架构而异：
+>
 > - 在[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)上，上述接口传入的`pipe`参数无效，无论取何值都阻塞全部流水的后续指令。
 > - 在[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)上，上述接口传入的`pipe`参数生效，阻塞由`pipe`参数指定的流水的后续指令。
 
@@ -146,7 +147,7 @@ AIC0中在执行`asc_sync_block_wait`后，此时AIC0 `flag_id=0`的计数器为
 
 当AIV0-1的`asc_sync_block_arrive`在Vector指令1执行完后，前置PIPE\_V的指令全部完成，`asc_sync_block_arrive`执行完成，但是此时AIV0-0未执行`asc_sync_block_arrive`。因此AIC0 `flag_id=0`的计数器还是为0，AIC的PIPE_MTE2流水中的指令依然被阻塞。
 
-当AIV0-0的Vector指令1、2全部执行完毕后，前置PIPE\_V的指令全部完成，`asc_sync_block_arrive`生效。此时调度模块感知到2个AIV均已执行完`asc_sync_block_arrive`，因此将AIC0 `flag_id=0`的计数器值增加为1。AIC0检测到对应的`flag_id=0`的计数器变为1，则AIC0核解除PIPE_MTE2流水后续指令的阻塞，继续执行后续指令Matrix指令2，并且将计数器值减去1。
+当AIV0-0的Vector指令1、2全部执行完毕后，前置PIPE\_V的指令全部完成，`asc_sync_block_arrive`生效。此时调度模块感知到2个AIV均已执行完`asc_sync_block_arrive`，因此将AIC0 `flag_id=0`的计数器值增加为1。AIC0检测到对应的`flag_id=0`的计数器变为1，则AIC0核解除PIPE_MTE2流水后续指令的阻塞，继续执行后续Matrix指令2，并且将计数器值减去1。
 
 **图4**  模式2：单个AI Core中AIC与AIV全核同步（AIV进行asc_sync_block_arrive）<a id="single_ai_core_aic_aiv_full_sync_diagram"></a>    
 ![](../../../../figures/single_core_aic_aiv_sync_aiv_setflag_c_api.png "单AI_Core中AIC与AIV全核同步（AIV进行asc_sync_block_arrive）")

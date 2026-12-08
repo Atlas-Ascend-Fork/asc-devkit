@@ -21,7 +21,7 @@ Ascend C提供了[三层梯度化SIMD编程接口](../../../../../../zh/guide/pr
 
 基于Tensor的CPP编程操作的Tensor可以分为基础Tensor和扩展Tensor，两种Tensor的具体含义和区别请参考[Tensor内存抽象](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cpp_tensor_programming_overview.md#tensor内存抽象)。
 
-两种方式的使用约束和支持的同步类型分别在后续章节展开：[TPipe-TQue框架范式自动同步](#tpipe-tque-auto-sync)和[开启cce-auto-sync编译选项自动同步](#cce-compiler-auto-sync)。
+两种方式的使用约束和支持的同步类型分别在后续章节展开：[TPipe-TQue框架编程范式自动同步](#tpipe-tque-auto-sync)和[开启cce-auto-sync编译选项自动同步](#cce-compiler-auto-sync)。
 
 **图1**  自动同步决策树  
 ![](../../../../figures/auto_sync_decision_tree.png)

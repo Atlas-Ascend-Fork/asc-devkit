@@ -91,7 +91,6 @@
 - 如[图1](#fig_datacopypad3)所示，对于32字节对齐搬运场景，从UB读取的所有数据都会搬运至Global Memory。
 - 如[图2](#fig_datacopypad4)所示，对于非32字节对齐的场景，在读取UB数据时会填入dummy假数据，对齐到32B，搬入Global Memory时会将dummy空数据丢弃，从而实现UB到Global Memory的非对齐搬运。
 
-
 <!-- npu="950" id50 -->
 针对Ascend 950PR&950DT系列产品，该接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
 
@@ -100,7 +99,7 @@
 
 ## 函数原型<a name="section620mcpsimp"></a>
 
-- 不支持配置设置数据搬运模式mode
+- 不支持配置数据搬运模式mode
 
     ```cpp
     template <typename T>
@@ -109,7 +108,7 @@
 
 <!-- npu="950" id15 -->
 
-- 支持配置设置数据搬运模式mode（仅Ascend 950PR&950DT系列产品支持）
+- 支持配置数据搬运模式mode（仅Ascend 950PR&950DT系列产品支持）
 
     ```cpp
     // 该函数原型仅支持Ascend 950PR&950DT系列产品

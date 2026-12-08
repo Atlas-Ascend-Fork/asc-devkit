@@ -31,9 +31,9 @@ $$
 关键变量及常量说明：
 
 - $m, n, k$：mmad入参实际计算的大小。
-- $ceil_m, ceil_n, ceil_k$：$m, n, k$ 根据分型大小向上对齐后的值。
+- $ceil_m, ceil_n, ceil_k$：$m, n, k$ 根据分形大小向上对齐后的值。
 - $cube_m, cube_n, cube_k$：硬件真实并行度。
-- $k_0$：L0 Buffer上最小分型K方向大小。
+- $k_0$：L0 Buffer上最小分形K方向大小。
 - $\Delta t$：头开销cycle数。
 
 <!-- npu="A3,910b" id5 -->

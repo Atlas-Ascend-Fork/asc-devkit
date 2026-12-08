@@ -10,6 +10,7 @@ Reg矢量计算API是面向Reg矢量计算架构开发的API，用户可以通�
 ![](../../../figures/reg_vector_overview.png "Reg矢量计算")
 
 以[Reg矢量计算编程示例](#reg矢量计算编程示例)为例，完整的VectorFunction计算过程由以下几部分组成：
+
 - 编写和调用VectorFunction（向量函数）。这些函数使用__simd_vf__标记，通过[asc\_vf\_call](./vf_call/asc_vf_call.md)被调用；
 - 定义矢量数据寄存器[RegTensor](./register_data_types/RegTensor.md)、掩码寄存器[MaskReg](./register_data_types/MaskReg.md)；
 - 编写for循环映射到硬件循环（[HardwareLoop](./key_features/key_features.md#硬件循环hardwareloop)）；[UpdateMask](./register_data_types/MaskReg.md#mask设置方式)函数用于更新参与计算的mask，每次循环都会消耗一个VL长度的元素。
@@ -49,5 +50,6 @@ __aicore__ inline void Compute()
 ```
 
 >[!NOTE]说明 
+>
 >- GM与UB间的数据搬运需通过[GM与UB数据搬运](../memory_vector_compute/data_move/data_move.md)完成；
 >- Vector Function的流水类型为PIPE_V，Vector Function内部的同步依赖通过[LocalMemBar](./sync_control/LocalMemBar.md)接口插入。

@@ -31,7 +31,7 @@
 
 **该接口已废弃，请使用[global_tensor::set_l2_cache_hint](../tensor/tensor.md#set_l2_cache_hint)替代。**
 
-设置Global Tensor访问Global Memory时使用的L2 Cache Hint。迁移时需要将PascalCase的`AscendC::Te::CacheMode`枚举值替换为snake_case的`cache_mode`枚举值。
+设置GlobalTensor访问Global Memory时使用的L2 Cache Hint。迁移时需要将PascalCase的`AscendC::Te::CacheMode`枚举值替换为snake_case的`cache_mode`枚举值。
 
 ## 函数原型
 

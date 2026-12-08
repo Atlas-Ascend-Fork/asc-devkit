@@ -107,7 +107,7 @@ __aicore__ inline void LoadDataWithStride(const LocalTensor<T>& dst, const Local
 
 ## 调用示例<a id="section14867162784812"></a>
 
-本接需与SetLoadDataRepeatWithStride接口配合使用，展示代码示例片段：
+本接口需与SetLoadDataRepeatWithStride接口配合使用，展示代码示例片段：
 
 ```cpp
 // LoadDataWithStride指令完成img2col的过程，可知 img2col后A矩阵高度为ho * wo,根据ho和wo的计算公式，代入卷积核宽度、卷积核滑动步长、卷积核膨胀系数等参数可知：A矩阵的高度为CeilAlign(k, fractalShape[0])；img2col后A矩阵宽度为ci * kh * kw，代入kh=1，kw=1，可知A矩阵的宽度为CeilAlign(m, fractalShape[1])。最后，配置loadDataParams.enTranspose = true，将整个A 矩阵转置并且将其中每一个分形转置。

@@ -141,7 +141,7 @@ __simd_callee__ inline vector_int16_t asc_gather(vector_int16_t src,
 
 ### 寄存器源收集模式约束
 
-- `src`为矢量数据寄存器类型，位宽是固定的[Vector Length (VL)](../../defs/type/data_type_definition.md)，存储的元素个数固定。如果`index`中索引值超出当前矢量数据寄存器中能存储的最大元素个数时，按照如下方式处理：设定当前矢量数据寄存器所能存储的最大数据元素个数为`VL_T`, `index`中索引值为`i`，索引值更新为`i % VL_T`。
+- `src`为矢量数据寄存器类型，位宽是固定的[Vector Length (VL)](../../defs/type/data_type_definition.md)，存储的元素个数固定。如果`index`中索引值超出当前矢量数据寄存器中能存储的最大元素个数，按照如下方式处理：设定当前矢量数据寄存器所能存储的最大数据元素个数为`VL_T`, `index`中索引值为`i`，索引值更新为`i % VL_T`。
 
 ## 调用示例
 

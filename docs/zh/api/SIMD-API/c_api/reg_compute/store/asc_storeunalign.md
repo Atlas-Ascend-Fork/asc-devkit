@@ -67,6 +67,7 @@ version_changes:
 矢量数据寄存器搬运原理如下：
 记目的操作数的起始地址为`dst_start`，结束地址为`dst_end`，尾块元素个数为`unalign_count = (dst_end - dst_end / 32 * 32) / sizeof(T)`。
 则搬运的数据会分为两部分，分别是：
+
 - 32B对齐的主块部分`UB[dst_start, dst_end - unalign_count * sizeof(T)]`。
 - 非32B对齐的尾块部分`UB[dst_end - unalign_count * sizeof(T), dst_end]`。
 

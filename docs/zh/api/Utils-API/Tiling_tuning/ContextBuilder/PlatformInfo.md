@@ -37,7 +37,7 @@ ContextBuilder &PlatformInfo(void *platformInfo)
 
 ## 约束说明<a name="zh-cn_topic_0000001867409741_zh-cn_topic_0000001389787297_section19165124931511"></a>
 
-由于TilingContext与KernelContext、TilingParseContext内部数据排序不同，Platform\(\)只支持以调用BuildTilingContext\(\)为前提来使用；其他场景建议用Outputs接口，否则发生未定义行为。
+由于TilingContext与KernelContext、TilingParseContext内部数据排序不同，PlatformInfo\(\)只支持以调用BuildTilingContext\(\)为前提来使用；其他场景建议用Outputs接口，否则发生未定义行为。
 
 ## 调用示例<a name="zh-cn_topic_0000001867409741_zh-cn_topic_0000001389787297_section320753512363"></a>
 
@@ -53,4 +53,3 @@ void AddPlatformInfo(fe::PlatFormInfos *platformInfo)
     ......
 }
 ```
-

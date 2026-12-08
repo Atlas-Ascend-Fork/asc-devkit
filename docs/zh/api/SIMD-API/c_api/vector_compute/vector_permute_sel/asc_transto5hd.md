@@ -54,7 +54,7 @@ version_changes:
 
 头文件路径为：`"c_api/vector_compute/compute/vector_permute_sel.h"`。
 
-[数据格式](../../../../../guide/technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md)转换，一般用于将NCHW格式转换成NC1HWC0格式。特别的，也可以用于二维矩阵数据块的转置。本接口单次Repeat内可处理512Byte的数据（16个DataBlock），根据数据类型不同，支持不同shape的矩阵转置（比如数据类型为half时，单次Repeat可完成16*16大小的矩阵转置），同时还可以支持多次Repeat操作。
+[数据格式](../../../../../guide/technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md)转换，一般用于将NCHW格式转换成NC1HWC0格式。特别地，也可以用于二维矩阵数据块的转置。本接口单次Repeat内可处理512Byte的数据（16个DataBlock），根据数据类型不同，支持不同shape的矩阵转置（比如数据类型为half时，单次Repeat可完成16*16大小的矩阵转置），同时还可以支持多次Repeat操作。
 
 单次repeat内转换规则如下：
 
@@ -66,7 +66,7 @@ version_changes:
 
 基于以上的转换规则，使用该接口进行NC1HWC0格式转换或者矩阵转置。NC1HWC0格式转换相对复杂，这里给出其具体的转换方法：
 
-NCHW格式转换成NC1HWC0格式时，如果是数据类型的位宽为32位或者16位，则C0=16；如果数据类型的位宽为8位，则C0=32。下图以C0=16为例进行介绍：![](../../../../figures/asc_transto5hd_NCHW2NC1HWC0.png)
+NCHW格式转换成NC1HWC0格式时，如果数据类型的位宽为32位或者16位，则C0=16；如果数据类型的位宽为8位，则C0=32。下图以C0=16为例进行介绍：![](../../../../figures/asc_transto5hd_NCHW2NC1HWC0.png)
 
 ## 函数原型
 

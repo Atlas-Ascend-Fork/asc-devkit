@@ -119,7 +119,7 @@ bool类型占8比特，全0时代表false，否则代表true。
 - <a name="p7381131713310"></a>非规格数（Subnormal Numbers）：指数位E全为0，且尾数位M不全为0。表示接近零的极小值，尾数无前导1，形式为$M_v$。
 - 特殊值：
     - 零（Zeros）：指数位E全为0，尾数位M全为0。
-    - 无穷大（Infinites）：指数位E全为1，尾数位M全为0。
+    - 无穷大（Infinities）：指数位E全为1，尾数位M全为0。
     -   Quiet NaN \(qNaN\)：指数全1，尾数最高位=1。
     -   Signaling NaN \(sNaN\)：指数全1，尾数最高位=0，尾数≠0。
 

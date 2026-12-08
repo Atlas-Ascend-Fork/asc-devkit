@@ -127,8 +127,6 @@ Kirin9030处理器系列产品，支持的数据类型为：int16_t、uint16_t�
 <!-- end id37 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gather_res.md#id2 -->
 
-
-
 ## 约束说明<a name="section633mcpsimp"></a>
 
 - 操作数地址对齐要求请参见[Unified Buffer地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
@@ -202,10 +200,9 @@ Kirin9030处理器系列产品，支持的数据类型为：int16_t、uint16_t�
 <!-- end id28 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gather_res.md#id3 -->
 
-
 ## 调用示例<a name="section11276201527"></a>
 
-本样中只展示部分关键代码。如果您需要运行样例代码，请将该代码段拷贝并替换[Gather类样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/gather)场景三中Compute函数的部分代码即可。
+本样例中只展示部分关键代码。如果您需要运行样例代码，请将该代码段拷贝并替换[Gather类样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/gather)场景三中Compute函数的部分代码即可。
 
 - tensor高维切分计算样例-mask连续模式。
 

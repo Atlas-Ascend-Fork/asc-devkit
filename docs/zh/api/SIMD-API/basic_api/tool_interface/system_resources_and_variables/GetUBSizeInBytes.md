@@ -55,7 +55,7 @@ Ascend 950PR&950DT系列产品架构下，返回常量248KB，单位为Byte。
 
 ## 调用示例
 
-本调用示例通过GetUBSizeInBytes获取的UB空间大小，来计算tileNum的值。完整的算子样例请参考：[get\_ub\_size样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/09_utils/get_ub_size)。
+本调用示例通过GetUBSizeInBytes获取UB空间大小，来计算tileNum的值。完整的算子样例请参考：[get\_ub\_size样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/09_utils/get_ub_size)。
 
 ```cpp
 // totalLength为待处理的总数据长度(元素个数)

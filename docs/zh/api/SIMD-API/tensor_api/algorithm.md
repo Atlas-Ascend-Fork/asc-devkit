@@ -7,7 +7,7 @@ Tensor API的Algorithm层为基于Tensor的数据搬运和矩阵计算提供统�
 Tensor API将Trait（编译期特性）和可选Params（运行时参数）组合为Traits，Operation和Traits组合为Atom，并通过Atom提供数据搬运和矩阵计算能力：
 
 - Operation是一个C++结构体，用于封装特定通路的指令级数据搬运或矩阵计算行为。
-- Traits是一个与Operation关联的模板特化结构体，为Operation提供所必须的信息。
+- Traits是一个与Operation关联的模板特化结构体，为Operation提供所必需的信息。
 - Atom是数据搬运或矩阵计算的原子对象，由Operation和Traits组成。
 
 ### copy_traits

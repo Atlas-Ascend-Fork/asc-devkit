@@ -83,6 +83,7 @@ PIPE_S
 量化参数不能为inf/nan和非规格化数。
 
 支持以下三种传参形式：
+
 - 同时设置relu_pre和quant_pre。
 - 仅传入relu_pre，quant_pre传入0。
 - 仅传入quant_pre，relu_pre传入0。

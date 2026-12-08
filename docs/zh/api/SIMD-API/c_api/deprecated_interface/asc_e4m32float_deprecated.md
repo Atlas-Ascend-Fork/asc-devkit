@@ -53,7 +53,7 @@ version_changes:
 
 **该接口的无显式位置参数原型已废弃，请使用[asc_e4m32float](../reg_compute/reg_convert/asc_e4m32float.md)的显式位置参数重载替代。**
 
-将fp8_e4m3fn_t类型转化为float类型。
+将fp8_e4m3fn_t类型转换为float类型。
 
 由于源操作数与目的操作数类型位宽比为1:4，读取数据时需要将一个VL大小的数据分为四部分，根据不同接口选取索引0、索引1、索引2或者索引3。
 

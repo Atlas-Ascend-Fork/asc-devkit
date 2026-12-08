@@ -73,7 +73,7 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
   __aicore__ inline void DataCacheCleanAndInvalid(const LocalTensor<T>& dst)
   ```
 
-- 不支持配置dcciDst，仅支持保证DCache与GM的一致性。
+- 不支持配置dcciDst，仅保证DCache与GM的一致性。
 
     ```cpp
     template <typename T, CacheLine entireType>
@@ -84,7 +84,6 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
 > [!NOTE]说明
 > 对于Atlas推理系列产品AI Core，仅支持不配置dcciDst参数的原型。
 <!-- end id14 -->
-
 
 ## 参数说明<a name="section622mcpsimp"></a>
 

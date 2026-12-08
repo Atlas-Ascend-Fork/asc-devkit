@@ -120,7 +120,7 @@ __simd_callee__ inline asc_bool_bool_pair asc_deintlv_b32(vector_bool src0,
 
 返回[双返回值结构体](pair.md)，使用变量`result`接收返回值。
 
-- 操作数为矢量数据寄存器时，返回类型为`asc_<dtype>_<dtype>_pair`，两个成员的类型均为`vector_<dtype>`。`result.first`保存解交织后的偶数下标元素集合，`result.second`保存奇数下标元素集合。
+- 操作数为矢量数据寄存器时，返回类型为`asc_<dtype>_<dtype>_pair`，两个成员的类型均为`vector_<dtype>`。`result.first`保存解交织后的偶数索引元素集合，`result.second`保存奇数索引元素集合。
 - 操作数为掩码寄存器时，b8、b16和b32模式的返回类型均为`asc_bool_bool_pair`，两个成员的类型均为`vector_bool`，分别保存对应粒度下解交织后的偶数索引分组和奇数索引分组。
 
 ## 约束说明

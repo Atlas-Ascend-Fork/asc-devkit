@@ -35,7 +35,7 @@
 
 头文件路径为：`"basic_api/kernel_tpipe.h"`。
 
-完成自定义TbufPool资源的释放与eventId等变量的复位对消。
+完成自定义TbufPool资源的释放与eventId等变量的复位。
 
 ## 函数原型<a name="section620mcpsimp"></a>
 

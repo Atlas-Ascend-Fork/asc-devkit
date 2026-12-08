@@ -49,6 +49,7 @@ version_changes:
 根据传入的pat_mode生成对应的掩码寄存器，支持b8、b16、b32三种位宽模式。pat_mode参数指定mask的模式，即指定哪些位置的元素参与计算。
 
 位宽模式说明：
+
 - b8模式：每个bit对应一个8bit元素（共256元素），用于8bit数据类型的矢量计算。
 - b16模式：每2个bit为一组对应一个16bit元素（共128元素），用于16bit数据类型的矢量计算。
 - b32模式：每4个bit为一组对应一个32bit元素（共64元素），用于32bit数据类型的矢量计算。
@@ -56,8 +57,6 @@ version_changes:
 **图1** asc_create_mask原理
 
 ![asc_create_mask原理](../../../../figures/capi_create_mask.png)
-
-本接口为Reg数据类型定义接口，仅在AIV上生效。
 
 本接口为Reg矢量计算接口，仅在AIV上生效。
 

@@ -92,6 +92,7 @@ version_changes:
 ![](../../../figures/asc_copy_l12l0_trans_b32_example1.png)
 
 如下图示例：
+
 - repeat_time和src_stride的解释和上图示例一致。
 - dst_gap = 0，表示相邻迭代间，目的操作数前一个迭代第一个分形的结束地址和下一个迭代第一个分形起始地址无间隔。
 - dst_frac_gap = 2，表示每个迭代内目的操作数前一个分形结束地址与后一个分形起始地址的间隔为2（单位：512B）。

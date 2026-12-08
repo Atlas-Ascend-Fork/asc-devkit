@@ -2,7 +2,7 @@
 
 ## 功能说明<a name="zh-cn_topic_0000001575612432_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-标识算子是否支持dynamicRank（动态维度）。
+标识算子是否支持dynamic rank（动态维度）。
 
 ## 函数原型<a name="zh-cn_topic_0000001575612432_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
@@ -38,4 +38,3 @@ OpAICoreConfig类，请参考[OpAICoreConfig](OpAICoreConfig.md)。
 ## 约束说明<a name="zh-cn_topic_0000001575612432_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 无
-

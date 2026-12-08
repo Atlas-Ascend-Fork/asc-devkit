@@ -260,7 +260,7 @@ MX矩阵的数据和系数分别搬运：A/B数据使用普通2D重载或`_trans
 
 > [!NOTE]说明
 >
-> - 由于2D分形搬运和块转置搬运在搬运过程中只能在一个方向做repeat搬运，涉及多个方向的数据块的搬运就需要使用for循环进行搬运，而asc_copy_l12l0a/asc_copy_l12l0b（3D）可以通过配置m_extension和k_extension来完成多个方向的数据块搬运，不需要使用for循环，因此整体的scalar开销要比2D分形搬运和块转置搬运要少，因此，在满足asc_copy_l12l0a/asc_copy_l12l0b（3D）使用约束条件的场景下，推荐使用asc_copy_l12l0a/asc_copy_l12l0b（3D）指令来实现L1 Buffer->L0A Buffer/L0B Buffer的数据搬运。
+> - 由于2D分形搬运和块转置搬运在搬运过程中只能在一个方向做repeat搬运，涉及多个方向的数据块的搬运就需要使用for循环进行搬运，而asc_copy_l12l0a/asc_copy_l12l0b（3D）可以通过配置m_extension和k_extension来完成多个方向的数据块搬运，不需要使用for循环，因此整体的scalar开销比2D分形搬运和块转置搬运要少，因此，在满足asc_copy_l12l0a/asc_copy_l12l0b（3D）使用约束条件的场景下，推荐使用asc_copy_l12l0a/asc_copy_l12l0b（3D）指令来实现L1 Buffer->L0A Buffer/L0B Buffer的数据搬运。
 <!-- end id11 -->
 
 <!-- npu="950" id12 -->

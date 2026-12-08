@@ -35,7 +35,7 @@
 
 头文件路径为：`"basic_api/kernel_tpipe.h"`。
 
-根据传入的logicPos（逻辑抽象位置），获取该位置的基础地址，只在CPU调试场景下此接口生效。通常用于计算Tensor在logicPos的偏移地址即Tensor地址减去GetBaseAddr返回值。
+根据传入的logicPos（逻辑抽象位置），获取该位置的基地址，只在CPU调试场景下此接口生效。通常用于计算Tensor在logicPos的偏移地址即Tensor地址减去GetBaseAddr返回值。
 
 ## 函数原型<a name="section620mcpsimp"></a>
 

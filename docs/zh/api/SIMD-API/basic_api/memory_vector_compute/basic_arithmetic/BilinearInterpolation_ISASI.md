@@ -197,10 +197,10 @@ hRepeat = 2；vRepeat = 2；mask = 128；vROffset = 128。
 - 针对Ascend 950PR&950DT系列产品，不需要分配临时空间。
 <!-- end id10 -->
 <!-- npu="A3" id11 -->
-- 针对Atlas A3系列产品，需要保证至少分配了src0.GetSize() * 32 + src1.GetSize() * 32字节的空间。
+- 针对Atlas A3系列产品，需要保证至少分配了src0.GetSize() \* 32 + src1.GetSize() \* 32字节的空间。
 <!-- end id11 -->
 <!-- npu="910b" id12 -->
-- 针对Atlas A2系列产品，需要保证至少分配了src0.GetSize() * 32 + src1.GetSize() * 32字节的空间。
+- 针对Atlas A2系列产品，需要保证至少分配了src0.GetSize() \* 32 + src1.GetSize() \* 32字节的空间。
 <!-- end id12 -->
 <!-- npu="310p" id13 -->
 - 针对Atlas推理系列产品AI Core，需要保证至少分配了src0OffsetLocal.GetSize() * sizeof(uint32_t)字节的空间。

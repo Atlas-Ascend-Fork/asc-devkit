@@ -113,5 +113,5 @@ Cache一致性是多核中确保数据正确性的核心机制。简单来说，
 | [asc_get_icache_preload_status](asc_get_icache_preload_status.md) | 获取ICache的Preload的状态。 | `c_api/cache_ctrl/cache_ctrl.h` |
 | [asc_get_scalar_load_cache_mode](asc_get_scalar_load_cache_mode.md) | 获取标量load路径的L2 Cache管理策略。 | `c_api/cache_ctrl/cache_ctrl.h` |
 | [asc_get_scalar_store_cache_mode](asc_get_scalar_store_cache_mode.md) | 获取标量store路径的L2 Cache管理策略。 | `c_api/cache_ctrl/cache_ctrl.h` |
-| [asc_icache_preload](asc_icache_preload.md) | 从指令所在GM地址预加载数据到对应的cacheline中。 | `c_api/cache_ctrl/cache_ctrl.h` |
+| [asc_icache_preload](asc_icache_preload.md) | 从指令所在GM地址预加载数据到对应的Cache Line中。 | `c_api/cache_ctrl/cache_ctrl.h` |
 | [asc_set_scalar_cache_mode](asc_set_scalar_cache_mode.md) | 配置标量单元访问Global Memory时的L2 Cache管理策略。 | `c_api/cache_ctrl/cache_ctrl.h` |

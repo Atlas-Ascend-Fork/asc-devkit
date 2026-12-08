@@ -66,7 +66,6 @@ __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T
 | src1 | 输入 | 存放右移位数的LocalTensor，数据类型的字节数需要与源src0操作数Tensor中的元素数据类型的字节数相匹配，不支持设置为负数。 |
 | count | 输入 | 参与计算的元素个数。 |
 
-
 ## 数据类型
 
 <!-- npu="950" id8 -->
@@ -83,7 +82,7 @@ Ascend 950PR&950DT系列产品，T支持的数据类型为：int8_t、uint8_t、
 -   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 
 -   对于逻辑位移（无符号数据类型），如果位移量大于数据类型位宽，则输出为0。
--   对于算数位移（有符号数据类型），如果src0小于0，src1大于0，并且位移量大于数据类型位宽，则输出-1；如果src0大于0，并且位移量大于数据类型位宽，则输出0。
+-   对于算术位移（有符号数据类型），如果src0小于0，src1大于0，并且位移量大于数据类型位宽，则输出-1；如果src0大于0，并且位移量大于数据类型位宽，则输出0。
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftRight_shift_amount_tensor_res.md#id3 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>

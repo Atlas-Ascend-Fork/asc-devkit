@@ -25,7 +25,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA_MEMBER_res.md#id1 -->
 
-
 ## 功能说明<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
 用于获取tiling结构体的成员变量。
@@ -91,13 +90,12 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
     KernelAdd op;
     if ASCEND_IS_AIV {
         GET_TILING_DATA(tilingData, tiling);   // Vector侧使用算子默认注册的完整结构体
-	op.Init(x, y, z, tilingData.totalLength, tilingData.tileNum);
+        op.Init(x, y, z, tilingData.totalLength, tilingData.tileNum);
         op.Process();
     } else {
         GET_TILING_DATA_MEMBER(Add_Struct, tCubeTiling, tCubeTilingVar, tiling); // Cube侧仅使用算子注册结构体的成员变量tCubeTiling
-	op.Init(x, y, z, tCubeTilingVar);
-	op.Process();
+        op.Init(x, y, z, tCubeTilingVar);
+        op.Process();
     }
 }
 ```
-

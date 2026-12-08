@@ -29,7 +29,7 @@
 
 头文件路径为：`"basic_api/kernel_operator_determine_compute_sync_intf.h"`。
 
-通知后序AIV核当前核已完成本轮操作。接口将当前核的完成状态写入全局内存（`gmWorkspace`），使下一个`blockIdx`对应的AIV核可以结束等待并继续执行；当当前核为最后一个核时，接口重置同步状态，以便各核进入下一轮顺序执行。
+通知后序AIV核当前核已完成本轮操作。接口将当前核的完成状态写入全局内存（`gmWorkspace`），使下一个`blockIdx`对应的AIV核可以结束等待并继续执行；当前核为最后一个核时，接口重置同步状态，以便各核进入下一轮顺序执行。
 
 本接口须与[InitDetermineComputeWorkspace](InitDetermineComputeWorkspace.md)和[WaitPreBlock](WaitPreBlock.md)配合使用：在核函数（Kernel）开始时调用InitDetermineComputeWorkspace初始化同步状态，在需要顺序执行的操作前调用WaitPreBlock，操作完成后调用本接口通知后序核。三个接口组合使用能够确保多个AIV核严格按照`blockIdx`升序执行，适用于要求[确定性计算](../../atomic_operations/key_features.md)的场景。
 
