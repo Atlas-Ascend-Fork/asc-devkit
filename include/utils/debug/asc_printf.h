@@ -42,7 +42,7 @@ static __attribute__((noinline)) __SIMT_DEVICE_FUNCTIONS_DECL__ void printf(cons
 #ifndef __CHECK_FEATURE_AT_PRECOMPILE
 namespace __asc_aicore {
 template <class... Args>
-__aicore__ static __attribute__((noinline)) void printf(__gm__ const char* fmt, Args&&... args);
+__aicore__ __attribute__((noinline)) void printf(__gm__ const char* fmt, Args&&... args);
 } // namespace __asc_aicore
 
 namespace __asc_simd_vf {
