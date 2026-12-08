@@ -11,7 +11,7 @@ set(ascend910b_list ascend910b1 ascend910b2 ascend910b2c ascend910b3 ascend910b4
 set(ascend910_list  ascend910a ascend910proa ascend910b ascend910prob ascend910premiuma)
 set(ascend310p_list ascend310p1 ascend310p3 ascend310p5 ascend310p7 ascend310p3vir01 ascend310p3vir02 ascend310p3vir04 ascend310p3vir08)
 set(ascend310b_list ascend310b1 ascend310b2 ascend310b3 ascend310b4)
-set(ascend950_list   ascend950pr_9599 ascend950pr_958a ascend950pr_9589 ascend950pr_958b ascend950pr_9579 ascend950pr_957b ascend950pr_957c ascend950pr_957d
+set(ascend950_list   ascend950pr_9599 ascend950pr_958a ascend950pr_9589 ascend950pr_958b ascend950pr_958d ascend950pr_9579 ascend950pr_957b ascend950pr_957c ascend950pr_957d
     ascend950pr_950z ascend950dt_950x ascend950dt_950y ascend950dt_95a1 ascend950dt_95a2 ascend950dt_9591 ascend950dt_9592  ascend950dt_9595 ascend950dt_9596
     ascend950dt_9581 ascend950dt_9582 ascend950dt_9583 ascend950dt_9584 ascend950dt_9585 ascend950dt_9586 ascend950dt_9587 ascend950dt_9588 ascend950dt_9571
     ascend950dt_9572 ascend950dt_9573 ascend950dt_9574 ascend950dt_9575 ascend950dt_9576 ascend950dt_9577 ascend950dt_9578 ascend350_354f   ascend350_355e)

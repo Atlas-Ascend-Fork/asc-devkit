@@ -71,6 +71,7 @@ const std::unordered_map<std::string, std::vector<platformconf::DPLATFORM>> soc_
     {Ascend950PR_958a, {platformconf::DPLATFORM::ASCEND_950}},
     {Ascend950PR_9589, {platformconf::DPLATFORM::ASCEND_950}},
     {Ascend950PR_958b, {platformconf::DPLATFORM::ASCEND_950}},
+    {Ascend950PR_958d, {platformconf::DPLATFORM::ASCEND_950}},
     {Ascend950PR_9579, {platformconf::DPLATFORM::ASCEND_950}},
     {Ascend950PR_957b, {platformconf::DPLATFORM::ASCEND_950}},
     {Ascend950PR_957bx, {platformconf::DPLATFORM::ASCEND_950}},
