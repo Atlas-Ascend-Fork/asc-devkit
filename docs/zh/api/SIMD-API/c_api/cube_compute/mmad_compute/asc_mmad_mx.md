@@ -253,7 +253,7 @@ __global__ __cube__ void asc_mmad_mx_kernel(__gm__ uint8_t* a, __gm__ uint8_t* s
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
-    // ND2NZ搬运已将K方向补齐到96，还需将[96, 128)区域清零。
+    // ND2Nz搬运已将K方向补齐到96，还需将[96, 128)区域清零。
     asc_fill_value_config fill_config;
     fill_config.repeat = M_ALIGN;
     fill_config.blk_num = 1;

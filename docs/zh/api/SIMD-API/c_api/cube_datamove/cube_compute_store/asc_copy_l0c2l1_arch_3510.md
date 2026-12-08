@@ -139,8 +139,8 @@ __aicore__ inline void asc_copy_l0c2l1(__cbuf__ int8_t* dst,
 | quant_pre_mode | 输入 | 预处理阶段量化参数。取值见[功能说明](#功能说明)。<br>系数含义及配置步骤见[随路量化](../cube_store_key_features/accompanying_quantization.md)。 |
 | relu_pre_mode | 输入 | 预处理阶段ReLU模式控制，取值如下：<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::NONE`：不开启ReLU；<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::NORMAL`：开启Normal ReLU；<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::SCALAR`：开启Scalar ReLU；<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::VECTOR`：开启Vector ReLU。<br>模式与配置接口见[随路ReLU](../cube_store_key_features/accompanying_relu.md)。 |
 | enable_channel_split | 输入 | 是否开启通道拆分的功能。仅在src和dst都为float时才能开启Channel Split，且不能同时开启Channel Split和Nz2ND功能。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br>特性及支持通路见[F32 Channel Split](../cube_store_key_features/F32-Channel-Split.md)。 |
-| enable_nz2nd | 输入 | 是否开启Nz2ND功能。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br>布局及步长示意见[NZ2ND](../cube_store_key_features/NZ2ND.md)；关闭格式转换时参见[NZ2NZ](../cube_store_key_features/NZ2NZ.md)。 |
-| enable_nz2dn | 输入 | 是否开启Nz2DN功能。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br>布局与配置方法见[NZ2DN](../cube_store_key_features/NZ2DN.md)。 |
+| enable_nz2nd | 输入 | 是否开启Nz2ND功能。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br>布局及步长示意见[Nz2ND](../cube_store_key_features/NZ2ND.md)；关闭格式转换时参见[Nz2Nz](../cube_store_key_features/NZ2NZ.md)。 |
+| enable_nz2dn | 输入 | 是否开启Nz2DN功能。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br>布局与配置方法见[Nz2DN](../cube_store_key_features/NZ2DN.md)。 |
 | enable_clip_relu_pre | 输入 | 是否开启Clip ReLU，需搭配Normal ReLU一起使用，且需要开启量化功能，取值如下：<br>&nbsp;&nbsp;&bull; `false`：不开启Clip ReLU；<br>&nbsp;&nbsp;&bull; `true`：开启Clip ReLU（scalar 模式）。 |
 
 ## 返回值说明

@@ -7,7 +7,7 @@
 - 双目标模式（M维度）：按M维度拆分成形状为M / 2 \* N的两个矩阵，分别写入两个UB。
 - 双目标模式（N维度）：按N维度拆分成形状为M \* N / 2的两个矩阵，分别写入两个UB。
 
-调用[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)，通过[asc_dual_dst_mode](../../defs/enum/asc_dual_dst_mode.md)选择M或N方向拆分。输出布局参见[NZ2NZ](NZ2NZ.md)或[NZ2ND](NZ2ND.md)，并遵循下文对随路功能及维度的限制。
+调用[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)，通过[asc_dual_dst_mode](../../defs/enum/asc_dual_dst_mode.md)选择M或N方向拆分。输出布局参见[Nz2Nz](NZ2NZ.md)或[Nz2ND](NZ2ND.md)，并遵循下文对随路功能及维度的限制。
 
 ## 特性约束
 

@@ -37,5 +37,5 @@
 | [asc_get_sys_virtual_base](sys_var/asc_get_sys_virtual_base.md) | 获取系统虚拟基地址。 | `c_api/utils/sys_var.h` |
 | [asc_get_system_cycle](sys_var/asc_get_system_cycle.md) | 获取当前系统cycle数。 | `c_api/utils/sys_var.h` |
 | [asc_get_system_clock](sys_var/asc_get_system_clock.md) | 获取当前系统时钟时间值（微秒）。 | `c_api/utils/sys_var.h` |
-| [asc_get_vf_len](sys_var/asc_get_vf_len.md) | 获取Tensor位宽VL（Vector Length）的大小。 | `c_api/utils/sys_var.h` |
+| [asc_get_vf_len](sys_var/asc_get_vf_len.md) | 获取矢量寄存器长度VL（Vector Length）的大小。 | `c_api/utils/sys_var.h` |
 | [asc_set_ffts_base_addr](sys_var/asc_set_ffts_base_addr.md) | 在[asc_sync_block_arrive](../sync/inter_core_sync/asc_sync_block_arrive.md)和[asc_sync_block_wait](../sync/inter_core_sync/asc_sync_block_wait.md)之前使用，设置核间同步寄存器的基地址。 | `c_api/utils/sys_var.h` |
