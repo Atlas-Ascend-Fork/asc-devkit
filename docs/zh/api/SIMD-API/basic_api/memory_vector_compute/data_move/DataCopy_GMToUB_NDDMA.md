@@ -78,7 +78,7 @@
 | 参数名 | 描述 |
 | :--- | :--- |
 | unsetPad | 表示未在NdDmaConfig中统一设置PaddingSize，固定为0xFFFF，为uint16_t数据类型的常量。当loopLpSize或loopRpSize取该值时，对应的PaddingSize由NdDmaLoopInfo中的同名参数按维度设置。 |
-| isNearestValueMode | 表示Padding值填取方式，类型为bool。<br>true：使能最近值填充方式，即左右Padding值会选取当前维度最左或最右的值进行填充，可参考[图1](#fig10722115123919)。<br>false：使能常数填充方式，即所有Padding值填充为固定值NdDmaParams::constantValue。<br>当数据类型为b64时，参数isNearestValueMode的值应为false。 |
+| isNearestValueMode | 表示Padding值填充方式，类型为bool。<br>true：使能最近值填充方式，即左右Padding值会选取当前维度最左或最右的值进行填充，可参考[图1](#fig10722115123919)。<br>false：使能常数填充方式，即所有Padding值填充为固定值NdDmaParams::constantValue。<br>当数据类型为b64时，参数isNearestValueMode的值应为false。 |
 | loopLpSize | 所有维度统一使用的左Padding大小，单位为元素个数。取值范围为[0, 255]或unsetPad，默认值为unsetPad。设置为[0, 255]时，所有维度均使用该值，NdDmaLoopInfo::loopLpSize不生效；设置为unsetPad时，按维度使用NdDmaLoopInfo::loopLpSize。 |
 | loopRpSize | 所有维度统一使用的右Padding大小，单位为元素个数。取值范围为[0, 255]或unsetPad，默认值为unsetPad。设置为[0, 255]时，所有维度均使用该值，NdDmaLoopInfo::loopRpSize不生效；设置为unsetPad时，按维度使用NdDmaLoopInfo::loopRpSize。 |
 | ascOptimize | 预留参数，暂不支持。 |

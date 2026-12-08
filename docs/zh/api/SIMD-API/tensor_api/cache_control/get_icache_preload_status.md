@@ -45,7 +45,7 @@ __aicore__ inline int64_t get_icache_preload_status()
 
 ## 返回值说明
 
-返回`int64_t`类型的ICache预取状态值，仅有效位取值如下：
+返回`int64_t`类型的ICache预取状态值，有效取值如下：
 
 - 返回`0`：ICache预取空闲，上一次预取已完成。
 - 返回`1`：ICache预取正在进行中，尚未完成。
@@ -76,4 +76,3 @@ __global__ __vector__ void preload_status_kernel(__gm__ int64_t* status)
     status[0] = get_icache_preload_status();
 }
 ```
-

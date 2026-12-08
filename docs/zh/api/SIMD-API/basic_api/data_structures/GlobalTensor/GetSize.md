@@ -25,7 +25,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/GetSize_res.md#id1 -->
 
-
 ## 功能说明<a name="section618mcpsimp"></a>
 
 获取GlobalTensor的元素个数。
@@ -55,4 +54,3 @@ AscendC::LocalTensor<uint8_t> stackBuffer;
 AscendC::PopStackBuffer<uint8_t, AscendC::TPosition::LCM>(stackBuffer);
 uint32_t stackBufferSize = stackBuffer.GetSize();
 ```
-

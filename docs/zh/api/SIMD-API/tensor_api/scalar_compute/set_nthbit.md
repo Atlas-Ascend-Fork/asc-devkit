@@ -74,5 +74,3 @@ __global__ __vector__ void set_nthbit_kernel(__gm__ int64_t* output)
     // output[0]为15。
 }
 ```
-
-

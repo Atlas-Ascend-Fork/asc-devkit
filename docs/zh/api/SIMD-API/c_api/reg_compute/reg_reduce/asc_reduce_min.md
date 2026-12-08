@@ -91,7 +91,7 @@ __simd_callee__ inline void asc_reduce_min(vector_half& dst,
 
 ## 关键特性
 
-**规约产生值+索引两个结果，索引值需要强制类型转换**：
+**归约产生值+索引两个结果，索引值需要强制类型转换**：
 
 `dst`的索引按照`dst`的数据类型存储，比如`dst`为half类型时，索引按照half类型存储，因此读取索引需要使用reinterpret\_cast方法转换到整数类型。若数据类型是half，需要使用reinterpret\_cast\<uint16_t\*\>；若数据类型是float，需要使用reinterpret\_cast\<uint32\_t\*\>。值+索引的分别提取方式请参见[调用示例](#调用示例)。
 

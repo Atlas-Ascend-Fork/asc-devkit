@@ -29,6 +29,7 @@
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
 矩阵计算完成后，对结果进行量化处理，之后将处理结果搬运到L1 Buffer中。量化模式共分为9种，分别为：
+
 - NoQuant：不开启量化功能。
 - DEQF16：int32_t量化成half。量化结果不支持INF_NAN模式。
 - F322BF16：float量化成bfloat16_t。量化结果不支持INF_NAN模式。
@@ -78,6 +79,7 @@ Scalar量化参数通过[asc_set_l0c_copy_prequant(uint64_t config)](../cube_sto
 | relu_pre             | 输入    | 开启relu。<br>模式与配置接口见[随路ReLU](../cube_store_key_features/accompanying_relu.md)。 |
 | enable_channel_split | 输入    | 是否开启通道拆分的功能，默认false，不开启该功能。仅在src和dst都为float时才能开启通道拆分，且不能同时开启channel_split和NZ2ND功能。<br>特性及支持通路见[F32 Channel Split](../cube_store_key_features/F32-Channel-Split.md)。 |
 | enable_nz2nd         | 输入    | 开启NZ2ND开关。<br/>&bull; false：不开启；<br/>&bull; true：开启。<br>布局及步长示意见[NZ2ND](../cube_store_key_features/NZ2ND.md)；关闭格式转换时参见[NZ2NZ](../cube_store_key_features/NZ2NZ.md)。 |
+
 ## 返回值说明
 
 无

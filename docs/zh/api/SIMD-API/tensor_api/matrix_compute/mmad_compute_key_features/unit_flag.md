@@ -18,7 +18,7 @@ mmad和copy接口将unit_flag设置为`unit_flag_mode::enable_keep`或`unit_flag
 
 根据上述特性，如果用户在进行A矩阵维度为128×1024、B矩阵维度为1024×128的矩阵乘计算时，需要沿着K轴进行迭代循环，假设每次迭代K长度为128，则需要迭代8次，此时8次mmad指令对应1次Fixpipe指令。
 
-- 前7次mmad的unit_flag都设置为`unit_flag_mode::enable_keep`，写入后将单元标志位始终为0，保证后续mmad可以写入L0C Buffer。
+- 前7次mmad的unit_flag都设置为`unit_flag_mode::enable_keep`，写入后单元标志位始终为0，保证后续mmad可以写入L0C Buffer。
 - 最后1次mmad设置为`unit_flag_mode::enable_update`，写入后将单元标志位设置成1，保证Fixpipe可以读取L0C Buffer。
 - Fixpipe的unit_flag设置为`unit_flag_mode::enable_update`，读取后将单元标志位设置为0，保证后续mmad接口可以顺利写入L0C Buffer数据。
 

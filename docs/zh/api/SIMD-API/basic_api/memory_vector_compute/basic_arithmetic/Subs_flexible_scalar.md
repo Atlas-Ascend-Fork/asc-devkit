@@ -90,7 +90,6 @@ $dst_i = scalar - src_i$
 <!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Subs_flexible_scalar_res.md#id2 -->
 
-
 ## 返回值说明<a name="section640mcpsimp"></a>
 
 无
@@ -102,7 +101,7 @@ $dst_i = scalar - src_i$
 - 使用tensor高维切分计算接口时，节省地址空间，开发者可以定义一个Tensor，供源操作数与目的操作数同时使用（即地址重叠），相关约束如下：
     - 对于单次repeat（repeatTime=1），且源操作数与目的操作数之间要求100%完全重叠，不支持部分重叠。
     - 对于多次repeat（repeatTime\>1），操作数与目的操作数之间存在依赖的情况下，即第N次迭代的目的操作数是第N+1次的源操作数，不支持地址重叠。
-    - 源操作数为LocalTensor单点元素的场景，不支持源操作和目的操作数地址重叠。
+    - 源操作数为LocalTensor单点元素的场景，不支持源操作数和目的操作数地址重叠。
 - 左操作数及右操作数中，必须有一个为矢量；当前不支持左右操作数同时为标量。
 - 本接口传入LocalTensor单点数据作为标量时，idx参数需要传入编译期已知的常量，传入变量时需要声明为constexpr。
 

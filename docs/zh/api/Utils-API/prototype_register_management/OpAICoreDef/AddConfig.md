@@ -45,7 +45,7 @@ void AddConfig(const char *soc, OpAICoreConfig &aicore_config)
 
 ## 约束说明<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
-不传入aicore\_config参数时，对OpAICoreConfig结构中的部分参数会配置成默认值，具体的参数和默认值如下表所示：
+不传入aicore\_config参数时，OpAICoreConfig结构中的部分参数会配置成默认值，具体的参数和默认值如下表所示：
 
 **表1**  不传入aicore\_config参数时，OpAICoreConfig默认配置
 

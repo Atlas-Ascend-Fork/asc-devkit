@@ -33,11 +33,13 @@
 reg计算数据搬运接口，适用于从矢量数据寄存器连续非32B对齐的起始地址连续搬出到Unified Buffer（UB）的尾块场景。
 
 需要先调用下列接口之一后，再调用本接口。
+
 - [asc_storeunalign_postupdate](asc_storeunalign_postupdate_deprecated.md)接口。
 
 搬运原理如下：
 记目的操作数的起始地址为dst_start，结束地址为dst_end，尾块元素个数为unalign_count = (dst_end - dst_end / 32 * 32) / sizeof(T)。
 则搬运的数据会分为两部分，分别是：
+
 - 32B对齐的主块部分UB[dst_start, dst_end - unalign_count * sizeof(T)]。
 - 非32B对齐的尾块部分UB[dst_end - unalign_count * sizeof(T), dst_end]。
 store_unalign或store_unalign_postupdate接口执行时，会将主块搬出至UB，尾块暂存至非对齐寄存器[0, unalign_count]。

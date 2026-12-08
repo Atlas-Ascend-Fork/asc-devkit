@@ -18,7 +18,7 @@ asc_mmad通过`asc_unit_flag_mode::ENABLE_KEEP`或`ENABLE_UPDATE`启用单元标
 
 根据上述特性，如果用户在进行A矩阵\[128, 1024\]、B矩阵为\[1024, 128\]的矩阵乘计算时，需要沿着K轴进行迭代循环，假设每次迭代K长度为128，则需要迭代8次，此时8次asc_mmad对应1次搬出操作；
 
-- 前7次asc_mmad都设置成`asc_unit_flag_mode::ENABLE_KEEP`，写入后将单元标记位始终为0，保证后续asc_mmad可以写入L0C Buffer；
+- 前7次asc_mmad都设置成`asc_unit_flag_mode::ENABLE_KEEP`，写入后将单元标志位保持为0，保证后续asc_mmad可以写入L0C Buffer；
 - 最后1次asc_mmad设置成`asc_unit_flag_mode::ENABLE_UPDATE`，写入后将单元标志位设置成1，保证Fixpipe可以读取L0C Buffer；
 - 搬出接口设置为`asc_unit_flag_mode::ENABLE_UPDATE`，读取后将单元标记位设置为0，保证后续asc_mmad接口可以顺利写入L0C Buffer数据；
 

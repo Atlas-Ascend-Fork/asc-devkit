@@ -31,11 +31,11 @@
 
 src0与src1相减，将差值作为指数计算自然常数e的幂次，并将计算结果写入dst。
 
-源操作数数据类型为float类型时，计算公式如下：
+源操作数数据类型为float时，计算公式如下：
 
 $dst_i = e^{(src0_i - src1_i)}$
 
-源操作数数据类型为half类型时，计算公式如下：
+源操作数数据类型为half时，计算公式如下：
 
 $dst_i = e^{(cast\_f16\_to\_f32(src0_i) - cast\_f16\_to\_f32(src1_i))}$
 
@@ -69,7 +69,6 @@ __aicore__ inline void ExpSub(const LocalTensor<T>& dst, const LocalTensor<U>& s
 Ascend 950PR&950DT系列产品，T和U支持的数据类型为：half、float。
 <!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/ExpSub_ISASI_res.md#id2 -->
-
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 

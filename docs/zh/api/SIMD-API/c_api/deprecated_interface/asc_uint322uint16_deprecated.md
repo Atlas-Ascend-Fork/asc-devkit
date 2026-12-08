@@ -30,7 +30,7 @@
 
 **该接口通过接口后缀来控制目的操作数写入位置（仅包括源操作数、目的操作数、掩码寄存器三个参数）的原型已废弃，请使用[asc_uint322uint16](../reg_compute/reg_convert/asc_uint322uint16.md)的显式位置参数重载替代。**
 
-将uint32_t类型转化为uint16_t类型，支持饱和/非饱和模式。
+将uint32_t类型转换为uint16_t类型，支持饱和/非饱和模式。
 
 关于舍入模式和饱和/非饱和模式的详细说明，请参见[舍入模式](../reg_compute/reg_convert/rounding_mode.md)。
 

@@ -30,7 +30,7 @@
 
 **该接口的无显式位置参数原型已废弃，请使用[asc_int322uint8](../reg_compute/reg_convert/asc_int322uint8.md)的显式位置参数重载替代。**
 
-将int32_t类型转化为uint8_t类型，支持饱和/非饱和模式。
+将int32_t类型转换为uint8_t类型，支持饱和/非饱和模式。
 
 关于舍入模式和饱和/非饱和模式的详细说明，请参见[舍入模式与饱和模式](../reg_compute/reg_convert/rounding_mode.md)。
 

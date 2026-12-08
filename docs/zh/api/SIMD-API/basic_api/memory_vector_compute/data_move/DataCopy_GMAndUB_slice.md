@@ -119,7 +119,7 @@
 
         **endIndex**  = 2，表示有效数据段到第2行结束；
 
-        **stride**  = 1，表示相邻的2个切片数据段中间隔元素为1行；
+        **stride**  = 1，表示相邻的2个切片数据段间隔元素为1行；
 
         **burstLen**  = 1，在dimValue \> 1时必须填为1；
 
@@ -195,13 +195,15 @@
 $$
 endIndex - startIndex + 1 = (N - 1) \times stride + N \times burstLen \times \frac{32}{sizeof(T)}, \quad N \in正整数
 $$
+
 - SliceInfo结构体的成员变量startIndex、endIndex、shapeValue的取值须满足：
 
 $$
 startIndex < endIndex \le shapeValue
 $$
+
 - 切片数据搬运中的SliceInfo结构体数组大小和dimValue需要保持一致，并且不超过8。
-- 切片数据搬运中的srcSliceInfo结构体数组大小的和dstSliceInfo的结构体数组大小需要保持一致，两者的结构体中的burstLen需要相等（srcSliceInfo\[i\].burstLen = dstSliceInfo\[i\].burstLen）。
+- 切片数据搬运中的srcSliceInfo结构体数组大小和dstSliceInfo的结构体数组大小需要保持一致，两者的结构体中的burstLen需要相等（srcSliceInfo\[i\].burstLen = dstSliceInfo\[i\].burstLen）。
 - 切片数据搬运对参数有一定要求，建议使用者参考调用示例，并在CPU上仿真结果无误后，再到NPU侧执行。
 
 ## 调用示例<a name="zh-cn_topic_0000002565968945_section088124295117"></a>

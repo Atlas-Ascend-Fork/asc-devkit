@@ -58,7 +58,7 @@
 
 当只搬运1个数据块，或`burst_len`已经32字节对齐且无左右Padding时，两种模式的搬运结果相同。
 
-循环填充模式即支持多次循环调用Normal填充模式与Compact填充模式，不支持多次循环调用左右填充模式。必须配合[asc_set_gm2l1_loop_size](../cube_load_aux_config/asc_set_gm2l1_loop_size.md)、[asc_set_gm2l1_loop1_stride](../cube_load_aux_config/asc_set_gm2l1_loop1_stride.md)、[asc_set_gm2l1_loop2_stride](../cube_load_aux_config/asc_set_gm2l1_loop2_stride.md)使用，通过上述接口配置loop1/loop2的搬运次数与源/目步长。
+循环填充模式既支持多次循环调用Normal填充模式与Compact填充模式，不支持多次循环调用左右填充模式。必须配合[asc_set_gm2l1_loop_size](../cube_load_aux_config/asc_set_gm2l1_loop_size.md)、[asc_set_gm2l1_loop1_stride](../cube_load_aux_config/asc_set_gm2l1_loop1_stride.md)、[asc_set_gm2l1_loop2_stride](../cube_load_aux_config/asc_set_gm2l1_loop2_stride.md)使用，通过上述接口配置loop1/loop2的搬运次数与源/目步长。
 
 本接口仅在AIC上执行有效。
 

@@ -55,6 +55,7 @@ __simd_callee__ inline vector_half asc_int162half_<round_mode>(vector_int16_t sr
 ```
 
 **占位符说明如下：**
+
 - `<round_mode>`支持`rd`（FLOOR）、`rn`（RINT）、`rna`（ROUND）、`ru`（CEIL）和`rz`（TRUNC）。
 
 ### 函数原型典型示例

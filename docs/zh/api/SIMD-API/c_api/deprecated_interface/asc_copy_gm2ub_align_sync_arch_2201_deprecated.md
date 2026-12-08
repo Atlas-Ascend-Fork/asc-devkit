@@ -30,7 +30,7 @@
 
 **`asc_copy_gm2ub_align_sync`接口已废弃，请使用[对应的非同步接口](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_2201.md)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
 
-提供数据非对齐搬运的功能，将数据从Global Memory (GM)搬运到Unified Buffer（UB），并支持8位/16位/32位数据类型搬运。
+提供数据非对齐搬运的功能，将数据从Global Memory（GM）搬运到Unified Buffer（UB），并支持8位/16位/32位数据类型搬运。
 
 本接口支持以下两种数据搬运方式：
 

@@ -102,7 +102,7 @@ que.FreeTensor(a2);</pre>
 针对Atlas训练系列产品，不开启double buffer、每个队列分配1个Buffer时，最多可申请4个TQue；开启double buffer、每个队列分配2个Buffer时，最多可申请2个TQue。
 <!-- end id8 -->
 
-如果同时使用的QUE Buffer超出限制，则无法再申请TQue。如果想要继续申请，可以调用FreeAllEvent接口来释放一些暂时不用的TQue。在使用完对应TQue后，用该接口释放对应队列中的所有事件，之后便可再次申请TQue。样例如下：
+如果同时使用的TQue Buffer超出限制，则无法再申请TQue。如果想要继续申请，可以调用FreeAllEvent接口来释放一些暂时不用的TQue。在使用完对应TQue后，用该接口释放对应队列中的所有事件，之后便可再次申请TQue。样例如下：
 
 <!-- npu="950,A3,910b,310b,310p" id9 -->
 -   不开启double buffer

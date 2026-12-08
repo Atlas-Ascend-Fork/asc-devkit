@@ -30,9 +30,9 @@
 
 **该接口不指定存储偏移量的原型已废弃，请使用[asc_squeeze_and_storeunalign](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md)实现此功能。掩码寄存器搬出模式的b8数据类型原型已废弃，请使用b16或b32数据类型原型。**
 
-reg计算数据搬运接口，适用于从矢量数据寄存器或掩码寄存器连续非32B对齐的起始地址连续搬出到Unified Buffer（UB）的场景。
+reg计算数据搬运接口，适用于从矢量数据寄存器或掩码寄存器非32B对齐的起始地址连续搬出到Unified Buffer（UB）的场景。
 
-该接口每调用一次接口会更新目的操作数在UB上的地址。
+该接口每调用一次会更新目的操作数在UB上的地址。
 
 ## 函数原型
 

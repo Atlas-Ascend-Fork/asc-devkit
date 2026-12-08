@@ -1110,6 +1110,7 @@ Memory矢量计算接口在边界值输入下，有两类输出结果：
 | int16_t/int16_t/int8_t | MIN/MIN | 0 | 0 | 0 |
 
 注：
+
 - dst的元素取值（INF/NAN模式）列结果，与IEEE754理论结果一致。
 - int16_t输入时，src0+src1按int16_t位宽回绕（二进制补码）计算，MAX/MAX相加的中间阶段1结果为-2，MIN/MIN相加的中间阶段1结果为0，之后再进行ReLU和向int8_t的饱和转换。
 
@@ -1138,6 +1139,7 @@ Memory矢量计算接口在边界值输入下，有两类输出结果：
 | int16_t/int16_t/int8_t | MIN/MAX | 1 | 1 | 1 |
 
 注：
+
 - dst的元素取值（INF/NAN模式）列结果，与IEEE754理论结果一致。
 - int16_t输入时，src0-src1按int16_t位宽回绕（二进制补码）计算，MAX/MIN相减的中间阶段1结果为-1，MIN/MAX相减的中间阶段1结果为1，之后再进行ReLU和向int8_t的饱和转换。
 
@@ -1153,7 +1155,7 @@ Memory矢量计算接口在边界值输入下，有两类输出结果：
 | MAX/MIN<br>+inf/MIN<br>-inf/MAX | -inf | MIN | MIN | MIN |
 | 使得src0*src1=MAX | MAX | MAX | MAX | MAX |
 | 使得src0*src1=MIN | MIN | MIN | MIN | MIN |
-| nan/任意数<br>+0/+inf<br>+0/-inf<br>-0/+inf<br>-0/-inf | nan | +0 | 0 | 0 |
+| nan/任意值<br>+0/+inf<br>+0/-inf<br>-0/+inf<br>-0/-inf | nan | +0 | 0 | 0 |
 
 注：dst的元素取值（INF/NAN模式）列结果，与IEEE754理论结果一致。
 
@@ -1177,6 +1179,7 @@ Memory矢量计算接口在边界值输入下，有两类输出结果：
 ## 比较与选择<a name="section829519484517"></a>
 
 注：
+
 - 下表中的MAX/MIN对应操作数对应数据类型下的最大值和最小值。
 - GetCmpMask为设置比较掩码寄存器的数据搬运操作，不涉及特殊值/边界值。
 

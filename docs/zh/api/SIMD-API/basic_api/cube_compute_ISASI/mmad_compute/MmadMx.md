@@ -166,7 +166,7 @@ MmadMx的计算公式为：C=(scaleA⊗A)*(scaleB⊗B)+Bias，“⊗”表示广
 ## 约束说明
 
 - 不同矩阵对于存储位置的约束：
-  - 结果矩阵C只支持位于物理存储位置为L0C Buffer（TPosition:CO1），大小256KB。
+  - 结果矩阵C只支持位于物理存储位置L0C Buffer（TPosition:CO1），大小256KB。
   - 左矩阵A只支持位于物理存储位置为L0A Buffer（TPosition:A2），大小64KB。
   - 右矩阵B只支持位于物理存储位置为L0B Buffer（TPosition:B2），大小64KB。
   - Bias矩阵只支持位于物理存储位置为BT Buffer（TPosition:C2），大小4KB。

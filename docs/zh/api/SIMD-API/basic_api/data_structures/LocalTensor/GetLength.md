@@ -25,7 +25,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/GetLength_res.md#id1 -->
 
-
 ## 功能说明<a name="section618mcpsimp"></a>
 
 获取LocalTensor数据长度。
@@ -56,4 +55,3 @@ uint32_t len = inputLocal.GetLength();
 // inputLocal:0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
 // len: 64
 ```
-

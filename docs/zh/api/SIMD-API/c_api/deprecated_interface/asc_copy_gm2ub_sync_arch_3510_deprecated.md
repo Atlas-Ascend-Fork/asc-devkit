@@ -30,7 +30,7 @@
 
 **`asc_copy_gm2ub_sync`接口已废弃，请使用[对应的非同步接口](../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
 
-将数据从Global Memory (GM) 搬运到 Unified Buffer（UB）。
+将数据从Global Memory（GM）搬运到Unified Buffer（UB）。
 
 ## 函数原型
 

@@ -99,7 +99,7 @@ MX矩阵乘法（Microscaling矩阵乘加）为带有量化系数的矩阵乘法
 
 #### Conv2D前向计算流程
 
-Conv2D前向计算的本质是将卷积运算转换为矩阵乘：先通过img2col（Image to Column）将FeatureMap按卷积核滑动窗口展开为左矩阵A，将Weight作为右矩阵B，再做矩阵乘累加得到输出。与[普通矩阵计算流程](#普通矩阵计算流程)的区别在于：A矩阵从GM直接搬入后，由[asc_copy_l12l0a的3D重载](../cube_datamove/cube_compute_load/asc_copy_l12l0a.md)在L1 Buffer到L0A Buffer的搬运过程中，根据卷积核尺寸、stride、dilation、padding在线完成img2col空间展开生成，如下图所示：
+Conv2D前向计算的本质是将卷积运算转换为矩阵乘：先通过im2col（Image to Column）将FeatureMap按卷积核滑动窗口展开为左矩阵A，将Weight作为右矩阵B，再做矩阵乘累加得到输出。与[普通矩阵计算流程](#普通矩阵计算流程)的区别在于：A矩阵从GM直接搬入后，由[asc_copy_l12l0a的3D重载](../cube_datamove/cube_compute_load/asc_copy_l12l0a.md)在L1 Buffer到L0A Buffer的搬运过程中，根据卷积核尺寸、stride、dilation、padding在线完成img2col空间展开生成，如下图所示：
 
 **图6** Conv2D前向计算流程图
 
@@ -107,7 +107,7 @@ Conv2D前向计算的本质是将卷积运算转换为矩阵乘：先通过img2c
 
 1. 将FeatureMap和Weight从GM搬入L1 Buffer。FeatureMap按[NC1HWC0格式](cube_compute_fractal_intro/key_fractal_format_details.md#nc1hwc0格式)准备；Weight按后续L0B Buffer搬运所需布局准备。
 
-2. 使用`asc_copy_l12l0a`的3D重载执行img2col，并通过`asc_copy_l12l0b`搬入Weight。调用前配置FeatureMap属性、重复步长、边界与Padding，具体接口见[搬入总体说明](../cube_datamove/cube_compute_load/cube_compute_load_overall_description.md)。
+2. 使用`asc_copy_l12l0a`的3D重载执行im2col，并通过`asc_copy_l12l0b`搬入Weight。调用前配置FeatureMap属性、重复步长、边界与Padding，具体接口见[搬入总体说明](../cube_datamove/cube_compute_load/cube_compute_load_overall_description.md)。
 
 3. 使用[asc_mmad](mmad_compute/asc_mmad.md)完成矩阵乘加，结果存放在L0C Buffer。
 

@@ -59,6 +59,7 @@ __simd_callee__ inline vector_int32_t asc_bfloat162int32_<round_mode><sat_mode>(
 ```
 
 **占位符说明如下：**
+
 - `<round_mode>`支持`rd`（FLOOR）、`rn`（RINT）、`rna`（ROUND）、`ru`（CEIL）和`rz`（TRUNC）。
 - `<sat_mode>`表示饱和/非饱和模式，为空时表示非饱和模式，取值为`_sat`时表示饱和模式。
 

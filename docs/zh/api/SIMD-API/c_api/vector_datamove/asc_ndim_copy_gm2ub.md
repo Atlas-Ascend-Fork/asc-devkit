@@ -139,9 +139,9 @@ PIPE_MTE2
 - 各存储单元的空间大小和对齐要求请参考[存储单元说明](../general_description_and_constraints.md#存储单元说明)。
 - 如果本指令与其他指令存在数据依赖，需要插入[同步指令](../sync/overview.md#同步控制概述)，保证多个指令串行化，防止出现异常数据。
 - 多核场景下，如果多个AI Core可能读取同一块GM地址，且该GM地址中的数据可能被其他核更新，应在调用本接口前调用[asc_ndim_copy_dci](asc_ndim_copy_dci.md)刷新NDDMA DataCache，保证多核间数据一致性。
-- 一条指令所能获取的所有数据的地址范围宽度不能超过40位（1TB），即：源操作数的i维大小为（loopi_lp_size + loopi_size + loopi_rp_size - 1） * loop0_src_stride，目的操作数的i维大小为：（loopi_lp_size + loopi_size + loopi_rp_size - 1） * loop0_dst_stride，所有的维度的大小加起来不超过2^40位。
+- 一条指令所能获取的所有数据的地址范围宽度不能超过40位（1TB），即：源操作数的i维大小为（loopi_lp_size + loopi_size + loopi_rp_size - 1） \* loop0_src_stride，目的操作数的i维大小为：（loopi_lp_size + loopi_size + loopi_rp_size - 1）\* loop0_dst_stride，所有维度的大小加起来不超过2^40位。
 - 当每维的loopi_dst_stride为升序序列，则不同循环间的地址空间不能交织或重叠。
-- 各维源/目步长须通过配套接口（[asc_set_ndim_loop_stride](asc_set_ndim_loop_stride.md)）预先配置，单位为元素个数。各维目的步长需保证不发生写覆盖：若某维实际迭代次数大于1，则该维目的步长需大于低维累计写入元素字节数，否则触发写覆盖异常。
+- 各维源/目的步长须通过配套接口（[asc_set_ndim_loop_stride](asc_set_ndim_loop_stride.md)）预先配置，单位为元素个数。各维目的步长需保证不发生写覆盖：若某维实际迭代次数大于1，则该维目的步长需大于低维累计写入元素字节数，否则触发写覆盖异常。
 - loop1~loop4维度的左右填充元素数须通过配套接口（[asc_set_ndim_pad_count](asc_set_ndim_pad_count.md)）预先配置，本接口不设置这四个维度的填充。
 
 ## 调用示例

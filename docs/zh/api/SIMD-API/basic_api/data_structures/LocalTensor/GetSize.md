@@ -25,7 +25,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/GetSize_res.md#id1 -->
 
-
 ## 功能说明<a name="section618mcpsimp"></a>
 
 获取当前LocalTensor Size大小。
@@ -58,4 +57,3 @@ auto size = inputLocal.GetSize(); // 获取inputLocal的长度，size大小为in
 // 示例5结果如下：
 // size大小为srcLen，256。
 ```
-

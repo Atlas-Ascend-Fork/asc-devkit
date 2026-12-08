@@ -31,6 +31,7 @@
 **`asc_half2int16_rn_sync`、`asc_half2int16_rna_sync`、`asc_half2int16_rd_sync`、`asc_half2int16_ru_sync`和`asc_half2int16_rz_sync`接口已废弃，请使用[对应的非同步接口](../vector_compute/vector_convert/asc_half2int16.md)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
 
 将half类型数据转换为int16_t，并支持多种舍入模式。
+
 - RINT舍入模式：四舍六入五成双舍入
 - ROUND舍入模式：四舍五入舍入
 - FLOOR舍入模式：向负无穷舍入

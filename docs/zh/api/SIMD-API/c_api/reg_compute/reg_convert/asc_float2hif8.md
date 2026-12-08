@@ -50,6 +50,7 @@ __simd_callee__ inline vector_hifloat8_t asc_float2hif8_<round_mode><sat_mode>(v
 ```
 
 **占位符说明如下：**
+
 - `<round_mode>`支持`rna`（ROUND）和`rh`（HIFLOAT8专用舍入模式）。
 - `<sat_mode>`表示饱和/非饱和模式，为空时表示非饱和模式，取值为`_sat`时表示饱和模式。
 

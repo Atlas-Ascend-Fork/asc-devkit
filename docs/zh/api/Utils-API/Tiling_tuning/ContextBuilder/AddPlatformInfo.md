@@ -35,11 +35,10 @@ AddPlatformInfo调用后需要通过[BuildTilingContext](BuildTilingContext.md)�
 void AddPlatformInfoDemo(......)
 {
     auto holder = context_ascendc::ContextBuilder()
-	// ... ... // 增加算子输入输出接口的调用
-	.AddPlatformInfo("Ascendxxxyy")
-	.BuildTilingContext();
+    // ... ... // 增加算子输入输出接口的调用
+    .AddPlatformInfo("Ascendxxxyy")
+    .BuildTilingContext();
     auto tilingContext = holder->GetContext<gert::TilingContext>();
     // ... ...
 }
 ```
-

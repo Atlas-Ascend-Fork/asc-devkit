@@ -143,8 +143,10 @@ RegTensor的模板参数regTrait支持RegTraitNumOne及RegTraitNumTwo，具体�
 ## 数据类型
 
 目的操作数与源操作数的数据类型需要保持一致。
+
 - 当RegTensor模板参数regTrait为RegTraitNumOne时，支持的数据类型为：b8、b16、b32、b64。
 - 当RegTensor模板参数regTrait为RegTraitNumTwo时，支持的数据类型为：complex32、b64。
+
 ## 返回值说明
 
 无
@@ -188,7 +190,6 @@ RegTensor的模板参数regTrait支持RegTraitNumOne及RegTraitNumTwo，具体�
 ① 调用**StoreUnalign**，此时ureg内有有效数据，系统将ureg中UB地址32 ~ dstAddr对应的数据与srcReg中UB地址dstAddr ~ 288对应的数据进行拼接，结果写入UB地址dstAddr。此外，srcReg中对应UB地址288 ~ 304的数据会被写入ureg。
 
 ② 调用**StoreUnalignPost**进行非对齐搬出后处理。将ureg中缓存的数据写入UB地址288 ~ 304。
-
 
 **图 2**  非对齐数据搬出（ureg不为空）<a id="fig-storeunalign-2"></a>
 

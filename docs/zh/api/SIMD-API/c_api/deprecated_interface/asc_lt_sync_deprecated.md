@@ -74,11 +74,11 @@ PIPE_V
 
 - 操作数地址重叠约束请参考[通用地址重叠约束](../general_description_and_constraints.md#通用地址重叠约束)。
 - dst、src0、src1的起始地址需要32字节对齐。
-- dst按照小端顺序排序成二进制结果，对应src中相应位置的数据比较结果。
+- dst按照小端顺序排列成二进制结果，对应src中相应位置的数据比较结果。
 - 当结果输出到目的地址中时，mask参数不生效。
 - 使用寄存器形式的接口时，需要配合[asc_get_cmp_mask](../vector_compute/vector_compare/asc_get_cmp_mask.md)获取比较结果。
 - 当结果输出到寄存器中时，固定处理256B的数据，repeat字段不生效。
-- 当结果输出到寄存器中时，若mask某bit位为0，对应输出寄存器的bit位的值不会改变时，最终结果可能会有上一次计算的残留。如果要初始化寄存器，可以调用[asc_set_cmp_mask](../vector_compute/vector_compare/asc_set_cmp_mask.md)接口。
+- 当结果输出到寄存器中时，若mask某bit位为0，对应输出寄存器的bit位的值不会改变，最终结果可能会有上一次计算的残留。如果要初始化寄存器，可以调用[asc_set_cmp_mask](../vector_compute/vector_compare/asc_set_cmp_mask.md)接口。
 
 ## 调用示例
 

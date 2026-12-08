@@ -38,7 +38,7 @@ $$
 
 ## 函数原型
 
-- 数据同步计算
+- 同步计算
 
 ```cpp
 __aicore__ inline void asc_sub_scalar_sync(__ubuf__ int16_t* dst, __ubuf__ int16_t* src, int16_t value, uint32_t count)

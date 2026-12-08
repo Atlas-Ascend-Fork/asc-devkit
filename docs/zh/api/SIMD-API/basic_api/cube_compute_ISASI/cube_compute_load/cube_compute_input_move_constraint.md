@@ -129,7 +129,7 @@ DataCopy（GM-\>L1 Buffer）支持使能随路进行DN到NZ转换，一定会改
 
 LoadData（2D矩阵搬运V2）在不使能转置情况下，不改变分形间排布及分形内的排布，如Nz2Nz；在使能转置情况下，既改变分形内的排布，又改变分形间的排布，如Nz2Zn。
 
-LoadData（MX矩阵搬运）在搬运左右矩阵的时候，在不使能转置情况下，不改变分形间排布及分形内的排布，如Nz2Nz；在使能转置情况下，既改变分形内的排布，又改变分形间的排布，如Nz2Zn。在搬运量化系数矩阵的时候，不改变分形间及分型内排布。
+LoadData（MX矩阵搬运）在搬运左右矩阵的时候，在不使能转置情况下，不改变分形间排布及分形内的排布，如Nz2Nz；在使能转置情况下，既改变分形内的排布，又改变分形间的排布，如Nz2Zn。在搬运量化系数矩阵的时候，不改变分形间及分形内排布。
 
 常用分形支持情况如下，供开发者参考：
 
@@ -184,13 +184,13 @@ LoadData（MX矩阵搬运）在搬运左右矩阵的时候，在不使能转置�
     - L1 Buffer->L0A Buffer（Nz->Nz）
 
         ![](../../../../figures/load2dv2mx_l12l0a_nz2nz.png)
-    - L1 Buffer->L0A Buffer_MX
+    - L1 Buffer->L0A_MX Buffer
             
         ![](../../../../figures/load2dv2mx_l12l0amx.png)
     - L1 Buffer->L0B Buffer（Zn->Zn）
 
         ![](../../../../figures/load2dv2mx_l12l0b_zn2zn.png)
-    - L1 Buffer->L0B Buffer_MX
+    - L1 Buffer->L0B_MX Buffer
             
         ![](../../../../figures/load2dv2mx_l12l0bmx.png)
 - **LoadDataWithTranspose**

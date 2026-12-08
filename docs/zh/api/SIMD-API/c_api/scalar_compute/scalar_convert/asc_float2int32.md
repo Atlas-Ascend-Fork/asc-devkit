@@ -57,7 +57,7 @@ __aicore__ inline int32_t asc_float2int32_rn(float value)
 
 ## 返回值说明
 
-返回`value`精度转换成`int32_t`的结果。
+返回`value`转换成`int32_t`的结果。
 
 ## 约束说明
 

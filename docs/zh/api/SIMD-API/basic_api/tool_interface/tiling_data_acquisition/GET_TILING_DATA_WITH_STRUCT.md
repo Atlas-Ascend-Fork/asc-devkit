@@ -25,7 +25,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA_WITH_STRUCT_res.md#id1 -->
 
-
 ## 功能说明<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
 使用该接口指定结构体名称，可获取指定的tiling信息，并填入对应的Tiling结构体中，此函数会以宏展开的方式进行编译。与[GET\_TILING\_DATA](GET_TILING_DATA.md)的区别是：[GET\_TILING\_DATA](GET_TILING_DATA.md)只能获取默认注册的结构体，该接口可以根据指定的结构体名称获取对应的结构体，常用于针对不同的TilingKey注册了不同结构体的情况下。
@@ -84,10 +83,10 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
     KernelAdd op;
     if (TILING_KEY_IS(1)) {
         GET_TILING_DATA_WITH_STRUCT(Add_Struct_Special, tilingData, tiling); // 使用算子指定注册的结构体
-	op.Init(x, y, z, tilingData.totalLengthSpecial, tilingData.tileNumSpecial);
+        op.Init(x, y, z, tilingData.totalLengthSpecial, tilingData.tileNumSpecial);
     } else {
         GET_TILING_DATA(tilingData, tiling);   // 使用算子默认注册的结构体
-	op.Init(x, y, z, tilingData.totalLength, tilingData.tileNum);
+        op.Init(x, y, z, tilingData.totalLength, tilingData.tileNum);
     }
     if (TILING_KEY_IS(1)) {
         op.Process();
@@ -98,4 +97,3 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
     }
 }
 ```
-

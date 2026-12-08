@@ -52,14 +52,13 @@
 <!-- end id14 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/LocalTensor_constructor_res.md#id2 -->
 
-
 ## 功能说明<a name="section618mcpsimp"></a>
 
 LocalTensor构造函数。
 
 ## 函数原型<a name="section620mcpsimp"></a>
 
--   适用于[Pipe编程框架](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_principles.md)，通常情况下开发者不直接调用，该函数不会对LocaTensor成员变量赋初值，均为随机值。
+-   适用于[Pipe编程框架](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_principles.md)，通常情况下开发者不直接调用，该函数不会对LocalTensor成员变量赋初值，均为随机值。
 
     ```cpp
     __aicore__ inline LocalTensor<T>() {}

@@ -2,7 +2,7 @@
 
 ## 功能说明<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-配置算子调用的kernelLib，AICPU自定义算子调用的kernelLib固定为“CUSTAICPUKernel”。
+配置算子调用的kernelLib，AI CPU自定义算子调用的kernelLib固定为“CUSTAICPUKernel”。
 
 ## 函数原型<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
@@ -38,4 +38,3 @@ OpAICPUDef算子定义，OpAICPUDef请参考[OpAICPUDef](OpAICPUDef.md)。
 ## 约束说明<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 无
-

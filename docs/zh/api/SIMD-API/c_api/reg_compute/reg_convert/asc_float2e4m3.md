@@ -50,6 +50,7 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_float2e4m3_rn<sat_mode>(vector_fl
 ```
 
 **占位符说明如下：**
+
 - `<sat_mode>`表示饱和/非饱和模式，为空时表示非饱和模式，取值为`_sat`时表示饱和模式。
 
 `<quarter_pos>`支持`asc_position_quarter_mode`枚举类的四个取值：

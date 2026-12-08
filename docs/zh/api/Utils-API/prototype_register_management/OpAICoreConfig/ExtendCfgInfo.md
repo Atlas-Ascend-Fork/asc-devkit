@@ -49,7 +49,7 @@ aclnn_only使用示例：
 // 如下为动态Shape场景的示例
 OpAICoreConfig aicore_config;
 aicore_config.DynamicShapeSupportFlag(true) // 动态Shape场景需要设置DynamicShapeSupportFlag为true
-			 .ExtendCfgInfo("aclnnSupport.value", "aclnn_only");
+    .ExtendCfgInfo("aclnnSupport.value", "aclnn_only");
 this->AICore().AddConfig("ascendxxx", aicore_config);
 // 如下为静态Shape场景的示例
 OpAICoreConfig aicore_config;              // 无需配置DynamicCompileStaticFlag/DynamicShapeSupportFlag，算子均以fallback形式下发，即动态Shape模型的下发方式

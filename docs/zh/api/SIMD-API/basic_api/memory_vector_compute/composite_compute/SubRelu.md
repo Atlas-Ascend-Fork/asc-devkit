@@ -135,7 +135,7 @@ Atlas推理系列产品AI Core，支持的数据类型为：int16_t、half、flo
 <!-- npu="950" id18 -->
 - 对UB空间的占用说明。针对Ascend 950PR&950DT系列产品：
   - tensor高维切分计算接口占用8KB UB临时空间。
-  - tensor前n个数据连续计算接口不涉及8KB UB临时空间的占用。
+  - tensor前n个数据计算接口不涉及8KB UB临时空间的占用。
 <!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/SubRelu_res.md#id3 -->
 

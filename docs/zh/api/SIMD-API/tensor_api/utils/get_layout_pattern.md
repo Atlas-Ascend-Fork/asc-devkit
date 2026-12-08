@@ -39,8 +39,6 @@ using get_layout_pattern = typename get_pattern<Std::remove_cvref_t<Layout>>::ty
 
 ## 参数说明
 
-模板参数说明
-
 **表1**  模板参数说明
 
 | 参数名 | 类型 | 描述 |

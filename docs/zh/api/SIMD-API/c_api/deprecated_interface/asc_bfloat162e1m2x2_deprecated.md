@@ -30,7 +30,7 @@
 
 **该接口的无显式位置参数原型已废弃，请使用[asc_bfloat162e1m2x2](../reg_compute/reg_convert/asc_bfloat162e1m2x2.md)的显式位置参数重载替代。**
 
-将bfloat16_t类型转化为fp4x2_e1m2_t类型，并支持多种舍入模式。
+将bfloat16_t类型转换为fp4x2_e1m2_t类型，并支持多种舍入模式。
 
 关于舍入模式的详细说明，请参见[舍入模式](../reg_compute/reg_convert/rounding_mode.md)。
 

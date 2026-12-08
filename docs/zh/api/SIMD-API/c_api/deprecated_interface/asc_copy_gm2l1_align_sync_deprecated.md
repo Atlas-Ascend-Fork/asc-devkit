@@ -30,7 +30,7 @@
 
 **`asc_copy_gm2l1_align_sync`接口已废弃，请使用[对应的非同步接口](../cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
 
-将数据从Global Memory搬运到L1 Buffer，提供非32B对齐搬运能力，搬运过程中对支持对数据进行padding。
+将数据从Global Memory搬运到L1 Buffer，提供非32B对齐搬运能力，搬运过程中支持对数据进行padding。
 
 若搬运数据长度非32字节对齐，会将搬运数据补齐至32字节对齐。可通过配置参数`burst_dst_stride`选择Normal模式或Compact模式。非32字节对齐场景支持以下两种填充方式：
 
