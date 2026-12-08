@@ -64,7 +64,7 @@ def gen_compile_cmd_v200(src_file: str, dst_file: str, compile_option_tuple, sub
     Generate the compile command for the V200 compiler.
     :param src_file: the source file
     :param dst_file: the destination file
-    :param extra_options: the extra options
+    :param compile_option_tuple: the compile option tuple
     :return: the compile command
     """
     if global_var_storage.get_variable("ascendc_enable_ccache") == True:
