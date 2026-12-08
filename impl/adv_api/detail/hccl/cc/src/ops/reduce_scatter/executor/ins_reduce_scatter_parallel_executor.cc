@@ -43,7 +43,9 @@ HcclResult InsReduceScatterParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
     std::vector<std::vector<u32>> temp1HierarchyInfo;
     constexpr u32 minTopoLevels = 2;
     if (algHierarchyInfo.infos.empty() || algHierarchyInfo.infos.size() < minTopoLevels) {
-        HCCL_ERROR("[%s] algHierarchyInfo.infos is invalid (empty or size < %u).", __func__, minTopoLevels);
+        HCCL_ERROR(
+            "[%s] algHierarchyInfo.infos is invalid, size[%zu], expect at least [%u].", __func__,
+            algHierarchyInfo.infos.size(), minTopoLevels);
         return HCCL_E_PARA;
     }
     if (topoInfo->level0Topo == Level0Shape::MESH_1D_CLOS && !topoInfo->level0PcieMix) {
@@ -295,7 +297,9 @@ HcclResult InsReduceScatterParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
     std::vector<std::vector<u32>> temp1HierarchyInfo;
     constexpr u32 minTopoLevels = 2;
     if (resCtx.algHierarchyInfo.infos.empty() || resCtx.algHierarchyInfo.infos.size() < minTopoLevels) {
-        HCCL_ERROR("[%s] algHierarchyInfo.infos is invalid (empty or size < %u).", __func__, minTopoLevels);
+        HCCL_ERROR(
+            "[%s] algHierarchyInfo.infos is invalid, size[%zu], expect at least [%u].", __func__,
+            resCtx.algHierarchyInfo.infos.size(), minTopoLevels);
         return HCCL_E_PARA;
     }
     if (resCtx.topoInfo.level0Topo == Level0Shape::MESH_1D_CLOS && !resCtx.topoInfo.level0PcieMix) {

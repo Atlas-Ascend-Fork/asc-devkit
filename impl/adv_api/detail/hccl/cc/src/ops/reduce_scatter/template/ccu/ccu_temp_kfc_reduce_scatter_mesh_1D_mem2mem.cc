@@ -45,7 +45,9 @@ HcclResult CcuTempKfcReduceScatterMesh1DMem2Mem::CalcRes(
         for (const auto& channel : channelDescs) {
             if (channel.channelProtocol != COMM_PROTOCOL_UBC_CTP) {
                 HCCL_ERROR(
-                    "[CcuTempKfcReduceScatterMesh1DMem2Mem][CalcRes] channelProtocol: %u", channel.channelProtocol);
+                    "[CcuTempKfcReduceScatterMesh1DMem2Mem][CalcRes] invalid channelProtocol[%u], expect "
+                    "COMM_PROTOCOL_UBC_CTP[%u].",
+                    static_cast<uint32_t>(channel.channelProtocol), static_cast<uint32_t>(COMM_PROTOCOL_UBC_CTP));
                 return HCCL_E_INTERNAL;
             }
         }
@@ -92,7 +94,9 @@ HcclResult CcuTempKfcReduceScatterMesh1DMem2Mem::FlattenChannelsToSingleDie(
     CHK_RET(GetDieInfoFromChannelDescs(comm, rankIdToChannelDesc, myRank_, enableDieNum, enableDieId));
     CHK_PRT_RET(
         enableDieNum < 1 || enableDieNum > CCU_DIE_NUM_MAX_2,
-        HCCL_ERROR("[CcuTempKfcReduceScatterMesh1DMem2Mem] get channelDescs fail, dieNum[%u].", enableDieNum),
+        HCCL_ERROR(
+            "[CcuTempKfcReduceScatterMesh1DMem2Mem] get channelDescs fail, dieNum[%u] is outside [1, %u].",
+            enableDieNum, CCU_DIE_NUM_MAX_2),
         HCCL_E_INTERNAL);
 
     std::vector<std::vector<HcclChannelDesc>> channelsPerDie(enableDieNum);

@@ -66,11 +66,14 @@ struct KfcReduceScatterNhr2DieContext : CcuKernelCtxBase {
 
 CcuResult InitResource(KfcReduceScatterNhr2DieContext& ctx)
 {
-    if (ctx.channelCount == 0U || ctx.rank2ChannelIdx == nullptr || ctx.rank2ChannelIdx->size() != ctx.channelCount ||
+    const bool rank2ChannelIdxNull = (ctx.rank2ChannelIdx == nullptr);
+    const size_t rank2ChannelIdxSize = rank2ChannelIdxNull ? 0 : ctx.rank2ChannelIdx->size();
+    if (ctx.channelCount == 0U || rank2ChannelIdxNull || rank2ChannelIdxSize != ctx.channelCount ||
         ctx.axisId >= ctx.axisSize || ctx.axisSize == 0U) {
         HCCL_ERROR(
-            "[CcuKfcReduceScatterNHR1D2Die] invalid resource, channels[%u], axisId[%u], axisSize[%u]", ctx.channelCount,
-            ctx.axisId, ctx.axisSize);
+            "[CcuKfcReduceScatterNHR1D2Die] invalid resource, channels[%u] (expect > 0), rank2ChannelIdxNull[%d], "
+            "rank2ChannelIdxSize[%zu] (expect == channels), axisId[%u], axisSize[%u] (expect > 0, axisId < axisSize)",
+            ctx.channelCount, static_cast<int>(rank2ChannelIdxNull), rank2ChannelIdxSize, ctx.axisId, ctx.axisSize);
         return CCU_E_INTERNAL;
     }
     const uint32_t localIdx = ctx.channelCount;

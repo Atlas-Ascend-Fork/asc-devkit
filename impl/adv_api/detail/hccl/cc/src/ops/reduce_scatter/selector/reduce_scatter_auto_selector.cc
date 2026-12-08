@@ -85,7 +85,7 @@ SelectorStatus ReduceScatterAutoSelector::SelectCcuMsAlgo(
         SelectorStatus::NOT_MATCH);
 
     if (Is64BitDataType(opParam.DataDes.dataType)) {
-        HCCL_WARNING("[ReduceScatterAutoSelector] ccu_ms mode not support INT64, UINT64, FP64.");
+        HCCL_WARNING("[ReduceScatterAutoSelector] ccu_ms mode does not support INT64, UINT64, FP64.");
         return SelectorStatus::NOT_MATCH;
     }
 
@@ -221,8 +221,8 @@ SelectorStatus ReduceScatterAutoSelector::SelectCcuScheduleAlgo(
         if (topoInfo->level0Topo == Level0Shape::MESH_1D) {
             if (dataSize >= CCU_SCHEDULE_2LEVEL_MAX_PER_RANK_DATA_SIZE) {
                 HCCL_INFO(
-                    "[ReduceScatterAutoSelector] 2 level topo perRankDataSize[%llu] exceeds limit[%llu], reset to "
-                    "default.",
+                    "[ReduceScatterAutoSelector] 2 level topo perRankDataSize[%llu] bytes exceeds limit[%llu] bytes, "
+                    "reset to default.",
                     static_cast<unsigned long long>(dataSize),
                     static_cast<unsigned long long>(CCU_SCHEDULE_2LEVEL_MAX_PER_RANK_DATA_SIZE));
                 return SelectorStatus::NOT_MATCH;
@@ -275,8 +275,8 @@ SelectorStatus ReduceScatterAutoSelector::SelectCcuScheduleAlgo(
                     return SelectorStatus::MATCH;
                 } else {
                     HCCL_INFO(
-                        "[ReduceScatterAutoSelector] multi-frame mesh dataSize[%llu] has no migrated CCU algo, reset "
-                        "to default.",
+                        "[ReduceScatterAutoSelector] multi-frame mesh dataSize[%llu] bytes has no migrated CCU algo, "
+                        "reset to default.",
                         static_cast<unsigned long long>(dataSize));
                     return SelectorStatus::NOT_MATCH;
                 }
@@ -543,7 +543,7 @@ SelectorStatus ReduceScatterAutoSelector::SelectAivAlgo(
         SelectorStatus::NOT_MATCH);
 
     if (Is64BitDataType(opParam.DataDes.dataType)) {
-        HCCL_WARNING("[ReduceScatterAutoSelector] aiv mode not support INT64, UINT64, FP64.");
+        HCCL_WARNING("[ReduceScatterAutoSelector] aiv mode does not support INT64, UINT64, FP64.");
         return SelectorStatus::NOT_MATCH;
     }
 

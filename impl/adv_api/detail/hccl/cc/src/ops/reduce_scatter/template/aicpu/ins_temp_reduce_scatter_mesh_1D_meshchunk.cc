@@ -56,7 +56,10 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::CalcSliceInfoVec(const u64& data
 {
     CHK_PRT_RET(
         templateRankSize_ < 2 || subCommRanks_.empty() || dataSize > UINT64_MAX / templateRankSize_,
-        HCCL_ERROR("Invalid MeshChunk rank count or slice span"), HCCL_E_PARA);
+        HCCL_ERROR(
+            "Invalid MeshChunk rank count[%u] (expected >= 2) or slice span overflow, dataSize[%llu]",
+            templateRankSize_, static_cast<unsigned long long>(dataSize)),
+        HCCL_E_PARA);
     std::vector<SliceInfo> tmp(subCommRanks_.size());
     sliceInfoVec.resize(templateRankSize_, tmp);
     u64 accumOff = 0;
@@ -122,7 +125,16 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::PrepareSlicesAndValidate(
         templateRankSize_ < 2 || subCommRanks_.size() != 1 || subCommRanks_[0].size() != templateRankSize_ ||
             dataTypeSize_ == 0 || processSize_ % dataTypeSize_ != 0 || params.repeatNum == 0 ||
             resources.threads.size() != templateRankSize_ - 1,
-        HCCL_ERROR("Invalid MeshChunk rank, datatype, slice or thread configuration"), HCCL_E_PARA);
+        HCCL_ERROR(
+            "Invalid MeshChunk configuration, rankSize[%u] (expected >= 2), subCommRanks.size[%zu] (expected 1), "
+            "subCommRanks[0].size[%zu] (expected %u), dataTypeSize[%llu] (expected > 0), processSize[%llu] "
+            "(expected multiple of dataTypeSize), repeatNum[%llu] (expected > 0), threads.size[%zu] (expected %u)",
+            templateRankSize_, subCommRanks_.size(),
+            subCommRanks_.empty() ? static_cast<size_t>(0) : subCommRanks_[0].size(), templateRankSize_,
+            static_cast<unsigned long long>(dataTypeSize_), static_cast<unsigned long long>(processSize_),
+            static_cast<unsigned long long>(params.repeatNum), resources.threads.size(),
+            templateRankSize_ >= 1 ? templateRankSize_ - 1 : 0),
+        HCCL_E_PARA);
     const u64 chunkNum = templateRankSize_ - 1;
     constexpr u64 CHUNK_ALIGN = 4096;
     const u64 alignedSize = processSize_ / chunkNum / CHUNK_ALIGN * CHUNK_ALIGN;
@@ -163,12 +175,23 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::PrepareSlicesAndValidate(
         }
         return steps == 0 || stride <= (UINT64_MAX - address - offset - size) / steps;
     };
+    const bool inputSpanOk = checkSpan(
+        params.buffInfo.inputPtr, params.buffInfo.inBuffBaseOff, params.inputSliceStride, chunkNum, processSize_);
+    const bool outputSpanOk = checkSpan(params.buffInfo.outputPtr, params.buffInfo.outBuffBaseOff, 0, 0, processSize_);
+    const bool hcclSpanOk =
+        checkSpan(params.buffInfo.hcclBuff.addr, params.buffInfo.hcclBuffBaseOff, 0, 0, processSize_);
     CHK_PRT_RET(
-        !checkSpan(
-            params.buffInfo.inputPtr, params.buffInfo.inBuffBaseOff, params.inputSliceStride, chunkNum, processSize_) ||
-            !checkSpan(params.buffInfo.outputPtr, params.buffInfo.outBuffBaseOff, 0, 0, processSize_) ||
-            !checkSpan(params.buffInfo.hcclBuff.addr, params.buffInfo.hcclBuffBaseOff, 0, 0, processSize_),
-        HCCL_ERROR("MeshChunk buffer offset overflow"), HCCL_E_PARA);
+        !inputSpanOk || !outputSpanOk || !hcclSpanOk,
+        HCCL_ERROR(
+            "MeshChunk buffer offset overflow, input{ptr[%p], off[%llu], stride[%llu], steps[%llu]} ok[%d], "
+            "output{ptr[%p], off[%llu]} ok[%d], hcclBuff{ptr[%p], off[%llu]} ok[%d], size[%llu]",
+            params.buffInfo.inputPtr, static_cast<unsigned long long>(params.buffInfo.inBuffBaseOff),
+            static_cast<unsigned long long>(params.inputSliceStride), static_cast<unsigned long long>(chunkNum),
+            static_cast<int>(inputSpanOk), params.buffInfo.outputPtr,
+            static_cast<unsigned long long>(params.buffInfo.outBuffBaseOff), static_cast<int>(outputSpanOk),
+            params.buffInfo.hcclBuff.addr, static_cast<unsigned long long>(params.buffInfo.hcclBuffBaseOff),
+            static_cast<int>(hcclSpanOk), static_cast<unsigned long long>(processSize_)),
+        HCCL_E_PARA);
     // 容量校验：单趟段必须完整落在 hcclBuff 内（系数修正后段可触到 buf 顶端，
     // 此处是 scratch 越界的唯一运行期防线——原 checkSpan 只查地址算术溢出，不查容量）。
     CHK_PRT_RET(
@@ -195,10 +218,21 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::PrepareSlicesAndValidate(
             continue;
         }
         auto it = resources.channels.find(rank);
+        const bool channelFound = (it != resources.channels.end());
+        const bool channelNonEmpty = channelFound && !it->second.empty();
+        const auto peerHandle = channelNonEmpty ? it->second[0].handle : 0;
+        const bool peerSpanOk =
+            channelNonEmpty && peerHandle != 0 &&
+            checkSpan(it->second[0].remoteCclMem.addr, params.buffInfo.hcclBuffBaseOff, 0, 0, processSize_);
         CHK_PRT_RET(
-            it == resources.channels.end() || it->second.empty() || it->second[0].handle == 0 ||
-                !checkSpan(it->second[0].remoteCclMem.addr, params.buffInfo.hcclBuffBaseOff, 0, 0, processSize_),
-            HCCL_ERROR("Missing or invalid MeshChunk peer channel"), HCCL_E_PARA);
+            !channelNonEmpty || peerHandle == 0 || !peerSpanOk,
+            HCCL_ERROR(
+                "Missing or invalid MeshChunk peer channel, myRank[%u], peerRank[%u], channelFound[%d], "
+                "channelCount[%zu], handle[%llu], spanOk[%d]",
+                myRank_, rank, static_cast<int>(channelFound),
+                channelFound ? it->second.size() : static_cast<size_t>(0), static_cast<unsigned long long>(peerHandle),
+                static_cast<int>(peerSpanOk)),
+            HCCL_E_PARA);
     }
     return HCCL_SUCCESS;
 }

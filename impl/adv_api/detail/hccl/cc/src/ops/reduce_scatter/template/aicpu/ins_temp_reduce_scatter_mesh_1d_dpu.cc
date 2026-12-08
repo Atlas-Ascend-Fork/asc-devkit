@@ -62,7 +62,8 @@ HcclResult InsTempReduceScatterMesh1dDpu::KernelRun(
     dataType_ = param.DataDes.dataType;
 
     if (threadNum_ < 1) {
-        HCCL_ERROR("[InsTempReduceScatterMesh1dDpu] Rank [%d], required thread error.", myRank_);
+        HCCL_ERROR(
+            "[InsTempReduceScatterMesh1dDpu] Rank[%u] invalid threadNum[%u], expected >= 1.", myRank_, threadNum_);
         return HCCL_E_INTERNAL;
     }
 
@@ -125,7 +126,10 @@ HcclResult InsTempReduceScatterMesh1dDpu::DPUKernelRun(
     if (iter != rankIds.end()) {
         myAlgRank = std::distance(rankIds.begin(), iter);
     } else {
-        HCCL_ERROR("[InsTempReduceScatterMesh1dDpu][RunReduceScatter] rankIds or myRank is error.");
+        HCCL_ERROR(
+            "[InsTempReduceScatterMesh1dDpu][RunReduceScatter] myRank[%u] not found in rankIds (size %zu), invalid "
+            "rank configuration",
+            myRank, rankIds.size());
         return HCCL_E_INTERNAL;
     }
 
@@ -176,8 +180,13 @@ HcclResult InsTempReduceScatterMesh1dDpu::DPUKernelRun(
         }
         SendRecvInfo sendRecvInfo{{linkSend, linkRecv}, {{txSrcSlices, txDstSlices}, {rxSrcSlices, rxDstSlices}}};
 
+        HcclResult sendRet = SendRecvWrite(sendRecvInfo);
         CHK_PRT_RET(
-            SendRecvWrite(sendRecvInfo), HCCL_ERROR("[InsTempReduceScatterMesh1dDpu] RunReduceScatter Send failed"),
+            sendRet != HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[InsTempReduceScatterMesh1dDpu] RunReduceScatter SendRecvWrite failed, myRank[%u], remoteRank[%u], "
+                "rankIdx[%u], ret[%d]",
+                myRank, remoteRank, rankIdx, static_cast<int>(sendRet)),
             HcclResult::HCCL_E_INTERNAL);
     }
 #endif

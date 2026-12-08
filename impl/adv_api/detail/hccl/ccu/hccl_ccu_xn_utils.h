@@ -64,8 +64,8 @@ __aicore__ inline uint64_t GetOpId(__gm__ CommonPrepareParamCcu* commParam)
     uint64_t reduceType = isReduceType ? static_cast<uint64_t>(commParam->op) : 0U;
 
     KERNEL_LOG(
-        KERNEL_INFO, "ApiClient GetOpId algoType:%d outDataType:%d, reduceType:%d, dataType:%d, commType:%d", algoType,
-        outDataType, reduceType, dataType, commType);
+        KERNEL_INFO, "ApiClient GetOpId algoType:%llu outDataType:%llu, reduceType:%llu, dataType:%llu, commType:%llu",
+        algoType, outDataType, reduceType, dataType, commType);
 
     return ((algoType & ALGO_TYPE_MASK) << ALGO_TYPE_SHIFT) |
            ((outDataType & OUT_DATA_TYPE_MASK) << OUT_DATA_TYPE_SHIFT) |
@@ -173,7 +173,7 @@ __aicore__ inline void CalcGoSize(
     uint64_t m = sliceSize / loopSize;
     uint64_t n = (sliceSize - m * loopSize) / ccuMemsliceSize;
     uint64_t p = sliceSize - m * loopSize - n * ccuMemsliceSize;
-    KERNEL_LOG(KERNEL_INFO, "ApiClient CalcGoSize loopSize:%d, m:%d, n:%d, p:%d", loopSize, m, n, p);
+    KERNEL_LOG(KERNEL_INFO, "ApiClient CalcGoSize loopSize:%llu, m:%llu, n:%llu, p:%llu", loopSize, m, n, p);
 
     goSize[0] = loopSize * m;
     goSize[1] = m;

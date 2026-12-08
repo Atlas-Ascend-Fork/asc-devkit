@@ -68,7 +68,8 @@ HcclResult InsTempReduceScatterOmniPipeNHR::DoLocalCopy(
     if (iter != subCommRanks_[0].end()) {
         rankIdx = std::distance(subCommRanks_[0].begin(), iter);
     } else {
-        HCCL_ERROR("[%s]subCommRanks_ or myRank_ is invalid.", __func__);
+        HCCL_ERROR(
+            "[%s] rank[%u] not found in subCommRanks_[0], rankSize[%zu].", __func__, myRank_, subCommRanks_[0].size());
         return HCCL_E_INTERNAL;
     }
     (void)rankIdx;

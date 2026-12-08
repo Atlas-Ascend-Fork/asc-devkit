@@ -102,7 +102,11 @@ HcclResult CcuTempReduceScatterMesh1DMem2Mem::KernelRun(
     const OpParam& param, const TemplateDataParams& templateDataParams, TemplateResource& templateResource)
 {
     if (templateDataParams.sliceSize == 0 && templateDataParams.tailSize == 0) {
-        HCCL_INFO("[CcuTempReduceScatterMesh1DMem2Mem] sliceSize is 0, no need to do, just success.");
+        HCCL_INFO(
+            "[CcuTempReduceScatterMesh1DMem2Mem] sliceSize[%llu] and tailSize[%llu] are 0, no need to do, just "
+            "success.",
+            static_cast<unsigned long long>(templateDataParams.sliceSize),
+            static_cast<unsigned long long>(templateDataParams.tailSize));
         return HCCL_SUCCESS;
     }
     buffInfo_ = templateDataParams.buffInfo;
