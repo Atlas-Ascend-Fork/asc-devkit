@@ -316,7 +316,7 @@ __aicore__ inline void ScatterImpl(
     __ubuf__ T* dstLocal, __ubuf__ T* srcLocal, __ubuf__ uint32_t* dstOffsetLocal, const uint32_t dstLength,
     const uint32_t dstBaseAddr, const uint64_t mask, const uint8_t repeatTime, const uint8_t srcRepStride)
 {
-    static_assert(SupportBytes<T, 2, 4, 8>(), "Scatter only support type b16/b32/b64 on current device");
+    static_assert(SupportBytes<T, 2, 4, 8>(), "Scatter only supports type b16/b32/b64 on current device");
     bool isNormalMode = !Internal::IsCounterMode();
     uint32_t dstBaseOffset = dstBaseAddr / sizeof(T);
     if (isNormalMode) {
@@ -352,7 +352,7 @@ __aicore__ inline void ScatterImpl(
     __ubuf__ T* dstLocal, __ubuf__ T* srcLocal, __ubuf__ uint32_t* dstOffsetLocal, const uint32_t dstLength,
     const uint32_t dstBaseAddr, const uint64_t mask[], const uint8_t repeatTime, const uint8_t srcRepStride)
 {
-    static_assert(SupportBytes<T, 2, 4, 8>(), "Scatter only support type b16/b32/b64 on current device");
+    static_assert(SupportBytes<T, 2, 4, 8>(), "Scatter only supports type b16/b32/b64 on current device");
     bool isNormalMode = !Internal::IsCounterMode();
     uint32_t dstBaseOffset = dstBaseAddr / sizeof(T);
     if (isNormalMode) {
@@ -394,7 +394,7 @@ __aicore__ inline void ScatterImpl(
     __ubuf__ T* dstLocal, __ubuf__ T* srcLocal, __ubuf__ uint32_t* dstOffsetLocal, const uint32_t dstBaseAddr,
     const uint32_t count)
 {
-    static_assert(SupportBytes<T, 1, 2, 4, 8>(), "Scatter only support type b8/b16/b32/b64 on current device");
+    static_assert(SupportBytes<T, 1, 2, 4, 8>(), "Scatter only supports type b8/b16/b32/b64 on current device");
     uint32_t dstBaseOffset = dstBaseAddr / sizeof(T);
     if constexpr (sizeof(T) == 1) {
         ScatterImplB8(dstLocal, srcLocal, dstOffsetLocal, dstBaseOffset, count);

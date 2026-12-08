@@ -44,7 +44,10 @@ __aicore__ inline void DuplicateImpl(
     __ubuf__ T* dstLocal, const T& scalarValue, uint64_t mask, const uint8_t repeatTime, const uint16_t dstBlockStride,
     const uint8_t dstRepeatStride)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported on current device"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Duplicate does not support the supplied type. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 // Emit the original overloads with their existing vector scope and intrinsic order.
@@ -81,7 +84,10 @@ __aicore__ inline void DuplicateImpl(
     __ubuf__ T* dstLocal, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime,
     const uint16_t dstBlockStride, const uint8_t dstRepeatStride)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported on current device"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Duplicate does not support the supplied type. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M310_DEFINE_DUPLICATE_BITMASK_B16(DataType, VectorType)                                           \
@@ -154,7 +160,10 @@ ASC_M310_DEFINE_DUPLICATE_BITMASK_B32(uint32_t, vector_u32)
 template <typename T>
 __aicore__ inline void DuplicateImpl(__ubuf__ T* dstLocal, const T& scalarValue, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported on current device"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Duplicate does not support the supplied type. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M310_DEFINE_DUPLICATE_COUNT(DataType, VectorType, ElementCount, MaskIntrinsic, NORM_B16Arg) \

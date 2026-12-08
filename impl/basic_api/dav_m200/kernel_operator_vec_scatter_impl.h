@@ -51,7 +51,11 @@ __aicore__ inline void ScatterImpl(
     } else if constexpr (sizeof(T) == sizeof(uint32_t)) {
         vscatter(dstOffsetLocal, (__ubuf__ uint32_t*)srcLocal, config);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "data type should be b16 or b32"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "Scatter requires a b16 or b32 data type, got %zu bytes. Instantiation: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 }
 
@@ -77,7 +81,11 @@ __aicore__ inline void ScatterImpl(
     } else if constexpr (sizeof(T) == sizeof(uint32_t)) {
         vscatter(dstOffsetLocal, (__ubuf__ uint32_t*)srcLocal, config);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "data type should be b16 or b32"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "Scatter requires a b16 or b32 data type, got %zu bytes. Instantiation: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 }
 } // namespace AscendC

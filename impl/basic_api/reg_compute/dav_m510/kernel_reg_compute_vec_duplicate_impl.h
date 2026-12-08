@@ -157,7 +157,8 @@ __simd_callee__ inline void DuplicateImpl(S& dstReg, U scalarValue, MaskReg& mas
         "current data type is not supported on current device!");
     static_assert(Std::is_convertible<U, ActualT>(), "scalarValue data type could be converted to RegTensor data type");
     ASCENDC_ASSERT((mode != MaskMergeMode::UNKNOWN), {
-        KERNEL_LOG(KERNEL_ERROR, "The MergeMode only supports: MODE_MERGING, MODE_ZEROING.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "Duplicate MergeMode must be MODE_MERGING or MODE_ZEROING, got %d.", static_cast<int>(mode));
     });
     constexpr auto modeValue = GetMaskMergeMode<mode>();
     if constexpr (IsSameType<ActualT, bool>::value) {
@@ -250,7 +251,8 @@ __simd_callee__ inline void DuplicateImpl(U& dstReg, U& srcReg, MaskReg& mask)
             complex64>()),
         "current data type is not supported on current device!");
     ASCENDC_ASSERT((mode != MaskMergeMode::UNKNOWN), {
-        KERNEL_LOG(KERNEL_ERROR, "The MergeMode only supports: MODE_MERGING, MODE_ZEROING.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "Duplicate MergeMode must be MODE_MERGING or MODE_ZEROING, got %d.", static_cast<int>(mode));
     });
     constexpr auto posValue = std::integral_constant<::Pos, static_cast<::Pos>(pos)>();
     constexpr auto modeValue = GetMaskMergeMode<mode>();

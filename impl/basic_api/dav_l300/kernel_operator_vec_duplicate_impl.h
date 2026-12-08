@@ -138,7 +138,10 @@ typename std::enable_if_t<
     !std::is_same<T, float>::
         value> __aicore__ inline DuplicateImpl(__ubuf__ T* dstLocal, const T scalarValue, const int32_t& calCount)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Duplicate does not support the supplied type. Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T>
