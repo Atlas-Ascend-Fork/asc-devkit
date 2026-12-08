@@ -64,12 +64,12 @@ bool HcommIsExportThreadSupported()
 }
 
 // 初始化
-void HcommDlInit(void)
+void Mc2HcommDlInit(void)
 {
-    HCCL_INFO("===== HcommDlInit ENTRY =====");
+    HCCL_INFO("===== Mc2HcommDlInit ENTRY =====");
 
     if (gLibHandle != nullptr) {
-        HCCL_INFO("HcommDlInit already initialized, skipping");
+        HCCL_INFO("Mc2HcommDlInit already initialized, skipping");
         return;
     }
 
@@ -105,7 +105,7 @@ void HcommDlInit(void)
     CcuLaunchDlInit(gLibHandle);
     CcuPrimitivesImplDlInit(gLibHandle);
 
-    HCCL_INFO("HcommDlInit completed successfully, final gLibHandle=%p", gLibHandle);
+    HCCL_INFO("Mc2HcommDlInit completed successfully, final gLibHandle=%p", gLibHandle);
 }
 
 #ifdef __cplusplus

@@ -18,7 +18,7 @@ extern "C" {
 #endif
 
 // 动态库管理接口（大驼峰命名）
-void HcommDlInit(void);
+void Mc2HcommDlInit(void);
 int GetHcommVersion(void);
 
 // 功能支持情况查询

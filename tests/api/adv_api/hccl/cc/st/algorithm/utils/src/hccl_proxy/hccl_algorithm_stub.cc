@@ -74,8 +74,7 @@ HcclResult haclrtGetCaptureInfo(aclrtStream stream, aclmdlRICaptureStatus& captu
 #include <cstdio>
 
 extern "C" {
-
-void HcommDlInit(void) { fprintf(stderr, "[HcclWrapper-STUB] HcommDlInit stub called (EMPTY IMPLEMENTATION)\n"); }
+void Mc2HcommDlInit(void) { fprintf(stderr, "[HcclWrapper-STUB] Mc2HcommDlInit stub called (EMPTY IMPLEMENTATION)\n"); }
 
 int GetHcommVersion(void)
 {

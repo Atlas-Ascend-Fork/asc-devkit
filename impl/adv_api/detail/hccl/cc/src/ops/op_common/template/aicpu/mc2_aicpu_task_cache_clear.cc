@@ -113,7 +113,7 @@ HcclResult Mc2TaskCacheCommStateCallback(const HcclComm comm, int32_t state, voi
 
 __attribute__((constructor)) void RegisterMc2AicpuTaskCacheCallback()
 {
-    HcommDlInit();
+    Mc2HcommDlInit();
     if (!HcclMc2IsSupportCommStateCallback()) {
         HCCL_INFO("[MC2_TASK_CACHE][CommState] callback registration is not supported.");
         return;
