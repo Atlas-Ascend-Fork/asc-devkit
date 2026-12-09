@@ -23,8 +23,6 @@
 #include "c_api/asc_simd.h"
 #include "tensor_api/utils/utils.h"
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
-
 namespace asc {
 namespace te {
 
@@ -52,8 +50,6 @@ __aicore__ inline void set_saturation_strategy(override_strategy strategy)
 
 } // namespace te
 } // namespace asc
-
-#endif
 
 #endif // IMPL_TENSOR_API_UTILS_SPR_IMPL_H
 

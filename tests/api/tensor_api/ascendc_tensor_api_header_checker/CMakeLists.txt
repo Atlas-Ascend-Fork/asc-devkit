@@ -1,7 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
 project(TensorApiHeaderChecker)
 
-set(INCLUDE_PATHS ${ASCENDC_DIR})
+if(NOT ASCEND_CANN_PACKAGE_PATH)
+    set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}")
+endif()
+set(INCLUDE_PATHS ${ASCENDC_DIR}/include ${ASCENDC_DIR})
+if(ASCEND_CANN_PACKAGE_PATH)
+    list(APPEND INCLUDE_PATHS "${ASCEND_CANN_PACKAGE_PATH}/asc/include"
+        "${ASCEND_CANN_PACKAGE_PATH}/asc" "${ASCEND_CANN_PACKAGE_PATH}/include")
+endif()
 
 if (TARGET tikcfw_headers)
     message(STATUS "tikcfw_headers target exists, gathering its include dirs")
@@ -124,6 +131,49 @@ function(create_check_targets MODE_SUFFIX MODE_DEFINES)
     )
 endfunction()
 
+# 函数: 生成 host 侧编译检查 targets（融合编译时 host 侧不定义 __NPU_ARCH__）
+function(create_host_check_targets MODE_SUFFIX MODE_DEFINES)
+    set(TARGET_VAR "CHECK_TARGETS_HOST${MODE_SUFFIX}")
+    set(${TARGET_VAR})
+
+    set(COMPILER "bisheng")
+    set(COMPILER_FLAGS -x cce -std=c++17 --cce-host-only -w)
+    set(COMPILER_TYPE "HOST")
+
+    message(STATUS "Creating ${COMPILER_TYPE}${MODE_SUFFIX} targets")
+
+    foreach(TEST_FILE ${ALL_TEST_FILES})
+        file(RELATIVE_PATH REL_TEST_FILE ${ASCENDC_DIR} ${TEST_FILE})
+
+        string(REPLACE "/" "_" TEST_FILE_ID ${REL_TEST_FILE})
+        string(REPLACE "." "_" TEST_FILE_ID ${TEST_FILE_ID})
+        string(REPLACE "-" "_" TEST_FILE_ID ${TEST_FILE_ID})
+
+        set(TARGET_NAME "tensor_api_check_host${MODE_SUFFIX}_${TEST_FILE_ID}")
+        add_custom_target(${TARGET_NAME}
+            COMMAND ${COMPILER} ${COMPILER_FLAGS} ${INC_FLAGS} ${MODE_DEFINES}
+                -fsyntax-only ${TEST_FILE}
+            COMMENT "Checking host (${COMPILER_TYPE})${MODE_SUFFIX} ${REL_TEST_FILE}"
+            VERBATIM
+            USES_TERMINAL
+        )
+
+        list(APPEND ${TARGET_VAR} ${TARGET_NAME})
+    endforeach()
+
+    if(MODE_SUFFIX STREQUAL "")
+        set(MODE_DESC "normal")
+    else()
+        string(REPLACE "_" " " MODE_DESC "${MODE_SUFFIX}")
+        string(STRIP "${MODE_DESC}" MODE_DESC)
+    endif()
+    set(RUN_ALL_TARGET "ascendc_run_all_tensor_api_header_checks_host${MODE_SUFFIX}")
+    add_custom_target(${RUN_ALL_TARGET}
+        DEPENDS ${${TARGET_VAR}}
+        COMMENT "Running all tensor api host header checks (${COMPILER_TYPE} ${MODE_DESC} mode)..."
+    )
+endfunction()
+
 # 模式 1: NPU 普通模式
 set(NORMAL_DEFINES)
 create_check_targets("" "${NORMAL_DEFINES}")
@@ -132,9 +182,15 @@ create_check_targets("" "${NORMAL_DEFINES}")
 set(SINGLE_DEFINES -DVERIFY_SINGLE_HEADER)
 create_check_targets("_single" "${SINGLE_DEFINES}")
 
+# 模式 3/4: Host 普通模式与单一头文件模式（不定义 __NPU_ARCH__，覆盖融合编译 host 侧场景）
+create_host_check_targets("" "${NORMAL_DEFINES}")
+create_host_check_targets("_single" "${SINGLE_DEFINES}")
+
 add_custom_target(ascendc_run_all_tensor_api_header_checks ALL
     DEPENDS
         ascendc_run_all_tensor_api_header_checks_npu
         ascendc_run_all_tensor_api_header_checks_npu_single
+        ascendc_run_all_tensor_api_header_checks_host
+        ascendc_run_all_tensor_api_header_checks_host_single
     COMMENT "Running all tensor api header checks (all modes, all architectures)..."
 )

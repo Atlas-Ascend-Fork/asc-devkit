@@ -36,7 +36,6 @@ namespace Std = AscendC::Std;
 
 enum class unit_flag_mode : uint8_t { disable = 0, enable_keep = 2, enable_update = 3 };
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 /** @brief Saturation mode used by special-register interfaces. */
 enum class saturation_mode : uint8_t { float_mode = 48, float8_mode = 50, int_mode = 53, cast_mode = 59 };
 
@@ -100,8 +99,6 @@ __aicore__ inline void set_saturation_flag(saturation_mode mode, bool enable_sat
 
 /** @brief Set the saturation strategy. */
 __aicore__ inline void set_saturation_strategy(override_strategy strategy);
-
-#endif
 
 using _0 = Std::Int<0>;
 using _1 = Std::Int<1>;

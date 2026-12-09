@@ -21,8 +21,6 @@
 #ifndef INCLUDE_TENSOR_API_ARCH_CACHE_CONTROL_CACHE_CONTROL_H
 #define INCLUDE_TENSOR_API_ARCH_CACHE_CONTROL_CACHE_CONTROL_H
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
-
 #include "tensor_api/utils/utils.h"
 #include "tensor_api/tensor/pointer.h"
 
@@ -103,6 +101,7 @@ __aicore__ inline void set_scalar_cache_mode(store_l2_cache_mode mode);
 } // namespace te
 } // namespace asc
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 #include "impl/tensor_api/arch/cache_control/cache_control_impl.h"
 #endif
 

@@ -22,8 +22,6 @@
 #ifndef INCLUDE_TENSOR_API_ARCH_ATOMIC_SCALAR_ATOMIC_OP_H
 #define INCLUDE_TENSOR_API_ARCH_ATOMIC_SCALAR_ATOMIC_OP_H
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
-
 namespace asc {
 namespace te {
 
@@ -152,6 +150,7 @@ __aicore__ inline T atomic_cas(__gm__ T* address, T compare, T desired);
 } // namespace te
 } // namespace asc
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 #include "impl/tensor_api/arch/atomic/scalar_atomic_op_impl.h"
 #endif
 

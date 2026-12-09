@@ -22,7 +22,6 @@
 #ifndef INCLUDE_TENSOR_API_ARCH_SYNC_BLOCK_SYNC_H
 #define INCLUDE_TENSOR_API_ARCH_SYNC_BLOCK_SYNC_H
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 namespace asc {
 namespace te {
 
@@ -78,6 +77,7 @@ __aicore__ inline void sync_subblock_wait(pipe_t pipe, int64_t flag_id);
 } // namespace te
 } // namespace asc
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 #include "impl/tensor_api/arch/sync/block_sync_impl.h"
 #endif
 

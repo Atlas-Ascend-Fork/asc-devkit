@@ -18,8 +18,6 @@
 #ifndef INCLUDE_TENSOR_API_ARCH_SCALAR_COMPUTE_SCALAR_LOAD_STORE_H
 #define INCLUDE_TENSOR_API_ARCH_SCALAR_COMPUTE_SCALAR_LOAD_STORE_H
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
-
 namespace asc {
 namespace te {
 
@@ -46,6 +44,7 @@ __aicore__ inline void store_dev(__gm__ T* addr, T value);
 } // namespace te
 } // namespace asc
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 #include "impl/tensor_api/arch/scalar_compute/scalar_load_store_impl.h"
 #endif
 
