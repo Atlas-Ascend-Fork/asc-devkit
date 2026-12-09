@@ -207,13 +207,20 @@ ScenarioData BuildReduceScatterNhr2DieScenario(const CcuStScenario& scenario, co
     const uint64_t sliceSize = scenario.count * typeSize;
     const uint64_t totalSize = sliceSize * rankSize;
     constexpr uint64_t guard = 32;
-    // 与 AIV prepare 同式：permille ∈ (0,1000) 且非小数据（>rankSize*4 元素）才切分
+    // 与 AIV prepare 同式：permille ∈ (0,1000) 且非小数据（>rankSize*4 元素）才切分；
+    // die0Size 按 128 字节向下对齐，对齐后为 0 则退化为不切分
+    constexpr uint64_t dieSplitAlign = 128U;
     const uint64_t permille = g_nhr2DieSplitPermille.load(std::memory_order_relaxed);
     uint64_t die0Size = sliceSize;
     uint64_t die1Size = 0;
     if (permille > 0U && permille < 1000U && scenario.count > rankSize * 4U) {
         die0Size = scenario.count * permille / 1000U * typeSize;
-        die1Size = sliceSize - die0Size;
+        die0Size = die0Size / dieSplitAlign * dieSplitAlign;
+        if (die0Size == 0U) {
+            die0Size = sliceSize;
+        } else {
+            die1Size = sliceSize - die0Size;
+        }
     }
     // hccl executor 赋 sliceSize == tailSize，normal/last 两组保真相等
     const uint64_t die0LastSliceSize = die0Size;
