@@ -172,7 +172,7 @@ HcclResult SelectViaCann(OpParam& ascParam, TopoInfoWithNetLayerDetails* ascTopo
     HcclResult ret = syms.selectorRun(self, ascParam, ascTopo, algName);
     if (ret != HCCL_SUCCESS) {
         HCCL_ERROR(
-            "[HostCannBridge][Select] CANN  failed, ret=%d opType=%u", static_cast<int>(ret),
+            "[HostCannBridge][Select] CANN ExecuteSelector::Run failed, ret=%d opType=%u", static_cast<int>(ret),
             static_cast<u32>(ascParam.opType));
         return ret;
     }

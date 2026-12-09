@@ -29,20 +29,20 @@ u32 PickFullLocalRanksLayer(
     for (u32 i = 0; i < static_cast<u32>(effIdx.size()); i++) {
         u32 idx = effIdx[i];
         if (physicalLevels[idx].localRanks.size() != userRankSize) {
-            HCCL_INFO(
+            HCCL_DEBUG(
                 "[PickFullLocalRanksLayer] skip effIdx[%u] physical idx[%u]: localRanks.size[%zu] != "
                 "userRankSize[%u].",
                 i, idx, physicalLevels[idx].localRanks.size(), userRankSize);
             continue;
         }
         if (requireHost && physicalLevels[idx].locType != EndpointLocType::ENDPOINT_LOC_TYPE_HOST) {
-            HCCL_INFO(
+            HCCL_DEBUG(
                 "[PickFullLocalRanksLayer] skip effIdx[%u] physical idx[%u]: requireHost but locType[%d] != HOST.", i,
                 idx, static_cast<int32_t>(physicalLevels[idx].locType));
             continue;
         }
         if (isMeshConcur && physicalLevels[idx].topoType != CommTopo::COMM_TOPO_1DMESH) {
-            HCCL_INFO(
+            HCCL_DEBUG(
                 "[PickFullLocalRanksLayer] skip effIdx[%u] physical idx[%u]: MeshConcur but topoType[%d] != "
                 "1DMESH.",
                 i, idx, static_cast<int32_t>(physicalLevels[idx].topoType));

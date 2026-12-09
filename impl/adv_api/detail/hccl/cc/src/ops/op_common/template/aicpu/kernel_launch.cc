@@ -551,7 +551,7 @@ HcclResult mc2_ops_hccl::RestoreVarDataReduceScatterV(OpParam& param, const AlgR
         param.varMemSize != REDUCE_SCATTER_V_VECTOR_NUM * rankSize * sizeof(u64),
         HCCL_ERROR(
             "[RestoreVarDataReduceScatterV] param.varMemSize [%llu] is invalid,"
-            "REDUCE_SCATTER_V_VECTOR_NUM is [%u], rankSize is [%u], sizeof(u64) is [%u],",
+            " REDUCE_SCATTER_V_VECTOR_NUM is [%llu], rankSize is [%llu], sizeof(u64) is [%zu],",
             param.varMemSize, REDUCE_SCATTER_V_VECTOR_NUM, rankSize, sizeof(u64)),
         HCCL_E_PARA);
 
@@ -569,18 +569,18 @@ HcclResult mc2_ops_hccl::RestoreVarDataAllGatherV(OpParam& param, const AlgResou
         param.varMemSize != ALL_GATHER_V_VECTOR_NUM * rankSize * sizeof(u64),
         HCCL_ERROR(
             "[RestoreVarDataAllGatherV] param.varMemSize [%llu] is invalid,"
-            "ALL_GATHER_V_VECTOR_NUM is [%u], rankSize is [%u], sizeof(u64) is [%u],",
+            " ALL_GATHER_V_VECTOR_NUM is [%llu], rankSize is [%llu], sizeof(u64) is [%zu],",
             param.varMemSize, ALL_GATHER_V_VECTOR_NUM, rankSize, sizeof(u64)),
         HCCL_E_PARA);
 
     u64* data = reinterpret_cast<u64*>(param.varData);
     param.vDataDes.counts = data;
     for (u64 i = 0; i < rankSize; i++) {
-        HCCL_INFO("param.vDataDes.counts[%llu]:%llu", i, reinterpret_cast<u64*>(param.vDataDes.counts)[i]);
+        HCCL_DEBUG("param.vDataDes.counts[%llu]:%llu", i, reinterpret_cast<u64*>(param.vDataDes.counts)[i]);
     }
     param.vDataDes.displs = data + rankSize;
     for (u64 i = 0; i < rankSize; i++) {
-        HCCL_INFO("param.vDataDes.displs[%llu]:%llu", i, reinterpret_cast<u64*>(param.vDataDes.displs)[i]);
+        HCCL_DEBUG("param.vDataDes.displs[%llu]:%llu", i, reinterpret_cast<u64*>(param.vDataDes.displs)[i]);
     }
     return HCCL_SUCCESS;
 }

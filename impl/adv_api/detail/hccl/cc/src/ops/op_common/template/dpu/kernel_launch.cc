@@ -16,7 +16,7 @@ namespace mc2_ops_hccl {
 int32_t HcclLaunchDPUKernel(uint64_t ptr, int32_t size)
 {
     if ((ptr == 0) || (size <= 0)) {
-        HCCL_ERROR("%s get nullptr or error size", __func__);
+        HCCL_ERROR("%s got a null pointer or invalid size", __func__);
         return static_cast<int32_t>(HCCL_E_PTR);
     }
     // 反序列化共享内存

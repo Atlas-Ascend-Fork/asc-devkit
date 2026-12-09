@@ -49,7 +49,7 @@ HcclResult CalcDataSplitByPortGroupCommon(
         const auto& ch = channels[i];
         portGroups.push_back(ch.portGroupSize);
         totalPorts += ch.portGroupSize;
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CalcDataSplitByPortGroup] ch.portGroupSize[%u], totalPorts[%u], channelsPerRank[%u]", ch.portGroupSize,
             totalPorts, channelsPerRank);
     }

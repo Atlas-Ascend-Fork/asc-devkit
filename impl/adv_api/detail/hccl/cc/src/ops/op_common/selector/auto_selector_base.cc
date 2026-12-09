@@ -329,7 +329,7 @@ HcclResult AutoSelectorBase::CheckClosNumMultipleOfMeshNum(
     CHK_PRT_RET(
         closItr == rankNumMap.end() || closItr->second.empty() || meshItr == rankNumMap.end() ||
             meshItr->second.empty(),
-        HCCL_ERROR("[BaseSelector][CheckClosNumMultipleOfMeshNum] topoInstDetailsOfLayer0 size is zero."),
+        HCCL_ERROR("[BaseSelector][CheckClosNumMultipleOfMeshNum] missing CLOS/1DMESH rank entry in layer0."),
         HCCL_E_INTERNAL);
 
     // 获取CLOS和1DMESH拓扑的rank数量
@@ -361,12 +361,15 @@ bool AutoSelectorBase::IsTwoLevelNetLayer(const TopoInfoWithNetLayerDetails* top
             "[AutoSelectorBase][IsTwoLevelNetLayer] level1[%u] has no CLOS topo, not two level net layer.", level1Idx);
         return false;
     }
-    if (topoInfo->netLayerDetails.localNetInsSizeOfLayer.empty() ||
-        topoInfo->netLayerDetails.localNetInsSizeOfLayer[0] <= 1) {
+    if (topoInfo->netLayerDetails.localNetInsSizeOfLayer.empty()) {
+        HCCL_INFO("[AutoSelectorBase][IsTwoLevelNetLayer] localNetInsSizeOfLayer is empty, not two level net layer.");
+        return false;
+    }
+    if (topoInfo->netLayerDetails.localNetInsSizeOfLayer[0] <= 1) {
         HCCL_INFO(
-            "[AutoSelectorBase][IsTwoLevelNetLayer] localNetInsSizeOfLayer is empty or "
-            "level0 localNetInsSizeOfLayer[%zu] <= 1, not two level net layer.",
-            topoInfo->netLayerDetails.localNetInsSizeOfLayer.size());
+            "[AutoSelectorBase][IsTwoLevelNetLayer] "
+            "level0 localNetInsSizeOfLayer[%u] <= 1, not two level net layer.",
+            topoInfo->netLayerDetails.localNetInsSizeOfLayer[0]);
         return false;
     }
     HCCL_INFO(

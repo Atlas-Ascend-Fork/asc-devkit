@@ -68,7 +68,8 @@ HcclResult CalcNHRChannelConnect(u32 rank, u32 rankSize, u32 root, std::set<u32>
         const u32 targetRankNeg = static_cast<u32>(rank + rankSize - delta) % rankSize;
         connectRanks.insert(targetRankPos);
         connectRanks.insert(targetRankNeg);
-        HCCL_INFO("[CalcNHRChannelConnect]localRank[%u], rankPos[%u], rankNeg[%u]", rank, targetRankPos, targetRankNeg);
+        HCCL_DEBUG(
+            "[CalcNHRChannelConnect]localRank[%u], rankPos[%u], rankNeg[%u]", rank, targetRankPos, targetRankNeg);
     }
     return HCCL_SUCCESS;
 }
@@ -87,7 +88,7 @@ HcclResult CalcNBChannelConnect(u32 rank, u32 rankSize, u32 root, std::set<u32>&
         const u32 targetRankNeg = static_cast<u32>(rank + rankSize - delta) % rankSize;
         connectRanks.insert(targetRankPos);
         connectRanks.insert(targetRankNeg);
-        HCCL_INFO("[CalcNBChannelConnect]localRank[%u], rankPos[%u], rankNeg[%u]", rank, targetRankPos, targetRankNeg);
+        HCCL_DEBUG("[CalcNBChannelConnect]localRank[%u], rankPos[%u], rankNeg[%u]", rank, targetRankPos, targetRankNeg);
     }
     return HCCL_SUCCESS;
 }
@@ -120,7 +121,7 @@ HcclResult CalcMesh2DChannelConnect(
                 HCCL_E_INTERNAL);
             u32 neighborRank = tempVTopo[dim][neighborAlgRank];
             connectRanks.insert(neighborRank);
-            HCCL_INFO("[CalcMesh2DChannelConnect]localRank[%u], rankDst[%u]", myRank, neighborRank);
+            HCCL_DEBUG("[CalcMesh2DChannelConnect]localRank[%u], rankDst[%u]", myRank, neighborRank);
             // tempResReq.links[neighborRank] = linkNumBtwPeers;
         }
     }

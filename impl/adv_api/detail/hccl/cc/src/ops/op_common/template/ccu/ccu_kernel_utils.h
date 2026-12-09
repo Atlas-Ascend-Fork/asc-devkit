@@ -37,7 +37,9 @@ inline CcuVersion GetCcuVersion()
         }
         ccuVersion = CcuVersion::CCU_V2;
     } else {
-        HCCL_ERROR("GetCcuVersion: unsupported deviceType[%u]", static_cast<uint32_t>(deviceType));
+        HCCL_ERROR(
+            "GetCcuVersion: unsupported deviceType[%u], supported deviceType: [DEV_TYPE_950, DEV_TYPE_960]",
+            static_cast<uint32_t>(deviceType));
         return CcuVersion::INVALID;
     }
     HCCL_INFO(

@@ -228,8 +228,8 @@ HcclResult TopoMatchMultilevel::MatchTopo(
             topoInstNum != NET_INST_NUM_1,
             HCCL_ERROR(
                 "[TopoMatchMultilevel][MatchTopo] Asymmetric mode only supports Mesh1D, "
-                "but topoInstNum [%u]",
-                topoInstNum),
+                "but topoInstNum [%u], expect [%d]",
+                topoInstNum, NET_INST_NUM_1),
             HcclResult::HCCL_E_NOT_SUPPORT);
     }
 
@@ -249,9 +249,9 @@ HcclResult TopoMatchMultilevel::MatchTopo(
         CHK_PRT_RET(
             layerNum < COMM_LAYER_SIZE_2,
             HCCL_ERROR(
-                "[TopoMatchMultilevel][MatchTopo] Rank [%u], net layer num[%u] is invalid for "
-                "topoLevelNums[%u].",
-                myRank, layerNum, topoInfo->topoLevelNums),
+                "[TopoMatchMultilevel][MatchTopo] Rank [%u], net layer num[%u] is invalid, "
+                "valid range is [%d, %u].",
+                myRank, layerNum, COMM_LAYER_SIZE_2, topoInfo->topoLevelNums),
             HcclResult::HCCL_E_INTERNAL);
         uint32_t algLayer1NetLayer = netLayerList[1];
         bool hostDPUOnly = false;

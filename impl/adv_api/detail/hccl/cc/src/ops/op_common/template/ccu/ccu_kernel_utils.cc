@@ -79,7 +79,9 @@ uint64_t GetParallelParam(uint64_t repeatNum, uint64_t repeatLoopIndex, uint64_t
                ((repeatLoopIndex & repeatLoopMask) << repeatLoopShiftBit) |
                ((totalLoopNum & totalLoopMask) << totalLoopShiftBit);
     }
-    HCCL_ERROR("GetParallelParam: invalid CCU version[%u]", static_cast<uint32_t>(ccuVersion));
+    HCCL_ERROR(
+        "GetParallelParam: invalid CCU version[%u], valid range is [CCU_V1, CCU_V2]",
+        static_cast<uint32_t>(ccuVersion));
     return 0U;
 }
 

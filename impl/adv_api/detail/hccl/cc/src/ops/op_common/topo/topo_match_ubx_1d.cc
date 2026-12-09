@@ -119,7 +119,7 @@ HcclResult TopoMatchUBX1d::TopoForLayer0(
             }
         }
         HCCL_INFO(
-            "[TopoMatchUBX1d] layer0Size %u topoInstNum [%d], infos[0].size %u, mesh1DRanks[%u], closRanks[%u]",
+            "[TopoMatchUBX1d] layer0Size %u topoInstNum [%u], infos[0].size %zu, mesh1DRanks[%zu], closRanks[%zu]",
             layer0Size, topoInstNum, algHierarchyInfo.infos[0].size(), mesh1DRanks.size(), closRanks.size());
     }
 #endif

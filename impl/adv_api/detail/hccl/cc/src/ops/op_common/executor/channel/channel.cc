@@ -478,7 +478,7 @@ HcclResult CalcChannelRequestMesh1DFullMesh(
         CHK_PRT_RET(
             (listSize == 0),
             HCCL_ERROR(
-                "[CalcChannelRequestMesh1DFullMesh] These is no link between myRank=%u, dstRank=%u.", myRank, rank),
+                "[CalcChannelRequestMesh1DFullMesh] There is no link between myRank=%u and dstRank=%u.", myRank, rank),
             HcclResult::HCCL_E_INTERNAL);
         std::vector<CommLink> links(linkList, linkList + listSize);
         bool protocolFound = false;
@@ -643,7 +643,7 @@ HcclResult CalcChannelRequestMesh2D(
                 channelDesc.remoteEndpoint.loc = link.dstEndpointDesc.loc;
                 protocolExists = true;
                 HCCL_INFO(
-                    "[%s]Add channel request between %zu and %zu with protocol %zu type %u", __func__, myRank,
+                    "[%s]Add channel request between %u and %u with protocol %u type %u", __func__, myRank,
                     channelDesc.remoteRank, link.dstEndpointDesc.protocol, link.srcEndpointDesc.commAddr.type);
                 break;
             }
@@ -651,7 +651,7 @@ HcclResult CalcChannelRequestMesh2D(
         CHK_PRT_RET(
             !protocolExists,
             HCCL_ERROR(
-                "[%s] protocol[%u] does not exist between %zu and %zu", __func__, protocol, myRank,
+                "[%s] protocol[%u] does not exist between %u and %u", __func__, protocol, myRank,
                 channelDesc.remoteRank),
             HCCL_E_NOT_FOUND);
         channelDesc.channelProtocol = protocol;
@@ -788,10 +788,10 @@ HcclResult CalcChannelRequestNhr(
 
 static bool IsEndPointEqual(const EndpointDesc& endPoint0, const EndpointDesc& endPoint1)
 {
-    HCCL_INFO(
+    HCCL_DEBUG(
         "endPoint0:phyId[%u], protocol[%u], addr.type[%u], addr.id[%u]", endPoint0.loc.device.devPhyId,
         endPoint0.protocol, endPoint0.commAddr.type, endPoint0.commAddr.id);
-    HCCL_INFO(
+    HCCL_DEBUG(
         "endPoint1:phyId[%u], protocol[%u], addr.type[%u], addr.id[%u]", endPoint1.loc.device.devPhyId,
         endPoint1.protocol, endPoint1.commAddr.type, endPoint1.commAddr.id);
     if (endPoint0.protocol == CommProtocol::COMM_PROTOCOL_PCIE) {
@@ -1018,7 +1018,10 @@ HcclResult CalcChannelRequestMeshClosMultiJetty(
     CHK_PRT_RET(
         param.engine != CommEngine::COMM_ENGINE_AICPU && param.engine != CommEngine::COMM_ENGINE_AICPU_TS &&
             param.engine != CommEngine::COMM_ENGINE_CCU,
-        HCCL_ERROR("[CalcChannelRequestMeshClosMultiJetty] unsupported engine[%u].", static_cast<u32>(param.engine)),
+        HCCL_ERROR(
+            "[CalcChannelRequestMeshClosMultiJetty] unsupported engine[%u], supported engines are "
+            "COMM_ENGINE_AICPU, COMM_ENGINE_AICPU_TS, COMM_ENGINE_CCU.",
+            static_cast<u32>(param.engine)),
         HCCL_E_NOT_SUPPORT);
 
     channels.clear();
