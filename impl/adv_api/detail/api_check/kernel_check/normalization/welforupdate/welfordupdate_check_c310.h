@@ -69,8 +69,8 @@ private:
                 KERNEL_LOG(
                     KERNEL_ERROR,
                     "[WelfordUpdate] The para.abComputeLength is %u, should be positive and less than or equal to "
-                    "para.abLength.",
-                    para.abComputeLength);
+                    "para.abLength (%u).",
+                    para.abComputeLength, para.abLength);
             });
 
         ASCENDC_ASSERT((para.rnLength * para.abLength <= outputMean.GetSize() || HighLevelAPIParametersPrint), {

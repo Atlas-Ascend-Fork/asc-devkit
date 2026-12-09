@@ -524,7 +524,9 @@ __aicore__ inline void WelfordUpdateImpl(
     ASCENDC_ASSERT(
         (para.rnLength == 1), { KERNEL_LOG(KERNEL_ERROR, "para.rnLength is %u; it must be 1.", para.rnLength); });
     ASCENDC_ASSERT((para.abLength % (ONE_BLK_SIZE / sizeof(T)) == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "Failed to check para.abLength, para.abLength should be 32B aligned.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "para.abLength is %u elements and must be a multiple of %u elements (32B alignment).",
+            para.abLength, static_cast<unsigned int>(ONE_BLK_SIZE / sizeof(T)));
     });
 #endif
     SetMaskCount();

@@ -579,7 +579,8 @@ __aicore__ inline void AscendQuantImpl(
     });
     ASCENDC_ASSERT((calCount % 32 == 0 && calCount % scaleCount == 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "calCount is %u, scaleCount is %u, calCount must be an integer multiple of 32 and scaleCount",
+            KERNEL_ERROR,
+            "calCount is %u, scaleCount is %u, calCount must be an integer multiple of both 32 and scaleCount",
             calCount, scaleCount);
     });
     ASCENDC_ASSERT((scaleCount == offsetCount), {
@@ -621,7 +622,7 @@ __aicore__ inline void AscendQuantImpl(
         (scaleCount > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount is %u, which must be greater than 0", scaleCount); });
     ASCENDC_ASSERT((calCount % 32 == 0 && calCount % scaleCount == 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "calCount is %u, which must be an integer multiple of 32 and scaleCount %u", calCount,
+            KERNEL_ERROR, "calCount is %u, which must be an integer multiple of 32 and of scaleCount %u", calCount,
             scaleCount);
     });
     const uint32_t rowNum = calCount / scaleCount;
@@ -662,7 +663,7 @@ __aicore__ inline void AscendQuantImpl(
     });
     ASCENDC_ASSERT((calCountReal % 32 == 0 && calCountReal % scaleCountReal == 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "calCount is %u, which must be an integer multiple of 32 and scaleCount %u", calCountReal,
+            KERNEL_ERROR, "calCount is %u, which must be an integer multiple of 32 and of scaleCount %u", calCountReal,
             scaleCountReal);
     });
     const uint32_t rowNum = calCountReal / scaleCountReal;
@@ -704,7 +705,7 @@ __aicore__ inline void AscendQuantImpl(
     });
     ASCENDC_ASSERT((calCountReal % 32 == 0 && calCountReal % scaleCountReal == 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "calCount is %u, which must be an integer multiple of 32 and scaleCount %u", calCountReal,
+            KERNEL_ERROR, "calCount is %u, which must be an integer multiple of 32 and of scaleCount %u", calCountReal,
             scaleCountReal);
     });
     const uint32_t rowNum = calCountReal / scaleCountReal;

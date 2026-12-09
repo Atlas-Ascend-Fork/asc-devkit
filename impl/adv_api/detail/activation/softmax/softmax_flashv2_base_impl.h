@@ -39,6 +39,15 @@
 #include "../../api_check/kernel_api_check.h"
 
 namespace AscendC {
+__aicore__ inline void LogSoftMaxFlashV2AlignmentError(uint32_t dataTypeSize1, uint32_t reduceM)
+{
+    KERNEL_LOG(
+        KERNEL_ERROR,
+        "When dataTypeSize1(%u) is float(or half), softmaxTiling.reduceM(%u) must be a multiple of 8(or 16), "
+        "Adjust the input parameter -> localWorkSpaceSize.",
+        dataTypeSize1, reduceM);
+}
+
 __aicore__ inline constexpr SoftMaxTiling SoftMaxFlashV2TilingFuncImpl(
     const uint32_t srcM, const uint32_t srcK, const uint32_t dataTypeSize1, const uint32_t dataTypeSize2,
     const uint32_t localWorkSpaceSize, const bool isUpdate = false, const bool isBasicBlock = false,
@@ -94,11 +103,7 @@ __aicore__ inline constexpr SoftMaxTiling SoftMaxFlashV2TilingFuncImpl(
 
     if (isFlashOutputBrc && (softmaxTiling.rangeM > MIN_BLOCK_LEN || softmaxTiling.tailM != 0)) {
         ASCENDC_ASSERT((softmaxTiling.reduceM % (ONE_BLK_SIZE / dataTypeSize1) == 0), {
-            printf(
-                "[ERROR] "
-                "When dataTypeSize1(%d) is float(or half), softmaxTiling.reduceM(%d) must be a multiple of 8(or 16), "
-                "Adjust the input parameter -> localWorkSpaceSize.\n",
-                dataTypeSize1, softmaxTiling.reduceM);
+            LogSoftMaxFlashV2AlignmentError(dataTypeSize1, softmaxTiling.reduceM);
         });
     }
     return softmaxTiling;

@@ -44,7 +44,7 @@ __aicore__ inline void CheckApiDtypeValid()
     ASCENDC_ASSERT((inputValid && outputValid), {
         KERNEL_LOG(
             KERNEL_ERROR, "Failed to check dtype in AscendAntiQuant, "
-                          "current api support dtype combination is src: int8_t, dst: half.");
+                          "the current API supports the dtype combination: src: int8_t, dst: half.");
     });
 }
 
@@ -359,8 +359,9 @@ __aicore__ inline void AntiQuantPerchannelImpl(
         uint32_t n = (shapeInfo.offsetWidth == 0 ? offset.GetShapeInfo().shape[1] : shapeInfo.offsetWidth);
         if (n < 32) { // b8 input single line is not 32B aligned such as input n == 16
             if constexpr (SupportType<SrcType, int8_t>()) {
-                ASCENDC_ASSERT(
-                    (k % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "input calculate size %u must be aligned", k); });
+                ASCENDC_ASSERT((k % 2 == 0), {
+                    KERNEL_LOG(KERNEL_ERROR, "Input calculation size k is %u and must be a multiple of 2.", k);
+                });
                 AntiQuantUnalignedProcess<SrcType, OutputDataType>(dst, src, offset, scale, k, n);
             } else {
                 ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "not support int4b_t for AntiQuant when n < 32"); });

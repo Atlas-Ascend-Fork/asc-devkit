@@ -476,7 +476,8 @@ __aicore__ inline void GetWelfordFinalizeTensorInfo(
     const uint32_t minTmpOutSize = B32_LEN * 0x2;
     ASCENDC_ASSERT((stackBuffer.GetSize() >= (minTmpSize + minTmpOutSize)), {
         KERNEL_LOG(
-            KERNEL_ERROR, "sharedTmpBuffer size must >= %ld Bytes!", (minTmpSize + minTmpOutSize) * sizeof(float));
+            KERNEL_ERROR, "sharedTmpBuffer size is %zu bytes, which must be no less than %zu bytes",
+            stackBuffer.GetSize() * sizeof(float), (minTmpSize + minTmpOutSize) * sizeof(float));
     });
 
     const uint32_t expFactor = (stackBuffer.GetSize() - minTmpOutSize) / minTmpSize;
@@ -497,8 +498,8 @@ __aicore__ inline void welfordFinalizeCommonCheck(
     ASCENDC_ASSERT((inputMean.GetSize() >= para.abLength), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check the size of inputMean, size is %u, which should be larger than para.abLength!",
-            inputMean.GetSize());
+            "Failed to check the size of inputMean, size is %u, which should be no less than abLength %u!",
+            inputMean.GetSize(), para.abLength);
     });
     ASCENDC_ASSERT((inputVariance.GetSize() >= para.abLength), {
         KERNEL_LOG(

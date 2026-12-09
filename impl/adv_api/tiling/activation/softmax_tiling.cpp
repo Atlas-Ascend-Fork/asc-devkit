@@ -264,7 +264,7 @@ uint32_t GetSoftMaxFlashMaxTmpSize(
     ASCENDC_HOST_ASSERT(inputSize > 0, return 0, "input srcShape size (%u) must be greater than 0.", inputSize);
     ASCENDC_HOST_ASSERT(
         (dataTypeSize != 0) && (dataTypeSize == SOFTMAX_HALF_SIZE || dataTypeSize == SOFTMAX_FLOAT_SIZE), return 0,
-        "dataTypeSize(%u) input error, dataType now only support half or float.", dataTypeSize);
+        "dataTypeSize(%u) input error, dataType now only supports half or float.", dataTypeSize);
 
     std::vector<uint32_t> retVec = GetLastAxisShapeND(srcShape);
     const uint32_t srcK = retVec[1];
@@ -316,7 +316,7 @@ uint32_t GetSoftMaxFlashMinTmpSize(
         inputSize > 0, return 0, "input srcShape size must be greater than 0. Current inputSize=%u.", inputSize);
     ASCENDC_HOST_ASSERT(
         (dataTypeSize != 0) && (dataTypeSize == SOFTMAX_HALF_SIZE || dataTypeSize == SOFTMAX_FLOAT_SIZE), return 0,
-        "dataTypeSize input error, dataType now only support half or float. Current dataTypeSize=%u.", dataTypeSize);
+        "dataTypeSize input error, dataType now only supports half or float. Current dataTypeSize=%u.", dataTypeSize);
 
     std::vector<uint32_t> retVec = GetLastAxisShapeND(srcShape);
     const uint32_t elementNumPerBlk = SOFTMAX_DEFAULT_BLK_SIZE / dataTypeSize;
@@ -368,7 +368,7 @@ void SoftMaxFlashTilingFunc(
     ASCENDC_HOST_ASSERT(inputSize > 0, return, "input srcShape size(%u) must be greater than 0.", inputSize);
     ASCENDC_HOST_ASSERT(
         (dataTypeSize != 0) && (dataTypeSize == SOFTMAX_HALF_SIZE || dataTypeSize == SOFTMAX_FLOAT_SIZE), return,
-        "dataTypeSize(%u) input error, dataType now only support half or float.", dataTypeSize);
+        "dataTypeSize(%u) input error, dataType now only supports half or float.", dataTypeSize);
 
     std::vector<uint32_t> retVec = GetLastAxisShapeND(srcShape);
     const uint32_t elementNumPerBlk = SOFTMAX_DEFAULT_BLK_SIZE / dataTypeSize;
@@ -442,7 +442,7 @@ uint32_t GetSoftMaxGradMaxTmpSize(
         inputSize > 0, return 0, "input srcShape size must be greater than 0. Current inputSize=%u.", inputSize);
     ASCENDC_HOST_ASSERT(
         (dataTypeSize != 0) && (dataTypeSize == SOFTMAX_HALF_SIZE || dataTypeSize == SOFTMAX_FLOAT_SIZE), return 0,
-        "dataTypeSize input error, dataType now only support half or float. Current dataTypeSize=%u.", dataTypeSize);
+        "dataTypeSize input error, dataType now only supports half or float. Current dataTypeSize=%u.", dataTypeSize);
 
     std::vector<uint32_t> retVec = GetLastAxisShapeND(srcShape);
     const uint32_t srcM = retVec[0];
@@ -534,7 +534,7 @@ void SoftMaxGradTilingFunc(
         inputSize > 0, return, "input srcShape size must be greater than 0. Current inputSize=%u.", inputSize);
     ASCENDC_HOST_ASSERT(
         (dataTypeSize != 0) && (dataTypeSize == SOFTMAX_HALF_SIZE || dataTypeSize == SOFTMAX_FLOAT_SIZE), return,
-        "dataTypeSize input error, dataType now only support half or float. Current dataTypeSize=%u.", dataTypeSize);
+        "dataTypeSize input error, dataType now only supports half or float. Current dataTypeSize=%u.", dataTypeSize);
 
     std::vector<uint32_t> retVec = GetLastAxisShapeND(srcShape);
     const uint32_t elementNumPerBlk = SOFTMAX_DEFAULT_BLK_SIZE / dataTypeSize;
@@ -640,10 +640,12 @@ uint32_t GetSoftMaxFlashV2MaxTmpSize(
         inputSize > 0, return 0, "input srcShape size must be greater than 0. Current inputSize=%u.", inputSize);
     ASCENDC_HOST_ASSERT(
         (dataTypeSize1 != 0) && (dataTypeSize1 == SOFTMAX_HALF_SIZE || dataTypeSize1 == SOFTMAX_FLOAT_SIZE), return 0,
-        "dataTypeSize1 input error, dataType now only support half or float. Current dataTypeSize1=%u.", dataTypeSize1);
+        "dataTypeSize1 input error, dataType now only supports half or float. Current dataTypeSize1=%u.",
+        dataTypeSize1);
     ASCENDC_HOST_ASSERT(
         (dataTypeSize2 != 0) && (dataTypeSize2 == SOFTMAX_HALF_SIZE || dataTypeSize2 == SOFTMAX_FLOAT_SIZE), return 0,
-        "dataTypeSize2 input error, dataType now only support half or float. Current dataTypeSize2=%u.", dataTypeSize2);
+        "dataTypeSize2 input error, dataType now only supports half or float. Current dataTypeSize2=%u.",
+        dataTypeSize2);
 
     std::vector<uint32_t> retVec = GetLastAxisShapeND(srcShape);
     uint32_t srcM = retVec[0];
@@ -911,7 +913,7 @@ void SoftMaxFlashV2TilingFunc(
         ASCENDC_HOST_ASSERT(
             (softmaxFlashTiling.get_reduceM() % (SOFTMAX_DEFAULT_BLK_SIZE / dataTypeSize1) == 0), return,
             "When dataTypeSize1(%u) is float(or half), softmaxFlashTiling.reduceM(%u) must be a multiple of 8(or 16), "
-            "Adjust the input parameter -> localWorkSpaceSize.\n",
+            "Adjust the input parameter -> localWorkSpaceSize.",
             dataTypeSize1, softmaxFlashTiling.get_reduceM());
     }
 }

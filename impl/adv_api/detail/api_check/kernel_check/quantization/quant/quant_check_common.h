@@ -101,7 +101,7 @@ private:
         ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[AscendQuant] The result of scaleCount * sizeof(T) is %u, should be an integer multiple of 32.",
+                "[AscendQuant] The result of scaleCount * sizeof(T) is %zu, should be an integer multiple of 32 bytes.",
                 scaleCount * sizeof(T));
         });
         ans = config.scaleCount == 0 || config.calcCount % config.scaleCount == 0;
@@ -115,7 +115,7 @@ private:
         ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[AscendQuant] The result of config.scaleCount * sizeof(T) is %u, should be an integer multiple of 32.",
+                "[AscendQuant] The result of config.scaleCount * sizeof(T) is %zu, must be 32-byte aligned.",
                 config.scaleCount * sizeof(T));
         });
     }
@@ -213,7 +213,7 @@ private:
         ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[AscendQuant] The result of scaleCount * sizeof(T) is %lu, should be an integer multiple of 32.",
+                "[AscendQuant] The result of scaleCount * sizeof(T) is %zu, should be an integer multiple of 32 bytes.",
                 scaleCount * sizeof(T));
         });
         ans = scaleCount == offsetCount;
@@ -233,8 +233,8 @@ private:
         ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[AscendQuant] The result of config.scaleCount * sizeof(T) is %lu, should be an integer multiple of "
-                "32.",
+                "[AscendQuant] The result of config.scaleCount * sizeof(T) is %zu, should be an integer multiple of "
+                "32 bytes.",
                 config.scaleCount * sizeof(T));
         });
         ans = config.scaleCount == config.offsetCount;

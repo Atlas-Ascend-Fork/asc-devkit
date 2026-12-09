@@ -236,7 +236,10 @@ bool Conv3DBpInputTiling::CheckInputParam()
 
     OP_TILING_CHECK(
         !CheckCalPads() || !CheckAttrs() || !CheckPadRange() || !CheckOutputHeight(),
-        TILING_LOG_ERROR("Parameters are invalid."), return false);
+        TILING_LOG_ERROR(
+            "Invalid padding, convolution attributes, pad range or output height (strideH=%ld, strideW=%ld).",
+            attrInfo.strideH, attrInfo.strideW),
+        return false);
     return true;
 }
 
@@ -849,8 +852,10 @@ bool Conv3DBpInputTiling::MultiCoreSplitMN()
                 static_cast<unsigned long long>(requiredL1Bytes), static_cast<unsigned long long>(L1_SIZE));
         } else {
             TILING_LOG_ERROR(
-                "Invalid L1 tiling: stepKa=%u, stepKb=%u, baseK=%u, lenHkWkC0=%llu.", tilingParams.stepKa,
-                tilingParams.stepKb, tilingParams.baseK, static_cast<unsigned long long>(lenHkWkC0_));
+                "Invalid L1 tiling: stepKa=%u, stepKb=%u, baseK=%u, lenHkWkC0=%llu. "
+                "lenHkWkC0 and stepKb * baseK must be nonzero; both K steps must align to lenHkWkC0.",
+                tilingParams.stepKa, tilingParams.stepKb, tilingParams.baseK,
+                static_cast<unsigned long long>(lenHkWkC0_));
         }
         return false;
     }

@@ -934,7 +934,9 @@ __aicore__ inline LocalTensor<T> GetBroadcastIndexBuffer(const LocalTensor<uint8
     constexpr uint32_t indexVectors = sizeof(T) == sizeof(uint8_t) ? byteIndexVectors : 1;
     constexpr uint32_t requiredBytes = indexVectors * GetVecLen();
     ASCENDC_ASSERT((tmpBuffer.GetSize() >= requiredBytes), {
-        KERNEL_LOG(KERNEL_ERROR, "Broadcast temporary buffer must contain at least %u bytes.", requiredBytes);
+        KERNEL_LOG(
+            KERNEL_ERROR, "Broadcast temporary buffer size is %u, which must contain at least %u bytes",
+            tmpBuffer.GetSize(), requiredBytes);
     });
     CheckTensorPos<uint8_t>(tmpBuffer, Hardware::UB, "sharedTmpBuffer", "VECIN/VECCALC/VECOUT", "Broadcast");
     return tmpBuffer.template ReinterpretCast<T>();

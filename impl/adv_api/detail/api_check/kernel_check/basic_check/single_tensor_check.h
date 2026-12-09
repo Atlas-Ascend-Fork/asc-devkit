@@ -138,8 +138,8 @@ private:
             KERNEL_LOG(
                 KERNEL_ERROR,
                 "[%s] Failed to check tensor size of %s, current tensor size is %u, should be greater than 0 and "
-                "less than the hardware memory size.",
-                apiName, tensorInfo, size);
+                "less than %u.",
+                apiName, tensorInfo, size, ubSize);
         });
 
         if constexpr (HighLevelAPIParametersPrint) {

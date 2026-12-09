@@ -107,7 +107,8 @@ void GetLayerNormGradBetaMaxMinTmpSize(
 {
     CheckLayerNormGradBetaHostCommon("LayerNormGradBeta", "GetLayerNormGradBetaMaxMinTmpSize", srcShape, typeSize);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() > LAYERNORM_GRAD_BETA_INDEX_HLENGTH, return, "srcShape must have at least 3 dims.");
+        srcShape.GetDimNum() > LAYERNORM_GRAD_BETA_INDEX_HLENGTH, return, "srcShape dims is %zu, must be at least 3.",
+        static_cast<size_t>(srcShape.GetDimNum()));
     maxValue = GetLayerNormGradBetaMaxTmpSize(srcShape, typeSize, isReuseSource);
     minValue = GetLayerNormGradBetaMinTmpSize(srcShape, typeSize, isReuseSource);
 }

@@ -13,7 +13,9 @@
  * \brief
  */
 
+#include <cinttypes>
 #include <cstdint>
+#include <limits>
 #include "../../detail/host_log.h"
 #include "conv3d_tiling_algorithm.h"
 
@@ -150,7 +152,11 @@ int64_t Conv3dTilingAlgorithm::InitCalcL1Params()
             this->fMapDTypeSize !=
         (tilingIns_->shapeInfo.singlekD * tilingIns_->shapeCalc.singleCi1 * hiL1FullLoad * tilingIns_->shapeInfo.orgWi *
          tilingIns_->cubeInfo.k0)) {
-        TILING_LOG_ERROR("input size in l1 is overflow uint64, initcalc l1 params failed!");
+        TILING_LOG_ERROR(
+            "Input size in L1 (%" PRId64 " * %" PRIu64 " * %" PRIu64 " * %" PRId64 " * %u * %" PRIu64
+            " bytes) exceeds the uint64 limit of %" PRIu64 " bytes. Failed to initialize L1 parameters.",
+            tilingIns_->shapeInfo.singlekD, tilingIns_->shapeCalc.singleCi1, hiL1FullLoad, tilingIns_->shapeInfo.orgWi,
+            tilingIns_->cubeInfo.k0, this->fMapDTypeSize, std::numeric_limits<uint64_t>::max());
         return -1;
     }
     this->l1TilingCalc.inputFullLoadL1Size = tilingIns_->shapeInfo.singlekD * tilingIns_->shapeCalc.singleCi1 *
@@ -161,7 +167,12 @@ int64_t Conv3dTilingAlgorithm::InitCalcL1Params()
             weightDTypeSize !=
         (tilingIns_->shapeInfo.singlekD * tilingIns_->shapeCalc.singleCi1 * this->l1TilingCalc.ci0HkWk *
          tilingIns_->shapeCalc.singleCo1 * tilingIns_->cubeInfo.n0)) {
-        TILING_LOG_ERROR("weight size in l1 is overflow uint64, initcalc l1 params failed!");
+        TILING_LOG_ERROR(
+            "Weight size in L1 (%" PRId64 " * %" PRIu64 " * %" PRIu64 " * %" PRIu64 " * %u * %" PRIu64
+            " bytes) exceeds the uint64 limit of %" PRIu64 " bytes. Failed to initialize L1 parameters.",
+            tilingIns_->shapeInfo.singlekD, tilingIns_->shapeCalc.singleCi1, this->l1TilingCalc.ci0HkWk,
+            tilingIns_->shapeCalc.singleCo1, tilingIns_->cubeInfo.n0, this->weightDTypeSize,
+            std::numeric_limits<uint64_t>::max());
         return -1;
     }
     this->l1TilingCalc.weightFullLoadL1Size = tilingIns_->shapeInfo.singlekD * tilingIns_->shapeCalc.singleCi1 *

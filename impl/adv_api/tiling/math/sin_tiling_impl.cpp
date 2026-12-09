@@ -90,7 +90,8 @@ void GetSinTmpBufferFactorSize(
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003 ||
          npuArch == NpuArch::DAV_5102 || npuArch == NpuArch::DAV_5162),
-        return, "Unsupported NpuArch of Cos API.");
+        return, "Unsupported NpuArch %d of Sin API, supported archs: DAV_3510, DAV_9201, DAV_3003, DAV_5102, DAV_5162.",
+        static_cast<int>(npuArch));
     if (config.algo == SinAlgo::POLYNOMIAL_APPROXIMATION) {
         extraBuf = 0;
         maxLiveNodeCount = 0;
@@ -119,7 +120,8 @@ void GetSinMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003 ||
          npuArch == NpuArch::DAV_5102 || npuArch == NpuArch::DAV_5162),
-        return, "Unsupported NpuArch of Cos API.");
+        return, "Unsupported NpuArch %d of Sin API, supported archs: DAV_3510, DAV_9201, DAV_3003, DAV_5102, DAV_5162.",
+        static_cast<int>(npuArch));
 
     if (config.algo == SinAlgo::POLYNOMIAL_APPROXIMATION) {
         maxValue = 0;

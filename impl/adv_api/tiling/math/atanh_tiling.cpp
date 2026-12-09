@@ -39,7 +39,7 @@ void GetAtanhMaxMinTmpSize(
 {
     (void)isReuseSource;
     const uint32_t inputSize = srcShape.GetShapeSize();
-    ASCENDC_HOST_ASSERT(inputSize > 0, return, "Input Shape size must be greater than 0.");
+    ASCENDC_HOST_ASSERT(inputSize > 0, return, "Input Shape size %u must be greater than 0.", inputSize);
 
     minValue = GetAtanhMinTmpSize(typeSize);
     maxValue = GetAtanhMaxTmpSize(inputSize, typeSize);

@@ -55,7 +55,7 @@ private:
         });
         ASCENDC_ASSERT((cumSumInfo.outter > 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[CumSum] The cumSumInfo.inner parameter is %u, should be larger than 0.",
+                KERNEL_ERROR, "[CumSum] The cumSumInfo.outter parameter is %u, should be larger than 0.",
                 cumSumInfo.outter);
         });
         ASCENDC_ASSERT(((cumSumInfo.inner * sizeof(T) % ONE_BLK_SIZE == 0) || HighLevelAPIParametersPrint), {

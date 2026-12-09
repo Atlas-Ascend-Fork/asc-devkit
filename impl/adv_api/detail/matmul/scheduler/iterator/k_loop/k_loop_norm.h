@@ -62,13 +62,23 @@ public:
                 if (MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetDepthA1() <
                     kIter_ * MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetStepM()) {
                     // k not full load && tiling_.GetDepthA1() == 1
-                    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Unsupported k not full load."); });
+                    ASCENDC_ASSERT((false), {
+                        KERNEL_LOG(
+                            KERNEL_ERROR, "DepthA1 (%d) must be at least kIter (%d) times stepM (%d).",
+                            MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetDepthA1(), kIter_,
+                            MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetStepM());
+                    });
                 }
             } else {
                 if (MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetDepthB1() <
                     kIter_ * MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetStepN()) {
                     // k not full load && tiling_.GetDepthB1() == 1
-                    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Unsupported k not full load."); });
+                    ASCENDC_ASSERT((false), {
+                        KERNEL_LOG(
+                            KERNEL_ERROR, "DepthB1 (%d) must be at least kIter (%d) times stepN (%d).",
+                            MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetDepthB1(), kIter_,
+                            MATMUL_MODULE(MatmulShapeTiling)->GetTiling().GetStepN());
+                    });
                 }
             }
         }

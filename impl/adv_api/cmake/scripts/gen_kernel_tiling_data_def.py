@@ -10,6 +10,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 
+import logging
 import sys
 import os
 import re
@@ -58,9 +59,9 @@ def gen_tiling(tiling_header_file):
     single_tiling_source = ""
     single_legacy_tiling_export = ""
     if not os.path.exists(tiling_header_file):
-        print("warning: no userdef tiling header file: ", tiling_header_file)
+        logging.warning("Missing user-defined tiling header: %s", tiling_header_file)
         return single_tiling_source
-    print("generate tiling def header file: ", tiling_header_file)
+    logging.info("Generating tiling definition header: %s", tiling_header_file)
     pattern = re.compile(r"[(](.*)[)]", re.S)
 
     def parse_legacy_tiling(struct_def):
@@ -98,6 +99,7 @@ def gen_tiling(tiling_header_file):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     if len(sys.argv) <= 2:
         raise RuntimeError("arguments must greater than 2")
     res = """#ifndef __TIKCFW_KERNEL_TILING_H_
@@ -111,7 +113,7 @@ if __name__ == "__main__":
 """
     res += "namespace AscendC {\nnamespace tiling {\n"
 
-    print("[LOG]:  ", sys.argv[1], sys.argv[2])
+    logging.info("Generating tiling definitions: %s %s", sys.argv[1], sys.argv[2])
     file_set = set()
     get_tilingdata_list(sys.argv[1], file_set)
     file_list = sorted(file_set)

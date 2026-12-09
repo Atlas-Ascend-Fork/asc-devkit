@@ -553,7 +553,9 @@ __aicore__ inline void AscendQuantImpl(
             KERNEL_ERROR, "calCount is %u, which must be an integer multiple of 32 and scaleCount %u", calCount,
             scaleCount);
     });
-    ASCENDC_ASSERT((scaleCount == offsetCount), { KERNEL_LOG(KERNEL_ERROR, "scaleCount equal to offsetCount!"); });
+    ASCENDC_ASSERT((scaleCount == offsetCount), {
+        KERNEL_LOG(KERNEL_ERROR, "scaleCount (%u) must be equal to offsetCount (%u)", scaleCount, offsetCount);
+    });
     const uint32_t rowNum = calCount / scaleCount;
     QuantPerchannelForB8<dstT, srcT>(
         dstTensor, srcTensor, scaleTensor, offsetTensor, scaleCount,

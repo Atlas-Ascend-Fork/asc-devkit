@@ -85,7 +85,9 @@ void GetPadMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(typeSize > 0, return, "The parameter typeSize is %u, must be greater than 0.", typeSize);
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
-    ASCENDC_HOST_ASSERT(shapeDims.size() >= PAD_DIM_TWO, return, "srcShape must have at least 2 dims.");
+    ASCENDC_HOST_ASSERT(
+        shapeDims.size() >= PAD_DIM_TWO, return, "srcShape has %zu dims, must have at least 2 dims.",
+        static_cast<size_t>(shapeDims.size()));
     uint32_t srcHeight = shapeDims[0];
     uint32_t srcWidth = shapeDims[1];
 
@@ -104,8 +106,12 @@ void PadTilingFunc(
     // common
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     std::vector<int64_t> oriShapeDims = oriSrcShape.GetDims();
-    ASCENDC_HOST_ASSERT(shapeDims.size() >= PAD_DIM_TWO, return, "srcShape must have at least 2 dims.");
-    ASCENDC_HOST_ASSERT(oriShapeDims.size() >= PAD_DIM_TWO, return, "oriSrcShape must have at least 2 dims.");
+    ASCENDC_HOST_ASSERT(
+        shapeDims.size() >= PAD_DIM_TWO, return, "srcShape has %zu dims, must have at least 2 dims.",
+        static_cast<size_t>(shapeDims.size()));
+    ASCENDC_HOST_ASSERT(
+        oriShapeDims.size() >= PAD_DIM_TWO, return, "oriSrcShape has %zu dims, must have at least 2 dims.",
+        static_cast<size_t>(oriShapeDims.size()));
 
     uint32_t srcHeight = shapeDims[0];
     uint32_t srcWidth = shapeDims[1];
@@ -199,7 +205,9 @@ void GetUnPadMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(typeSize > 0, return, "The parameter typeSize is %u, must be greater than 0.", typeSize);
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
-    ASCENDC_HOST_ASSERT(shapeDims.size() >= PAD_DIM_TWO, return, "srcShape must have at least 2 dims.");
+    ASCENDC_HOST_ASSERT(
+        shapeDims.size() >= PAD_DIM_TWO, return, "srcShape has %zu dims, must have at least 2 dims.",
+        static_cast<size_t>(shapeDims.size()));
     uint32_t srcHeight = shapeDims[0];
     uint32_t srcWidth = shapeDims[1];
 
@@ -224,7 +232,9 @@ void UnPadTilingFunc(
     ASCENDC_HOST_ASSERT(typeSize > 0, return, "The parameter typeSize is %u, must be greater than 0.", typeSize);
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
-    ASCENDC_HOST_ASSERT(shapeDims.size() >= PAD_DIM_TWO, return, "srcShape must have at least 2 dims.");
+    ASCENDC_HOST_ASSERT(
+        shapeDims.size() >= PAD_DIM_TWO, return, "srcShape has %zu dims, must have at least 2 dims.",
+        static_cast<size_t>(shapeDims.size()));
 
     uint32_t srcHeight = shapeDims[0];
     uint32_t srcWidth = shapeDims[1];

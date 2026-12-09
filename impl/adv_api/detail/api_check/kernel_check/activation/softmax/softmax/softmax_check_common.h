@@ -93,7 +93,7 @@ private:
             KERNEL_LOG(
                 KERNEL_WARN,
                 "[SoftMax] The config.isCheckTiling is %d, config.oriSrcM is %u, "
-                "config.oriSrcK is %u, should remain at the default value in this device.",
+                "config.oriSrcK is %u, expected isCheckTiling=true, oriSrcM=0, oriSrcK=0 in this device.",
                 config.isCheckTiling, config.oriSrcM, config.oriSrcK);
         });
 #endif
@@ -223,7 +223,7 @@ private:
             KERNEL_LOG(
                 KERNEL_WARN,
                 "[SoftMax] The config.isCheckTiling is %d, config.oriSrcM is %u, "
-                "config.oriSrcK is %u, should remain at the default value in this device.",
+                "config.oriSrcK is %u, expected isCheckTiling=true, oriSrcM=0, oriSrcK=0 in this device.",
                 config.isCheckTiling, config.oriSrcM, config.oriSrcK);
         });
 #endif

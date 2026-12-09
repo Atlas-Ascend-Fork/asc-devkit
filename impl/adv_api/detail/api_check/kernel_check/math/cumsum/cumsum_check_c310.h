@@ -49,7 +49,11 @@ private:
         const LocalTensor<uint8_t>& sharedTmpBuffer, const CumSumInfo& cumSumInfo)
     {
         ASCENDC_ASSERT((cumSumInfo.inner > 0 && (cumSumInfo.inner * sizeof(T) % ONE_BLK_SIZE == 0)), {
-            KERNEL_LOG(KERNEL_ERROR, "inner is %u, is not 32B aligned.", cumSumInfo.inner);
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "inner is %u and inner * sizeof(T) is %llu bytes. "
+                "inner must be greater than 0 and inner * sizeof(T) must be 32B aligned.",
+                cumSumInfo.inner, static_cast<unsigned long long>(cumSumInfo.inner) * sizeof(T));
         });
         ASCENDC_ASSERT((srcTensor.GetSize() >= (cumSumInfo.inner * cumSumInfo.outter)), {
             KERNEL_LOG(

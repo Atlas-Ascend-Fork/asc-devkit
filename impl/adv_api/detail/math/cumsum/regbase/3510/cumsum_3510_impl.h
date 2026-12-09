@@ -142,7 +142,7 @@ __aicore__ inline void CumSumFirstDim(
 #if ASCENDC_CPU_DEBUG
     ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "tmpBufferSize (%u) must be at least minTmpBufferSize (%u).", tmpBufferSize,
+            KERNEL_ERROR, "tmpBufferSize (%u bytes) must be at least minTmpBufferSize (%u bytes).", tmpBufferSize,
             minTmpBufferSize);
     });
 #endif
@@ -181,7 +181,7 @@ __aicore__ inline void CumSumImpl(
 #if ASCENDC_CPU_DEBUG
         ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
             KERNEL_LOG(
-                KERNEL_ERROR, "tmpBufferSize (%u) must be at least minTmpBufferSize (%u).", tmpBufferSize,
+                KERNEL_ERROR, "tmpBufferSize (%u bytes) must be at least minTmpBufferSize (%u bytes).", tmpBufferSize,
                 minTmpBufferSize);
         });
 #endif

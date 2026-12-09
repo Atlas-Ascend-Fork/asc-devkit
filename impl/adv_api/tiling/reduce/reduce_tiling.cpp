@@ -297,7 +297,8 @@ void GetReduceAllMaxMinTmpSize(
 {
     ASCENDC_HOST_ASSERT(
         (dataType == ge::DT_FLOAT || dataType == ge::DT_UINT8), return,
-        "[ReduceAll][GetReduceAllMaxMinTmpSize] it only supports float and uint8 type on this platform.");
+        "[ReduceAll][GetReduceAllMaxMinTmpSize] dataType=%d, it only supports float and uint8 type on this platform.",
+        static_cast<int>(dataType));
     if (dataType == ge::DT_UINT8) {
         GetReduceAnyAllCommonTmpSize(
             srcShape, pattern, isSrcInnerPad, isReuseSource, maxValue, minValue, "ReduceAll",

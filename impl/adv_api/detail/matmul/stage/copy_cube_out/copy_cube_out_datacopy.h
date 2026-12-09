@@ -93,7 +93,11 @@ private:
             CopyOutNZ2NZ<enSequentialWrite>(
                 dst, co1Local, curRow, curCol, baseHeight, baseWidth, baseBlockHeight, baseBlockWidth);
         } else {
-            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Copy: unsupported Matmul format type."); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "Unsupported C format %d for copy-out; expected ND, ND_ALIGN or NZ.",
+                    static_cast<int>(C_TYPE::format));
+            });
         }
     }
 
@@ -109,7 +113,11 @@ private:
             CopyOutNZ2NZ<enSequentialWrite>(
                 dst, co2Local, co1Local, curRow, curCol, baseHeight, baseWidth, baseBlockHeight, baseBlockWidth);
         } else {
-            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Copy: unsupported Matmul format type."); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "Unsupported C format %d for copy-out; expected ND, ND_ALIGN or NZ.",
+                    static_cast<int>(C_TYPE::format));
+            });
         }
     }
 
@@ -201,7 +209,7 @@ private:
             }
         } else {
             ASCENDC_ASSERT((!IsSameType<DstT, int8_t>::value && !IsSameType<DstT, uint8_t>::value), {
-                KERNEL_LOG(KERNEL_ERROR, "Data format should be NZ if GetTensorC to UB when output is int8_t.");
+                KERNEL_LOG(KERNEL_ERROR, "GetTensorC to UB requires NZ format for int8 or uint8 output.");
             });
 
             LocalTensor<DstT> trans = MATMUL_MODULE(LocalWorkspace)->GetTempWorkspace();

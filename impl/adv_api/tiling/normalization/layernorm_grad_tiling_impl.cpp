@@ -109,7 +109,8 @@ void GetLayerNormGradMaxMinTmpSize(
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     CheckSrcShape(shapeDims);
     ASCENDC_HOST_ASSERT(
-        shapeDims.size() >= LAYERNORM_GRAD_SRC_DIM_NUM - 1, return, "srcShape must have at least 3 dims.");
+        shapeDims.size() >= LAYERNORM_GRAD_SRC_DIM_NUM - 1, return, "srcShape dims is %zu, must be at least 3.",
+        static_cast<size_t>(shapeDims.size()));
     uint32_t bLength = shapeDims[0];
     uint32_t sLength = shapeDims[1];
     uint32_t hLength = shapeDims[2];
@@ -154,7 +155,9 @@ void GetLayerNormGradNDTilingInfo(
     CheckLayerNormGradHostCommon("LayerNormGrad", "GetLayerNormGradNDTilingInfo", srcShape, typeSize);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     CheckSrcShape(shapeDims);
-    ASCENDC_HOST_ASSERT(shapeDims.size() >= LAYERNORM_GRAD_SRC_DIM_NUM, return, "srcShape must have at least 4 dims.");
+    ASCENDC_HOST_ASSERT(
+        shapeDims.size() >= LAYERNORM_GRAD_SRC_DIM_NUM, return, "srcShape dims is %zu, must be at least 4.",
+        static_cast<size_t>(shapeDims.size()));
     uint32_t bLength = shapeDims[0];
     uint32_t sLength = shapeDims[1];
     uint32_t hLength = shapeDims[2];

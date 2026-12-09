@@ -42,7 +42,8 @@ TEST_F(TestMatmulAPITiling, TestMatmulApiTilingMultiCoreNZINOUT)
     tilingApi.SetBufferSpace(-1, -1, -1);
 
     int64_t res = tilingApi.GetTiling(tilingData);
-    EXPECT_EQ(res, 0);
+    ASSERT_EQ(res, 0);
+    EXPECT_NO_THROW(tilingApi.PrintTilingData());
 
     int32_t shapeM = 1;
     int32_t shapeN = 1;

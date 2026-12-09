@@ -83,10 +83,11 @@ void GetBroadCastMaxMinTmpSizeRegbase(
     maxValue = 0;
     ASCENDC_HOST_ASSERT(
         typeSize == sizeof(uint8_t) || typeSize == sizeof(uint16_t) || typeSize == sizeof(uint32_t), return,
-        "Broadcast typeSize must be 1, 2 or 4.");
+        "Broadcast typeSize=%u is unsupported, must be 1, 2 or 4.", typeSize);
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() == 1 || srcShape.GetDimNum() == CAST_DIM_TWO, return,
-        "Broadcast temporary size query only supports one or two dimensions.");
+        "Broadcast temporary size query only supports 1 or 2 dims, current dims=%zu.",
+        static_cast<size_t>(srcShape.GetDimNum()));
     if (srcShape.GetShapeSize() == dstShape.GetShapeSize() || srcShape.GetShapeSize() == 1) {
         return;
     }

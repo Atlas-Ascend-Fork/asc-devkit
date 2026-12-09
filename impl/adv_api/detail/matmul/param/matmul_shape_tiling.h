@@ -135,7 +135,9 @@ private:
             ASCENDC_ASSERT(tiling_.GetTransLength() * 4 <= UBSize_, {
                 KERNEL_LOG(
                     KERNEL_ERROR,
-                    "When enableUBReuse is false, tiling_.GetTransLength() * 4 should be less than UB size");
+                    "tiling_.GetTransLength() * 4 is %llu bytes, which should be no larger than UB size %llu bytes",
+                    static_cast<unsigned long long>(tiling_.GetTransLength()) * 4,
+                    static_cast<unsigned long long>(UBSize_));
             });
         }
 #endif
@@ -198,8 +200,10 @@ private:
             });
         ASCENDC_ASSERT((tiling_.GetBaseM() * tiling_.GetBaseN() * sizeof(L0cT) * l0CUseSizeFactor <= L0CSize_), {
             KERNEL_LOG(
-                KERNEL_ERROR, "baseM * baseN is %d , which should be no larger than L0CSize_ %d.",
-                tiling_.GetBaseM() * tiling_.GetBaseN() * sizeof(L0cT) * l0CUseSizeFactor, L0CSize_);
+                KERNEL_ERROR, "required L0C size is %llu bytes, which should be no larger than L0CSize_ %llu bytes",
+                static_cast<unsigned long long>(
+                    tiling_.GetBaseM() * tiling_.GetBaseN() * sizeof(L0cT) * l0CUseSizeFactor),
+                static_cast<unsigned long long>(L0CSize_));
         });
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 2201 || (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201))
         if constexpr ((DoMatmulNorm(MM_CFG) || DoMatmulMDL(MM_CFG)) && ToMatmulConfig(MM_CFG).isA2B2Shared) {
@@ -208,9 +212,7 @@ private:
                  L0ASize_ / Impl::DB_FACTOR),
                 {
                     KERNEL_LOG(
-                        KERNEL_ERROR,
-                        "baseM * baseK is %d , which should be no larger than A2 Size / 2 when isA2B2Shared is enable "
-                        "%d.",
+                        KERNEL_ERROR, "current A2 usage is %d bytes, should be no larger than A2 Size / 2 (%d bytes)",
                         tiling_.GetBaseM() * tiling_.GetBaseK() * AscendC::GetBitSize<SrcT>() / ONE_BYTE_BIT_SIZE,
                         L0ASize_ / Impl::DB_FACTOR);
                 });
@@ -219,9 +221,7 @@ private:
                  L0BSize_ / Impl::DB_FACTOR),
                 {
                     KERNEL_LOG(
-                        KERNEL_ERROR,
-                        "baseN * baseK is %d , which should be no larger than B2 Size / 2 when isA2B2Shared is enable "
-                        "%d.",
+                        KERNEL_ERROR, "current B2 usage is %d bytes, should be no larger than B2 Size / 2 (%d bytes)",
                         tiling_.GetBaseN() * tiling_.GetBaseK() * AscendC::GetBitSize<SrcT>() / ONE_BYTE_BIT_SIZE,
                         L0BSize_ / Impl::DB_FACTOR);
                 });
@@ -233,24 +233,26 @@ private:
                  L0ASize_ / HALF_FACTOR),
                 {
                     KERNEL_LOG(
-                        KERNEL_ERROR,
-                        "baseM is %d , baseK is %d, baseM * baseK should be less than half l0a when in mode 1.",
-                        tiling_.GetBaseM(), tiling_.GetBaseK());
+                        KERNEL_ERROR, "Mode 1 requires %llu bytes, half of L0A provides %llu bytes.",
+                        static_cast<unsigned long long>(
+                            tiling_.GetBaseM() * tiling_.GetBaseK() * AscendC::GetBitSize<SrcT>() / ONE_BYTE_BIT_SIZE),
+                        static_cast<unsigned long long>(L0ASize_ / HALF_FACTOR));
                 });
             ASCENDC_ASSERT(
                 (tiling_.GetBaseN() * tiling_.GetBaseK() * AscendC::GetBitSize<SrcT>() / ONE_BYTE_BIT_SIZE <=
                  L0BSize_ / HALF_FACTOR),
                 {
                     KERNEL_LOG(
-                        KERNEL_ERROR,
-                        "baseN is %d , baseK is %d, baseN * baseK should be less than half l0b when in mode 1.",
-                        tiling_.GetBaseN(), tiling_.GetBaseK());
+                        KERNEL_ERROR, "Mode 1 requires %llu bytes, half of L0B provides %llu bytes.",
+                        static_cast<unsigned long long>(
+                            tiling_.GetBaseN() * tiling_.GetBaseK() * AscendC::GetBitSize<SrcT>() / ONE_BYTE_BIT_SIZE),
+                        static_cast<unsigned long long>(L0BSize_ / HALF_FACTOR));
                 });
             ASCENDC_ASSERT((tiling_.GetBaseM() * tiling_.GetBaseN() * sizeof(L0cT) <= L0CSize_ / HALF_FACTOR), {
                 KERNEL_LOG(
-                    KERNEL_ERROR,
-                    "baseM is %d , baseN is %d, baseM * baseN should be less than half l0c when in mode 1.",
-                    tiling_.GetBaseM(), tiling_.GetBaseN());
+                    KERNEL_ERROR, "Mode 1 requires %llu bytes, half of L0C provides %llu bytes.",
+                    static_cast<unsigned long long>(tiling_.GetBaseM() * tiling_.GetBaseN() * sizeof(L0cT)),
+                    static_cast<unsigned long long>(L0CSize_ / HALF_FACTOR));
             });
         }
     }
@@ -268,19 +270,20 @@ private:
              L0ASize_),
             {
                 KERNEL_LOG(
-                    KERNEL_ERROR,
-                    "baseM * baseK * l0ABUseSizeFactor is %d , which should be no larger than L0ASize_ %d",
-                    tiling_.GetBaseM() * tiling_.GetBaseK() * AscendC::GetBitSize<SrcT>() / ONE_BYTE_BIT_SIZE *
-                        l0ABUseSizeFactor,
-                    L0ASize_);
+                    KERNEL_ERROR, "Required size %llu bytes exceeds L0A capacity %llu bytes.",
+                    static_cast<unsigned long long>(
+                        tiling_.GetBaseM() * tiling_.GetBaseK() * AscendC::GetBitSize<SrcT>() / ONE_BYTE_BIT_SIZE *
+                        l0ABUseSizeFactor),
+                    static_cast<unsigned long long>(L0ASize_));
             });
         // scaleA  < l0aMxSize;
         ASCENDC_ASSERT(
             ((tiling_.GetBaseM() * tiling_.GetBaseK() / 32 * sizeof(fp8_e8m0_t) * l0ABUseSizeFactor) <= L0AMxSize_), {
                 KERNEL_LOG(
-                    KERNEL_ERROR,
-                    "baseM * baseK * l0ABUseSizeFactor / 32 is %d , which should be no larger than L0AMxSize_ %d",
-                    tiling_.GetBaseM() * tiling_.GetBaseK() / 32 * sizeof(fp8_e8m0_t) * l0ABUseSizeFactor, L0AMxSize_);
+                    KERNEL_ERROR, "Required size %llu bytes exceeds L0A MX capacity %llu bytes.",
+                    static_cast<unsigned long long>(
+                        tiling_.GetBaseM() * tiling_.GetBaseK() / 32 * sizeof(fp8_e8m0_t) * l0ABUseSizeFactor),
+                    static_cast<unsigned long long>(L0AMxSize_));
             });
         // B  < l0bSize;
         ASCENDC_ASSERT(
@@ -289,25 +292,28 @@ private:
              L0BSize_),
             {
                 KERNEL_LOG(
-                    KERNEL_ERROR,
-                    "baseN * baseK * l0ABUseSizeFactor is %d , which should be no larger than L0BSize_ %d",
-                    tiling_.GetBaseN() * tiling_.GetBaseK() * AscendC::GetBitSize<SrcT>() / ONE_BYTE_BIT_SIZE *
-                        l0ABUseSizeFactor,
-                    L0BSize_);
+                    KERNEL_ERROR, "Required size %llu bytes exceeds L0B capacity %llu bytes.",
+                    static_cast<unsigned long long>(
+                        tiling_.GetBaseN() * tiling_.GetBaseK() * AscendC::GetBitSize<SrcT>() / ONE_BYTE_BIT_SIZE *
+                        l0ABUseSizeFactor),
+                    static_cast<unsigned long long>(L0BSize_));
             });
         // scaleB  < l0bMxSize;
         ASCENDC_ASSERT(
             (tiling_.GetBaseN() * tiling_.GetBaseK() / 32 * sizeof(fp8_e8m0_t) * l0ABUseSizeFactor <= L0BMxSize_), {
                 KERNEL_LOG(
-                    KERNEL_ERROR,
-                    "baseN * baseK * l0ABUseSizeFactor / 32 is %d , which should be no larger than L0BMxSize_ %d",
-                    tiling_.GetBaseN() * tiling_.GetBaseK() / 32 * sizeof(fp8_e8m0_t) * l0ABUseSizeFactor, L0BMxSize_);
+                    KERNEL_ERROR, "Required size %llu bytes exceeds L0B MX capacity %llu bytes.",
+                    static_cast<unsigned long long>(
+                        tiling_.GetBaseN() * tiling_.GetBaseK() / 32 * sizeof(fp8_e8m0_t) * l0ABUseSizeFactor),
+                    static_cast<unsigned long long>(L0BMxSize_));
             });
         // C  < l0cSize;
         ASCENDC_ASSERT((tiling_.GetBaseM() * tiling_.GetBaseN() * sizeof(L0cT) * l0CUseSizeFactor <= L0CSize_), {
             KERNEL_LOG(
-                KERNEL_ERROR, "baseM * baseN * l0CUseSizeFactor is %d , which should be no larger than L0CSize_ %d",
-                tiling_.GetBaseM() * tiling_.GetBaseN() * sizeof(L0cT) * l0CUseSizeFactor, L0CSize_);
+                KERNEL_ERROR, "Required size %llu bytes exceeds L0C capacity %llu bytes.",
+                static_cast<unsigned long long>(
+                    tiling_.GetBaseM() * tiling_.GetBaseN() * sizeof(L0cT) * l0CUseSizeFactor),
+                static_cast<unsigned long long>(L0CSize_));
         });
 #endif
     }
@@ -342,7 +348,8 @@ private:
             if (tiling_.GetSingleCoreK() / tiling_.GetBaseK() > tiling_.GetStepKb()) {
                 ASCENDC_ASSERT(tiling_.GetStepN() <= 2, {
                     KERNEL_LOG(
-                        KERNEL_ERROR, "In SpecialMDL scene, when k-axis isn't full loaded, stepN should be <= 2.");
+                        KERNEL_ERROR, "stepN=%d must be at most 2 in SpecialMDL when K is not fully loaded.",
+                        tiling_.GetStepN());
                 });
             }
         }
@@ -357,7 +364,8 @@ private:
             // 0x01010101 is scaleFactorM, scaleFactorN, scaleFactorKa, scaleFactorKb min val
             ASCENDC_ASSERT((mxTypePara >= 0x01010101), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "mxTypePara value should be greater than or equal to 0x01010101, current is %d, ",
+                    KERNEL_ERROR,
+                    "mxTypePara value should be at least 0x01010101 (four packed scale factors of 1), current is %d, ",
                     mxTypePara);
             });
         }
@@ -383,8 +391,8 @@ private:
             if constexpr (ToMatmulConfig(MM_CFG).scheduleType == ScheduleType::OUTER_PRODUCT) {
                 ASCENDC_ASSERT(tiling_.GetSingleCoreK() <= tiling_.GetBaseK(), {
                     KERNEL_LOG(
-                        KERNEL_ERROR, "When singleCoreK is larger than baseK, the parameter scheduleType of "
-                                      "MM_CFG should not be OUTER_PRODUCT");
+                        KERNEL_ERROR, "OUTER_PRODUCT requires singleCoreK (%d) to be at most baseK (%d).",
+                        tiling_.GetSingleCoreK(), tiling_.GetBaseK());
                 });
             }
 #endif
@@ -436,8 +444,8 @@ private:
         if constexpr (ToMatmulConfig(MM_CFG).scheduleType == ScheduleType::OUTER_PRODUCT) {
             ASCENDC_ASSERT(tiling_.GetSingleCoreK() <= tiling_.GetBaseK(), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "When singleCoreK is larger than baseK, the parameter scheduleType of "
-                                  "MM_CFG should not be OUTER_PRODUCT");
+                    KERNEL_ERROR, "OUTER_PRODUCT requires singleCoreK (%d) to be at most baseK (%d).",
+                    tiling_.GetSingleCoreK(), tiling_.GetBaseK());
             });
             ASCENDC_ASSERT((ToMatmulConfig(MM_CFG).iterateOrder != IterateOrder::UNDEF), {
                 KERNEL_LOG(
@@ -446,16 +454,16 @@ private:
             if constexpr (ToMatmulConfig(MM_CFG).iterateOrder == IterateOrder::ORDER_M) {
                 ASCENDC_ASSERT((tiling_.GetStepN() > 1), {
                     KERNEL_LOG(
-                        KERNEL_ERROR, "When scheduleType is OUTER_PRODUCT and iterateOrder is ORDER_M, "
-                                      "stepN should be larger than 1");
+                        KERNEL_ERROR, "stepN=%d must be greater than 1 for this OUTER_PRODUCT order.",
+                        tiling_.GetStepN());
                 });
             }
 
             if constexpr (ToMatmulConfig(MM_CFG).iterateOrder == IterateOrder::ORDER_N) {
                 ASCENDC_ASSERT((tiling_.GetStepM() > 1), {
                     KERNEL_LOG(
-                        KERNEL_ERROR, "When scheduleType is OUTER_PRODUCT and iterateOrder is ORDER_N, "
-                                      "stepM should be larger than 1");
+                        KERNEL_ERROR, "stepM=%d must be greater than 1 for this OUTER_PRODUCT order.",
+                        tiling_.GetStepM());
                 });
             }
         }
@@ -467,7 +475,7 @@ private:
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
         if constexpr (ToMatmulConfig(MM_CFG).scheduleType == ScheduleType::OUTER_PRODUCT) {
             ASCENDC_ASSERT(DoMatmulMDL(MM_CFG), {
-                KERNEL_LOG(KERNEL_ERROR, "when scheduleType is OUTER_PRODUCT, MxMatmul only support mdl");
+                KERNEL_LOG(KERNEL_ERROR, "when scheduleType is OUTER_PRODUCT, MxMatmul only supports MDL");
             });
 
             ASCENDC_ASSERT((ToMatmulConfig(MM_CFG).iterateOrder != IterateOrder::UNDEF), {
@@ -477,8 +485,8 @@ private:
 
             ASCENDC_ASSERT(tiling_.GetSingleCoreK() <= tiling_.GetBaseK(), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "When singleCoreK is larger than baseK, the parameter scheduleType of "
-                                  "MM_CFG should not be OUTER_PRODUCT");
+                    KERNEL_ERROR, "OUTER_PRODUCT requires singleCoreK (%d) to be at most baseK (%d).",
+                    tiling_.GetSingleCoreK(), tiling_.GetBaseK());
             });
         }
 #endif

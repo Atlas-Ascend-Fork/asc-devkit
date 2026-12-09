@@ -92,7 +92,7 @@ __aicore__ inline void ReGluImpl(
          (TPosition)dstTensor.GetPosition() == TPosition::VECCALC),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "dst position %d not support, supported positions are UB(VECIN/VECOUT/VECCALC).",
+                KERNEL_ERROR, "dst position %d is not supported, supported positions are UB(VECIN/VECOUT/VECCALC).",
                 static_cast<int>(dstTensor.GetPosition()));
         });
 

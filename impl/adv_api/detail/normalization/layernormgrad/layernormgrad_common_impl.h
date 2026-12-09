@@ -183,7 +183,9 @@ __aicore__ inline void BroadcastLastDimImpl(
 __aicore__ inline void ReduceSumImpl(
     const LocalTensor<float>& dst, const LocalTensor<float>& src, const uint32_t calSize, const uint32_t hLength)
 {
-    ASCENDC_ASSERT((hLength != 0), { KERNEL_LOG(KERNEL_ERROR, "error shape for layernormgrad."); });
+    ASCENDC_ASSERT((hLength != 0), {
+        KERNEL_LOG(KERNEL_ERROR, "Failed to check hLength, current hLength is %u, it must be greater than 0.", hLength);
+    });
     const uint32_t count = calSize / hLength;
 
     for (uint32_t i = 0; i < count; i++) {

@@ -99,7 +99,9 @@ void GetLayerNormNDTilingInfoImpl(
     const bool isReuseSource, optiling::LayerNormTiling& tiling)
 {
     std::vector<int64_t> shapeDims = srcShape.GetDims();
-    ASCENDC_HOST_ASSERT(shapeDims.size() >= LAYERNORM_SRC_DIM_NUM, return, "srcShape must have at least 4 dims.");
+    ASCENDC_HOST_ASSERT(
+        shapeDims.size() >= LAYERNORM_SRC_DIM_NUM, return, "srcShape dims=%zu must be at least 4.",
+        static_cast<size_t>(shapeDims.size()));
 
     const uint32_t bLength = static_cast<uint32_t>(shapeDims[0]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[1]);
@@ -204,7 +206,8 @@ void GetLayerNormMaxMinTmpSize(
 {
     CheckLayerNormHostCommon("LayerNorm", "GetLayerNormMaxMinTmpSize", srcShape, typeSize);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() >= LAYERNORM_SRC_DIM_NUM - 1, return, "srcShape must have at least 3 dims.");
+        srcShape.GetDimNum() >= LAYERNORM_SRC_DIM_NUM - 1, return, "srcShape dims=%zu must be at least 3.",
+        static_cast<size_t>(srcShape.GetDimNum()));
     maxValue = GetLayerNormMaxTmpSize(srcShape, typeSize, isReuseSource);
     minValue = GetLayerNormMinTmpSize(srcShape, typeSize, isReuseSource);
 }
@@ -298,7 +301,9 @@ void GetLayerNormMaxMinTmpSize(
     } else {
         CheckLayerNormHostCommon("LayerNorm", "GetLayerNormMaxMinTmpSize", srcShape, typeSize);
         std::vector<int64_t> shapeDims = srcShape.GetDims();
-        ASCENDC_HOST_ASSERT(shapeDims.size() >= SHAPE_DIM, return, "srcShape must have at least 2 dims.");
+        ASCENDC_HOST_ASSERT(
+            shapeDims.size() >= SHAPE_DIM, return, "srcShape dims=%zu must be at least 2.",
+            static_cast<size_t>(shapeDims.size()));
         const uint32_t aLength = static_cast<uint32_t>(shapeDims[0]);
         const uint32_t rLength = static_cast<uint32_t>(shapeDims[1]);
         int32_t typeAignSize = 32 / typeSize;
@@ -373,7 +378,9 @@ void GetLayerNormNDTilingInfo(
         return;
     } else {
         CheckLayerNormHostCommon("LayerNorm", "GetLayerNormNDTilingInfo", srcShape, typeSize);
-        ASCENDC_HOST_ASSERT(shapeDims.size() >= SHAPE_DIM, return, "srcShape must have at least 2 dims.");
+        ASCENDC_HOST_ASSERT(
+            shapeDims.size() >= SHAPE_DIM, return, "srcShape dims=%zu must be at least 2.",
+            static_cast<size_t>(shapeDims.size()));
         const uint32_t aLength = static_cast<uint32_t>(shapeDims[0]);
         const uint32_t rLength = static_cast<uint32_t>(shapeDims[1]);
         int32_t typeAignSize = 32 / typeSize;

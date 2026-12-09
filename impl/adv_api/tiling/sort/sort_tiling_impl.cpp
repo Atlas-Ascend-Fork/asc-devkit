@@ -36,8 +36,8 @@ void CheckSortHostCommon(
     ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSize);
     ASCENDC_HOST_ASSERT(
         static_cast<uint64_t>(elemCount * dataTypeSize) < ubSize, continue,
-        "[%s][%s] The size of srcShape is %luB, should be less than UB size.", apiName, hostFuncName,
-        static_cast<uint64_t>(elemCount * dataTypeSize));
+        "[%s][%s] The size of srcShape is %lluB, should be less than UB size %lluB.", apiName, hostFuncName,
+        static_cast<unsigned long long>(elemCount * dataTypeSize), static_cast<unsigned long long>(ubSize));
     return;
 }
 } // namespace

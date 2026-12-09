@@ -55,9 +55,9 @@ public:
         ASCENDC_ASSERT((row >= 0), { KERNEL_LOG(KERNEL_ERROR, "row is %d, which should be no less than 0.", row); });
         ASCENDC_ASSERT((col >= 0), { KERNEL_LOG(KERNEL_ERROR, "col is %d, which should be no less than 0.", col); });
         ASCENDC_ASSERT(
-            (height > 0), { KERNEL_LOG(KERNEL_ERROR, "height is %d, which should be no less than 0.", height); });
+            (height > 0), { KERNEL_LOG(KERNEL_ERROR, "height is %d, which should be greater than 0.", height); });
         ASCENDC_ASSERT(
-            (width > 0), { KERNEL_LOG(KERNEL_ERROR, "width is %d, which should be no less than 0.", width); });
+            (width > 0), { KERNEL_LOG(KERNEL_ERROR, "width is %d, which should be greater than 0.", width); });
         ASCENDC_ASSERT((gCol >= width), {
             KERNEL_LOG(
                 KERNEL_ERROR,
@@ -143,7 +143,8 @@ public:
 
 #if __NPU_ARCH__ == 5102
         ASCENDC_ASSERT(gCol % c0Size_ == 0 && width % c0Size_ == 0, {
-            KERNEL_LOG(KERNEL_ERROR, "When ND comes from UB, gCol and width must be divisible by C0Size.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "gCol (%d) and width (%d) must both be divisible by C0 size (%d).", gCol, width, c0Size_);
         });
         int32_t calcHeightExr = 0;
         if (kAlignToC0Size) {

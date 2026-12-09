@@ -70,12 +70,12 @@ public:
         int32_t curRow, int32_t curCol, int32_t tileHeight, int32_t tileWidth, const ScheduleContext& context = {})
     {
         ASCENDC_ASSERT((IsSameTypeV<TransT, int8_t>), {
-            KERNEL_LOG(KERNEL_ERROR, "Sparse matmul only supports int8 inputDtype.");
+            KERNEL_LOG(KERNEL_ERROR, "Sparse matmul requires int8 input; instantiation: %s.", __PRETTY_FUNCTION__);
         });
         ASCENDC_ASSERT((tileHeight % 2 == 0), {
             KERNEL_LOG(
-                KERNEL_ERROR, "Sparse matmul only support tileHeight is an integer multiple of 2. tileHeight is %d.",
-                tileHeight);
+                KERNEL_ERROR,
+                "Sparse matmul only supports tileHeight being an integer multiple of 2. tileHeight is %d.", tileHeight);
         });
         LocalTensor<TransT> l1;
         int32_t posL1 = BASE_MODULE::GetIterIndex(curRow, curCol);

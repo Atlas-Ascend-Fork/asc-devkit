@@ -810,7 +810,9 @@ __aicore__ inline void SortImpl(
                 srcLocal.GetSize() * sizeof(T), dstLocal.GetSize() * sizeof(T));
         });
     ASCENDC_ASSERT((count > 0 && count <= srcLocal.GetSize() && count <= dstLocal.GetSize()), {
-        KERNEL_LOG(KERNEL_ERROR, "count (%u) must be positive and fit within srcLocal and dstLocal.", count);
+        KERNEL_LOG(
+            KERNEL_ERROR, "count (%u) must be in range [1, %u] (srcLocal size) and [1, %u] (dstLocal size)", count,
+            srcLocal.GetSize(), dstLocal.GetSize());
     });
     if constexpr (sortType == SortType::MERGE_SORT) {
         static_assert(
@@ -977,14 +979,14 @@ __aicore__ inline void SortImpl(
          dstLocal.GetSize() * sizeof(T) % ONE_BLK_SIZE == 0),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "dstTensor size %zu and dstIndexTensor size %zu must be 32B aligned",
+                KERNEL_ERROR, "dstTensor size %zu bytes and dstIndexTensor size %zu bytes must be 32B aligned",
                 dstLocal.GetSize() * sizeof(T), dstIndexLocal.GetSize() * sizeof(uint32_t));
         });
     ASCENDC_ASSERT(
         (count > 0 && count <= srcLocal.GetSize() && count <= dstLocal.GetSize() && count <= dstIndexLocal.GetSize()), {
             KERNEL_LOG(
-                KERNEL_ERROR, "count (%u) must be positive and fit within srcLocal, dstLocal, and dstIndexLocal.",
-                count);
+                KERNEL_ERROR, "count (%u) must be in (0, min(src=%u, dst=%u, dstIndex=%u)].", count, srcLocal.GetSize(),
+                dstLocal.GetSize(), dstIndexLocal.GetSize());
         });
     if constexpr (sortType == SortType::MERGE_SORT) {
         static_assert(
@@ -1153,14 +1155,14 @@ __aicore__ inline void SortImpl(
         (srcLocal.GetSize() * sizeof(T) % ONE_BLK_SIZE == 0 && srcIndexLocal.GetSize() * sizeof(U) % ONE_BLK_SIZE == 0),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "srcTensor size %zu and srcIndexTensor size %zu must be 32B aligned",
+                KERNEL_ERROR, "srcTensor size %zu bytes and srcIndexTensor size %zu bytes must be 32B aligned",
                 srcLocal.GetSize() * sizeof(T), srcIndexLocal.GetSize() * sizeof(U));
         });
     ASCENDC_ASSERT(
         (dstIndexLocal.GetSize() * sizeof(U) % ONE_BLK_SIZE == 0 && dstLocal.GetSize() * sizeof(T) % ONE_BLK_SIZE == 0),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "dstTensor size %zu and dstIndexTensor size %zu must be 32B aligned",
+                KERNEL_ERROR, "dstTensor size %zu bytes and dstIndexTensor size %zu bytes must be 32B aligned",
                 dstLocal.GetSize() * sizeof(T), dstIndexLocal.GetSize() * sizeof(U));
         });
     ASCENDC_ASSERT(
@@ -1168,8 +1170,8 @@ __aicore__ inline void SortImpl(
          count <= dstIndexLocal.GetSize()),
         {
             KERNEL_LOG(
-                KERNEL_ERROR,
-                "count is %u, must be greater than 0 and less than or equal to all src and dst tensors size", count);
+                KERNEL_ERROR, "count is %u, must be in (0, min(src=%u, srcIndex=%u, dst=%u, dstIndex=%u)].", count,
+                srcLocal.GetSize(), srcIndexLocal.GetSize(), dstLocal.GetSize(), dstIndexLocal.GetSize());
         });
 
     if constexpr (sortType == SortType::MERGE_SORT) {
@@ -1348,7 +1350,7 @@ __aicore__ inline void SortImpl(LocalTensor<T>& dstLocal, const LocalTensor<T>& 
     // Using the Stack Space to Allocate tmpBuffer
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     SortImpl<T, isReuseSource, config>(dstLocal, srcLocal, sharedTmpBuffer, calCount);
 }
 
@@ -1365,7 +1367,7 @@ __aicore__ inline void SortImpl(
     // Using the Stack Space to Allocate tmpBuffer
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     SortImpl<T, isReuseSource, config>(dstLocal, dstIndexLocal, srcLocal, sharedTmpBuffer, calCount);
 }
 
@@ -1382,7 +1384,7 @@ __aicore__ inline void SortImpl(
     // Using the Stack Space to Allocate tmpBuffer
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     SortImpl<T, U, isReuseSource, config>(dstLocal, dstIndexLocal, srcLocal, srcIndexLocal, sharedTmpBuffer, calCount);
 }
 } // namespace internal

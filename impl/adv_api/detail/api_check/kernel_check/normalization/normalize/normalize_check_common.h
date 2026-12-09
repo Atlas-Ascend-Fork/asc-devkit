@@ -66,7 +66,7 @@ private:
         });
         ASCENDC_ASSERT((config.isOnlyOutput == false || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[Normalize] The config.isOnlyOutput is %u, should be false.", config.isOnlyOutput);
+                KERNEL_ERROR, "[Normalize] The config.isOnlyOutput is %d, should be false.", config.isOnlyOutput);
         });
         ASCENDC_ASSERT((para.aLength * para.rLength <= inputX.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
@@ -77,8 +77,8 @@ private:
         });
         ASCENDC_ASSERT((para.rLengthWithPadding * sizeof(T) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[Normalize] The para.rLengthWithPadding is %u, should be 32B aligned.",
-                para.rLengthWithPadding);
+                KERNEL_ERROR, "[Normalize] Padded row length %zu bytes must be 32B aligned.",
+                para.rLengthWithPadding * sizeof(T));
         });
     }
 

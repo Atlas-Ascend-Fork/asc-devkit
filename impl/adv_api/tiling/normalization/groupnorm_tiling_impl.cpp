@@ -97,7 +97,9 @@ void GetGroupNormMaxMinTmpSize(
     uint32_t& maxValue, uint32_t& minValue)
 {
     CheckGroupNormHostCommon("GroupNorm", "GetGroupNormMaxMinTmpSize", srcShape, typeSize);
-    ASCENDC_HOST_ASSERT(srcShape.GetDimNum() >= GROUPNORM_SRC_DIM_NUM, return, "srcShape must have at least 4 dims.");
+    ASCENDC_HOST_ASSERT(
+        srcShape.GetDimNum() >= GROUPNORM_SRC_DIM_NUM, return, "srcShape dims is %zu, must be at least 4.",
+        static_cast<size_t>(srcShape.GetDimNum()));
     maxValue = GetGroupNormTmpSize(srcShape, typeSize, isReuseSource, groupNum, true);
     minValue = GetGroupNormTmpSize(srcShape, typeSize, isReuseSource, groupNum, false);
 }
@@ -107,7 +109,9 @@ void GetGroupNormNDTilingInfo(
     const bool isReuseSource, const uint32_t groupNum, optiling::GroupNormTiling& tiling)
 {
     CheckGroupNormHostCommon("GroupNorm", "GetGroupNormNDTilingInfo", srcShape, typeSize);
-    ASCENDC_HOST_ASSERT(srcShape.GetDimNum() >= GROUPNORM_SRC_DIM_NUM, return, "srcShape must have at least 4 dims.");
+    ASCENDC_HOST_ASSERT(
+        srcShape.GetDimNum() >= GROUPNORM_SRC_DIM_NUM, return, "srcShape dims is %zu, must be at least 4.",
+        static_cast<size_t>(srcShape.GetDimNum()));
     ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
     ASCENDC_HOST_ASSERT(groupNum > 0, return, "groupNum must be greater than 0.");
 

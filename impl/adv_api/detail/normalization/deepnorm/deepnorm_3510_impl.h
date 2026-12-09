@@ -297,8 +297,11 @@ __aicore__ inline bool IsDeepNormParamValid(DeepNormTiling& tiling)
     if constexpr (isBasicBlock) {
         ASCENDC_ASSERT(hDivBy64 && bsDivBy8, {
             KERNEL_LOG(
-                KERNEL_ERROR, "In DeepNorm, when isBasicBlock is true, input must have hLength %% 64 = 0, "
-                              "originalHLength %% 64 = 0 and (bLength * sLength) %% 8 = 0 !");
+                KERNEL_ERROR,
+                "In DeepNorm, when isBasicBlock is true, hLength (%u) and originalHLength (%u) "
+                "must be multiples of 64, and bLength * sLength (%llu) must be a multiple of 8.",
+                tiling.hLength, tiling.originalHLength,
+                static_cast<unsigned long long>(tiling.bLength) * tiling.sLength);
         });
     }
     return true;

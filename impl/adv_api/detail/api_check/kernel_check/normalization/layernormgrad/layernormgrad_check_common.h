@@ -58,7 +58,9 @@ private:
                 inputGamma.GetSize() * sizeof(T));
         });
         ASCENDC_ASSERT((shapeInfo.dataFormat == DataFormat::ND || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_ERROR, "[LayerNormGrad] Only support ND data format.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "[LayerNormGrad] Expected ND data format, got %d.",
+                static_cast<int>(shapeInfo.dataFormat));
         });
     }
 };

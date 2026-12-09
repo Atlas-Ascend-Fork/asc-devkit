@@ -226,14 +226,17 @@ bool GetTransDataMaxMinTmpSize(
         (npuArch == NpuArch::DAV_2201 || npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 ||
          npuArch == NpuArch::DAV_5102 || npuArch == NpuArch::DAV_5162 || npuArch == NpuArch::DAV_3003 ||
          npuArch == NpuArch::DAV_3113),
-        return false, "[TransData][GetTransDataMaxMinTmpSize] Unsupported NpuArch %u for TransData API.",
-        static_cast<uint32_t>(npuArch));
+        return false,
+        "Unsupported NpuArch %d for TransData API. Supported: "
+        "DAV_2201/DAV_3510/DAV_9201/DAV_5102/DAV_5162/DAV_3003/DAV_3113.",
+        static_cast<int>(npuArch));
 
     TmpTransDataParams tmpParam;
 
     ASCENDC_HOST_ASSERT(
         GenerateShapeInfo(config, srcShape, dstShape, dataType, tmpParam), return false,
-        "[TransData][GetTransDataMaxMinTmpSize] failed to validate inputs.");
+        "[TransData] GenerateShapeInfo failed: srcFormat=%d, dstFormat=%d, dataType=%d.",
+        static_cast<int>(config.srcFormat), static_cast<int>(config.dstFormat), static_cast<int>(dataType));
     maxValue = GetTmpBufferSize(config, tmpParam);
     minValue = maxValue;
     return true;

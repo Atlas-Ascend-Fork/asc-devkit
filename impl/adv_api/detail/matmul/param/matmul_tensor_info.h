@@ -173,7 +173,7 @@ public:
 
     __aicore__ inline LocalTensor<SrcT> GetLocalTensor() const
     {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Intrablock only support inputs from GM."); });
+        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Intrablock only supports inputs from GM."); });
     }
 
     template <bool IS_INTRA_BLOCK = false>
@@ -193,7 +193,7 @@ public:
 
     __aicore__ inline void SetLocalTensor(const LocalTensor<SrcT>& localMatrix, bool isTranspose)
     {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Intrablock only support inputs from GM."); });
+        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Intrablock only supports inputs from GM."); });
     }
 
 private:
@@ -349,7 +349,7 @@ private:
             KERNEL_LOG(KERNEL_ERROR, "In GEMV mode, the Format for matrix A and scale A must be a vector.");
         });
         ASCENDC_ASSERT((INPUT_TYPE::scaleFormat != CubeFormat::VECTOR || !isTransposeScaleA), {
-            KERNEL_LOG(KERNEL_ERROR, "In GEMV mode, matrix scale A do not support transposition.");
+            KERNEL_LOG(KERNEL_ERROR, "In GEMV mode, matrix scale A does not support transposition.");
         });
         ASCENDC_ASSERT(
             (INPUT_TYPE::scaleFormat != CubeFormat::VECTOR ||

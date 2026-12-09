@@ -91,6 +91,55 @@ void SetType(Conv3dTilingApi::Conv3dTiling& testTiling)
     }
 }
 
+static void SetUnitL1Shape(Conv3dTilingApi::Conv3dTiling& tiling)
+{
+    SetType(tiling);
+    tiling.SetBiasType(TPosition::GM, ConvFormat::ND, ConvDtype::FLOAT32);
+    tiling.cubeInfo.k0 = 1;
+    tiling.cubeInfo.n0 = 1;
+    tiling.shapeInfo.singlekH = 1;
+    tiling.shapeInfo.singlekW = 1;
+    tiling.shapeInfo.singlekD = 1;
+    tiling.shapeInfo.singleCi = 1;
+    tiling.shapeInfo.singleM = 1;
+    tiling.shapeInfo.orgkH = 1;
+    tiling.shapeInfo.orgkW = 1;
+    tiling.shapeInfo.orgkD = 1;
+    tiling.shapeInfo.orgHi = 1;
+    tiling.shapeInfo.orgWi = 1;
+    tiling.shapeCalc.orgWo = 1;
+    tiling.shapeCalc.singleCi1 = 1;
+    tiling.shapeCalc.singleCo1 = 1;
+    tiling.attrInfo.strideH = 1;
+    tiling.attrInfo.dilationH = 1;
+}
+
+TEST_F(TestConv3dTiling, InitCalcL1ParamsRejectsInputSizeOverflow)
+{
+    Conv3dTilingApi::Conv3dTiling tiling(*ascendcPlatform);
+    SetUnitL1Shape(tiling);
+    // Two channels of width 2^62 contain 2^63 BF16 elements.
+    tiling.shapeCalc.singleCi1 = 2;
+    tiling.shapeInfo.orgWi = int64_t{1} << 62;
+    Conv3dTilingApi::Conv3dTilingAlgorithm algo(&tiling);
+
+    EXPECT_EQ(algo.InitCalcL1Params(), -1);
+    EXPECT_EQ(algo.l1TilingCalc.inputFullLoadL1Size, 0U);
+}
+
+TEST_F(TestConv3dTiling, InitCalcL1ParamsRejectsWeightSizeOverflow)
+{
+    Conv3dTilingApi::Conv3dTiling tiling(*ascendcPlatform);
+    SetUnitL1Shape(tiling);
+    // The input fits in two bytes, but 2^63 BF16 weights require 2^64 bytes.
+    tiling.shapeCalc.singleCo1 = uint64_t{1} << 63;
+    Conv3dTilingApi::Conv3dTilingAlgorithm algo(&tiling);
+
+    EXPECT_EQ(algo.InitCalcL1Params(), -1);
+    EXPECT_EQ(algo.l1TilingCalc.inputFullLoadL1Size, 2U);
+    EXPECT_EQ(algo.l1TilingCalc.weightFullLoadL1Size, 0U);
+}
+
 void TestTilingResult(int64_t ret, Conv3dTilingApi::Conv3dTiling& testTiling)
 {
     EXPECT_EQ(ret, 0);

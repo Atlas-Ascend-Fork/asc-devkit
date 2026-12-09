@@ -327,8 +327,8 @@ __aicore__ inline void CumSumFirstDim(
         ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Insufficient temporary space, %u units available, "
-                "but at least %u units required, please check the host tiling.",
+                "Insufficient temporary space, %u bytes available, "
+                "but at least %u bytes required, please check the host tiling.",
                 tmpBufferSize, minTmpBufferSize);
         });
 #endif
@@ -396,8 +396,8 @@ __aicore__ inline void CumSumImpl(
         ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Insufficient temporary space, %u units available, "
-                "but at least %u units required, please check the host tiling.",
+                "Insufficient temporary space, %u bytes available, "
+                "but at least %u bytes required, please check the host tiling.",
                 tmpBufferSize, minTmpBufferSize);
         });
 #endif

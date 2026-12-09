@@ -271,7 +271,7 @@ bool Conv3dBpFilterTilingBase::CheckInputParam()
 bool Conv3dBpFilterTilingBase::CheckInputAttr()
 {
     if (this->attrInfo.groups != 1) {
-        TILING_LOG_ERROR("Invalid attributes: groups=%ld.", this->attrInfo.groups);
+        TILING_LOG_ERROR("Invalid attribute groups: %ld, which must be 1.", this->attrInfo.groups);
         return false;
     }
 
@@ -341,13 +341,16 @@ bool Conv3dBpFilterTilingBase::CheckInputShape()
 bool Conv3dBpFilterTilingBase::CheckInputFormat()
 {
     if (this->descInfo.weightType.format != ConvCommonApi::ConvFormat::FRACTAL_Z_3D) {
-        TILING_LOG_ERROR("Unsupported weight format: %s.", g_formatToStr.at(this->descInfo.weightType.format).c_str());
+        TILING_LOG_ERROR(
+            "Unsupported weight format: %s, expected FRACTAL_Z_3D.",
+            g_formatToStr.at(this->descInfo.weightType.format).c_str());
         return false;
     }
 
     if (this->descInfo.fMapType.format != ConvCommonApi::ConvFormat::NDC1HWC0) {
         TILING_LOG_ERROR(
-            "Unsupported feature map format: %s.", g_formatToStr.at(this->descInfo.fMapType.format).c_str());
+            "Unsupported feature map format: %s, expected NDC1HWC0.",
+            g_formatToStr.at(this->descInfo.fMapType.format).c_str());
         return false;
     }
 

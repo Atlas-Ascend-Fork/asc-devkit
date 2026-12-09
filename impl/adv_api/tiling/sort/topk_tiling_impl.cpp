@@ -482,8 +482,8 @@ void CheckTopKHostCommon(
     ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSize);
     ASCENDC_HOST_ASSERT(
         static_cast<uint64_t>(inner * outter * dataTypeSize) <= ubSize, return,
-        "[%s][%s] The size of srcShape is %luB, should be less than UB size.", apiName, hostFuncName,
-        static_cast<uint64_t>(inner * outter * dataTypeSize));
+        "[%s][%s] The size of srcShape is %lluB, should be less than or equal to UB size %lluB.", apiName, hostFuncName,
+        static_cast<unsigned long long>(inner * outter * dataTypeSize), static_cast<unsigned long long>(ubSize));
     ASCENDC_HOST_ASSERT(
         dataTypeSize == TOPK_HALF_SIZE || dataTypeSize == TOPK_FLOAT_SIZE, return,
         "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, dataTypeSize);
@@ -524,7 +524,9 @@ bool GetTopKMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||
          npuArch == NpuArch::DAV_5162),
-        return false, "Unsupported NpuArch of Topk radix select API.");
+        return false,
+        "NpuArch %d is unsupported for TopK radix select API, should be DAV_3510/DAV_9201/DAV_5102/DAV_5162.",
+        static_cast<int>(npuArch));
 
     ASCENDC_HOST_ASSERT(
         (inner % 32 == 0), return false, "The value of inner is %d, must be an integer multiple of 32.", inner);
@@ -544,7 +546,10 @@ bool GetTopKMaxMinTmpSize(
 
     auto typeSizeData = supportTypes.find(dataType);
     ASCENDC_HOST_ASSERT(
-        typeSizeData != supportTypes.end(), return false, "Unsupported valueType of TopK radix select API.");
+        typeSizeData != supportTypes.end(), return false,
+        "valueType %d is unsupported for TopK radix select API, should be one of "
+        "INT8/UINT8/FLOAT/FLOAT16/BF16/INT16/UINT16/INT32/UINT32/INT64/UINT64.",
+        static_cast<int>(dataType));
 
     auto dataTypeSize = typeSizeData->second;
     uint32_t tmpBufferSize =

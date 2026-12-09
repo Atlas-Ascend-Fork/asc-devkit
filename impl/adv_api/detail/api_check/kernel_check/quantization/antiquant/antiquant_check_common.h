@@ -49,8 +49,8 @@ private:
             ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {
                 KERNEL_LOG(
                     KERNEL_ERROR,
-                    "[AscendAntiQuant] The result of K * sizeof(InputDataType) cannot be %lu, "
-                    "should be an integer multiple of 32.",
+                    "[AscendAntiQuant] The result of K * sizeof(InputDataType) cannot be %zu, "
+                    "should be an integer multiple of 32 bytes.",
                     K * sizeof(InputDataType));
             });
         }

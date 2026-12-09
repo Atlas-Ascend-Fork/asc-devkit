@@ -55,8 +55,8 @@ __aicore__ inline void IsQuantConfigValid(
 {
     ASCENDC_ASSERT((config.calcCount <= srcTensor.GetSize()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "config.calCount is %u, which should not be larger than srcTensor size %u.", config.calcCount,
-            srcTensor.GetSize());
+            KERNEL_ERROR, "config.calcCount is %u, which should not be larger than srcTensor size %u.",
+            config.calcCount, srcTensor.GetSize());
     });
     ASCENDC_ASSERT((config.scaleCount <= scaleTensor.GetSize()), {
         KERNEL_LOG(

@@ -52,7 +52,7 @@ struct GetTensorC {
                 self->ctx.queueBiasBT.FreeTensor(self->ctx.biasBT);
             }
         }
-        KERNEL_LOG(KERNEL_DEBUG, "[GetTensorC] GetTensorC Success! \n\n");
+        KERNEL_LOG(KERNEL_DEBUG, "[GetTensorC] GetTensorC Success!");
         return false;
     }
 };
