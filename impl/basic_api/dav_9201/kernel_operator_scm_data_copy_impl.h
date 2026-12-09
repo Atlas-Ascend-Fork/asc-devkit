@@ -54,12 +54,19 @@ __aicore__ inline void ScmDataCopyMsg(
     __cbuf__ void* dst, __gm__ void* src, const DataCopyParams& intriParams, int32_t ubAddr)
 {
     ASSERT(g_coreType == AIV);
+    // The CPU logger appends a newline. The device assertion uses the format string as supplied.
+#if defined(ASCENDC_CPU_DEBUG) && (ASCENDC_CPU_DEBUG == 1)
+#define ASCENDC_SCM_DATA_COPY_LOG_EOL ""
+#else
+#define ASCENDC_SCM_DATA_COPY_LOG_EOL "\n"
+#endif
     ASCENDC_DEBUG_ASSERT(
         (GetKfcClient() != nullptr),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "DataCopy Gm2L1 is software-emulated on this device and works with Matmul API. Use REGISTER_MATMUL_OBJ "
-            "to enable Matmul API first.\n"));
+            "to enable Matmul API first." ASCENDC_SCM_DATA_COPY_LOG_EOL));
+#undef ASCENDC_SCM_DATA_COPY_LOG_EOL
     auto msg = GetKfcClient()->AllocMessage();
     ASSERT(sizeof(msg->buffer) >= sizeof(struct Gm2L1Params));
 

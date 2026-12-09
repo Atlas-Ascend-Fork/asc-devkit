@@ -1166,7 +1166,9 @@ __aicore__ inline void DataCopyPadUB2GMImpl(
         KERNEL_LOG(KERNEL_ERROR, "dstStride is %d, which should be no more than 2^40-1", intriParams.dstStride);
     });
     ASCENDC_ASSERT((intriParams.dstStride >= static_cast<int64_t>(0)), {
-        KERNEL_LOG(KERNEL_ERROR, "dstStride is %d, which should be no less than 0", intriParams.dstStride);
+        KERNEL_LOG(
+            KERNEL_ERROR, "dstStride is %lld, which should be no less than 0.",
+            static_cast<long long>(intriParams.dstStride));
     });
     ASCENDC_ASSERT((intriParams.srcStride <= static_cast<int64_t>(65535)), {
         KERNEL_LOG(KERNEL_ERROR, "srcStride is %d, which should be no more than 65535", intriParams.srcStride);

@@ -718,7 +718,7 @@ __aicore__ inline void ScmDataCopy(__gm__ void* kfcMsgPtr)
     auto scmCopyParams = reinterpret_cast<__gm__ struct Gm2L1Params*>(kfcMsgPtr);
     ASCENDC_ASSERT((reinterpret_cast<uint64_t>(scmCopyParams->dst) < TOTAL_L1_SIZE), {
         KERNEL_LOG(
-            KERNEL_ERROR, "dst ptr is %p, which should be less than total l1 size %u", scmCopyParams->dst,
+            KERNEL_ERROR, "dst ptr is %p, which should be less than the total L1 size of %u bytes.", scmCopyParams->dst,
             TOTAL_L1_SIZE);
     });
     auto dst = reinterpret_cast<__cbuf__ void*>(scmCopyParams->dst);
@@ -753,7 +753,9 @@ __aicore__ inline void ScmDataCopyND2NZ(__gm__ void* kfcMsgPtr)
     uint64_t l1AbsAddr = reinterpret_cast<uint64_t>(l1AddrDst);
     l1AddrDst = l1AbsAddr + reinterpret_cast<uint8_t*>(aicBaseTSCMAddr);
     ASCENDC_ASSERT((l1AbsAddr < TOTAL_L1_SIZE), {
-        KERNEL_LOG(KERNEL_ERROR, "l1AbsAddr is 0x%lx, which should be in range of [0, %u)", l1AbsAddr, TOTAL_L1_SIZE);
+        KERNEL_LOG(
+            KERNEL_ERROR, "l1AbsAddr is 0x%llx, which should be less than the total L1 size of %u bytes.",
+            static_cast<unsigned long long>(l1AbsAddr), TOTAL_L1_SIZE);
     });
 #endif
 

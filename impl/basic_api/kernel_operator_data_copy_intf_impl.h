@@ -1090,7 +1090,7 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>&
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to "
-            "check count value in DataCopy from LocalTensor to LocalTensor, count * sizeof(T) must be 32B align, "
+            "check count value in DataCopy from LocalTensor to LocalTensor, count * sizeof(T) must be 32-byte aligned, "
             "current count value is %u. In NPU mode, no error is reported. The value is rounded down by 32B.",
             count);
     });
@@ -1133,7 +1133,7 @@ __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTens
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to "
-            "check count value in DataCopy from LocalTensor to LocalTensor, count * sizeof(T) must be 32B align, "
+            "check count value in DataCopy from LocalTensor to LocalTensor, count * sizeof(T) must be 32-byte aligned, "
             "current count value is %u. In NPU mode, no error is reported. The value is rounded down by 32B.",
             count);
     });
@@ -1509,8 +1509,13 @@ __aicore__ inline void DataCopy(
         if constexpr (SupportType<
                           Tuple<PrimT<U>, PrimT<T>>, Tuple<float, fp8_e4m3fn_t>, Tuple<float, hifloat8_t>,
                           Tuple<int32_t, bfloat16_t>>()) {
-            ASCENDC_ASSERT(
-                false, { KERNEL_LOG(KERNEL_ERROR, "DataCopy dtype is supported only for UB destination."); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(
+                    KERNEL_ERROR,
+                    "DataCopy supports this type combination only for a UB destination. "
+                    "Current destination: %s. Template instantiation: %s.",
+                    GetPositionDisplay(static_cast<TPosition>(dst.GetPosition())).c_str(), __PRETTY_FUNCTION__);
+            });
         } else {
             DataCopyL0C2L1Impl((__cbuf__ PrimT<T>*)dst.GetPhyAddr(), (__cc__ PrimT<U>*)src.GetPhyAddr(), intriParams);
         }

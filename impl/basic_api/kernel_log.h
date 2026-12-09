@@ -119,8 +119,9 @@ __aicore__ inline uint64_t TransUBAddr(uint64_t addr);
             KERNEL_LOG(                                                                 \
                 KERNEL_ERROR,                                                           \
                 "Failed to check %s start address alignment in %s, "                    \
-                "its start address must align with %dB.",                               \
-                tensorName, apiMsg, alignBytes);                                        \
+                "its start address 0x%llx must be aligned to %u bytes.",                \
+                tensorName, apiMsg, static_cast<unsigned long long>(tensorAddr),        \
+                static_cast<unsigned int>(alignBytes));                                 \
             raise(SIGABRT);                                                             \
         }                                                                               \
     } while (0)

@@ -475,13 +475,24 @@ __aicore__ inline void DataCopyUB2L1ND2NZImpl(__cbuf__ T* dst, __ubuf__ T* src, 
         KERNEL_LOG_INTERNAL(KERNEL_ERROR, "dValue should be 32B aligned."));
     ASCENDC_DEBUG_ASSERT(
         ((srcNdMatrixStride * sizeof(T)) % BYTE_32_ALIGN == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "srcNdMatrixStride should be 32B aligned."));
+        KERNEL_LOG_INTERNAL(
+            KERNEL_ERROR,
+            "srcNdMatrixStride input is %llu elements. The checked size is %llu bytes and must be 32B aligned.",
+            static_cast<unsigned long long>(intriParams.srcNdMatrixStride),
+            static_cast<unsigned long long>(srcNdMatrixStride * sizeof(T))));
     ASCENDC_DEBUG_ASSERT(
         ((srcDValue * sizeof(T)) % BYTE_32_ALIGN == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "srcDValue should be 32B aligned."));
+        KERNEL_LOG_INTERNAL(
+            KERNEL_ERROR, "srcDValue input is %llu elements. The checked size is %llu bytes and must be 32B aligned.",
+            static_cast<unsigned long long>(intriParams.srcDValue),
+            static_cast<unsigned long long>(srcDValue * sizeof(T))));
     ASCENDC_DEBUG_ASSERT(
         ((dstNzMatrixStride * sizeof(T)) % BYTE_32_ALIGN == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "dstNzMatrixStride should be 32B aligned."));
+        KERNEL_LOG_INTERNAL(
+            KERNEL_ERROR,
+            "dstNzMatrixStride input is %u elements. The checked size is %llu bytes and must be 32B aligned.",
+            static_cast<unsigned int>(intriParams.dstNzMatrixStride),
+            static_cast<unsigned long long>(dstNzMatrixStride * sizeof(T))));
 
     uint32_t elementsPerBlock = ONE_BLK_SIZE / sizeof(T);
     uint32_t NBlockSize = dValue / elementsPerBlock;
@@ -556,7 +567,7 @@ __aicore__ inline void DataCopyL12GMNZ2NDImpl(__gm__ T* dst, __cbuf__ T* src, co
             intriParams.sid);
 #endif
     } else {
-        ASSERT(false && "fix copy only support type b8/b16 on current device");
+        ASSERT(false && "Fix copy supports only b8/b16 types on this device.");
     }
 }
 
@@ -615,7 +626,7 @@ __aicore__ inline void DataCopyL12UBNZ2NDImpl(__ubuf__ T* dst, __cbuf__ T* src, 
             dst, src, loop3Size, loop2Size, loop2DstStride, loop3SrcStride, loop2SrcStride, fixp_trans_mode_t::NZ2ND);
 #endif
     } else {
-        ASSERT(false && "fix copy only support type b8/b16 on current device");
+        ASSERT(false && "Fix copy supports only b8/b16 types on this device.");
     }
 }
 
@@ -685,7 +696,7 @@ __aicore__ inline void DataCopyL12GMNZ2DNImpl(__gm__ T* dst, __cbuf__ T* src, co
             intriParams.sid);
 #endif
     } else {
-        ASSERT(false && "fix copy only support type b8/b16 on current device");
+        ASSERT(false && "Fix copy supports only b8/b16 types on this device.");
     }
 }
 
@@ -744,7 +755,7 @@ __aicore__ inline void DataCopyL12UBNZ2DNImpl(__ubuf__ T* dst, __cbuf__ T* src, 
             dst, src, loop3Size, loop2Size, loop2DstStride, loop3SrcStride, loop2SrcStride, fixp_trans_mode_t::NZ2DN);
 #endif
     } else {
-        ASSERT(false && "fix copy only support type b8/b16 on current device");
+        ASSERT(false && "Fix copy supports only b8/b16 types on this device.");
     }
 }
 
