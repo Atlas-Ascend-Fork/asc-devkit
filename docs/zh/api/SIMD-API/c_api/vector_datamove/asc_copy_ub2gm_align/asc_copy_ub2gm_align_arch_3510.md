@@ -191,6 +191,12 @@ PIPE_MTE3
 - 各存储单元的空间大小和对齐要求请参考[存储单元说明](../../general_description_and_constraints.md#存储单元说明)。
 - 如果本指令与其他指令存在数据依赖，需要插入[同步指令](../../sync/overview.md#同步控制概述)，保证多个指令串行化，防止出现异常数据。
 
+<!-- npu="950" id9 -->
+- 针对Ascend 950PR&950DT系列产品，本接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。启用PCIe through时，[asc_store_l2_cache_mode](../../defs/enum/asc_store_l2_cache_mode.md)设置的L2 Cache模式将被忽略。
+
+- 针对Ascend 950PR&950DT系列产品，通过UB->GM通路写入经PCIe访问的Host端内存时，仅支持普通写入，不支持原子写入，因此本接口不能与数据搬运随路原子操作接口（如[asc_set_atomic_add](../../atomic/datamove_atomic/asc_set_atomic_add.md), [asc_set_atomic_max](../../atomic/datamove_atomic/asc_set_atomic_max.md), [asc_set_atomic_min](../../atomic/datamove_atomic/asc_set_atomic_min.md)）配合使用。
+<!-- end id9 -->
+
 ### 连续数据搬运约束
 
 - `size`需满足dtype字节对齐：dtype为b16时需为2的倍数，dtype为b32时需为4的倍数。

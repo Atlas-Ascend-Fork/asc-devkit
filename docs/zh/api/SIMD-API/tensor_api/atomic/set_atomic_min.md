@@ -64,6 +64,10 @@ __aicore__ inline void set_atomic_min()
 - 后续搬运指令的操作数据类型必须与`T`一致。
 - 本接口不能保证后续搬运指令的执行顺序。
 
+<!-- npu="950" id8 -->
+- 针对Ascend 950PR&950DT系列产品，UB->GM通路中目的地址为经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存时，仅支持普通写入，不支持原子写入，因此不能将本接口与该通路的数据搬运配合使用。
+<!-- end id8 -->
+
 ## 调用示例
 
 以下示例先通过同ID的MTE2/MTE3 mutex保证输入搬运完成后，再开启DMA原子取最小值，将输入数据与GM初始值计算后写回Global Memory，最后关闭原子模式。

@@ -99,6 +99,10 @@ PIPE_S
 - 在开启编译器自动同步功能的前提下，编译器能够自动在PIPE_MTE2/PIPE_MTE3与PIPE_S之间插入同步。但是，asc_atomic_dec为标量计算，在读写GM时如果与搬运单元（MTE2/MTE3）存在数据依赖，编译器却无法自动插入同步，开发者需要根据实际情况手动插入同步。
 - Scalar原子操作会绕过DCache，需要调用[asc_dcci](../../cache_ctrl/asc_dcci.md)接口确保GM与DCache的一致性。
 
+<!-- npu="950" id9 -->
+- 针对Ascend 950PR&950DT系列产品，本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行标量原子操作。
+<!-- end id9 -->
+
 ## 调用示例
 
 以下示例将`address`指向的计数器初始值设置为0，将`val`设置为3。调用接口后，计数器的值更新为3，接口返回更新前的值0。

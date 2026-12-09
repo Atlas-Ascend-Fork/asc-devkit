@@ -291,6 +291,10 @@ L0C Buffer到Global Memory搬运根据是否传入量化参数自动选择量化
 - `NZ`到`NC1HWC0`、`NHWC`或`NCHW`的卷积输出通路当前仅支持N为1。`NZ`到`NHWC`或`NCHW`仅支持不传入`quant`的调用形式。
 - 卷积输出通路中，源`NZ`张量的逻辑形状需要为`(H * W, C)`。目的张量为`NC1HWC0`时需要满足`C = C1 * C0`。
 
+<!-- npu="950" id9 -->
+- 针对Ascend 950PR&950DT系列产品，本接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id9 -->
+
 ## 关键特性
 
 L0C Buffer到Global Memory搬运涉及[随路量化](../cube_store_key_features/quant_pre.md)、[随路Relu](../cube_store_key_features/relu_pre.md)、[F32 Channel Split](../cube_store_key_features/f32_channel_split.md)、[Int8 Channel Merge](../cube_store_key_features/int8_channel_merge.md)和[batch搬运](../cube_store_key_features/batch_copy.md)等关键特性。

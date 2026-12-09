@@ -196,6 +196,10 @@ struct gm_to_l1_trait_default {
 - `NHWC`或`NCHW`到`NC1HWC0`的卷积特征图搬入当前仅支持N为1。源张量和目的张量的H、W、C需要一致，并保证`C = C1 * C0`。
 - `NC1HWC0`到`NC1HWC0`搬入时，源张量和目的张量的N、C1、H、W、C0需要一致。
 
+<!-- npu="950" id8 -->
+- 针对Ascend 950PR&950DT系列产品，本接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id8 -->
+
 ## 关键特性说明
 
 ### 随路格式转换搬入

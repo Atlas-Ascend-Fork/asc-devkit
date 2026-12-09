@@ -183,6 +183,10 @@ PIPE_MTE2
 - `burst_len`、`burst_count`、`src_stride`、`dst_stride`、`left_padding_count`与`right_padding_count`需满足参数说明的取值范围，否则会导致搬运结果不符合预期。
 - `enable_data_select`设置为true时，或者左右填充模式（`left_padding_count`和`right_padding_count`任意不为0）时，须先调用[asc_set_gm2l1_pad](../cube_load_aux_config/asc_set_gm2l1_pad.md)配置填充值。
 
+<!-- npu="950" id9 -->
+- 针对Ascend 950PR&950DT系列产品，本接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id9 -->
+
 ### Normal填充模式约束
 
 - 当`dst_stride`不等于`burst_len`时，`dst_stride`需32字节对齐，否则触发异常，该约束即使`burst_count`为1仍生效。

@@ -75,6 +75,10 @@ __aicore__ inline void Fill(GlobalTensor<T>& gmWorkspaceAddr, const uint64_t siz
     Atlas推理系列产品AI Core，支持的数据类型为：uint16\_t、int16\_t、half、uint32\_t、int32\_t、float。
     <!-- end id10 -->
 
+<!-- npu="950" id60 -->
+- 针对Ascend 950PR&950DT系列产品，本接口内部通过DataCopyPad将数据从UB搬运至GM。使用PCIe访问Host端内存时，本接口受DataCopyPad接口的PCIe约束限制，详情请参考[DataCopyPad（UBToGM非对齐数据搬运）功能说明](../../basic_api/memory_vector_compute/data_move/DataCopyPad_UBToGM.md#功能说明)。
+<!-- end id60 -->
+
 ## 调用示例
 
 本调用示例使用8个核，每个核用当前blockIdx的值初始化zGm上的65536个数。

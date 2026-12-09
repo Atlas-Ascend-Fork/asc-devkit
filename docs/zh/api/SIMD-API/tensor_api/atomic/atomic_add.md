@@ -71,6 +71,10 @@ PIPE_S
 - 本接口访问Global Memory时绕过DCache，不维护缓存一致性。若其他核或其他通路通过缓存访问同一Global Memory地址，调用方需使用[datacache_clean_and_invalid_line](../cache_control/datacache_clean_and_invalid_line.md)清理并失效对应Cache Line，并使用[sync_data_barrier](../sync/data_barrier.md)保证相关访存操作的执行顺序和数据可见性。
 - `float`类型下接口的性能与接口返回值是否被使用有关：使用返回值时，接口采用软仿实现，性能低于其他数据类型；不使用返回值时，性能与其它数据类型一致。
 
+<!-- npu="950" id8 -->
+- 针对Ascend 950PR&950DT系列产品，本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行标量原子操作。
+<!-- end id8 -->
+
 ## 调用示例
 
 以下示例对Global Memory中初始值为10的数据执行`atomic_add`操作，操作后结果为15，操作前旧值为10。
