@@ -97,6 +97,7 @@ UB或Global Memory上的初始数据。
 
 ## 约束说明
 
+-   本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行原子操作。
 -   原子操作保证对同一地址的读改写过程具有原子性，但不保证多个线程之间的执行顺序。对于浮点累加顺序敏感场景，结果可能随线程调度变化而不同。
 -   本接口的性能受以下因素影响，相关原理请参见[原子操作机制](atomic_operations_intro.md#原子操作机制)。具体性能对比和优化示例请参见[asc_atomic_add接口性能对比样例](../../../../../examples/03_simt_api/02_features/01_api_features/02_atomic_operation/atomic_add_perf)。
     -   内存空间：UB的访问路径比Global Memory短，通常具有更低的访问开销。当使用的数据类型支持UB（即int32\_t、uint32\_t、float、half、bfloat16\_t、half2、bfloat16x2\_t）时，建议优先在UB中完成原子操作。

@@ -83,6 +83,7 @@ UB或Global Memory上的初始数据。
 
 ## 约束说明
 
+-   本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行原子操作。
 -   原子操作保证对同一地址的读改写过程具有原子性，但不保证多个线程之间的执行顺序。当多个线程向同一地址写入不同值时，最终保留的值取决于原子操作的串行化顺序，可能随线程调度变化而不同。
 -   本接口的性能受以下因素影响，相关原理请参见[原子操作机制](atomic_operations_intro.md#原子操作机制)。
     -   内存空间：UB的访问路径比Global Memory短，通常具有更低的访问开销。当使用的数据类型支持UB（即int32\_t、uint32\_t、float、half2、bfloat16x2\_t）时，建议优先在UB中完成原子操作。
