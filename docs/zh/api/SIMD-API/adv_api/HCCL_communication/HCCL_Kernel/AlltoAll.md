@@ -62,8 +62,11 @@ __aicore__ inline HcclHandle AlltoAll(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_t
 ## 约束说明
 
 -   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+-   同一通信域内，参与同一轮AlltoAll的所有rank须使用相同的dataCount和dataType。
+-   本接口不支持原地操作（inplace）。`sendBuf`与`recvBuf`的起始地址须不同，且本次通信读取的源数据与写入的目的数据所占用的内存地址范围不得重叠。
 -   若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
 <!-- npu="950" id7 -->
+-   对于Ascend 950PR&950DT系列产品，通信服务端为CCU且使用默认算法配置时，单层一维Mesh（MESH_1D）组网最多支持16卡，单层纯CLOS组网最多支持64卡。通信规模和组网拓扑还须满足所选通信算法的要求。算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。
 -   对于Ascend 950PR&950DT系列产品，在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
 -   对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
 <!-- end id7 -->
