@@ -51,14 +51,14 @@
 
     - 多场景说明：  
         - 场景1（SCENARIO_NUM=1）：使用RegTraitNumOne作为RegTensor和MaskReg的regTrait模板参数
-            - 实现函数：TraitNumOneVF<T>
+            - 实现函数：`TraitNumOneVF<T>`
             - 实现：  
               `AscendC::Reg::RegTensor<T, AscendC::Reg::RegTraitNumOne> xReg, yReg, zReg;`
               `AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::ALL, AscendC::Reg::RegTraitNumOne>();`
             - 可支持b8/b16/b32/b64类型数据，对b64类型数据单次指令发射收益变低。
 
         - 场景2（SCENARIO_NUM=2）：使用RegTraitNumTwo作为RegTensor和MaskReg的regTrait模板参数
-            - 实现函数：TraitNumTwoVF<T>
+            - 实现函数：`TraitNumTwoVF<T>`
             - 实现：  
               `AscendC::Reg::RegTensor<T, AscendC::Reg::RegTraitNumTwo> xReg, yReg, zReg;`  
               `AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::ALL, AscendC::Reg::RegTraitNumTwo>();`

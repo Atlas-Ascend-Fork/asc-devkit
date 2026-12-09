@@ -121,33 +121,33 @@ $$
 
 ## 代码实现介绍
 
-- Add</br>
-  - kernel实现：</br>
-    基于Ascend C提供的矢量计算接口`Add`实现。</br>
+- Add<br>
+  - kernel实现：<br>
+    基于Ascend C提供的矢量计算接口`Add`实现。<br>
 
-  - tiling实现：</br>
-    TilingData参数设计，`AddCustomTilingData`参数本质上是和并行数据切分相关的参数，本样例使用了2个tiling参数：`totalLength`和`tileNum`。`totalLength`是指需要计算的数据量大小，`tileNum`是指每个核上总计算数据分块个数。</br>
+  - tiling实现：<br>
+    TilingData参数设计，`AddCustomTilingData`参数本质上是和并行数据切分相关的参数，本样例使用了2个tiling参数：`totalLength`和`tileNum`。`totalLength`是指需要计算的数据量大小，`tileNum`是指每个核上总计算数据分块个数。<br>
 
-- AddCustomTemplate</br>
-  - kernel实现：</br>
+- AddCustomTemplate<br>
+  - kernel实现：<br>
     与Add一致。
-  - Tiling模板设计：</br>
+  - Tiling模板设计：<br>
     本示例使用了5个模板参数，`D_T_X`、`D_T_Y`、`D_T_Z`分别是指输入x、输入y、输出z的数据类型，`TILE_NUM`是指每个核上总计算数据分块个数，`IS_SPLIT`是是否使能数据分块计算，`IS_SPLIT`为0时`TILE_NUM`无效。通过模板参数组合替代传统的TilingKey。
 
-  - TilingData参数设计：</br>
-    本示例样例使用了1个tiling参数，`totalLength`是指所有核需要计算的数据量总大小。</br>
+  - TilingData参数设计：<br>
+    本示例样例使用了1个tiling参数，`totalLength`是指所有核需要计算的数据量总大小。<br>
 
 
-- AddCustomTilingSink</br>
-  - kernel实现：</br>
-    功能与Add一致，kernel通过`KERNEL_TASK_TYPE_DEFAULT`接口将样例强制指定在AIC、AIV混合场景运行，满足Tiling下沉算子条件。将所有的Tiling函数逻辑单独在`add_custom_tiling_sink_tiling.cpp`中实现，并通过`DEVICE_IMPL_OP_OPTILING`接口注册下沉的Tiling函数。</br>
+- AddCustomTilingSink<br>
+  - kernel实现：<br>
+    功能与Add一致，kernel通过`KERNEL_TASK_TYPE_DEFAULT`接口将样例强制指定在AIC、AIV混合场景运行，满足Tiling下沉算子条件。将所有的Tiling函数逻辑单独在`add_custom_tiling_sink_tiling.cpp`中实现，并通过`DEVICE_IMPL_OP_OPTILING`接口注册下沉的Tiling函数。<br>
 
-- LeakyRelu</br>
-  - kernel实现：</br>
-    基于基础API接口组合实现，使用`Maxs`、`Mins`、`Muls`、`Add`完成LeakyRelu计算。</br>
+- LeakyRelu<br>
+  - kernel实现：<br>
+    基于基础API接口组合实现，使用`Maxs`、`Mins`、`Muls`、`Add`完成LeakyRelu计算。<br>
 
-  - tiling实现：</br>
-    TilingData参数设计，`LeakyReluCustomTilingData`参数本质上是和并行数据切分相关的参数，本示例样例使用了3个tiling参数：`totalLength`、`tileNum`、`negativeSlope`。`totalLength`、`tileNum`与Add样例类似，`negativeSlope`表示LeakyRelu的负半轴斜率系数，作为计算参数传递给kernel侧。</br>
+  - tiling实现：<br>
+    TilingData参数设计，`LeakyReluCustomTilingData`参数本质上是和并行数据切分相关的参数，本示例样例使用了3个tiling参数：`totalLength`、`tileNum`、`negativeSlope`。`totalLength`、`tileNum`与Add样例类似，`negativeSlope`表示LeakyRelu的负半轴斜率系数，作为计算参数传递给kernel侧。<br>
 
 
 ## 编译运行

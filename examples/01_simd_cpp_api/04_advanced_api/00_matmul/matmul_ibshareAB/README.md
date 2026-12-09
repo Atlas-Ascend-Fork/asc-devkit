@@ -3,20 +3,11 @@
 ## 概述
 
 调用Matmul高阶API开启IBShare功能，复用L1 Buffer上相同的A矩阵或者B矩阵数据的样例，本样例为A矩阵和B矩阵同时复用场景。开启功能可以减少数据搬运开销。支持两种场景，通过CMake编译参数 `SCENARIO_NUM` 选择场景。
-    <table>
- 	<tr>
- 		<td>scenarioNum</td>
- 		<td>场景类型</td>
- 	</tr>
- 	<tr>
- 		<td>1</td>
- 		<td>使能AB矩阵IBShare（A和B矩阵不切分）</td>
- 	</tr>
- 	<tr>
- 		<td>2</td>
- 		<td>不使能AB矩阵IBShare（A和B矩阵按K轴切分）</td>
- 	</tr>
- </table>
+
+| scenarioNum | 场景类型 |
+| --- | --- |
+| 1 | 使能AB矩阵IBShare（A和B矩阵不切分） |
+| 2 | 不使能AB矩阵IBShare（A和B矩阵按K轴切分） |
 
 ## 本样例支持的产品及CANN软件版本
 

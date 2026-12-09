@@ -3,20 +3,11 @@
 ## Overview
 
 An example that calls the Matmul high-level API to enable the IBShare feature, reusing the same matrix A or matrix B data on the L1 Buffer. This example covers the scenario where both matrix A and matrix B are reused simultaneously. Enabling this feature reduces data transfer overhead. Two scenarios are supported, selected through the CMake build parameter `SCENARIO_NUM`.
-    <table>
- 	<tr>
- 		<td>scenarioNum</td>
- 		<td>Scenario Type</td>
- 	</tr>
- 	<tr>
- 		<td>1</td>
- 		<td>Enable AB matrix IBShare (A and B matrices are not split)</td>
- 	</tr>
- 	<tr>
- 		<td>2</td>
- 		<td>Disable AB matrix IBShare (A and B matrices are split along the K axis)</td>
- 	</tr>
- </table>
+
+| scenarioNum | Scenario Type |
+| --- | --- |
+| 1 | Enable AB matrix IBShare (A and B matrices are not split) |
+| 2 | Disable AB matrix IBShare (A and B matrices are split along the K axis) |
 
 ## Supported Products and CANN Versions
 

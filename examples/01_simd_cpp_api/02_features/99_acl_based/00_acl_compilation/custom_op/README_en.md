@@ -121,33 +121,33 @@ where a is a scalar value.
 
 ## Code Implementation
 
-- Add</br>
-  - Kernel implementation:</br>
-    Implemented based on the vector computation interface `Add` provided by Ascend C.</br>
+- Add<br>
+  - Kernel implementation:<br>
+    Implemented based on the vector computation interface `Add` provided by Ascend C.<br>
 
-  - Tiling implementation:</br>
-    TilingData parameter design: The `AddCustomTilingData` parameters are essentially parameters related to parallel data splitting. This example uses 2 tiling parameters: `totalLength` and `tileNum`. `totalLength` refers to the amount of data to be computed, and `tileNum` refers to the total number of data blocks per kernel.</br>
+  - Tiling implementation:<br>
+    TilingData parameter design: The `AddCustomTilingData` parameters are essentially parameters related to parallel data splitting. This example uses 2 tiling parameters: `totalLength` and `tileNum`. `totalLength` refers to the amount of data to be computed, and `tileNum` refers to the total number of data blocks per kernel.<br>
 
-- AddCustomTemplate</br>
-  - Kernel implementation:</br>
+- AddCustomTemplate<br>
+  - Kernel implementation:<br>
     Same as Add.
-  - Tiling template design:</br>
+  - Tiling template design:<br>
     This example uses 5 template parameters. `D_T_X`, `D_T_Y`, and `D_T_Z` refer to the data types of input x, input y, and output z respectively. `TILE_NUM` refers to the total number of data blocks per kernel. `IS_SPLIT` indicates whether data block computation is enabled. When `IS_SPLIT` is 0, `TILE_NUM` is ineffective. The template parameter combination replaces the traditional TilingKey.
 
-  - TilingData parameter design:</br>
-    This example uses 1 tiling parameter. `totalLength` refers to the total data size to be computed across all kernels.</br>
+  - TilingData parameter design:<br>
+    This example uses 1 tiling parameter. `totalLength` refers to the total data size to be computed across all kernels.<br>
 
 
-- AddCustomTilingSink</br>
-  - Kernel implementation:</br>
-    The functionality is the same as Add. The kernel uses the `KERNEL_TASK_TYPE_DEFAULT` interface to force the example to run in an AIC/AIV mixed scenario, meeting the Tiling sink operator conditions. All Tiling function logic is implemented separately in `add_custom_tiling_sink_tiling.cpp`, and the sinked Tiling function is registered via the `DEVICE_IMPL_OP_OPTILING` interface.</br>
+- AddCustomTilingSink<br>
+  - Kernel implementation:<br>
+    The functionality is the same as Add. The kernel uses the `KERNEL_TASK_TYPE_DEFAULT` interface to force the example to run in an AIC/AIV mixed scenario, meeting the Tiling sink operator conditions. All Tiling function logic is implemented separately in `add_custom_tiling_sink_tiling.cpp`, and the sinked Tiling function is registered via the `DEVICE_IMPL_OP_OPTILING` interface.<br>
 
-- LeakyRelu</br>
-  - Kernel implementation:</br>
-    Implemented by combining basic API interfaces, using `Maxs`, `Mins`, `Muls`, and `Add` to complete the LeakyRelu computation.</br>
+- LeakyRelu<br>
+  - Kernel implementation:<br>
+    Implemented by combining basic API interfaces, using `Maxs`, `Mins`, `Muls`, and `Add` to complete the LeakyRelu computation.<br>
 
-  - Tiling implementation:</br>
-    TilingData parameter design: The `LeakyReluCustomTilingData` parameters are essentially parameters related to parallel data splitting. This example uses 3 tiling parameters: `totalLength`, `tileNum`, and `negativeSlope`. `totalLength` and `tileNum` are similar to the Add example. `negativeSlope` represents the negative half-axis slope coefficient of LeakyRelu and is passed to the kernel side as a computation parameter.</br>
+  - Tiling implementation:<br>
+    TilingData parameter design: The `LeakyReluCustomTilingData` parameters are essentially parameters related to parallel data splitting. This example uses 3 tiling parameters: `totalLength`, `tileNum`, and `negativeSlope`. `totalLength` and `tileNum` are similar to the Add example. `negativeSlope` represents the negative half-axis slope coefficient of LeakyRelu and is passed to the kernel side as a computation parameter.<br>
 
 
 ## Build and Run

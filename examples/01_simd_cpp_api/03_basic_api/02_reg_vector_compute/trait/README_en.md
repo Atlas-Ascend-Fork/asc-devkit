@@ -51,14 +51,14 @@ This example demonstrates the usage of the register data type RegTensor and Mask
 
     - Multi-scenario description:
         - Scenario 1 (SCENARIO_NUM=1): Use RegTraitNumOne as the regTrait template parameter for RegTensor and MaskReg
-            - Implementation function: TraitNumOneVF<T>
+            - Implementation function: `TraitNumOneVF<T>`
             - Implementation:
               `AscendC::Reg::RegTensor<T, AscendC::Reg::RegTraitNumOne> xReg, yReg, zReg;`
               `AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::ALL, AscendC::Reg::RegTraitNumOne>();`
             - Supports b8/b16/b32/b64 type data. For b64 type data, the single instruction launch benefit is reduced.
 
         - Scenario 2 (SCENARIO_NUM=2): Use RegTraitNumTwo as the regTrait template parameter for RegTensor and MaskReg
-            - Implementation function: TraitNumTwoVF<T>
+            - Implementation function: `TraitNumTwoVF<T>`
             - Implementation:
               `AscendC::Reg::RegTensor<T, AscendC::Reg::RegTraitNumTwo> xReg, yReg, zReg;`
               `AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::ALL, AscendC::Reg::RegTraitNumTwo>();`

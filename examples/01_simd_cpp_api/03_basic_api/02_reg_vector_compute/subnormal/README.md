@@ -56,7 +56,7 @@ subnormal
 
   - 多场景说明：
       - 场景1（SCENARIO_NUM=1）：使用PRECISION_1ULP_FTZ_FALSE作为Div的精度算法参数
-          - 实现函数：SubnormalFTZFalseVF<T>
+          - 实现函数：`SubnormalFTZFalseVF<T>`
           - 实现：
             ```cpp
             static constexpr AscendC::Reg::DivSpecificMode mode = {ZEROING, false, PRECISION_1ULP_FTZ_FALSE};
@@ -66,7 +66,7 @@ subnormal
           - 应用场景：需要精确处理Subnormal浮点数的科学计算、数值模拟、高精度计算等场景。
 
       - 场景2（SCENARIO_NUM=2）：使用PRECISION_1ULP_FTZ_TRUE作为Div的精度算法参数
-          - 实现函数：SubnormalFTZTrueVF<T>
+          - 实现函数：`SubnormalFTZTrueVF<T>`
           - 实现：
             ```cpp
             static constexpr AscendC::Reg::DivSpecificMode mode = {ZEROING, false, PRECISION_1ULP_FTZ_TRUE};

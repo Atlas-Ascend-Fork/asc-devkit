@@ -56,7 +56,7 @@ subnormal
 
   - Multi-scenario description:
       - Scenario 1 (SCENARIO_NUM=1): Use PRECISION_1ULP_FTZ_FALSE as the precision algorithm parameter for Div
-          - Implementation function: SubnormalFTZFalseVF<T>
+          - Implementation function: `SubnormalFTZFalseVF<T>`
           - Implementation:
             ```cpp
             static constexpr AscendC::Reg::DivSpecificMode mode = {ZEROING, false, PRECISION_1ULP_FTZ_FALSE};
@@ -66,7 +66,7 @@ subnormal
           - Application scenarios: Scientific computing, numerical simulation, and high-precision computation scenarios that require precise handling of Subnormal floating-point numbers.
 
       - Scenario 2 (SCENARIO_NUM=2): Use PRECISION_1ULP_FTZ_TRUE as the precision algorithm parameter for Div
-          - Implementation function: SubnormalFTZTrueVF<T>
+          - Implementation function: `SubnormalFTZTrueVF<T>`
           - Implementation:
             ```cpp
             static constexpr AscendC::Reg::DivSpecificMode mode = {ZEROING, false, PRECISION_1ULP_FTZ_TRUE};

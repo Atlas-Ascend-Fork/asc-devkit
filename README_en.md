@@ -23,7 +23,7 @@ English | [简体中文](./README.md)
 - NPU Check support added to Ascend C framework basic APIs ([PR#1557](https://gitcode.com/cann/asc-devkit/pull/1557), [PR#1467](https://gitcode.com/cann/asc-devkit/pull/1467)), enhancing runtime verification capability for operators.
 - printf and register dump support added within SIMD VF ([PR#1605](https://gitcode.com/cann/asc-devkit/pull/1605)), enabling debug printing and register data dumping.
 - DumpTensor for L1 Tensor data supported on A5 ([PR#2175](https://gitcode.com/cann/asc-devkit/pull/2175)), extending debug support for L1-level data.
-- CMAKE<LANG> compilation options supported in the CMakeModule of build projects ([PR#2055](https://gitcode.com/cann/asc-devkit/pull/2055)); `optype_collector` tool added to check for duplicate optype names ([PR#285](https://gitcode.com/cann/asc-tools/pull/285)).
+- `CMAKE<LANG>` compilation options supported in the CMakeModule of build projects ([PR#2055](https://gitcode.com/cann/asc-devkit/pull/2055)); `optype_collector` tool added to check for duplicate optype names ([PR#285](https://gitcode.com/cann/asc-tools/pull/285)).
 - Functional behaviors in ctrl (saturation overflow management) supported by basic APIs ([PR#2077](https://gitcode.com/cann/asc-devkit/pull/2077)).
 - ld/st interfaces ([PR#2058](https://gitcode.com/cann/asc-devkit/pull/2058)) and AddrSpace class interfaces ([PR#1597](https://gitcode.com/cann/asc-devkit/pull/1597)) added to SIMT programming, enriching SIMT memory access capabilities.
 
