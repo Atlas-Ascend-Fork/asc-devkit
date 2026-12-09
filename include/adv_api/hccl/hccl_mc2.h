@@ -228,6 +228,21 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2GetSupportAlgList(
 extern Mc2Result __attribute__((visibility("default"))) Mc2CcKernelLaunch(
     void* stream, void* ccResCtx, uint32_t ccResCtxSize);
 
+/**
+ * @brief Launch MC2 using caller-provided streams.
+ * @param streams Host array of launch stream handles, in mission order for CCU.
+ *                Ignored by CCU when streamCount is zero and may be null in that case.
+ * @param streamCount Number of elements in streams. Zero selects pre-allocated CCU threads.
+ *                    Otherwise CCU uses the first mission-count streams, which must be non-null
+ *                    and distinct. AICPU requires a positive count and uses streams[0].
+ * @param ccResCtx Device-side resource context returned by Mc2AcquireCcResCtx.
+ * @param ccResCtxSize Size of the resource context in bytes.
+ * @note The caller owns the streams and attaches them to the model before graph submission.
+ *       The array is read during this call. The streams must remain valid for enqueued work.
+ */
+extern Mc2Result __attribute__((visibility("default"))) Mc2CcKernelsLaunch(
+    void** streams, size_t streamCount, void* ccResCtx, uint32_t ccResCtxSize);
+
 #ifdef __cplusplus
 }
 #endif // __cplusplus

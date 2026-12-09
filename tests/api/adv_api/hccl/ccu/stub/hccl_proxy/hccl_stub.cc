@@ -17,6 +17,7 @@
 #include "acl/acl.h"
 #include <memory>
 #include <iostream>
+#include <vector>
 #include "sim_communicator.h"
 #include "sim_task.h"
 #include "sim_world.h"
@@ -31,6 +32,10 @@
 
 using namespace mc2_ops_hccl;
 using namespace HcclSim;
+
+namespace mc2_ops_hccl {
+std::vector<aclrtStream> g_stubThreadAcquireStreams;
+} // namespace mc2_ops_hccl
 
 #ifdef __cplusplus
 extern "C" {
@@ -368,6 +373,10 @@ HcclResult HcclThreadAcquireWithStream(
 {
     auto simComm = static_cast<HcclSim::SimCommunicator*>(comm);
     CHK_PTR_NULL(simComm);
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        g_stubThreadAcquireStreams.push_back(stream);
+    }
     return simComm->independentOpThreadMgr_->HcclThreadAcquireWithStream(engine, stream, notifyNum, thread);
 }
 
