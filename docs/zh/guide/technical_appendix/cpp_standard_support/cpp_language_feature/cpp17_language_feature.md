@@ -18,7 +18,7 @@ Ascend C Device侧对C++17语言特性的支持情况如下表所示：
 | `[[maybe_unused]]`属性 | [P0212R1](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2016/p0212r1.pdf) | 是 | 标注后未使用的变量与形参不产生告警。 |
 | 聚合初始化扩展 | [P0017R1](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0017r1.html) | 是 | 含基类的聚合可直接花括号初始化。 |
 | constexpr lambda | [P0170R1](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2016/p0170r1.pdf) | 是 | `constexpr auto f = [...] constexpr {...}`编译期调用可用 |
-| 一元折叠与空参数包 | [P0036R0](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0036r0.pdf) | 是 | 空参数包的一元折叠仅`&&`、`||`、`,`有单位元（true、false、void()）；其他运算符的空包一元折叠为非法，需允许空包时用二元折叠，如`(args + ... + 0)`空包得0。 |
+| 一元折叠与空参数包 | [P0036R0](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0036r0.pdf) | 是 | 空参数包的一元折叠仅`&&`、`\|\|`、`,`有单位元（true、false、void()）；其他运算符的空包一元折叠为非法，需允许空包时用二元折叠，如`(args + ... + 0)`空包得0。 |
 | 泛化基于范围的for循环 | [P0184R0](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2016/p0184r0.html) | 是 | begin、end可返回不同类型。 |
 | lambda按值捕获`*this` | [P0018R3](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2016/p0018r3.html) | 是 | `[*this]`捕获当前对象副本，SIMD与SIMT混合编程场景写法见[Lambda表达式](./lambda_expressions.md)。 |
 | enum class构造规则 | [P0138R2](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2016/p0138r2.pdf) | 是 | 整型可直接列表初始化enum class。 |
