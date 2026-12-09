@@ -115,6 +115,18 @@ extern HcclResult __attribute__((visibility("default"))) CheckOpResSufficient(
 extern CcuResult CcuKernelLaunch(HcclComm comm, void* opResCtx);
 
 /**
+ * @brief Query the threads used by a prepared CCU KFC launch, in mission order.
+ * @param comm Communicator owning the host launch context.
+ * @param opResCtx Device context with CCU launch resources, on the current device.
+ * @param threads Output host array allocated with malloc; caller must free it. Handles remain owned by the
+ * communicator.
+ * @param threadNum Output thread count; output parameters are written only on success.
+ * @return CCU_SUCCESS on success, otherwise an error code.
+ */
+extern CcuResult __attribute__((visibility("default"))) CcuGetLaunchThreads(
+    HcclComm comm, const void* opResCtx, uint64_t** threads, uint32_t* threadNum);
+
+/**
  * @brief Allocate the opaque ccArgs object for MC2 builtin APIs.
  * @param ccArgs Output pointer to store the allocated ccArgs object.
  * @return HCCL_SUCCESS on success, otherwise a failure code.

@@ -157,6 +157,7 @@ add_executable(
     ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/ccu_all_reduce_selector_testcase.cc
     ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/aicpu_all_reduce_selector_testcase.cc
     ${HCCL_MC2_CCU_ALL_GATHER_DIR}/all_gather_testcase.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/ccu_resource_test.cpp
     ${HCCL_MC2_CCU_ALL_GATHER_DIR}/parallel_migration_testcase.cpp
     ${HCCL_MC2_CCU_ALL_GATHER_DIR}/ccu_all_gather_kfc_server_adapter.cc
     ${HCCL_MC2_CCU_ALL_GATHER_DIR}/ccu_all_gather.cc

@@ -32,6 +32,7 @@
 #include "hcomm_primitives_dl.h"
 #include "asccomm_primitives.h"
 #include "task_cache_test_stub.h"
+#include "ccu_resource_test_stub.h"
 
 using namespace mc2_ops_hccl;
 using namespace HcclSim;
@@ -388,6 +389,10 @@ HcclResult HcclGetHeterogMode(HcclComm comm, HcclHeterogMode* mode)
 
 HcclResult HcclGetHcclBuffer(HcclComm comm, void** buffer, uint64_t* size)
 {
+    const auto& state = GetCcuResourceTestStubState();
+    if (state.enabled && state.getBufferResult != HCCL_SUCCESS) {
+        return state.getBufferResult;
+    }
     auto simComm = static_cast<HcclSim::SimCommunicator*>(comm);
     CHK_PTR_NULL(simComm);
     return simComm->GetHcclBuffer(buffer, size);
@@ -429,6 +434,14 @@ bool HcommIsSupportHcclChannelDestroy() { return true; }
 
 HcclResult HcclEngineCtxCreate(HcclComm comm, const char* ctxTag, CommEngine engine, uint64_t size, void** ctx)
 {
+    const auto& state = GetCcuResourceTestStubState();
+    if (state.enabled && state.createContextResult != HCCL_SUCCESS) {
+        return state.createContextResult;
+    }
+    if (state.enabled && state.nullCreatedContext) {
+        *ctx = nullptr;
+        return HCCL_SUCCESS;
+    }
     auto simComm = static_cast<HcclSim::SimCommunicator*>(comm);
     CHK_PTR_NULL(simComm);
     return simComm->contextManager_->CreateCommEngineCtx(std::string(ctxTag), engine, size, ctx);

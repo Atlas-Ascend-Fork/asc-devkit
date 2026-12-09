@@ -134,6 +134,20 @@ HcclResult GetOrCreateCcuCtx(HcclComm comm, const std::string& tag, uint64_t ctx
     return HCCL_SUCCESS;
 }
 
+HcclResult GetOrCreateCcuHostCtx(HcclComm comm, const std::string& tag, uint64_t ctxSize, void** ctx)
+{
+    uint64_t actualSize = ctxSize;
+    if (HcclEngineCtxGet(comm, tag.c_str(), COMM_ENGINE_CPU, ctx, &actualSize) != HCCL_SUCCESS) {
+        CHK_RET(HcclEngineCtxCreate(comm, tag.c_str(), COMM_ENGINE_CPU, ctxSize, ctx));
+        actualSize = ctxSize;
+    }
+    CHK_PTR_NULL(*ctx);
+    CHK_PRT_RET(
+        actualSize < ctxSize, HCCL_ERROR("[%s] host context is too small, tag[%s].", __func__, tag.c_str()),
+        HCCL_E_INTERNAL);
+    return HCCL_SUCCESS;
+}
+
 static uint64_t GetTokenFromBuffInfo(void* bufferAddr, uint64_t bufferSize)
 {
     if (bufferAddr != nullptr) {
@@ -158,13 +172,7 @@ static HcclResult UpdateCcuCtxTokenOnReuse(
 
     const size_t copySize = static_cast<size_t>(ctxSize);
     std::vector<char> seq(ctxSize);
-    HcclResult copyRet = haclrtMemcpy(seq.data(), copySize, ctx, copySize, ACL_MEMCPY_DEVICE_TO_HOST);
-    CHK_PRT_RET(
-        copyRet != HCCL_SUCCESS,
-        HCCL_ERROR(
-            "[UpdateCcuCtxTokenOnReuse] haclrtMemcpy D2H failed, ret[%d], dst[%p], src[%p], size[%llu].", copyRet,
-            seq.data(), ctx, static_cast<unsigned long long>(ctxSize)),
-        HCCL_E_RUNTIME);
+    CHK_SAFETY_FUNC_RET(memcpy_s(seq.data(), copySize, ctx, copySize));
 
     AlgResourceCtxSerializable tempCtx;
     tempCtx.DeSerialize(seq);
@@ -186,7 +194,7 @@ static HcclResult UpdateCcuCtxTokenOnReuse(
     void* cclBufferAddr = nullptr;
     uint64_t cclBufferSize = 0U;
     if (HcclGetHcclBuffer(comm, &cclBufferAddr, &cclBufferSize) != HCCL_SUCCESS) {
-        HCCL_WARNING("[UpdateCcuCtxTokenOnReuse] HcclGetHcclBuffer failed, device ctx remains unchanged");
+        HCCL_WARNING("[UpdateCcuCtxTokenOnReuse] HcclGetHcclBuffer failed, host ctx remains unchanged");
         return HCCL_SUCCESS;
     }
     const uint64_t token = GetTokenFromBuffInfo(cclBufferAddr, cclBufferSize);
@@ -205,13 +213,7 @@ static HcclResult UpdateCcuCtxTokenOnReuse(
             "[UpdateCcuCtxTokenOnReuse] serialized ctx size changed, oldSize[%llu], newSize[%zu].",
             static_cast<unsigned long long>(ctxSize), updatedSeq.size()),
         HCCL_E_INTERNAL);
-    copyRet = haclrtMemcpy(ctx, copySize, updatedSeq.data(), updatedSeq.size(), ACL_MEMCPY_HOST_TO_DEVICE);
-    CHK_PRT_RET(
-        copyRet != HCCL_SUCCESS,
-        HCCL_ERROR(
-            "[UpdateCcuCtxTokenOnReuse] haclrtMemcpy H2D failed, ret[%d], dst[%p], src[%p], size[%zu].", copyRet, ctx,
-            updatedSeq.data(), updatedSeq.size()),
-        HCCL_E_RUNTIME);
+    CHK_SAFETY_FUNC_RET(memcpy_s(ctx, copySize, updatedSeq.data(), updatedSeq.size()));
     return HCCL_SUCCESS;
 }
 
@@ -770,6 +772,13 @@ HcclResult CaptureSlaveStreams(HcclComm comm, aclrtStream mainStream, const std:
             !HcclThreadResGetInfoFunc.dlHcclThreadResGetInfo, HCCL_ERROR("AclGraph is not supported."),
             HCCL_E_NOT_SUPPORT);
         CHK_RET(HcclThreadResGetInfoFunc.dlHcclThreadResGetInfo(comm, threads[i], 0, sizeof(void*), &stream));
+        // opbase在插入主辅流同步前可能已将CCU流加入当前捕获图。
+        aclmdlRICaptureStatus slaveStatus = ACL_MODEL_RI_CAPTURE_STATUS_NONE;
+        aclmdlRI slaveModel = nullptr;
+        if (aclmdlRICaptureGetInfo(stream, &slaveStatus, &slaveModel) == ACL_SUCCESS &&
+            slaveStatus == ACL_MODEL_RI_CAPTURE_STATUS_ACTIVE && slaveModel == rtModel) {
+            continue;
+        }
         rtError_t addRet = rtStreamAddToModel(stream, rtModel);
         CHK_PRT_RET(
             addRet != RT_ERROR_NONE, HCCL_ERROR("[%s]rtStreamAddToModel failed. return[%d].", __func__, addRet),
@@ -911,8 +920,8 @@ HcclResult HcclGetAlgRes(
             // host dpu申请device内存用于存放resctx
             ctxEngine = COMM_ENGINE_AICPU_TS;
         } else if (param.engine == COMM_ENGINE_CCU) {
-            // ccu申请aiv内存用于存放resctx
-            ctxEngine = COMM_ENGINE_AIV;
+            // 此处缓存序列化算法资源，复用时从Host查询；外层OpResCtx仍由MC2流程单独分配到Device。
+            ctxEngine = COMM_ENGINE_CPU;
         }
         HCCL_INFO(
             "[asc][AlgoResource][HcclGetAlgRes] before HcclEngineCtxGet, algTag[%s], engine[%d], ctxEngine[%d].",
@@ -1197,11 +1206,15 @@ HcclResult HcclGetThread(
         }
         if (param.engine == COMM_ENGINE_CCU && param.isKfc) {
             const u32 threadNum = resRequest.slaveThreadNum + 1U;
-            const u32 notifyNum = std::max(resRequest.notifyNumOnMainThread, maxNotifyNum);
+            // KFC不使用thread notify槽，至少保留槽0供主流触发每个CCU mission。
+            const u32 notifyNum = std::max({resRequest.notifyNumOnMainThread, maxNotifyNum, 1U});
             std::vector<ThreadHandle> threads(threadNum);
             CHK_RET(HcclThreadAcquire(comm, param.engine, threadNum, notifyNum, threads.data()));
             resCtxHost->threads.insert(resCtxHost->threads.end(), threads.begin(), threads.end());
-            HCCL_INFO("[HcclGetThread] acquired [%u] CCU KFC threads in one request.", threadNum);
+            HCCL_INFO(
+                "[CCU_STREAM_SYNC][asc] acquire_threads success, comm[%p], mainStream[%p], "
+                "threadNum[%u], requestedNotifyNumPerThread[%u].",
+                comm, param.stream, threadNum, notifyNum);
         } else {
             ThreadHandle thread;
             // host模式下，将主流封装为thread，并创建主流上的notify
@@ -1511,10 +1524,9 @@ HcclResult GetAlgResCcu(
         HCCL_ERROR("failed to alloc alg resource.");
         return ret;
     }
-    // checkRes场景不需要device ctx：resCtxHost是host侧unique_ptr，随作用域自动释放，
-    // 这里跳过序列化与ctx申请，避免申请后无法回收的device内存
+    // checkRes场景不保存上下文，resCtxHost随作用域自动释放。
     if (param.checkRes) {
-        HCCL_INFO("[GetAlgResCcu] checkRes only, skip serialize and device ctx alloc.");
+        HCCL_INFO("[GetAlgResCcu] checkRes only, skip serialize and host ctx alloc.");
         return HCCL_SUCCESS;
     }
 
@@ -1522,17 +1534,11 @@ HcclResult GetAlgResCcu(
     std::vector<char> seq = resCtxHost->Serialize();
     uint64_t size = seq.size();
 
-    void* ctx = nullptr;
-    CHK_RET(GetOrCreateCcuCtx(comm, contextTag, size, &ctx));
     const size_t copySize = static_cast<size_t>(size);
-    HcclResult copyRet = haclrtMemcpy(ctx, copySize, seq.data(), copySize, ACL_MEMCPY_HOST_TO_DEVICE);
-    if (copyRet != HCCL_SUCCESS) {
-        HCCL_ERROR(
-            "[GetAlgResCcu] haclrtMemcpy H2D failed, ret[%d], dst[%p], src[%p], size[%llu].", copyRet, ctx, seq.data(),
-            size);
-        return HCCL_E_RUNTIME;
-    }
-    *resCtxSequence = ctx;
+    void* hostCtx = nullptr;
+    CHK_RET(GetOrCreateCcuHostCtx(comm, contextTag, size, &hostCtx));
+    CHK_SAFETY_FUNC_RET(memcpy_s(hostCtx, copySize, seq.data(), copySize));
+    *resCtxSequence = hostCtx;
     ctxSize = size;
     HCCL_INFO("[GetAlgResCCU]Execute GetAlgResCCU success.");
     return HCCL_SUCCESS;

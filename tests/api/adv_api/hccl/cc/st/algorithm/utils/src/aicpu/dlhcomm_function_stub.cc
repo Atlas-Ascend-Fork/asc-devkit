@@ -9,6 +9,7 @@
  */
 
 #include "dlhcomm_function.h"
+#include "ccu_resource_test_stub.h"
 
 namespace mc2_ops_hccl {
 DlHcommFunction& DlHcommFunction::GetInstance()
@@ -22,7 +23,7 @@ DlHcommFunction::~DlHcommFunction() = default;
 
 HcclResult DlHcommFunction::DlHcommFunctionInterInit()
 {
-    dlHcclThreadResGetInfo = nullptr;
+    dlHcclThreadResGetInfo = GetCcuResourceTestStubState().threadResQuery;
     return HCCL_SUCCESS;
 }
 

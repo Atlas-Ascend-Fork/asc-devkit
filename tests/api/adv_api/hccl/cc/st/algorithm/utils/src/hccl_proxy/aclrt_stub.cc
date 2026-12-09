@@ -25,6 +25,7 @@
 #include "alg_param.h"
 #include "sim_task_queue.h"
 #include "mc2_aicpu_launch_test_stub.h"
+#include "ccu_resource_test_stub.h"
 
 using namespace hccl;
 using namespace mc2_ops_hccl;
@@ -38,11 +39,16 @@ thread_local bool g_bypassDirectAclrtMemcpyRejection = false;
 
 namespace {
 Mc2AicpuLaunchStubState g_mc2AicpuLaunchStubState;
+CcuResourceTestStubState g_ccuResourceTestStubState;
 } // namespace
 
 Mc2AicpuLaunchStubState& GetMc2AicpuLaunchStubState() { return g_mc2AicpuLaunchStubState; }
 
 void ResetMc2AicpuLaunchStubState() { g_mc2AicpuLaunchStubState = Mc2AicpuLaunchStubState(); }
+
+CcuResourceTestStubState& GetCcuResourceTestStubState() { return g_ccuResourceTestStubState; }
+
+void ResetCcuResourceTestStubState() { g_ccuResourceTestStubState = CcuResourceTestStubState{}; }
 
 extern "C" unsigned int HcclLaunchAicpuKernel(OpParam* param);
 
@@ -175,6 +181,13 @@ aclError aclrtCreateStream(aclrtStream* stream)
 int rtModelFake = 0;
 aclError aclmdlRICaptureGetInfo(aclrtStream stream, aclmdlRICaptureStatus* status, aclmdlRI* modelRI)
 {
+    auto& state = GetCcuResourceTestStubState();
+    if (state.enabled) {
+        const auto& info = state.captureInfo[stream];
+        *status = info.status;
+        *modelRI = info.model;
+        return info.result;
+    }
     *modelRI = &rtModelFake;
     return ACL_SUCCESS;
 }
@@ -374,6 +387,14 @@ aclError aclrtSynchronizeStream(aclrtStream stream)
 
 rtError_t rtStreamAddToModel(rtStream_t stm, rtModel_t captureMdl)
 {
+    auto& state = GetCcuResourceTestStubState();
+    if (state.enabled) {
+        state.addedStreams.emplace_back(stm, captureMdl);
+        if (state.addStreamResult == RT_ERROR_NONE) {
+            state.captureInfo[stm] = {ACL_SUCCESS, ACL_MODEL_RI_CAPTURE_STATUS_ACTIVE, captureMdl};
+        }
+        return state.addStreamResult;
+    }
     HCCL_WARNING("[%s] not support.", __func__);
     return RT_ERROR_NONE;
 }

@@ -254,6 +254,6 @@ HcclResult CcuSelectAlgCheck(const Mc2CcTilingInner* ccTiling, uint32_t tilingIn
 // checkOnly为true时逐算子走真实资源链探测资源是否充足（UNAVAIL统一映射为HCCL_E_RES_NOT_SUFFICIENT）
 HcclResult CcuSelectAlg(
     HcclComm comm, void* stream, const std::string topoTag[], const void* ccTilingList[], uint32_t tilingNum,
-    void* mc2Tiling, OpResCtx& opResCtx, bool checkOnly = false);
+    void* mc2Tiling, OpResCtx& opResCtx, OpResCtx& hostOpResCtx, bool checkOnly = false);
 
 #endif

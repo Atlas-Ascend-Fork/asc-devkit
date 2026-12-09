@@ -1411,15 +1411,15 @@ HcclResult PrepareCcuAlgorithmResource(
     return HCCL_SUCCESS;
 }
 
-HcclResult CopyCcuOpParamToDevice(
+HcclResult CopyCcuOpParamToHost(
     HcclComm comm, uint32_t tilingIndex, const Mc2InitTilingInner* initTiling, const OpParam& opParam,
     OpResCtx& opResCtx)
 {
     std::string tagParam = std::to_string(tilingIndex) + "_" + std::string(opParam.algTag);
     void* opParamPtr = nullptr;
     uint64_t opParamSize = sizeof(OpParam);
-    CHK_RET(GetOrCreateCcuCtx(comm, tagParam, opParamSize, &opParamPtr));
-    CHK_RET(haclrtMemcpy(opParamPtr, opParamSize, &opParam, opParamSize, ACL_MEMCPY_HOST_TO_DEVICE));
+    CHK_RET(GetOrCreateCcuHostCtx(comm, tagParam, opParamSize, &opParamPtr));
+    CHK_SAFETY_FUNC_RET(memcpy_s(opParamPtr, opParamSize, &opParam, opParamSize));
     opResCtx.algInfo[tilingIndex].opParam = reinterpret_cast<uint64_t>(opParamPtr);
     opResCtx.algInfo[tilingIndex].offset = initTiling->offset[tilingIndex];
     opResCtx.opParamSize[tilingIndex] = opParamSize;
@@ -1479,9 +1479,11 @@ HcclResult ProcessCcuTiling(
 }
 HcclResult PrepareCcuTilingResources(
     HcclComm comm, const Mc2InitTilingInner* initTiling, std::vector<OpParam>& opParamVec, AlgResourceRequest& request,
-    OpResCtx& opResCtx, bool checkOnly, bool skipGetRes, std::unique_ptr<TopoInfoWithNetLayerDetails>& topoInfo)
+    OpResCtx& opResCtx, OpResCtx& hostOpResCtx, bool checkOnly, bool skipGetRes,
+    std::unique_ptr<TopoInfoWithNetLayerDetails>& topoInfo)
 {
     if (skipGetRes) {
+        hostOpResCtx = opResCtx;
         return HCCL_SUCCESS;
     }
     void* ctx = nullptr;
@@ -1492,7 +1494,7 @@ HcclResult PrepareCcuTilingResources(
         for (uint32_t i = 0U; i < opParamVec.size(); ++i) {
             const std::string tagParam = std::to_string(i) + "_" + std::string(opParamVec[i].algTag);
             void* opParamPtr = nullptr;
-            CHK_RET(GetOrCreateCcuCtx(comm, tagParam, sizeof(OpParam), &opParamPtr));
+            CHK_RET(GetOrCreateCcuHostCtx(comm, tagParam, sizeof(OpParam), &opParamPtr));
             std::ostringstream opParamTag;
             opParamTag << opParamPtr;
             resourceTag += "_" + opParamTag.str();
@@ -1507,11 +1509,13 @@ HcclResult PrepareCcuTilingResources(
     if (checkOnly) {
         return HCCL_SUCCESS;
     }
+    // OpParam和序列化算法资源只留在Host，外层OpResCtx仍单独上传到Device。
     for (uint32_t i = 0U; i < opParamVec.size(); ++i) {
         opParamVec[i].resCtx = ctx;
         opParamVec[i].ctxSize = opParamVec[0].ctxSize;
-        CHK_RET(CopyCcuOpParamToDevice(comm, i, initTiling, opParamVec[i], opResCtx));
+        CHK_RET(CopyCcuOpParamToHost(comm, i, initTiling, opParamVec[i], opResCtx));
     }
+    hostOpResCtx = opResCtx;
     return HCCL_SUCCESS;
 }
 } // namespace
@@ -1519,7 +1523,7 @@ HcclResult PrepareCcuTilingResources(
 // CCU路径逐算子：算法选择 + 资源准备（参照GetOpParam形式）
 HcclResult CcuSelectAlg(
     HcclComm comm, void* stream, const std::string topoTag[], const void* ccTilingList[], uint32_t tilingNum,
-    void* mc2Tiling, OpResCtx& opResCtx, bool checkOnly)
+    void* mc2Tiling, OpResCtx& opResCtx, OpResCtx& hostOpResCtx, bool checkOnly)
 {
     HCCL_INFO("[CcuSelectAlg]start CcuSelectAlg!");
     HCCL_INFO(
@@ -1536,7 +1540,7 @@ HcclResult CcuSelectAlg(
             comm, stream, topoTag[i], ccTiling, i, opResCtx, opParamVec[i], request, tilingNum, checkOnly, skipGetRes,
             topoInfo));
     }
-    CHK_RET(
-        PrepareCcuTilingResources(comm, initTiling, opParamVec, request, opResCtx, checkOnly, skipGetRes, topoInfo));
+    CHK_RET(PrepareCcuTilingResources(
+        comm, initTiling, opParamVec, request, opResCtx, hostOpResCtx, checkOnly, skipGetRes, topoInfo));
     return HCCL_SUCCESS;
 }

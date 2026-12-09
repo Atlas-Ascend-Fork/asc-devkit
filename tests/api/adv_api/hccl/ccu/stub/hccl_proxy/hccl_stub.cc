@@ -19,6 +19,7 @@
 #include <iostream>
 #include <vector>
 #include "sim_communicator.h"
+#include "stub/ccu_launch_test_stub.h"
 #include "sim_task.h"
 #include "sim_world.h"
 #include "sim_npu.h"
@@ -166,6 +167,10 @@ HcclResult HcclGetCommName(HcclComm commHandle, char* commName)
 
 HcclResult HcclGetRankSize(HcclComm comm, uint32_t* rankSize)
 {
+    const auto result = mc2_ops_hccl::GetCcuLaunchTestStubState().rankSizeResult;
+    if (result != HCCL_SUCCESS) {
+        return result;
+    }
     CHK_PTR_NULL(rankSize);
     auto simComm = static_cast<HcclSim::SimCommunicator*>(comm);
     CHK_PTR_NULL(simComm);
@@ -348,6 +353,10 @@ bool HcommIsSupportHcclChannelDestroy() { return true; }
 
 HcclResult HcclEngineCtxCreate(HcclComm comm, const char* ctxTag, CommEngine engine, uint64_t size, void** ctx)
 {
+    const auto& prefix = mc2_ops_hccl::GetCcuLaunchTestStubState().failCreateTagPrefix;
+    if (!prefix.empty() && std::string(ctxTag).find(prefix) == 0U) {
+        return HCCL_E_INTERNAL;
+    }
     auto simComm = static_cast<HcclSim::SimCommunicator*>(comm);
     CHK_PTR_NULL(simComm);
     return simComm->contextManager_->CreateCommEngineCtx(std::string(ctxTag), engine, size, ctx);
@@ -384,18 +393,32 @@ HcclResult HcclThreadResGetInfo(
     HcclComm comm, ThreadHandle thread, ThreadResType resType, uint32_t infoLen, void** info)
 {
     (void)comm;
-    (void)thread;
+    auto& state = mc2_ops_hccl::GetCcuLaunchTestStubState();
+    state.resolvedThreads.push_back(thread);
+    if (state.threadResResult != HCCL_SUCCESS) {
+        return state.threadResResult;
+    }
     CHK_PTR_NULL(info);
     if (resType != THREAD_RES_TYPE_STREAM || infoLen != sizeof(ThreadResTypeStream)) {
         return HCCL_E_PARA;
     }
     // 返回非空 stream 占位：asccomm launch 桩不消费 stream，仅要求非空校验通过
-    *reinterpret_cast<ThreadResTypeStream*>(info) = reinterpret_cast<ThreadResTypeStream>(0x1U);
+    const auto it = state.threadStreams.find(thread);
+    *reinterpret_cast<ThreadResTypeStream*>(info) =
+        state.nullThreadStream ?
+            nullptr :
+            (it == state.threadStreams.end() ? reinterpret_cast<ThreadResTypeStream>(0x1U) : it->second);
     return HCCL_SUCCESS;
 }
 
 HcclResult HcclEngineCtxGet(HcclComm comm, const char* engineTag, CommEngine engine, void** ctx, uint64_t* size)
 {
+    if (mc2_ops_hccl::GetCcuLaunchTestStubState().nullHostContext &&
+        std::string(engineTag).find("mc2_ccu_host_") == 0U) {
+        *ctx = nullptr;
+        *size = 0U;
+        return HCCL_SUCCESS;
+    }
     auto simComm = static_cast<HcclSim::SimCommunicator*>(comm);
     CHK_PTR_NULL(simComm);
     return simComm->contextManager_->GetCommEngineCtx(std::string(engineTag), engine, ctx, size);

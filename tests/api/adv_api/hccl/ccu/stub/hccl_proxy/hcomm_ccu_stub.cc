@@ -17,6 +17,7 @@
 #include "hccl_ccu_res.h"
 #include "ccu/ccu_api/ccu_launch.h"
 #include "ccu_dynamic_res_stub.h"
+#include "stub/ccu_launch_test_stub.h"
 #include <vector>
 #include <string>
 
@@ -354,6 +355,7 @@ uint16_t CcuBuf::Id() const { return 0; }
 } // namespace hcomm
 
 namespace mc2_ops_hccl {
+size_t g_stubFailMallocSize = 0U;
 bool g_stubHcommCcuKernelLaunchFail = false;
 uint32_t g_stubHcommCcuKernelLaunchCallCount = 0U;
 std::vector<std::vector<uint64_t>> g_stubHcommCcuKernelLaunchArgs;
@@ -364,9 +366,31 @@ bool g_stubHcommIsSupportCcuV2 = true;
 extern "C" {
 #endif // __cplusplus
 
+void* __real_malloc(size_t size);
+
+void* __wrap_malloc(size_t size)
+{
+    if (mc2_ops_hccl::g_stubFailMallocSize != 0U && size == mc2_ops_hccl::g_stubFailMallocSize) {
+        mc2_ops_hccl::g_stubFailMallocSize = 0U;
+        return nullptr;
+    }
+    return __real_malloc(size);
+}
+
 HcclResult HcclCommQueryCcuIns(HcclComm comm, CcuInsHandle* insHandles, uint32_t* insNum) { return HCCL_SUCCESS; }
 
 bool HcommIsSupportCcuV2(void) { return mc2_ops_hccl::g_stubHcommIsSupportCcuV2; }
+
+CcuResult HcommCcuKernelLaunch(ThreadHandle thread, CcuKernelHandle kernel, const void* taskArgs, uint32_t argNum)
+{
+    auto& state = mc2_ops_hccl::GetCcuLaunchTestStubState();
+    state.hcommThreads.push_back(thread);
+    state.kernelHandles.push_back(kernel);
+    ++mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount;
+    const auto* args = static_cast<const uint64_t*>(taskArgs);
+    mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs.emplace_back(args, args + argNum);
+    return mc2_ops_hccl::g_stubHcommCcuKernelLaunchFail ? CCU_E_INTERNAL : CCU_SUCCESS;
+}
 
 CcuResult HcommCcuKernelRegisterStart(CcuInsHandle insHandle) { return CCU_SUCCESS; }
 
@@ -416,6 +440,9 @@ extern ccu_result asccomm_ccu_kernel_register_end(void* ins_handle)
 extern ccu_result asccomm_ccu_kernel_launch(
     ccu_launch_stream stream, ccu_kernel_handle kernel_handle, const void* task_args, uint32_t arg_num)
 {
+    auto& state = mc2_ops_hccl::GetCcuLaunchTestStubState();
+    state.asccommStreams.push_back(reinterpret_cast<aclrtStream>(stream));
+    state.kernelHandles.push_back(kernel_handle);
     (void)stream;
     (void)kernel_handle;
     (void)task_args;

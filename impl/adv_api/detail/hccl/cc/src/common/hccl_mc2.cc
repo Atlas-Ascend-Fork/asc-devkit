@@ -25,6 +25,7 @@
 #include "ccu/ccu_api/ccu_launch.h"
 #include "ccu_launch_dl.h"
 #include "ccu_kernel_utils.h"
+#include "ccu_log.h"
 #include "alg_meta_registry.h"
 #include "topo_pattern.h"
 #include "coll_alg_v2_exec_registry.h"
@@ -32,13 +33,27 @@
 #include "hcomm_host_profiling_dl.h"
 #include "runtime/rt.h"
 #include <cmath>
+#include <cstdlib>
 #include <ccu/ccu_api/ccu_types.h>
 #include <set>
+#include <sstream>
 #include <securec.h>
 
 using namespace mc2_ops_hccl;
 
 namespace {
+HcclResult SaveCcuHostOpResCtx(HcclComm comm, const void* deviceCtx, const OpResCtx& hostOpResCtx)
+{
+    // 以Device上下文地址标识Host副本，查询线程和launch时可直接反查，避免D2H。
+    // 副本由通信域管理，其指向的Host参数和算法资源也保存在同一通信域中。
+    std::ostringstream tag;
+    tag << "mc2_ccu_host_" << deviceCtx;
+    void* hostCtx = nullptr;
+    CHK_RET(GetOrCreateCcuHostCtx(comm, tag.str(), sizeof(OpResCtx), &hostCtx));
+    CHK_SAFETY_FUNC_RET(memcpy_s(hostCtx, sizeof(OpResCtx), &hostOpResCtx, sizeof(OpResCtx)));
+    return HCCL_SUCCESS;
+}
+
 const char* GetMc2OpTypeName(HcclCMDType opType)
 {
     switch (opType) {
@@ -109,6 +124,7 @@ struct Mc2CcuBuiltinCtx {
     HcclComm comm = nullptr;
     Mc2OpArgs ccArgs;
     OpResCtx opResCtx{};
+    OpResCtx hostOpResCtx{};
     std::string ctxTag;
     void* deviceOpResCtx = nullptr;
     uint32_t deviceOpResCtxSize = 0U;
@@ -210,7 +226,8 @@ HcclResult BuildMc2BuiltinCtx(
     initTiling.version = INIT_TILING_CCU_NEW_VERSION;
     initTiling.mc2HcommCnt = 1U;
     initTiling.offset[0] = 0U;
-    CHK_RET(CcuSelectAlg(comm, nullptr, topoTag, ccTilingList, 1U, &initTiling, builtinCtx->opResCtx));
+    CHK_RET(CcuSelectAlg(
+        comm, nullptr, topoTag, ccTilingList, 1U, &initTiling, builtinCtx->opResCtx, builtinCtx->hostOpResCtx));
     return HCCL_SUCCESS;
 }
 
@@ -231,6 +248,7 @@ HcclResult CreateMc2DeviceOpResCtx(Mc2CcuBuiltinCtx& builtinCtx)
 
     builtinCtx.deviceOpResCtx = opResCtxPtr;
     builtinCtx.deviceOpResCtxSize = static_cast<uint32_t>(opResCtxSize);
+    CHK_RET(SaveCcuHostOpResCtx(builtinCtx.comm, opResCtxPtr, builtinCtx.hostOpResCtx));
     HCCL_INFO(
         "[CreateMc2DeviceOpResCtx] opResCtx[%p], size[%u], workspace[0x%llx], workspaceSize[%llu], "
         "rank[%llu/%llu], xnAddr[0x%llx], ckeAddr[0x%llx], scratch[0x%llx].",
@@ -519,7 +537,8 @@ HcclResult AllocComResourceByTilingCcu(
     }
 
     // 逐算子选择算法 + 资源准备（executor->CalcRes + GetAlgResCcu）
-    CHK_RET(CcuSelectAlg(comm, stream, topoTag, ccTilingList, tilingNum, mc2Tiling, resCtx, checkOnly));
+    OpResCtx hostOpResCtx{};
+    CHK_RET(CcuSelectAlg(comm, stream, topoTag, ccTilingList, tilingNum, mc2Tiling, resCtx, hostOpResCtx, checkOnly));
     HCCL_INFO("[AllocComResourceByTilingCcu]CcuSelectAlg successfully!");
     if (checkOnly) {
         HCCL_INFO("[AllocComResourceByTilingCcu]checkOnly, end AllocComResourceByTilingCcu!");
@@ -539,6 +558,7 @@ HcclResult AllocComResourceByTilingCcu(
     CHK_PRT_RET(
         hcclRet != HCCL_SUCCESS, HCCL_ERROR("[AllocComResourceByTilingCcu] haclrtMemcpy failed, ret[%d].", hcclRet),
         hcclRet);
+    CHK_RET(SaveCcuHostOpResCtx(comm, *opResCtx, hostOpResCtx));
     HCCL_INFO("[AllocComResourceByTilingCcu]end AllocComResourceByTilingCcu!");
     return HCCL_SUCCESS;
 }
@@ -813,15 +833,15 @@ HcclResult Mc2AcquireCcResCtxAicpu(HcclComm comm, uint8_t ccType, void* ccArgs, 
 } // namespace
 
 namespace {
-CcuResult CopyOpResCtxToHost(const void* opResCtx, OpResCtx& opResHost)
+CcuResult CopyOpResCtxToHost(
+    const void* opResCtx, OpResCtx& opResHost, aclrtMemcpyKind copyKind = ACL_MEMCPY_DEVICE_TO_HOST)
 {
     HCCL_INFO("[CcuKernelLaunch]Obtain OpResCtx.");
-    HcclResult hcclRet =
-        haclrtMemcpy(&opResHost, sizeof(OpResCtx), opResCtx, sizeof(OpResCtx), ACL_MEMCPY_DEVICE_TO_HOST);
+    HcclResult hcclRet = haclrtMemcpy(&opResHost, sizeof(OpResCtx), opResCtx, sizeof(OpResCtx), copyKind);
     CHK_PRT_RET(
         hcclRet != HCCL_SUCCESS,
         HCCL_ERROR(
-            "[CcuKernelLaunch] haclrtMemcpy D2H opResCtx failed, ret[%d], src[%p], size[%zu].", hcclRet, opResCtx,
+            "[CcuKernelLaunch] haclrtMemcpy opResCtx failed, ret[%d], src[%p], size[%zu].", hcclRet, opResCtx,
             sizeof(OpResCtx)),
         CCU_E_INTERNAL);
     CHK_PRT_RET(
@@ -839,13 +859,12 @@ CcuResult CopyOpResCtxToHost(const void* opResCtx, OpResCtx& opResHost)
 CcuResult CopyOpParamToHost(const OpResCtx& opResHost, OpParam& opParamHost)
 {
     HCCL_INFO("[CcuKernelLaunch]Obtain OpParam.");
-    void* opParamDev = reinterpret_cast<void*>(opResHost.algInfo[0].opParam);
-    HcclResult hcclRet =
-        haclrtMemcpy(&opParamHost, sizeof(OpParam), opParamDev, sizeof(OpParam), ACL_MEMCPY_DEVICE_TO_HOST);
+    const void* opParamSrc = reinterpret_cast<const void*>(opResHost.algInfo[0].opParam);
+    const auto copyRet = memcpy_s(&opParamHost, sizeof(OpParam), opParamSrc, sizeof(OpParam));
     CHK_PRT_RET(
-        hcclRet != HCCL_SUCCESS,
+        copyRet != EOK,
         HCCL_ERROR(
-            "[CcuKernelLaunch] haclrtMemcpy D2H OpParam failed, ret[%d], src[%p], size[%zu].", hcclRet, opParamDev,
+            "[CcuKernelLaunch] memcpy_s OpParam failed, ret[%d], src[%p], size[%zu].", copyRet, opParamSrc,
             sizeof(OpParam)),
         CCU_E_INTERNAL);
     CHK_PRT_RET(
@@ -860,18 +879,32 @@ CcuResult LoadResourceCtx(const OpParam& opParamHost, AlgResourceCtxSerializable
     HCCL_INFO("[CcuKernelLaunch]Obtain resCtx.");
     auto* resCtx = static_cast<char*>(opParamHost.resCtx);
     std::vector<char> seq(opParamHost.ctxSize);
-    HCCL_INFO("[CcuKernelLaunch]Start haclrtMemcpy D2H.");
-    HcclResult hcclRet =
-        haclrtMemcpy(seq.data(), opParamHost.ctxSize, resCtx, opParamHost.ctxSize, ACL_MEMCPY_DEVICE_TO_HOST);
+    HCCL_INFO("[CcuKernelLaunch]Start memcpy_s H2H.");
+    const auto copyRet = memcpy_s(seq.data(), opParamHost.ctxSize, resCtx, opParamHost.ctxSize);
     CHK_PRT_RET(
-        hcclRet != HCCL_SUCCESS,
+        copyRet != EOK,
         HCCL_ERROR(
-            "[CcuKernelLaunch] haclrtMemcpy D2H failed, ret[%d], dst[%p], src[%p], size[%llu].", hcclRet, seq.data(),
-            resCtx, opParamHost.ctxSize),
+            "[CcuKernelLaunch] memcpy_s failed, ret[%d], dst[%p], src[%p], size[%llu].", copyRet, seq.data(), resCtx,
+            opParamHost.ctxSize),
         CCU_E_INTERNAL);
     HCCL_INFO("[CcuKernelLaunch]Start resourceCtx DeSerialize.");
     resourceCtx.DeSerialize(seq);
     return CCU_SUCCESS;
+}
+
+CcuResult LoadHostOpParam(HcclComm comm, const void* opResCtx, OpParam& opParamHost)
+{
+    std::ostringstream tag;
+    tag << "mc2_ccu_host_" << opResCtx;
+    void* hostCtx = nullptr;
+    uint64_t hostCtxSize = sizeof(OpResCtx);
+    CHK_PRT_RET(
+        HcclEngineCtxGet(comm, tag.str().c_str(), COMM_ENGINE_CPU, &hostCtx, &hostCtxSize) != HCCL_SUCCESS ||
+            hostCtx == nullptr || hostCtxSize < sizeof(OpResCtx),
+        HCCL_ERROR("[%s] failed to get valid host OpResCtx.", __func__), CCU_E_INTERNAL);
+    OpResCtx opResHost{};
+    CCU_CHK_RET(CopyOpResCtxToHost(hostCtx, opResHost, ACL_MEMCPY_HOST_TO_HOST));
+    return CopyOpParamToHost(opResHost, opParamHost);
 }
 
 CcuResult GetLaunchMissionNum(const AlgResourceCtxSerializable& resourceCtx, uint32_t& missionNum, bool useLegacyThread)
@@ -1151,9 +1184,7 @@ CcuResult LaunchCcuKernelCapture(const HcclComm comm, aclrtStream stream, const 
     if (ret != CCU_SUCCESS) {
         return ret;
     }
-    // threads[0] 为主流线程，[1..] 为 CCU 从线程。capture 场景按主流捕获状态把 CCU 从流加入 capture
-    // model（aclmdlRICaptureGetInfo + rtStreamAddToModel），与 op_common.cc 中 CCU 分支的调用一致；
-    // 只有主线程时无从流需要纳管，跳过该步骤。
+    // 此helper处理索引1及之后的流；opbase在同步阶段已将全部KFC辅流（含threads[0]）加入捕获图。
     if (resourceCtx.threads.size() > 1U) {
         HcclResult captureRet = CaptureSlaveStreams(comm, stream, resourceCtx.threads);
         if (captureRet != HCCL_SUCCESS) {
@@ -1173,7 +1204,24 @@ CcuResult LaunchCcuKernelCapture(const HcclComm comm, aclrtStream stream, const 
         LogKernelLaunchArgs(resourceCtx, missionIndex, threadHandle, kernelHandle);
         const void* kfcArgs =
             static_cast<const void*>(resourceCtx.kfcServerArgs.data() + missionIndex * KFC_SERVER_ARG_NUM);
-        ret = HcommCcuKernelLaunch(threadHandle, kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
+        // capture与普通launch保持一致，使用注册kernel时对应的数据面。
+        if (GetCcuVersion() == CcuVersion::CCU_V1) {
+            aclrtStream launchStream = nullptr;
+            ret = ResolveStreamFromCcuThread(comm, threadHandle, launchStream);
+            if (ret != CCU_SUCCESS) {
+                return ret;
+            }
+            HCCL_RUN_INFO(
+                "[MC2_DATAPLANE] asccomm ccu kernel launch: mission[%u], stream[%p], kernelHandle[0x%llx], "
+                "argSize[%u], mode[capture-preallocated-thread].",
+                missionIndex, launchStream, static_cast<unsigned long long>(kernelHandle),
+                resourceCtx.kfcServerArgSize);
+            ret = static_cast<CcuResult>(asccomm_ccu_kernel_launch(
+                reinterpret_cast<ccu_launch_stream>(launchStream), kernelHandle, kfcArgs,
+                resourceCtx.kfcServerArgSize));
+        } else {
+            ret = HcommCcuKernelLaunch(threadHandle, kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
+        }
         if (ret != CCU_SUCCESS) {
             HCCL_ERROR("[CcuKernelLaunch] mission[%u] launch failed, ret[%d]", missionIndex, ret);
             return ret;
@@ -1306,22 +1354,49 @@ HcclResult LaunchAicpuKernel(aclrtStream stream, void* opResCtx)
     return HCCL_SUCCESS;
 }
 
+CcuResult CcuGetLaunchThreads(HcclComm comm, const void* opResCtx, uint64_t** threads, uint32_t* threadNum)
+{
+    CHK_PRT_RET(
+        threads == nullptr || threadNum == nullptr || comm == nullptr || opResCtx == nullptr,
+        HCCL_ERROR("[%s] input pointer is nullptr.", __func__), CCU_E_PTR);
+    uint32_t rankSize = 0U;
+    CHK_PRT_RET(
+        HcclGetRankSize(comm, &rankSize) != HCCL_SUCCESS, HCCL_ERROR("[%s] failed to get rank size.", __func__),
+        CCU_E_INTERNAL);
+    // 单 Rank 不创建 CCU launch 资源，仅跳过同步查询，保留后续 launch 的原有处理。
+    if (rankSize == 1U) {
+        return CCU_SUCCESS;
+    }
+    OpParam opParamHost{};
+    AlgResourceCtxSerializable resourceCtx;
+    CCU_CHK_RET(LoadHostOpParam(comm, opResCtx, opParamHost));
+    CCU_CHK_RET(LoadResourceCtx(opParamHost, resourceCtx));
+    uint32_t missionNum = 0U;
+    CCU_CHK_RET(GetLaunchMissionNum(resourceCtx, missionNum, true));
+    auto* launchThreads = static_cast<uint64_t*>(std::malloc(missionNum * sizeof(uint64_t)));
+    CHK_PRT_RET(
+        launchThreads == nullptr,
+        HCCL_ERROR("[%s] allocate thread array failed, missionNum[%u].", __func__, missionNum), CCU_E_INTERNAL);
+    for (uint32_t i = 0; i < missionNum; ++i) {
+        launchThreads[i] = resourceCtx.threads[i];
+        HCCL_INFO(
+            "[CCU_STREAM_SYNC][asc] get_thread success, opResCtx[%p], missionIndex[%u], missionNum[%u], "
+            "thread[0x%llx].",
+            opResCtx, i, missionNum, static_cast<unsigned long long>(launchThreads[i]));
+    }
+    *threads = launchThreads;
+    *threadNum = missionNum;
+    return CCU_SUCCESS;
+}
+
 CcuResult CcuKernelLaunch(const HcclComm comm, void* opResCtx)
 {
     CHK_PRT_RET(comm == nullptr, HCCL_ERROR("[%s] comm is nullptr.", __func__), CCU_E_PTR);
     CHK_PRT_RET(opResCtx == nullptr, HCCL_ERROR("[%s] opResCtx is nullptr.", __func__), CCU_E_PTR);
 
-    // HcclEngineCtxCreate分配的OpResCtx、OpParam和序列化资源均位于device，需逐层拷贝到host。
-    OpResCtx opResHost{};
-    CcuResult ret = CopyOpResCtxToHost(opResCtx, opResHost);
-    if (ret != CCU_SUCCESS) {
-        return ret;
-    }
     OpParam opParamHost{};
-    ret = CopyOpParamToHost(opResHost, opParamHost);
-    if (ret != CCU_SUCCESS) {
-        return ret;
-    }
+    CCU_CHK_RET(LoadHostOpParam(comm, opResCtx, opParamHost));
+    CcuResult ret = CCU_SUCCESS;
     const bool isCapture = IsCcuGraphCapture(opParamHost.stream, ret);
     if (ret != CCU_SUCCESS) {
         return ret;
@@ -1501,6 +1576,7 @@ uint32_t __attribute__((visibility("default"))) Mc2CcKernelLaunch(void* stream, 
     const CommEngine commEngine = static_cast<CommEngine>(opResHost.commEngine);
     switch (commEngine) {
         case COMM_ENGINE_CCU: {
+            // 外层OpResCtx已在入口读回，CCU的OpParam和算法资源均从Host读取。
             OpParam opParamHost{};
             loadRet = CopyOpParamToHost(opResHost, opParamHost);
             if (loadRet != CCU_SUCCESS) {

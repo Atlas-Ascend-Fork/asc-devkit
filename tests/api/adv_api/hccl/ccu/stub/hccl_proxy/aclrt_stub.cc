@@ -23,6 +23,7 @@
 #include "log.h"
 #include "alg_param.h"
 #include "sim_task_queue.h"
+#include "stub/ccu_launch_test_stub.h"
 
 using namespace hccl;
 using namespace mc2_ops_hccl;
@@ -85,6 +86,7 @@ aclError aclrtStreamGetId(aclrtStream stream, int32_t* streamId_)
 
 aclError aclrtMemcpy(void* dst, size_t destMax, const void* src, size_t count, aclrtMemcpyKind kind)
 {
+    mc2_ops_hccl::GetCcuLaunchTestStubState().memcpyKinds.push_back(kind);
     ++mc2_ops_hccl::g_stubAclrtMemcpyCallCount;
     if (mc2_ops_hccl::g_stubAclrtMemcpyFail ||
         (mc2_ops_hccl::g_stubAclrtMemcpyFailOnCall != 0U &&
