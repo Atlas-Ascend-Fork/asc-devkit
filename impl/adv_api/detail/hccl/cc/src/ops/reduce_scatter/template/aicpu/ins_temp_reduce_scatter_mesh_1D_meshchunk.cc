@@ -10,6 +10,10 @@
 #include "ins_temp_reduce_scatter_mesh_1D_meshchunk.h"
 
 namespace mc2_ops_hccl {
+namespace {
+constexpr u32 MESH_CHUNK_MIN_RANK_SIZE = 2U;
+} // namespace
+
 InsTempReduceScatterMesh1DMeshChunk::InsTempReduceScatterMesh1DMeshChunk(
     const OpParam& param, const u32 rankId, // 传通信域的rankId，userRank
     const std::vector<std::vector<u32>>& subCommRanks)
@@ -23,7 +27,7 @@ HcclResult InsTempReduceScatterMesh1DMeshChunk::CalcRes(
     AlgResourceRequest& resourceRequest)
 {
     CHK_PRT_RET(
-        templateRankSize_ < 2,
+        templateRankSize_ < MESH_CHUNK_MIN_RANK_SIZE,
         HCCL_ERROR("MeshChunk requires at least two ranks, templateRankSize_[%u]", templateRankSize_), HCCL_E_PARA);
     u32 threadNum = templateRankSize_ > 1 ? templateRankSize_ - 1 : 1;
     resourceRequest.slaveThreadNum = threadNum - 1;
