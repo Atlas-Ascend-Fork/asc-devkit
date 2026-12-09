@@ -7,7 +7,7 @@
 GELU近似计算公式为：
 
 $$
-GELU(x) \approx \frac{x}{1 + e^{-1.595769 \cdot x - 0.071405 \cdot x^3}}
+GELU(x) \approx \frac{x}{1 + e^{-1.595769 \cdot x - 0.0713548163 \cdot x^3}}
 $$
 
 - x：输入，shape为[256, 32]，数据类型为float；
@@ -36,9 +36,9 @@ __simd_vf__ inline static void GeluVfMethod2(
         AscendC::Reg::LoadAlign(xReg, xAddr + i * oneRepeatSize);   // UB → 寄存器
         AscendC::Reg::Mul(yReg, xReg, xReg, mask);                  // x²
         AscendC::Reg::Mul(yReg, yReg, xReg, mask);                  // x³
-        AscendC::Reg::Muls(yReg, yReg, COEFF_CUBIC, mask);          // -0.071405 * x³
+        AscendC::Reg::Muls(yReg, yReg, COEFF_CUBIC, mask);          // -0.0713548163 * x³
         AscendC::Reg::Muls(tmpReg, xReg, COEFF_LINEAR, mask);       // -1.595769 * x
-        AscendC::Reg::Add(yReg, tmpReg, yReg, mask);                // -1.595769x - 0.071405x³
+        AscendC::Reg::Add(yReg, tmpReg, yReg, mask);                // -1.595769x - 0.0713548163x³
         AscendC::Reg::Exp(yReg, yReg, mask);                        // exp(...)
         AscendC::Reg::Adds(yReg, yReg, 1.0f, mask);                 // 1 + exp(...)
         AscendC::Reg::Div(yReg, xReg, yReg, mask);                  // x / (1 + exp(...))

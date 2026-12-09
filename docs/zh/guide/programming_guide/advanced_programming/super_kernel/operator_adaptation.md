@@ -75,7 +75,7 @@ Cache刷新机制示意图如下图所示：
     } // pipe1析构，但Destroy中的PipeBarrier已被去除
 
     // 必须手动插入PipeAll，保证pipe1流水完成后再使用pipe2
-    AscendC::PipeBarrier<AscendC::PIPE_ALL>();
+    AscendC::PipeBarrier<PIPE_ALL>();
 
     {
         AscendC::TPipe pipe2;
@@ -102,7 +102,7 @@ Cache刷新机制示意图如下图所示：
     pipe1.Destroy(); // Destroy中的PipeBarrier已被去除
 
     // 必须手动插入PipeAll，保证pipe1流水完成后再使用pipe2
-    AscendC::PipeBarrier<AscendC::PIPE_ALL>();
+    AscendC::PipeBarrier<PIPE_ALL>();
 
     AscendC::TPipe pipe2;
     AscendC::TQue<AscendC::TPosition::VECOUT, 2> que2;

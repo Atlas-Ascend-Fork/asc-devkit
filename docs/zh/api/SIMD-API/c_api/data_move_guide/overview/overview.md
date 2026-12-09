@@ -2,7 +2,7 @@
 okftype: reference.concept
 description: "数据搬运章节的入口概览，说明AI Core分层存储与GM、L1、L0、UB之间的数据流转，按矢量、矩阵、Reg三类给出接口目录与硬件流水分工，并提示同流水与跨流水的同步要求。"
 ---
-# 概览
+# 概述
 
 数据搬运是算子开发中最基础且最关键的操作之一。在AI Core的分层存储架构中，输入数据需要从Global Memory（GM）搬入片上存储，计算结果也需要从片上存储搬回GM；矩阵计算和矢量计算之间交换中间结果时，还会涉及L1 Buffer、L0 Buffer、Unified Buffer（UB）和寄存器之间的数据流转。
 
@@ -22,7 +22,7 @@ NPU架构版本3510的C API通过地址空间限定符和函数参数直接描�
 | --- | --- | --- | --- |
 | 矢量数据搬运 | AIV | GM与UB、UB到L1、UB内部 | [矢量数据搬运](../../vector_datamove/vector_datamove.md) |
 | 矩阵数据搬运 | AIC | GM到L1、L1到L0A/L0B、L0C搬出、L1到专用Buffer | [矩阵计算搬运](../../cube_datamove/cube_datamove.md) |
-| Reg加载/存储 | AIV的Vector Function | UB与矢量数据寄存器、掩码寄存器之间的数据交换 | [Reg加载](../../reg_compute/load/reg_load_overview.md)、[Reg存储](../../reg_compute/store/reg_store_overview.md) |
+| Reg加载/存储 | AIV的Vector Function | UB与矢量数据寄存器、掩码寄存器之间的数据交换 | [Reg加载](../../reg_compute/load/overview.md)、[Reg存储](../../reg_compute/store/overview.md) |
 
 ## 硬件流水
 

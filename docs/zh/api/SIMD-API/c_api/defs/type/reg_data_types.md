@@ -22,6 +22,6 @@ Ascend 950PR&950DT系列产品（NPU架构版本3510）的C API提供矢量数�
 
 - 矢量数据寄存器类型根据元素位宽分为b8、b16、b32和b64类别。完整类型列表和打包类型说明请参见[寄存器类型定义](data_type_definition.md)。
 - `vector_bool`既可以由掩码生成接口构造，也可以通过[asc_get_mask_spr](../../reg_compute/reg_mask/asc_get_mask_spr.md)读取特殊寄存器中的掩码值。
-- Reg与UB之间的数据交换通过[Reg加载](../../reg_compute/load/reg_load_overview.md)和[Reg存储](../../reg_compute/store/reg_store_overview.md)接口完成。GM中的数据不能直接加载到Reg，需要先搬运到UB。
+- Reg与UB之间的数据交换通过[Reg加载](../../reg_compute/load/overview.md)和[Reg存储](../../reg_compute/store/overview.md)接口完成。GM中的数据不能直接加载到Reg，需要先搬运到UB。
 - `vector_load_unalign`和`vector_store_unalign`只用于对应的非对齐加载、存储接口序列，不用于一般矢量计算。
 - `addr_reg`可通过[asc_update_addr_reg](../../reg_compute/reg_addr_reg/asc_update_addr_reg.md)更新。寄存器对象的有效范围由Vector Function和具体接口约束共同决定。

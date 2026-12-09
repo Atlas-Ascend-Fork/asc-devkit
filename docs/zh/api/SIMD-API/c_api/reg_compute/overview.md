@@ -92,7 +92,7 @@ __global__ __vector__ void asc_add_kernel(__gm__ float* dst, __gm__ float* src0,
 
 ### Reg数据搬入
 
-Reg数据搬入接口用于将Unified Buffer（UB）中的数据搬入矢量数据寄存器、掩码寄存器或非对齐寄存器。具体接口介绍请参考：[Reg数据搬入概述](load/reg_load_overview.md)。
+Reg数据搬入接口用于将Unified Buffer（UB）中的数据搬入矢量数据寄存器、掩码寄存器或非对齐寄存器。具体接口介绍请参考：[Reg数据搬入概述](load/overview.md)。
 
 ### Reg聚合搬入
 
@@ -105,7 +105,7 @@ Reg数据搬入接口用于将Unified Buffer（UB）中的数据搬入矢量数�
 
 ### Reg数据搬出
 
-Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对齐寄存器中的数据写入Unified Buffer（UB）。具体接口介绍请参考：[Reg数据搬出概述](store/reg_store_overview.md)。
+Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对齐寄存器中的数据写入Unified Buffer（UB）。具体接口介绍请参考：[Reg数据搬出概述](store/overview.md)。
 
 ### Reg离散搬出
 

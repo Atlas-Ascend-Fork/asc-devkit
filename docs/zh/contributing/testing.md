@@ -190,7 +190,7 @@ void AxpyKernel(uint8_t* srcGm, uint8_t* dstGm, int32_t dataSize)
     AscendC::DataCopy(outputGlobal, outputLocal, dataSize);
 
     // 5. 同步并释放
-    AscendC::PipeBarrier<AscendC::PIPE_ALL>();
+    AscendC::PipeBarrier<PIPE_ALL>();
     vecInQue.FreeTensor(inputLocal);
     vecOutQue.FreeTensor(outputLocal);
     vecTmpQue.FreeTensor(tmpLocal);

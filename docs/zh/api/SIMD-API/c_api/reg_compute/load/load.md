@@ -3,7 +3,7 @@ okftype: reference.index
 ---
 # Reg数据搬入
 
-- **[Reg数据搬入概述](reg_load_overview.md)**
+- **[概述](overview.md)**
 
 ## Reg对齐搬入
 
