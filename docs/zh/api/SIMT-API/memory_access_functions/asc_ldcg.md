@@ -193,7 +193,10 @@ L2 Cache中的缓存数据或输入的Global Memory地址上的数据。
 
 ## 约束说明
 
-无
+<!-- npu="950" id7 -->
+针对Ascend 950PR&950DT系列产品，本接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，L2 Cache缓存策略将被忽略。
+<!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMT-API/memory_access_functions/asc_ldcg_res.md#id2 -->
 
 ## 调用示例
 

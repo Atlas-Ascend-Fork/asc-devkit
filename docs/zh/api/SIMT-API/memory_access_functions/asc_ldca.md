@@ -208,7 +208,10 @@ inline half2 asc_ldca(half2* address)
 
 ## 约束说明
 
-无
+<!-- npu="950" id7 -->
+针对Ascend 950PR&950DT系列产品，本接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，L2 Cache缓存策略将被忽略。
+<!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMT-API/memory_access_functions/asc_ldca_res.md#id2 -->
 
 ## 调用示例
 
