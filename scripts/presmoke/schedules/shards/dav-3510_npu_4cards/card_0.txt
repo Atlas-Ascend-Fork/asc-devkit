@@ -168,6 +168,8 @@
 02_simd_c_api/03_c_api/03_matrix_compute/matmul
 02_simd_c_api/03_c_api/03_matrix_compute/mmad__scenario_2
 02_simd_c_api/03_c_api/03_matrix_compute/mmad_mx__scenario_1
+02_simd_c_api/06_ops/activation
+02_simd_c_api/06_ops/rms_norm_quant
 03_simt_api/01_utilities/00_printf
 03_simt_api/02_features/00_framework/00_pytorch/torch_library_roll
 03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict__scenario_1

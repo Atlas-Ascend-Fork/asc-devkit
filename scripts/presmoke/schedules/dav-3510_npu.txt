@@ -754,3 +754,7 @@
 05_simd_simt_hybrid/02_best_practices/simd_simt_stream_compaction__scenario_1
 05_simd_simt_hybrid/02_best_practices/simd_simt_stream_compaction__scenario_2
 05_simd_simt_hybrid/03_features/lambda_operator_hybrid
+02_simd_c_api/06_ops/activation
+02_simd_c_api/06_ops/attention
+02_simd_c_api/06_ops/normalization
+02_simd_c_api/06_ops/rms_norm_quant

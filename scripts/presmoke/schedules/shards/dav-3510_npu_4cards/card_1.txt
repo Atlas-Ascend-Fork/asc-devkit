@@ -158,6 +158,7 @@
 02_simd_c_api/03_c_api/03_matrix_compute/asc_copy_l0c2ub__scenario_3
 02_simd_c_api/03_c_api/03_matrix_compute/mmad_mx__scenario_2
 02_simd_c_api/05_best_practices/03_fusion_compute/ssbuf_aiv_aic_comm
+02_simd_c_api/06_ops/attention
 03_simt_api/00_introduction/01_gather/basic_gather/gather_1d
 03_simt_api/01_utilities/09_log
 03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict__scenario_0

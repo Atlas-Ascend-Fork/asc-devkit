@@ -149,6 +149,7 @@
 02_simd_c_api/03_c_api/03_matrix_compute/load_data_l12l0_950__scenario_6
 02_simd_c_api/03_c_api/03_matrix_compute/mmad__scenario_3
 02_simd_c_api/03_c_api/03_matrix_compute/mmad_mx__scenario_3
+02_simd_c_api/06_ops/normalization
 03_simt_api/01_utilities/02_clock
 03_simt_api/02_features/01_api_features/01_sync_instruction/memory_fence__scenario_2
 03_simt_api/02_features/01_api_features/02_atomic_operation/atomic_add_perf__scenario_5
