@@ -73,13 +73,13 @@ __aicore__ inline void CheckTransDataTo5HDParams(const TransDataTo5HDParams& nch
     ASCENDC_DEBUG_ASSERT(
         (SupportType<PrimType, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float>()),
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current api support dtype is "
+            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current API supports dtype "
                           "int8_t / uint8_t / int16_t / uint16_t / half / bfloat16_t / int32_t / uint32_t / float."));
 #else
     ASCENDC_DEBUG_ASSERT(
         (SupportType<PrimType, int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float>()),
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current api support dtype is "
+            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current API supports dtype "
                           "int8_t / uint8_t / int16_t / uint16_t / half / int32_t / uint32_t / float."));
 #endif
     // dstHighHalf/srcHighHalf only valid for int8_t/uint8_t
@@ -116,8 +116,8 @@ __aicore__ inline void Transpose(const LocalTensor<T>& dst, const LocalTensor<T>
 #endif
     ASCENDC_ASSERT((SupportType<PrimT<T>, int16_t, uint16_t, half>()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check dtype in Transpose, current api support dtype combination is "
-                          "src and dst both: int16_t, uint16_t, half");
+            KERNEL_ERROR, "Failed to check dtype in Transpose, current API supported dtype combinations are "
+                          "int16_t, uint16_t, half");
     });
 #if ASCENDC_CPU_DEBUG
     if (!CheckFunTranspose(dst, src, "Transpose")) {
@@ -226,13 +226,15 @@ __aicore__ inline void Transpose(
         ASCENDC_ASSERT((SupportType<PrimT<T>, int16_t, uint16_t, half>()), {
             KERNEL_LOG(
                 KERNEL_ERROR, "Failed to check dtype in Transpose when transposeType is TRANSPOSE_ND2ND_B16, "
-                              "current api support dtype combination is src and dst both: int16_t, uint16_t, half");
+                              "current API supported dtype combinations are "
+                              "int16_t, uint16_t, half");
         });
 #else
         ASCENDC_ASSERT((SupportType<PrimT<T>, uint16_t>()), {
             KERNEL_LOG(
                 KERNEL_ERROR, "Failed to check dtype in Transpose when transposeType is TRANSPOSE_ND2ND_B16, "
-                              "current api support dtype combination is src and dst both: uint16_t");
+                              "current API supported dtype combinations are "
+                              "uint16_t");
         });
 #endif
         TransposeImpl((__ubuf__ PrimT<T>*)dst.GetPhyAddr(), (__ubuf__ PrimT<T>*)src.GetPhyAddr());

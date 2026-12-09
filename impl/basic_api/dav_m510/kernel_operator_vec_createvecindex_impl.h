@@ -85,7 +85,11 @@ __aicore__ inline void VecCreateVecIndexLevel0Template(
                 static_cast<unsigned long long>(maskCount));
         });
     } else {
-        ASCENDC_ASSERT(maskArray == nullptr, "maskArray must be nullptr when isMaskBitMode is false.");
+        ASCENDC_ASSERT(maskArray == nullptr, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "maskArray must be nullptr when isMaskBitMode is false, got %p.",
+                static_cast<const void*>(maskArray));
+        });
     }
 
     if (Internal::IsCounterMode()) {

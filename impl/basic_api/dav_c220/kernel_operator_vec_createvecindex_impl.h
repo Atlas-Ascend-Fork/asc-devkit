@@ -159,7 +159,7 @@ __aicore__ inline void CreateVecIndexCalc(LocalTensor<T> dst, const T& firstValu
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check "
-            "dtype in CreateVecIndex, the supported dtype combination is dst: half / int16_t / float / int32_t. "
+            "dtype in CreateVecIndex, current API supported dtype combinations are half / int16_t / float / int32_t. "
             "Instantiation: %s",
             __PRETTY_FUNCTION__);
     });

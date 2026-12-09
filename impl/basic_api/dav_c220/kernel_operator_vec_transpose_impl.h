@@ -254,8 +254,8 @@ __aicore__ inline void TransDataTo5HDImpl(
         (SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t>()),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
-            "Failed to check dtype in TransDataTo5HD, current api support dtype combination is "
-            "src and dst both: int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t "
+            "Failed to check dtype in TransDataTo5HD, current API supported dtype combinations are "
+            "int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t "
             "Current template types: %s",
             __PRETTY_FUNCTION__));
     if ASCEND_IS_AIV {
@@ -273,7 +273,7 @@ __aicore__ inline void TransDataTo5HDImpl(
         (SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t>()),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
-            "Failed to check dtype in TransDataTo5HD, the supported dtype combination is "
+            "Failed to check dtype in TransDataTo5HD, current API supported dtype combinations are "
             "src and dst both: int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t. "
             "Instantiation: %s",
             __PRETTY_FUNCTION__));
@@ -291,7 +291,7 @@ __aicore__ inline void TransDataTo5HDVldVaRegImpl(
         (SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t>()),
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
-            "Failed to check dtype in TransDataTo5HD, the supported dtype combination is "
+            "Failed to check dtype in TransDataTo5HD, current API supported dtype combinations are "
             "src and dst both: int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t. "
             "Instantiation: %s",
             __PRETTY_FUNCTION__));
@@ -758,7 +758,7 @@ __aicore__ inline void TransposeUB2UBImpl(__ubuf__ T* dst, __ubuf__ T* src, cons
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check dtype in Transpose when transposeType is TRANSPOSE_NCHW2NHWC / "
-            "TRANSPOSE_NHWC2NCHW, current api support dtype combination is src and dst both: int8_t / uint8_t / int16_t"
+            "TRANSPOSE_NHWC2NCHW, current API supported dtype combinations are int8_t / uint8_t / int16_t"
             " / uint16_t / half / int32_t / uint32_t / float "
             "Current template types: %s",
             __PRETTY_FUNCTION__);
@@ -776,7 +776,7 @@ __aicore__ inline void Transpose4DImpl(
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check dtype in Transpose when transposeType is TRANSPOSE_NCHW2NHWC / "
-            "TRANSPOSE_NHWC2NCHW, current api support dtype combination is src and dst both: int8_t / uint8_t / int16_t"
+            "TRANSPOSE_NHWC2NCHW, current API supported dtype combinations are int8_t / uint8_t / int16_t"
             " / uint16_t / half / int32_t / uint32_t / float "
             "Current template types: %s",
             __PRETTY_FUNCTION__);

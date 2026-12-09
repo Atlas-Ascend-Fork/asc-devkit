@@ -71,13 +71,13 @@ AFFECTED_MESSAGES = {
         ('"maskCount must be 0 when isMaskBitMode is true."',),
     ],
     "impl/basic_api/dav_9201/kernel_operator_vec_createvecindex_impl.h": [
-        ('"maskArray must be nullptr when isMaskBitMode is false."',),
-        ('"maskCount must be 0 when isMaskBitMode is true."',),
+        ('"maskArray must be nullptr when isMaskBitMode is false, got %p."',),
+        ('"maskCount must be 0 in bit mask mode, got %llu"',),
     ],
     "impl/basic_api/dav_9201/kernel_operator_vec_duplicate_impl.h": [
         ('"mask must be set when sizeof(T) is 1."',),
-        ('"maskArray must be nullptr when isMaskBitMode is false."',),
-        ('"maskCount must be 0 when isMaskBitMode is true."',),
+        ('"maskArray must be nullptr when isMaskBitMode is false, got %p."',),
+        ('"maskCount must be 0 in bit mask mode, got %llu"',),
     ],
     "impl/basic_api/dav_9201/kernel_operator_vec_gather_mask_impl.h": [
         ('"GatherMask Pattern can only be 1~7"',),
@@ -104,11 +104,21 @@ AFFECTED_MESSAGES = {
 }
 
 
+BASELINE_MESSAGES = {
+    ('"maskArray must be nullptr when isMaskBitMode is false, got %p."',): (
+        '"maskArray must be nullptr when isMaskBitMode is false."',
+    ),
+    ('"maskCount must be 0 in bit mask mode, got %llu"',): ('"maskCount must be 0 when isMaskBitMode is true."',),
+}
+
+
 def cpu_message_cases(baseline):
     cases = []
     for target, expected_keys in AFFECTED_MESSAGES.items():
         payloads = list(assertions(source(target, baseline)))
         keys = set(expected_keys)
+        if baseline:
+            keys = {BASELINE_MESSAGES.get(key, key) for key in keys}
         found = set()
         for payload in payloads:
             key = tuple(re.findall(r'"(?:\\.|[^"\\])*"', payload))

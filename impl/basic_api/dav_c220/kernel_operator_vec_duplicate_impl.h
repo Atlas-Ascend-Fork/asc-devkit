@@ -33,7 +33,7 @@ constexpr __aicore__ inline void CheckDuplicateSupportedType()
     static_assert(
         SupportType<T, half, bfloat16_t, int16_t, uint16_t, int32_t, uint32_t, float>(),
         "Failed to check "
-        "dtype in Duplicate, current api support dtype combination is src and dst both: half / bfloat16_t / int16_t / "
+        "dtype in Duplicate, current API supported dtype combinations are half / bfloat16_t / int16_t / "
         "uint16_t / int32_t / uint32_t / float.");
 }
 

@@ -253,7 +253,7 @@ __aicore__ inline void TransDataTo5HDImpl(
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in TransDataTo5HD, the supported dtype combination is "
+            "Failed to check dtype in TransDataTo5HD, current API supported dtype combinations are "
             "src and dst both: int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t. "
             "Instantiation: %s",
             __PRETTY_FUNCTION__);
@@ -270,7 +270,7 @@ __aicore__ inline void TransDataTo5HDImpl(
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in TransDataTo5HD, the supported dtype combination is "
+            "Failed to check dtype in TransDataTo5HD, current API supported dtype combinations are "
             "src and dst both: int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t. "
             "Instantiation: %s",
             __PRETTY_FUNCTION__);
@@ -286,7 +286,7 @@ __aicore__ inline void TransDataTo5HDVldVaRegImpl(
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in TransDataTo5HD, the supported dtype combination is "
+            "Failed to check dtype in TransDataTo5HD, current API supported dtype combinations are "
             "src and dst both: int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t. "
             "Instantiation: %s",
             __PRETTY_FUNCTION__);

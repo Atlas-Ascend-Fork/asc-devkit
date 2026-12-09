@@ -66,7 +66,8 @@ __aicore__ inline void ScatterCheck()
         {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Failed to check dtype in Scatter, current api support dtype combination is src and dst both: "
+                "Failed to check dtype in Scatter, current API supported dtype combinations are "
+                ""
                 "uint8 / int8 / half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t, uint64_t, "
                 "int64_t");
         });
@@ -74,15 +75,14 @@ __aicore__ inline void ScatterCheck()
     ASCENDC_ASSERT(
         (SupportType<PrimType, uint8_t, int8_t, half, bfloat16_t, uint16_t, int16_t, float, uint32_t, int32_t>()), {
             KERNEL_LOG(
-                KERNEL_ERROR,
-                "Failed to check dtype in Scatter, current api support dtype combination is src and "
-                "dst both: uint8 / int8 / half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t");
+                KERNEL_ERROR, "Failed to check dtype in Scatter, current API supported dtype combinations are "
+                              "uint8 / int8 / half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t");
         });
 #else
     ASCENDC_ASSERT((SupportType<PrimType, half, uint16_t, int16_t, float, uint32_t, int32_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check dtype in Scatter, current api support dtype combination is src and "
-                          "dst both: half / uint16_t / int16_t / float / uint32_t / int32_t");
+            KERNEL_ERROR, "Failed to check dtype in Scatter, current API supported dtype combinations are "
+                          "half / uint16_t / int16_t / float / uint32_t / int32_t");
     });
 #endif
 }
@@ -224,14 +224,14 @@ __aicore__ inline void ScatterDataCopy(
         {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Failed to check dtype in ScatterDataCopy, current api support dtype combination is src and "
-                "dst both: uint8_t, int8_t, half, bfloat16_t, uint16_t, int16_t, float, uint32_t, int32_t, int64_t, "
+                "Failed to check dtype in ScatterDataCopy, current API supported dtype combinations are "
+                "uint8_t, int8_t, half, bfloat16_t, uint16_t, int16_t, float, uint32_t, int32_t, int64_t, "
                 "uint64_t");
         });
     ASCENDC_ASSERT((SupportType<U, int32_t, int64_t>()), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check dtype in ScatterDataCopy, current api support index dtype in int32_t, int64_t");
+            "Failed to check dtype in ScatterDataCopy, current API supports index dtype of int32_t, int64_t");
     });
     const uint8_t cacheMode = ExtractCacheMode(dstGlobal);
     ScatterToGlobalImpl(

@@ -250,7 +250,7 @@ __aicore__ inline void TransDataTo5HDImpl(
 {
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, supported src and dst types are "
+            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current API supported dtype combinations are "
                           "int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t");
     });
     SetVaReg(dstList, srcList);
@@ -264,7 +264,7 @@ __aicore__ inline void TransDataTo5HDImpl(
 {
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, supported src and dst types are "
+            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current API supported dtype combinations are "
                           "int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t");
     });
     SetVaReg(dstList, srcList);
@@ -277,7 +277,7 @@ __aicore__ inline void TransDataTo5HDVldVaRegImpl(
 {
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, supported src and dst types are "
+            KERNEL_ERROR, "Failed to check dtype in TransDataTo5HD, current API supported dtype combinations are "
                           "int8_t, uint8_t, int16_t, uint16_t, half, float, int32_t, uint32_t");
     });
     VldVaReg(dst, src);
@@ -306,7 +306,7 @@ __aicore__ inline void TransposeUB2UBImpl(__ubuf__ T* dst, __ubuf__ T* src, cons
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float>()), {
         KERNEL_LOG(
             KERNEL_ERROR, "Failed to check dtype in Transpose when transposeType is TRANSPOSE_NCHW2NHWC / "
-                          "TRANSPOSE_NHWC2NCHW, supported src and dst types are "
+                          "TRANSPOSE_NHWC2NCHW, current API supported dtype combinations are "
                           "int8_t / uint8_t / int16_t / uint16_t / half / int32_t / uint32_t / float");
     });
 
@@ -321,7 +321,7 @@ __aicore__ inline void Transpose4DImpl(
     ASCENDC_ASSERT((SupportType<T, int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float>()), {
         KERNEL_LOG(
             KERNEL_ERROR, "Failed to check dtype in Transpose when transposeType is TRANSPOSE_NCHW2NHWC / "
-                          "TRANSPOSE_NHWC2NCHW, supported src and dst types are "
+                          "TRANSPOSE_NHWC2NCHW, current API supported dtype combinations are "
                           "int8_t / uint8_t / int16_t / uint16_t / half / int32_t / uint32_t / float");
     });
 

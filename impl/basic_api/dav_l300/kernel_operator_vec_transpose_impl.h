@@ -59,7 +59,13 @@ template <typename T>
 __aicore__ inline void TransDataTo5HDIntrinsicsImpl(
     uint64_t dstList[16], uint64_t srcList[16], const TransDataTo5HDParams& transDataTo5HDParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "TransDataTo5HD with current dtype is not supported"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "TransDataTo5HD address-list types must be int8_t, uint8_t, int16_t, uint16_t, half, "
+            "int32_t, uint32_t or float. Instantiation: %s",
+            __PRETTY_FUNCTION__);
+    });
 }
 
 TRANSDATA_LIST_IMPL(float, 32);

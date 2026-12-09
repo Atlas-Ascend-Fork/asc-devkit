@@ -148,7 +148,7 @@ __aicore__ inline void CreateVecIndexCalc(LocalTensor<T> dst, const T& firstValu
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check "
-            "dtype in CreateVecIndex, current api support dtype combination is dst: half / int16_t / float / int32_t");
+            "dtype in CreateVecIndex, current API supported dtype combinations are half / int16_t / float / int32_t");
     });
     // first block
     constexpr int32_t eleCntOfOneBlk = (ONE_BLK_SIZE / sizeof(T));

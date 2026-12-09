@@ -61,7 +61,9 @@ __aicore__ inline void TransDataTo5HDIntrinsicsImpl(
 {
     ASCENDC_ASSERT(false, {
         KERNEL_LOG(
-            KERNEL_ERROR, "TransDataTo5HD does not support the supplied data types. Instantiation: %s",
+            KERNEL_ERROR,
+            "TransDataTo5HD address-list types must be int8_t, uint8_t, int16_t, uint16_t, half, "
+            "int32_t, uint32_t or float. Instantiation: %s",
             __PRETTY_FUNCTION__);
     });
 }
