@@ -102,6 +102,7 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 ## 约束说明
 
 -   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+-   同一通信域内，参与同一轮AllReduce的所有rank须使用相同的count、dataType和op。
 -   若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
 <!-- npu="910b" id7 -->
 -   对于Atlas A2系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
@@ -111,7 +112,7 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 <!-- end id8 -->
 <!-- npu="950" id9 -->
 -   对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
--   对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，最大支持8卡的全连接，并且单次通信任务中，任意两卡之间的最大通信数据量不能超过256M。
+-   对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，通信规模和组网拓扑须满足所选通信算法及通信资源的要求，算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。每个rank单轮参与AllReduce的数据量不得超过256MiB（268435456字节）。
 <!-- end id9 -->
 
 ## 调用示例

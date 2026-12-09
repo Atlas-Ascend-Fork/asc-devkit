@@ -64,7 +64,7 @@ __aicore__ inline HcclHandle ReduceScatter(GM_ADDR sendBuf, GM_ADDR recvBuf, uin
 - 对于Ascend 950PR&950DT系列产品：
 
     - 通信服务端为AI CPU时，支持int8_t、int16_t、half、bfloat16_t、int32_t、float、int64_t、uint64_t、double。
-    - 通信服务端为CCU时，支持int16_t、half、bfloat16_t、int32_t、float；int8_t的使用须满足[op说明](#op说明)中的输入输出类型和算法约束。
+    - 通信服务端为CCU时，支持int16_t、half、bfloat16_t、int32_t、float作为输入，对应的输出类型须与输入类型一致。使用int8_t输入执行sum时，可按所选算法支持的组合将输出类型设为half、bfloat16_t或float。int8_t的输入输出类型和算法约束请参见[op说明](#op说明)。
 <!-- end id10 -->
 
 <!-- npu="A3" id11 -->
@@ -107,6 +107,7 @@ __aicore__ inline HcclHandle ReduceScatter(GM_ADDR sendBuf, GM_ADDR recvBuf, uin
 ## 约束说明
 
 -   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+-   同一通信域内，参与同一轮ReduceScatter的所有rank须使用相同的recvCount、dataType和op。通过[SetReduceType](../HCCL_Tiling/SetReduceType.md)指定输出数据类型时，各rank的`dstDataType`也须一致。
 -   若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
 <!-- npu="910b" id7 -->
 -   对于Atlas A2系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
@@ -116,7 +117,7 @@ __aicore__ inline HcclHandle ReduceScatter(GM_ADDR sendBuf, GM_ADDR recvBuf, uin
 <!-- end id8 -->
 <!-- npu="950" id9 -->
 -   对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
--   对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，最大支持8卡的全连接，默认仅支持FullMesh算法，并且单次最大通信数据量不能超过256M。
+-   对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，通信规模和组网拓扑须满足所选通信算法及通信资源的要求，算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。每轮通信中，`recvCount`与输入数据类型`dataType`对应的单元素字节数的乘积不得超过256MiB（268435456字节）。
 -   对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，ReduceScatter过程中部分算法会在sendBuf上就地完成归约（write+reduce），导致sendBuf中的数据被修改（污染）。因此用户需保证：
     -   调用本接口后，sendBuf中的数据不再作为原始输入使用；
     -   如需保留原始输入数据，请在调用前自行备份sendBuf。
