@@ -82,7 +82,7 @@ __simd_callee__ inline Reg::MaskReg VecMicroGetMaskReg(__ubuf__ uint64_t* maskBu
         if constexpr (SupportBytes<T, 2, 4>()) {
             maskReg = Reg::MoveMask<T>();
         } else {
-            ASCENDC_ASSERT(false, "unsupported dtype on current device!");
+            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported dtype on current device!"); });
         }
     } else if constexpr (isNormalMode && isMaskBitMode) {
         if constexpr (SupportBytes<T, 1>()) {

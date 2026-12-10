@@ -466,9 +466,11 @@ __aicore__ inline void NotImpl(__ubuf__ T* dst, __ubuf__ T* src, const int32_t& 
         ASCENDC_DEBUG_ASSERT(
             (SupportType<T, int16_t, uint16_t>()),
             KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR, "Failed to "
-                              "check dtype in Not, current api support dtype combination is src and dst both: int16_t "
-                              "/ uint16_t.\n"));
+                KERNEL_ERROR,
+                "Failed to "
+                "check dtype in Not, current api support dtype combination is src and dst both: int16_t "
+                "/ uint16_t. Instantiation: %s",
+                __PRETTY_FUNCTION__));
         set_mask_count();
         set_vector_mask(0, count);
         vnot(

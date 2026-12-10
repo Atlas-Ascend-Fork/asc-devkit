@@ -121,7 +121,9 @@ __aicore__ inline void AddImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 // Emit the original overloads with their existing vector scope and intrinsic order.
@@ -156,7 +158,9 @@ __aicore__ inline void AddImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_2(DataType, Function, VectorType, MaskIntrinsic, ElementCount, VectorIntrinsic)       \
@@ -191,7 +195,9 @@ __aicore__ inline void SubImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_1(half, SubImpl, vector_f16, movp_b16, 16, vsub)
@@ -204,7 +210,9 @@ __aicore__ inline void SubImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_2(half, SubImpl, vector_f16, plt_b16, 16, vsub)
@@ -221,7 +229,9 @@ __aicore__ inline void MulImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_1(half, MulImpl, vector_f16, movp_b16, 16, vmul)
@@ -234,7 +244,9 @@ __aicore__ inline void MulImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_2(half, MulImpl, vector_f16, plt_b16, 16, vmul)
@@ -251,7 +263,9 @@ __aicore__ inline void DivImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_1(half, DivImpl, vector_f16, movp_b16, 16, vdiv)
@@ -262,7 +276,9 @@ __aicore__ inline void DivImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_2(half, DivImpl, vector_f16, plt_b16, 16, vdiv)
@@ -302,7 +318,9 @@ __aicore__ inline void MaxImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 template <typename T, bool isSetMask = true>
@@ -310,7 +328,9 @@ __aicore__ inline void MaxImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_1(half, MaxImpl, vector_f16, movp_b16, 16, vmax)
@@ -331,7 +351,9 @@ __aicore__ inline void MinImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_1(half, MinImpl, vector_f16, movp_b16, 16, vmin)
@@ -344,7 +366,9 @@ __aicore__ inline void MinImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_2(half, MinImpl, vector_f16, plt_b16, 16, vmin)
@@ -361,7 +385,9 @@ __aicore__ inline void AndImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_1(int16_t, AndImpl, vector_s16, movp_b16, 16, vand)
@@ -372,7 +398,9 @@ __aicore__ inline void AndImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_2(int16_t, AndImpl, vector_s16, plt_b16, 16, vand)
@@ -387,7 +415,9 @@ __aicore__ inline void OrImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_1(int16_t, OrImpl, vector_s16, movp_b16, 16, vor)
@@ -400,7 +430,9 @@ __aicore__ inline void OrImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 ASC_M300_DEFINE_BINARY_2(int16_t, OrImpl, vector_s16, plt_b16, 16, vor)
@@ -417,7 +449,9 @@ __aicore__ inline void AddReluImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_3(DataType, VectorType, MaskIntrinsic, ElementCount)                                   \
@@ -449,7 +483,9 @@ __aicore__ inline void AddReluImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_4(DataType, VectorType, MaskIntrinsic, ElementCount)                                   \
@@ -484,7 +520,9 @@ __aicore__ inline void FusedMulAddImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_5(DataType, VectorType, MaskIntrinsic, ElementCount)                                   \
@@ -524,7 +562,9 @@ __aicore__ inline void FusedMulAddImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_6(DataType, VectorType, MaskIntrinsic, ElementCount)                                   \
@@ -559,7 +599,9 @@ __aicore__ inline void FusedMulAddReluImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_7(DataType, VectorType, MaskIntrinsic, ElementCount)                                   \
@@ -592,7 +634,9 @@ __aicore__ inline void FusedMulAddReluImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_8(DataType, VectorType, MaskIntrinsic, ElementCount)                                   \
@@ -634,7 +678,9 @@ __aicore__ inline void MulAddDstImpl(
     __ubuf__ T* dst, __ubuf__ U* src0, __ubuf__ U* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_9(DataType, VectorType)                                                             \
@@ -718,7 +764,9 @@ __aicore__ inline void MulAddDstImpl(
     __ubuf__ T* dst, __ubuf__ U* src0, __ubuf__ U* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_11(DataType, VectorType, MaskIntrinsic, ElementCount)                               \
@@ -760,7 +808,9 @@ ASC_M300_DEFINE_BINARY_11(uint32_t, vector_u32, plt_b32, 8)
 template <typename T>
 __aicore__ inline void SubReluImpl(__ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const int32_t& count)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_12(DataType, VectorType, ElementCount, MaskIntrinsic, NORM_B16Arg)                   \
@@ -801,7 +851,9 @@ __aicore__ inline void SubReluImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask[], const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_13(DataType, VectorType, MaskIntrinsic, ElementCount)                                  \
@@ -833,7 +885,9 @@ __aicore__ inline void SubReluImpl(
     __ubuf__ T* dst, __ubuf__ T* src0, __ubuf__ T* src1, const uint64_t mask, const uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(KERNEL_ERROR, "current data type is not supported! Instantiation: %s", __PRETTY_FUNCTION__);
+    });
 }
 
 #define ASC_M300_DEFINE_BINARY_14(DataType, VectorType, MaskIntrinsic, ElementCount)                                  \
