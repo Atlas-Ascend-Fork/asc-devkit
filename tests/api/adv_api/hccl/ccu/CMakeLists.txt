@@ -161,6 +161,8 @@ target_compile_definitions(${CCU_UT_TARGET} PRIVATE
     -DAICPU_COMPILE
 )
 
+target_link_options(${CCU_UT_TARGET} PRIVATE -Wl,--wrap=malloc)
+
 target_link_libraries(${CCU_UT_TARGET} PRIVATE
     intf_llt_pub_basic
     asccomm_ccu_headers

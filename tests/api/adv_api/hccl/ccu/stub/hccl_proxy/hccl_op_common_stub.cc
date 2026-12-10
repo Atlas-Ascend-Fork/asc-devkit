@@ -19,6 +19,8 @@
 #include "ops/kfc_server/template/ccu/kernel/ccu_kernel_kfc_server.h"
 #include "alg_env_config.h"
 #include "param_check.h"
+#include "op_common.h"
+#include "stub/ccu_launch_test_stub.h"
 #include "sal.h"
 #include "hcomm/hccl/hccl_res.h"
 #include "hcomm/pkg_inc/hcomm/ccu/ccu_assist_pub.h"
@@ -86,10 +88,24 @@ HcclResult GetOrCreateCcuCtx(HcclComm comm, const std::string& tag, uint64_t ctx
     return aclrtMemset(*ctx, ctxSize, 0, ctxSize) == ACL_SUCCESS ? HCCL_SUCCESS : HCCL_E_RUNTIME;
 }
 
-// 当前 CCU UT 不覆盖图捕获，桩件仅补齐 launch 链上的符号定义。
+HcclResult GetOrCreateCcuHostCtx(HcclComm comm, const std::string& tag, uint64_t ctxSize, void** ctx)
+{
+    uint64_t actualSize = ctxSize;
+    if (HcclEngineCtxGet(comm, tag.c_str(), COMM_ENGINE_CPU, ctx, &actualSize) != HCCL_SUCCESS) {
+        CHK_RET(HcclEngineCtxCreate(comm, tag.c_str(), COMM_ENGINE_CPU, ctxSize, ctx));
+        actualSize = ctxSize;
+    }
+    CHK_PTR_NULL(*ctx);
+    return actualSize >= ctxSize ? HCCL_SUCCESS : HCCL_E_INTERNAL;
+}
+
+// Capture 去重由编入真实 op_common.cc 的 CCU ST 覆盖；此处验证 launch 的调用与错误传播。
 HcclResult CaptureSlaveStreams(HcclComm comm, aclrtStream mainStream, const std::vector<ThreadHandle>& threads)
 {
-    return HCCL_SUCCESS;
+    auto& state = GetCcuLaunchTestStubState();
+    ++state.captureSlaveCalls;
+    state.capturedThreads = threads;
+    return state.captureSlaveResult;
 }
 
 InsCollAlgBase::InsCollAlgBase() {}
@@ -482,7 +498,8 @@ HcclResult HcclGetAlgRes(
     // 资源复用逻辑：先尝试获取已存在的资源
     void* ctx = nullptr;
     uint64_t size = 0;
-    if (HcclEngineCtxGet(comm, param.algTag, param.engine, &ctx, &size) == HCCL_SUCCESS) {
+    const auto ctxEngine = param.engine == COMM_ENGINE_CCU ? COMM_ENGINE_CPU : param.engine;
+    if (HcclEngineCtxGet(comm, param.algTag, ctxEngine, &ctx, &size) == HCCL_SUCCESS) {
         isResourceReused = true;
         *resCtxDevice = ctx;
         param.ctxSize = size;
@@ -514,12 +531,12 @@ HcclResult HcclGetAlgRes(
     std::vector<char> seq = resCtxHost->Serialize();
     uint64_t newSize = seq.size();
 
-    HcclResult ret = HcclEngineCtxCreate(comm, param.algTag, param.engine, newSize, resCtxDevice);
+    HcclResult ret = HcclEngineCtxCreate(comm, param.algTag, ctxEngine, newSize, resCtxDevice);
     if (ret != HCCL_SUCCESS || *resCtxDevice == nullptr) {
         return HCCL_E_PTR;
     }
 
-    // 拷贝序列化数据到 device ctx
+    // CCU 序列化资源保存在 CPU context，其余引擎沿用原布局。
     memcpy_s(*resCtxDevice, newSize, seq.data(), newSize);
     param.ctxSize = newSize;
 

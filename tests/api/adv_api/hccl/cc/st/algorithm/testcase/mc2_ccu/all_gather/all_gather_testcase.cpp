@@ -11,6 +11,7 @@
 #include "ccu_all_gather.h"
 
 #include "alg_param.h"
+#include "gtest/gtest.h"
 
 using namespace HcclSim::CcuSt;
 

@@ -11,6 +11,7 @@
 #include "acl/acl_rt.h"
 #include "dtype_common.h"
 #include "hccl_types.h"
+#include "stub/ccu_launch_test_stub.h"
 
 namespace mc2_ops_hccl {
 
@@ -45,10 +46,11 @@ HcclResult haclrtMemcpy(void* dst, size_t destMax, const void* src, size_t count
 HcclResult haclrtGetCaptureInfo(aclrtStream stream, aclmdlRICaptureStatus& captureStatus, u64& modelId, bool& isCapture)
 {
     static_cast<void>(stream);
-    captureStatus = aclmdlRICaptureStatus::ACL_MODEL_RI_CAPTURE_STATUS_NONE;
+    const auto& state = GetCcuLaunchTestStubState();
+    captureStatus = state.isCapture ? ACL_MODEL_RI_CAPTURE_STATUS_ACTIVE : ACL_MODEL_RI_CAPTURE_STATUS_NONE;
     modelId = 0;
-    isCapture = false;
-    return HCCL_SUCCESS;
+    isCapture = state.isCapture;
+    return state.captureResult;
 }
 
 } // namespace mc2_ops_hccl
