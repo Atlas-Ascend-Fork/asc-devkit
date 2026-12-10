@@ -146,11 +146,12 @@ __aicore__ static inline bool OOMCheckAddrInTensorList(
                 return false;
             }
             const uint64_t storageElements = OOMReadPackedValue<uint64_t>(view + sizeof(uint8_t));
-            inputOutputLen = storageElements * inputSize / scaleValue;
+            const uint64_t rawStorageSize = storageElements * inputSize;
+            inputOutputLen = (rawStorageSize == 0) ? 0 : ((rawStorageSize - 1) / scaleValue + 1);
             view += Internal::g_oomTensorViewDescriptorSize;
             ++viewIndex;
         } else {
-            inputOutputLen = tensorSize / scaleValue;
+            inputOutputLen = (tensorSize == 0) ? 0 : ((tensorSize - 1) / scaleValue + 1);
         }
         if (gmAddrConvert >= inputOutputAddr && gmAddrConvert < inputOutputAddr + inputOutputLen) {
             return true;
@@ -287,8 +288,6 @@ __aicore__ static inline bool OOMTryRegisterTensorListWithStorageShape(
     __gm__ uint64_t* dynamicPtr = reinterpret_cast<__gm__ uint64_t*>(tensorListAddr);
     const uint64_t dynamicOffset = *dynamicPtr / sizeof(uint64_t);
     const uint64_t elementSize = packedElementSize & 0xffff;
-    const uint64_t scale = (packedElementSize >> 16) & 0xffff;
-    const uint64_t scaleValue = scale == 0 ? 1 : scale;
     if (elementSize == 0 || dynamicOffset == 0 || count > dynamicOffset - 1) {
         return false;
     }
@@ -309,8 +308,7 @@ __aicore__ static inline bool OOMTryRegisterTensorListWithStorageShape(
     for (uint16_t index = 0; index < count; ++index) {
         uint64_t viewSize = 0;
         uint64_t storageSize = 0;
-        if (!OOMGetTensorViewStorageSize(view, remaining, elementSize, viewSize, storageSize) ||
-            storageSize % scaleValue != 0) {
+        if (!OOMGetTensorViewStorageSize(view, remaining, elementSize, viewSize, storageSize)) {
             return false;
         }
         view += viewSize;
