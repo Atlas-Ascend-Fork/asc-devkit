@@ -84,8 +84,8 @@ AI Core采用分层存储架构。计算单元包括Cube、Vector和Scalar；存
 | L1 Buffer | Fixpipe Buffer | PIPE_FIX | 高维切分搬运量化或ReLU参数 | [asc_copy_l12fb](../../cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510.md) |
 | UB | UB | PIPE_V | 连续复制 | [asc_copy_ub2ub](../../vector_datamove/asc_copy_ub2ub.md) |
 | UB | UB | PIPE_V | 高维切分复制 | [asc_copy_ub2ub](../../vector_datamove/asc_copy_ub2ub.md) |
-| UB | SIMD Register File | Vector Function | 对齐、非对齐、广播或掩码加载 | [Reg数据搬入](../../reg_compute/load/reg_load_overview.md) |
-| SIMD Register File | UB | Vector Function | 对齐、非对齐或掩码存储 | [Reg数据搬出](../../reg_compute/store/reg_store_overview.md) |
+| UB | SIMD Register File | Vector Function | 对齐、非对齐、广播或掩码加载 | [Reg数据搬入](../../reg_compute/load/overview.md) |
+| SIMD Register File | UB | Vector Function | 对齐、非对齐或掩码存储 | [Reg数据搬出](../../reg_compute/store/overview.md) |
 
 NPU架构版本3510不支持GM到L0A/L0B直达搬运，数据需要经过GM到L1 Buffer、L1 Buffer到L0两段通路；也不支持L1 Buffer到GM或UB到L0C的通用直达搬运。接口名称在多个NPU架构间相同时，也不能据此推断NPU架构版本3510支持该接口，应以接口文档中的产品支持情况为准。
 

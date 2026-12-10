@@ -71,7 +71,7 @@ __simd_callee__ inline void MulDstAdd(U& dstReg, U& srcReg0, U& srcReg1, MaskReg
 
 | srcReg0    | srcReg1    | dstReg     |
 | :--------- | :--------- | :--------- |
-| half       | half       | float      |
+| half       | half       | half       |
 | bfloat16_t | bfloat16_t | bfloat16_t |
 | float      | float      | float      |
 

@@ -4,7 +4,7 @@
 
 ## 阅读路线
 
-1. 阅读[概览](overview/overview.md)，了解存储层级、接口分类以及PIPE_MTE1、PIPE_MTE2、PIPE_MTE3、PIPE_FIX和PIPE_V的分工。
+1. 阅读[概述](overview/overview.md)，了解存储层级、接口分类以及PIPE_MTE1、PIPE_MTE2、PIPE_MTE3、PIPE_FIX和PIPE_V的分工。
 2. 阅读[数据搬运概念](overview/data_move_concept.md)，区分连续、高维切分、多维切片、非对齐、随路转换、矩阵分形和NDDMA等搬运形态。
 3. 阅读[数据通路](overview/data_path.md)，按源、目的存储单元确认NPU架构版本3510是否存在直达通路，并查找对应C接口。
 4. 根据下表进入具体通路章节，核对每种模式的参数单位、前置配置和同步要求。

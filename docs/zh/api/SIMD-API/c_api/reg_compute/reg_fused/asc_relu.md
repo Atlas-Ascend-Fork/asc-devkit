@@ -31,7 +31,7 @@
 根据`mask`对源操作数`src`按元素执行ReLU操作，得到计算结果。计算公式如下：
 
 $$
-dst_i = (src_i >= 0) ? src_i : 0
+dst_i = (src_i \geq 0) ? src_i : 0
 $$
 
 本接口为Reg矢量计算接口，仅在AIV上生效。

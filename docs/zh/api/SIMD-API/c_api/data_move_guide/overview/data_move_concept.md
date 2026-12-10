@@ -14,7 +14,7 @@
 | 非对齐数据搬运 | 显式控制非32字节块长的片上补齐布局或Padding | [asc_copy_gm2ub_align](../../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md)、[asc_copy_gm2l1_align](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md) |
 | UB内部复制 | 在UB内连续或按块复制数据 | [asc_copy_ub2ub](../../vector_datamove/asc_copy_ub2ub.md) |
 | 矩阵分形搬运 | 在L1与L0A/L0B之间搬运二维、三维或MX矩阵 | [asc_copy_l12l0a](../../cube_datamove/cube_compute_load/asc_copy_l12l0a.md)、[asc_copy_l12l0b](../../cube_datamove/cube_compute_load/asc_copy_l12l0b.md) |
-| Reg与UB数据交换 | 在Vector Function中加载或存储矢量、掩码数据 | [Reg数据搬入](../../reg_compute/load/reg_load_overview.md)、[Reg数据搬出](../../reg_compute/store/reg_store_overview.md) |
+| Reg与UB数据交换 | 在Vector Function中加载或存储矢量、掩码数据 | [Reg数据搬入](../../reg_compute/load/overview.md)、[Reg数据搬出](../../reg_compute/store/overview.md) |
 
 ## 连续数据搬运
 

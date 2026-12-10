@@ -87,7 +87,7 @@ __global__ __vector__ void asc_add_kernel(__gm__ float* dst, __gm__ float* src0,
 
 ### Reg数据搬入
 
-Reg数据搬入接口用于将Unified Buffer（UB）中的数据搬入矢量数据寄存器、掩码寄存器或非对齐寄存器。具体接口介绍请参考：[Reg数据搬入概述](load/reg_load_overview.md)。
+Reg数据搬入接口用于将Unified Buffer（UB）中的数据搬入矢量数据寄存器、掩码寄存器或非对齐寄存器。具体接口介绍请参考：[Reg数据搬入概述](load/overview.md)。
 
 ### Reg聚合搬入
 
@@ -100,7 +100,7 @@ Reg数据搬入接口用于将Unified Buffer（UB）中的数据搬入矢量数�
 
 ### Reg数据搬出
 
-Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对齐寄存器中的数据写入Unified Buffer（UB）。具体接口介绍请参考：[Reg数据搬出概述](store/reg_store_overview.md)。
+Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对齐寄存器中的数据写入Unified Buffer（UB）。具体接口介绍请参考：[Reg数据搬出概述](store/overview.md)。
 
 ### Reg离散搬出
 
@@ -126,36 +126,15 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 ### 逻辑计算
 
-**表5** 逻辑计算接口
-
-| 接口名称 | 接口描述 | 最细粒度公共头文件 |
-| --- | --- | --- |
-| [asc_and](reg_logic/asc_and.md) | 根据`mask`对源操作数`src0`、`src1`执行按位与（&）操作，将结果作为返回值返回或写入目的操作数`dst`。 | `c_api/reg_compute/compute/reg_logic.h` |
-| [asc_not](reg_logic/asc_not.md) | 根据`mask`对源操作数`src`执行按位取反操作，将结果作为返回值返回或写入目的操作数`dst`。 | `c_api/reg_compute/compute/reg_logic.h` |
-| [asc_or](reg_logic/asc_or.md) | 根据`mask`对源操作数`src0`、`src1`执行按位或（\|）操作，将结果作为返回值返回或写入目的操作数`dst`。 | `c_api/reg_compute/compute/reg_logic.h` |
-| [asc_shiftleft](reg_logic/asc_shiftleft.md) | 根据掩码`mask`对输入数据`src0`，按照`src1`对应元素进行左移操作，完成后将结果写入`dst`中。 | `c_api/reg_compute/compute/reg_logic.h` |
-| [asc_shiftleft_scalar](reg_logic/asc_shiftleft_scalar.md) | 根据`mask`对源操作数`src`执行左移，左移的位数由输入参数`value`决定，将结果写入目的操作数`dst`。 | `c_api/reg_compute/compute/reg_logic.h` |
-| [asc_shiftright](reg_logic/asc_shiftright.md) | 根据掩码`mask`对输入数据`src0`，按照`src1`对应元素进行右移操作，完成后将结果写入`dst`中。 | `c_api/reg_compute/compute/reg_logic.h` |
-| [asc_shiftright_scalar](reg_logic/asc_shiftright_scalar.md) | 根据`mask`对源操作数`src`执行右移，右移的位数由输入参数`value`决定，将结果写入目的操作数`dst`。 | `c_api/reg_compute/compute/reg_logic.h` |
-| [asc_xor](reg_logic/asc_xor.md) | 根据`mask`对输入的`src0`、`src1`按元素异或（^）进行操作，将结果写入`dst`。 | `c_api/reg_compute/compute/reg_logic.h` |
+逻辑计算接口提供寄存器级的按位逻辑和移位运算。具体接口介绍请参考：[逻辑计算概述](reg_logic/overview.md)。
 
 ### 归约计算
 
-**表6** 归约计算接口
-
-| 接口名称 | 接口描述 | 最细粒度公共头文件 |
-| --- | --- | --- |
-| [asc_pair_reduce_sum](reg_reduce/asc_pair_reduce_sum.md) | 根据`mask`将源操作数`src`中每两个相邻元素相加，得到计算结果。结果连续保存在目的操作数`dst`的低半部分，`dst`的高半部分置0。 | `c_api/reg_compute/compute/reg_reduce.h` |
-| [asc_reduce_max](reg_reduce/asc_reduce_max.md) | 根据`mask`对源操作数`src`进行归约最大值操作。结果保存在`dst`的第0个元素，最大值在`src`中的索引原始位模式保存在第1个元素，其余元素置0；存在多个最大值时保留最小索引。 | `c_api/reg_compute/compute/reg_reduce.h` |
-| [asc_reduce_max_datablock](reg_reduce/asc_reduce_max_datablock.md) | 根据`mask`对每个`DataBlock`（32B）内的元素求最大值，得到各`DataBlock`的归约结果。结果依次保存在`dst`的低位。 | `c_api/reg_compute/compute/reg_reduce.h` |
-| [asc_reduce_min](reg_reduce/asc_reduce_min.md) | 根据`mask`对源操作数`src`进行归约最小值操作。结果保存在`dst`的第0个元素，最小值在`src`中的索引原始位模式保存在第1个元素，其余元素置0；存在多个最小值时保留最小索引。 | `c_api/reg_compute/compute/reg_reduce.h` |
-| [asc_reduce_min_datablock](reg_reduce/asc_reduce_min_datablock.md) | 根据`mask`对每个`DataBlock`（32B）内的元素求最小值，得到各`DataBlock`的归约结果。结果依次保存在`dst`的低位。 | `c_api/reg_compute/compute/reg_reduce.h` |
-| [asc_reduce_sum](reg_reduce/asc_reduce_sum.md) | 根据`mask`将源操作数`src`中参与计算的元素求和，归约结果保存在`dst`的第0个元素。 | `c_api/reg_compute/compute/reg_reduce.h` |
-| [asc_reduce_sum_datablock](reg_reduce/asc_reduce_sum_datablock.md) | 根据`mask`将每个`DataBlock`（32B）中参与计算的元素相加，得到各`DataBlock`的归约结果。结果依次保存在`dst`的低位。 | `c_api/reg_compute/compute/reg_reduce.h` |
+归约计算接口提供寄存器级的归约运算。具体接口介绍请参考：[归约计算概述](reg_reduce/overview.md)。
 
 ### 聚合操作
 
-**表7** 聚合操作接口
+**表5** 聚合操作接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
@@ -163,7 +142,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 ### 广播操作
 
-**表8** 广播操作接口
+**表6** 广播操作接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
@@ -176,43 +155,15 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 ### 复合计算
 
-**表9** 复合计算接口
-
-| 接口名称 | 接口描述 | 最细粒度公共头文件 |
-| --- | --- | --- |
-| [asc_abs_sub](reg_fused/asc_abs_sub.md) | 逐元素计算差的绝对值。 | `c_api/reg_compute/compute/reg_fused.h` |
-| [asc_axpy](reg_fused/asc_axpy.md) | 根据`mask`对源操作数`src`、`value`进行按元素做乘加操作，将结果写入目的操作数`dst`。 | `c_api/reg_compute/compute/reg_fused.h` |
-| [asc_fma](reg_fused/asc_fma.md) | 逐元素乘加运算。 | `c_api/reg_compute/compute/reg_fused.h` |
-| [asc_leakyrelu](reg_fused/asc_leakyrelu.md) | 按元素执行Leaky ReLU（Leaky Rectified Linear Unit）操作。 | `c_api/reg_compute/compute/reg_fused.h` |
-| [asc_madd](reg_fused/asc_madd.md) | madd（multiply-add），对源操作数执行逐元素乘法和加法。 | `c_api/reg_compute/compute/reg_fused.h` |
-| [asc_mul_scalar_float2half_rna](reg_fused/asc_mul_scalar_float2half_rna.md) | 将`float`类型源操作数逐元素乘以标量后，按照ROUND舍入模式转换为`half`类型。 | `c_api/reg_compute/compute/reg_fused.h` |
-| [asc_mula](reg_fused/asc_mula.md) | 根据掩码将两个源寄存器按元素相乘，并与目的寄存器累加。 | `c_api/reg_compute/compute/reg_fused.h` |
-| [asc_prelu](reg_fused/asc_prelu.md) | 源操作数`src0`大于等于0的情况下直接将`src0`写入目的操作数`dst`，否则将`src0` * `src1`的结果写入`dst`。 | `c_api/reg_compute/compute/reg_fused.h` |
-| [asc_relu](reg_fused/asc_relu.md) | 逐元素执行ReLU运算。 | `c_api/reg_compute/compute/reg_fused.h` |
-| [asc_exp_sub](reg_fused/asc_exp_sub.md) | 根据`mask`将`src0`与`src1`按元素相减，并计算以差值为指数的自然指数函数。 | `c_api/reg_compute/compute/reg_fused.h` |
+复合计算接口提供寄存器级的逐元素复合运算。具体接口介绍请参考：[复合计算概述](reg_fused/overview.md)。
 
 ### 比较计算
 
-**表10** 比较计算接口
-
-| 接口名称 | 接口描述 | 最细粒度公共头文件 |
-| --- | --- | --- |
-| [asc_eq](reg_compare/asc_eq.md) | 对源操作数逐元素比较是否相等。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_eq_scalar](reg_compare/asc_eq_scalar.md) | 对源操作数逐元素比较是否与标量相等。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_ge](reg_compare/asc_ge.md) | ge（greater than or equal to），对源操作数执行逐元素比较。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_ge_scalar](reg_compare/asc_ge_scalar.md) | ge（greater than or equal to），对源操作数与标量执行逐元素比较。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_gt](reg_compare/asc_gt.md) | gt（greater than），对源操作数执行逐元素比较。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_gt_scalar](reg_compare/asc_gt_scalar.md) | gt（greater than），对源操作数与标量执行逐元素比较。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_le](reg_compare/asc_le.md) | le（less than or equal to），对源操作数执行逐元素比较。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_le_scalar](reg_compare/asc_le_scalar.md) | le（less than or equal to），对源操作数与标量执行逐元素比较。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_lt](reg_compare/asc_lt.md) | lt（less than），对源操作数执行逐元素比较。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_lt_scalar](reg_compare/asc_lt_scalar.md) | lt（less than），对源操作数与标量执行逐元素比较。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_ne](reg_compare/asc_ne.md) | ne（not equal），对源操作数执行逐元素比较。 | `c_api/reg_compute/compute/reg_compare.h` |
-| [asc_ne_scalar](reg_compare/asc_ne_scalar.md) | `src`中的每个元素逐个与标量`value`比较大小，如果`src_i` != `value`，则输出结果`dst`对应比特位为1，否则为0。 | `c_api/reg_compute/compute/reg_compare.h` |
+比较计算接口提供寄存器级的逐元素比较运算。具体接口介绍请参考：[比较计算概述](reg_compare/overview.md)。
 
 ### 排布变换
 
-**表11** 排布变换接口
+**表7** 排布变换接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
@@ -230,7 +181,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 ### 索引操作
 
-**表12** 索引操作接口
+**表8** 索引操作接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
@@ -238,7 +189,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 ### 直方图
 
-**表13** 直方图接口
+**表9** 直方图接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
@@ -247,7 +198,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 ### 掩码寄存器操作
 
-**表14** 掩码寄存器操作接口
+**表10** 掩码寄存器操作接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
@@ -257,7 +208,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 ### 地址寄存器操作
 
-**表15** 地址寄存器操作接口
+**表11** 地址寄存器操作接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
@@ -265,7 +216,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 ### 类型转换
 
-**表16** 类型转换接口
+**表12** 类型转换接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
@@ -331,7 +282,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 ### 同步控制
 
-**表17** 同步控制接口
+**表13** 同步控制接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
