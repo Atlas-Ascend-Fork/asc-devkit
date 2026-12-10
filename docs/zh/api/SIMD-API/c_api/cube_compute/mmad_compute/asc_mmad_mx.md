@@ -42,9 +42,6 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl.md
     kind: configures
     condition: "通过CTRL寄存器的CTRL[48]比特位选择inf/nan的饱和或非饱和计算模式"
-  - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_pipe.md
-    kind: requires
-    condition: "输入矩阵沿K轴分块累加到同一块L0C Buffer且 (m/16)*(n/16) 小于10时，需在相邻两次矩阵乘加之间插入PIPE_M同步"
   - path: docs/zh/api/appendix/mmad_mx_interface_boundary_value_summary.md
     kind: related
     condition: "边界值计算结果汇总"
@@ -232,9 +229,12 @@ PIPE_M
   - Scale矩阵需覆盖本次矩阵乘加所需的全部数据。ScaleA的M维需向上补齐到16的倍数，K维大小为K / 32；ScaleB的K维大小为K / 32，N维需向上补齐到16的倍数。对应的起始地址与占用空间不能超出MX Buffer的范围。
   - 当M为1且`disable_gemv`为false时，默认开启GEMV模式。此时从L0A Buffer读取矩阵A时按照ND格式读取，矩阵A需按照ND格式排布，起始地址仍需满足[表3](#asc_mmad_mx_param_table)中的对齐要求。
 
+<!-- npu="950" id60 -->
 - 同步约束说明：
 
-  针对输入矩阵沿K轴分块计算，并将结果累加到同一块L0C Buffer的场景，当`(m / 16) * (n / 16) < 10`时，需在相邻两次矩阵乘加指令之间调用[asc_sync_pipe](../../sync/intra_core_sync/asc_sync_pipe.md)，并将入参`pipe`设置为`PIPE_M`。
+  对于Ascend 950PR&950DT系列产品，硬件支持自动保序。在输入矩阵沿K轴分块计算并将结果累加到同一块L0C Buffer时，无需在相邻两次矩阵乘加指令之间插入`PIPE_M`同步。
+
+<!-- end id60 -->
 
 - UnitFlag约束说明：
 

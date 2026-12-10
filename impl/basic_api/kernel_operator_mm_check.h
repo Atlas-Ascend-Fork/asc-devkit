@@ -534,13 +534,13 @@ __aicore__ inline void CheckLoadData3dv2Params(const LoadData3DParamsV2<U>& load
         KERNEL_LOG_INTERNAL(
             KERNEL_WARN, "In LoadData with LoadData3DParamsV2, loadDataParams.filterW = 0 and "
                          "loadDataParams.filterSizeW == false, which makes LoadData with LoadData3DParamsV2 equivalent "
-                         "to a NOP.\n"));
+                         "to a NOP."));
     ASCENDC_DEBUG_WARNING(
         (!(loadDataParams.filterH == 0 && loadDataParams.filterSizeH == false)),
         KERNEL_LOG_INTERNAL(
             KERNEL_WARN, "In LoadData with LoadData3DParamsV2, loadDataParams.filterH = 0 and "
                          "loadDataParams.filterSizeH == false, which makes LoadData with LoadData3DParamsV2 equivalent "
-                         "to a NOP.\n"));
+                         "to a NOP."));
 }
 #endif
 
@@ -557,7 +557,7 @@ __aicore__ static inline void CheckLoadData3dv2ChannelSize(const uint16_t channe
                 KERNEL_ERROR,
                 "Failed to check param channelSize value in LoadData with "
                 "LoadData3DParamsV2 with dtype half, allowed value is 16, or allowed remainders when divided by 16 "
-                "are 4 and 8, current value is %u.\n",
+                "are 4 and 8, current value is %u.",
                 channelSize));
     } else if constexpr (SupportType<PrimT<T>, int8_t, uint8_t>()) {
         uint16_t remainderList[] = {4, 8, 16};
@@ -567,7 +567,7 @@ __aicore__ static inline void CheckLoadData3dv2ChannelSize(const uint16_t channe
                 KERNEL_ERROR,
                 "Failed to check param channelSize value in LoadData with "
                 "LoadData3DParamsV2 with dtype int8_t / uint8_t, allowed value is 32, or allowed remainders when "
-                "divided by 32 are 4, 8, and 16, current value is %u.\n",
+                "divided by 32 are 4, 8, and 16, current value is %u.",
                 channelSize));
     } else if constexpr (IsSameType<PrimT<T>, int4b_t>::value) {
         uint16_t remainderList[] = {8, 16, 32};
@@ -577,7 +577,7 @@ __aicore__ static inline void CheckLoadData3dv2ChannelSize(const uint16_t channe
                 KERNEL_ERROR,
                 "Failed to check param channelSize value in LoadData with "
                 "LoadData3DParamsV2 with dtype int4b_t, allowed value is 64, or allowed remainders when divided by "
-                "64 are 8, 16, and 32, current value is %u.\n",
+                "64 are 8, 16, and 32, current value is %u.",
                 channelSize));
     }
 #elif defined(__NPU_ARCH__) &&                                                                               \
@@ -594,7 +594,7 @@ __aicore__ static inline void CheckLoadData3dv2ChannelSize(const uint16_t channe
                 KERNEL_ERROR,
                 "Failed to check param channelSize value in LoadData with "
                 "LoadData3DParamsV2 with dtype half, allowed remainders when divided by 16 are 0, 4, and 8, current "
-                "value is %u.\n",
+                "value is %u.",
                 channelSize));
     }
 #else
@@ -606,7 +606,7 @@ __aicore__ static inline void CheckLoadData3dv2ChannelSize(const uint16_t channe
                 KERNEL_ERROR,
                 "Failed to check param channelSize value in LoadData with "
                 "LoadData3DParamsV2 with dtype half / bfloat16_t, allowed remainders when divided by 16 are 0, 4, "
-                "and 8, current value is %u.\n",
+                "and 8, current value is %u.",
                 channelSize));
     }
 #endif
@@ -618,7 +618,7 @@ __aicore__ static inline void CheckLoadData3dv2ChannelSize(const uint16_t channe
                 KERNEL_ERROR,
                 "Failed to check param channelSize value in LoadData with "
                 "LoadData3DParamsV2 with dtype float / int32_t / uint32_t, allowed remainders when divided by 8 are "
-                "0 and 4, current value is %u.\n",
+                "0 and 4, current value is %u.",
                 channelSize));
     } else if constexpr (SupportType<PrimT<T>, int8_t, uint8_t>()) {
         uint16_t remainderList[] = {0, 4, 8, 16};
@@ -628,7 +628,7 @@ __aicore__ static inline void CheckLoadData3dv2ChannelSize(const uint16_t channe
                 KERNEL_ERROR,
                 "Failed to check param channelSize value in LoadData with "
                 "LoadData3DParamsV2 with dtype int8_t / uint8_t, allowed remainders when divided by 32 are 0, 4, 8, "
-                "and 16, current value is %u.\n",
+                "and 16, current value is %u.",
                 channelSize));
     } else if constexpr (IsSameType<PrimT<T>, int4b_t>::value) {
         uint16_t remainderList[] = {0, 8, 16, 32};
@@ -638,7 +638,7 @@ __aicore__ static inline void CheckLoadData3dv2ChannelSize(const uint16_t channe
                 KERNEL_ERROR,
                 "Failed to check param channelSize value in LoadData with "
                 "LoadData3DParamsV2 with dtype int4b_t, allowed remainders when divided by 64 are 0, 8, 16, and 32, "
-                "current value is %u.\n",
+                "current value is %u.",
                 channelSize));
     }
 #endif
@@ -657,7 +657,7 @@ __aicore__ static inline void CheckLoadData3dv2MatrixParams(
                 KERNEL_ERROR,
                 "Failed to check "
                 "mExtension value in LoadData with LoadData3DParamsV2 when dtype is half / int8_t / uint8_t / int4b_t, "
-                "it should be divisible by 16, current value is %u.\n",
+                "it should be divisible by 16, current value is %u.",
                 mExtension));
     }
     uint16_t kExtBase = (SupportType<PrimT<T>, int4b_t>()) ? 64 : ONE_BLK_SIZE / sizeof(PrimT<T>);
@@ -669,7 +669,7 @@ __aicore__ static inline void CheckLoadData3dv2MatrixParams(
                 "Failed to check "
                 "kExtension value in LoadData with LoadData3DParamsV2 when dtype is half / int8_t / uint8_t / int4b_t "
                 "/ "
-                "int32_t / uint32_t / float, it should be divisible by %u, current value is %u.\n",
+                "int32_t / uint32_t / float, it should be divisible by %u, current value is %u.",
                 kExtBase, kExtension));
         ASCENDC_DEBUG_ASSERT(
             (kStartPt % kExtBase == 0),
@@ -677,7 +677,7 @@ __aicore__ static inline void CheckLoadData3dv2MatrixParams(
                 KERNEL_ERROR,
                 "Failed to check "
                 "kStartPt value in LoadData with LoadData3DParamsV2 when dtype is half / int8_t / uint8_t / int4b_t / "
-                "int32_t / uint32_t / float, it should be divisible by %u, current value is %u.\n",
+                "int32_t / uint32_t / float, it should be divisible by %u, current value is %u.",
                 kExtBase, kStartPt));
     }
 #if __NPU_ARCH__ == 2002
@@ -688,7 +688,7 @@ __aicore__ static inline void CheckLoadData3dv2MatrixParams(
                                           "Failed to check "
                                           "mStartPt value in LoadData with LoadData3DParamsV2 when dtype is half / "
                                           "int8_t / uint8_t / int4b_t, it "
-                                          "should be divisible by 16, current value is %u.\n",
+                                          "should be divisible by 16, current value is %u.",
                                           mStartPt));
     }
 #elif __NPU_ARCH__ == 2201
@@ -702,7 +702,7 @@ __aicore__ static inline void CheckLoadData3dv2MatrixParams(
                                           "Failed to check "
                                           "mStartPt value in LoadData with LoadData3DParamsV2 when dtype is half / "
                                           "int8_t / uint8_t, it should be "
-                                          "divisible by 16, current value is %u.\n",
+                                          "divisible by 16, current value is %u.",
                                           mStartPt));
     }
 #endif

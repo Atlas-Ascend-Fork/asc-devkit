@@ -32,10 +32,9 @@ __aicore__ inline void CheckLoadData2DType()
 {
     ASCENDC_ASSERT((SupportType<T, uint8_t, int8_t, uint16_t, int16_t, half, int4b_t>()), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "Failed to "
-            "check dtype in LoadData with LoadData2DParams, current api support dtype combination is src and dst both: "
-            "uint8_t, int8_t, uint16_t, int16_t, half.");
+            KERNEL_ERROR, "Failed to "
+                          "check dtype in LoadData with LoadData2DParams, supported types for both src and dst are: "
+                          "uint8_t, int8_t, uint16_t, int16_t, half, int4b_t.");
     });
 }
 
@@ -479,8 +478,8 @@ __aicore__ inline void LoadUnzipIndexCal(const GlobalTensor<T>& src, uint32_t nu
     ASCENDC_ASSERT((src.GetSize() % VALUE_512 == 0 && src.GetSize() <= maxSize), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Failed to check src size in LoadUnzipIndex, it must be less than 32KB and divisible by 512, current "
-            "value is %u.",
+            "Failed to check src size in LoadUnzipIndex, it must be less than or equal to 32KB "
+            "and divisible by 512, current value is %u.",
             src.GetSize());
     });
     ASCENDC_CHECK_VALUE_RANGE(numOfIndexTabEntry, 1, UINT32_MAX, "numOfIndexTabEntry", "LoadUnzipIndex");
@@ -572,8 +571,8 @@ __aicore__ inline void InitL1BufferCal(__cbuf__ T* dst, const InitConstValuePara
     } else {
         ASCENDC_ASSERT(false, {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in InitConstValue, current api "
-                              "support dtype combination is dst: half, int16_t, uint16_t");
+                KERNEL_ERROR, "Failed to check dtype in InitConstValue, supported dst types are: "
+                              "half, int16_t, uint16_t.");
         });
     }
 #endif
@@ -597,8 +596,8 @@ __aicore__ inline void InitL0ANzMatrixCal(__ca__ T* dst, const InitConstValuePar
     } else {
         ASCENDC_ASSERT(false, {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in InitConstValue, current api "
-                              "support dtype combination is dst: half, int16_t, uint16_t");
+                KERNEL_ERROR, "Failed to check dtype in InitConstValue, supported dst types are: "
+                              "half, int16_t, uint16_t.");
         });
     }
 #endif
@@ -622,8 +621,8 @@ __aicore__ inline void InitL0BNzMatrixCal(__cb__ T* dst, const InitConstValuePar
     } else {
         ASCENDC_ASSERT(false, {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in InitConstValue, current api "
-                              "support dtype combination is dst: half, int16_t, uint16_t");
+                KERNEL_ERROR, "Failed to check dtype in InitConstValue, supported dst types are: "
+                              "half, int16_t, uint16_t.");
         });
     }
 #endif
@@ -654,7 +653,7 @@ __aicore__ inline void LoadImageToLocalCal(__cbuf__ T* dst, const LoadImageToLoc
     ASCENDC_ASSERT((SupportType<T, uint8_t, int8_t, half>()), {
         KERNEL_LOG(
             KERNEL_ERROR, "Failed to check dtype in "
-                          "LoadImageToLocal, current api support dtype combination is dst: uint8_t / int8_t / half.");
+                          "LoadImageToLocal, supported dst types are: uint8_t / int8_t / half.");
     });
     load_image_to_cbuf(
         dst, static_cast<uint16_t>(loadDataParams.horizSize - 1), static_cast<uint16_t>(loadDataParams.vertSize - 1),

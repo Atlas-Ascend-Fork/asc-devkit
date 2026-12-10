@@ -53,7 +53,7 @@ dependencies:
     condition: "通过CTRL寄存器的CTRL[48]比特位选择inf/nan的饱和或非饱和计算模式"
   - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_pipe.md
     kind: requires
-    condition: "输入矩阵沿K轴分块累加到同一块L0C Buffer且 (m/16)*(n/16) 小于10时，需在相邻两次矩阵乘加之间插入PIPE_M同步"
+    condition: "输入矩阵沿K轴分块累加到同一块L0C Buffer且 (m/16)*(n/16) 小于10时，A3和A2产品需在相邻两次矩阵乘加之间插入PIPE_M同步；950系列产品由硬件自动保序"
 version: ">=9.0.0"
 version_changes:
   - since: "9.1.0"
@@ -358,7 +358,17 @@ PIPE_M
 
 - 同步约束说明：
 
-  针对输入矩阵沿K轴分块计算，并将结果累加到同一块L0C Buffer的场景，当`(m / 16) * (n / 16) < 10`时，需在相邻两次矩阵乘加指令之间调用[asc_sync_pipe](../../sync/intra_core_sync/asc_sync_pipe.md)，并将入参`pipe`设置为`PIPE_M`。
+  <!-- npu="A3,910b" id60 -->
+
+  对于Atlas A3系列产品和Atlas A2系列产品，在输入矩阵沿K轴分块计算并将结果累加到同一块L0C Buffer且`(m / 16) * (n / 16) < 10`时，需在相邻两次矩阵乘加指令之间调用[asc_sync_pipe](../../sync/intra_core_sync/asc_sync_pipe.md)，并将入参`pipe`设置为`PIPE_M`。
+
+  <!-- end id60 -->
+
+  <!-- npu="950" id61 -->
+
+  对于Ascend 950PR&950DT系列产品，硬件支持自动保序。在输入矩阵沿K轴分块计算并将结果累加到同一块L0C Buffer时，无需在相邻两次矩阵乘加指令之间插入`PIPE_M`同步。
+
+  <!-- end id61 -->
 
 - UnitFlag约束说明：
 
