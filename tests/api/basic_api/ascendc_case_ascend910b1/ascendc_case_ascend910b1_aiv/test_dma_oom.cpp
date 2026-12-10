@@ -191,3 +191,60 @@ TEST_F(TestDMAOom, TestOOMStorageShapeTensorListDescriptor)
     AscendC::GmFree(tensor0);
     AscendC::GmFree(tensor1);
 }
+
+TEST_F(TestDMAOom, TestOOMStorageShapeOddInt4TensorListDescriptor)
+{
+    constexpr uint64_t elementCount = 135 * 7;
+    constexpr uint64_t packedBytes = (elementCount + 1) / 2;
+    const uint64_t packedElementSize = (2ULL << 16) + 1;
+
+    uint64_t dynamicPtr[5] = {4 * sizeof(uint64_t), 2, 135, 7, 0};
+    auto* tensorList = reinterpret_cast<uint8_t*>(dynamicPtr);
+    auto* tensor0 = static_cast<uint8_t*>(AscendC::GmAlloc(packedBytes));
+    auto* tensor1 = static_cast<uint8_t*>(AscendC::GmAlloc(1));
+    dynamicPtr[4] = reinterpret_cast<uint64_t>(tensor0);
+    OOMInit();
+    OOMCheckTensorListRange(tensorList, packedElementSize);
+    EXPECT_FALSE(AscendCUtils::OOMCheckAddrIsOverflow(dynamicPtr[4], packedBytes));
+    EXPECT_TRUE(AscendCUtils::OOMCheckAddrIsOverflow(dynamicPtr[4], packedBytes + 1));
+    dynamicPtr[3] = 6;
+
+    auto* metadata = static_cast<uint8_t*>(AscendC::GmAlloc(64));
+    auto* cursor = metadata;
+    WritePacked<uint64_t>(cursor, 21);
+    WritePacked<uint8_t>(cursor + 8, Internal::g_oomDescriptorTypeTensorList);
+    WritePacked<uint8_t>(cursor + 9, 0);
+    WritePacked<uint16_t>(cursor + 10, 1);
+    WritePacked<uint8_t>(cursor + 12, Internal::g_oomTensorViewVersion);
+    WritePacked<uint64_t>(cursor + 13, elementCount);
+    WritePacked<uint64_t>(cursor + 21, 19);
+    WritePacked<uint8_t>(cursor + 29, Internal::g_oomDescriptorTypeTensor);
+    WritePacked<uint8_t>(cursor + 30, 0);
+    WritePacked<uint8_t>(cursor + 31, Internal::g_oomTensorViewVersion);
+    WritePacked<uint64_t>(cursor + 32, 1);
+
+    OOMInit();
+    EXPECT_TRUE(OOMTryRegisterTensorListWithStorageShape(cursor, tensorList, packedElementSize));
+    EXPECT_EQ(cursor, metadata + 21);
+    EXPECT_EQ(g_oomAddrArange.count, 1);
+    EXPECT_TRUE(OOMTryRegisterTensorWithStorageShape(cursor, tensor1, 1));
+    EXPECT_EQ(cursor, metadata + 40);
+    EXPECT_FALSE(AscendCUtils::OOMCheckAddrIsOverflow(reinterpret_cast<uintptr_t>(tensor1), 1));
+    EXPECT_TRUE(AscendCUtils::OOMCheckAddrIsOverflow(reinterpret_cast<uintptr_t>(tensor1), 2));
+    EXPECT_FALSE(AscendCUtils::OOMCheckAddrIsOverflow(dynamicPtr[4], packedBytes));
+    EXPECT_TRUE(AscendCUtils::OOMCheckAddrIsOverflow(dynamicPtr[4], packedBytes + 1));
+
+    uintptr_t matchedAddr = 0;
+    uint64_t matchedLen = 0;
+    EXPECT_TRUE(
+        OOMCheckAddrInTensorList(0, reinterpret_cast<uintptr_t>(tensor0 + packedBytes - 1), matchedAddr, matchedLen));
+    EXPECT_EQ(matchedAddr, reinterpret_cast<uintptr_t>(tensor0));
+    EXPECT_EQ(matchedLen, packedBytes);
+    EXPECT_FALSE(AscendCUtils::OOMCheckAddrIsOverflow(reinterpret_cast<uintptr_t>(tensor0 + packedBytes - 1), 1));
+    EXPECT_TRUE(AscendCUtils::OOMCheckAddrIsOverflow(reinterpret_cast<uintptr_t>(tensor0 + packedBytes - 1), 2));
+
+    OOMInit();
+    AscendC::GmFree(metadata);
+    AscendC::GmFree(tensor0);
+    AscendC::GmFree(tensor1);
+}
