@@ -108,6 +108,12 @@ UB到Global Memory通路使用`copy_ub_to_gm{}`作为搬运操作对象，默认
 - 与部分产品上的`DataCopyExtParams`接口不同，Tensor API要求源、目的Layout以及区域搬运Shape合法，不能依赖搬运块数或单块长度为0表示空操作。
 - b4类型按b8搬运粒度调整块长度和步长。
 
+<!-- npu="950" id8 -->
+- 针对Ascend 950PR&950DT系列产品，本接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。启用PCIe through时，[L2 Cache Hint](../../tensor/tensor.md#set_l2_cache_hint)设置的L2 Cache模式将被忽略。
+
+- 针对Ascend 950PR&950DT系列产品，通过UB->GM通路写入经PCIe访问的Host端内存时，仅支持普通写入，不支持原子写入，因此本接口不能与数据搬运随路原子操作接口（如[`set_atomic_add`](../../atomic/set_atomic_add.md)、[`set_atomic_max`](../../atomic/set_atomic_max.md)、[`set_atomic_min`](../../atomic/set_atomic_min.md)）配合使用。
+<!-- end id8 -->
+
 ## 关键特性说明
 
 ### 非对齐搬出

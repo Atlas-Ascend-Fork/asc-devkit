@@ -89,6 +89,10 @@ PIPE_S
 - 后续搬运指令的操作数据类型需与所选接口设置的数据类型一致。
 - 本接口不能保证后续搬运指令的执行顺序，若需保证确定性的执行顺序请参考[关键特性说明](../key_features.md)。
 
+<!-- npu="950" id12 -->
+- 针对Ascend 950PR&950DT系列产品，UB->GM通路中目的地址为经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存时，仅支持普通写入，不支持原子写入，因此不能将本接口与该通路的数据搬运配合使用。
+<!-- end id12 -->
+
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。

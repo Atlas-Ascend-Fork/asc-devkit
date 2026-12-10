@@ -72,6 +72,10 @@ PIPE_S
 
 - 本接口为Scalar原子操作，不受[DMA原子模式配置](atomic.md)等数据搬运随路原子设置影响，也不会影响后续搬运指令。
 
+<!-- npu="950" id8 -->
+- 针对Ascend 950PR&950DT系列产品，本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行标量原子操作。
+<!-- end id8 -->
+
 ## 调用示例
 
 以下示例对Global Memory中初始值为10的数据执行`atomic_max`操作，操作后结果为15，操作前旧值为10。

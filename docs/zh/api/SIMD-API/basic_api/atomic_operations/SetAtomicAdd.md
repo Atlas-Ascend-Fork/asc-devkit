@@ -78,32 +78,31 @@ __aicore__ inline void SetAtomicAdd()
 
 ## 约束说明<a name="section633mcpsimp"></a>
 
-<!-- npu="950" id7 -->
-- Ascend 950PR&950DT系列产品，支持的数据通路为UB/L0C Buffer-\>GM。
-<!-- end id7 -->
+- 各个产品由于硬件架构不同，支持的数据通路也不同，具体情况如下：
+    <!-- npu="950" id7 -->
+    - Ascend 950PR&950DT系列产品，支持的数据通路为UB/L0C Buffer-\>GM。
+    <!-- end id7 -->
 
-<!-- npu="A3" id8 -->
-- Atlas A3系列产品，支持的数据通路为UB/L0C Buffer/L1 Buffer-\>GM。
-<!-- end id8 -->
+    <!-- npu="A3" id8 -->
+    - Atlas A3系列产品，支持的数据通路为UB/L0C Buffer/L1 Buffer-\>GM。
+    <!-- end id8 -->
 
-<!-- npu="910b" id9 -->
-- Atlas A2系列产品，支持的数据通路为UB/L0C Buffer/L1 Buffer-\>GM。
-<!-- end id9 -->
+    <!-- npu="910b" id9 -->
+    - Atlas A2系列产品，支持的数据通路为UB/L0C Buffer/L1 Buffer-\>GM。
+    <!-- end id9 -->
 
-<!-- npu="310b" id10 -->
-- Atlas 200I/500 A2推理产品，支持的数据通路为UB/L0C Buffer/L1 Buffer-\>GM。
-<!-- end id10 -->
+    <!-- npu="310b" id10 -->
+    - Atlas 200I/500 A2推理产品，支持的数据通路为UB/L0C Buffer/L1 Buffer-\>GM。
+    <!-- end id10 -->
 
-<!-- npu="310p" id11 -->
-- Atlas推理系列产品AI Core，支持的数据通路为UB-\>GM。
-<!-- end id11 -->
+    <!-- npu="310p" id11 -->
+    - Atlas推理系列产品AI Core，支持的数据通路为UB-\>GM。
+    <!-- end id11 -->
 
-<!-- npu="910" id12 -->
-- Atlas训练系列产品，支持的数据通路为UB-\>GM。
-<!-- end id12 -->
-
+    <!-- npu="910" id12 -->
+    - Atlas训练系列产品，支持的数据通路为UB-\>GM。
+    <!-- end id12 -->
 - 累加操作完成后，建议通过[DisableDmaAtomic](DisableDmaAtomic.md)关闭原子累加，以免影响后续相关指令功能。
-- 对于UB/L0C Buffer/L1 Buffer->GM通路涉及的数据搬运接口，当目的地址为经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存时，仅支持普通写入，不支持原子写入，因此不能配合本接口使用。
 - 该接口执行前不会自动清零GM数据。开发者需根据算子逻辑判断是否清零，如需清零，请在执行前手动完成。
 - SetAtomicAdd内部已集成与[SetAtomicType](SetAtomicType.md)相同的功能。建议调用上述接口时，通过设置模板参数显式指定原子操作的数据类型，无需额外调用SetAtomicType接口。
 <!-- npu="A3,910b" id20 -->
@@ -147,6 +146,10 @@ __aicore__ inline void SetAtomicAdd()
 
     - 上述命令需由root用户在物理机+特权容器场景或直通虚拟机+特权容器场景下执行；设备重启后配置不保留，整数类型的饱和模式恢复为默认的截断模式，bfloat16_t的饱和模式配置被清除。
 <!-- end id20 -->
+
+<!-- npu="950" id21 -->
+- 针对Ascend 950PR&950DT系列产品，对于UB->GM通路涉及的数据搬运接口，当目的地址为经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存时，仅支持普通写入，不支持原子写入，因此不能配合本接口使用。
+<!-- end id21 -->
 
 ## 调用示例<a name="section177231425115410"></a>
 

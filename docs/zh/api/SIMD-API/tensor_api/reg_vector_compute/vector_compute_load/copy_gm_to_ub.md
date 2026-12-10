@@ -175,6 +175,10 @@ asc::te::copy(atom, dst, src);
 - 当目的步长等于单块搬运长度，即处于紧凑搬运模式时，左右Padding必须均为0。
 - b4类型按b8搬运粒度调整块长度和步长。
 
+<!-- npu="950" id8 -->
+- 针对Ascend 950PR&950DT系列产品，本接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。启用PCIe through时，[L2 Cache Hint](../../tensor/tensor.md#set_l2_cache_hint)设置的L2 Cache模式将被忽略。
+<!-- end id8 -->
+
 ## 关键特性说明
 
 ### Layout自动推导

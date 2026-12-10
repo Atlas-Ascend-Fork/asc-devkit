@@ -144,6 +144,10 @@ PIPE_MTE2
 - 各维源/目的步长须通过配套接口（[asc_set_ndim_loop_stride](asc_set_ndim_loop_stride.md)）预先配置，单位为元素个数。各维目的步长需保证不发生写覆盖：若某维实际迭代次数大于1，则该维目的步长需大于低维累计写入元素字节数，否则触发写覆盖异常。
 - loop1~loop4维度的左右填充元素数须通过配套接口（[asc_set_ndim_pad_count](asc_set_ndim_pad_count.md)）预先配置，本接口不设置这四个维度的填充。
 
+<!-- npu="950" id9 -->
+- 针对Ascend 950PR&950DT系列产品，本接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id9 -->
+
 ## 调用示例
 
 2D Padding场景，使用固定值填充方式
