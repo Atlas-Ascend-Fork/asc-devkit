@@ -28,9 +28,17 @@
 #include <type_traits>
 #include "include/adv_api/matmul/constant_tiling.h"
 #include "include/adv_api/matmul/tiling.h"
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || \
+                              __NPU_ARCH__ == 5101 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165)
+#include "../../../impl/adv_api/detail/matmul/infer/modules/matmul_module.h"
+#include "../../../impl/adv_api/detail/matmul/infer/modules/matmul_policy_diff.h"
+#else
 #include "../../../impl/adv_api/detail/matmul/policy/matmul_policy.h"
-#include "../../../impl/adv_api/detail/matmul/utils/matmul_call_back.h"
 #include "../../../impl/adv_api/detail/matmul/utils/matmul_module.h"
+#endif
+
+#include "../../../impl/adv_api/detail/matmul/utils/matmul_call_back.h"
 
 namespace AscendC {
 
@@ -402,10 +410,16 @@ public:
 } // namespace AscendC
 // Compatible with the previously used matmul namespace
 namespace matmul = AscendC;
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || \
+                              __NPU_ARCH__ == 5101 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165)
+#include "../../../impl/adv_api/detail/matmul/matmul_impl_infer_diff.h"
+#else
 #include "../../../impl/adv_api/detail/matmul/matmul_impl_base.h"
 #include "../../../impl/adv_api/detail/matmul/matmul_impl.h"
 #include "../../../impl/adv_api/detail/matmul/batch_matmul_impl.h"
 #include "../../../impl/adv_api/detail/matmul/mx_matmul_impl.h"
+#endif
 #endif
 
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_MATMUL_H__)

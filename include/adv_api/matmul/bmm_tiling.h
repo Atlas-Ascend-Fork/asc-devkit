@@ -172,6 +172,25 @@ public:
      */
     bool EnableL1BankConflictOptimise();
 
+    /**
+     * @brief Set whether B matrix is a constant
+     * @param [in] isBConstIn: whether B matrix is a constant, default is false
+     */
+    int32_t SetIsBconst(bool isBConstIn = false);
+    /**
+     * @brief Set whether to use a single core
+     * @param [in] isUseSingleCoreIn: whether to use a single core
+     */
+    void SetUseSingleCoreFlag(bool isUseSingleCoreIn) { isUseSingleCore_ = isUseSingleCoreIn; }
+    /**
+     * @brief Get whether to use a single core
+     */
+    bool GetUseSingleCoreFlag() const { return isUseSingleCore_; }
+
+public:
+    bool isBConst_ = false;        // B_Matrix是否为const
+    bool isUseSingleCore_ = false; // 强制使用单核切分
+
 protected:
     int64_t Compute() override;
 };

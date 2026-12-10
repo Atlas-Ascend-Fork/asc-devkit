@@ -486,10 +486,124 @@ __aicore__ constexpr MatmulConfig GetIBShareNormConfig(
         .preAllocationMode = preAllocationMode};
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || \
+                              __NPU_ARCH__ == 5101 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165)
+__aicore__ constexpr MatmulConfig GetMobileNormConfig(
+    const bool intrinsicsLimit = false, const bool batchLoop = false, const bool isVecND2NZ = false,
+    const BatchMode bmmMode = BatchMode::BATCH_LESS_THAN_L1, const bool isDoubleCache = false,
+    const bool enUnitFlag = true)
+{
+    return {
+        .doNorm = false,
+        .doBasicBlock = false,
+        .doMultiDataLoad = false,
+        .basicM = 0,
+        .basicN = 0,
+        .basicK = 0,
+        .intrinsicsCheck = intrinsicsLimit,
+        .isNBatch = batchLoop,
+        .enVecND2NZ = isVecND2NZ,
+        .doSpecialBasicBlock = false,
+        .doMTE2Preload = false,
+        .singleCoreM = 0,
+        .singleCoreN = 0,
+        .singleCoreK = 0,
+        .stepM = 0,
+        .stepN = 0,
+        .baseMN = 0,
+        .singleCoreMN = 0,
+        .enUnitFlag = enUnitFlag,
+        .isPerTensor = false,
+        .hasAntiQuantOffset = false,
+        .doIBShareNorm = false,
+        .doSpecialMDL = false,
+        .enableInit = true,
+        .batchMode = bmmMode,
+        .enableEnd = true,
+        .enableGetTensorC = true,
+        .enableSetOrgShape = true,
+        .enableSetBias = true,
+        .enableSetTail = true,
+        .enableQuantVector = true,
+        .enableSetDefineData = true,
+        .iterateMode = IterateMode::ITERATE_MODE_DEFAULT,
+        .enableReuse = true,
+        .enableUBReuse = true,
+        .enableL1CacheUB = false,
+        .intraBlockPartSum = false,
+        .iterateOrder = IterateOrder::UNDEF,
+        .scheduleType = ScheduleType::INNER_PRODUCT,
+        .enableDoubleCache = isDoubleCache,
+        .isBiasBatch = true,
+        .enableStaticPadZeros = false,
+        .enableTranspose = true,
+        .qTableType = 0,
+        .computeStratage = KernelTemplate::MOBILE_NORM};
+}
+
+__aicore__ constexpr MatmulConfig GetMobilePerGroupConfig(
+    const bool intrinsicsLimit = false, const bool batchLoop = false, const bool isVecND2NZ = false,
+    const BatchMode bmmMode = BatchMode::BATCH_LESS_THAN_L1, const bool isDoubleCache = false,
+    const bool enUnitFlag = true)
+{
+    return {
+        .doNorm = false,
+        .doBasicBlock = false,
+        .doMultiDataLoad = false,
+        .basicM = 0,
+        .basicN = 0,
+        .basicK = 0,
+        .intrinsicsCheck = intrinsicsLimit,
+        .isNBatch = batchLoop,
+        .enVecND2NZ = isVecND2NZ,
+        .doSpecialBasicBlock = false,
+        .doMTE2Preload = false,
+        .singleCoreM = 0,
+        .singleCoreN = 0,
+        .singleCoreK = 0,
+        .stepM = 0,
+        .stepN = 0,
+        .baseMN = 0,
+        .singleCoreMN = 0,
+        .enUnitFlag = enUnitFlag,
+        .isPerTensor = false,
+        .hasAntiQuantOffset = false,
+        .doIBShareNorm = false,
+        .doSpecialMDL = false,
+        .enableInit = true,
+        .batchMode = bmmMode,
+        .enableEnd = true,
+        .enableGetTensorC = true,
+        .enableSetOrgShape = true,
+        .enableSetBias = true,
+        .enableSetTail = true,
+        .enableQuantVector = true,
+        .enableSetDefineData = true,
+        .iterateMode = IterateMode::ITERATE_MODE_DEFAULT,
+        .enableReuse = true,
+        .enableUBReuse = true,
+        .enableL1CacheUB = false,
+        .intraBlockPartSum = false,
+        .iterateOrder = IterateOrder::UNDEF,
+        .scheduleType = ScheduleType::INNER_PRODUCT,
+        .enableDoubleCache = isDoubleCache,
+        .isBiasBatch = true,
+        .enableStaticPadZeros = false,
+        .enableTranspose = true,
+        .qTableType = 0,
+        .computeStratage = KernelTemplate::MOBILE_PERGROUP};
+}
+#endif
+
 constexpr MatmulConfig CFG_NORM = GetNormalConfig();
 constexpr MatmulConfig CFG_MDL = GetMDLConfig();
 constexpr MatmulConfig MM_CFG_BB = GetBasicConfig(128, 128, 128);
 constexpr MatmulConfig CFG_IBSHARE_NORM = GetIBShareNormConfig();
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || \
+                              __NPU_ARCH__ == 5101 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165)
+constexpr MatmulConfig CFG_MOBILE_NORM = GetMobileNormConfig();
+constexpr MatmulConfig CFG_MOBILE_PERGROUP = GetMobilePerGroupConfig();
+#endif
 
 /**
  * @brief Get matmul config with custom params
@@ -568,5 +682,11 @@ struct MatmulApiStaticTiling {
         -1; ///< multiple of scaleA/scaleB load size in L1 compared to the load size of A/B matrix in L1
     MatmulConfig cfg = CFG_NORM; ///< MatmulConfig parameter
 };
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165)
+__aicore__ inline constexpr MatmulConfig ToMatmulConfig(const MatmulConfig& cfg) { return cfg; }
+
+__aicore__ inline constexpr MatmulConfig ToMatmulConfig(const MatmulApiStaticTiling& cfg) { return cfg.cfg; }
+#endif
 
 #endif // LIB_MATMUL_TILING_H

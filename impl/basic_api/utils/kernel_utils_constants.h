@@ -736,6 +736,10 @@ using int1b_t = IntegerSubType<INT1_BIT_NUM, true>;
 using uint1b_t = IntegerSubType<INT1_BIT_NUM, false>;
 #endif
 
+#if (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165)
+using uint1b_t = IntegerSubType<INT1_BIT_NUM, false>;
+#endif
+
 #if defined(__NPU_ARCH__) &&                                                                         \
     (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5101 || \
      __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163 || __NPU_ARCH__ == 5162)
@@ -825,6 +829,13 @@ struct SizeOfBits<int2b_t> {
     static constexpr uint32_t value = INT2_BIT_NUM;
 };
 
+template <>
+struct SizeOfBits<uint1b_t> {
+    static constexpr uint32_t value = INT1_BIT_NUM;
+};
+#endif
+
+#if (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165)
 template <>
 struct SizeOfBits<uint1b_t> {
     static constexpr uint32_t value = INT1_BIT_NUM;

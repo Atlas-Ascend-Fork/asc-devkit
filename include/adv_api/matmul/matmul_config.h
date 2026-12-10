@@ -134,6 +134,11 @@ enum PreallocationMode : uint8_t { // 支持多个矩阵同时使能preallocatio
     PREALLOCATION_ENABLE_ALL = 0b00111111,     // A/B矩阵以及scaleA/scaleB矩阵都使能preallocation
 };
 
+enum class MatmulVersion { NORMAL = 0, MULTI_DATA_LOAD, BASIC_BLOCK, IBSHARE_NORM, MOBILE_NORM, MOBILE_PERGROUP };
+
+enum class KernelTemplate { MOBILE_NORM, MOBILE_PERGROUP, MOBILE_PERGROUP_5Bit };
+
+enum class McgSameMode { NORMAL = 0, SAME_A, SAME_B, SAME_AB, SHUFFLE_SUM };
 /**
  * @struct MatmulConfig
  * @brief Core configuration for the Matmul operator
@@ -204,6 +209,12 @@ struct MatmulConfig {
     bool enableRelu = false;                               // Whether to enable Relu
     DecompressionMode decompMode = DecompressionMode::DECOMP_NONE;
     PreallocationMode preAllocationMode = PreallocationMode::PREALLOCATION_ENABLE_ALL; // for mte2 preallocation
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || \
+                              __NPU_ARCH__ == 5101 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165)
+    bool enableTranspose = true;
+    uint8_t qTableType = 0;
+    KernelTemplate computeStratage = KernelTemplate::MOBILE_NORM;
+#endif
 };
 
 /**

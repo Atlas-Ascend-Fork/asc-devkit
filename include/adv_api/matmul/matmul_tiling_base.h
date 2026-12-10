@@ -32,6 +32,18 @@ constexpr int32_t C0_SIZE = 16;
 constexpr int32_t C0_BYTE_SIZE = 32;
 constexpr int32_t BITS_PER_BYTE = 8;
 
+/**
+ * @enum class CalType
+ * @brief CalType inherits from int64_t and includes a set of calculation types
+ */
+enum class CalType : int64_t { FP16 = 0, S16S8 = 1, S8S8 = 2, FP8S8 = 3, S8S4 = 4, FP8S4 = 5, INVALID_VALUE };
+
+/**
+ * @enum class LutType
+ * @brief LutType inherits from int32_t and includes a set of LUT quantization types
+ */
+enum class LutType : int32_t { BIT2 = 0, BIT3 = 1, BIT4 = 2, BIT1 = 3, NO_LUT };
+
 enum class DataType : int32_t {
     DT_FLOAT = 0,           // float type
     DT_FLOAT16 = 1,         // fp16 type
@@ -74,7 +86,9 @@ enum class DataType : int32_t {
     DT_FLOAT4_E1M2 = 39,    // fp4_e1m2 type
     DT_HIFLOAT4 = 40,       // hif4 type
     DT_HIFLOAT4_SCALE = 41, // hif4_scale type
-    DT_MAX = 42,            // Mark the boundaries of data types
+    DT_INT3 = 42,           // int3 type
+    DT_UINT4 = 43,          // uint4 type
+    DT_MAX = 44,            // Mark the boundaries of data types
 };
 
 #if !defined(__NPU_DEVICE__) && !defined(__ASCC_DEVICE__)
@@ -252,6 +266,7 @@ struct BufferPool {
     int32_t l0AAlignSize; ///< Aligned size of the L0A buffer
     int32_t l0BAlignSize; ///< Aligned size of the L0B buffer
     int32_t ubAlignSize;  ///< Aligned size of the UB buffer
+    int32_t fbSize;       ///< Size of the FB buffer (keep appended at the end)
 };
 /**
  * @struct PlatformInfo
@@ -267,6 +282,10 @@ struct PlatformInfo {
     uint64_t ubSize = 0;  ///< Size of UB cache, in bytes
     uint64_t l0ASize = 0; ///< Size of L0A cache, in bytes
     uint64_t l0BSize = 0; ///< Size of L0B cache, in bytes
+    /**
+     * @brief Npu arch information (keep appended at the end to preserve positional init).
+     */
+    NpuArch npuArch = NpuArch::DAV_RESV;
 };
 /**
  * @struct MatmulConfigParams
@@ -522,6 +541,11 @@ public:
      */
     void SetMatmulConfigParams(const MatmulConfigParams& configParams);
     /**
+     * @brief Set the group size for group quantization
+     * @param [in] groupSizeB: the group size to set
+     */
+    int32_t SetGroupSize(int32_t groupSizeB);
+    /**
      * @brief Set the sparse matrix flag
      * @param [in] isSparseIn: input flag for sparse matrix, the matrix is sparse if true
      */
@@ -541,6 +565,26 @@ public:
      * @return Return the base K value
      */
     int32_t GetBaseK() const { return baseK; }
+
+    /**
+     * @brief Get whether LUT is applied to 4bit
+     */
+    bool GetIsLut2Bit4() const { return isLut2Bit4_; }
+    /**
+     * @brief Set whether LUT is applied to 4bit
+     * @param [in] flag: whether LUT is applied to 4bit
+     */
+    void SetIsLut2Bit4(bool flag) { isLut2Bit4_ = flag; }
+    /**
+     * @brief Get the N size threshold of bias and quant params full load
+     * @return Return the N size threshold of feature full load
+     */
+    int64_t GetFeatureFullLoadNsize() const { return featureFullLoadNsize_; }
+    /**
+     * @brief Set the N size threshold of bias and quant params full load
+     * @param [in] size: the N size threshold of feature full load
+     */
+    void SetFeatureFullLoadNsize(int64_t size) { featureFullLoadNsize_ = size; }
 
     /**
      * @brief Interface to get tiling information
@@ -564,6 +608,7 @@ public:
     MatTilingType biasType_;
     bool isBias = false;
     bool isSupportL0c2Out = true;
+    bool bInL0BFlag_ = false;
     int32_t blockDim = 0;
     int32_t orgM = 0;
     int32_t orgN = 0;
@@ -634,10 +679,16 @@ public:
     DequantType deqType = DequantType::SCALAR;
     bool enableSplitK_ = false;
     platform_ascendc::SocVersion socVersion = platform_ascendc::SocVersion::ASCEND910B;
+    NpuArch npuArch = NpuArch::DAV_RESV;
     int32_t mmConfigType = 1; // 0: Norm; 1: MDL
     bool enableL1CacheUB = false;
     bool enVecND2NZ = false;
     bool isBMNKBmm = false;
+
+    int32_t groupSize_ = 0;
+    bool hasFixSplit_ = false;
+    bool isLut2Bit4_ = false; // 是否Lut到4bit, 默认否，8bit
+    int64_t featureFullLoadNsize_ = 4096;
 
 protected:
     virtual int64_t Compute() = 0;
