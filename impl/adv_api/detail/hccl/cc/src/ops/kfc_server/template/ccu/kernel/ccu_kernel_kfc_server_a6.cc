@@ -22,6 +22,7 @@
 #include "../../../../all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_nhr1d_multi_jetty_mem2mem_a6.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem_a6.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem_peer_only_a6.h"
+#include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_nhr1d_2die_mem2mem_a6.h"
 #include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_mesh1d_a6.h"
 #include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_v_mesh1d_a6.h"
 #include "ccu_kernel_kfc_server.h"
@@ -50,6 +51,9 @@ static_assert(
 static_assert(
     KFC_CONCURRENT_RS_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
     "Concurrent ReduceScatter parameters exceed the KFC server load width");
+static_assert(
+    KFC_RS_SOLE_NHR_2DIE_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
+    "SoleNHR 2Die ReduceScatter parameters exceed the KFC server load width");
 static_assert(
     KFC_A2A_MJ_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE, "AllToAll MultiJetty parameters exceed the KFC server load width");
 static_assert(
@@ -285,6 +289,29 @@ static CcuResult DispatchAllGatherSubKernel(ccu::Array<ccu::Variable>& param, Kf
 
 static CcuResult DispatchReduceScatterSubKernel(ccu::Array<ccu::Variable>& param, KfcServerContext& ctx)
 {
+    // SoleNHR 2Die（CcuSchedReduceScatterSoleNHR）单帧布局见 KfcReduceScatterSoleNhr2DieParamIndex
+    // （[0]=opId，[1..28] 共 28 参数，token 走 ctx.token）；双 die 两 mission 共享区间。
+    if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SOLE_NHR_2DIE) {
+        return CcuKfcReduceScatterNHR1D2DieMem2MemKernel(
+            param[KFC_RS_SOLE_NHR_2DIE_INPUT], param[KFC_RS_SOLE_NHR_2DIE_OUTPUT], ctx.token,
+            param[KFC_RS_SOLE_NHR_2DIE_DIE0_SIZE], param[KFC_RS_SOLE_NHR_2DIE_DIE1_SIZE],
+            param[KFC_RS_SOLE_NHR_2DIE_DIE0_LAST_SLICE_SIZE], param[KFC_RS_SOLE_NHR_2DIE_DIE1_LAST_SLICE_SIZE],
+            param[KFC_RS_SOLE_NHR_2DIE_INPUT_SLICE_STRIDE],
+            param[KFC_RS_SOLE_NHR_2DIE_CURRENT_RANK_SLICE_OUTPUT_OFFSET],
+            param[KFC_RS_SOLE_NHR_2DIE_INPUT_REPEAT_STRIDE], param[KFC_RS_SOLE_NHR_2DIE_OUTPUT_REPEAT_STRIDE],
+            param[KFC_RS_SOLE_NHR_2DIE_REPEAT_NUM_VAR], param[KFC_RS_SOLE_NHR_2DIE_IS_INPUT_OUTPUT_EQUAL],
+            param[KFC_RS_SOLE_NHR_2DIE_GO_SIZE_NORMAL_0], param[KFC_RS_SOLE_NHR_2DIE_GO_SIZE_NORMAL_1],
+            param[KFC_RS_SOLE_NHR_2DIE_GO_SIZE_NORMAL_2], param[KFC_RS_SOLE_NHR_2DIE_GO_SIZE_NORMAL_3],
+            param[KFC_RS_SOLE_NHR_2DIE_GO_SIZE_LAST_0], param[KFC_RS_SOLE_NHR_2DIE_GO_SIZE_LAST_1],
+            param[KFC_RS_SOLE_NHR_2DIE_GO_SIZE_LAST_2], param[KFC_RS_SOLE_NHR_2DIE_GO_SIZE_LAST_3],
+            param[KFC_RS_SOLE_NHR_2DIE_DIE1_GO_SIZE_NORMAL_0], param[KFC_RS_SOLE_NHR_2DIE_DIE1_GO_SIZE_NORMAL_1],
+            param[KFC_RS_SOLE_NHR_2DIE_DIE1_GO_SIZE_NORMAL_2], param[KFC_RS_SOLE_NHR_2DIE_DIE1_GO_SIZE_NORMAL_3],
+            param[KFC_RS_SOLE_NHR_2DIE_DIE1_GO_SIZE_LAST_0], param[KFC_RS_SOLE_NHR_2DIE_DIE1_GO_SIZE_LAST_1],
+            param[KFC_RS_SOLE_NHR_2DIE_DIE1_GO_SIZE_LAST_2], param[KFC_RS_SOLE_NHR_2DIE_DIE1_GO_SIZE_LAST_3],
+            ctx.arg->channels, ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
+            ctx.arg->axisId, ctx.arg->axisSize, ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType,
+            ctx.arg->opParam.reduceType, ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
+    }
     if (ctx.arg->opParam.algName != nullptr &&
         std::strcmp(ctx.arg->opParam.algName, KFC_REDUCE_SCATTER_PEER_ONLY_ALG_NAME) == 0) {
         return CcuReduceScatterMeshMem2Mem1DPeerOnlyKernel(
