@@ -2,7 +2,7 @@
 
 ## Overview
 
-This example implements Cast based on C API programming interfaces. It primarily calls [asc_half2int4_ru](../../../../../docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_half2int4.md) and [asc_half2int32_ru](../../../../../docs/zh/api/SIMD-API/c_api/vector_compute/vector_convert/asc_half2int32.md) for data type conversion.
+This example implements Cast based on C API programming interfaces. It primarily calls [asc_half2int4_ru](../../../../../docs/en/api/SIMD-API/c_api/vector_compute/vector_convert/asc_half2int4.md) and [asc_half2int32_ru](../../../../../docs/en/api/SIMD-API/c_api/vector_compute/vector_convert/asc_half2int32.md) for data type conversion.
 
 This example supports two conversion scenarios, selected with the CMake build parameter `SCENARIO_NUM`.
 

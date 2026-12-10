@@ -59,7 +59,7 @@ None
 
 The following example uses a mask to record the threads in the current Warp whose input data exceeds the threshold, and Lane 0 writes the mask to GM.
 
-For the complete example, see [Sobel edge detection example](../../../../../../examples/03_simt_api/02_features/01_api_features/03_warp_instruction/sobel_warp_shfl/README.md).
+For the complete example, see [Sobel edge detection example](../../../../../../examples/03_simt_api/02_features/01_api_features/03_warp_instruction/sobel_warp_shfl/README_en.md).
 
 -   SIMT programming scenario:
 

@@ -39,7 +39,7 @@ This example contains two typical stack overflow scenarios, and reproduces and o
 
 > **Stack overflow issue description**
 >
-> The default stack space of SIMT threads is limited. When a large thread-local array is defined in a kernel function, or when the recursive call depth is too large, the required SIMT stack space keeps increasing. If the runtime stack requirement exceeds the configured upper limit, SIMT stack overflow is triggered. For details about stack space, see [Memory Hierarchy](../../../../docs/zh/guide/programming_guide/programming_model/ai_core_simt_programming/memory_hierarchy.md).
+> The default stack space of SIMT threads is limited. When a large thread-local array is defined in a kernel function, or when the recursive call depth is too large, the required SIMT stack space keeps increasing. If the runtime stack requirement exceeds the configured upper limit, SIMT stack overflow is triggered. For details about stack space, see [Memory Hierarchy](../../../../docs/en/guide/programming_guide/programming_model/ai_core_simt_programming/memory_hierarchy.md).
 
 **Example specifications**:
 

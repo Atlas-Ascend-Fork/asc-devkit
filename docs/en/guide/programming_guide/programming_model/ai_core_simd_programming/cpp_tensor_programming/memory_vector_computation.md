@@ -306,4 +306,4 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
 
 ## Memory Vector Computation Example
 
-Based on the Memory vector data movement and computation capabilities described above, developers can implement a complete Memory vector computation operator using the C++ Tensor programming API. For the specific development process and sample code, see the [cpp_api_add sample](../../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add/README.md), which fully demonstrates the development, compilation, and verification process of a vector addition operator.
+Based on the Memory vector data movement and computation capabilities described above, developers can implement a complete Memory vector computation operator using the C++ Tensor programming API. For the specific development process and sample code, see the [cpp_api_add sample](../../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add/README_en.md), which fully demonstrates the development, compilation, and verification process of a vector addition operator.

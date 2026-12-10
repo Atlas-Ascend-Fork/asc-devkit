@@ -8,7 +8,7 @@ Input data of length `totalLength` can be evenly split based on the number of co
 
 ![Data tiling schematic diagram](../../../../figures/maintile_even.png "Data tiling schematic diagram")
 
-For the complete code of the sample in this scenario, see [Scenario 0: Main Block Even Split](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/README.md#scenario0-main-tile-only). The sample uses eight cores, with a main block length `mainTileLength` of 3200 `half` elements and a total data length of 256000 `half` elements. The data is evenly distributed across the eight cores for processing, with each core computing 32000 elements. Each core is split into 10 main blocks, with no tail block or tail core processing involved.
+For the complete code of the sample in this scenario, see [Scenario 0: Main Block Even Split](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/README_en.md#scenario0-main-tile-only). The sample uses eight cores, with a main block length `mainTileLength` of 3200 `half` elements and a total data length of 256000 `half` elements. The data is evenly distributed across the eight cores for processing, with each core computing 32000 elements. Each core is split into 10 main blocks, with no tail block or tail core processing involved.
 
 ## Tiling Implementation
 

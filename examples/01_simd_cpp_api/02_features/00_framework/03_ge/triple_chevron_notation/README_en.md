@@ -54,7 +54,7 @@ $$
 
 To execute an Ascend C kernel function as a node in a GE graph, three steps must be completed: operator prototype declaration, operator execution implementation, and GE online graph construction.
 
-The first step is to declare the `AddCustom` operator prototype in `add_custom_proto.h`. The operator prototype describes the operator interface visible to the GE graph construction side, including inputs, outputs, and data types. After declaration, the GE API can use `ge::op::AddCustom` in graph construction code to create custom operator nodes. For the concept of operator prototypes, refer to [What is an Operator Prototype](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/910beta1/programug/graphdevg/atlasag_25_0008.html).
+The first step is to declare the `AddCustom` operator prototype in `add_custom_proto.h`. The operator prototype describes the operator interface visible to the GE graph construction side, including inputs, outputs, and data types. After declaration, the GE API can use `ge::op::AddCustom` in graph construction code to create custom operator nodes. For an overview of GE and its graph development capabilities, refer to [GE Overview](https://gitcode.com/cann/ge/blob/master/docs/en/user_guides/graph_dev/overview/GE_definition.md).
 
 The operator prototype declaration is as follows. The GE graph construction side generates the `ge::op::AddCustom` type based on this prototype:
 

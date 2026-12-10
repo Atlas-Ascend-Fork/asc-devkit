@@ -113,4 +113,4 @@ After execution, view the instruction pipeline diagram through the following met
 
 - **MindStudio Insight**: Open `visualize_data.bin` for visual presentation.
 
-  For more details, refer to the msOpProf tool usage: [MindStudio Tool Tuning (msOpProf) Quick Start](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/optool/docs/zh/quick_start/msopprof_quick_start.md).
+  For more details, refer to the msOpProf tool usage: [MindStudio Tool Tuning (msOpProf) Quick Start](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/quick_start/msopprof_quick_start.md).

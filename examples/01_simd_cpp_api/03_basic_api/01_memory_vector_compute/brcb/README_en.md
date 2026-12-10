@@ -28,7 +28,7 @@ This example implements broadcast copy functionality based on the Brcb API in a 
 ## Example Description
 
 - Example function:  
-  This example demonstrates using the Brcb API to implement broadcast copy functionality, taking 8 elements from the input Tensor each time and filling them into 8 DataBlocks (each DataBlock is 32 bytes) of the output Tensor, with each element corresponding to one DataBlock. The Brcb API is applicable to scenarios where a small amount of data needs to be broadcast to many locations, such as constant padding and mask generation. The repeatTime parameter controls the number of iterations, and the dstBlkStride and dstRepStride parameters control the address stride between DataBlocks. For detailed API documentation, refer to [Brcb API Documentation](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta1/API/ascendcopapi/atlasascendc_api_07_0089.html).
+  This example demonstrates using the Brcb API to implement broadcast copy functionality, taking 8 elements from the input Tensor each time and filling them into 8 DataBlocks (each DataBlock is 32 bytes) of the output Tensor, with each element corresponding to one DataBlock. The Brcb API is applicable to scenarios where a small amount of data needs to be broadcast to many locations, such as constant padding and mask generation. The repeatTime parameter controls the number of iterations, and the dstBlkStride and dstRepStride parameters control the address stride between DataBlocks. For detailed API documentation, refer to [Brcb API Documentation](../../../../../docs/en/api/SIMD-API/basic_api/memory_vector_compute/data_padding/Brcb.md).
 
 - Example specifications:  
   <table border="2" align="center">

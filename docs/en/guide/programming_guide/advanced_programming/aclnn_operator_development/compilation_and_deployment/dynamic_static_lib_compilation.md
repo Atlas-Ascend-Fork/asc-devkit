@@ -192,7 +192,7 @@ In the following example, **path1** and **path3** are the specified installation
 ASCEND_CUSTOM_OPP_PATH=<path1>/vendors/vendor_name1:<path2>/lib/:<path3>/vendors/vendor_name3:<path4>/lib/
 ```
 
-If developers perform graph development through Ascend Graph, in addition to configuring the environment variable, they can also directly link the dynamic library **libcust_opapi.so** in the compilation file of the application. For details about Ascend Graph development, see [Graph Development](https://gitcode.com/cann/ge/blob/master/docs/zh/user_guides/graph_dev/README.md). The so loading priority of the dynamic library linking method is higher than that of the environment variable configuration method.
+If developers perform graph development through Ascend Graph, in addition to configuring the environment variable, they can also directly link the dynamic library **libcust_opapi.so** in the compilation file of the application. For details about Ascend Graph development, see [Graph Development](https://gitcode.com/cann/ge/blob/master/docs/en/user_guides/graph_dev/README.md). The so loading priority of the dynamic library linking method is higher than that of the environment variable configuration method.
 
 ## Handling Multiple Vendors and Same-Name Dynamic Libraries
 

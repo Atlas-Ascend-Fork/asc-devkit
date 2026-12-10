@@ -113,4 +113,4 @@ OPPROF_{timestamp}_XXX/
 
 - **MindStudio Insight**：打开`visualize_data.bin`进行可视化呈现。
 
-  更多详细内容可以查看msOpProf工具使用方式，[MindStudio工具调优（msOpProf）快速入门](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/optool/docs/zh/quick_start/msopprof_quick_start.md)。
+  更多详细内容可以查看msOpProf工具使用方式，[MindStudio工具调优（msOpProf）快速入门](https://gitcode.com/Ascend/msopprof/blob/master/docs/zh/quick_start/msopprof_quick_start.md)。

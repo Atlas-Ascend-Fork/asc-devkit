@@ -54,7 +54,7 @@ $$
 
 要让Ascend C核函数作为GE图中的节点执行，需要完成算子原型声明、算子执行实现和GE在线构图三个步骤。
 
-第一步是在 `add_custom_proto.h` 中声明 `AddCustom` 算子原型。算子原型描述的是GE构图侧能看到的算子接口，包括输入、输出和数据类型。声明完成后，GE API才能在构图代码中使用 `ge::op::AddCustom` 创建自定义算子节点。算子原型的概念可参考[什么是算子原型](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/910beta1/programug/graphdevg/atlasag_25_0008.html)。
+第一步是在 `add_custom_proto.h` 中声明 `AddCustom` 算子原型。算子原型描述的是GE构图侧能看到的算子接口，包括输入、输出和数据类型。声明完成后，GE API才能在构图代码中使用 `ge::op::AddCustom` 创建自定义算子节点。GE图引擎及其图开发能力概述可参考[什么是GE图引擎](https://gitcode.com/cann/ge/blob/master/docs/zh/user_guides/graph_dev/overview/GE_definition.md)。
 
 算子原型声明如下，GE构图侧会根据该原型生成`ge::op::AddCustom`类型：
 

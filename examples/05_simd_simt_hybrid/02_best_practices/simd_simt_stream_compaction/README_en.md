@@ -163,7 +163,7 @@ Compared with Case 0, the serial scan range shrinks from 1024 threads to 32 lane
 
 **Optimization objective**: Further eliminate the UB accesses and loop traversal of `thread_selected_flags` in Case 1.
 
-**Core implementation**: In Case 1, `warp_selected_count` (VF1) and `lane_offset` (VF2) are obtained by traversing UB arrays; in fact, high-performance interfaces are available for intra-warp computation. In this case, [asc_ballot](../../../../docs/zh/api/SIMT-API/Warp_functions/Warp_vote_functions/asc_ballot.md), [lanemask_lt](../../../../docs/zh/api/SIMT-API/Warp_functions/lane_id_functions/lanemask_lt.md), and [asc_reduce_add](../../../../docs/zh/api/SIMT-API/Warp_functions/Warp_reduce_functions/asc_reduce_add.md) can be used to efficiently compute `warp_selected_count` and `lane_offset`, which, combined with the precomputed output base address `tile_warp_base` of each [tile, warp], further reduces the time of computing the rank. As shown in the following figure:
+**Core implementation**: In Case 1, `warp_selected_count` (VF1) and `lane_offset` (VF2) are obtained by traversing UB arrays; in fact, high-performance interfaces are available for intra-warp computation. In this case, [asc_ballot](../../../../docs/en/api/SIMT-API/Warp_functions/Warp_vote_functions/asc_ballot.md), [lanemask_lt](../../../../docs/en/api/SIMT-API/Warp_functions/lane_id_functions/lanemask_lt.md), and [asc_reduce_add](../../../../docs/en/api/SIMT-API/Warp_functions/Warp_reduce_functions/asc_reduce_add.md) can be used to efficiently compute `warp_selected_count` and `lane_offset`, which, combined with the precomputed output base address `tile_warp_base` of each [tile, warp], further reduces the time of computing the rank. As shown in the following figure:
 
 ![](./figures/case_2.png)
 
@@ -215,7 +215,7 @@ The three cases are progressively optimized: Case 1 converges the serial accumul
 ## Tuning Recommendations
 
 - In the SIMT programming model, to fully exploit the advantage of multi-threaded parallelism, avoid or minimize executing large loops within a single thread.
-- Prefer [Warp functions](../../../../docs/zh/api/SIMT-API/Warp_functions/Warp_functions.md) to exchange data between threads at the register level, instead of using UB arrays plus explicit loops.
+- Prefer [Warp functions](../../../../docs/en/api/SIMT-API/Warp_functions/Warp_functions.md) to exchange data between threads at the register level, instead of using UB arrays plus explicit loops.
 
 ## Build and Run
 

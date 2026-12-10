@@ -424,7 +424,7 @@ __global__ __cube__ void matmul_kernel(__gm__ half* x, __gm__ half* y, __gm__ fl
 
 ### Cube Computation Programming Example Based on Basic Tensor
 
-By combining the move and computation capabilities of cube computation described above, developers can implement cube-type operators based on C++ Tensor programming. For specific development practices, see [matmul implementation sample](../../../../../../../examples/01_simd_cpp_api/00_introduction/02_matrix/matmul_basic_api/README.md).
+By combining the move and computation capabilities of cube computation described above, developers can implement cube-type operators based on C++ Tensor programming. For specific development practices, see [matmul implementation sample](../../../../../../../examples/01_simd_cpp_api/00_introduction/02_matrix/matmul_basic_api/README_en.md).
 
 ## Extended Tensor Programming Paradigm
 

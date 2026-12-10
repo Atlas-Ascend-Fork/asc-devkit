@@ -4,7 +4,7 @@
 
 This getting-started example implements a Hello World operator based on Ascend C SIMT to help you get started quickly. It covers the complete process of implementing the device-side kernel, calling it from the host side, and compiling and running it, helping developers build an overall understanding.
 
-Before you start, install the required CANN software package by referring to [Environment Setup](../../environment_setup.md). For the complete sample, see [hello\_world](../../../../../../examples/03_simt_api/00_introduction/00_quickstart/hello_world_simt/README.md).
+Before you start, install the required CANN software package by referring to [Environment Setup](../../environment_setup.md). For the complete sample, see [hello\_world](../../../../../../examples/03_simt_api/00_introduction/00_quickstart/hello_world_simt/README_en.md).
 
 - **Hello World feature overview**:
  

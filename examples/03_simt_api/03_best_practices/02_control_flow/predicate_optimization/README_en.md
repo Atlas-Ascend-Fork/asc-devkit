@@ -2,7 +2,7 @@
 
 ## Overview
 
-This sample demonstrates tuning methods for [Warp Branch Divergence](../../../../../docs/zh/guide/programming_guide/programming_model/ai_core_simt_programming/thread_architecture.md#warp执行机制) in SIMT programming mode through the `hlog10` and `j0f` interfaces, focusing on the performance gains and applicable scenarios of predicate optimization.
+This sample demonstrates tuning methods for [Warp Branch Divergence](../../../../../docs/en/guide/programming_guide/programming_model/ai_core_simt_programming/thread_architecture.md#warp-execution-mechanism) in SIMT programming mode through the `hlog10` and `j0f` interfaces, focusing on the performance gains and applicable scenarios of predicate optimization.
 
 ## Supported Products and CANN Versions
 
@@ -62,7 +62,7 @@ This sample demonstrates tuning methods for [Warp Branch Divergence](../../../..
 
 - Sample Function
 
-  Take the [hlog10](../../../../../docs/zh/api/SIMT-API/math_functions/half_type/half_math_functions/hlog10.md) interface as an example. The hlog10 interface uses $\log_{10}(x) = \dfrac{\log(x)}{\log(10)}$ to calculate the common logarithm of input data and corrects six special values with precision deviations. The input contains 8192 half elements. By comparing the performance of different special-value handling methods, this sample shows the source of the performance gain.
+  Take the [hlog10](../../../../../docs/en/api/SIMT-API/math_functions/half_type/half_math_functions/hlog10.md) interface as an example. The hlog10 interface uses $\log_{10}(x) = \dfrac{\log(x)}{\log(10)}$ to calculate the common logarithm of input data and corrects six special values with precision deviations. The input contains 8192 half elements. By comparing the performance of different special-value handling methods, this sample shows the source of the performance gain.
 
 - Sample Specifications:
   <table>
@@ -76,7 +76,7 @@ This sample demonstrates tuning methods for [Warp Branch Divergence](../../../..
 
 - Sample Function
 
-  Take the [j0f](../../../../../docs/zh/api/SIMT-API/math_functions/float_math_functions/j0f.md) interface as an example. The j0f interface calculates the first-kind zero-order Bessel function of the input data. The interface divides calculation into three segments by the absolute value of the input data and separately handles two special values.
+  Take the [j0f](../../../../../docs/en/api/SIMT-API/math_functions/float_math_functions/j0f.md) interface as an example. The j0f interface calculates the first-kind zero-order Bessel function of the input data. The interface divides calculation into three segments by the absolute value of the input data and separately handles two special values.
 
 - Sample Specifications:
   <table>
@@ -99,7 +99,7 @@ This sample demonstrates tuning methods for [Warp Branch Divergence](../../../..
 
 | Field | Meaning |
 |:---------------------------:|:-------------------------------------------------|
-| execute cycle | Execution cycles sampled by [clock](../../../../../docs/zh/api/Utils-API/tuning_interface/clock.md) inside the kernel, reflecting the length of the kernel instruction stream and branch overhead. |
+| execute cycle | Execution cycles sampled by [clock](../../../../../docs/en/api/Utils-API/tuning_interface/clock.md) inside the kernel, reflecting the length of the kernel instruction stream and branch overhead. |
 | aiv_total_cycles | CPU cycles consumed by one block executing on the Vector Core. |
 
 To prevent warp scheduling from affecting the result, execute cycle is collected with 1 block and 32 threads.
@@ -410,7 +410,7 @@ __aicore__ inline float j0f(float x)
 Perform the following steps in the sample root directory to build and run the sample.
 
 - Configure environment variables
-  Configure environment variables according to the [installation method](../../../../../docs/zh/quick_start.md#prepare&install) of the CANN development kit on the current environment.
+  Configure environment variables according to the [installation method](../../../../../docs/en/quick_start.md#prepare&install) of the CANN development kit on the current environment.
 
   ```bash
   source ${install_path}/cann/set_env.sh

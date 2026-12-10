@@ -4,7 +4,7 @@
 
 ## Description<a name="zh-cn_topic_0000001600267337_zh-cn_topic_0000001526112350_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-This API enables the fallback configuration. Once enabled, a fallback function is automatically generated and registered with GE. The core logic of the fallback function is to convert the inputs, outputs, and attributes of GE into the parameter format required by the aclnn single-operator API, and then call the aclnn API. In dynamic graph scenarios, GE can directly call the fallback function (which calls the aclnn API internally), thereby simplifying the scheduling process. For details about how the fallback function dispatches operators, see [*Graph Development*](https://gitcode.com/cann/ge/blob/master/docs/zh/user_guides/graph_dev/README.md).
+This API enables the fallback configuration. Once enabled, a fallback function is automatically generated and registered with GE. The core logic of the fallback function is to convert the inputs, outputs, and attributes of GE into the parameter format required by the aclnn single-operator API, and then call the aclnn API. In dynamic graph scenarios, GE can directly call the fallback function (which calls the aclnn API internally), thereby simplifying the scheduling process. For details about how the fallback function dispatches operators, see [*Graph Development*](https://gitcode.com/cann/ge/blob/master/docs/en/user_guides/graph_dev/README.md).
 
 ## Prototype<a name="zh-cn_topic_0000001600267337_zh-cn_topic_0000001526112350_zh-cn_topic_0000001525424352_section13230182415108"></a>
 

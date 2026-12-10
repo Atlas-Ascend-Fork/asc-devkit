@@ -480,4 +480,4 @@ msOpProf工具是单算子性能分析工具。包含msopprof和msopprof simulat
 
   执行后，可以在 **MindStudio Insight** 中打开 `visualize_data.bin` 查看可视化指令流水图。
 
-更多 `msOpProf` 工具使用方法，请参见[MindStudio工具调优（msOpProf）快速入门](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/optool/docs/zh/quick_start/msopprof_quick_start.md)。
+更多 `msOpProf` 工具使用方法，请参见[MindStudio工具调优（msOpProf）快速入门](https://gitcode.com/Ascend/msopprof/blob/master/docs/zh/quick_start/msopprof_quick_start.md)。

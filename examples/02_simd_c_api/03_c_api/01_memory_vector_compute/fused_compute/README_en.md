@@ -2,7 +2,7 @@
 
 ## Overview
 
-This example implements Fused Compute based on C API programming interfaces. It primarily calls [asc_leakyrelu](../../../../../docs/zh/api/SIMD-API/c_api/vector_compute/vector_fused/asc_leakyrelu.md) to compute Leaky ReLU.
+This example implements Fused Compute based on C API programming interfaces. It primarily calls [asc_leakyrelu](../../../../../docs/en/api/SIMD-API/c_api/vector_compute/vector_fused/asc_leakyrelu.md) to compute Leaky ReLU.
 
 ## Supported Products and CANN Versions
 

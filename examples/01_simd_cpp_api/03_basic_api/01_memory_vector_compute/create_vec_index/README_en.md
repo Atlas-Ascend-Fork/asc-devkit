@@ -28,7 +28,7 @@ This example implements vector index creation functionality based on the CreateV
 ## Example Description
 
 - Example function:  
-  This example demonstrates using the CreateVecIndex API to create a vector index with a specified start value for generating a continuous integer sequence. The CreateVecIndex API is applicable to scenarios that require generating sequence indices, such as generating subscripts for array elements, creating stride sequences, and creating loop indices. The startIndex parameter specifies the start value, and the count parameter specifies the number of elements to generate. For detailed API documentation, refer to [CreateVecIndex API Documentation](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta1/API/ascendcopapi/atlasascendc_api_07_0090.html).
+  This example demonstrates using the CreateVecIndex API to create a vector index with a specified start value for generating a continuous integer sequence. The CreateVecIndex API is applicable to scenarios that require generating sequence indices, such as generating subscripts for array elements, creating stride sequences, and creating loop indices. The startIndex parameter specifies the start value, and the count parameter specifies the number of elements to generate. For detailed API documentation, refer to [CreateVecIndex API Documentation](../../../../../docs/en/api/SIMD-API/basic_api/memory_vector_compute/data_padding/CreateVecIndex.md).
 
 - Example specifications:  
   <table border="2" align="center">

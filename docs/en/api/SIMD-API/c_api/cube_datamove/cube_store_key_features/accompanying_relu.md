@@ -38,4 +38,4 @@ Vector activation parameters must be moved into the activation parameter area of
 The store-out interfaces of the Ascend 950PR&950DT products also provide `enable_clip_relu_pre`, whose use must be combined with Normal ReLU and quantization mode. You cannot set only this switch while omitting the supporting conditions. For the specific supported combinations and parameter requirements, see the parameter and constraint descriptions in [asc_copy_l0c2gm (Ascend 950PR&950DT products)](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md). For the related Scalar configuration interfaces, see [asc_set_l0c_copy_relu_alpha](../cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md) and [asc_set_l0c_copy_lrelu_alpha](../cube_store_aux_config/asc_set_l0c_copy_lrelu_alpha.md).
 <!-- end id1 -->
 
-For the complete move-out invocation of Normal ReLU, see [asc_copy_l0c2gm sample](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/asc_copy_l0c2gm/README.md) scenario 6.
+For the complete move-out invocation of Normal ReLU, see [asc_copy_l0c2gm sample](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/asc_copy_l0c2gm/README_en.md) scenario 6.

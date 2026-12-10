@@ -46,9 +46,9 @@ Use the `-lib` option to compile the `.asc` mixed file into a static library (.a
 bisheng -lib add_kernel.asc -o libadd_kernel.a --npu-arch=dav-2201
 ```
 
-Where `--npu-arch` specifies the AI processor architecture at compile time. This example supports `dav-2201` and `dav-3510`. For the architecture version number corresponding to each product model, refer to the [mapping table](../../../../../docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+Where `--npu-arch` specifies the AI processor architecture at compile time. This example supports `dav-2201` and `dav-3510`. For the architecture version number corresponding to each product model, refer to the [mapping table](../../../../../docs/en/guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-For more bisheng compilation options and usage, refer to [Basic Usage of AI Core Operator Compilation](../../../../../docs/zh/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md).
+For more bisheng compilation options and usage, refer to [Basic Usage of AI Core Operator Compilation](../../../../../docs/en/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md).
 
 ### CMake Compilation
 

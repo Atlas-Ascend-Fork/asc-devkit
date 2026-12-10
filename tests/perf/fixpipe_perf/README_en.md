@@ -62,7 +62,7 @@ Run the following steps from the root directory of this example to build and run
 
 ### Configure Environment Variables
 
-Configure environment variables based on the [installation method](../../../docs/zh/quick_start.md#prepare&install) of the CANN development kit on your system.
+Configure environment variables based on the [installation method](../../../docs/en/quick_start.md#prepare&install) of the CANN development kit on your system.
 
 ```bash
 source ${install_path}/cann/set_env.sh
@@ -123,7 +123,7 @@ Use the `msopprof` tool to collect detailed performance data:
 msopprof build/demo 1 128 64 128
 ```
 
-> 💡 The `msopprof` tool requires CANN Commercial or Community Edition. For details, refer to the [msOpProf Tool Installation Guide](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/optool/docs/zh/install_guide/msopprof_install_guide.md).
+> 💡 The `msopprof` tool requires CANN Commercial or Community Edition. For details, refer to the [msOpProf Tool Installation Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/install_guide/msopprof_install_guide.md).
 
 After the command completes, a folder named `OPPROF_{timestamp}_XXX` is generated in the default directory. The performance data folder structure is as follows:
 

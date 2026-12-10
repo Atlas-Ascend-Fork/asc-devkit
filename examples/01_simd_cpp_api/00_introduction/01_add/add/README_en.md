@@ -181,7 +181,7 @@ View the detailed performance analysis results:
 cat ./OPPROF_*/PipeUtilization.csv
 ```
 
-For details, refer to the operator tuning (msOpProf) content in the [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/zh/user_guide/msopprof_user_guide.md).
+For details, refer to the operator tuning (msOpProf) content in the [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md).
 
 ## Compilation and Execution
 

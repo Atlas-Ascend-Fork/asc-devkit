@@ -2,7 +2,7 @@
 
 ## Overview
 
-This sample demonstrates how to implement a high-performance MXFP8 Matmul kernel using the C API, with double buffering in L1 Buffer, L0A Buffer, and L0B Buffer, large-block data movement, and pipeline synchronization. For the basic matrix computation flow, see [Cube Matrix Computation Programming](../../../../../docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/cube_matrix_computation.md).
+This sample demonstrates how to implement a high-performance MXFP8 Matmul kernel using the C API, with double buffering in L1 Buffer, L0A Buffer, and L0B Buffer, large-block data movement, and pipeline synchronization. For the basic matrix computation flow, see [Cube Matrix Computation Programming](../../../../../docs/en/guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/cube_matrix_computation.md).
 
 ## Supported Products and CANN Versions
 
@@ -26,7 +26,7 @@ This sample demonstrates how to implement a high-performance MXFP8 Matmul kernel
 
 ## Introduction to MX Matmul
 
-For matrix multiply-add computation with quantization scales and the corresponding data formats, see [asc_mmad_mx](../../../../../docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md).
+For matrix multiply-add computation with quantization scales and the corresponding data formats, see [asc_mmad_mx](../../../../../docs/en/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md).
 
 Ordinary Matmul has two matrix inputs:
 
@@ -126,7 +126,7 @@ Each core uses an outer loop over N and an inner loop over M. Its output region 
 
 #### 2. GM to L1 Buffer: Move Matrices and Scales in Large Blocks
 
-`copy_data_to_l1` calls [`asc_copy_gm2l1_nd2nz`](../../../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz.md) for A and B. The GM row stride is 8192 bytes, the transfer width is 256 FP8 elements, and the source offset along K is `k_idx*block_k` bytes. The destination C0 strides for A and B are block_m and block_n, respectively.
+`copy_data_to_l1` calls [`asc_copy_gm2l1_nd2nz`](../../../../../docs/en/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz.md) for A and B. The GM row stride is 8192 bytes, the transfer width is 256 FP8 elements, and the source offset along K is `k_idx*block_k` bytes. The destination C0 strides for A and B are block_m and block_n, respectively.
 
 ```cpp
 set_nz_config(block_m);
@@ -135,7 +135,7 @@ asc_copy_gm2l1_nd2nz((__cbuf__ uint8_t*)a_l1,
     asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, block_m, data_k, 0, false);
 ```
 
-`copy_scale_to_l1` treats two adjacent E8M0 bytes as one b16 element and uses [Dn2Nz](../../../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md) to produce the layout required for MX computation:
+`copy_scale_to_l1` treats two adjacent E8M0 bytes as one b16 element and uses [Dn2Nz](../../../../../docs/en/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md) to produce the layout required for MX computation:
 
 ```cpp
 set_nz_config(scale_chunk / 2);
@@ -148,7 +148,7 @@ The half pointer is used for 16-bit data movement; it does not perform numerical
 
 #### 3. L1 Buffer to L0A Buffer and L0B Buffer: Load FP8 Data and MX Scales
 
-For scale address mapping and parameter units, see [asc_copy_l12l0a_mx](../../../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md).
+For scale address mapping and parameter units, see [asc_copy_l12l0a_mx](../../../../../docs/en/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md).
 
 `load_to_l0` uses `asc_copy_l12l0a/b` to load matrix data and `asc_copy_l12l0a_mx/b_mx` to load the corresponding scales.
 
@@ -202,7 +202,7 @@ Each output block requires 64 MMAD operations. After each iteration, an M→MTE1
 
 #### 6. Fixpipe Writeback: Convert float to half for Output
 
-`copy_result_to_gm` waits for Cube computation to complete, converts the NZ layout in L0C Buffer to row-major ND, and uses [`F322F16`](../../../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm.md) to output half data:
+`copy_result_to_gm` waits for Cube computation to complete, converts the NZ layout in L0C Buffer to row-major ND, and uses [`F322F16`](../../../../../docs/en/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm.md) to output half data:
 
 ```cpp
 asc_set_l0c_copy_nz_para(1, 0, 0);
@@ -217,7 +217,7 @@ A FIX→M event is signaled after writeback. The wait is deferred until the firs
 
 ### Event Synchronization: Enable Pipeline Parallelism
 
-[asc_sync_notify / asc_sync_wait](../../../../../docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md) provide synchronization between different pipelines within a core.
+[asc_sync_notify / asc_sync_wait](../../../../../docs/en/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md) provide synchronization between different pipelines within a core.
 
 | Direction | Event ID | Meaning |
 | --- | --- | --- |
@@ -310,7 +310,7 @@ Perform the following steps from the sample root directory to build and run the 
 
 ### Configure Environment Variables
 
-Configure the environment variables according to the [installation method](../../../../../docs/zh/quick_start.md#prepare&install) used for the CANN development toolkit in your environment.
+Configure the environment variables according to the [installation method](../../../../../docs/en/quick_start.md#prepare&install) used for the CANN development toolkit in your environment.
 
 ```bash
 source ${install_path}/cann/set_env.sh

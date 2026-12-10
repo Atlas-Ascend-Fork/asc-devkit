@@ -99,7 +99,7 @@ Returns the var value of the specified thread within the Warp.
 
 ## Examples
 
-For the complete example, see [Sobel edge detection example](../../../../../../examples/03_simt_api/02_features/01_api_features/03_warp_instruction/sobel_warp_shfl/README.md).
+For the complete example, see [Sobel edge detection example](../../../../../../examples/03_simt_api/02_features/01_api_features/03_warp_instruction/sobel_warp_shfl/README_en.md).
 
 The following example contains three types of usage: Example 1 uses asc\_shfl\_up to obtain the input value of the thread that is offset forward by delta relative to the current thread within the Warp group; Example 2 uses asc\_shfl\_up to perform a reduction sum within each Warp; Example 3 uses asc\_shfl\_up to perform a prefix sum (inclusive scan) within each Warp.
 

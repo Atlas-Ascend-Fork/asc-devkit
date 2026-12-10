@@ -128,8 +128,8 @@ uint32_t result = value / divisor;
 
 **Core Implementation**:
 
-- In the SIMD scalar computation logic, call the [asc_get_uintdiv_magic_and_shift](../../../../docs/zh/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) API to compute the `magic` and `shift` required for fast division based on the fixed divisor. The computation results can be reused by SIMT threads.
-- Each SIMT thread reads 1 input element from UB and calls the [asc_uintdiv](../../../../docs/zh/api/SIMT-API/math_functions/integer_math_functions/asc_uintdiv.md) API within the thread to complete the equivalent division computation using multiplication and shift.
+- In the SIMD scalar computation logic, call the [asc_get_uintdiv_magic_and_shift](../../../../docs/en/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) API to compute the `magic` and `shift` required for fast division based on the fixed divisor. The computation results can be reused by SIMT threads.
+- Each SIMT thread reads 1 input element from UB and calls the [asc_uintdiv](../../../../docs/en/api/SIMT-API/math_functions/integer_math_functions/asc_uintdiv.md) API within the thread to complete the equivalent division computation using multiplication and shift.
 
 #### Fast Division Conversion Principle
 
@@ -158,11 +158,11 @@ $$
 $$
 
 Where `magic` and `shift` represent the multiplication magic number and shift bits required for fast division.
-In this example, based on the above division conversion approach, the SIMD scalar computation logic calls the fast division precomputation API [asc_get_uintdiv_magic_and_shift](../../../../docs/zh/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) to obtain the `magic` and `shift` required for fast division, for reuse by SIMT threads; SIMT threads call the fast division API [asc_uintdiv](../../../../docs/zh/api/SIMT-API/math_functions/integer_math_functions/asc_uintdiv.md) to complete the division computation.
+In this example, based on the above division conversion approach, the SIMD scalar computation logic calls the fast division precomputation API [asc_get_uintdiv_magic_and_shift](../../../../docs/en/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) to obtain the `magic` and `shift` required for fast division, for reuse by SIMT threads; SIMT threads call the fast division API [asc_uintdiv](../../../../docs/en/api/SIMT-API/math_functions/integer_math_functions/asc_uintdiv.md) to complete the division computation.
 
 **Key Code**:
 
-The `integer_div_kernel()` kernel function calls the [asc_get_uintdiv_magic_and_shift](../../../../docs/zh/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) API to compute `magic` and `shift` for fast division:
+The `integer_div_kernel()` kernel function calls the [asc_get_uintdiv_magic_and_shift](../../../../docs/en/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) API to compute `magic` and `shift` for fast division:
 
 ```cpp
 uint32_t magic = 0;
@@ -170,7 +170,7 @@ uint32_t shift = 0;
 asc_get_uintdiv_magic_and_shift(&magic, &shift, divisor);
 ```
 
-The `simt_fast_div()` function calls the [asc_uintdiv](../../../../docs/zh/api/SIMT-API/math_functions/integer_math_functions/asc_uintdiv.md) API to perform fast division on the input element `value` processed by the current thread:
+The `simt_fast_div()` function calls the [asc_uintdiv](../../../../docs/en/api/SIMT-API/math_functions/integer_math_functions/asc_uintdiv.md) API to perform fast division on the input element `value` processed by the current thread:
 
 ```cpp
 uint32_t result = asc_uintdiv(value, magic, shift);
@@ -206,8 +206,8 @@ uint32_t result = asc_uintdiv(value, magic, shift);
 
 | Optimization Method | Core Principle | Example Demonstration |
 |:---|:---|:---|
-| Fixed divisor precomputation | When the divisor is fixed during kernel function execution, the [asc_get_uintdiv_magic_and_shift](../../../../docs/zh/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) API can be called in the SIMD scalar computation logic to compute `magic` and `shift`, and SIMT threads reuse these results for fast division. | Case 1 calls [asc_get_uintdiv_magic_and_shift](../../../../docs/zh/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) in the kernel function, and SIMT threads no longer directly execute `/`. |
-| Multiplication and shift replacing standard division | Standard integer division instructions have high overhead. SIMT threads call the [asc_uintdiv](../../../../docs/zh/api/SIMT-API/math_functions/integer_math_functions/asc_uintdiv.md) API to use multiplication and shift operations to reduce per-element computation overhead. | Case 1 reduces `Task Duration` from 117.229μs to 103.889μs compared to Case 0. |
+| Fixed divisor precomputation | When the divisor is fixed during kernel function execution, the [asc_get_uintdiv_magic_and_shift](../../../../docs/en/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) API can be called in the SIMD scalar computation logic to compute `magic` and `shift`, and SIMT threads reuse these results for fast division. | Case 1 calls [asc_get_uintdiv_magic_and_shift](../../../../docs/en/api/SIMT-API/math_functions/integer_math_functions/asc_get_uintdiv_magic_and_shift.md) in the kernel function, and SIMT threads no longer directly execute `/`. |
+| Multiplication and shift replacing standard division | Standard integer division instructions have high overhead. SIMT threads call the [asc_uintdiv](../../../../docs/en/api/SIMT-API/math_functions/integer_math_functions/asc_uintdiv.md) API to use multiplication and shift operations to reduce per-element computation overhead. | Case 1 reduces `Task Duration` from 117.229μs to 103.889μs compared to Case 0. |
 
 ## Build and Run
 

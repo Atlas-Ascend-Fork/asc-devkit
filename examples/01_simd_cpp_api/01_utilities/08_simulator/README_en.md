@@ -61,7 +61,7 @@ Perform the following steps in the root directory of this sample to compile and 
 - Configure environment variables
   Please configure the environment variables according to the [installation method](../../../../docs/en/quick_start.md#prepare&install) of the CANN development kit package in the current environment.
 
-  > To use the msOpProf tool, you need to install the CANN commercial/community version. For detailed information, please refer to [msOpProf Tool Installation Guide ](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/optool/docs/zh/install_guide/msopprof_install_guide.md).
+  > To use the msOpProf tool, you need to install the CANN commercial/community version. For detailed information, please refer to [msOpProf Tool Installation Guide ](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/install_guide/msopprof_install_guide.md).
 
   ```bash
   source ${install_path}/cann/set_env.sh
@@ -128,4 +128,4 @@ After execution, you can view the instruction flow chart in the following ways:
 
 - **MindStudio Insight**: Open `visualize_data.bin` or `trace.json` for visual presentation.
 
-  For more details, please see how to use the msOpProf tool, [MindStudio Tool Tuning (msOpProf) Quick Start ](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/optool/docs/zh/quick_start/msopprof_quick_start.md).
+  For more details, please see how to use the msOpProf tool, [MindStudio Tool Tuning (msOpProf) Quick Start ](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/quick_start/msopprof_quick_start.md).

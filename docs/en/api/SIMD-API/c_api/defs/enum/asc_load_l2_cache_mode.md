@@ -41,7 +41,7 @@ asc_load_l2_cache_mode is used to represent the L2 cache management policy when 
 - Cube copy-in interfaces that support L2 cache configuration, such as [asc_copy_gm2l1_align](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md), [asc_copy_gm2l1](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md), [asc_copy_gm2l1_nd2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md), and [asc_copy_gm2l1_dn2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md) under NPU architecture 3510.
 - Load policy configuration and query for the scalar memory access path, such as [asc_set_scalar_cache_mode](../../cache_ctrl/asc_set_scalar_cache_mode.md) and [asc_get_scalar_load_cache_mode](../../cache_ctrl/asc_get_scalar_load_cache_mode.md).
 
-For the impact of the L2 cache management policy, see [L2 Cache Mode Best Practices](../../../../../../../examples/02_simd_c_api/02_features/00_data_movement/00_set_l2_cache_mode/README.md).
+For the impact of the L2 cache management policy, see [L2 Cache Mode Best Practices](../../../../../../../examples/02_simd_c_api/02_features/00_data_movement/00_set_l2_cache_mode/README_en.md).
 
 The header file path is: `"c_api/defs/enum.h"`.
 

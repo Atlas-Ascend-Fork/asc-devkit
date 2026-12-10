@@ -53,7 +53,7 @@ __global__ __launch_bounds__(THREAD_COUNT) void probe(float* output)
 }
 ```
 
-For the usage of Lambda capture in actual operator development, see [Lambda capture sample](../../../../../../examples/03_simt_api/02_features/02_language_features/00_lambda_operator_capture/README.md).
+For the usage of Lambda capture in actual operator development, see [Lambda capture sample](../../../../../../examples/03_simt_api/02_features/02_language_features/00_lambda_operator_capture/README_en.md).
 
 ## SIMD and SIMT Hybrid Programming Scenario
 
@@ -96,7 +96,7 @@ __global__ __vector__ void kernel(__gm__ float* input, __gm__ float* output)
 }
 ```
 
-For a complete example of Lambda capture in SIMD and SIMT mixed programming, see [Mixed Programming Lambda Capture Example](../../../../../../examples/05_simd_simt_hybrid/03_features/lambda_operator_hybrid/README.md).
+For a complete example of Lambda capture in SIMD and SIMT mixed programming, see [Mixed Programming Lambda Capture Example](../../../../../../examples/05_simd_simt_hybrid/03_features/lambda_operator_hybrid/README_en.md).
 
 
 ### Lambda Capabilities Supported in VF Functions

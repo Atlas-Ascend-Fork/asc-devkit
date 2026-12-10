@@ -98,4 +98,4 @@ The cube shape of the accompanying sample is `M = N = K = 1024`, and cubes A, B,
 
 Case 2 uses the scalar quantization mode, with a quantization coefficient of 1.0.
 
-For the complete sample code, see the [matmul_hif8_high_performance sample](../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_hif8_high_performance/README.md).
+For the complete sample code, see the [matmul_hif8_high_performance sample](../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_hif8_high_performance/README_en.md).

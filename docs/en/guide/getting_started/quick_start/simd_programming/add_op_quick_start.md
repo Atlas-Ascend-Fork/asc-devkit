@@ -4,7 +4,7 @@
 
 This example is an introductory practice that implements the Add operator based on Ascend C SIMD to help you get started quickly. It presents the complete process of device-side kernel function implementation, host-side call, and compilation and running, helping you build an overall understanding. Before you begin, install the required CANN software package by referring to [Environment Setup](../../environment_setup.md).
 
-The following describes the Add operator implementation based on the C API and the C++ API respectively. For the complete sample code, see [Add Operator Example Based on the C API](../../../../../../examples/02_simd_c_api/00_introduction/01_add/c_api_async_add/README.md) and [Add Operator Example Based on the C++ API](../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add/README.md).
+The following describes the Add operator implementation based on the C API and the C++ API respectively. For the complete sample code, see [Add Operator Example Based on the C API](../../../../../../examples/02_simd_c_api/00_introduction/01_add/c_api_async_add/README_en.md) and [Add Operator Example Based on the C++ API](../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add/README_en.md).
 
 - **Add operator feature overview**:
 
@@ -213,10 +213,10 @@ In addition, based on C/C++ programming APIs at different levels and different v
 
 | API Level | Vector Computation Type | Add Operator Example | Description |
 |--------------|-----------|--------------|--------------|
-| SIMD C API | Pointer-based memory vector computation | [Memory Vector Computation Add Operator Example (Same as the C API Implementation Example Above)](../../../../../../examples/02_simd_c_api/00_introduction/01_add/c_api_async_add/README.md) | Follows C language development habits and is easy to get started with |
-| SIMD C API | Reg vector computation based on pointer and Reg computation | [Reg Vector Computation Add Operator Example](../../../../../../examples/02_simd_c_api/00_introduction/04_reg_base_add_compute/c_api_simd_add/README.md) | Follows C language development habits and offers a higher performance ceiling |
-| Basic API | Tensor-based memory vector computation | [Memory Vector Computation Add Operator Example (Same as the C++ Tensor Implementation Example Above)](../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add/README.md) | Matches tensor programming habits and is easy to get started with |
-| Basic API | Tensor-based Reg vector computation | [Reg Vector Computation Add Operator Example](../../../../../../examples/01_simd_cpp_api/00_introduction/04_reg_compute/add/README.md) | Matches tensor programming habits and offers a higher performance ceiling |
+| SIMD C API | Pointer-based memory vector computation | [Memory Vector Computation Add Operator Example (Same as the C API Implementation Example Above)](../../../../../../examples/02_simd_c_api/00_introduction/01_add/c_api_async_add/README_en.md) | Follows C language development habits and is easy to get started with |
+| SIMD C API | Reg vector computation based on pointer and Reg computation | [Reg Vector Computation Add Operator Example](../../../../../../examples/02_simd_c_api/00_introduction/04_reg_base_add_compute/c_api_simd_add/README_en.md) | Follows C language development habits and offers a higher performance ceiling |
+| Basic API | Tensor-based memory vector computation | [Memory Vector Computation Add Operator Example (Same as the C++ Tensor Implementation Example Above)](../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add/README_en.md) | Matches tensor programming habits and is easy to get started with |
+| Basic API | Tensor-based Reg vector computation | [Reg Vector Computation Add Operator Example](../../../../../../examples/01_simd_cpp_api/00_introduction/04_reg_compute/add/README_en.md) | Matches tensor programming habits and offers a higher performance ceiling |
 
 <!-- npu="950" id6 -->
 > [!NOTE] Note

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This example implements Reduce based on C API programming interfaces. It primarily calls [asc_repeat_reduce_sum](../../../../../docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_repeat_reduce_sum.md) and [asc_datablock_reduce_sum](../../../../../docs/zh/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_datablock_reduce_sum.md) for sum reduction.
+This example implements Reduce based on C API programming interfaces. It primarily calls [asc_repeat_reduce_sum](../../../../../docs/en/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_repeat_reduce_sum.md) and [asc_datablock_reduce_sum](../../../../../docs/en/api/SIMD-API/c_api/vector_compute/vector_reduce/asc_datablock_reduce_sum.md) for sum reduction.
 
 This example supports two sum-reduction scenarios, selected with the CMake build parameter `SCENARIO_NUM`.
 

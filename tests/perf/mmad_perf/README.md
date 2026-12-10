@@ -132,7 +132,7 @@ cd ..
 msopprof simulator build/demo 1 128 128 128
 ```
 
-> 💡 使用`msopprof`工具需安装CANN商用/社区版，详细信息可参考[msOpProf工具安装指南](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/optool/docs/zh/install_guide/msopprof_install_guide.md)。
+> 💡 使用`msopprof`工具需安装CANN商用/社区版，详细信息可参考[msOpProf工具安装指南](https://gitcode.com/Ascend/msopprof/blob/master/docs/zh/install_guide/msopprof_install_guide.md)。
 
 命令完成后，会在默认目录下生成以`OPPROF_{timestamp}_XXX`命名的文件夹，仿真性能数据文件夹结构示例如下：
 

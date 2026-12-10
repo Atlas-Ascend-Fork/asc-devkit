@@ -659,7 +659,7 @@ The reasons why the Ascend 950 Series does not reach the theoretical vector dura
 
 This interface provides formatted output function in CPU domain/NPU domain debugging scenarios.
 
-In the implementation code on the operator kernel side, call the [printf](../../../../../docs/zh/api/Utils-API/tuning_interface/printf.md) interface to print relevant content.
+In the implementation code on the operator kernel side, call the [printf](../../../../../docs/en/api/Utils-API/tuning_interface/printf.md) interface to print relevant content.
 
 Examples are as follows:
 
@@ -671,9 +671,9 @@ AscendC::printf("add blockIdx=%d\n", AscendC::GetBlockIdx());
 
 ### DumpTensor
 
-For operators developed based on the operator project, you can use this interface Dump to specify the contents of [LocalTensor](../../../../../docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/LocalTensor_intro.md). It also supports printing of customized additional information (only uint32\_t data type information is supported), such as printing the current line number, etc.
+For operators developed based on the operator project, you can use this interface Dump to specify the contents of [LocalTensor](../../../../../docs/en/api/SIMD-API/basic_api/data_structures/LocalTensor/LocalTensor_intro.md). It also supports printing of customized additional information (only uint32\_t data type information is supported), such as printing the current line number, etc.
 
-In the operator kernel side implementation code, where Tensor data needs to be printed, call the [DumpTensor](../../../../../docs/zh/api/SIMD-API/basic_api/debug_interface/onboard_print/DumpTensor.md) interface to print relevant content. An example is as follows:
+In the operator kernel side implementation code, where Tensor data needs to be printed, call the [DumpTensor](../../../../../docs/en/api/SIMD-API/basic_api/debug_interface/onboard_print/DumpTensor.md) interface to print relevant content. An example is as follows:
 
 ```cpp
 // Vector calculation: z = x + y

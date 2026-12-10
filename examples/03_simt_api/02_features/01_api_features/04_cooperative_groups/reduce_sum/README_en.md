@@ -2,7 +2,7 @@
 
 ## Overview
 
-This sample demonstrates the basic usage of the [cooperative groups API](../../../../../../docs/zh/api/SIMT-API/cooperative_groups/cooperative_groups_intro.md) through reduction sum operations, highlighting the code abstraction capabilities provided by cooperative groups.
+This sample demonstrates the basic usage of the [cooperative groups API](../../../../../../docs/en/api/SIMT-API/cooperative_groups/cooperative_groups_intro.md) through reduction sum operations, highlighting the code abstraction capabilities provided by cooperative groups.
 
 
 ## Supported Products and CANN Versions
@@ -94,7 +94,7 @@ __global__ void reduce_grid_group(
 }
 ```
 
-Reducing at grid granularity requires communication across blocks, so the workspace must be in GM. In addition, to guarantee [cache coherence](../../../../../../docs/zh/guide/programming_guide/advanced_programming/memory_model/cache_coherence.md), the workspace pointer must be qualified with volatile.
+Reducing at grid granularity requires communication across blocks, so the workspace must be in GM. In addition, to guarantee [cache coherence](../../../../../../docs/en/guide/programming_guide/advanced_programming/memory_model/cache_coherence.md), the workspace pointer must be qualified with volatile.
 
 #### Case1: Whole-block Reduction
 
@@ -186,7 +186,7 @@ Run the following steps in the root directory of this example to build and execu
 
 - Configure Environment Variables
 
-  Configure environment variables based on the [installation method](../../../../../../docs/zh/quick_start.md#prepare&install) of the CANN development kit in the current environment.
+  Configure environment variables based on the [installation method](../../../../../../docs/en/quick_start.md#prepare&install) of the CANN development kit in the current environment.
 
   ```bash
   source ${install_path}/cann/set_env.sh

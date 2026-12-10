@@ -2,7 +2,7 @@
 
 ## Overview
 
-This example implements fused Matmul and LeakyRelu using the [TPipe and TQue programming paradigm](../../../../../docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md), with TPipe managing local resources and TQue managing data synchronization and buffer reuse. [Double Buffer](../../../../../docs/zh/guide/technical_appendix/concepts_and_terms/performance_optimization/double_buffer.md) is enabled to demonstrate cooperative computation between the Cube and Vector units. Cube cores perform matrix multiplication, and Vector cores apply LeakyRelu.
+This example implements fused Matmul and LeakyRelu using the [TPipe and TQue programming paradigm](../../../../../docs/en/guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md), with TPipe managing local resources and TQue managing data synchronization and buffer reuse. [Double Buffer](../../../../../docs/en/guide/technical_appendix/concepts_and_terms/performance_optimization/double_buffer.md) is enabled to demonstrate cooperative computation between the Cube and Vector units. Cube cores perform matrix multiplication, and Vector cores apply LeakyRelu.
 
 In this example, the A1 (physically in L1 Buffer), A2 (L0A Buffer), CO1 (L0C Buffer), VECIN (UB) and VECOUT (UB) queues enable Double Buffer so that transfers and computation for different tiles can overlap. The right-hand matrix B is reused across M tiles, loaded only once and retained in L0B Buffer.
 
@@ -102,9 +102,9 @@ tpipe_matmul_leakyrelu_basic_api/
 
   ND is ordinary row-major storage. NZ/ZZ/ZN, also written Nz/Zz/Zn, are Cube fractal layouts. A 16×16 half fractal occupies 512 bytes. The layout names describe both the organization of fractals and their internal layout; they are not simply aliases for transposing an ordinary ND matrix.
 
-  Dependencies within a core are managed by [TPipe](../../../../../docs/zh/api/SIMD-API/basic_api/resource_management/TPipe/TPipe.md) and [TQue](../../../../../docs/zh/api/SIMD-API/basic_api/resource_management/TQue/TQue.md). EnQue/DeQue establish producer-to-consumer dependencies; FreeTensor/AllocTensor protect reuse. No local HardEvent IDs are assigned manually.
+  Dependencies within a core are managed by [TPipe](../../../../../docs/en/api/SIMD-API/basic_api/resource_management/TPipe/TPipe.md) and [TQue](../../../../../docs/en/api/SIMD-API/basic_api/resource_management/TQue/TQue.md). EnQue/DeQue establish producer-to-consumer dependencies; FreeTensor/AllocTensor protect reuse. No local HardEvent IDs are assigned manually.
 
-  Cross-core dependencies use [CrossCoreSetFlag](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md).
+  Cross-core dependencies use [CrossCoreSetFlag](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md).
 
   **1. Data paths**
 
@@ -135,7 +135,7 @@ tpipe_matmul_leakyrelu_basic_api/
 
   `GlobalTensor<half>` offsets are measured in elements, not bytes. Cube A/C base addresses advance by `GetBlockIdx()*singleCoreM*K` and `GetBlockIdx()*singleCoreM*N`. On the Vector side, `GetBlockIdx()/2` maps to the paired Cube core. Both Cube cores load the complete B matrix without an M-dependent offset.
 
-  A single TPipe instance is created at the Kernel entry and passed to the operator through `Init(..., &pipe)`; the class stores only its pointer. This follows [Avoid Creating and Initializing TPipe Inside an Object](../../../../../docs/zh/guide/operator_practice/simd_operator_optimization/overhead_optimization/avoid_tpipe_init_in_object.md) and the [Reduce example](../../01_memory_vector_compute/reduce/reduce.asc), allowing constant folding and propagation of Scalar variables in the operator class.
+  A single TPipe instance is created at the Kernel entry and passed to the operator through `Init(..., &pipe)`; the class stores only its pointer. This follows [Avoid Creating and Initializing TPipe Inside an Object](../../../../../docs/en/guide/operator_practice/simd_operator_optimization/overhead_optimization/avoid_tpipe_init_in_object.md) and the [Reduce example](../../01_memory_vector_compute/reduce/reduce.asc), allowing constant folding and propagation of Scalar variables in the operator class.
 
   The queue members and shared constants match the source. Tile dimensions in these excerpts are supplied by the nine template parameters of KernelMatmul. Most comments are omitted from the code excerpts; the complete template is in the [source](tpipe_matmul_leakyrelu_basic_api.asc).
 
@@ -396,7 +396,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   For example, `pipe->InitBuffer(a2Queue, 2, baseM*baseK*sizeof(half))` allocates two 32 KiB memory blocks in L0A even though a2Queue has template depth 1.
 
-  **[Nd2NzParams](../../../../../docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ.md)** — GM-to-L1 ND-to-NZ conversion:
+  **[Nd2NzParams](../../../../../docs/en/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ.md)** — GM-to-L1 ND-to-NZ conversion:
 
   | Constructor parameter | Meaning |
   |-----------------------|---------|
@@ -411,7 +411,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   A uses `{1, baseM, baseK, 0, K, baseM, 1, 0}`; B uses `{1, baseK, baseN, 0, N, baseK, 1, 0}`. Source row strides describe the complete GM matrix, not merely the tile width.
 
-  **[LoadData2DParams](../../../../../docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D.md)** — 2201 L1-to-L0 loading:
+  **[LoadData2DParams](../../../../../docs/en/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D.md)** — 2201 L1-to-L0 loading:
 
   | Constructor parameter | Meaning |
   |-----------------------|---------|
@@ -425,7 +425,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   Each A call uses `{0, baseK/16, baseM/16, 0, 0, false, 0}`. Each B call uses `{0, baseN/16, baseK/16, 0, 0, true, 0}`. Source tensor slices advance by `512/sizeof(half)=256` elements per loop iteration. Combined with the strides and destination slices, this produces ZZ for A and ZN for B.
 
-  **[LoadData2DParamsV2](../../../../../docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_V2.md)** — 3510 whole-tile loading:
+  **[LoadData2DParamsV2](../../../../../docs/en/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_V2.md)** — 3510 whole-tile loading:
 
   | Constructor parameter | Meaning |
   |-----------------------|---------|
@@ -440,7 +440,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   A uses `{0,0,baseM/16,baseK/16,baseM/16,baseM/16,false,0}` for NZ-to-NZ. B uses `{0,0,baseK/16,baseN/16,baseK/16,baseN/16,true,0}` for NZ-to-ZN. For B, the API's logical m/k directions correspond to the matrix's K/N dimensions; they should not be interchanged merely because the default sizes are equal.
 
-  **[MmadParams](../../../../../docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)** — matrix multiplication:
+  **[MmadParams](../../../../../docs/en/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)** — matrix multiplication:
 
   | Constructor parameter | Value and meaning |
   |-----------------------|-------------------|
@@ -453,7 +453,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   The call is `{baseM, baseN, baseK, 0, false, true}`. M tiles cover different output rows, not successive segments of a K reduction.
 
-  **[FixpipeParamsV220](../../../../../docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)** — L0C-to-GM transfer and conversion for Atlas A2 Series Products and Atlas A3 Series Products:
+  **[FixpipeParamsV220](../../../../../docs/en/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)** — L0C-to-GM transfer and conversion for Atlas A2 Series Products and Atlas A3 Series Products:
 
   | Constructor parameter | Value and meaning |
   |-----------------------|-------------------|
@@ -471,7 +471,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   The call is `{baseN,baseM,baseM,N,false,QuantMode_t::F322F16,0,1,0,0,0}` and writes to `cGM[mIndex*baseM*N]`.
 
-  **[FixpipeParamsArch3510](../../../../../docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)** — used for Ascend 950PR&950DT Series Products:
+  **[FixpipeParamsArch3510](../../../../../docs/en/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)** — used for Ascend 950PR&950DT Series Products:
 
   `FixpipeParamsArch3510<CO2Layout::ROW_MAJOR>` and `Fixpipe<half, float, CFG_ROW_MAJOR>` convert NZ to ND and FP32 to FP16, then transfer the result to GM.
 
@@ -488,7 +488,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   Unlike FixpipeParamsV220, the 3510 structure stores NZ2ND parameters in its `params` member. srcNdStride is measured in C0_SIZE units and dstNdStride in elements. This example requires no quantization scale and does not set deqScalar.
 
-  **[DataCopyExtParams](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)** — GM/UB transfers:
+  **[DataCopyExtParams](../../../../../docs/en/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)** — GM/UB transfers:
 
   | Constructor parameter | Meaning |
   |-----------------------|---------|
@@ -502,7 +502,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   Input uses `{baseM/2, blockLen, srcStride, 0, 0}` with the required uint16_t cast on the first argument. Output uses `{baseM/2, blockLen, 0, srcStride, 0}`.
 
-  **[DataCopyPadExtParams\<half\>](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)** — padding settings:
+  **[DataCopyPadExtParams\<half\>](../../../../../docs/en/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)** — padding settings:
 
   | Constructor parameter | Meaning |
   |-----------------------|---------|

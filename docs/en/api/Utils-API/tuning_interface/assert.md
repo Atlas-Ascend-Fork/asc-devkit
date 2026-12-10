@@ -272,4 +272,4 @@ The assertion is triggered during program execution, and the output format is as
     [ASSERT] /home/.../assert_simt.asc:52: void simt_assert(float *, uint32_t): Assertion `in_shape >= MIN_SHAPE' failed. in_shape 32 must be >= 64.
     ```
 
-For detailed examples, see [Assertion Print Sample](../../../../../examples/03_simt_api/01_utilities/01_assert/README.md).
+For detailed examples, see [Assertion Print Sample](../../../../../examples/03_simt_api/01_utilities/01_assert/README_en.md).

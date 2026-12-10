@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document presents basic samples based on Ascend C programming, demonstrating the basic usage of SIMT [cooperative groups](../../../../../docs/zh/api/SIMT-API/cooperative_groups/cooperative_groups_intro.md).
+This document presents basic samples based on Ascend C programming, demonstrating the basic usage of SIMT [cooperative groups](../../../../../docs/en/api/SIMT-API/cooperative_groups/cooperative_groups_intro.md).
 
 ## Sample List
 

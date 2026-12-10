@@ -1,7 +1,7 @@
 # DataCachePreload Indirect Index Preload Sample
 
 ## Overview
-**This sample is for testing and validation only, not for actual operator usage.** This sample demonstrates how to use [DataCachePreload](../../../../../docs/zh/api/SIMD-API/basic_api/cache_control/DataCachePreload.md) in an indirect index (random-hopping) access scenario: when the Scalar unit reads scattered data from GM, DataCachePreload is used to proactively load upcoming Cache Lines into DCache, reducing Scalar memory access wait time and improving performance.
+**This sample is for testing and validation only, not for actual operator usage.** This sample demonstrates how to use [DataCachePreload](../../../../../docs/en/api/SIMD-API/basic_api/cache_control/DataCachePreload.md) in an indirect index (random-hopping) access scenario: when the Scalar unit reads scattered data from GM, DataCachePreload is used to proactively load upcoming Cache Lines into DCache, reducing Scalar memory access wait time and improving performance.
 
 ## Supported Products and CANN Software Versions
 
@@ -192,7 +192,7 @@ Metric descriptions:
 Execute the following steps in this sample's root directory.
 
 - Configure Environment Variables
-  Please refer to the [installation guide](../../../../../docs/zh/quick_start.md#prepare&install) to configure environment variables based on your CANN installation.
+  Please refer to the [installation guide](../../../../../docs/en/quick_start.md#prepare&install) to configure environment variables based on your CANN installation.
   ```bash
   source ${install_path}/cann/set_env.sh
   ```

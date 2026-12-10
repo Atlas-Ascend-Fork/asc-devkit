@@ -98,13 +98,12 @@ where a is a scalar value.
   <tr><td align="center">y</td><td align="center">[8, 2048]</td><td align="center">float16/float</td><td align="center">ND</td></tr>
   <tr><td rowspan="1" align="center">Example Output</td><td align="center">z</td><td align="center">[8, 2048]</td><td align="center">float16/float</td><td align="center">ND</td></tr>
   <tr><td rowspan="1" align="center">Kernel Function Name</td><td colspan="4" align="center">add_custom_template</td></tr>
-  <tr><td rowspan="6" align="center">Template Parameters</td><td colspan="4" align="center">template&lt;typename D_T_X, typename D_T_Y, typename D_T_Z, int TILE_NUM, int IS_SPLIT&gt;</td>
+  <tr><td rowspan="6" align="center">Template Parameters</td><td colspan="4" align="center">template&lt;typename D_T_X, typename D_T_Y, typename D_T_Z, int TILE_NUM, int IS_SPLIT&gt;</td></tr>
       <tr><td>D_T_X</td><td colspan="1">typename</td><td colspan="2">Data type (half, float)</td></tr>
       <tr><td>D_T_Y</td><td colspan="1">typename</td><td colspan="2">Data type (half, float)</td></tr>
       <tr><td>D_T_Z</td><td colspan="1">typename</td><td colspan="2">Data type (half, float)</td></tr>
       <tr><td>TILE_NUM</td><td colspan="1">int</td><td colspan="2">Number of tiles</td></tr>
       <tr><td>IS_SPLIT</td><td colspan="1">int</td><td colspan="2">Whether to split</td></tr>
-  </tr>
   </table>
 
 - LeakyRelu

@@ -36,8 +36,8 @@ Currently, the SuperKernel feature is enabled through the PyTorch graph mode in 
 
 | Enabling Method | Description |
 | --- | --- |
-| npugraph_ex backend | Pass `super_kernel_optimize=True` in the `options` of `torch.compile` to enable SuperKernel fusion. To control the fusion scope, use `torch.npu.super_kernel_scope_begin/end` for marking. For details, see [SuperKernel](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/npugraph_ex/advanced/superkernel.md). |
-| GE graph mode | Mark the fusion scope using the `torchair.scope.super_kernel` scope, and enable it together with the CompilerConfig of TorchAir. For details, see [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md). |
+| npugraph_ex backend | Pass `super_kernel_optimize=True` in the `options` of `torch.compile` to enable SuperKernel fusion. To control the fusion scope, use `torch.npu.super_kernel_scope_begin/end` for marking. For details, see [SuperKernel](https://gitcode.com/Ascend/torchair/blob/master/docs/en/npugraph_ex/advanced/superkernel.md). |
+| GE graph mode | Mark the fusion scope using the `torchair.scope.super_kernel` scope, and enable it together with the CompilerConfig of TorchAir. For details, see [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/master/docs/en/ascend_ir/features/advanced/super_kernel_scope.md). |
 
 ## Operator Adaptation Description
 

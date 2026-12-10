@@ -131,7 +131,7 @@ Intra-core synchronization
 Intra-core synchronization
 (5) Transfer data3 to GM;    // Data transfer after enabling atomic accumulation, expected GM data is data0 + data1 + data2 + data3
 ```
-The pipeline types of transfer instructions and atomic operation enabling instructions are shown in the following table. When the above instructions execute within the same core, developers insert [single-pipeline synchronization](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta2/API/ascendcopapi/atlasascendc_api_07_0271.html) or [multi-pipeline synchronization](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta2/API/ascendcopapi/atlasascendc_api_07_0270.html) as needed. Refer to the SCENARIO_NUM=1 branch in the example.
+The pipeline types of transfer instructions and atomic operation enabling instructions are shown in the following table. When the above instructions execute within the same core, developers insert [single-pipeline synchronization](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/intra_core_sync/PipeBarrier_ISASI.md) or [multi-pipeline synchronization](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md) as needed. Refer to the SCENARIO_NUM=1 branch in the example.
 <table border="1" style="text-align: left;">
   <tr>
     <th style="padding: 8px;">Instruction Name</th>
@@ -214,10 +214,10 @@ Figure 4: Software synchronization scheme flow chart for a pair of cores
 The Scalar unit accesses semaphores on GM through two access methods:
 
 1. **Access through DCache**
-   Use the GetValue and SetValue member functions of GlobalTensor. In this case, developers must manually call the [DataCacheCleanAndInvalid](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta2/API/ascendcopapi/atlasascendc_api_07_0177.html) API to ensure data consistency across multiple cores.
+   Use the GetValue and SetValue member functions of GlobalTensor. In this case, developers must manually call the [DataCacheCleanAndInvalid](../../../../../docs/en/api/SIMD-API/basic_api/cache_control/DataCacheCleanAndInvalid.md) API to ensure data consistency across multiple cores.
 
 2. **Access bypassing DCache**
-   Use [WriteGmBypassDCache](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta2/API/ascendcopapi/atlasascendc_api_07_00089.html) and ReadGmBypassDCache. This method ensures multi-core data consistency without additional operations.
+   Use [WriteGmBypassDCache](../../../../../docs/en/api/SIMD-API/basic_api/scalar_compute/WriteGmBypassDCache_ISASI.md) and ReadGmBypassDCache. This method ensures multi-core data consistency without additional operations.
 
 Performance difference between the two schemes: bypassing DCache has relatively poorer performance, but if the amount of data read from or written to GM is small, the bypass-DCache method can be considered.
 The inter-core synchronization scheme also requires intra-core synchronization. The roles of the three intra-core synchronization points are described as follows:
@@ -305,7 +305,7 @@ The core logic of these two scenarios is the same, with the difference being tha
 
 #### (1) When `SCENARIO_NUM=3`, the example does not support Ascend 950PR&950DT products.
 When `SCENARIO_NUM=1` and `SCENARIO_NUM=2`, the example supports Ascend 950PR&950DT products.
-When `SCENARIO_NUM=3`, it calls `DataCopy` to transfer data from L1 to GM. However, under the Ascend 950PR&950DT products architecture, the DataCopy API does not support the L1 Buffer -> GM path. Therefore, when `SCENARIO_NUM=3`, the example does not support Ascend 950PR&950DT products. To support Ascend 950PR&950DT products, refer to the compatibility scheme in the [basic API migration guide](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta2/opdevg/Ascendcopdevg/atlas_ascendc_compatibility_10_00005.html).
+When `SCENARIO_NUM=3`, it calls `DataCopy` to transfer data from L1 to GM. However, under the Ascend 950PR&950DT products architecture, the DataCopy API does not support the L1 Buffer -> GM path. Therefore, when `SCENARIO_NUM=3`, the example does not support Ascend 950PR&950DT products. To support Ascend 950PR&950DT products, refer to the compatibility scheme in the [basic API migration guide](../../../../../docs/en/guide/cross_gen_migration_guide/3510_arch_migration/2201_to_3510_guide/basic_api_migration.md#data-copy-l1-to-gm-migration).
 
 #### (2) When `SCENARIO_NUM=2`, the example does not support static tensor programming.
 When SCENARIO_NUM=2, it calls `IBSet` and `IBWait` for inter-core synchronization. However, the internal implementation of these two APIs requires the TPipe framework for intra-core synchronization. Therefore, when SCENARIO_NUM=2, the example does not support static tensor programming.

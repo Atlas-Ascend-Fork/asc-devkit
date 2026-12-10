@@ -88,6 +88,6 @@ In AoS, keys and values are stored alternately, so querying a key also loads the
 
 **Extended applicable scenarios**
 
-The SoA layout is not limited to hash table lookup: when an operator involves batch access to the same field of local data, prefer SoA over AoS, store fields of the same type contiguously, reduce the loading of irrelevant data, and improve the cache line utilization rate. For details, see the [hash table lookup performance optimization sample](../../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/hashtable_lookup/README.md).
+The SoA layout is not limited to hash table lookup: when an operator involves batch access to the same field of local data, prefer SoA over AoS, store fields of the same type contiguously, reduce the loading of irrelevant data, and improve the cache line utilization rate. For details, see the [hash table lookup performance optimization sample](../../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/hashtable_lookup/README_en.md).
 
 [Summary] In SIMT programming, when the SoA memory layout is used, fields of the same type are stored contiguously. For scenarios with high-frequency access to local data, the SoA memory layout can significantly improve the cache line utilization rate, thereby improving overall performance.

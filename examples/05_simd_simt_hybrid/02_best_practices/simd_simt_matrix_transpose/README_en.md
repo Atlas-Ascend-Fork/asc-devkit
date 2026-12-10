@@ -482,4 +482,4 @@ In the sample root directory, perform the following steps to build and run the s
 
   After the command completes, open `visualize_data.bin` in **MindStudio Insight** to view the visualized instruction pipeline diagrams.
 
-For more information about how to use `msOpProf`, see [MindStudio Tool Tuning (msOpProf) Quick Start](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/optool/docs/zh/quick_start/msopprof_quick_start.md).
+For more information about how to use `msOpProf`, see [MindStudio Tool Tuning (msOpProf) Quick Start](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/quick_start/msopprof_quick_start.md).

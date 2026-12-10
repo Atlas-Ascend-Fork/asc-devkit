@@ -72,7 +72,7 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- This API applies to the TorchAir graph mode development scenario and takes effect only after the SuperKernel feature is enabled. For details, see [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md).
+- This API applies to the TorchAir graph mode development scenario and takes effect only after the SuperKernel feature is enabled. For details, see [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/master/docs/en/ascend_ir/features/advanced/super_kernel_scope.md).
 - During operator execution, ensure that this API is called on every core, and that it is called only once on each core.
 - If a TilingKey branch of a sub-kernel function (Kernel) calls this API, the developer must ensure that all TilingKeys that the current operator may run also call this API. Otherwise, the execution may hang due to a mismatch in the number of synchronization instructions.
 - The internal implementation of this API occupies an inter-core synchronization flagId. If it is used together with CrossCoreSetFlag/CrossCoreWaitFlag, avoid flagId conflicts. For details, see [Inter-Core Synchronization flagId Usage](../inter_core_sync/key_features.md#inter_core_sync_flagid_usage).

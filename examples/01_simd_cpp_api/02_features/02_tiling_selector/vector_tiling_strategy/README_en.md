@@ -33,12 +33,16 @@ This sample adds two one-dimensional Tensors. The compute logic is `z = x + y`. 
 
 The sample uses 8 Cores. The main tile data volume is 3200 `half` elements. The main tile (`mainTileLength`) is the maximum data volume that one operation can process based on the available Unified Buffer (UB) space. It meets 32-byte alignment.
 
+<a id="scenario0-main-tile-only"></a>
+
 **Scenario 0: Main Tile Equal Split**
 
 - Input: `x` and `y` each contain [1, 256000] `half` elements.
 - Output: `z` contains [1, 256000] `half` elements.
 - Tiling split: Each of the 8 cores processes 32000 elements. Each core contains 10 main tiles, and each main tile contains 3200 elements.
 - Description: All cores process the same data volume. Each core contains only main tiles.
+
+<a id="scenario1-main-tile-tail-block"></a>
 
 **Scenario 1: Tail Block Equal Split**
 
@@ -47,12 +51,16 @@ The sample uses 8 Cores. The main tile data volume is 3200 `half` elements. The 
 - Tiling split: Each of the 8 cores processes 32512 elements. Each core contains 10 main tiles and a tail block with 512 elements.
 - Description: All cores process the same data volume. Each core has an equal-length tail block after the main tiles.
 
+<a id="scenario2-main-tile-tail-core"></a>
+
 **Scenario 2: Tail Core Split**
 
 - Input: `x` and `y` each contain [1, 256064] `half` elements.
 - Output: `z` contains [1, 256064] `half` elements.
 - Tiling split: The first 4 former cores each process 32016 elements, and the remaining 4 tail cores each process 32000 elements. Each former core contains 10 main tiles and a tail block with 16 elements. Each tail core contains 10 main tiles.
 - Description: The first 4 former cores each process one more DataBlock than the tail cores. The tail cores do not have tail blocks.
+
+<a id="scenario3-tail-block-tail-core"></a>
 
 **Scenario 3: Tail Core Split with Tail Blocks**
 

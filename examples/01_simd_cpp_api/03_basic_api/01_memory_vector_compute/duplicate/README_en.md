@@ -28,7 +28,7 @@ This example implements data padding functionality based on the Duplicate API, c
 ## Example Description
 
 - Example function:  
-  This example demonstrates using the Duplicate API to implement data padding functionality, copying a scalar value or immediate number multiple times and filling it into a vector. The Duplicate API is applicable to scenarios where constant values need to be filled into a Tensor, such as Tensor initialization, constant padding, and mask generation. The value parameter specifies the scalar value to fill, and the count parameter specifies the number of elements to fill. For detailed API documentation, refer to [Duplicate API Documentation](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta1/API/ascendcopapi/atlasascendc_api_07_0088.html).
+  This example demonstrates using the Duplicate API to implement data padding functionality, copying a scalar value or immediate number multiple times and filling it into a vector. The Duplicate API is applicable to scenarios where constant values need to be filled into a Tensor, such as Tensor initialization, constant padding, and mask generation. The value parameter specifies the scalar value to fill, and the count parameter specifies the number of elements to fill. For detailed API documentation, refer to [Duplicate API Documentation](../../../../../docs/en/api/SIMD-API/basic_api/memory_vector_compute/data_padding/Duplicate.md).
 
 - Example specifications:  
   <table border="2" align="center">

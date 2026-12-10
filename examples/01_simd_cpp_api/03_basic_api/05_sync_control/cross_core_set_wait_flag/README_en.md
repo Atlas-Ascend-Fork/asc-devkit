@@ -1,7 +1,7 @@
 # CrossCoreSetFlag and CrossCoreWaitFlag Inter-Core Synchronization Example
 
 ## Overview
-This example demonstrates modes 0, 1, 2, and 4 of the [CrossCoreSetFlag](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md) inter-core synchronization interfaces in pure Vector and Cube-Vector fused computation scenarios. Mode 4 is supported only on Ascend 950PR/Ascend 950DT.
+This example demonstrates modes 0, 1, 2, and 4 of the [CrossCoreSetFlag](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md) inter-core synchronization interfaces in pure Vector and Cube-Vector fused computation scenarios. Mode 4 is supported only on Ascend 950PR/Ascend 950DT.
 
 <p align="center">
   <img src="figures/sync_control_mode_diagram.png" width="100%">
@@ -167,7 +167,7 @@ In mode 4, `flagId` has an offset mapping between AIV1 and AIC:
 - When AIV1 uses 0-15, the AIC side corresponds to 16-31.
 - When the AIC uses 16-31, the AIV1 side corresponds to 0-15.
 
-For details, see the [CrossCoreSetFlag flagId rules](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md#flagId取值范围说明).
+For details, see the [CrossCoreSetFlag flagId rules](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md#flagId-value-range-description).
 
 ## Example Implementation
 ### 1. Cube and Vector Fused Computation Scenario
@@ -364,11 +364,11 @@ AscendC::PipeBarrier<PIPE_ALL>();
 
 #### 3.2 Inter-Core Synchronization Constraints
 
-(1) `CrossCoreSetFlag` and `CrossCoreWaitFlag` must be paired. See the [CrossCoreSetFlag constraints](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md#section633mcpsimp) and [CrossCoreWaitFlag constraints](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md#section633mcpsimp) for supported modes, kernel types, pipelines, and `flagId` ranges.
+(1) `CrossCoreSetFlag` and `CrossCoreWaitFlag` must be paired. See the [CrossCoreSetFlag constraints](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md#section633mcpsimp) and [CrossCoreWaitFlag constraints](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md#section633mcpsimp) for supported modes, kernel types, pipelines, and `flagId` ranges.
 
 (2) Mode 4 supports only Ascend 950PR/Ascend 950DT (corresponding to NPU architecture `dav-3510`) and requires a `__mix__(1, 2)` kernel.
 
-(3) The `pipe` template parameter of `CrossCoreWaitFlag` does not affect the hardware instruction on NPU architecture `dav-2201`, but takes effect on NPU architecture `dav-3510`. Because NPU architecture `dav-3510` does not support the default `PIPE_S` for modes 0, 1, and 2, the example uses architecture-specific handling: it passes `PIPE_MTE2` or `PIPE_FIX` explicitly on NPU architecture `dav-3510` and keeps the default parameter behavior on NPU architecture `dav-2201`. See [CrossCoreWaitFlag template parameter defaults and effects](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md#template-parameter-defaults) for details.
+(3) The `pipe` template parameter of `CrossCoreWaitFlag` does not affect the hardware instruction on NPU architecture `dav-2201`, but takes effect on NPU architecture `dav-3510`. Because NPU architecture `dav-3510` does not support the default `PIPE_S` for modes 0, 1, and 2, the example uses architecture-specific handling: it passes `PIPE_MTE2` or `PIPE_FIX` explicitly on NPU architecture `dav-3510` and keeps the default parameter behavior on NPU architecture `dav-2201`. See [CrossCoreWaitFlag template parameter defaults and effects](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md#template-parameter-defaults) for details.
 
 To support both NPU architectures described above, this example encapsulates the `CrossCoreWaitFlagForArch` function. The function explicitly passes the `pipe` template parameter on NPU architecture `dav-3510`, while omitting it and using the default value on other NPU architectures. The implementation is as follows:
 

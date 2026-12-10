@@ -81,7 +81,7 @@ Returns the quotient obtained by dividing `dividend` by the divisor correspondin
 
 ## Examples
 
-For the complete sample, see [SIMD and SIMT Hybrid Programming for Fast Division Operator Sample](../../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_integer_fast_div/README.md).
+For the complete sample, see [SIMD and SIMT Hybrid Programming for Fast Division Operator Sample](../../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_integer_fast_div/README_en.md).
 
 -   SIMD and SIMT mixed programming scenario:
 

@@ -68,7 +68,7 @@ Returns the sum of the val values of all threads in the warp.
 
 ## Examples
 
-For the complete sample, see [MemoryFence Sample](../../../../../../examples/03_simt_api/02_features/01_api_features/01_sync_instruction/memory_fence/README.md).
+For the complete sample, see [MemoryFence Sample](../../../../../../examples/03_simt_api/02_features/01_api_features/01_sync_instruction/memory_fence/README_en.md).
 
 -   SIMT programming scenario:
 

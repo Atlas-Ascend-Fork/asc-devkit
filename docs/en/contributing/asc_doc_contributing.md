@@ -251,7 +251,7 @@ Refer to existing cases under `operator_practice/best_practices/` (e.g., FlashAt
 Before submitting a documentation PR, check each item:
 
 **Content Accuracy**:
-- [ ] All hardware parameter values (capacity, granularity, range) are consistent with [Architecture Specifications](../../../docs/zh/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/architecture_spec.md)
+- [ ] All hardware parameter values (capacity, granularity, range) are consistent with [Architecture Specifications](../guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/architecture_spec.md)
 - [ ] "Fixed value" and other absolute descriptions have been verified (many "fixed values" are actually determined by configuration parameters)
 - [ ] Data path descriptions match actual routes (no contradictions with other documents)
 

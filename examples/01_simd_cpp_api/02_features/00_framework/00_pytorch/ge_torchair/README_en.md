@@ -5,7 +5,7 @@
 This example uses the AddCustom operator to demonstrate how to integrate an Ascend C operator into PyTorch graph mode through TorchAir. After the user calls `torch.ops.ascendc_ops.ascendc_add` in a model, `torch.compile` captures the call, TorchAir converts it into a GE `AddCustom` node, and the GE execution entry point launches the Ascend C kernel.
 
 > **What is TorchAir graph mode integration?** <br>
-> TorchAir handles the conversion from PyTorch graphs to GE graphs. For details on how PyTorch-side interfaces enter the TorchAir/GE graph execution pipeline, refer to [TorchAir Graph Mode Integration Overview](https://www.hiascend.com/document/detail/zh/Pytorch/2600/modthirdparty/torchairuseguide/docs/zh/custom_op_graph/overview.md).
+> TorchAir handles the conversion from PyTorch graphs to GE graphs. For details on how PyTorch-side interfaces enter the TorchAir/GE graph execution pipeline, refer to [TorchAir Graph Mode Integration Overview](https://gitcode.com/Ascend/torchair/blob/master/docs/en/custom_op_graph/overview.md).
 
 **Core pipeline**:
 
@@ -53,7 +53,7 @@ $$
 
 `add_custom_ge.asc` provides the GE-side `AddCustom` prototype, shape/dtype inference, and execution entry point. When GE reaches the `AddCustom` node, it enters the execution entry point and launches the Ascend C kernel in `add_custom_kernel.asc`.
 
-For basic concepts of building GE nodes through operator prototypes, refer to [What is an Operator Prototype](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/910beta1/programug/graphdevg/atlasag_25_0008.html).
+For an overview of GE and its graph development capabilities, refer to [GE Overview](https://gitcode.com/cann/ge/blob/master/docs/en/user_guides/graph_dev/overview/GE_definition.md).
 
 ### Requirements for TorchAir Graph Integration
 

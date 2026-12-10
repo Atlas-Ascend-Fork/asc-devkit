@@ -28,7 +28,7 @@
 
 ## Function Description
 
-Header file path: `"tensor_api/experimental/arch/vector/type_conversion.h"`.
+Header file path: `"tensor_api/experimental/arch/vector/compute/register_convert.h"`.
 
 Namespace: `asc::te::experimental`.
 

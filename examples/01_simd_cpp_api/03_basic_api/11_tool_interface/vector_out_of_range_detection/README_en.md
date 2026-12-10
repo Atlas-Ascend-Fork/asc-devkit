@@ -2,7 +2,7 @@
 
 ## Overview
 
-This sample uses static Tensor programming with [NumericLimits](../../../../../docs/zh/api/SIMD-API/basic_api/tool_interface/NumericLimits_utils/intro.md), [Compare](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compare.md), and [Compares](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compares.md) to detect positive infinity and negative infinity in vector addition results.
+This sample uses static Tensor programming with [NumericLimits](../../../../../docs/en/api/SIMD-API/basic_api/tool_interface/NumericLimits_utils/intro.md), [Compare](../../../../../docs/en/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compare.md), and [Compares](../../../../../docs/en/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compares.md) to detect positive infinity and negative infinity in vector addition results.
 
 ## Supported Products and CANN Version
 
@@ -53,11 +53,11 @@ Inputs cover ordinary finite values, zeros, maximum/lowest finite values, and in
 
 **Kernel implementation**
 
-1. Call [InitSocState](../../../../../docs/zh/api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md) to initialize global status registers.
-2. Use [LocalMemAllocator](../../../../../docs/zh/api/SIMD-API/basic_api/resource_management/LocalMemAllocator/LocalMemAllocator_intro.md) to allocate UB memory statically for the input, result, comparison value, and comparison masks. Four float buffers occupy 1024 bytes each, and the mask buffer occupies 64 bytes (4160 bytes in total). Buffer addresses meet the 32-byte alignment requirement.
-3. Copy x and y from GM to UB using DataCopy. Use [SetFlag/WaitFlag](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md) with MTE2_V to wait for the input transfers before vector computation.
+1. Call [InitSocState](../../../../../docs/en/api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md) to initialize global status registers.
+2. Use [LocalMemAllocator](../../../../../docs/en/api/SIMD-API/basic_api/resource_management/LocalMemAllocator/LocalMemAllocator_intro.md) to allocate UB memory statically for the input, result, comparison value, and comparison masks. Four float buffers occupy 1024 bytes each, and the mask buffer occupies 64 bytes (4160 bytes in total). Buffer addresses meet the 32-byte alignment requirement.
+3. Copy x and y from GM to UB using DataCopy. Use [SetFlag/WaitFlag](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md) with MTE2_V to wait for the input transfers before vector computation.
 4. Compute `z = x + y` with Add. Obtain infinities using NumericLimits and detect signed infinities using Compare and Compares.
-5. Use V_MTE3 to wait for vector computation before copying z and masks to GM. Call [PipeBarrier](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/intra_core_sync/PipeBarrier_ISASI.md) before the kernel returns to wait for pipeline tasks to complete.
+5. Use V_MTE3 to wait for vector computation before copying z and masks to GM. Call [PipeBarrier](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/intra_core_sync/PipeBarrier_ISASI.md) before the kernel returns to wait for pipeline tasks to complete.
 
 **Host invocation**
 
@@ -75,7 +75,7 @@ Run the following steps from the sample directory. Python 3 and NumPy are requir
 
 - Configure environment variables
 
-  Configure the environment according to the CANN [installation instructions](../../../../../docs/zh/quick_start.md#prepare&install).
+  Configure the environment according to the CANN [installation instructions](../../../../../docs/en/quick_start.md#prepare&install).
 
   ```bash
   source ${install_path}/cann/set_env.sh

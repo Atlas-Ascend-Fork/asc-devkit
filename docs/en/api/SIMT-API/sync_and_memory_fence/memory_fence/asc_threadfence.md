@@ -73,7 +73,7 @@ None
 
 ## Examples
 
-For the complete sample, see [MemoryFence Sample](../../../../../../examples/03_simt_api/02_features/01_api_features/01_sync_instruction/memory_fence/README.md).
+For the complete sample, see [MemoryFence Sample](../../../../../../examples/03_simt_api/02_features/01_api_features/01_sync_instruction/memory_fence/README_en.md).
 
 In the following example, assume that before execution, `data[0]` holds an old value and `flag[0]` is 0. The producer thread first writes `data[0] = 100`, then calls `asc_threadfence()` to constrain the global visibility order, and finally writes `flag[0] = 1` to publish the data-ready flag. The consumer thread polls until `flag[0]` becomes 1 and then reads `data[0]`. At this point, it should read the value 100 written by the producer rather than the old value.
 

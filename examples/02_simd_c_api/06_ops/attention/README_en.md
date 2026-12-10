@@ -60,7 +60,7 @@ Each Cube core (AIC) cooperates with two Vector cores (AIVs). One task processes
 3. The Cube core computes `P*V`; the Vector cores accumulate the result for the current Q tile.
 4. After all visible K/V tiles, the Vector cores divide the accumulated output by the Softmax denominator, convert to BF16 and write to Global Memory (GM).
 
-L1, L0A, L0B and L0C Buffers serve matrix computation. Unified Buffer (UB) holds intermediate data for vector computation. A Vector Function (VF) performs vector computation on registers. The storage, double-buffering and synchronization terminology follows the Ascend C documentation; see [Memory Hierarchy (Chinese)](../../../../docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/c_programming_overview.md#内存层级) and [Mutex-Based Multi-Pipeline Synchronization (Chinese)](../../../../docs/zh/guide/programming_guide/advanced_programming/advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md).
+L1, L0A, L0B and L0C Buffers serve matrix computation. Unified Buffer (UB) holds intermediate data for vector computation. A Vector Function (VF) performs vector computation on registers. The storage, double-buffering and synchronization terminology follows the Ascend C documentation; see [Memory Hierarchy (Chinese)](../../../../docs/en/guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/c_programming_overview.md#memory-hierarchy) and [Mutex-Based Multi-Pipeline Synchronization (Chinese)](../../../../docs/en/guide/programming_guide/advanced_programming/advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md).
 
 ### Multicore Scheduling and Cube/Vector Responsibilities
 

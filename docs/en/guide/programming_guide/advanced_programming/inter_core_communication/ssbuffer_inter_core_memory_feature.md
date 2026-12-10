@@ -241,7 +241,7 @@ if ASCEND_IS_AIC {
 }
 ```
 
-This snippet only expresses the message handover; a complete kernel also requires control state initialization, output region allocation, and necessary final synchronization. For the complete project organization and multi-message communication, see [SSBuffer AIV/AIC Communication Basic API Sample](../../../../../../examples/01_simd_cpp_api/05_best_practices/03_fusion_compute/ssbuf_aiv_aic_comm/README.md). For the implementation using the C API, see [SSBuffer AIV/AIC Communication C API Sample](../../../../../../examples/02_simd_c_api/05_best_practices/03_fusion_compute/ssbuf_aiv_aic_comm).
+This snippet only expresses the message handover; a complete kernel also requires control state initialization, output region allocation, and necessary final synchronization. For the complete project organization and multi-message communication, see [SSBuffer AIV/AIC Communication Basic API Sample](../../../../../../examples/01_simd_cpp_api/05_best_practices/03_fusion_compute/ssbuf_aiv_aic_comm/README_en.md). For the implementation using the C API, see [SSBuffer AIV/AIC Communication C API Sample](../../../../../../examples/02_simd_c_api/05_best_practices/03_fusion_compute/ssbuf_aiv_aic_comm).
 
 ### Initializing, Publishing, and Acknowledging Consecutive Messages
 

@@ -128,4 +128,4 @@ The bit meanings of the quantization parameter are shown in the following table:
 
 **Usage example:**
 
-Scenarios 4 and 5 of the [asc_copy_l0c2gm sample](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/asc_copy_l0c2gm/README.md) demonstrate Scalar and Vector quantization respectively. Select the environment at runtime according to the product support scope declared in the sample. For the algorithm illustration and the combination of quantization and ReLU, see [real-time quantization and real-time ReLU scenario combination](accompanying_quantization_and_relu_scenario_combination.md).
+Scenarios 4 and 5 of the [asc_copy_l0c2gm sample](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/asc_copy_l0c2gm/README_en.md) demonstrate Scalar and Vector quantization respectively. Select the environment at runtime according to the product support scope declared in the sample. For the algorithm illustration and the combination of quantization and ReLU, see [real-time quantization and real-time ReLU scenario combination](accompanying_quantization_and_relu_scenario_combination.md).

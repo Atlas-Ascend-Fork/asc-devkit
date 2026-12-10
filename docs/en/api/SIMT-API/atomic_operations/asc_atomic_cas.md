@@ -94,7 +94,7 @@ Initial data in UB or Global Memory.
 
 ## Examples
 
-For the complete sample, see [InsertHashTable operator sample](../../../../../examples/03_simt_api/02_features/01_api_features/00_memory_access/insert_hash_table/README.md).
+For the complete sample, see [InsertHashTable operator sample](../../../../../examples/03_simt_api/02_features/01_api_features/00_memory_access/insert_hash_table/README_en.md).
 
 The simple sample scenario is as follows: multiple threads attempt to claim the same task, and the initial owner ID of the task is 0. The `asc_atomic_cas` API is used so that only one thread claims the task successfully, while other threads fail after reading a non-zero value. The input and output parameters are described as follows:
 

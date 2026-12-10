@@ -73,4 +73,4 @@ The following links provide the quantization algorithm illustrations in the C AP
 - int32_t to half: [(V)DEQF16 quantization algorithm](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/asc_copy_l0c2gm/scripts/gen_data_s322f16.py).
 - float to int8_t/uint8_t: [(V)QF322B8_PRE quantization algorithm](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/asc_copy_l0c2gm/scripts/gen_data_f322s8.py).
 
-For the actual API call flow, see the [asc_copy_l0c2gm sample](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/asc_copy_l0c2gm/README.md): Scenarios 4 and 5 are Scalar/Vector quantization, and Scenario 6 is Normal ReLU.
+For the actual API call flow, see the [asc_copy_l0c2gm sample](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/asc_copy_l0c2gm/README_en.md): Scenarios 4 and 5 are Scalar/Vector quantization, and Scenario 6 is Normal ReLU.

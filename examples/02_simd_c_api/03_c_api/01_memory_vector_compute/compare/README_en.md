@@ -2,7 +2,7 @@
 
 ## Overview
 
-This example implements comparison based on C API programming interfaces. It primarily calls [asc_lt](../../../../../docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_lt.md), [asc_gt_scalar](../../../../../docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_gt_scalar.md), and [asc_get_cmp_mask](../../../../../docs/zh/api/SIMD-API/c_api/vector_compute/vector_compare/asc_get_cmp_mask.md) for data comparison.
+This example implements comparison based on C API programming interfaces. It primarily calls [asc_lt](../../../../../docs/en/api/SIMD-API/c_api/vector_compute/vector_compare/asc_lt.md), [asc_gt_scalar](../../../../../docs/en/api/SIMD-API/c_api/vector_compute/vector_compare/asc_gt_scalar.md), and [asc_get_cmp_mask](../../../../../docs/en/api/SIMD-API/c_api/vector_compute/vector_compare/asc_get_cmp_mask.md) for data comparison.
 
 This example supports three comparison scenarios, selected with the CMake build parameter `SCENARIO_NUM`.
 

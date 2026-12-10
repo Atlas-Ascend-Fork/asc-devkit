@@ -108,7 +108,7 @@ Returns the `var` value of the specified thread in the warp.
 
 ## Examples
 
-For the complete sample, see [InsertHashTable operator sample](../../../../../../examples/03_simt_api/02_features/01_api_features/00_memory_access/insert_hash_table/README.md).
+For the complete sample, see [InsertHashTable operator sample](../../../../../../examples/03_simt_api/02_features/01_api_features/00_memory_access/insert_hash_table/README_en.md).
 
 - SIMT programming scenario:
 

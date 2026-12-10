@@ -18,7 +18,7 @@ After determining the number of physical cores, you also need to set the number 
 >
 > A useful intuition is that all physical cores can process approximately "number of physical cores x maximum thread count per core" threads in parallel at once. When the data volume is far larger than this order of magnitude, setting the number of thread blocks to the number of physical cores fully utilizes the hardware computing power. When the data volume is comparable to or even smaller than this order of magnitude, the proportion of fixed scheduling overhead in the total duration becomes sensitive, and the optimal number of thread blocks is no longer obvious. In this case, use the msOpProf tool for empirical measurement.
 
-For the sample corresponding to this optimization method, see the [kernel launch configuration performance tuning sample](../../../../../../examples/03_simt_api/03_best_practices/01_execution_conf_optimizations/grid_dim_config/README.md).
+For the sample corresponding to this optimization method, see the [kernel launch configuration performance tuning sample](../../../../../../examples/03_simt_api/03_best_practices/01_execution_conf_optimizations/grid_dim_config/README_en.md).
 
 ## Large Data Volume Scenario
 

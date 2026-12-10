@@ -66,7 +66,7 @@ BF16 inputs are converted to FP32 for computation, but rounding occurs before th
 - GELU/GeGLU: compute `g*0.7071067811865476f`, round to BF16 and expand to FP32. Compute Erf and apply the same rounding again. Then compute `erf+1`, `g*0.5` and their product in order. GeGLU multiplies by u before final BF16 output conversion.
 - Piecewise Erf: compare the input magnitude with `0x1.00c1fcp+0f` (FP32 bit pattern `0x3F8060FE`) to choose between two polynomial paths. Both are evaluated in registers; comparison masks and `asc_select` choose the result. Multiplication/addition order is preserved rather than rewritten as fused multiply-add or tanh.
 
-Intermediate rounding uses [asc_float2bfloat16_rn](../../../../docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_float2bfloat16.md), followed by expansion:
+Intermediate rounding uses [asc_float2bfloat16_rn](../../../../docs/en/api/SIMD-API/c_api/reg_compute/reg_convert/asc_float2bfloat16.md), followed by expansion:
 
 ```cpp
 asc_float2bfloat16_rn(rounded, value, mask, ASC_POSITION_EVEN);
@@ -95,7 +95,7 @@ Each Vector Function (VF) iteration processes 64 FP32 elements. A separate remai
 
 ### UB Layout and Double Buffering
 
-Data passes through Global Memory (GM), Unified Buffer (UB) and registers. The MTE2 transfer pipeline moves GM data to UB; the V vector-computation pipeline executes vector functions; MTE3 moves UB data to GM. See [Register Vector Programming (Chinese)](../../../../docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/reg_vector_computation.md) for these terms.
+Data passes through Global Memory (GM), Unified Buffer (UB) and registers. The MTE2 transfer pipeline moves GM data to UB; the V vector-computation pipeline executes vector functions; MTE3 moves UB data to GM. See [Register Vector Programming (Chinese)](../../../../docs/en/guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/reg_vector_computation.md) for these terms.
 
 **gate, up and output each have two alternating buffers.** Let each buffer hold t BF16 elements, where `t=tile`; each occupies `2*t` bytes. Each core's UB layout is:
 
@@ -111,7 +111,7 @@ Within each region, buffer 0 starts at the region base and buffer 1 starts `2*t`
 
 **Start the next input transfer before computing the current batch.** The first input batch is loaded into buffer 0. Batch j uses buffer `j%2` while prefetching batch j+1. With multiple batches, MTE2 can overlap the current vector computation and output transfer instead of serializing every transfer and computation.
 
-Reuse relies on [intra-core synchronization](../../../../docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md), without synchronization between different Vector cores:
+Reuse relies on [intra-core synchronization](../../../../docs/en/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md), without synchronization between different Vector cores:
 
 - MTE2 to V: input transfer completes before the vector function reads it.
 - V to MTE3: output computation completes before transfer to GM.

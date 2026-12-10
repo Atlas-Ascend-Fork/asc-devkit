@@ -24,7 +24,7 @@ The following principles should be followed when splitting input data:
 
 3. Balance the use of multi-core computing capabilities. An AI processor contains multiple AI Cores. Distribute computation evenly across cores to fully leverage the advantages of multi-core parallelism.
 
-This chapter is based on the [vector computation multi-core tiling strategy sample](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/README.md) and uses the Add vector operator, which adds two one-dimensional tensors, as an example to describe typical multi-core tiling scenarios. The sample implementation file is [vector_tiling_strategy.asc](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/vector_tiling_strategy.asc).
+This chapter is based on the [vector computation multi-core tiling strategy sample](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/README_en.md) and uses the Add vector operator, which adds two one-dimensional tensors, as an example to describe typical multi-core tiling scenarios. The sample implementation file is [vector_tiling_strategy.asc](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/vector_tiling_strategy.asc).
 
 **Figure 2** Multi-core tiling schematic diagram<a name="fig-2"></a>
 

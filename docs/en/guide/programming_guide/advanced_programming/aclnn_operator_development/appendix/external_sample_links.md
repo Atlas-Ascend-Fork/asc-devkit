@@ -56,5 +56,5 @@ This document is for reference and summarizes the external code samples and API 
 
 ## Other References
 
-- [Graph Development](https://gitcode.com/cann/ge/blob/master/docs/zh/user_guides/graph_dev/README.md).
+- [Graph Development](https://gitcode.com/cann/ge/blob/master/docs/en/user_guides/graph_dev/README.md).
   - Description: A complete guide to Ascend Graph development, applicable to operator graph integration scenarios.

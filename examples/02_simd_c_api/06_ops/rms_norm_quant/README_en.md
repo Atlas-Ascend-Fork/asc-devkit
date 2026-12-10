@@ -52,7 +52,7 @@ $$
 
 Intermediate arithmetic uses FP32. The rstd correction follows the Div/Sqrt/Newton iteration sequence, with rstd=0 for positive-infinite variance and rstd=positive infinity for zero variance. No additional `max(v,0)` is applied. Quantization operations are not fused into FMA. The casts use `asc_float2half_ro` followed by `asc_half2int8_rn`, without explicit clamp or truncation rounding.
 
-This sample uses the default global saturation configuration (`USE_GLOBAL` with CAST saturation enabled; see [saturation strategy](../../../../docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_strategy.md) and [saturation flags](../../../../docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_flag.md)), so the `NO_SAT` instruction option of `asc_half2int8_rn` does not imply wrapping integer conversion. On `dav-3510`, device checks show finite overflow limited to `[-128,127]`, with `+Inf/-Inf/NaN` producing `127/-128/0`. The generator's `np.clip` models this conversion result; the kernel performs no extra clamp.
+This sample uses the default global saturation configuration (`USE_GLOBAL` with CAST saturation enabled; see [saturation strategy](../../../../docs/en/api/SIMD-API/c_api/spr/asc_set_saturation_strategy.md) and [saturation flags](../../../../docs/en/api/SIMD-API/c_api/spr/asc_set_saturation_flag.md)), so the `NO_SAT` instruction option of `asc_half2int8_rn` does not imply wrapping integer conversion. On `dav-3510`, device checks show finite overflow limited to `[-128,127]`, with `+Inf/-Inf/NaN` producing `127/-128/0`. The generator's `np.clip` models this conversion result; the kernel performs no extra clamp.
 
 **Table 1** Input and output specifications
 

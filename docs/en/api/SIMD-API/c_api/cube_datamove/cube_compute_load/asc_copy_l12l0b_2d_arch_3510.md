@@ -182,7 +182,7 @@ The following example demonstrates the non-transpose move of `asc_copy_l12l0b`. 
 
 In this example, B refers to the input cube stored in the code variable `b`; it is equivalent to the pre-transposed input in the interface selection table described earlier.
 
-For a complete project covering transposed and non-transposed inputs of cubes A/B and the int8_t/half/float data types, see the [load_data_l12l0_950 sample](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/load_data_l12l0_950/README.md).
+For a complete project covering transposed and non-transposed inputs of cubes A/B and the int8_t/half/float data types, see the [load_data_l12l0_950 sample](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/load_data_l12l0_950/README_en.md).
 
 After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 

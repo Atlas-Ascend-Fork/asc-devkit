@@ -4,9 +4,10 @@
 
 理论性能为算子实际性能的理想目标。不同的硬件平台的硬件规格各异，理论性能可以帮助我们了解硬件的潜能，从而设定性能优化的目标。
 
--   搬运相关流水（MTE1/MTE2/MTE3等）的理论耗时 = 搬运数据量（单位：Byte） / 理论带宽。例如：某款AI处理器的GM峰值带宽约为1.8TB/s，想要进行一次float数据类型、4096 \* 4096大小的矩阵搬运，搬运的理论耗时是sizeof\(float\) \* 4096 \* 4096 / 1.8TB/s = 37.28us（按照1TB =10<sup>12</sup>Byte来计算）。
+-   搬运相关流水（MTE1/MTE2/MTE3等）的理论耗时 = 搬运数据量（单位：Byte） / 理论带宽。例如：假设本次计算采用的GM理论峰值带宽为1.8TB/s，想要进行一次float数据类型、4096 \* 4096大小的矩阵搬运，搬运的理论耗时是sizeof\(float\) \* 4096 \* 4096 / 1.8TB/s = 37.28us（按照1TB =10<sup>12</sup>Byte来计算）。
 
     >[!NOTE]说明 
+    >- 本节的带宽取值为示例计算假设，不作为特定处理器型号的规格说明。示例一采用1.8TB/s，示例二采用0.8TB/s。实际分析时，请根据目标产品及配置的硬件规格获取带宽，并确认适用的搬运方向和带宽共享条件，不应直接将一个示例的带宽套用到另一个示例。
     >- 搬运指令同时存在时，会存在共享带宽的情况，并不能每条都以接近理论带宽的速率搬运数据。比如，当MTE2/MTE3同时进行GM读写时，搬运流水线的耗时应该是（MTE2搬运量 + MTE3搬运量）/ GM带宽。
     >- 搬运不同大小的数据块时，对带宽的利用率（有效带宽/理论带宽）不一样。针对每次搬运数据量较小的情况，实测性能达不到理论带宽。
 
@@ -28,12 +29,12 @@
 
     每条流水线的利用率理想情况下应为100%，没有达到100%的流水就可能有提升空间。上图示例中为某款AI处理器上获取的数据，可以看到Cube算子MatMulV2，Cube流水的利用率aic\_mac\_ratio在80%左右，初步判断没有充分发挥算力；MTE2流水的利用率aic\_mte2\_ratio已经在95%左右，判断MTE2是最长的流水。
 
-    然后比较最长的流水和理论的差距：输入左右矩阵的shape分别为（2048，12288）、（12288，6144），数据类型为bfloat16；Bias输入的shape为（6144），数据类型为float。由此可以计算出总共需要搬运的数据量，继而通过[理论参数](#section142521157183920)中介绍的搬运流水理论耗时计算方法计算出理论值为\(sizeof\(bfloat16\) \* \(2048 \* 12288 + 12288 \* 6144\) + sizeof\(float\) \* 6144\) / 1.8TB/s ≈ 111.8us （按照1TB =10<sup>12</sup>Byte来计算），与实际性能数据aic\_mte2\_time存在比较大的差距。经分析输入数据的总大小已经超过L1的空间（512KB），做MatMul计算会存在输入矩阵数据重复搬运的情况，重复搬运的次数是否合理，需要结合[流水优化](../simd_operator_optimization/pipeline_scheduling/pipeline_scheduling.md)和[Tiling优化](../simd_operator_optimization/tiling_strategy/tiling_strategy.md)手段进行优化，可参考[方法三、查看仿真流水图分析各条流水的情况](#li169522115204)进一步分析。
+    然后比较最长的流水和理论的差距：输入左右矩阵的shape分别为（2048，12288）、（12288，6144），数据类型为bfloat16；Bias输入的shape为（6144），数据类型为float。由此可以计算出总共需要搬运的数据量，继而通过[理论参数](#section142521157183920)中介绍的搬运流水理论耗时计算方法计算出理论值为\(sizeof\(bfloat16\) \* \(2048 \* 12288 + 12288 \* 6144\) + sizeof\(float\) \* 6144\) / 1.8TB/s ≈ 111.9us （按照1TB =10<sup>12</sup>Byte来计算），与实际性能数据aic\_mte2\_time存在比较大的差距。经分析输入数据的总大小已经超过L1的空间（512KB），做MatMul计算会存在输入矩阵数据重复搬运的情况，重复搬运的次数是否合理，需要结合[流水优化](../simd_operator_optimization/pipeline_scheduling/pipeline_scheduling.md)和[Tiling优化](../simd_operator_optimization/tiling_strategy/tiling_strategy.md)手段进行优化，可参考[方法三、查看仿真流水图分析各条流水的情况](#li169522115204)进一步分析。
 
     **图2**  op\_summary\_\*.csv示例二<a name="fig115151013124114"></a>  
     ![](../../figures/op_csv_ex2.png "op_summary_-csv示例二")
 
-    上图示例中算子输入的shape为（8192，8192），数据类型为float。由此可以计算出总共需要搬运的数据量，继而通过[理论参数](#section142521157183920)中介绍的搬运流水理论耗时计算方法计算出理论值为sizeof\(float\) \* \(8192 \* 8192\) / 0.8TB/s ≈ 335.5us （按照1TB =10<sup>12</sup>Byte来计算，不同的AI处理器其理论带宽有差异），与实际性能数据aiv\_mte2\_time相符，可以判断该算子基本是一个搬运MTE2 bound（达到上限）的算子。本示例中总体执行时间Duration为350us，和MTE2的实际耗时持平，说明该算子已经调优完成。如果MTE2耗时和总体执行时间有较大差距，那么下一步优化方向主要是[流水优化](../simd_operator_optimization/pipeline_scheduling/pipeline_scheduling.md)结合[Tiling优化](../simd_operator_optimization/tiling_strategy/tiling_strategy.md)，使得其他的流水尽量隐藏在MTE2的流水中，可参考[方法三、查看仿真流水图分析各条流水的情况](#li169522115204)进行进一步分析。
+    上图示例二中算子输入的shape为（8192，8192），数据类型为float。本示例独立假设GM理论带宽为0.8TB/s，与示例一使用的1.8TB/s不同。由此可以计算出总共需要搬运的数据量，继而通过[理论参数](#section142521157183920)中介绍的搬运流水理论耗时计算方法计算出理论值为sizeof\(float\) \* \(8192 \* 8192\) / 0.8TB/s ≈ 335.5us （按照1TB =10<sup>12</sup>Byte来计算），与实际性能数据aiv\_mte2\_time相符，在该带宽假设下，可以判断该算子基本是一个搬运MTE2 bound（接近带宽上限）的算子。本示例中总体执行时间Duration为350us，和MTE2的实际耗时持平，说明该算子已经调优完成。如果MTE2耗时和总体执行时间有较大差距，那么下一步优化方向主要是[流水优化](../simd_operator_optimization/pipeline_scheduling/pipeline_scheduling.md)结合[Tiling优化](../simd_operator_optimization/tiling_strategy/tiling_strategy.md)，使得其他的流水尽量隐藏在MTE2的流水中，可参考[方法三、查看仿真流水图分析各条流水的情况](#li169522115204)进行进一步分析。
 
 -   **方法二：通过上板Profiling分析Tiling情况**
 

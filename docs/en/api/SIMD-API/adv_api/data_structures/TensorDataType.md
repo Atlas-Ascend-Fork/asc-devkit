@@ -6,4 +6,4 @@
 
 `AscendC::TensorDataType` is a type alias of `ge::DataType`, used to describe the Tensor data type used by the Host-side Tiling API of the high-level API.
 
-For details, see [ge::DataType](https://gitcode.com/cann/metadef/blob/master/docs/zh/api/ge_namespace/DataType.md).
+For details, see [ge::DataType](https://gitcode.com/cann/metadef/blob/master/docs/en/api/ge_namespace/DataType.md).
