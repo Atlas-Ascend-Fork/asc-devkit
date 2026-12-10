@@ -82,7 +82,7 @@ HcclResult InsTempAllGatherNHRDPU::KernelRun(
 
     u32 sendMsgId = 0;
     const int32_t sendRet = HcommSendRequest(
-        reinterpret_cast<uint64_t>(templateResource.npu2DpuShmemPtr), param.algTag,
+        static_cast<uint64_t>(reinterpret_cast<uintptr_t>(templateResource.npu2DpuShmemPtr)), param.algTag,
         static_cast<void*>(dpuRunInfoSeqData.data()), dpuRunInfoSeqData.size(), &sendMsgId);
     if (sendRet != 0) {
         HCCL_ERROR(
@@ -95,8 +95,8 @@ HcclResult InsTempAllGatherNHRDPU::KernelRun(
     // 等待DPU数据传输，然后回写结果回来
     void* recvData = nullptr;
     u32 recvMsgId = 0;
-    const int32_t waitRet =
-        HcommWaitResponse(reinterpret_cast<uint64_t>(templateResource.dpu2NpuShmemPtr), recvData, 0, &recvMsgId);
+    const int32_t waitRet = HcommWaitResponse(
+        static_cast<uint64_t>(reinterpret_cast<uintptr_t>(templateResource.dpu2NpuShmemPtr)), recvData, 0, &recvMsgId);
     if (waitRet != 0) {
         HCCL_ERROR("HcommWaitResponse failed, sendMsgId[%u], ret[%d].", sendMsgId, waitRet);
         return HCCL_E_INTERNAL;
