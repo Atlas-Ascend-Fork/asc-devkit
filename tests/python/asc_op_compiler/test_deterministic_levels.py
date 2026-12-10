@@ -774,7 +774,11 @@ class DeterministicLevelsTest(unittest.TestCase):
         ns = {"OpcOptions": constants.OpcOptions, "copy": copy}
         exec(compile(ast.Module(body=[cls], type_ignores=[]), "auto_split", "exec"), ns)
         compiler = ns["OpCompilation"]()
-        op = {"bin_filename": "Add", "inputs": [{"dtype": "float32"}, {"dtype": "int32"}], "outputs": []}
+        op = {
+            "bin_filename": "Add",
+            "inputs": [{"dtype": "float32", "format": "ND"}, {"dtype": "int32", "format": "ND"}],
+            "outputs": [],
+        }
         # Partial overlap keeps the batch (the unbound int32 input must not
         # suppress a legal product); only a fully disjoint domain is skipped,
         # and unbounded / missing domain info falls back to legacy behavior.

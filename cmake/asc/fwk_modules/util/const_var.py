@@ -63,8 +63,16 @@ while true; do
 done
 """
 CHK_CMD = """
-if ! test -f $2/{res_file} ; then
-  echo "$2/{res_file} not generated!"
+bin_path="$2/"{bin_file}
+artifact_found=false
+for object_file in "$bin_path.o" "${{bin_path}}"_level*.o; do
+  if [ -f "$object_file" ] && [ -f "${{object_file%.o}}.json" ]; then
+    artifact_found=true
+    break
+  fi
+done
+if [ "$artifact_found" = false ]; then
+  echo "No matching .o/.json pair generated for $bin_path"
   exit 1
 fi
 """
