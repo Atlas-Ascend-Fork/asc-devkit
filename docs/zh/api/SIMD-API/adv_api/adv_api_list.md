@@ -168,12 +168,6 @@
 | --- | --- |
 | [Matmul](cube_compute/Matmul_Kernel/Matmul_Kernel.md) | Matmul矩阵乘法的运算。 |
 
-## HCCL通信类
-
-| 接口名 | 功能描述 |
-| --- | --- |
-| [HCCL通信类](HCCL_communication/HCCL_communication.md) | 在AI Core侧编排集合通信任务。 |
-
 ## 卷积计算
 
 | 接口名 | 功能描述 |
