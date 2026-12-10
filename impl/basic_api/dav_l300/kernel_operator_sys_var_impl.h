@@ -22,6 +22,8 @@
 #ifndef ASCENDC_MODULE_OPERATOR_SYS_VAR_IMPL_H
 #define ASCENDC_MODULE_OPERATOR_SYS_VAR_IMPL_H
 
+#include "../kernel_log.h"
+
 namespace AscendC {
 __aicore__ inline int64_t GetSubBlockIdxImpl() { return 0; }
 
@@ -39,37 +41,37 @@ __aicore__ inline int64_t GetSubBlockNumImpl() { return 1; }
 
 __aicore__ inline int64_t GetPhyCoreIDImpl()
 {
-    ASCENDC_ASSERT((false), "unsupported GetPhyCoreID!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported GetPhyCoreID!"); });
     return 0;
 }
 
 __aicore__ inline int64_t GetDataMainBaseImpl()
 {
-    ASCENDC_ASSERT((false), "unsupported GetDataMainBase!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported GetDataMainBase!"); });
     return 0;
 }
 
 __aicore__ inline int64_t GetDataSizeImpl()
 {
-    ASCENDC_ASSERT((false), "unsupported GetDataSize!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported GetDataSize!"); });
     return 0;
 }
 
 __aicore__ inline int64_t GetDataLocalBaseImpl()
 {
-    ASCENDC_ASSERT((false), "unsupported GetDataLocalBase!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported GetDataLocalBase!"); });
     return 0;
 }
 
 __aicore__ inline int64_t GetL2VirtualAddressImpl()
 {
-    ASCENDC_ASSERT((false), "unsupported GetL2VirtualAddress!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported GetL2VirtualAddress!"); });
     return 0;
 }
 
 __aicore__ inline int64_t GetParameterBaseAddrImpl()
 {
-    ASCENDC_ASSERT((false), "unsupported GetParameterBaseAddr!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported GetParameterBaseAddr!"); });
     return 0;
 }
 
@@ -125,18 +127,18 @@ __aicore__ inline void ClearSprImpl()
 
 __aicore__ inline int64_t GetSystemVirtualBaseImpl()
 {
-    ASCENDC_ASSERT((false), "unsupported GetSystemVirtualBase!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported GetSystemVirtualBase!"); });
     return 0;
 }
 
 __aicore__ inline void SetPcieRDCtrlImpl(bool isSetPcie, uint8_t maxBurstLen)
 {
-    ASCENDC_ASSERT((false), "unsupported SetPcieRDCtrl!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported SetPcieRDCtrl!"); });
 }
 
 __aicore__ inline void SetPcieWRCtrlImpl(bool isSetPcie, uint8_t maxBurstLen)
 {
-    ASCENDC_ASSERT((false), "unsupported SetPcieWRCtrl!");
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "unsupported SetPcieWRCtrl!"); });
 }
 
 __aicore__ inline void TrapImpl() { trap(); }

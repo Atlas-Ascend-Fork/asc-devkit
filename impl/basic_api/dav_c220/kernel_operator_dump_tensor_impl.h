@@ -66,7 +66,10 @@ __aicore__ inline void DumpTensorLocal2GMImpl(
         const Hardware position = GetPhyType(static_cast<TPosition>(src.GetPosition()));
 #ifdef ASCENDC_DUMP
         if constexpr (GetTensorDataType<T>() == Internal::DumpTensorDataType::ACL_MAX) {
-            ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "dump tensor does not support this data type\n"); });
+            ASCENDC_ASSERT((false), {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "dump tensor does not support this data type, detail: %s\n", __PRETTY_FUNCTION__);
+            });
             return;
         }
 #endif
