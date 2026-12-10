@@ -155,8 +155,32 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
                 "[AlltoAllVAutoSelector][%s] algo[%s] not registered, not supported.", __func__, selectAlgName.c_str());
             return SelectorStatus::NOT_MATCH;
         }
-        HCCL_WARNING("[Algo][AlltoAllVAutoSelector] clos is not supported for ccu_schedule mode.");
-        return SelectorStatus::NOT_MATCH;
+        // 多 server 纯 CLOS（多级）：L0 由多个 CLOS 实例构成（topoInstNum!=1 落到
+        // CalcLevel0TopoShape 的默认 CLOS 兜底），L1 为覆盖全域的跨框 CLOS 实例，
+        // 故 topoLevelNums>1 与 level0Topo==CLOS 并存。
+        // 该形态下每层都覆盖全域，通信只取 netLayer0（与模板一致：SoleMesh 的纯 CLOS 分支
+        // 走 CalcChannelRequestMesh1DOnDie，其 `netLayer != 0 continue` 只取 L0 链路），
+        // 因此选单 kernel 的 SoleMesh 而非 MultiLink（后者按双 die 建两次链，本形态用不上）。
+        // 与单层纯 CLOS 分支同门：rank 上界 CCU_CLOS_MAX_RANK_SIZE、非 pcieMix、非 INT8。
+        if (opParam.all2AllVDataDes.sendType == HcclDataType::HCCL_DATA_TYPE_INT8) {
+            HCCL_WARNING("[Algo][AlltoAllVAutoSelector] int8 is not supported yet for ccu_schedule mode.");
+            return SelectorStatus::NOT_MATCH;
+        }
+        if (topoInfo->userRankSize > CCU_CLOS_MAX_RANK_SIZE) {
+            HCCL_WARNING(
+                "[AlltoAllVAutoSelector][%s] rankSize[%u] exceeds CCU_CLOS_MAX_RANK_SIZE[%u] in multi-level clos.",
+                __func__, topoInfo->userRankSize, CCU_CLOS_MAX_RANK_SIZE);
+            return SelectorStatus::NOT_MATCH;
+        }
+        if (topoInfo->level0PcieMix) {
+            HCCL_WARNING(
+                "[AlltoAllVAutoSelector][%s] pcie mixed multi-level clos is not supported for ccu schedule mode.",
+                __func__);
+            return SelectorStatus::NOT_MATCH;
+        }
+        selectAlgName = "CcuSchedAllToAllVSoleMesh";
+        HCCL_INFO("[AlltoAllVAutoSelector][%s] Algo match[%s].", __func__, selectAlgName.c_str());
+        return SelectorStatus::MATCH;
     }
     if (topoInfo->level0Topo == Level0Shape::MESH_1D) {
         if (topoInfo->level0MeshType == Level0MeshType::TWO_DIE_REGULAR) {

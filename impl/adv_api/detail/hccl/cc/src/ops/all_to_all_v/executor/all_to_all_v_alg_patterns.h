@@ -82,6 +82,16 @@ static const TopoPattern kCcuSchedAllToAllSoleMeshPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({0, 16}),
     TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS).SetLevel2UbRtp(Tri::No).SetRankSize({0, 64}),
+    // 多 server 纯 CLOS（多级）：level0Topo==CLOS 且 topoLevelNums==2。每层均覆盖全域，
+    // 模板只取 netLayer0（CalcChannelRequestMesh1DOnDie 的 netLayer!=0 continue）。
+    // 层数上界 2 与执行器 TopoMatch1D 的 [1,2] 契约、selector 的 >=3 前置拒绝三者同口径。
+    // pcieMix=No 与 selector 该分支的前置拒绝同口径（保持 selector/pattern 差分等价）
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetRankSize({0, 64}),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -90,7 +100,7 @@ static const TopoPattern kCcuSchedAllToAllSoleMeshPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({0, 16}),
 };
-constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH = 4;
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH = 5;
 static_assert(
     sizeof(kCcuSchedAllToAllSoleMeshPatterns) / sizeof(TopoPattern) == PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH,
     "A2A CcuSoleMesh count drift");
@@ -488,6 +498,17 @@ static const TopoPattern kCcuSchedAllToAllVSoleMeshPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({0, 16}),
     TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS).SetLevel2UbRtp(Tri::No).SetRankSize({0, 64}),
+    // 多 server 纯 CLOS（多级）：level0Topo==CLOS 且 topoLevelNums==2。每层均覆盖全域，
+    // 模板只取 netLayer0（CalcChannelRequestMesh1DOnDie 的 netLayer!=0 continue）。
+    // 层数上界 2 与执行器 TopoMatch1D 的 [1,2] 契约、selector 的 >=3 前置拒绝三者同口径。
+    // pcieMix=No 与 selector 该分支的前置拒绝同口径；dtype 剔 INT8 与 selector int8 门同口径
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetRankSize({0, 64})
+        .SetDtypeMask(kDtypeMaskExceptInt8),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -496,7 +517,7 @@ static const TopoPattern kCcuSchedAllToAllVSoleMeshPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetRankSize({0, 16}),
 };
-constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_V_SOLE_MESH = 8;
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_V_SOLE_MESH = 9;
 static_assert(
     sizeof(kCcuSchedAllToAllVSoleMeshPatterns) / sizeof(TopoPattern) == PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_V_SOLE_MESH,
     "A2AV CcuSoleMesh count drift");

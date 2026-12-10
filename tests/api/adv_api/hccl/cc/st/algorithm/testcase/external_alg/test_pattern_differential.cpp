@@ -1100,7 +1100,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshPatterns, 3);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshConcurrentPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshUBXPatterns, 3);
-    EXPECT_PATTERN_COUNT(kCcuSchedAllToAllSoleMeshPatterns, 4);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllToAllSoleMeshPatterns, 5);
     EXPECT_PATTERN_COUNT(kCcuSchedAllToAllSoleMeshConcurrentPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedAllToAllMesh1DMultiJettyPatterns, 3);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllVSolePairwisePatterns, 8);
@@ -1109,7 +1109,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kAicpuAllToAllVSoleMeshConcurrentPatterns, 1);
 #endif
     EXPECT_PATTERN_COUNT(kAicpuAllToAllVSoleMeshMultiJettyPatterns, 2);
-    EXPECT_PATTERN_COUNT(kCcuSchedAllToAllVSoleMeshPatterns, 8);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllToAllVSoleMeshPatterns, 9);
     EXPECT_PATTERN_COUNT(kCcuHalfAll2AllVMesh1DPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshSingleChannelPatterns, 2);
 }
@@ -1342,6 +1342,53 @@ TEST(PatternDifferential, OneLevelClosAndA2AFaces)
         HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, ubxPcieConn, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·pcc·CCU");
     ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_HALF_ALLTOALLV, AlgEngine::CCU, flat8, 400ULL, HCCL_DATA_TYPE_FP16, "half·flat8·CCU");
+}
+
+// 多 server 纯 CLOS（多级）：level0Topo==CLOS 且 topoLevelNums>1，与单层 CLOS 同构但跨层。
+// selector 两侧（A2A SelectMultiLevelAlgo:75 / A2AV SelectCcuScheduleAlgo:157）放行到单 kernel 的
+// SoleMesh（非 MultiLink——该形态每层都覆盖全域，模板 OnDie 建链只取 netLayer0，不需要双 die 双链）。
+// 覆盖：rank 上界（64 内命中、65 溢出拒绝）、pcieMix 拒绝、A2AV 的 int8 拒绝三条 selector 门，
+// 每点与 pattern 对拍，保证"selector 选谁 = pattern 命中谁"。
+TEST(PatternDifferential, MultiLevelClosA2ASoleMesh)
+{
+    const TopoInfoWithNetLayerDetails clos2 = MakeMultiLevelClosTopo(32U, 2U);
+    TopoInfoWithNetLayerDetails clos2Pcie = clos2;
+    clos2Pcie.level0PcieMix = true;
+    const TopoInfoWithNetLayerDetails clos2R64 = MakeMultiLevelClosTopo(64U, 2U);
+    const TopoInfoWithNetLayerDetails clos2R65 = MakeMultiLevelClosTopo(65U, 2U);
+    const TopoInfoWithNetLayerDetails clos3 = MakeMultiLevelClosTopo(32U, 3U);
+
+    // A2A·CCU：两层 CLOS 命中 SoleMesh；pcieMix 拒绝（两侧都空）
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALL, AlgEngine::CCU, clos2, 400ULL, HCCL_DATA_TYPE_FP16, "a2a·clos2·CCU");
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALL, AlgEngine::CCU, clos2Pcie, 400ULL, HCCL_DATA_TYPE_FP16, "a2a·clos2pcie·CCU");
+    // rank 上界 64：=64 命中、=65 溢出后两个 selector 门与 pattern 的 SetRankSize 同口径拒绝
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALL, AlgEngine::CCU, clos2R64, 400ULL, HCCL_DATA_TYPE_FP16, "a2a·clos2r64·CCU");
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALL, AlgEngine::CCU, clos2R65, 400ULL, HCCL_DATA_TYPE_FP16, "a2a·clos2r65·CCU");
+    // 三层 CLOS：CCU 入口 topoLevelNums>=3 前置拒绝（与 pattern 的 SetLevel 上界 kMaxU32 不冲突，
+    // 因为 selector 先返回 NOT_MATCH，pattern 侧该点上只剩 AICPU 族，差分仍应相等）
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALL, AlgEngine::CCU, clos3, 400ULL, HCCL_DATA_TYPE_FP16, "a2a·clos3·CCU");
+    // AICPU 对照点：同形态两引擎口径一致（均落 SoleMesh）
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALL, AlgEngine::AICPU, clos2, 400ULL, HCCL_DATA_TYPE_FP16, "a2a·clos2·AICPU");
+
+    // A2AV·CCU：两层 CLOS 命中 SoleMesh；int8 拒绝；pcieMix 拒绝；rank 上界
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·clos2·CCU");
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2, 400ULL, HCCL_DATA_TYPE_INT8, "a2av·clos2i8·CCU");
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2Pcie, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·clos2pcie·CCU");
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2R64, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·clos2r64·CCU");
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2R65, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·clos2r65·CCU");
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::AICPU, clos2, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·clos2·AICPU");
 }
 
 // ---- 分派表完备性 ----
