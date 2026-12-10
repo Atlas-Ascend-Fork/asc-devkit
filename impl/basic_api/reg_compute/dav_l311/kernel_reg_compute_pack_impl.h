@@ -19,7 +19,6 @@
                 "Functions or variables defined in this file may be removed in the future. " \
                 "Please use #include \"reg_compute/kernel_reg_compute_pack_intf.h\" "        \
                 "and use public functions or variables defined in interface header files.")
-
 #define __ASCENDC_INCLUDE_INTERNAL_HEADERS__
 #define __UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_REG_COMPUTE_PACK_IMPL__
 #endif
