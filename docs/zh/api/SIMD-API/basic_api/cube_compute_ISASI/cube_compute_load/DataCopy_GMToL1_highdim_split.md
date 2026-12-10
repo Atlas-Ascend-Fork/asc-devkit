@@ -52,6 +52,15 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyParams& repeatParams)
 ```
 
+<!-- npu="950" id20 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const DataCopyParams& repeatParams)
+```
+<!-- end id20 -->
+
 注：对于连续搬运场景，推荐使用[DataCopy（GMToL1连续数据搬运）](DataCopy_GMToL1_continuous.md)。
 
 ## 参数说明<a id="zh-cn_topic_0000002566658905_section16128134420472"></a>
@@ -66,8 +75,8 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1），目的地址需要32字节对齐。 |
-| src | 输入 | 源操作数，类型为GlobalTensor，存储位置为Global Memory，源地址需要1字节对齐。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1），目的地址需要32字节对齐。<!-- npu="950" id21 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id21 --> |
+| src | 输入 | 源操作数，类型为GlobalTensor，存储位置为Global Memory，源地址需要1字节对齐。<!-- npu="950" id22 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id22 --> |
 | repeatParams | 输入 | 搬运参数，类型为DataCopyParams。通过该参数可以配置搬运的数据块个数、长度、地址间隔等信息，同时支持非连续和连续搬运。<br>DataCopyParams参数说明请参考[表3](#zh-cn_topic_0000002566658905_table144203616291)。 |
 
 **表3** DataCopyParams结构体参数定义<a id="zh-cn_topic_0000002566658905_table144203616291"></a>

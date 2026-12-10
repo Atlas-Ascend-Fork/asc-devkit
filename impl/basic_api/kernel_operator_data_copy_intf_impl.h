@@ -2460,6 +2460,60 @@ __aicore__ inline __inout_pipe__(MTE2) void DataCopyPad(
 }
 
 #endif
+// L1 -> BiasTable dtype selection for the pointer DataCopy overload.
+template <typename T, typename U>
+__aicore__ inline void DataCopyL12BTByDtype(uint64_t dst, __cbuf__ U* src, const DataCopyParams& repeatParams)
+{
+    using PrimDstType = PrimT<T>;
+    using PrimSrcType = PrimT<U>;
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
+                              (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5102 || __NPU_ARCH__ == 5162)
+    if constexpr (
+        Std::is_same<PrimDstType, int32_t>::value &&
+            (Std::is_same<PrimSrcType, half>::value || Std::is_same<PrimSrcType, bfloat16_t>::value ||
+             Std::is_same<PrimSrcType, float>::value) ||
+        Std::is_same<PrimSrcType, int16_t>::value) {
+        DataCopyL12BTImpl(dst, (__cbuf__ PrimSrcType*)src, (uint16_t)2, repeatParams);
+        return;
+    }
+#endif
+    if constexpr (Std::is_same<PrimSrcType, bfloat16_t>::value && (!Std::is_same<PrimDstType, float>::value)) {
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR, "unsupported case where src dtype is bfloat16, dst dtype is not float on current device");
+        });
+    } else if constexpr (
+        Std::is_same<PrimDstType, PrimSrcType>::value ||
+        (Std::is_same<PrimSrcType, bfloat16_t>::value && Std::is_same<PrimDstType, float>::value)) {
+#else
+#if defined(__NPU_ARCH__) && \
+    ((__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
+    if constexpr (
+        Std::is_same<PrimDstType, int32_t>::value &&
+        (Std::is_same<PrimSrcType, half>::value || Std::is_same<PrimSrcType, float>::value ||
+         Std::is_same<PrimSrcType, int32_t>::value)) {
+        DataCopyL12BTImpl(
+            dst, (__cbuf__ PrimSrcType*)src,
+            static_cast<uint16_t>(Std::is_same<PrimDstType, PrimSrcType>::value ? 0 : 2), repeatParams);
+    } else if constexpr (Std::is_same<PrimDstType, PrimSrcType>::value) {
+#else
+    if constexpr (Std::is_same<PrimDstType, PrimSrcType>::value) {
+#endif
+#endif
+        DataCopyL12BTImpl(dst, (__cbuf__ PrimSrcType*)src, static_cast<uint16_t>(0), repeatParams);
+    } else if constexpr (Std::is_same<PrimDstType, float>::value && Std::is_same<PrimSrcType, half>::value) {
+        DataCopyL12BTImpl(dst, (__cbuf__ half*)src, static_cast<uint16_t>(1), repeatParams);
+    } else {
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "Failed to check dtype in DataCopy from L1 Buffer(C1) to BiasTable Buffer(C2), "
+                              "current api support dtype combination is U = T or src: half, dst: float.");
+        });
+    }
+}
+
+#include "kernel_operator_data_copy_ptr_impl.h"
 } // namespace AscendC
 #endif // ASCENDC_MODULE_OPERATOR_VEC_VCONV_INTERFACE_IMPL_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_OPERATOR_DATA_COPY_INTF_IMPL_H__)

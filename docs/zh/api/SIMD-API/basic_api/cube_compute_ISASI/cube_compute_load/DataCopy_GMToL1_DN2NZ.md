@@ -60,6 +60,15 @@ template <typename T, bool enableSmallC0 = false>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Dn2NzParams& intriParams);
 ```
 
+<!-- npu="950" id13 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, bool enableSmallC0 = false>
+__aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Dn2NzParams& intriParams)
+```
+<!-- end id13 -->
+
 ## 参数说明<a id="section622mcpsimp"></a>
 
 **表1** 模板参数说明
@@ -73,8 +82,8 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1）。 |
-| src | 输入 | 源操作数，类型为GlobalTensor。<br>[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)支持的L2 Cache控制模式如下：CacheMode::CACHE_MODE_DISABLE、CacheMode::CACHE_MODE_NORMAL。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1）。<!-- npu="950" id14 -->硬件指针入参时，dst为__cbuf__ T*。<!-- end id14 --> |
+| src | 输入 | 源操作数，类型为GlobalTensor。<br>[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)支持的L2 Cache控制模式如下：CacheMode::CACHE_MODE_DISABLE、CacheMode::CACHE_MODE_NORMAL。<!-- npu="950" id15 -->L2 Cache控制模式仅针对GlobalTensor入参，不支持硬件指针__gm__ T*入参。硬件指针入参时，src为__gm__ T*。<!-- end id15 --> |
 | intriParams | 输入 | 搬运参数，Dn2NzParams类型，具体参数说明请参考[表3](#table9182515919)。 |
 
 **表3** Dn2NzParams结构体参数定义<a id="table9182515919"></a>

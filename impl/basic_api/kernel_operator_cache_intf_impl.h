@@ -22,6 +22,7 @@
 #define ASCENDC_MODULE_OPERATOR_CACHE_INTERFACE_IMPL_H
 
 #include "../../include/basic_api/kernel_tensor.h"
+#include "kernel_operator_ptr_utils.h"
 #include "kernel_reg.h"
 
 #if __NPU_ARCH__ == 1001
@@ -67,6 +68,15 @@ __aicore__ inline void DataCachePreload(const GlobalTensor<uint64_t>& src, const
 #endif
 }
 
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+template <typename T>
+__aicore__ inline void DataCachePreload(__gm__ uint64_t* src, const T cacheOffset)
+{
+    DataCachePreloadImpl(src, cacheOffset);
+}
+#endif
+
 template <typename T>
 __aicore__ inline void MultiDataCachelinePreload(const GlobalTensor<T>& src, const uint32_t cachelineNum)
 {
@@ -86,11 +96,27 @@ __aicore__ inline void DataCacheCleanAndInvalid(const GlobalTensor<T>& dst)
     DcciGMImpl<T, entireType, dcciDst>(const_cast<__gm__ T*>(dst.GetPhyAddr()));
 }
 
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, CacheLine entireType, DcciDst dcciDst>
+__aicore__ inline void DataCacheCleanAndInvalid(__gm__ T* dst)
+{
+    DcciGMImpl<T, entireType, dcciDst>((__gm__ T*)GetUnderlyingPtr(dst));
+}
+#endif
+
 template <typename T, CacheLine entireType, DcciDst dcciDst>
 __aicore__ inline void DataCacheCleanAndInvalid(const LocalTensor<T>& dst)
 {
     DcciUBImpl<T, entireType, dcciDst>((__ubuf__ T*)dst.GetPhyAddr());
 }
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, CacheLine entireType, DcciDst dcciDst>
+__aicore__ inline void DataCacheCleanAndInvalid(__ubuf__ T* dst)
+{
+    DcciUBImpl<T, entireType, dcciDst>((__ubuf__ T*)GetUnderlyingPtr(dst));
+}
+#endif
 #endif
 
 #if defined(__NPU_ARCH__) &&                                                                                 \
@@ -103,6 +129,14 @@ __aicore__ inline void DataCacheCleanAndInvalid(const GlobalTensor<T>& dst)
 {
     DcciGMImpl<T, entireType>(const_cast<__gm__ T*>(dst.GetPhyAddr()));
 }
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, CacheLine entireType>
+__aicore__ inline void DataCacheCleanAndInvalid(__gm__ T* dst)
+{
+    DcciGMImpl<T, entireType>((__gm__ T*)GetUnderlyingPtr(dst));
+}
+#endif
 #endif
 
 template <UnitSize size>

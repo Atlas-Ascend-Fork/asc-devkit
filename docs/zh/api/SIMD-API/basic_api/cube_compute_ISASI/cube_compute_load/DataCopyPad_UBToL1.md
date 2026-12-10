@@ -41,6 +41,15 @@
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const Nd2NzParams& nd2nzParams)
     ```
 
+    <!-- npu="950" id12 -->
+    以下接口仅支持Ascend 950PR&950DT系列产品。
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams, const Nd2NzParams& nd2nzParams)
+    ```
+    <!-- end id12 -->
+
 ## 参数说明<a name="section622mcpsimp"></a>
 
 **表1** 模板参数说明
@@ -57,8 +66,8 @@
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。 |
-| src | 输入 | 源操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。<!-- npu="950" id13 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id13 --> |
+| src | 输入 | 源操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。<!-- npu="950" id14 -->硬件指针入参时，src为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id14 --> |
 | dataCopyParams | 输入 | 搬运参数。<br>&nbsp;&nbsp;&bull; DataCopyExtParams类型，具体参数说明请参考[表4](#table10572141063919)。 |
 | nd2nzParams | 输入 | 从UB->L1 Buffer（VECIN/VECOUT->TSCM）进行数据搬运时，可以进行ND到NZ的数据格式转换。nd2nzParams是用于控制数据格式转换的参数，Nd2NzParams类型，具体参数请参考[DataCopy（UBToL1随路转换-ND2NZ搬运）](DataCopy_UBToL1_ND2NZ.md)中的介绍。<br>**注意：本接口Nd2NzParams的ndNum仅支持设置为1**。 |
 

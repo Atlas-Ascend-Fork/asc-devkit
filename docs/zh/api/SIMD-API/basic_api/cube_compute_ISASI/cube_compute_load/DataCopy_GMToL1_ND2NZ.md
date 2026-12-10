@@ -60,6 +60,15 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
 ```
 
+<!-- npu="950" id22 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
+```
+<!-- end id22 -->
+
 <!-- npu="950" id10 -->
 特别针对Ascend 950PR&950DT系列产品，函数原型请参考如下：
 
@@ -67,6 +76,15 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>
 template <typename T, bool enableSmallC0 = false>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
 ```
+
+<!-- npu="950" id23 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, bool enableSmallC0 = false>
+__aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
+```
+<!-- end id23 -->
 <!-- end id10 -->
 
 ## 参数说明<a id="zh-cn_topic_0000002566538879_section16128134420472"></a>
@@ -90,8 +108,8 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1），目的地址需要32字节对齐。 |
-| src | 输入 | 源操作数，类型为GlobalTensor，存储位置为Global Memory，源地址需要1字节对齐。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1），目的地址需要32字节对齐。<!-- npu="950" id24 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id24 --> |
+| src | 输入 | 源操作数，类型为GlobalTensor，存储位置为Global Memory，源地址需要1字节对齐。<!-- npu="950" id25 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id25 --> |
 | intriParams | 输入 | ND2NZ搬运参数，类型为Nd2NzParams。<br>Nd2NzParams参数说明请参考[表4](#zh-cn_topic_0000002566538879_table144203616291)。 |
 
 **表3** Nd2NzParams结构体参数定义<a id="zh-cn_topic_0000002566538879_table144203616291"></a>

@@ -42,6 +42,15 @@ template <typename T, PaddingMode mode = PaddingMode::Normal>
 __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
 ```
 
+<!-- npu="950" id8 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, PaddingMode mode = PaddingMode::Normal>
+__aicore__ inline void DataCopyPad(__cbuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
+```
+<!-- end id8 -->
+
 ## 参数说明<a name="section622mcpsimp"></a>
 
 **表 1** 模板参数说明
@@ -59,8 +68,8 @@ __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。 |
-| src | 输入 | 源操作数，类型为GlobalTensor。<br>GlobalTensor的起始地址需要保证1字节对齐。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。<!-- npu="950" id9 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id9 --> |
+| src | 输入 | 源操作数，类型为GlobalTensor。<br>GlobalTensor的起始地址需要保证1字节对齐。<!-- npu="950" id10 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id10 --> |
 | dataCopyParams | 输入 | 搬运参数。<br>&nbsp;&nbsp;&bull; DataCopyExtParams类型，具体参数说明请参考[表4](#table10572141063919)。 |
 | padParams | 输入 | 从Global Memory搬运数据至Local Memory时，可以根据开发者需要，在搬运数据左边或右边填充数据。padParams是用于控制数据填充过程的参数。<br>&nbsp;&nbsp;&bull; DataCopyPadExtParams类型，具体参数请参考[表6](#table844881954715)。 |
 
