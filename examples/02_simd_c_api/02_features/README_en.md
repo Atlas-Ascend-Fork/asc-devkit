@@ -11,3 +11,4 @@ This directory contains data movement and performance optimization samples imple
 | [00_data_movement](./00_data_movement) | Demonstrates data movement features and optimization methods. |
 | [01_reg_vector_compute](./01_reg_vector_compute) | Demonstrates Vector computation optimization methods based on Reg programming interfaces. |
 | [02_matrix_compute](./02_matrix_compute) | Demonstrates optimization methods for Cube matrix computation. |
+| [03_tiling_selector](./03_tiling_selector) | Demonstrates host tiling selection and Vector computation using the C API. |

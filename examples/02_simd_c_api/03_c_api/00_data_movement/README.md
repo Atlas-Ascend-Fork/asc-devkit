@@ -15,4 +15,6 @@
 | [data_copy_ub2l1](./data_copy_ub2l1) | 本样例展示通过asc_copy_ub2l1将矩阵数据从UB（Unified Buffer）搬运到L1（L1 Buffer），包含非对齐shape下的UB->L1矩阵乘场景，以及GM->UB->L1 Buffer->UB->GM双向数据通路场景。 | Ascend 950PR&950DT系列产品 |
 | [reg_load_gather](./reg_load_gather) | 本样例演示离散数据搬入的过程，包含按元素索引的`asc_gather`和按数据块（DataBlock）索引的`asc_gather_datablock`两种场景。 | Ascend 950PR&950DT系列产品 |
 | [reg_load_store_align](./reg_load_store_align) | 本样例展示使用Reg矢量计算接口实现UB（Unified Buffer）与矢量数据寄存器之间的连续和非连续的对齐数据搬运。 | Ascend 950PR&950DT系列产品 |
+| [reg_load_store_unalign](./reg_load_store_unalign) | 本样例使用C API演示单核非对齐搬运和多核DataBlock最大值归约。 | Ascend 950PR&950DT系列产品 |
 | [reg_load_store_mask](./reg_load_store_mask) | 本样例展示使用Reg矢量计算接口实现UB（Unified Buffer）与掩码寄存器之间的加载和存储，以及基于掩码寄存器进行数据选择的操作。 | Ascend 950PR&950DT系列产品 |
+| [reg_store_scatter](./reg_store_scatter) | 本样例使用`asc_scatter`演示单核`half`倒序分散搬出。 | Ascend 950PR&950DT系列产品 |

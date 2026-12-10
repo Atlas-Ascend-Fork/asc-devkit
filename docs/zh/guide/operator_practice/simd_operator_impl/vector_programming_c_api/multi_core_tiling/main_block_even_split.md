@@ -6,7 +6,7 @@
 
 ![数据切分示意图](../../../../figures/maintile_even.png "数据切分示意图")
 
-本场景原基础API样例的完整代码请参考[场景0：主块均分](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/README.md#scenario0-main-tile-only)。样例中固定使用8个核，主块长度`mainTileLength`为3200个`half`元素，数据整体长度为256000个`half`元素。数据平均分配到8个核上处理，每个核计算32000个元素；每个核内共切分成10个主块，不涉及尾块和尾核处理。
+本场景C API样例的完整代码请参考[场景0：主块均分](../../../../../../../examples/02_simd_c_api/02_features/03_tiling_selector/00_vector_tiling_strategy/README.md#scenario0-main-tile-only)。样例中固定使用8个核，主块长度`mainTileLength`为3200个`half`元素，数据整体长度为256000个`half`元素。数据平均分配到8个核上处理，每个核计算32000个元素；每个核内共切分成10个主块，不涉及尾块和尾核处理。
 
 ## Tiling实现
 

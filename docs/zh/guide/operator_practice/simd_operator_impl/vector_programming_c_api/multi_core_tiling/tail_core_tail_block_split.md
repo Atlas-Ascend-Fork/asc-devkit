@@ -2,7 +2,7 @@
 
 该场景中，主块均分后存在剩余数据`mainTileRemainder`，剩余数据部分能以DataBlock为最小单位均匀分配到每个核，但仍有少量DataBlock无法均分（`remainingTailLength`不为0），只能继续分配给部分核。获得额外DataBlock的核为整核，其余为尾核，整核处理的数据量更多。由于`tailBlockNumEachCore`不为0，各核都分配到基础尾块；整核在尾核基础上多处理一个DataBlock。未发生尾块合并时，整核和尾核都包含尾块；若整核的尾块长度达到主块长度，则将其合并为一个主块，此时整核只包含主块，尾核仍包含尾块。数据切分后，前`formerNum`个核为整核，各处理`formerLength`个元素；其余核为尾核，各处理`tailLength`个元素。
 
-本场景原基础API样例的完整代码请参考[场景3：尾核尾块切分](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/README.md#scenario3-tail-block-tail-core)。样例中固定使用8个核，主块长度`mainTileLength`为3200个`half`元素，数据整体长度为258112个`half`元素。数据按DataBlock对齐后，前4个核各处理32272个元素，后4个核各处理32256个元素；整核包含10个主块和272个元素的尾块，尾核包含10个主块和256个元素的尾块。数据切分示意如下图所示。
+本场景C API样例的完整代码请参考[场景3：尾核尾块切分](../../../../../../../examples/02_simd_c_api/02_features/03_tiling_selector/00_vector_tiling_strategy/README.md#scenario3-tail-block-tail-core)。样例中固定使用8个核，主块长度`mainTileLength`为3200个`half`元素，数据整体长度为258112个`half`元素。数据按DataBlock对齐后，前4个核各处理32272个元素，后4个核各处理32256个元素；整核包含10个主块和272个元素的尾块，尾核包含10个主块和256个元素的尾块。数据切分示意如下图所示。
 
 **图1**  数据切分示意图    
 

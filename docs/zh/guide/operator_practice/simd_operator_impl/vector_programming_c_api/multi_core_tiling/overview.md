@@ -18,7 +18,7 @@ Ascend C核函数（Kernel）是在Device侧执行的并行函数。为了提高
 
 3. 均衡利用多核计算能力。AI处理器包含多个AI Core，应将计算均衡分配到各核上，充分发挥多核并行优势。
 
-本章基于[矢量计算多核Tiling切分策略样例](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/README.md)，以两个一维Tensor相加的Add矢量算子为例，对多核Tiling切分的典型场景进行说明。样例实现文件为[vector_tiling_strategy.asc](../../../../../../../examples/01_simd_cpp_api/02_features/02_tiling_selector/vector_tiling_strategy/vector_tiling_strategy.asc)。
+本章基于[矢量计算多核Tiling切分策略样例](../../../../../../../examples/02_simd_c_api/02_features/03_tiling_selector/00_vector_tiling_strategy/README.md)，以两个一维Tensor相加的Add矢量算子为例，对多核Tiling切分的典型场景进行说明。样例实现文件为[vector_tiling_strategy.asc](../../../../../../../examples/02_simd_c_api/02_features/03_tiling_selector/00_vector_tiling_strategy/vector_tiling_strategy.asc)。
 
 **图1**  多核Tiling示意图    
 
@@ -39,5 +39,3 @@ Ascend C核函数（Kernel）是在Device侧执行的并行函数。为了提高
 2. [尾块均分](tail_block_even_split.md)：完成主块分配后仍有剩余数据，但剩余数据能以DataBlock为最小单位均匀分配到每个核。各核处理的数据量相同，核内除主块外还存在等长尾块。
 3. [尾核切分](tail_core_split.md)：完成主块分配后仍有剩余数据，但剩余数据不足以为每个核各分配一个DataBlock，只能以DataBlock为最小单位分配给部分核。获得额外DataBlock的核为整核，其余为尾核；尾核内只包含主块。
 4. [尾核尾块切分](tail_core_tail_block_split.md)：完成主块分配后仍有剩余数据，每个核都能分配到若干DataBlock，但仍有少量DataBlock只能分配给部分核。此时既存在处理数据量更多的整核，尾核也需要处理尾块。
-
-本章保留原基础API样例的Host侧切分算法。Device侧改用C API的GM指针、UB数组和显式同步，原样例链接用于对照Tiling算法。
