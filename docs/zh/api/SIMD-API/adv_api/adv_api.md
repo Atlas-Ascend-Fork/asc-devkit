@@ -22,8 +22,6 @@
 
 -   **[张量变换](tensor_transform/tensor_transform.md)**  
 
--   **[HCCL通信类](HCCL_communication/HCCL_communication.md)**  
-
 -   **[卷积计算](convolution_compute/convolution_compute.md)**  
 
 -   **[随机函数](random_functions/random_functions.md)**  
