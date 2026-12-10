@@ -31,7 +31,6 @@
 #include "sim_world.h"
 #include "topo_model.h"
 #include "sim_common.h"
-#include "stub/cann_host_bridge_stub.h"
 #include "stub/ccu_launch_test_stub.h"
 
 namespace mc2_ops_hccl {
@@ -337,7 +336,6 @@ static void StubCleanup()
     mc2_ops_hccl::g_stubSelectorAlgName.clear();
     mc2_ops_hccl::g_stubCcuAlgResUnavailable = false;
     mc2_ops_hccl::g_stubCcuAlgResUnavailableName.clear();
-    mc2_ops_hccl::g_cannBridgeTestState = {};
     mc2_ops_hccl::g_stubAclrtMemcpyFail = false;
     mc2_ops_hccl::g_stubAclrtMemcpyCallCount = 0U;
     mc2_ops_hccl::g_stubAclrtMemcpyFailOnCall = 0U;
@@ -1073,65 +1071,9 @@ TEST_F(CcuMc2TestSuite, CcuSelectAlg_ForcedAlgFallbackToSelector)
     EXPECT_EQ(algName2, "CcuSchedAllGatherSoleMesh");
 }
 
-TEST_F(CcuMc2TestSuite, ForcedBridgeAlgorithmUsesMetadataAndV2)
+TEST_F(CcuMc2TestSuite, AutomaticAndLegacyConfigSkipForcedAlgPrecheck)
 {
     using namespace mc2_ops_hccl;
-    for (auto op : {HcclCMDType::HCCL_CMD_ALLREDUCE, HcclCMDType::HCCL_CMD_ALLTOALL, HcclCMDType::HCCL_CMD_ALLTOALLV}) {
-        for (auto engine : {COMM_ENGINE_AICPU, COMM_ENGINE_AICPU_TS}) {
-            g_cannBridgeTestState = {};
-            g_cannBridgeTestState.enabled = true;
-            OpParam param{};
-            param.opType = op;
-            param.engine = engine;
-            TopoInfoWithNetLayerDetails topo;
-            const std::string algName = "AicpuAllReduceParallelMeshNHR";
-            EXPECT_EQ(param.algName[0], '\0');
-            EXPECT_EQ(CheckForcedAlgResource(comm_, param, &topo, algName), HCCL_SUCCESS);
-            EXPECT_EQ(g_cannBridgeTestState.metadataName, algName);
-            EXPECT_EQ(g_cannBridgeTestState.legacyCalls, 0U);
-            EXPECT_EQ(g_cannBridgeTestState.v2Calls, 1U);
-            EXPECT_EQ(g_cannBridgeTestState.resourceCalls, 1U);
-        }
-    }
-}
-
-TEST_F(CcuMc2TestSuite, ForcedBridgeAlgorithmAcceptanceAndFallback)
-{
-    using namespace mc2_ops_hccl;
-    // -1 succeeds; 0/1/2 fail executor lookup, topology matching, and resource calculation.
-    for (int stage = -1; stage < 3; ++stage) {
-        g_cannBridgeTestState = {};
-        g_cannBridgeTestState.enabled = true;
-        g_cannBridgeTestState.missingExecutor = stage == 0;
-        g_cannBridgeTestState.hierarchyResult = stage == 1 ? HCCL_E_PARA : HCCL_SUCCESS;
-        g_cannBridgeTestState.resourceResult = stage == 2 ? HCCL_E_UNAVAIL : HCCL_SUCCESS;
-        Mc2CcTilingInner tiling{};
-        // 新契约：强制算法只认外部名；AICPU 引擎下用夹具注册的 (ALLREDUCE, sole[mesh]) -> InsAllReduceMesh1D
-        strcpy(tiling.algConfig, "sole[mesh]");
-        OpParam param{};
-        param.opType = HcclCMDType::HCCL_CMD_ALLREDUCE;
-        param.engine = COMM_ENGINE_AICPU_TS;
-        // resolver 定名已消费真实 (dataType, reduceType)（D20 掩码传真值）：缺省 RESERVED 会被
-        // MatchOne 值域守卫 fail-closed 拒绝；产品链 InitOpParamByTiling 恒写真值（非 reduce
-        // 恒 SUM），此处按产品形态补齐两字段
-        param.DataDes.dataType = HCCL_DATA_TYPE_FP16;
-        param.reduceType = HcclReduceOp::HCCL_REDUCE_SUM;
-        std::string algName;
-        auto topo = std::make_unique<TopoInfoWithNetLayerDetails>();
-        bool accepted = true;
-        ASSERT_EQ(TryForcedAlgAndPrepareEngine(comm_, &tiling, param, algName, topo, accepted), HCCL_SUCCESS);
-        EXPECT_EQ(accepted, stage == -1);
-        EXPECT_EQ(algName, stage == -1 ? "InsAllReduceMesh1D" : "");
-        EXPECT_EQ(param.engine, COMM_ENGINE_AICPU_TS);
-        EXPECT_EQ(g_cannBridgeTestState.lookupCalls, 1U);
-        EXPECT_EQ(g_cannBridgeTestState.resourceCalls, stage == -1 || stage == 2 ? 1U : 0U);
-    }
-}
-
-TEST_F(CcuMc2TestSuite, AutomaticAndLegacyConfigSkipForcedBridgePrecheck)
-{
-    using namespace mc2_ops_hccl;
-    g_cannBridgeTestState.enabled = true;
     for (const char* config : {"", "AllReduce=level0:doublering"}) {
         Mc2CcTilingInner tiling{};
         strcpy(tiling.algConfig, config);
@@ -1143,8 +1085,6 @@ TEST_F(CcuMc2TestSuite, AutomaticAndLegacyConfigSkipForcedBridgePrecheck)
         bool accepted = true;
         ASSERT_EQ(TryForcedAlgAndPrepareEngine(comm_, &tiling, param, algName, topo, accepted), HCCL_SUCCESS);
         EXPECT_FALSE(accepted);
-        EXPECT_EQ(g_cannBridgeTestState.lookupCalls, 0U);
-        EXPECT_EQ(g_cannBridgeTestState.v2Calls, 0U);
     }
 }
 
@@ -1236,10 +1176,9 @@ TEST_F(CcuMc2TestSuite, GetOpParam_ExternalNameResourceFallbackToSelector)
     EXPECT_STREQ(opParam.algName, "AicpuAllGatherSoleNHR");
 }
 
-TEST_F(CcuMc2TestSuite, LocalForcedAlgorithmKeepsLegacyHierarchy)
+TEST_F(CcuMc2TestSuite, LocalForcedAlgorithmCalculatesResources)
 {
     using namespace mc2_ops_hccl;
-    g_cannBridgeTestState.enabled = true;
     for (auto op : {HcclCMDType::HCCL_CMD_ALLGATHER, HcclCMDType::HCCL_CMD_REDUCE_SCATTER}) {
         OpParam param{};
         param.opType = op;
@@ -1252,8 +1191,6 @@ TEST_F(CcuMc2TestSuite, LocalForcedAlgorithmKeepsLegacyHierarchy)
     param.engine = COMM_ENGINE_CCU;
     TopoInfoWithNetLayerDetails topo;
     EXPECT_EQ(CheckForcedAlgResource(comm_, param, &topo, "ccu_algorithm"), HCCL_SUCCESS);
-    EXPECT_EQ(g_cannBridgeTestState.lookupCalls, 0U);
-    EXPECT_EQ(g_cannBridgeTestState.v2Calls, 0U);
 }
 
 TEST_F(CcuMc2TestSuite, HcclAllocComResourceByTiling_AicpuPath)

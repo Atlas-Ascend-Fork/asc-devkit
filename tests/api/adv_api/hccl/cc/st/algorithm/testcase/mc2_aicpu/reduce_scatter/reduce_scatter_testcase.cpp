@@ -19,7 +19,6 @@ namespace {
 
 // 单 die MESH_1D 小数据（分片 ≤16MB）下 RS 的 AICPU selector 选中 InsReduceScatterMesh1D
 // （reduce_scatter_auto_selector.cc SelectMeshAlgoAicpuForMesh1D:349-355；PROD/64bit 也走它 :340-341）。
-// 与 AllReduce 不同：RS 不在 UseCannBridge 劫持列表（仅 ALLTOALLV/ALLREDUCE），本地全链可测。
 AicpuStScenario MakeScenario(
     const TopoMeta& topoMeta, HcclDataType dataType, uint64_t count, HcclReduceOp reduceType = HCCL_REDUCE_SUM)
 {

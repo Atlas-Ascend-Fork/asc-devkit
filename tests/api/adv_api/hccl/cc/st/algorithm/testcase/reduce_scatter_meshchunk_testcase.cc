@@ -24,7 +24,6 @@
 #include "executor_v2_base.h"
 #include "reduce_scatter_auto_selector.h"
 #include "comm_kfc_open_kernel_adapter.h"
-#include "cann_host_bridge.h"
 #include "ops/op_common/template/aicpu/task_cache/mc2_aicpu_task_cache.h"
 
 namespace mc2_ops_hccl {
@@ -1169,7 +1168,6 @@ TEST_F(MeshChunkTest, NhrMultiLinkHostOnlyCalculatesResources)
     std::strcpy(param.algName, "AicpuReduceScatterSoleNHRMultiLink");
     param.inputPtr = param.outputPtr = nullptr;
     param.DataDes.count = 0; // MC2 host tiling has no device count.
-    EXPECT_FALSE(UseCannBridge(param));
     auto exec = CollAlgExecRegistryV2::Instance().GetAlgExec(param.opType, param.algName);
     ASSERT_NE(exec, nullptr);
     AlgHierarchyInfoForAllLevel hierarchy{};

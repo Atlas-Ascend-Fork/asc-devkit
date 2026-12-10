@@ -43,7 +43,6 @@
 #include "hccl_rank_graph_dl.h"
 #include "rt.h"
 #include "dlhcomm_function.h"
-#include "cann_host_bridge.h"
 #include "ccu/ccu_api/ccu_launch.h"
 #include "ccu_launch_dl.h"
 #include "ccu_kernel_utils.h"
@@ -449,20 +448,12 @@ HcclResult HcclExecOp(
         HCCL_ERROR("[%s] failed to fill param.algName", __func__);
         return HCCL_E_INTERNAL;
     }
-    bool useCannResCtx = UseCannBridge(param);
-
-    std::unique_ptr<InsCollAlgBase> executor = nullptr;
-    if (useCannResCtx) {
-        executor = GetAlgExecViaCann(param.opType, algName);
-    } else {
-        executor = CollAlgExecRegistryV2::Instance().GetAlgExec(param.opType, algName);
-    }
+    std::unique_ptr<InsCollAlgBase> executor = CollAlgExecRegistryV2::Instance().GetAlgExec(param.opType, algName);
     CHK_PRT_RET(
         executor.get() == nullptr, HCCL_ERROR("Fail to find executor for algName[%s]", algName.c_str()), HCCL_E_PARA);
     HCCL_INFO(
-        "[asc][AlgoExecute][HcclExecOp] executor resolved, opType[%d], algName[%s], executor[%p], "
-        "useCannResCtx[%d].",
-        param.opType, algName.c_str(), executor.get(), useCannResCtx);
+        "[asc][AlgoExecute][HcclExecOp] executor resolved, opType[%d], algName[%s], executor[%p].", param.opType,
+        algName.c_str(), executor.get());
 
     // 资源结构体
     std::unique_ptr<AlgResourceCtxSerializable> resCtxHost = std::make_unique<AlgResourceCtxSerializable>();
@@ -845,21 +836,11 @@ HcclResult CalcAlgResourceRequest(
     HCCL_INFO(
         "[asc][AlgoResource][HcclGetAlgRes] before CalcAlgHierarchyInfo, opType[%d], algTag[%s].", param.opType,
         param.algTag);
-    const bool useCannBridge = false;
-    if (useCannBridge) {
-        AlgAttrs algAttrs = executor->GetAlgoMeta(std::string(param.algName));
-        HcclResult calcHierarchyRet = executor->CalcAlgHierarchyInfoV2(topoInfo, algHierarchyInfo, algAttrs);
-        HCCL_INFO(
-            "[asc][AlgoResource][HcclGetAlgRes] after CalcAlgHierarchyInfoV2, ret[%d], levelNum[%zu].",
-            calcHierarchyRet, algHierarchyInfo.infos.size());
-        CHK_RET(calcHierarchyRet);
-    } else {
-        HcclResult calcHierarchyRet = executor->CalcAlgHierarchyInfo(comm, topoInfo, algHierarchyInfo);
-        HCCL_INFO(
-            "[asc][AlgoResource][HcclGetAlgRes] after CalcAlgHierarchyInfo, ret[%d], levelNum[%zu].", calcHierarchyRet,
-            algHierarchyInfo.infos.size());
-        CHK_RET(calcHierarchyRet);
-    }
+    HcclResult calcHierarchyRet = executor->CalcAlgHierarchyInfo(comm, topoInfo, algHierarchyInfo);
+    HCCL_INFO(
+        "[asc][AlgoResource][HcclGetAlgRes] after CalcAlgHierarchyInfo, ret[%d], levelNum[%zu].", calcHierarchyRet,
+        algHierarchyInfo.infos.size());
+    CHK_RET(calcHierarchyRet);
     // 资源计算
     HCCL_INFO(
         "[asc][AlgoResource][HcclGetAlgRes] before CalcRes, opType[%d], algTag[%s], engine[%d].", param.opType,

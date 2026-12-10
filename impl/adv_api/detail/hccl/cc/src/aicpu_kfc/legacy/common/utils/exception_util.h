@@ -22,17 +22,6 @@
         throw EXCEPTION(MSG);            \
     } while (0)
 
-#define DECTOR_TRY_CATCH(classname, expr)                                                     \
-    try {                                                                                     \
-        expr;                                                                                 \
-    } catch (HcclException & e) {                                                             \
-        HCCL_ERROR("Exception occurred: %s", e.what());                                       \
-    } catch (std::exception & e) {                                                            \
-        HCCL_ERROR("Exception occurred: %s", e.what());                                       \
-    } catch (...) {                                                                           \
-        HCCL_ERROR("Unknown error occurs when destructor object of class \"%s\"", classname); \
-    }
-
 #define TRY_CATCH_THROW(EXCEPTION, MSG, EXPR)                                        \
     do {                                                                             \
         try {                                                                        \
@@ -44,26 +33,6 @@
         } catch (...) {                                                              \
             THROW<EXCEPTION>(StringFormat("Unknown error occurs, %s", MSG.c_str())); \
         }                                                                            \
-    } while (0)
-
-#define TRY_CATCH_RETURN(expr)                                                    \
-    do {                                                                          \
-        try {                                                                     \
-            expr;                                                                 \
-        } catch (HcclException & e) {                                             \
-            HCCL_ERROR("Exception occurred: %s", e.what());                       \
-            auto backTraces = e.GetBackTraceStrings();                            \
-            std::for_each(backTraces.begin(), backTraces.end(), [](string item) { \
-                HCCL_INFO("backTraces item: %s", item.c_str());                   \
-            });                                                                   \
-            return e.GetErrorCode();                                              \
-        } catch (exception & e) {                                                 \
-            HCCL_ERROR("Exception occurred: %s", e.what());                       \
-            return HcclResult::HCCL_E_INTERNAL;                                   \
-        } catch (...) {                                                           \
-            HCCL_ERROR("Unknown error occurs!");                                  \
-            return HcclResult::HCCL_E_INTERNAL;                                   \
-        }                                                                         \
     } while (0)
 
 #define TRY_CATCH_PROCESS_THROW(EXCEPTION, EXPR, MSG, PROCESS)                             \
@@ -81,23 +50,6 @@
             PROCESS;                                                                       \
             MACRO_THROW(EXCEPTION, StringFormat("%s due to: Unknown error occurs!", MSG)); \
         }                                                                                  \
-    } while (0)
-
-#define TRY_CATCH_PRINT_ERROR(expr)                                               \
-    do {                                                                          \
-        try {                                                                     \
-            expr;                                                                 \
-        } catch (HcclException & e) {                                             \
-            HCCL_ERROR("Exception occurred: %s", e.what());                       \
-            auto backTraces = e.GetBackTraceStrings();                            \
-            std::for_each(backTraces.begin(), backTraces.end(), [](string item) { \
-                HCCL_INFO("backTraces item: %s", item.c_str());                   \
-            });                                                                   \
-        } catch (exception & e) {                                                 \
-            HCCL_ERROR("Exception occurred: %s", e.what());                       \
-        } catch (...) {                                                           \
-            HCCL_ERROR("Unknown error occurs!");                                  \
-        }                                                                         \
     } while (0)
 
 #define CHK_RET_THROW(EXCEPTION, MSG, expr)              \

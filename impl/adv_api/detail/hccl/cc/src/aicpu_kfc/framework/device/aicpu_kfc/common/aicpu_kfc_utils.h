@@ -25,7 +25,6 @@ public:
     static void PrintMsg(const std::string& desc, const HcclApi::HcclMsg& msg, bool runFlag = false);
     static std::string GetMsgSimpleStr(const HcclApi::HcclMsg& msg);
     static std::string GetMsgSimpleStr(u32 rankSize, const HcclApi::HcclMsgExt& msg);
-    static void PrintMC2AicpuContext(const AicpuComContext& ctx, bool errorFlag = false);
     static void PrintApiBuffer(const void* const buffer, uint64_t totalSize, const std::string& desc);
     static void PrintApiBufferByMsgPos(const HcclApi::HcclMsg& msg, uint32_t msgPos);
     static void PrintBuffer(const void* const buffer, uint32_t totalSize, const std::string& desc);
@@ -39,7 +38,6 @@ public:
     static void PrintAllHcclMsgAreaForMulti(HcclApi::HcclMsgArea* hcclMsgArea, bool errorFlag = false);
     static uint32_t GenXor(HcclApi::HcclMsg* msg);
     static uint64_t GenXor(HcclApi::HcclMsgExt* msg, u32 rankSize);
-    static HcclResult ThreadBarrier(u64 timeout);
     static HcclResult TraceProfSubmit();
     static void PrintHcclCommParamDesc(const HcclApi::CommKfcParamDesc& desc);
     static HcclResult ReadMsgFromMemory(HcclApi::HcclMsg* src, HcclApi::HcclMsg& dst);

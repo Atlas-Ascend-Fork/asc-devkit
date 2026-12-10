@@ -14,7 +14,6 @@
 
 #include "alg_env_config.h"
 #include "all_gather_auto_selector.h"
-#include "cann_host_bridge.h"
 #include "coll_alg_v2_exec_registry.h"
 #include "executor_v2_base.h"
 #include "gtest/gtest.h"
@@ -132,14 +131,6 @@ class ST_ALL_GATHER_AICPU_TEST : public ::testing::Test {
 protected:
     void SetUp() override { ResetAlgEnvConfigInitState(); }
 };
-
-TEST_F(ST_ALL_GATHER_AICPU_TEST, aicpu_all_gather_does_not_use_cann_bridge)
-{
-    for (CommEngine engine : {COMM_ENGINE_AICPU_TS, COMM_ENGINE_AICPU}) {
-        EXPECT_FALSE(UseCannBridge(MakeAicpuParam(engine)));
-    }
-    EXPECT_FALSE(UseCannBridge(MakeAicpuParam(COMM_ENGINE_CPU)));
-}
 
 TEST_F(ST_ALL_GATHER_AICPU_TEST, local_registry_contains_all_gather_algorithms)
 {

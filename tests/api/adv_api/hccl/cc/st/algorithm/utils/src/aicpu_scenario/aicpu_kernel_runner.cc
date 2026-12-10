@@ -126,7 +126,7 @@ HcclResult AicpuStKernelRunner::Run(
     const int algRet = sprintf_s(param.algName, sizeof(param.algName), "%s", algName.c_str());
     CHK_PRT_RET(algRet <= 0, HCCL_ERROR("[AicpuStKernelRunner] fill algName failed"), HCCL_E_INTERNAL);
 
-    // AICPU 引擎无 CannBridge（UseCannBridge 仅劫持 ALLTOALLV/ALLREDUCE）——本地 registry
+    // AICPU 引擎统一走本地 registry
     std::unique_ptr<InsCollAlgBase> executor = CollAlgExecRegistryV2::Instance().GetAlgExec(param.opType, algName);
     CHK_PRT_RET(
         executor.get() == nullptr, HCCL_ERROR("Fail to find executor for algName[%s]", algName.c_str()), HCCL_E_PARA);
@@ -196,7 +196,7 @@ HcclResult AicpuStKernelRunner::Run(
     }
     CHK_RET(static_cast<HcclResult>(HcommThreadNotifyWaitOnThread(thread, maxNotifyNum, CUSTOM_TIMEOUT)));
 
-    // ★ 算法编排（被测物；与活跃链最后一跳 cann_dispatch_bridge.cc:136 调用形态一致）
+    // ★ 算法编排（被测物；与活跃链最后一跳 comm_kfc_open_kernel_executor.cc:185 调用形态一致）
     std::unique_ptr<InsCollAlgBase> runExecutor = CollAlgExecRegistryV2::Instance().GetAlgExec(param.opType, algName);
     CHK_PRT_RET(
         runExecutor.get() == nullptr, HCCL_ERROR("Fail to find executor for algName[%s]", algName.c_str()),

@@ -26,8 +26,8 @@ namespace AicpuSt {
 // HcclExecOp→HcclAicpuKernelEntranceLaunch→AicpuKernelLaunch→aclrt launch→
 // HcclLaunchAicpuKernel(kernel_launch.cc) 待删)驱动被测算法。本类将其 AICPU_TS 分支
 // 与 kernel run（950 路径）的逻辑收编为 ST 自持实现，调用边界收至
-// executor->Orchestrate——与活跃链最后一跳（cann_dispatch_bridge.cc:136 /
-// comm_kfc_open_kernel_executor.cc:200 对 executor->Orchestrate 的调用）形态一致。
+// executor->Orchestrate——与活跃链最后一跳（comm_kfc_open_kernel_executor.cc:185
+// 对 executor->Orchestrate 的调用）形态一致。
 //
 // 收编原则：
 //  - 死代码（kernel_launch.cc 独有：反序列化调用序、RestoreVarData*、handshake 序列）→ 收编本体

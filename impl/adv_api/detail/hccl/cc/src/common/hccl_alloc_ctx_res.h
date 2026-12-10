@@ -19,7 +19,6 @@
 #include "hccl_msg.h"
 #include "load_kernel.h"
 #include "coll_alg_v2_exec_registry.h"
-#include "cann_host_bridge.h"
 #include "hcomm_primitives_dl.h"
 #include "mc2_type.h"
 #include "ccu_assist_pub.h"

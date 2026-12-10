@@ -128,7 +128,6 @@ set(EXT_ALG_FIXED_SOURCES
     ${EXT_ALG_UTILS_HCCL_PROXY_DIR}/hcomm_dlsym_stub.cc
     # op_common
     ${HCCL_CC_SRC_DIR}/ops/op_common/op_common.cc
-    ${HCCL_CC_SRC_DIR}/ops/op_common/cann_host_bridge.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/ccu_log.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/omnipipe_data_slice_calc.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/executor/channel/channel.cc

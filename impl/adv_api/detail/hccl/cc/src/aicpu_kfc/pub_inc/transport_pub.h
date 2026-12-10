@@ -360,24 +360,6 @@ struct TransportDeviceNormalData {
     MemDetails localOutputMem{};
     struct HcclQpInfoV2 qpInfo {};
     QPMode qpMode{QPMode::INVALID};
-    void Print()
-    {
-        HCCL_DEBUG(
-            "remoteInputMem: addr[%llu], size[%llu], key[%u]", remoteInputMem.addr, remoteInputMem.size,
-            remoteInputMem.key);
-        HCCL_DEBUG(
-            "remoteOutputMem: addr[%llu], size[%llu], key[%u]", remoteOutputMem.addr, remoteOutputMem.size,
-            remoteOutputMem.key);
-        HCCL_DEBUG(
-            "remoteInputMem: addr[%llu], size[%llu], key[%u]", localInputMem.addr, localInputMem.size,
-            localInputMem.key);
-        HCCL_DEBUG(
-            "remoteOutputMem: addr[%llu], size[%llu], key[%u]", localOutputMem.addr, localOutputMem.size,
-            localOutputMem.key);
-        HCCL_DEBUG("qpInfo: qpPtr[%llu], sqIndex[%u], dbIndex[%u]", qpInfo.qpPtr, qpInfo.sqIndex, qpInfo.dbIndex);
-        HCCL_DEBUG("qpMode[%d]", static_cast<int32_t>(qpMode));
-        return;
-    }
 };
 
 struct TransportDeviceP2pData {
@@ -509,8 +491,8 @@ public:
         Buffer(const void* addr, u64 size) : addr(addr), size(size) {}
     };
 
-    Transport(){};
-    explicit Transport(TransportBase* pimpl) : pimpl_(pimpl){};
+    Transport() {};
+    explicit Transport(TransportBase* pimpl) : pimpl_(pimpl) {};
     Transport(
         TransportType type, TransportPara& para, const HcclDispatcher dispatcher,
         const std::unique_ptr<NotifyPool>& notifyPool, MachinePara& machinePara,

@@ -239,7 +239,6 @@ target_sources(${HCCL_CHECKER_KERNEL_TARGET} PRIVATE
     ${HCCL_DEV_BASE}/src/common/param_check.cc
     ${HCCL_DEV_BASE}/src/common/alg_type.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/op_common.cc
-    ${HCCL_DEV_BASE}/src/ops/op_common/cann_host_bridge.cc
     dlhcomm_function_stub.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/topo/topo_host.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/selector/auto_selector_base.cc

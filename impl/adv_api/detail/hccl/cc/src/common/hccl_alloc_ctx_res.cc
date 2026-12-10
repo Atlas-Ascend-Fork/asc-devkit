@@ -889,9 +889,6 @@ HcclResult PrepareEngineForAlg(OpParam& opParam, const std::string& algName)
 
 std::unique_ptr<InsCollAlgBase> GetAlgExecutorForOp(const OpParam& opParam, const std::string& algName)
 {
-    if (UseCannBridge(opParam)) {
-        return GetAlgExecViaCann(opParam.opType, algName);
-    }
     return CollAlgExecRegistryV2::Instance().GetAlgExec(opParam.opType, algName);
 }
 
@@ -908,15 +905,7 @@ HcclResult CheckForcedAlgResource(
         HCCL_E_NOT_SUPPORT);
 
     AlgHierarchyInfoForAllLevel algHierarchyInfo;
-    HcclResult ret;
-    if (UseCannBridge(opParam)) {
-        // Match HcclGetAlgRes: bridge executors need the selected algorithm's topology metadata.
-        // opParam.algName is filled later, so use the explicit forced algorithm name here.
-        AlgAttrs algAttrs = executor->GetAlgoMeta(algName);
-        ret = executor->CalcAlgHierarchyInfoV2(topoInfo, algHierarchyInfo, algAttrs);
-    } else {
-        ret = executor->CalcAlgHierarchyInfo(comm, topoInfo, algHierarchyInfo);
-    }
+    HcclResult ret = executor->CalcAlgHierarchyInfo(comm, topoInfo, algHierarchyInfo);
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_WARNING(
@@ -1155,13 +1144,7 @@ HcclResult GetOpParamResCtx(
     if (opParam.opType == HcclCMDType::HCCL_CMD_ALLREDUCE && algName == "AicpuAllReduceSoleNHRMultiLink") {
         CHK_RET(RefreshAllReduceNHRMultiLinkSymmetricMemory(opParam, *topoInfo));
     }
-    bool useCannResCtx = UseCannBridge(opParam);
-    std::unique_ptr<InsCollAlgBase> executor = nullptr;
-    if (useCannResCtx) {
-        executor = GetAlgExecViaCann(opParam.opType, algName);
-    } else {
-        executor = CollAlgExecRegistryV2::Instance().GetAlgExec(opParam.opType, algName);
-    }
+    std::unique_ptr<InsCollAlgBase> executor = CollAlgExecRegistryV2::Instance().GetAlgExec(opParam.opType, algName);
     CHK_PRT_RET(
         executor.get() == nullptr, HCCL_ERROR("Fail to find executor for algName[%s]", algName.c_str()), HCCL_E_PARA);
     std::unique_ptr<AlgResourceCtxSerializable> resCtxHost = std::make_unique<AlgResourceCtxSerializable>();
@@ -1226,7 +1209,7 @@ HcclResult PrepareCcAlgResources(HcclComm comm, const char* algConfig, OpParam& 
         CHK_PTR_NULL(opParam.stream);
     }
 
-    // 算法选择与资源申请调用链(含SelectAlgAndPrepareEngine、GetOpParamResCtx中的GetAlgExecViaCann)执行结束后，
+    // 算法选择与资源申请调用链(含SelectAlgAndPrepareEngine、GetOpParamResCtx)执行结束后，
     // 将sendCounts恢复为调用方传入的原值。
     void* origSendCounts = opParam.all2AllVDataDes.sendCounts;
 

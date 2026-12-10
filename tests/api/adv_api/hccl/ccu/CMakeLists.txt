@@ -121,8 +121,6 @@ add_executable(${CCU_UT_TARGET}
     ${CMAKE_CURRENT_SOURCE_DIR}/stub/sim_world/sim_task.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/stub/sim_world/sim_task_queue.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/stub/sim_world/comm_domain.cc
-    # Cann host bridge stub
-    ${CMAKE_CURRENT_SOURCE_DIR}/stub/cann_host_bridge_stub.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/stub/exception_defination_stub.cc
     # alg_env_config 替身（auto_selector_base.cc 的 Select 引用，空表实现）
     ${CMAKE_CURRENT_SOURCE_DIR}/stub/alg_env_config_stub.cc

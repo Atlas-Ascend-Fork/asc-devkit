@@ -10,7 +10,6 @@
 #include "execute_selector.h"
 #include "auto_selector_base.h"
 #include "selector_registry.h"
-#include "cann_host_bridge.h"
 
 namespace mc2_ops_hccl {
 
@@ -23,20 +22,6 @@ HcclResult ExecuteSelector::Run(
         "[asc][AlgoSelect][ExecuteSelector::Run] start, opType[%d], opExecuteConfig[%d], engine[%d], "
         "isMc2[%d], commName[%s], tag[%s].",
         opParam.opType, opParam.opExecuteConfig, opParam.engine, opParam.isMc2, opParam.commName, opParam.tag);
-
-    const bool tryLocalPcieAllReduce =
-        topoInfo != nullptr && opParam.opType == HcclCMDType::HCCL_CMD_ALLREDUCE &&
-        (opParam.engine == CommEngine::COMM_ENGINE_AICPU_TS || opParam.engine == CommEngine::COMM_ENGINE_AICPU) &&
-        topoInfo->level0Topo == Level0Shape::MESH_1D_CLOS && topoInfo->level0PcieMix &&
-        !AutoSelectorBase().IsLayerAllConnetedWithTopo(topoInfo, 0, CommTopo::COMM_TOPO_1DMESH);
-
-    if (UseCannBridge(opParam) && !tryLocalPcieAllReduce) {
-        HCCL_INFO(
-            "[asc][AlgoSelect][ExecuteSelector::Run] before SelectViaCann, opType[%d], "
-            "opExecuteConfig[%d], engine[%d].",
-            opParam.opType, opParam.opExecuteConfig, opParam.engine);
-        return SelectViaCann(opParam, topoInfo, selectAlgName);
-    }
 
     auto runLocalSelectors = [&opParam, &topoInfo, &selectAlgName]() -> HcclResult {
         std::map<u32, AutoSelectorBase*> selectors = SelectorRegistry::Global()->GetSelectorsByOpType(opParam.opType);
@@ -61,15 +46,6 @@ HcclResult ExecuteSelector::Run(
     HcclResult localRet = runLocalSelectors();
     if (localRet == HcclResult::HCCL_SUCCESS) {
         return localRet;
-    }
-
-    // PCIe 专用分支只有在本地 selector 命中时才切换到 devkit；大数据/特殊类型回退 CANN。
-    if (tryLocalPcieAllReduce && UseCannBridge(opParam)) {
-        HCCL_INFO(
-            "[asc][AlgoSelect][ExecuteSelector::Run] local PCIe selector not matched, fallback to CANN, "
-            "opType[%d], engine[%d].",
-            opParam.opType, opParam.engine);
-        return SelectViaCann(opParam, topoInfo, selectAlgName);
     }
 
     HCCL_ERROR(

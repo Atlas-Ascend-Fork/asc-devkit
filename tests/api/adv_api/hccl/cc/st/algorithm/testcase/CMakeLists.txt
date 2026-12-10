@@ -164,8 +164,7 @@ set(MESHCHUNK_TEST_TARGET ascendc_ut_adv_api_hccl_cc_meshchunk)
 set(KFC_DECOUPLER_DIR ${HCCL_CC_SRC_DIR}/aicpu_kfc/framework/device/aicpu_kfc/decoupler)
 add_executable(${MESHCHUNK_TEST_TARGET} main.cc reduce_scatter_meshchunk_testcase.cc
     ${KFC_DECOUPLER_DIR}/comm_kfc_open_kernel_adapter.cc
-    ${KFC_DECOUPLER_DIR}/comm_kfc_open_kernel_executor.cc
-    ${KFC_DECOUPLER_DIR}/cann_dispatch_bridge.cc)
+    ${KFC_DECOUPLER_DIR}/comm_kfc_open_kernel_executor.cc)
 target_include_directories(${MESHCHUNK_TEST_TARGET} PRIVATE
     ${KFC_DECOUPLER_DIR}
     ${HCCL_CC_SRC_DIR}

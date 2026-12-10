@@ -16,8 +16,6 @@
 #include "alg_param.h"
 #include "alg_data_trans_wrapper.h"
 #include "coll_alg_v2_exec_registry.h"
-#include "cann_dispatch_bridge.h"
-#include "cann_host_bridge.h"
 #include "hcomm_primitives.h"
 #include "task_cache/mc2_aicpu_task_cache.h"
 #include "task_cache/mc2_aicpu_task_cache_runner.h"
@@ -175,21 +173,6 @@ HcclResult LaunchOpenOpParamDataImpl(
         static_cast<unsigned long long>(outputBytes), static_cast<unsigned long long>(inputBegin),
         static_cast<unsigned long long>(inputBegin + inputBytes), static_cast<unsigned long long>(outputBegin),
         static_cast<unsigned long long>(outputBegin + outputBytes), isAllGather, static_cast<u32>(param->engine));
-
-    const bool useCannBridge = false;
-    if (useCannBridge) {
-        HcclResult cannRet = mc2_ops_hccl::RunWithAsccommBinaryCache(*param, resCtx, [&]() -> HcclResult {
-            CHK_RET(RestoreVarDataIfNeeded(*param, resCtx));
-            return mc2_ops_hccl::LaunchViaCann(*param, resCtx);
-        });
-        CHK_PRT_RET(
-            cannRet != HCCL_SUCCESS,
-            HCCL_ERROR(
-                "[CannBridge] dispatch failed (ret=%d), opType=%u algName[%s]", static_cast<int>(cannRet),
-                static_cast<u32>(param->opType), param->algName),
-            cannRet);
-        return HCCL_SUCCESS;
-    }
 
     CHK_RET(mc2_ops_hccl::InitHcommBatchTransferOnThreadSupported(resCtx.isHcommBatchTransferOnThreadSupported));
     HcclResult ret = mc2_ops_hccl::RunWithAsccommBinaryCache(*param, resCtx, [&]() -> HcclResult {

@@ -208,56 +208,6 @@ std::string AicpuKfcUtils::GetMsgSimpleStr(u32 rankSize, const HcclMsgExt& msg)
     return ss.str();
 }
 
-void AicpuKfcUtils::PrintMC2AicpuContext(const AicpuComContext& ctx, bool errorFlag)
-{
-    const s32 logLevel = (errorFlag ? DLOG_ERROR : DLOG_INFO);
-    HCCL_LOG_BY_LEVEL(logLevel, "AicpuComContext.devId %u", ctx.devId);
-    HCCL_LOG_BY_LEVEL(logLevel, "AicpuComContext.ssid %u", ctx.ssid);
-    HCCL_LOG_BY_LEVEL(logLevel, "AicpuComContext.rankId %u", ctx.rankId);
-    HCCL_LOG_BY_LEVEL(logLevel, "AicpuComContext.rankNum %u", ctx.rankNum);
-    HCCL_LOG_BY_LEVEL(logLevel, "AicpuComContext.windowSize %lu", ctx.windowSize);
-    HCCL_LOG_BY_LEVEL(logLevel, "AicpuComContext.workSpaceAddr %p", ctx.workSpaceAddr);
-    for (uint32_t i = 0; i < AC_MAX_RANK_NUM; i++) {
-        HCCL_LOG_BY_LEVEL(logLevel, "AicpuComContext.eventIds[%u] %lu", i, ctx.eventIds[i]);
-
-        const auto& si = ctx.streamInfo[i];
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "AicpuComContext.streamInfo[%u] streamId %d sqId %d depth %u addr %p", i, si.actualStreamId,
-            si.sqId, si.sqDepth, si.sqBaseAddr);
-
-        const auto& noIpcPre = ctx.noIpcPreNotify[i];
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "AicpuComContext.noIpcPreNotify[%u] addr %p notifyId %d", i, noIpcPre.address,
-            noIpcPre.actualNotifyId);
-
-        const auto& noIpcPost = ctx.noIpcPostNotify[i];
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "AicpuComContext.noIpcPostNotify[%u] addr %p notifyId %d", i, noIpcPost.address,
-            noIpcPost.actualNotifyId);
-
-        const auto& ipcPreRec = ctx.ipcPreRecordNotify[i];
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "AicpuComContext.ipcPreRecordNotify[%u] addr %p notifyId %d", i, ipcPreRec.address,
-            ipcPreRec.actualNotifyId);
-
-        const auto& ipcPreWait = ctx.ipcPreWaitNotify[i];
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "AicpuComContext.ipcPreWaitNotify[%u] addr %p notifyId %d", i, ipcPreWait.address,
-            ipcPreWait.actualNotifyId);
-
-        const auto& ipcPostRec = ctx.ipcPostRecordNotify[i];
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "AicpuComContext.ipcPostRecordNotify[%u] addr %p notifyId %d", i, ipcPostRec.address,
-            ipcPostRec.actualNotifyId);
-
-        const auto& ipcPostWait = ctx.ipcPostWaitNotify[i];
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "AicpuComContext.ipcPostWaitNotify[%u] addr %p notifyId %d", i, ipcPostWait.address,
-            ipcPostWait.actualNotifyId);
-    }
-    HCCL_LOG_BY_LEVEL(logLevel, "AicpuComContext.determinism %u", ctx.determinism);
-}
-
 void AicpuKfcUtils::PrintApiBuffer(const void* const buffer, uint64_t totalSize, const std::string& desc)
 {
     if (buffer == nullptr) {
@@ -520,41 +470,6 @@ void AicpuKfcUtils::PrintAllHcclMsgAreaForMulti(HcclMsgArea* hcclMsgArea, bool e
         }
     }
     HCCL_LOG_BY_LEVEL(logLevel, "********* msgArea %p end print **********", hcclMsgArea);
-}
-
-HcclResult AicpuKfcUtils::ThreadBarrier(u64 timeout)
-{
-#ifdef MC2_SERVER_ONLY
-    (void)timeout;
-    return HCCL_SUCCESS;
-#else
-    const u32 threadNum = HcclAicpuUtils::GetBlockNum();
-    if (threadNum <= 1U) {
-        return HCCL_SUCCESS;
-    }
-    static std::atomic<u32> threadCount{0U};
-    static std::atomic<u32> round{0U};
-
-    const u32 curRound = round.load(std::memory_order_acquire);
-    if (threadCount.fetch_add(1U, std::memory_order_acq_rel) + 1U == threadNum) {
-        threadCount.store(0U, std::memory_order_relaxed);
-        round.fetch_add(1U, std::memory_order_release);
-    } else {
-        const u64 ts = GetCurCpuTimestamp();
-        while (round.load(std::memory_order_acquire) == curRound) {
-#ifdef __aarch64__
-            __asm__ __volatile__("nop");
-#endif
-            CHK_PRT_RET(
-                timeout > 0UL && GetCurCpuTimestamp() - ts > timeout,
-                HCCL_ERROR(
-                    "[%s]Timeout during thread barrier, thread number %u/%u, round %u.", __func__,
-                    threadCount.load(std::memory_order_acquire), threadNum, curRound),
-                HCCL_E_AGAIN);
-        }
-    }
-    return HCCL_SUCCESS;
-#endif
 }
 
 HcclResult AicpuKfcUtils::TraceProfSubmit()
