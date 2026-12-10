@@ -18,6 +18,8 @@ namespace Mc2ServerStageTiming {
 constexpr uint32_t LOG_SCHEMA_VERSION = 2;
 // Stable reason_schema=1; checked against the asccomm contract by its adapter.
 constexpr uint32_t REPLAY_REASON_COUNT = 57;
+constexpr unsigned DECIMAL_RADIX = 10U;             // Radix of the decimal reason counters.
+constexpr unsigned UINT32_MAX_DECIMAL_DIGITS = 10U; // Longest decimal form of uint32_t (4294967295).
 constexpr uint32_t SAMPLES_PER_BATCH = 30;
 constexpr uint32_t EXPECTED_MESSAGES_PER_SAMPLE = 1;
 constexpr uint64_t NANOSECONDS_PER_SECOND = 1000000000ULL;
@@ -242,24 +244,24 @@ inline void Finish(uint32_t status)
         static_cast<unsigned long long>(b.sqTop.first), static_cast<unsigned long long>(b.sqTop.second),
         static_cast<unsigned long long>(b.sqTop.third));
     const auto& a = Audit();
-    char reasons[640]; // 57 uint32 values, separators and terminator fit even at UINT32_MAX.
-    char* next = reasons;
+    char reasons[REPLAY_REASON_COUNT * (UINT32_MAX_DECIMAL_DIGITS + 1U) + 1U];
+    size_t next = 0;
     for (unsigned i = 0; i < REPLAY_REASON_COUNT; ++i) {
         if (i) {
-            *next++ = ',';
+            reasons[next++] = ',';
         }
-        char digits[10];
+        char digits[UINT32_MAX_DECIMAL_DIGITS];
         unsigned used = 0;
         uint32_t value = a.reasons[i];
         do {
-            digits[used++] = static_cast<char>('0' + value % 10);
-            value /= 10;
+            digits[used++] = static_cast<char>(static_cast<uint32_t>('0') + value % DECIMAL_RADIX);
+            value /= DECIMAL_RADIX;
         } while (value);
         while (used) {
-            *next++ = digits[--used];
+            reasons[next++] = digits[--used];
         }
     }
-    *next = '\0';
+    reasons[next] = '\0';
     HCCL_RUN_INFO(
         "[MC2_REPLAY_AUDIT] schema=1 first=%llu last=%llu count=%u cache=%d requested=%s "
         "binary=%llu command=%llu unavailable=%llu preflight=%llu errors=%llu captures=%llu ready=%llu "

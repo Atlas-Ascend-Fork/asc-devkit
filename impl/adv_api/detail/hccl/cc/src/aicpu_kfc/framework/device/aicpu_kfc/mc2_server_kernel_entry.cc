@@ -54,7 +54,8 @@ extern "C" __attribute__((visibility("default"))) uint32_t Mc2ServerKernel(void*
     Mc2ServerStageTiming::SelectBinary(
         (config & Mc2ServerDebugConfig::BINARY_REPLAY_FLAG) != 0,
         Mc2ServerStageTiming::Context() != reinterpret_cast<uintptr_t>(ctx));
-    Mc2ServerStageTiming::Start(mode == 4, reinterpret_cast<uintptr_t>(ctx));
+    Mc2ServerStageTiming::Start(
+        mode == Mc2ServerDebugConfig::DEBUG_MODE_STAGE_TIMING, reinterpret_cast<uintptr_t>(ctx));
     UbOperatorScope scope(ctx != nullptr);
     const uint32_t status = Mc2ServerKernelBody(args);
     // Both protocol paths return from CommKfcDispatcher::Run before reporting.

@@ -81,18 +81,21 @@ typedef struct {
 } ThreadConfig;
 
 // 初始化失败码（与 HCCL_E_PTR/HCCL_E_INTERNAL 数值对齐，C/C++ 双消费用 enum 常量）
-enum { HCOMM_INIT_E_PTR = 2, HCOMM_INIT_E_INTERNAL = 4 };
+typedef enum {
+    HCOMM_INIT_E_PTR = 2,
+    HCOMM_INIT_E_INTERNAL = 4,
+} HcommInitResult;
 
 static inline HcommResult ThreadConfigInit(ThreadConfig* config, uint32_t num)
 {
     if (config == NULL) {
-        return (HcommResult)HCOMM_INIT_E_PTR;
+        return HCOMM_INIT_E_PTR;
     }
 
     for (uint32_t idx = 0; idx < num; ++idx) {
         errno_t memRet = memset_s(config, sizeof(ThreadConfig), 0, sizeof(ThreadConfig));
         if (memRet != EOK) {
-            return (HcommResult)HCOMM_INIT_E_INTERNAL;
+            return HCOMM_INIT_E_INTERNAL;
         }
         config->header.version = HCOMM_THREAD_CONFIG_VERSION;
         config->header.magicWord = HCOMM_THREAD_CONFIG_MAGIC_WORD;
@@ -248,13 +251,13 @@ static inline HcommResult EndpointDescInit(EndpointDesc* endpoint, uint32_t num)
 {
     for (uint32_t idx = 0; idx < num; ++idx) {
         if (endpoint == NULL) {
-            return (HcommResult)HCOMM_INIT_E_PTR;
+            return HCOMM_INIT_E_PTR;
         }
 
         // 用0xFF填充整个结构体
         errno_t memRet = memset_s(endpoint, sizeof(EndpointDesc), 0xFF, sizeof(EndpointDesc));
         if (memRet != EOK) {
-            return (HcommResult)HCOMM_INIT_E_INTERNAL;
+            return HCOMM_INIT_E_INTERNAL;
         }
 
         // 显式设置关键字段为无效值
