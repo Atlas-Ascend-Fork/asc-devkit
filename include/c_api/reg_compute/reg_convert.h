@@ -33,7 +33,7 @@
  * Results occupy the first quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2__Rvi4x2_vi16_vb_icposqfirst
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -51,7 +51,7 @@ __simd_callee__ inline void asc_int162int4x2(
  * Results occupy the first quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2__vi16_vb_icposqfirst
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
  * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
@@ -69,7 +69,7 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2(
  * Results occupy the second quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2__Rvi4x2_vi16_vb_icposqsecond
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -87,7 +87,7 @@ __simd_callee__ inline void asc_int162int4x2(
  * Results occupy the second quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2__vi16_vb_icposqsecond
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
  * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
@@ -105,7 +105,7 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2(
  * Results occupy the third quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2__Rvi4x2_vi16_vb_icposqthird
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -123,7 +123,7 @@ __simd_callee__ inline void asc_int162int4x2(
  * Results occupy the third quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2__vi16_vb_icposqthird
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
  * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
@@ -141,7 +141,7 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2(
  * Results occupy the fourth quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2__Rvi4x2_vi16_vb_icposqfourth
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -159,7 +159,7 @@ __simd_callee__ inline void asc_int162int4x2(
  * Results occupy the fourth quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2__vi16_vb_icposqfourth
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
  * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
@@ -177,7 +177,7 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2(
  * Results occupy the first quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2_sat__Rvi4x2_vi16_vb_icposqfirst
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -195,7 +195,7 @@ __simd_callee__ inline void asc_int162int4x2_sat(
  * Results occupy the first quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2_sat__vi16_vb_icposqfirst
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
  * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
@@ -213,7 +213,7 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2_sat(
  * Results occupy the second quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2_sat__Rvi4x2_vi16_vb_icposqsecond
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -231,7 +231,7 @@ __simd_callee__ inline void asc_int162int4x2_sat(
  * Results occupy the second quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2_sat__vi16_vb_icposqsecond
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
  * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
@@ -249,7 +249,7 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2_sat(
  * Results occupy the third quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2_sat__Rvi4x2_vi16_vb_icposqthird
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -267,7 +267,7 @@ __simd_callee__ inline void asc_int162int4x2_sat(
  * Results occupy the third quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2_sat__vi16_vb_icposqthird
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
  * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
@@ -285,7 +285,7 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2_sat(
  * Results occupy the fourth quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2_sat__Rvi4x2_vi16_vb_icposqfourth
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -303,7 +303,7 @@ __simd_callee__ inline void asc_int162int4x2_sat(
  * Results occupy the fourth quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_int162int4x2_sat__vi16_vb_icposqfourth
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
  * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
@@ -320,7 +320,7 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2_sat(
  * Results occupy the first quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_cast__Rvi4x2_vi16_vb_iccastnosat_icposqfirst
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -338,7 +338,7 @@ __simd_callee__ inline void asc_cast(
  * Results occupy the second quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_cast__Rvi4x2_vi16_vb_iccastnosat_icposqsecond
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -356,7 +356,7 @@ __simd_callee__ inline void asc_cast(
  * Results occupy the third quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_cast__Rvi4x2_vi16_vb_iccastnosat_icposqthird
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -374,7 +374,7 @@ __simd_callee__ inline void asc_cast(
  * Results occupy the fourth quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_cast__Rvi4x2_vi16_vb_iccastnosat_icposqfourth
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -392,7 +392,7 @@ __simd_callee__ inline void asc_cast(
  * Results occupy the first quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_cast__Rvi4x2_vi16_vb_iccastsat_icposqfirst
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -410,7 +410,7 @@ __simd_callee__ inline void asc_cast(
  * Results occupy the second quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_cast__Rvi4x2_vi16_vb_iccastsat_icposqsecond
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -428,7 +428,7 @@ __simd_callee__ inline void asc_cast(
  * Results occupy the third quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_cast__Rvi4x2_vi16_vb_iccastsat_icposqthird
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -446,7 +446,7 @@ __simd_callee__ inline void asc_cast(
  * Results occupy the fourth quarter index class of packed storage units; all other positions are zeroed.
  *
  * @override_id asc_cast__Rvi4x2_vi16_vb_iccastsat_icposqfourth
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register of packed signed 4-bit integer pairs.
  * @param [in] src Source vector register of int16_t elements.
  * @param [in] mask Source-element mask; masked-out 4-bit results are zeroed.
@@ -26406,6 +26406,311 @@ __simd_callee__ inline void asc_half2int4x2_rz_sat(
         dst_quarter_pos);
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+// ==========asc_int162int4x2 merge mode conversion==========
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers, retaining the low four bits
+ * under the API saturation strategy.
+ * Results occupy the first quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_int162int4x2_merge__Rvi4x2_vi16_vb_icposqfirst
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_int162int4x2_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
+        dst_quarter_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers, retaining the low four bits
+ * under the API saturation strategy.
+ * Results occupy the second quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_int162int4x2_merge__Rvi4x2_vi16_vb_icposqsecond
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_int162int4x2_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER>
+        dst_quarter_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers, retaining the low four bits
+ * under the API saturation strategy.
+ * Results occupy the third quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_int162int4x2_merge__Rvi4x2_vi16_vb_icposqthird
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_int162int4x2_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER>
+        dst_quarter_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers, retaining the low four bits
+ * under the API saturation strategy.
+ * Results occupy the fourth quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_int162int4x2_merge__Rvi4x2_vi16_vb_icposqfourth
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_int162int4x2_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
+        dst_quarter_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers, saturating to [-8, 7]
+ * under the API saturation strategy.
+ * Results occupy the first quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_int162int4x2_sat_merge__Rvi4x2_vi16_vb_icposqfirst
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_int162int4x2_sat_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
+        dst_quarter_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers, saturating to [-8, 7]
+ * under the API saturation strategy.
+ * Results occupy the second quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_int162int4x2_sat_merge__Rvi4x2_vi16_vb_icposqsecond
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_int162int4x2_sat_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER>
+        dst_quarter_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers, saturating to [-8, 7]
+ * under the API saturation strategy.
+ * Results occupy the third quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_int162int4x2_sat_merge__Rvi4x2_vi16_vb_icposqthird
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_int162int4x2_sat_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER>
+        dst_quarter_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers, saturating to [-8, 7]
+ * under the API saturation strategy.
+ * Results occupy the fourth quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_int162int4x2_sat_merge__Rvi4x2_vi16_vb_icposqfourth
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements; adjacent converted values are packed in pairs.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] dst_quarter_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_int162int4x2_sat_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
+        dst_quarter_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers in NO_SAT mode.
+ * Results occupy the first quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_cast_merge__Rvi4x2_vi16_vb_iccastnosat_icposqfirst
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_cast_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers in NO_SAT mode.
+ * Results occupy the second quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_cast_merge__Rvi4x2_vi16_vb_iccastnosat_icposqsecond
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_cast_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers in NO_SAT mode.
+ * Results occupy the third quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_cast_merge__Rvi4x2_vi16_vb_iccastnosat_icposqthird
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_cast_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers in NO_SAT mode.
+ * Results occupy the fourth quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_cast_merge__Rvi4x2_vi16_vb_iccastnosat_icposqfourth
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::NO_SAT.
+ * @param [in] dst_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_cast_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::NO_SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers in SAT mode.
+ * Results occupy the first quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_cast_merge__Rvi4x2_vi16_vb_iccastsat_icposqfirst
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_cast_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers in SAT mode.
+ * Results occupy the second quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_cast_merge__Rvi4x2_vi16_vb_iccastsat_icposqsecond
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_cast_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_SECOND_QUARTER> dst_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers in SAT mode.
+ * Results occupy the third quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_cast_merge__Rvi4x2_vi16_vb_iccastsat_icposqthird
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_cast_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_THIRD_QUARTER> dst_pos);
+
+/**
+ * @ingroup simd_c_api.reg_compute.reg_convert
+ * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers in SAT mode.
+ * Results occupy the fourth quarter index class of packed storage units; all other positions retain their previous
+ * values.
+ *
+ * @override_id asc_cast_merge__Rvi4x2_vi16_vb_iccastsat_icposqfourth
+ * @archs 9201
+ * @param [in,out] dst Destination vector register of packed signed 4-bit integer pairs.
+ * @param [in] src Source vector register of int16_t elements.
+ * @param [in] mask Source-element mask; masked-out 4-bit results retain their previous values.
+ * @param [in] saturation_mode Compile-time saturation tag fixed to asc_cast_saturation_mode::SAT.
+ * @param [in] dst_pos Compile-time tag selecting the destination packed storage-unit index class.
+ */
+__simd_callee__ inline void asc_cast_merge(
+    vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
+    std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
+    std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
+
 // ==========asc_cast_merge half to int4x2==========
 
 // rd - sat:dis/en
