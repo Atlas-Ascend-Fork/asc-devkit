@@ -4101,7 +4101,7 @@ bool MatmulTilingAlgorithm::AdjustNBuffer33L1Factors(
         }
         if (!succFlag) {
             TILING_LOG_WARNING(
-                "MatmulApi Tiling : Current L1 size %d exceeds L1Size limit %d. Cannot find a valid L1 tiling factors.",
+                "MatmulApi Tiling : Current L1 size %d exceeds L1Size limit %d. Cannot find valid L1 tiling factors.",
                 curL1Size, tilingIns_->bufferPool_.l1Size);
             return false;
         }

@@ -73,11 +73,13 @@ public:
         BASE_MODULE::Init(cubeTiling, tpipe);
         if constexpr (ToMatmulConfig(MM_CFG).doMTE2Preload > 0) {
             if constexpr (ToMatmulConfig(MM_CFG).doMTE2Preload == PRELOAD_M) {
-                ASCENDC_ASSERT(
-                    MATMUL_MODULE(KLoop)->IsAKL1FullLoad(), { KERNEL_LOG(KERNEL_ERROR, "MK must fullload"); });
+                ASCENDC_ASSERT(MATMUL_MODULE(KLoop)->IsAKL1FullLoad(), {
+                    KERNEL_LOG(KERNEL_ERROR, "MK must be fully loaded in L1");
+                });
             } else if constexpr (ToMatmulConfig(MM_CFG).doMTE2Preload == PRELOAD_N) {
-                ASCENDC_ASSERT(
-                    MATMUL_MODULE(KLoop)->IsBKL1FullLoad(), { KERNEL_LOG(KERNEL_ERROR, "NK must fullload"); });
+                ASCENDC_ASSERT(MATMUL_MODULE(KLoop)->IsBKL1FullLoad(), {
+                    KERNEL_LOG(KERNEL_ERROR, "NK must be fully loaded in L1");
+                });
             }
             const auto& tiling = MATMUL_MODULE(MatmulShapeTiling)->GetTiling();
             uint32_t cacheA1Size = tiling.GetStepM() * tiling.GetStepKa();

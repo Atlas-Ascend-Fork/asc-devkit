@@ -162,7 +162,8 @@ public:
         ASCENDC_ASSERT((orgHeight >= height), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "NZ2NZ height larger than origin matrix height, orgHeight is %d, which should be no less than height "
+                "NZ2NZ height is larger than origin matrix height, orgHeight is %d, which should be no less than "
+                "height "
                 "%d.",
                 orgHeight, height);
         });

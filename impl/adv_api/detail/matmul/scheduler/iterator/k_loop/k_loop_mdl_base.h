@@ -308,15 +308,15 @@ protected:
         ASCENDC_ASSERT((innerStartIdx_ >= curKaOuterIdx * tilingStepKa), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "k is %d , minStepK_ is %d, curKaOuterIdx is %d, stepKa is %d,"
-                "(k * minStepK_) should >= (curKaOuterIdx * stepKa)",
+                "k is %d , minStepK_ is %d, curKaOuterIdx is %d, stepKa is %d, "
+                "(k * minStepK_) should be no less than (curKaOuterIdx * stepKa)",
                 outerIdx_, minStepK_, curKaOuterIdx, tilingStepKa);
         });
         ASCENDC_ASSERT((innerStartIdx_ >= curKbOuterIdx * tilingStepKb), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "k is %d , minStepK_ is %d, curKbOuterIdx is %d, stepKb is %d,"
-                "(k * minStepK_) should >= (curKbOuterIdx * stepKb)",
+                "k is %d , minStepK_ is %d, curKbOuterIdx is %d, stepKb is %d, "
+                "(k * minStepK_) should be no less than (curKbOuterIdx * stepKb)",
                 outerIdx_, minStepK_, curKbOuterIdx, tilingStepKb);
         });
 

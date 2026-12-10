@@ -161,7 +161,7 @@ public:
     {
         if constexpr (ToMatmulConfig(MM_CFG).enableMixDualMaster) {
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
-            ASSERT("SetTensorA localTensor not support when enableMixDualMaster is enabled");
+            ASSERT("SetTensorA localTensor is not supported when enableMixDualMaster is enabled");
 #endif
         }
     }
@@ -169,7 +169,7 @@ public:
     {
         if constexpr (ToMatmulConfig(MM_CFG).enableMixDualMaster) {
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
-            ASSERT("SetTensorB localTensor not support when enableMixDualMaster is enabled");
+            ASSERT("SetTensorB localTensor is not supported when enableMixDualMaster is enabled");
 #endif
         }
     }
@@ -177,7 +177,7 @@ public:
     {
         if constexpr (ToMatmulConfig(MM_CFG).enableMixDualMaster) {
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
-            ASSERT("SetBias localTensor not support when enableMixDualMaster is enabled");
+            ASSERT("SetBias localTensor is not supported when enableMixDualMaster is enabled");
 #endif
         }
     }
@@ -250,14 +250,14 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "SetWorkspace not support when enableMixDualMaster is enabled");
+            "SetWorkspace is not supported when enableMixDualMaster is enabled");
     }
     template <class T>
     __aicore__ inline void SetWorkspace(GlobalTensor<T>& addr)
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "SetWorkspace not support when enableMixDualMaster is enabled");
+            "SetWorkspace is not supported when enableMixDualMaster is enabled");
     }
     __aicore__ inline void End() {};
     __aicore__ inline void SetHF32(bool enableHF32 = false, int32_t transMode = 0)
@@ -271,7 +271,8 @@ public:
     __aicore__ inline bool Iterate(bool enPartialSum = false)
     {
         ASSERT(
-            !ToMatmulConfig(MM_CFG).enableMixDualMaster && "Iterate not support when enableMixDualMaster is enabled");
+            !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
+            "Iterate is not supported when enableMixDualMaster is enabled");
         return false;
     };
 
@@ -279,7 +280,8 @@ public:
     __aicore__ inline bool Iterate(bool enPartialSum, const LocalTensor<T>& localCmatrix)
     {
         ASSERT(
-            !ToMatmulConfig(MM_CFG).enableMixDualMaster && "Iterate not support when enableMixDualMaster is enabled");
+            !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
+            "Iterate is not supported when enableMixDualMaster is enabled");
         return false;
     };
     template <bool sync = true>
@@ -318,7 +320,7 @@ public:
         });
         if constexpr (ToMatmulConfig(MM_CFG).enableMixDualMaster) {
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
-            ASSERT("IterateAll localTensor not support when enableMixDualMaster is enabled");
+            ASSERT("IterateAll localTensor is not supported when enableMixDualMaster is enabled");
 #endif
 #if defined(USE_SSBUF)
             WaitAB();
@@ -345,7 +347,7 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "GetTensorC not support when enableMixDualMaster is enabled");
+            "GetTensorC is not supported when enableMixDualMaster is enabled");
     }
     template <bool sync = true>
     __aicore__ inline void GetTensorC(
@@ -353,7 +355,7 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "GetTensorC not support when enableMixDualMaster is enabled");
+            "GetTensorC is not supported when enableMixDualMaster is enabled");
     }
     template <bool sync = true>
     __aicore__ inline void GetTensorC(
@@ -362,14 +364,14 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "GetTensorC not support when enableMixDualMaster is enabled");
+            "GetTensorC is not supported when enableMixDualMaster is enabled");
     }
     template <bool sync = true>
     __aicore__ inline GlobalTensor<DstT> GetTensorC(uint8_t enAtomic = 0, bool enSequentialWrite = false)
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "GetTensorC not support when enableMixDualMaster is enabled");
+            "GetTensorC is not supported when enableMixDualMaster is enabled");
         GlobalTensor<DstT> global;
         return global;
     };
@@ -381,7 +383,7 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "IterateBatch not support when enableMixDualMaster is enabled");
+            "IterateBatch is not supported when enableMixDualMaster is enabled");
     }
     template <bool sync = true>
     __aicore__ inline void IterateBatch(
@@ -391,7 +393,7 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "IterateBatch not support when enableMixDualMaster is enabled");
+            "IterateBatch is not supported when enableMixDualMaster is enabled");
     }
 
     __aicore__ inline void IterateBatch(
@@ -400,7 +402,7 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "IterateBatch not support when enableMixDualMaster is enabled");
+            "IterateBatch is not supported when enableMixDualMaster is enabled");
     }
 
     __aicore__ inline void IterateBatch(
@@ -409,7 +411,7 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "IterateBatch not support when enableMixDualMaster is enabled");
+            "IterateBatch is not supported when enableMixDualMaster is enabled");
     }
 
     template <bool sync = true, bool waitIterateBatch = false>
@@ -419,7 +421,7 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "IterateNBatch not support when enableMixDualMaster is enabled");
+            "IterateNBatch is not supported when enableMixDualMaster is enabled");
     }
     template <bool sync = true>
     __aicore__ inline GlobalTensor<DstT> GetBatchTensorC(
@@ -427,7 +429,7 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "GetBatchTensorC not support when enableMixDualMaster is enabled");
+            "GetBatchTensorC is not supported when enableMixDualMaster is enabled");
         GlobalTensor<DstT> global;
         return global;
     }
@@ -435,7 +437,8 @@ public:
     __aicore__ inline GlobalTensor<DstT> GetBatchC(uint32_t batchA, uint32_t batchB, bool enSequentialWrite = false)
     {
         ASSERT(
-            !ToMatmulConfig(MM_CFG).enableMixDualMaster && "GetBatchC not support when enableMixDualMaster is enabled");
+            !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
+            "GetBatchC is not supported when enableMixDualMaster is enabled");
     }
     template <bool sync = true, bool doPad = false>
     __aicore__ inline void GetBatchTensorC(
@@ -444,7 +447,7 @@ public:
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "GetBatchTensorC not support when enableMixDualMaster is enabled");
+            "GetBatchTensorC is not supported when enableMixDualMaster is enabled");
     }
     template <bool sync = true, bool doPad = false>
     __aicore__ inline void GetBatchC(
@@ -452,31 +455,32 @@ public:
         uint32_t height = 0, uint32_t width = 0, uint32_t srcGap = 0, uint32_t dstGap = 0)
     {
         ASSERT(
-            !ToMatmulConfig(MM_CFG).enableMixDualMaster && "GetBatchC not support when enableMixDualMaster is enabled");
+            !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
+            "GetBatchC is not supported when enableMixDualMaster is enabled");
     }
     __aicore__ inline void WaitIterateBatch()
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "WaitIterateBatch not support when enableMixDualMaster is enabled");
+            "WaitIterateBatch is not supported when enableMixDualMaster is enabled");
     }
     __aicore__ inline void SetLocalWorkspace(const LocalTensor<uint8_t>& tmpBuffer)
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "SetLocalWorkspace not support when enableMixDualMaster is enabled");
+            "SetLocalWorkspace is not supported when enableMixDualMaster is enabled");
     }
     __aicore__ inline void AsyncGetTensorC(const LocalTensor<DstT>& c)
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "AsyncGetTensorC not support when enableMixDualMaster is enabled");
+            "AsyncGetTensorC is not supported when enableMixDualMaster is enabled");
     }
     __aicore__ inline void WaitGetTensorC()
     {
         ASSERT(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster &&
-            "WaitGetTensorC not support when enableMixDualMaster is enabled");
+            "WaitGetTensorC is not supported when enableMixDualMaster is enabled");
     }
     template <bool isTurnOnDebug = true>
     __aicore__ inline MatrixOffset GetOffsetC()
@@ -490,25 +494,25 @@ public:
     {
         static_assert(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster,
-            "SetTensorScaleA not support when enableMixDualMaster is enabled.");
+            "SetTensorScaleA is not supported when enableMixDualMaster is enabled.");
     }
     __aicore__ inline void SetTensorScaleA(const LocalTensor<SrcScaleAT>& a, bool isTransposeScaleA = false)
     {
         static_assert(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster,
-            "SetTensorScaleA not support when enableMixDualMaster is enabled.");
+            "SetTensorScaleA is not supported when enableMixDualMaster is enabled.");
     }
     __aicore__ inline void SetTensorScaleB(const GlobalTensor<SrcScaleBT>& b, bool isTransposeScaleB = true)
     {
         static_assert(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster,
-            "SetTensorScaleB not support when enableMixDualMaster is enabled.");
+            "SetTensorScaleB is not supported when enableMixDualMaster is enabled.");
     }
     __aicore__ inline void SetTensorScaleB(const LocalTensor<SrcScaleBT>& b, bool isTransposeScaleB = true)
     {
         static_assert(
             !ToMatmulConfig(MM_CFG).enableMixDualMaster,
-            "SetTensorScaleB not support when enableMixDualMaster is enabled.");
+            "SetTensorScaleB is not supported when enableMixDualMaster is enabled.");
     }
     constexpr static auto CONFIG = ToMatmulConfig(MM_CFG);
 
