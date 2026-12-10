@@ -377,6 +377,8 @@ REGISTER_TILING_DEFAULT"
         discovery_context = get_level_discovery_context()
         if discovery_context is not None:
             groups = discover_deterministic_groups(content)
+            if groups and getattr(op_info, "param_type_dynamic", False):
+                raise ValueError("Deterministic level splitting requires fixed inputs and outputs")
             discovery_context.add_addition("declared_deterministic_level_groups", groups)
             discovery_context.add_addition("deterministic_discovery_complete", True)
             return None

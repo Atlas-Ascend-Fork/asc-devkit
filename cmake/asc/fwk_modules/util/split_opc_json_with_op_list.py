@@ -19,6 +19,8 @@ import os
 import json
 import stat
 
+import level_sel_check
+
 
 CUSTOM_BINARY_JSON_META = "_ascendc_custom_binary_json"
 
@@ -98,6 +100,9 @@ def split_json_files(ori_json, output_dir, expected_op_type=None):
                 _check_binary_json(binary_json, expected_op_type)
         except ValueError as error:
             raise ValueError(f"Invalid BINARY_JSON '{ori_json}': {error}") from error
+
+    # Reject misspelled enable_level_auto_fill values before generating compile tasks.
+    level_sel_check.check_enable_level_auto_fill(binary_json, ori_json)
 
     op_type = binary_json.get("op_type")
     op_list = binary_json.get("op_list", list())

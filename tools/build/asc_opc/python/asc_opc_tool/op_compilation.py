@@ -458,6 +458,20 @@ class OpCompilation:
             if occupied_levels & set(group):
                 raise ValueError("Automatic level splitting requires non-overlapping groups")
             occupied_levels.update(group)
+        bin_name = op[OpcOptions.BIN_FILENAME]
+        for field in ("inputs", "outputs"):
+            tensors = op.get(field, [])
+            if not isinstance(tensors, list):
+                raise ValueError(f"{bin_name}: {field} must be an array for deterministic level splitting")
+            for position, tensor in enumerate(tensors):
+                where = f"{bin_name}: {field}[{position}]"
+                if not isinstance(tensor, dict) or tensor.get("paramType") == "dynamic":
+                    raise ValueError(f"{where} must describe a fixed tensor for deterministic level splitting")
+                for key in ("dtype", "format"):
+                    value = tensor.get(key)
+                    if not isinstance(value, str) or not value.strip():
+                        raise ValueError(f"{where}.{key} is required for deterministic level splitting")
+
         entry_dt = entry_dtypes(op)
         level_domains = level_domains or {}
         compiled_groups = 0

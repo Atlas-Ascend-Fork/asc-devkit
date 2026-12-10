@@ -420,8 +420,7 @@ class BinParamBuilder(opdesc_parser.OpDesc):
                 check_result += "    fi\n"
             check_result += '    exit "${opc_status}"\n'
             check_result += "fi\n"
-            check_result += const_var.CHK_CMD.format(res_file=bin_file + ".json")
-            check_result += const_var.CHK_CMD.format(res_file=bin_file + ".o")
+            check_result += const_var.CHK_CMD.format(bin_file=shlex.quote(bin_file))
             directory = getattr(self, "kernel_spec_directory", None)
             if directory is not None:
                 skipped = shlex.quote(str(directory / bin_file / ".manifest-skipped"))
@@ -431,8 +430,7 @@ class BinParamBuilder(opdesc_parser.OpDesc):
             return check_result
         if enable_tiling_keys is False:
             check_result += 'echo "${res}"\n'
-            check_result += const_var.CHK_CMD.format(res_file=bin_file + ".json")
-            check_result += const_var.CHK_CMD.format(res_file=bin_file + ".o")
+            check_result += const_var.CHK_CMD.format(bin_file=shlex.quote(bin_file))
         else:
             check_result += "if [ $? -eq 1 ]; then\n"
             check_result += '    if echo "${res}" | \
@@ -444,8 +442,7 @@ grep -q "None of the given tiling keys are in the supported list"; then\n'
             check_result += "    fi\n"
             check_result += "else\n"
             check_result += 'echo "${res}"\n'
-            check_result += const_var.CHK_CMD.format(res_file=bin_file + ".json")
-            check_result += const_var.CHK_CMD.format(res_file=bin_file + ".o")
+            check_result += const_var.CHK_CMD.format(bin_file=shlex.quote(bin_file))
             check_result += "fi\n"
         return check_result
 
