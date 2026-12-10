@@ -870,7 +870,6 @@ def check_9201_compile_mode(kernel_meta_type: KernelMetaType):
 
 
 def get_ktype_section_variable(variable_name: str, section_func_name: str, kernel_meta_type: KernelMetaType):
-    check_9201_compile_mode(kernel_meta_type)
     section_var = ""
     if kernel_meta_type == KernelMetaType.KERNEL_TYPE_AIV_ONLY:
         section_var += f"static const struct FunLevelKType {variable_name} __attribute__ "
