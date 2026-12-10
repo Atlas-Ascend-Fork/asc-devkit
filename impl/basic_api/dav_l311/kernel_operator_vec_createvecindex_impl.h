@@ -79,7 +79,11 @@ __aicore__ inline void VecCreateVecIndexLevel0Template(
     uint16_t dstBlkStride, uint8_t dstRepStride)
 {
     if constexpr (isMaskBitMode) {
-        ASCENDC_ASSERT(maskCount == 0, "maskCount must be 0 when isMaskBitMode is true.");
+        ASCENDC_ASSERT(maskCount == 0, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "maskCount must be 0 when isMaskBitMode is true, got %u.",
+                static_cast<unsigned int>(maskCount));
+        });
     } else {
         ASCENDC_ASSERT(maskArray == nullptr, {
             KERNEL_LOG(
