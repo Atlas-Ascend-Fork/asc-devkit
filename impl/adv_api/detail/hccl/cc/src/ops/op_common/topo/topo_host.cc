@@ -231,7 +231,7 @@ bool IsDiffDeviceModule(const TopoInfo* topoInfo, const std::unordered_map<u32, 
     for (const auto& pair : pairLinkCounter) {
         if (pair.first != excludedKey) {
             count += pair.second;
-            HCCL_INFO("[IsDiffDeviceModule] Found key[%u]-value[%u] pair", pair.first, pair.second);
+            HCCL_DEBUG("[IsDiffDeviceModule] Found key[%u]-value[%u] pair", pair.first, pair.second);
         }
     }
     if (count != 0) {
@@ -815,7 +815,7 @@ HcclResult ExtractNetLayerDetails(const HcclComm comm, TopoInfoWithNetLayerDetai
     }
 
     HCCL_INFO(
-        "[BaseSelector][ExtractNetLayerDetails] topoLevelNum[%u], netLayerNum[%u], netLayers.size[%u]", topoLevelNum,
+        "[BaseSelector][ExtractNetLayerDetails] topoLevelNum[%u], netLayerNum[%u], netLayers.size[%zu]", topoLevelNum,
         netLayerNum, netLayers.size());
 
     CHK_PRT_RET(
@@ -907,7 +907,7 @@ HcclResult ExtractTopoDetails(HcclComm comm, TopoInfoWithNetLayerDetails* topoIn
             // 将topoInstId按照topoType进行归类
             currentLayerTopo2SizeMap[topoType].push_back(rankNum);
 
-            HCCL_INFO(
+            HCCL_DEBUG(
                 "[BaseSelector][ExtractTopoDetails] netLayerIdx[%u], topoInstIdx[%u] type is[%u], topoInstId is[%u], "
                 "topoSize is[%u]",
                 netLayerIdx, topoInstIdx, topoType, topoInstId, rankNum);
@@ -960,7 +960,7 @@ HcclResult Is2DieFullMesh(HcclComm comm, TopoInfoWithNetLayerDetails* topoInfo)
                 ranks[rankIdx], dieId, dieNum),
             HCCL_E_INTERNAL);
         dieLinkCounter[dieId]++;
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[Topo][Is2DieFullMesh], Link from Local[%u] to Rmt[%u] use die[%u], current counter[%u]", myRank,
             ranks[rankIdx], dieId, dieLinkCounter[dieId]);
     }
@@ -1067,7 +1067,7 @@ HcclResult IsLevel0PcieMix(HcclComm comm, TopoInfoWithNetLayerDetails* topoInfo)
 
         for (u32 i = 0; i < linkNum; i++) {
             CommProtocol srcProtocol = links[i].srcEndpointDesc.protocol;
-            HCCL_INFO("[IsLevel0PcieMix]link[%u] protocol[%u]", i, srcProtocol);
+            HCCL_DEBUG("[IsLevel0PcieMix]link[%u] protocol[%u]", i, srcProtocol);
             if (srcProtocol == COMM_PROTOCOL_PCIE) {
                 topoInfo->level0PcieMix = true;
                 HCCL_INFO("[IsLevel0PcieMix] Level 0 has PCIE protocol");

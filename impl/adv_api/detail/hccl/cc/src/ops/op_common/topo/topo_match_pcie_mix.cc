@@ -21,7 +21,9 @@ HcclResult TopoMatchPcieMix::MatchTopo(
 #ifndef AICPU_COMPILE
     CHK_PRT_RET(
         topoInfo->topoLevelNums == 0,
-        HCCL_ERROR("[TopoMatchPcieMix] topoLevelNum[%u] is invalid.", topoInfo->topoLevelNums), HCCL_E_INTERNAL);
+        HCCL_ERROR(
+            "[TopoMatchPcieMix] topoLevelNum[%u] is invalid, should be no less than 1.", topoInfo->topoLevelNums),
+        HCCL_E_INTERNAL);
     uint32_t myRank;
     CHK_RET(HcclGetRankId(comm, &myRank));
 

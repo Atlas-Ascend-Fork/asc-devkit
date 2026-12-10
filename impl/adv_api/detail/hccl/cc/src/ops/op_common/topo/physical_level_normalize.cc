@@ -247,7 +247,9 @@ HcclResult ValidateTopoInstAttrs(const PhysicalLevelInfo& level, size_t idx)
     // 0能完整穿过下面的降序检查(排在末尾), 于是不存在的链路会被当成真实出口计入
     for (u32 portNum : level.portNums) {
         if (portNum == 0 || portNum > PORT_NUM_SANITY_LIMIT) {
-            HCCL_WARNING("[PhysicalLevel][Validate] level[%zu] has implausible portNum[%u]", idx, portNum);
+            HCCL_WARNING(
+                "[PhysicalLevel][Validate] level[%zu] has implausible portNum[%u], valid range is [1, %u]", idx,
+                portNum, PORT_NUM_SANITY_LIMIT);
             return HCCL_E_NOT_SUPPORT;
         }
     }
@@ -387,7 +389,7 @@ HcclResult ValidatePhysicalLevels(const std::vector<PhysicalLevelInfo>& levels, 
         return HCCL_E_NOT_SUPPORT;
     }
     if (levels.empty()) {
-        HCCL_WARNING("[PhysicalLevel][Validate] levels is empty, rank[%u]", userRank);
+        HCCL_WARNING("[PhysicalLevel][Validate] levels are empty, rank[%u]", userRank);
         return HCCL_E_NOT_SUPPORT;
     }
 

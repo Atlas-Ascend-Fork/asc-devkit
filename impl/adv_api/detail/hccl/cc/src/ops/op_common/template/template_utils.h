@@ -466,7 +466,8 @@ HcclResult FillCachedArgs(CcuKernelSubmitInfo& info, Args... args)
 {
     size_t argNum = sizeof...(Args);
     if (UNLIKELY(argNum > CCU_MAX_TASK_ARG_NUM)) {
-        HCCL_ERROR("[FillCachedArgs] argNum is bigger than CCU_MAX_TASK_ARG_NUM[%d]", CCU_MAX_TASK_ARG_NUM);
+        HCCL_ERROR(
+            "[FillCachedArgs] argNum[%zu] is bigger than CCU_MAX_TASK_ARG_NUM[%d]", argNum, CCU_MAX_TASK_ARG_NUM);
         return HcclResult::HCCL_E_INTERNAL;
     }
     uint64_t temp[] = {static_cast<uint64_t>(args)...};

@@ -72,7 +72,9 @@ HcclResult ExecuteSelector::Run(
         return SelectViaCann(opParam, topoInfo, selectAlgName);
     }
 
-    HCCL_ERROR("[Algo][Selector] No selector is matched.");
+    HCCL_ERROR(
+        "[Algo][Selector] No selector is matched, opType[%d], opExecuteConfig[%d], engine[%d].", opParam.opType,
+        opParam.opExecuteConfig, opParam.engine);
     return localRet;
 }
 

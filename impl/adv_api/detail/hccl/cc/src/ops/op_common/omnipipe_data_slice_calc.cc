@@ -88,7 +88,8 @@ void CalAllgather2DOffset(
     (void)xRankSize;
     (void)yRankSize;
 
-    HCCL_INFO("[CalAllgather2DOffset] start");
+    HCCL_INFO(
+        "[CalAllgather2DOffset] start, stepNum[%llu], xRankSize[%llu], yRankSize[%llu]", stepNum, xRankSize, yRankSize);
     xAGOffset[0] = 0; // 第一步发同轴，偏移为0
     yAGOffset[0] = 0; // 第一步发同轴，偏移为0
     u64 yConner = 2;
@@ -109,7 +110,7 @@ void CalAllgather2DOffset(
         HCCL_DEBUG(
             "[CalAllgather2DOffset] xAGOffset[%llu]=[%llu],yAGOffset[%llu]=[%llu]", i, xAGOffset[i], i, yAGOffset[i]);
     }
-    HCCL_INFO("[CalAllgather2DOffset] end");
+    HCCL_INFO("[CalAllgather2DOffset] end, stepNum[%llu]", stepNum);
 }
 
 // 2D rs发送数据片偏移计算,y轴快
@@ -122,7 +123,9 @@ void CalReducescatter2DOffset(
     (void)xRankSize;
     (void)yRankSize;
 
-    HCCL_INFO("[CalReducescatter2DOffset] start");
+    HCCL_INFO(
+        "[CalReducescatter2DOffset] start, stepNum[%llu], xRankSize[%llu], yRankSize[%llu]", stepNum, xRankSize,
+        yRankSize);
     xRSOffset[0] = 0; // 第一步发斜对角，偏移为0
     yRSOffset[0] = 0;
     u64 finStepMark = 2;
@@ -151,7 +154,7 @@ void CalReducescatter2DOffset(
                 "[CalReducescatter2DOffset] xRSOffset[%llu]=[%llu],yRSOffset[%llu]=[%llu]", i, xRSOffset[i], i,
                 yRSOffset[i]);
         }
-        HCCL_INFO("[CalReducescatter2DOffset] end");
+        HCCL_INFO("[CalReducescatter2DOffset] end, stepNum[%llu]", stepNum);
     }
 }
 
@@ -161,7 +164,9 @@ u64 CalAllgatherDataSizeRatio2D(
     double* xStepP2pDataSize, double* yStepP2pDataSize, double xB, double yB, u64 xRankSize, u64 yRankSize,
     double dataSize, u64 maxStep)
 {
-    HCCL_INFO("[CalAllgatherDataSizeRatio2D] start");
+    HCCL_INFO(
+        "[CalAllgatherDataSizeRatio2D] start, xRankSize[%llu], yRankSize[%llu], dataSize[%f], maxStep[%llu]", xRankSize,
+        yRankSize, dataSize, maxStep);
     u64 step = 1;
     if (yRankSize == 1) {
         xStepP2pDataSize[0] = dataSize;
@@ -236,7 +241,7 @@ u64 CalAllgatherDataSizeRatio2D(
             "xStepP2pDataSize[%llu]=[%f],yStepP2pDataSize[%llu]=[%f],",
             i, xStepP2pDataSize[i], i, yStepP2pDataSize[i]);
     }
-    HCCL_INFO("[CalAllgatherDataSizeRatio2D] end");
+    HCCL_INFO("[CalAllgatherDataSizeRatio2D] end, step[%llu]", step);
     return step;
 }
 
@@ -248,7 +253,9 @@ u64 CalAllgatherDataSize2D(
     u64* xStepP2pDataSize, u64* yStepP2pDataSize, double xB, double yB, u64 xRankSize, u64 yRankSize,
     u64 dataSizeEachRank, u64 maxStep, CommEngine engine)
 {
-    HCCL_INFO("[CalAllgatherDataSize2D] start");
+    HCCL_INFO(
+        "[CalAllgatherDataSize2D] start, xRankSize[%llu], yRankSize[%llu], dataSizeEachRank[%llu], maxStep[%llu]",
+        xRankSize, yRankSize, dataSizeEachRank, maxStep);
     u64 step = 1;
     // CCU对齐使用128，其他使用512
     u64 justifyLen =
@@ -334,7 +341,7 @@ u64 CalAllgatherDataSize2D(
             "xStepP2pDataSize[%llu]=[%llu],yStepP2pDataSize[%llu]=[%llu],",
             i, xStepP2pDataSize[i], i, yStepP2pDataSize[i]);
     }
-    HCCL_INFO("[CalAllgatherDataSize2D] end");
+    HCCL_INFO("[CalAllgatherDataSize2D] end, step[%llu]", step);
     return step;
 }
 
@@ -346,7 +353,9 @@ u64 CalReducescatterDataSize2D(
     u64* xStepP2pDataSize, u64* yStepP2pDataSize, double xB, double yB, u64 xRankSize, u64 yRankSize,
     u64 dataSizeEachRank, u64 maxStep, CommEngine engine)
 {
-    HCCL_INFO("[CalReducescatterDataSize2D] start");
+    HCCL_INFO(
+        "[CalReducescatterDataSize2D] start, xRankSize[%llu], yRankSize[%llu], dataSizeEachRank[%llu], maxStep[%llu]",
+        xRankSize, yRankSize, dataSizeEachRank, maxStep);
     u64 step = 1;
     // CCU对齐使用128，其他使用512
     u64 justifyLen =
@@ -533,7 +542,7 @@ std::vector<u64> CalcOmniPipeScratchInfo(OmniPipeScratchParam& omniPipeScratchPa
     CommEngine engine = omniPipeScratchParam.engine;
     HCCL_INFO(
         "[CalcOmniPipeScratchInfo] "
-        "dataSize=[%llu],dataTypeSize=[%llu],maxTmpMemSize=[%llu],opMode=[%u],engine=[%u],levelAlgType.size()=[%u]",
+        "dataSize=[%llu],dataTypeSize=[%llu],maxTmpMemSize=[%llu],opMode=[%u],engine=[%u],levelAlgType.size()=[%zu]",
         dataSize, dataTypeSize, maxTmpMemSize, opMode, static_cast<u32>(engine), levelAlgType.size());
 
     double xyB = xB;
@@ -542,7 +551,7 @@ std::vector<u64> CalcOmniPipeScratchInfo(OmniPipeScratchParam& omniPipeScratchPa
     } else {
         xyB = CalcBandwidth2D(yB, xB, yRankSize, xRankSize, maxStepNum - 1);
     }
-    HCCL_INFO("[CalcOmniPipeScratchInfo] xB=[%f],yB=[%f],zB=[%f],xyB=[%f]", xB, yB, zB, xyB);
+    HCCL_INFO("[CalcOmniPipeScratchInfo] xB=[%f]GB/s,yB=[%f]GB/s,zB=[%f]GB/s,xyB=[%f]GB/s", xB, yB, zB, xyB);
 
     u64 zRSDataSize[maxStepNum];
     u64 xyRSDataSize[maxStepNum];
@@ -566,13 +575,13 @@ std::vector<u64> CalcOmniPipeScratchInfo(OmniPipeScratchParam& omniPipeScratchPa
         for (u64 i = 0; i < outerStepNum; i++) {
             innerStepNum = CalReducescatterDataSize2D(
                 xRSDataSize[i], yRSDataSize[i], xB, yB, xRankSize, yRankSize, xyRSDataSize[i], maxStepNum, engine);
-            HCCL_INFO("[CalcOmniPipeScratchInfo] innerStepNum=[%llu]", innerStepNum);
+            HCCL_DEBUG("[CalcOmniPipeScratchInfo] innerStepNum=[%llu]", innerStepNum);
         }
     } else {
         for (u64 i = 0; i < outerStepNum; i++) {
             innerStepNum = CalReducescatterDataSize2D(
                 yRSDataSize[i], xRSDataSize[i], yB, xB, yRankSize, xRankSize, xyRSDataSize[i], maxStepNum, engine);
-            HCCL_INFO("[CalcOmniPipeScratchInfo] innerStepNum=[%llu]", innerStepNum);
+            HCCL_DEBUG("[CalcOmniPipeScratchInfo] innerStepNum=[%llu]", innerStepNum);
         }
     }
     // 根据数据量和算法类型计算scratch大小
@@ -609,12 +618,12 @@ std::vector<u64> CalcOmniPipeScratchInfo(OmniPipeScratchParam& omniPipeScratchPa
         } else {
             HCCL_INFO(
                 "[CalcOmniPipeScratchInfo] "
-                "maxTmpMemSize=0,allCclBufferSize!=0,allCclBufferSize=[%u]",
+                "maxTmpMemSize=0,allCclBufferSize!=0,allCclBufferSize=[%llu]",
                 allCclBufferSize);
             return scratchInfo;
         }
     }
-    HCCL_INFO("[CalcOmniPipeScratchInfo] allCclBufferSize=[%u],bufferRatio=[%f],", allCclBufferSize, bufferRatio);
+    HCCL_INFO("[CalcOmniPipeScratchInfo] allCclBufferSize=[%llu],bufferRatio=[%f],", allCclBufferSize, bufferRatio);
 
     // 按比例计算loop
     if (bufferRatio < 1) {
@@ -642,13 +651,13 @@ std::vector<u64> CalcOmniPipeScratchInfo(OmniPipeScratchParam& omniPipeScratchPa
             for (u64 i = 0; i < outerStepNum; i++) {
                 innerStepNum = CalReducescatterDataSize2D(
                     xRSDataSize[i], yRSDataSize[i], xB, yB, xRankSize, yRankSize, xyRSDataSize[i], maxStepNum, engine);
-                HCCL_INFO("[CalcOmniPipeScratchInfo] innerStepNum=[%llu]", innerStepNum);
+                HCCL_DEBUG("[CalcOmniPipeScratchInfo] innerStepNum=[%llu]", innerStepNum);
             }
         } else {
             for (u64 i = 0; i < outerStepNum; i++) {
                 innerStepNum = CalReducescatterDataSize2D(
                     yRSDataSize[i], xRSDataSize[i], yB, xB, yRankSize, xRankSize, xyRSDataSize[i], maxStepNum, engine);
-                HCCL_INFO("[CalcOmniPipeScratchInfo] innerStepNum=[%llu]", innerStepNum);
+                HCCL_DEBUG("[CalcOmniPipeScratchInfo] innerStepNum=[%llu]", innerStepNum);
             }
         }
         if (zB > xyB) {
@@ -866,17 +875,17 @@ std::vector<std::vector<u64>> CalRSDataSizeStep(
     }
 
     for (u64 i = 0; i < outerStepNum; i++) {
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CalRSDataSizeStep] rsStepDataSize[2][%llu]=[%llu],", i,
             rsStepDataSize[OmniPipeLevel::OMNIPIPE_LEVEL2][i]);
     }
     for (u64 i = 0; i < outerStepNum * innerStepNum; i++) {
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CalRSDataSizeStep] rsStepDataSize[0][%llu]=[%llu],", i,
             rsStepDataSize[OmniPipeLevel::OMNIPIPE_LEVEL0][i]);
     }
     for (u64 i = 0; i < outerStepNum * innerStepNum; i++) {
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CalRSDataSizeStep] rsStepDataSize[1][%llu]=[%llu],", i,
             rsStepDataSize[OmniPipeLevel::OMNIPIPE_LEVEL1][i]);
     }
@@ -968,7 +977,7 @@ OmniPipeSliceInfo CalcAGOmniPipeSliceInfo(OmniPipeSliceParam& omniPipeSliceParam
     HCCL_INFO(
         "[CalcAGOmniPipeSliceInfo] xRankSize=[%llu],yRankSize=[%llu],zRankSize=[%llu],", xRankSize, yRankSize,
         zRankSize);
-    HCCL_INFO("[CalcAGOmniPipeSliceInfo] xB=[%f],yB=[%f],zB=[%f],xyB=[%f]", xB, yB, zB, xyB);
+    HCCL_INFO("[CalcAGOmniPipeSliceInfo] xB=[%f]GB/s,yB=[%f]GB/s,zB=[%f]GB/s,xyB=[%f]GB/s", xB, yB, zB, xyB);
     u64 xAxis = levelRankId[OmniPipeLevel::OMNIPIPE_LEVEL0];                // 当前卡x坐标
     u64 yAxis = levelRankId[OmniPipeLevel::OMNIPIPE_LEVEL1];                // 当前卡y坐标
     u64 zAxis = levelRankId[OmniPipeLevel::OMNIPIPE_LEVEL2];                // 当前卡z坐标
@@ -1011,7 +1020,7 @@ OmniPipeSliceInfo CalcAGOmniPipeSliceInfo(OmniPipeSliceParam& omniPipeSliceParam
     u64 yInCornerStep = 1;
     // 机内快和机间快分开写，但实际上这俩逻辑一样
     if (xyB > zB) {
-        HCCL_INFO("[CalcAGOmniPipeSliceInfo] xyB>zB");
+        HCCL_INFO("[CalcAGOmniPipeSliceInfo] xyB=[%f]GB/s, zB=[%f]GB/s, xyB>zB", xyB, zB);
         for (u64 rs = 0; rs < rankSize; rs++) {
             // 先计算通信步数和每步每一小片数据量
             outerStepNum = CalAllgatherDataSize2D(
@@ -1054,7 +1063,7 @@ OmniPipeSliceInfo CalcAGOmniPipeSliceInfo(OmniPipeSliceParam& omniPipeSliceParam
             "xInCornerStep=[%llu],yInCornerStep=[%llu],zConnerStep=[%llu],",
             xInCornerStep, yInCornerStep, zConnerStep);
     } else {
-        HCCL_INFO("[CalcAGOmniPipeSliceInfo] xyB<=zB");
+        HCCL_INFO("[CalcAGOmniPipeSliceInfo] xyB=[%f]GB/s, zB=[%f]GB/s, xyB<=zB", xyB, zB);
         for (u64 rs = 0; rs < rankSize; rs++) {
             // 先计算通信步数和每步每一小片数据量
             outerStepNum = CalAllgatherDataSize2D(
@@ -1759,7 +1768,7 @@ OmniPipeSliceInfo CalcRSOmniPipeSliceInfo(OmniPipeSliceParam& omniPipeSliceParam
             }
         }
     } else {
-        HCCL_INFO("xxx yB < xB");
+        HCCL_INFO("[CalcRSOmniPipeSliceInfo] yB=[%f]GB/s, xB=[%f]GB/s, yB<xB", yB, xB);
         for (u64 rs = 0; rs < rankSize; rs++) {
             for (u64 osn = 0; osn < outerStepNum; osn++) {
                 CalReducescatter2DOffset(

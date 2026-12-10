@@ -242,7 +242,7 @@ HcclResult Selector(
         selectRet, algName.c_str(), param.opExecuteConfig, param.engine);
     CHK_RET(selectRet);
     if (algName == "") {
-        HCCL_ERROR("[Selector] select algname fail!");
+        HCCL_ERROR("[Selector] failed to select algName.");
         return HCCL_E_PTR;
     }
     CHK_RET(SetCommEngine(param));
@@ -330,7 +330,10 @@ HcclResult SetOpParamFastLaunchTag(OpParam& param)
         tagBuilder += "_r" + root;
     }
     CHK_PRT_RET(
-        (tagBuilder.length() >= sizeof(param.fastLaunchTag)), "failed to fill fastLaunchTag, tag too long",
+        (tagBuilder.length() >= sizeof(param.fastLaunchTag)),
+        HCCL_ERROR(
+            "failed to fill fastLaunchTag, tagLen[%zu] exceeds bufferSize[%zu]", tagBuilder.length(),
+            sizeof(param.fastLaunchTag)),
         HcclResult::HCCL_E_INTERNAL);
     CHK_SAFETY_FUNC_RET(strcpy_s(param.fastLaunchTag, sizeof(param.fastLaunchTag), tagBuilder.c_str()));
 
@@ -627,7 +630,7 @@ HcclResult HcclAicpuKernelEntranceLaunch(
     // 将算法名字放在param参数中
     int result = sprintf_s(param.algName, sizeof(param.algName), "%s", algName.c_str());
     if (result <= 0) {
-        HCCL_ERROR("failed to fill param.algName");
+        HCCL_ERROR("failed to fill param.algName, algName[%s], result[%d].", algName.c_str(), result);
         return HCCL_E_INTERNAL;
     }
 
@@ -672,7 +675,7 @@ HcclResult AicpuKernelLaunch(HcclComm comm, OpParam& param, ThreadHandle unfoldT
     std::string kernelName = "HcclLaunchAicpuKernel";
     HCCL_INFO(
         "[asc][AlgoExecute][AicpuKernelLaunch] start, kernelName[%s], opType[%d], algName[%s], "
-        "algTag[%s], stream[%p], unfoldThread[%lu], paramSize[%zu].",
+        "algTag[%s], stream[%p], unfoldThread[%lu], paramSize[%zu] bytes.",
         kernelName.c_str(), param.opType, param.algName, param.algTag, param.stream, unfoldThread,
         sizeof(OpParam) + param.varMemSize);
     aclrtFuncHandle funcHandle;
@@ -696,7 +699,7 @@ HcclResult AicpuKernelLaunch(HcclComm comm, OpParam& param, ThreadHandle unfoldT
     CHK_PRT_RET(
         ret != ACL_SUCCESS,
         HCCL_ERROR(
-            "[aclrtKernelArgsAppend]errNo[0x%016llx] args append failed, append size %u,"
+            "[aclrtKernelArgsAppend]errNo[0x%016llx] args append failed, append size %zu bytes,"
             " kernelName:%s",
             ret, paramSize, kernelName.c_str()),
         HCCL_E_RUNTIME);
@@ -754,7 +757,7 @@ HcclResult CaptureSlaveStreams(HcclComm comm, aclrtStream mainStream, const std:
         return HCCL_SUCCESS;
     } else {
         CHK_PRT_RET(
-            ret != ACL_SUCCESS, HCCL_ERROR("[%s]aclmdlRICaptureGetInfo fail. return[%d].", __func__, ret),
+            ret != ACL_SUCCESS, HCCL_ERROR("[%s]aclmdlRICaptureGetInfo failed. return[%d].", __func__, ret),
             HCCL_E_RUNTIME);
     }
     if (captureStatus != aclmdlRICaptureStatus::ACL_MODEL_RI_CAPTURE_STATUS_ACTIVE) {
@@ -766,7 +769,7 @@ HcclResult CaptureSlaveStreams(HcclComm comm, aclrtStream mainStream, const std:
     for (size_t i = 1; i < threads.size(); ++i) {
         void* stream = nullptr;
         CHK_PRT_RET(
-            !HcclThreadResGetInfoFunc.dlHcclThreadResGetInfo, HCCL_ERROR("AclGraph is not support."),
+            !HcclThreadResGetInfoFunc.dlHcclThreadResGetInfo, HCCL_ERROR("AclGraph is not supported."),
             HCCL_E_NOT_SUPPORT);
         CHK_RET(HcclThreadResGetInfoFunc.dlHcclThreadResGetInfo(comm, threads[i], 0, sizeof(void*), &stream));
         // opbase在插入主辅流同步前可能已将CCU流加入当前捕获图。
@@ -778,7 +781,7 @@ HcclResult CaptureSlaveStreams(HcclComm comm, aclrtStream mainStream, const std:
         }
         rtError_t addRet = rtStreamAddToModel(stream, rtModel);
         CHK_PRT_RET(
-            addRet != RT_ERROR_NONE, HCCL_ERROR("[%s]rtStreamAddToModel fail. return[%d].", __func__, addRet),
+            addRet != RT_ERROR_NONE, HCCL_ERROR("[%s]rtStreamAddToModel failed. return[%d].", __func__, addRet),
             HCCL_E_RUNTIME);
         HCCL_DEBUG(
             "[%s]add slaveStream to model success, idx[%zu], stream[%p], rtModel[%p]", __func__, i, stream, rtModel);
@@ -926,7 +929,7 @@ HcclResult HcclGetAlgRes(
         if (HcclEngineCtxGet(comm, contextTag.c_str(), ctxEngine, &ctx, &size) == HCCL_SUCCESS) {
             HCCL_INFO(
                 "[asc][AlgoResource][HcclGetAlgRes] HcclEngineCtxGet HIT cache, algTag[%s], engine[%d], ctxEngine[%d], "
-                "ctxSize[%llu].",
+                "ctxSize[%llu] bytes.",
                 contextTag.c_str(), param.engine, ctxEngine, static_cast<unsigned long long>(size));
             HCCL_DEBUG("Already have context, skip create, ctxSize is %u", param.ctxSize);
             isResourceReused = true;
@@ -1028,7 +1031,9 @@ HcclResult HcclGetAlgRes(
             ccuRet, size, *resCtxSequence);
         CHK_RET(ccuRet);
     } else {
-        HCCL_ERROR("fail to get engine.");
+        HCCL_ERROR(
+            "[asc][AlgoResource][HcclGetAlgRes] failed to get engine, engine[%d], opType[%d], algTag[%s].",
+            param.engine, param.opType, param.algTag);
     }
     param.ctxSize = size;
     HCCL_INFO(
@@ -1188,7 +1193,7 @@ HcclResult HcclGetThread(
             CHK_RET(unfoldRet);
         }
         HCCL_INFO("[HcclGetThread] unfoldThread [%lu]", resCtxHost->unfoldThread);
-        HCCL_DEBUG("threads ptr is %p\n", threads.data());
+        HCCL_DEBUG("threads ptr is %p", threads.data());
         for (u32 i = 0; i < threadNum; i++) {
             resCtxHost->threads.push_back(threads[i]);
         }
@@ -1306,7 +1311,8 @@ HcclResult GetUnfoldThreadInfo(HcclComm comm, const OpParam& param, ThreadHandle
     CHK_RET(ctxRet);
     CHK_PTR_NULL(ctx);
     CHK_PRT_RET(
-        size != sizeof(ThreadHandle), HCCL_ERROR("[%s] invalid unfold context size[%llu]", __func__, size),
+        size != sizeof(ThreadHandle),
+        HCCL_ERROR("[%s] invalid unfold context size[%llu], expected[%zu]", __func__, size, sizeof(ThreadHandle)),
         HCCL_E_PARA);
     // 获取展开流handle信息
     ThreadHandle* threadPtr = reinterpret_cast<ThreadHandle*>(ctx);
@@ -1460,7 +1466,7 @@ HcclResult RegGraphModeBuffers(
         CHK_PTR_NULL(outputHandle);
         memHandles.emplace_back(outputHandle);
     }
-    HCCL_INFO("[RegGraphModeBuffers]memHandles size[%d]", memHandles.size());
+    HCCL_INFO("[RegGraphModeBuffers]memHandles size[%zu]", memHandles.size());
     return HCCL_SUCCESS;
 }
 
@@ -1630,7 +1636,7 @@ HcclResult HcclGetChannelForCcu(HcclComm comm, const OpParam& param, AlgResource
     for (const CcuKernelInfo& kernelInfo : resRequest.ccuKernelInfos) {
         CHK_PRT_RET(
             kernelInfo.channels.size() > CCU_MAX_RANK_SIZE,
-            HCCL_ERROR("[HcclGetChannelForCcu] channels[%zu] shoule be less than 64.", kernelInfo.channels.size()),
+            HCCL_ERROR("[HcclGetChannelForCcu] channels[%zu] should be less than 64.", kernelInfo.channels.size()),
             HCCL_E_PARA);
     }
 
@@ -2122,7 +2128,7 @@ static HcclResult RegisterCcuKernels(
             "[RegisterCcuKernels]ccuKernel num[%u] not match resRequest.ccuKernelInfos.size[%zu]!", totalKernelNum,
             resRequest.ccuKernelInfos.size()),
         HCCL_E_INTERNAL);
-    HCCL_INFO("[RegisterCcuKernels][asccomm] start, totalKernelNum[%u], insEntity[%p].", totalKernelNum, insEntity);
+    HCCL_INFO("[RegisterCcuKernels] start, totalKernelNum[%u], insEntity[%p].", totalKernelNum, insEntity);
 
     // 遍历计算最大resGroup号
     auto maxIt = std::max_element(
@@ -2132,7 +2138,7 @@ static HcclResult RegisterCcuKernels(
     resCtxHost->ccuKernels.resize(totalKernelNum);
 
     for (u32 currentResGroup = 0; currentResGroup <= maxResGroup; currentResGroup++) {
-        HCCL_INFO("[RegisterCcuKernels] register resGroup[%u] start, maxResGroup[%u].", currentResGroup, maxResGroup);
+        HCCL_DEBUG("[RegisterCcuKernels] register resGroup[%u] start, maxResGroup[%u].", currentResGroup, maxResGroup);
         const ccu_result regStartRet = asccomm_ccu_kernel_register_start(insEntity);
         CHK_PRT_RET(
             regStartRet != ccu_result::CCU_SUCCESS,
@@ -2166,7 +2172,7 @@ static HcclResult RegisterCcuKernels(
         CHK_PRT_RET(
             regEndRet != ccu_result::CCU_SUCCESS, HCCL_ERROR("ccu kernel register end failed: ccuRet -> %d", regEndRet),
             ConvertCcuToHccl(static_cast<CcuResult>(regEndRet)));
-        HCCL_INFO("[RegisterCcuKernels] register resGroup[%u] finish.", currentResGroup);
+        HCCL_DEBUG("[RegisterCcuKernels] register resGroup[%u] finish.", currentResGroup);
     }
     resCtxHost->ccuKernelNum = resRequest.ccuKernelNum;
     HCCL_INFO("[RegisterCcuKernels] finish, totalKernelNum[%u] registered.", totalKernelNum);
@@ -2180,7 +2186,10 @@ static HcclResult RegisterCcuKernelsHcomm(
 {
     u32 totalKernelNum = std::accumulate(resRequest.ccuKernelNum.begin(), resRequest.ccuKernelNum.end(), 0u);
     CHK_PRT_RET(
-        totalKernelNum != resRequest.ccuKernelInfos.size(), HCCL_ERROR("[RegisterCcuKernels]ccuKernel num not match!"),
+        totalKernelNum != resRequest.ccuKernelInfos.size(),
+        HCCL_ERROR(
+            "[RegisterCcuKernels]ccuKernel num not match! totalKernelNum[%u], ccuKernelInfos.size[%zu].",
+            totalKernelNum, resRequest.ccuKernelInfos.size()),
         HCCL_E_INTERNAL);
     HCCL_INFO("[RegisterCcuKernels] start, totalKernelNum[%u], insHandle[%p].", totalKernelNum, insHandle);
 
@@ -2192,7 +2201,7 @@ static HcclResult RegisterCcuKernelsHcomm(
     resCtxHost->ccuKernels.resize(totalKernelNum);
 
     for (u32 currentResGroup = 0; currentResGroup <= maxResGroup; currentResGroup++) {
-        HCCL_INFO("[RegisterCcuKernels] register resGroup[%u] start, maxResGroup[%u].", currentResGroup, maxResGroup);
+        HCCL_DEBUG("[RegisterCcuKernels] register resGroup[%u] start, maxResGroup[%u].", currentResGroup, maxResGroup);
         CcuResult regStartRet = HcommCcuKernelRegisterStart(insHandle);
         CHK_PRT_RET(
             regStartRet != CCU_SUCCESS, HCCL_ERROR("ccu kernel register start failed: ccuRet -> %d", regStartRet),
@@ -2220,7 +2229,7 @@ static HcclResult RegisterCcuKernelsHcomm(
         CHK_PRT_RET(
             regEndRet != CCU_SUCCESS, HCCL_ERROR("ccu kernel register end failed: ccuRet -> %d", regEndRet),
             ConvertCcuToHccl(regEndRet));
-        HCCL_INFO("[RegisterCcuKernels] register resGroup[%u] finish.", currentResGroup);
+        HCCL_DEBUG("[RegisterCcuKernels] register resGroup[%u] finish.", currentResGroup);
     }
     resCtxHost->ccuKernelNum = resRequest.ccuKernelNum;
     HCCL_INFO("[RegisterCcuKernels] finish, totalKernelNum[%u] registered.", totalKernelNum);
@@ -2307,12 +2316,15 @@ static HcclResult BuildAggregatedResReq(AlgResourceRequest& resRequest, ResDescB
             }
             CcuResult setRet = HcommCcuInsResDescSetNum(reqDesc, resType, maxNum);
             if (setRet != CCU_SUCCESS) {
-                HCCL_ERROR("[BuildAggregatedResReq] HcommCcuInsResDescSetNum failed: ccuRet -> %d", setRet);
+                HCCL_ERROR(
+                    "[BuildAggregatedResReq] HcommCcuInsResDescSetNum failed: ccuRet -> %d, dieId[%u], resType[%s], "
+                    "maxNum[%u]",
+                    setRet, dieId, GetCcuResTypeName(resType), maxNum);
                 HcommCcuInsResDescDestroy(reqDesc);
                 DestroyAllDescs(reqDescs);
                 return ConvertCcuToHccl(setRet);
             }
-            HCCL_INFO(
+            HCCL_DEBUG(
                 "[BuildAggregatedResReq] dieId[%u] resType[%s] aggregated maxNum[%u].", dieId,
                 GetCcuResTypeName(resType), maxNum);
         }
@@ -2355,12 +2367,15 @@ static HcclResult BuildAggregatedResReqHcomm(AlgResourceRequest& resRequest, Res
             }
             CcuResult setRet = HcommCcuInsResDescSetNum(reqDesc, resType, maxNum);
             if (setRet != CCU_SUCCESS) {
-                HCCL_ERROR("[BuildAggregatedResReqHcomm] HcommCcuInsResDescSetNum failed: ccuRet -> %d", setRet);
+                HCCL_ERROR(
+                    "[BuildAggregatedResReqHcomm] HcommCcuInsResDescSetNum failed: ccuRet -> %d, dieId[%u], "
+                    "resType[%s], maxNum[%u]",
+                    setRet, dieId, GetCcuResTypeName(resType), maxNum);
                 HcommCcuInsResDescDestroy(reqDesc);
                 DestroyAllDescs(reqDescs);
                 return ConvertCcuToHccl(setRet);
             }
-            HCCL_INFO(
+            HCCL_DEBUG(
                 "[BuildAggregatedResReqHcomm] dieId[%u] resType[%s] aggregated maxNum[%u].", dieId,
                 GetCcuResTypeName(resType), maxNum);
         }
@@ -2404,7 +2419,7 @@ static HcclResult CheckInstanceCapacity(
             HcommCcuInsResDescDestroy(capDesc);
             return capRet;
         }
-        HCCL_INFO("[CheckInstanceCapacity] dieId[%u] sufficient[%d].", dieId, sufficient);
+        HCCL_DEBUG("[CheckInstanceCapacity] dieId[%u] sufficient[%d].", dieId, sufficient);
         if (!sufficient) {
             allSufficient = false;
             if (!allDieInsuffSummary.empty()) {
@@ -2804,7 +2819,8 @@ HcclResult HcclGetCcuKernel(
     uint32_t insNum = 0;
     CHK_RET(HcclCommQueryCcuIns(comm, &insHandle, &insNum));
     CHK_PRT_RET(
-        insNum != 1, HCCL_ERROR("[HcclGetCcuKernel] HcclCommQueryCcuIns fail! insNum is [%u]", insNum),
+        insNum != 1,
+        HCCL_ERROR("[HcclGetCcuKernel] HcclCommQueryCcuIns failed! insNum[%u] is not equal to expected[1]", insNum),
         HCCL_E_INTERNAL);
     return RegisterCcuKernelsHcomm(insHandle, resRequest, resCtxHost);
 #endif
@@ -3146,7 +3162,7 @@ HcclResult HcclGetRemoteBuff(
     CHK_RET(HcclChannelGetRemoteMems(comm, channel, &memNum, &remoteMemList, &memTags));
     HCCL_INFO("[%s] HcclChannelGetRemoteMems memNum[%u]", __func__, memNum);
     for (u32 i = 0; i < memNum; i++) {
-        HCCL_INFO("[%s] memNum[%u/%u] memTags[%s]", __func__, i + 1, memNum, memTags[i]);
+        HCCL_DEBUG("[%s] memNum[%u/%u] memTags[%s]", __func__, i + 1, memNum, memTags[i]);
         if (strcmp(memTags[i], memTag) == 0) {
             *bufferPtr = remoteMemList[i].addr;
             *bufferSize = remoteMemList[i].size;
@@ -3273,7 +3289,7 @@ HcclResult CheckHostDPUOnly(const HcclComm comm, const TopoInfoWithNetLayerDetai
                 EndpointDesc endPointDesc = endPointDescs[endPointIdx];
                 if (endPointDesc.loc.locType == ENDPOINT_LOC_TYPE_DEVICE) {
                     HCCL_INFO(
-                        "Not using hostdpu because there is links on device in netLayer[%u] in endPointIdx[%u]",
+                        "Not using hostdpu because there are links on device in netLayer[%u] in endPointIdx[%u]",
                         netLayer, endPointIdx);
                     return HCCL_SUCCESS;
                 } else if (endPointDesc.loc.locType == ENDPOINT_LOC_TYPE_HOST) {
@@ -3344,7 +3360,7 @@ HcclResult SetMultipleDimensionSplitRatio(HcclComm comm, OpParam& param)
     if (GetExternalInputMultipleDimensionSplitRatio(envRatio)) {
         if (!std::isfinite(envRatio) || envRatio < 0.0 || envRatio > 1.0) {
             HCCL_WARNING(
-                "[SetMultipleDimensionSplitRatio] env ratio[%f] is out of range, use default ratio[%f]", envRatio,
+                "[SetMultipleDimensionSplitRatio] env ratio[%f] is out of range[0, 1], use default ratio[%f]", envRatio,
                 defaultRatio);
             envRatio = defaultRatio;
         }
