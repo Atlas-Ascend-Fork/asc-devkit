@@ -3802,8 +3802,8 @@ bool MatmulTilingAlgorithm::CheckSingleShape(int32_t singleCoreM, int32_t single
         // ub only can process with 32B aligned, if format is ND, and D non-aligned output can't pad
         if (tilingIns_->cType_.pos == TPosition::VECCALC && tilingIns_->cType_.type == CubeFormat::ND &&
             (singleCoreN * DTYPE_BYTE_TAB.at(tilingIns_->cType_.dataType)) % C0_BYTE_SIZE != 0) {
-            TILING_LOG_ERROR("For ascend310p/ascend910, when matrix c pos is VECCALC and singleCoreN is not 32B "
-                             "aligned, matrix c does not support ND format.");
+            TILING_LOG_INFO("For ascend310p/ascend910, when matrix c pos is VECCALC and singleCoreN is not 32B "
+                            "aligned, matrix c does not support ND format.");
             return false;
         }
     }

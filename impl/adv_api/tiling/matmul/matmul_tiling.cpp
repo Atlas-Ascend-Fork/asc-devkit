@@ -29,7 +29,7 @@ int64_t MatmulApiTiling::GetTiling(optiling::TCubeTiling& tiling)
 {
     const int64_t ret = Compute();
     if (ret == -1) {
-        TILING_LOG_ERROR("Cannot deduce tiling params from given info.");
+        TILING_LOG_WARNING("Cannot deduce tiling params from given info.");
         return -1;
     }
     SetFinalTiling(tiling);
@@ -40,7 +40,7 @@ int64_t MatmulApiTiling::GetTiling(AscendC::tiling::TCubeTiling& tiling)
 {
     const int64_t ret = Compute();
     if (ret == -1) {
-        TILING_LOG_ERROR("Cannot deduce tiling params from given info.");
+        TILING_LOG_WARNING("Cannot deduce tiling params from given info.");
         return -1;
     }
     SetFinalTiling(tiling);
@@ -51,7 +51,7 @@ int64_t MatmulApiTiling::GetTiling(AscendC::tiling::TCubeTiling& tiling)
 int64_t MatmulApiTiling::Compute()
 {
     if (!CheckSetParam()) {
-        TILING_LOG_ERROR("Tiling compute params check does not pass.");
+        TILING_LOG_WARNING("Tiling compute params check does not pass.");
         return -1;
     }
 

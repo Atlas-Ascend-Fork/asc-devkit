@@ -80,7 +80,7 @@ int64_t MultiCoreMatmulTiling::GetTiling(optiling::TCubeTiling& tiling)
 {
     int32_t ret = Compute();
     if (ret == -1) {
-        TILING_LOG_ERROR("Cannot deduce tiling params from given info.");
+        TILING_LOG_WARNING("Cannot deduce tiling params from given info.");
         return ret;
     }
     SetFinalTiling(tiling);
@@ -99,7 +99,7 @@ int64_t MultiCoreMatmulTiling::GetTiling(AscendC::tiling::TCubeTiling& tiling)
 int64_t MultiCoreMatmulTiling::Compute()
 {
     if (!CheckSetParam()) {
-        TILING_LOG_ERROR("Tiling compute params check does not pass.");
+        TILING_LOG_WARNING("Tiling compute params check does not pass.");
         return -1;
     }
     MatmulTilingAlgorithm algoIns(this);
@@ -164,7 +164,7 @@ int64_t BatchMatmulTiling::GetTiling(optiling::TCubeTiling& tiling)
 {
     int32_t ret = Compute();
     if (ret == -1) {
-        TILING_LOG_ERROR("Cannot deduce tiling params from given info.");
+        TILING_LOG_WARNING("Cannot deduce tiling params from given info.");
         return -1;
     }
     SetFinalTiling(tiling);
@@ -183,7 +183,7 @@ int64_t BatchMatmulTiling::GetTiling(AscendC::tiling::TCubeTiling& tiling)
 int64_t BatchMatmulTiling::Compute()
 {
     if (!CheckSetParam()) {
-        TILING_LOG_ERROR("Tiling compute params check does not pass.");
+        TILING_LOG_WARNING("Tiling compute params check does not pass.");
         return -1;
     }
     MatmulTilingAlgorithm algoIns(this);
