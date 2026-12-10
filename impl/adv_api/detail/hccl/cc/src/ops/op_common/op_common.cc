@@ -637,8 +637,8 @@ HcclResult HcclAicpuKernelEntranceLaunch(
     }
 
     // host 向设备主流打门铃：槽 maxNotifyNum（倒数第二，布局见 HcclGetThread），与 kernel_launch.cc 的等待配对。
-    CHK_RET(static_cast<HcclResult>(
-        HcommThreadNotifyRecordOnThread(cpuTsThread, exportedCpuTsThread, notifyNumOnMainThread - 2)));
+    CHK_RET(static_cast<HcclResult>(HcommThreadNotifyRecordOnThread(
+        cpuTsThread, exportedCpuTsThread, notifyNumOnMainThread - MAIN_THREAD_EXTRA_NOTIFY_NUM)));
     // AicpuKernel report
     uint64_t beginTime = HcommGetProfilingSysCycleTime();
     HcclResult launchRet = AicpuKernelLaunch(comm, param, unfoldThread);

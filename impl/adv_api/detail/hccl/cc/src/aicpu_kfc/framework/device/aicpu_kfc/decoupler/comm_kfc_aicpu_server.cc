@@ -408,7 +408,8 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
             execCtx.resourceType = ServerExecResourceType::NEXT_AICPU;
             execCtx.mainThread = execCtx.resCtxHolder->threads[0];
             if (execCtx.baseOpParam.size() >= sizeof(mc2_ops_hccl::OpParam)) {
-                const auto* param = reinterpret_cast<const mc2_ops_hccl::OpParam*>(execCtx.baseOpParam.data());
+                const void* baseOpParamBytes = static_cast<const void*>(execCtx.baseOpParam.data());
+                const auto* param = static_cast<const mc2_ops_hccl::OpParam*>(baseOpParamBytes);
                 execCtx.replayDomain = mc2_ops_hccl::BindMc2BinaryCacheDomain(param->hcclComm, execCtx.resCtxHolder);
             }
             HCCL_INFO(

@@ -16,5 +16,7 @@ constexpr uint32_t DEBUG_MODE_RES_INDEX = 3U;
 // Private experiment flag in the existing 64-bit debug resource word, not tiling/version ABI.
 constexpr uint64_t BINARY_REPLAY_FLAG = 1ULL << 32;
 constexpr uint64_t DEBUG_MODE_MASK = 0xffffffffULL;
+// SetDebugMode(4): per-stage timestamps and elapsed time of the AI CPU server, printed every 30 operators.
+constexpr uint32_t DEBUG_MODE_STAGE_TIMING = 4U;
 } // namespace Mc2ServerDebugConfig
 #endif
