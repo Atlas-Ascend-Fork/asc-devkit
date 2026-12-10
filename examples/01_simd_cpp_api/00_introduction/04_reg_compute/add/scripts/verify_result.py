@@ -13,15 +13,28 @@
 
 
 import sys
+from pathlib import Path
 import numpy as np
 
 
 RELATIVE_TOL = 1e-4
 ABSOLUTE_TOL = 1e-5
 ERROR_TOL = 1e-4
+# gen_data.py and add.asc use a fixed 256 x 256 float32 tensor.
+EXPECTED_ELEMENTS = 256 * 256
+EXPECTED_BYTES = EXPECTED_ELEMENTS * np.dtype(np.float32).itemsize
 
 
 def verify_result(output, golden):
+    for name, path in (("output", output), ("golden", golden)):
+        actual_bytes = Path(path).stat().st_size
+        if actual_bytes != EXPECTED_BYTES:
+            print(
+                f"[ERROR] {name} file size mismatch: expected {EXPECTED_BYTES} bytes "
+                f"({EXPECTED_ELEMENTS} float32 elements), got {actual_bytes} bytes"
+            )
+            return False
+
     output = np.fromfile(output, dtype=np.float32).reshape(-1)
     golden = np.fromfile(golden, dtype=np.float32).reshape(-1)
     print("output:", output[0:10], output[-10:])
