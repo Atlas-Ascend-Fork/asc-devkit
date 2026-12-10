@@ -142,7 +142,44 @@ SyncAll是核间同步控制接口，根据不同的函数原型介绍其功能�
 | 参数名 | 描述 |
 | --- | --- |
 | isAIVOnly | 控制SyncAll作用于纯Vector算子或Mix（包含Cube和Vector计算）算子。可选值：<br>&bull; **true**（默认值）：纯Vector算子的全核同步，仅执行Vector核的全核同步。<br>&bull; **false**：Mix（包含Cube和Vector计算）算子的全核同步，先分别完成Vector核和Cube核的全核同步，再执行两者之间的同步（软同步接口不支持此功能）。 |
-| config | **该配置仅当isAIVOnly=True时有效。**<br>struct SyncAllConfig {&#x000A;    pipe_t triggerPipe;&#x000A;    pipe_t waitPipe;&#x000A;};&#x000A;&#x000A;// 默认使用全部流水来进行触发和等待行为。<br>constexpr SyncAllConfig DEFAULT_SYNC_ALL_CONFIG = {PIPE_ALL, PIPE_ALL};<br>控制SyncAll函数的行为，在多个AI Core之间进行流水同步时，指定哪些流水（pipe）用于触发和等待。<br>&bull; **triggerPipe**：指定哪个流水用于“发送触发信号”。仅支持MTE2、MTE3、PIPE_ALL。<br>&bull; **waitPipe**：指定哪个流水用于“接收等待信号”。仅支持MTE2、MTE3、PIPE_ALL。<br>// 多个AIV进行计算&#x000A;<br>Compute();&#x000A;<br>// 多个AIV将计算结果搬出到GM&#x000A;<br>CopyToGM();&#x000A;<br>// 等待所有数据拷贝到GM后，进行累加&#x000A;<br>constexpr AscendC::SyncAllConfig CustomConfig = {PIPE_MTE3, PIPE_ALL};&#x000A;<br>AscendC::SyncAll&lt;true, CustomConfig&gt;();&#x000A;<br>for (int i = 0; i &lt; blockNum; i++) {&#x000A;<br>    if (i != blockIdx) {&#x000A;<br>        CopyFromGm();&#x000A;<br>        Accumulate();&#x000A;<br>    }&#x000A;<br>}&#x000A;<br>// 累加后的数据写回&#x000A;<br>CopyToGm(); |
+| config | **该配置仅当`isAIVOnly=true`时有效。**<br>`config`的类型为`SyncAllConfig`，包含`pipe_t`类型的`triggerPipe`和`waitPipe`两个成员，用于配置多个AI Core之间流水同步的触发流水和等待流水。<br>&bull; **triggerPipe**：指定用于发送触发信号的流水，仅支持`MTE2`、`MTE3`、`PIPE_ALL`。<br>&bull; **waitPipe**：指定用于接收等待信号的流水，仅支持`MTE2`、`MTE3`、`PIPE_ALL`。<br>`config`默认配置为`{PIPE_ALL, PIPE_ALL}`，即触发和等待均使用全部流水。`config`是引用型非类型模板参数，作为其实参的配置对象必须具有静态存储期，例如定义在命名空间作用域，或定义为函数内的`static`对象；具有自动存储期的局部`constexpr`对象不能作为模板实参。使用默认配置时可直接调用`SyncAll<true>()`。 |
+
+以下正例和反例展示了自定义`config`对象的定义位置对其能否作为模板实参的影响。
+
+正例：配置对象定义在命名空间作用域，具有静态存储期，可以作为模板实参。
+
+```cpp
+constexpr AscendC::SyncAllConfig CustomConfig = {PIPE_MTE3, PIPE_ALL};
+
+__aicore__ void Kernel()
+{
+    // 多个AIV进行计算并将结果搬出到GM。
+    Compute();
+    CopyToGM();
+
+    // 等待所有数据拷贝到GM后，进行累加。
+    AscendC::SyncAll<true, CustomConfig>();
+    for (int i = 0; i < blockNum; i++) {
+        if (i != blockIdx) {
+            CopyFromGm();
+            Accumulate();
+        }
+    }
+
+    // 累加后的数据写回。
+    CopyToGm();
+}
+```
+
+反例：配置对象定义在Kernel函数内，是具有自动存储期的普通局部`constexpr`对象，不能作为引用型非类型模板实参。若需在函数内定义配置对象，可将其定义为`static constexpr`（具有静态存储期），此时可作为模板实参。
+
+```cpp
+__aicore__ void Kernel()
+{
+    constexpr AscendC::SyncAllConfig CustomConfig = {PIPE_MTE3, PIPE_ALL};
+    AscendC::SyncAll<true, CustomConfig>(); // 编译失败：具有自动存储期的局部对象不能作为模板实参。
+}
+```
 
 **表2**  参数说明
 
