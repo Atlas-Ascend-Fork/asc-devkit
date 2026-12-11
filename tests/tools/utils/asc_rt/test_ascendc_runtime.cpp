@@ -444,28 +444,28 @@ rtError_t RtFunctionGetMetaInfoSuccessStub(
     const rtFuncHandle funcHandle, const rtFunctionMetaType type, void* data, const uint32_t length)
 {
     if (type == RT_FUNCTION_TYPE_KERNEL_TYPE) {
-        reinterpret_cast<AscendCFunMetaKTypeUt*>(data)->ktype = K_TYPE_AIV;
+        const AscendCFunMetaKTypeUt meta{K_TYPE_AIV};
+        std::memcpy(data, &meta, sizeof(meta));
         return 0;
     }
     if (type == RT_FUNCTION_TYPE_CROSS_CORE) {
-        reinterpret_cast<AscendCFunMetaCrossTypeUt*>(data)->crossType = 1;
+        const AscendCFunMetaCrossTypeUt meta{1};
+        std::memcpy(data, &meta, sizeof(meta));
         return 0;
     }
     if (type == RT_FUNCTION_TYPE_MIX_TASK_RATION) {
-        AscendCFunMetaMixCoreTypeUt* mixRation = reinterpret_cast<AscendCFunMetaMixCoreTypeUt*>(data);
-        mixRation->taskRation0 = 1;
-        mixRation->taskRation1 = 2;
+        const AscendCFunMetaMixCoreTypeUt meta{1, 2};
+        std::memcpy(data, &meta, sizeof(meta));
         return 0;
     }
     return 1;
 }
 
-aclError AclrtMallocHostFailedStub(void** hostPtr, size_t size) { return 1; }
-
-aclError AclrtFreeHostSuccessStub(void* hostPtr)
+template <size_t MetaSize>
+rtError_t RtFunctionGetMetaInfoSizeStub(const rtFuncHandle, const rtFunctionMetaType, size_t* size)
 {
-    std::free(hostPtr);
-    return ACL_SUCCESS;
+    *size = MetaSize;
+    return 0;
 }
 
 rtError_t RtFunctionGetMetaInfoSizeFailedStub(
@@ -684,6 +684,8 @@ TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoKtype)
     void* funcHandle = nullptr;
     unsigned int kernelType = 5;
     MOCKER(rtFunctionGetMetaInfo).stubs().will(invoke(RtFunctionGetMetaInfoSuccessStub));
+    MOCKER(aclrtMallocHost).expects(never());
+    MOCKER(aclrtFreeHost).expects(never());
     uint32_t ret = AscendCFunctionGetMetaInfoKtype(funcHandle, &kernelType);
     EXPECT_EQ(ret, 0);
     EXPECT_EQ(kernelType, K_TYPE_AIV);
@@ -695,6 +697,8 @@ TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoCoreRation)
     unsigned short aicRation;
     unsigned short aivRation;
     MOCKER(rtFunctionGetMetaInfo).stubs().will(invoke(RtFunctionGetMetaInfoSuccessStub));
+    MOCKER(aclrtMallocHost).expects(never());
+    MOCKER(aclrtFreeHost).expects(never());
     uint32_t ret = AscendCFunctionGetMetaInfoCoreRation(funcHandle, &aicRation, &aivRation);
     EXPECT_EQ(ret, 0);
     EXPECT_EQ(aicRation, 1);
@@ -706,10 +710,21 @@ TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoCrossCoreType)
     void* funcHandle = nullptr;
     unsigned int crossType = 0;
     MOCKER(rtFunctionGetMetaInfo).stubs().will(invoke(RtFunctionGetMetaInfoSuccessStub));
-    MOCKER(aclrtFreeHost).expects(once()).will(invoke(AclrtFreeHostSuccessStub));
+    MOCKER(aclrtMallocHost).expects(never());
+    MOCKER(aclrtFreeHost).expects(never());
     uint32_t ret = AscendCFunctionGetMetaInfoCrossCoreType(funcHandle, &crossType);
     EXPECT_EQ(ret, 0);
     EXPECT_EQ(crossType, 1);
+}
+
+TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoKtypeTooLong)
+{
+    unsigned int kernelType = 0;
+    MOCKER(rtFunctionGetMetaInfoSize).stubs().will(invoke(RtFunctionGetMetaInfoSizeStub<sizeof(uint64_t)>));
+    MOCKER(rtFunctionGetMetaInfo).expects(never());
+    MOCKER(aclrtMallocHost).expects(never());
+    EXPECT_EQ(AscendCFunctionGetMetaInfoKtype(nullptr, &kernelType), ACL_ERROR_INVALID_PARAM);
+    EXPECT_EQ(kernelType, 0U);
 }
 
 TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoKtypeSizeFailed)
@@ -741,33 +756,33 @@ TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoCrossCoreTypeSizeFailed)
     EXPECT_EQ(ret, 1);
 }
 
-TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoKtypeMallocHostFailed)
+TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoKtypeEmpty)
 {
-    void* funcHandle = nullptr;
-    unsigned int kernelType = 5;
-    MOCKER(aclrtMallocHost).stubs().will(invoke(AclrtMallocHostFailedStub));
-    uint32_t ret = AscendCFunctionGetMetaInfoKtype(funcHandle, &kernelType);
-    EXPECT_EQ(ret, 1);
+    unsigned int kernelType = K_TYPE_AIV;
+    MOCKER(rtFunctionGetMetaInfoSize).stubs().will(invoke(RtFunctionGetMetaInfoSizeStub<0>));
+    MOCKER(rtFunctionGetMetaInfo).expects(never());
+    EXPECT_EQ(AscendCFunctionGetMetaInfoKtype(nullptr, &kernelType), ACL_ERROR_INVALID_PARAM);
+    EXPECT_EQ(kernelType, K_TYPE_AIV);
 }
 
-TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoCoreRationMallocHostFailed)
+TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoCoreRationTooShort)
 {
-    void* funcHandle = nullptr;
-    unsigned short aicRation;
-    unsigned short aivRation;
-    MOCKER(aclrtMallocHost).stubs().will(invoke(AclrtMallocHostFailedStub));
-    uint32_t ret = AscendCFunctionGetMetaInfoCoreRation(funcHandle, &aicRation, &aivRation);
-    EXPECT_EQ(ret, 1);
+    unsigned short aicRation = 0;
+    unsigned short aivRation = 0;
+    MOCKER(rtFunctionGetMetaInfoSize).stubs().will(invoke(RtFunctionGetMetaInfoSizeStub<sizeof(unsigned short)>));
+    MOCKER(rtFunctionGetMetaInfo).expects(never());
+    EXPECT_EQ(AscendCFunctionGetMetaInfoCoreRation(nullptr, &aicRation, &aivRation), ACL_ERROR_INVALID_PARAM);
+    EXPECT_EQ(aicRation, 0);
+    EXPECT_EQ(aivRation, 0);
 }
 
-TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoCrossCoreTypeMallocHostFailed)
+TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoCrossCoreTypeTooShort)
 {
-    void* funcHandle = nullptr;
     unsigned int crossType = 0;
-    MOCKER(aclrtMallocHost).stubs().will(invoke(AclrtMallocHostFailedStub));
-    MOCKER(aclrtFreeHost).expects(never());
-    uint32_t ret = AscendCFunctionGetMetaInfoCrossCoreType(funcHandle, &crossType);
-    EXPECT_EQ(ret, 1);
+    MOCKER(rtFunctionGetMetaInfoSize).stubs().will(invoke(RtFunctionGetMetaInfoSizeStub<sizeof(unsigned char)>));
+    MOCKER(rtFunctionGetMetaInfo).expects(never());
+    EXPECT_EQ(AscendCFunctionGetMetaInfoCrossCoreType(nullptr, &crossType), ACL_ERROR_INVALID_PARAM);
+    EXPECT_EQ(crossType, 0U);
 }
 
 TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoKtypeFailed)
@@ -794,7 +809,7 @@ TEST_F(TEST_ASCENDC_RUNTIME, AscendCFunctionGetMetaInfoCrossCoreTypeFailed)
     void* funcHandle = nullptr;
     unsigned int crossType = 0;
     MOCKER(rtFunctionGetMetaInfo).stubs().will(returnValue(1));
-    MOCKER(aclrtFreeHost).expects(once()).will(invoke(AclrtFreeHostSuccessStub));
+    MOCKER(aclrtFreeHost).expects(never());
     uint32_t ret = AscendCFunctionGetMetaInfoCrossCoreType(funcHandle, &crossType);
     EXPECT_EQ(ret, 1);
 }

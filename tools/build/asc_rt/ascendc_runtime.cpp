@@ -683,83 +683,58 @@ typedef struct {
     unsigned short taskRation1;
 } AscendCFunMetaMixCoreType;
 
+static rtError_t ReadFunctionMetaInfo(rtFuncHandle funcHandle, rtFunctionMetaType type, void* meta, uint32_t metaSize)
+{
+    size_t size = 0;
+    const rtError_t rtErr = rtFunctionGetMetaInfoSize(funcHandle, type, &size);
+    if (rtErr != 0) {
+        ASCENDLOGW("rtFunctionGetMetaInfoSize failed, type = %u, ret = %d", static_cast<unsigned int>(type), rtErr);
+        return rtErr;
+    }
+    if (size != metaSize) {
+        ASCENDLOGW(
+            "Function metadata size mismatch, type = %u, actual = %zu, expected = %u bytes",
+            static_cast<unsigned int>(type), size, metaSize);
+        return ACL_ERROR_INVALID_PARAM;
+    }
+    return rtFunctionGetMetaInfo(funcHandle, type, meta, metaSize);
+}
+
 uint32_t AscendCFunctionGetMetaInfoKtype(const rtFuncHandle funcHandle, unsigned int* kernelType)
 {
-    size_t size;
-    rtError_t rtErr = rtFunctionGetMetaInfoSize(funcHandle, RT_FUNCTION_TYPE_KERNEL_TYPE, &size);
+    AscendCFunMetaKType meta{};
+    const rtError_t rtErr = ReadFunctionMetaInfo(funcHandle, RT_FUNCTION_TYPE_KERNEL_TYPE, &meta, sizeof(meta));
     if (rtErr != 0) {
-        ASCENDLOGE("rtFunctionGetMetaInfoSize failed for kernel type metadata, ret = %d\n", rtErr);
+        ASCENDLOGE("Failed to read kernel type metadata, ret = %d\n", rtErr);
         return rtErr;
     }
-    void* data = nullptr;
-    aclError res = aclrtMallocHost(&data, size);
-    if (res != ACL_SUCCESS) {
-        ASCENDLOGE("aclrtMallocHost failed for kernel type metadata, ret = %d\n", res);
-        return res;
-    }
-    rtErr = rtFunctionGetMetaInfo(funcHandle, RT_FUNCTION_TYPE_KERNEL_TYPE, data, size);
-    if (rtErr != 0) {
-        ASCENDLOGE("rtFunctionGetMetaInfo failed for kernel type metadata, ret = %d\n", rtErr);
-        aclrtFreeHost(data);
-        return rtErr;
-    }
-    AscendCFunMetaKType* metaKtype = reinterpret_cast<AscendCFunMetaKType*>(data);
-    *kernelType = metaKtype->ktype;
-    aclrtFreeHost(data);
+    *kernelType = meta.ktype;
     return 0;
 }
 
 uint32_t AscendCFunctionGetMetaInfoCrossCoreType(const rtFuncHandle funcHandle, unsigned int* crossType)
 {
-    size_t size;
-    rtError_t rtErr = rtFunctionGetMetaInfoSize(funcHandle, RT_FUNCTION_TYPE_CROSS_CORE, &size);
+    AscendCFunMetaCrossType meta{};
+    const rtError_t rtErr = ReadFunctionMetaInfo(funcHandle, RT_FUNCTION_TYPE_CROSS_CORE, &meta, sizeof(meta));
     if (rtErr != 0) {
-        ASCENDLOGW("rtFunctionGetMetaInfoSize failed for cross-core metadata, ret = %d\n", rtErr);
+        ASCENDLOGW("Failed to read cross-core metadata, ret = %d\n", rtErr);
         return rtErr;
     }
-    void* data = nullptr;
-    aclError res = aclrtMallocHost(&data, size);
-    if (res != ACL_SUCCESS) {
-        ASCENDLOGW("aclrtMallocHost failed for cross-core metadata, ret = %d\n", res);
-        return res;
-    }
-    rtErr = rtFunctionGetMetaInfo(funcHandle, RT_FUNCTION_TYPE_CROSS_CORE, data, size);
-    if (rtErr != 0) {
-        ASCENDLOGW("rtFunctionGetMetaInfo failed for cross-core metadata, ret = %d\n", rtErr);
-        aclrtFreeHost(data);
-        return rtErr;
-    }
-    AscendCFunMetaCrossType* metaCrossType = reinterpret_cast<AscendCFunMetaCrossType*>(data);
-    *crossType = metaCrossType->crossType;
-    aclrtFreeHost(data);
+    *crossType = meta.crossType;
     return 0;
 }
 
 uint32_t AscendCFunctionGetMetaInfoCoreRation(
     const rtFuncHandle funcHandle, unsigned short* aicRation, unsigned short* aivRation)
 {
-    size_t size;
-    rtError_t rtErr = rtFunctionGetMetaInfoSize(funcHandle, RT_FUNCTION_TYPE_MIX_TASK_RATION, &size);
+    AscendCFunMetaMixCoreType meta{};
+    const rtError_t rtErr = ReadFunctionMetaInfo(funcHandle, RT_FUNCTION_TYPE_MIX_TASK_RATION, &meta, sizeof(meta));
     if (rtErr != 0) {
-        ASCENDLOGE("rtFunctionGetMetaInfoSize failed for mix task ratio metadata, ret = %d\n", rtErr);
+        ASCENDLOGE("Failed to read mix task ratio metadata, ret = %d\n", rtErr);
         return rtErr;
     }
-    void* data = nullptr;
-    aclError res = aclrtMallocHost(&data, size);
-    if (res != ACL_SUCCESS) {
-        ASCENDLOGE("aclrtMallocHost failed for mix task ratio metadata, ret = %d\n", res);
-        return res;
-    }
-    rtErr = rtFunctionGetMetaInfo(funcHandle, RT_FUNCTION_TYPE_MIX_TASK_RATION, data, size);
-    if (rtErr != 0) {
-        ASCENDLOGE("rtFunctionGetMetaInfo failed for mix task ratio metadata, ret = %d\n", rtErr);
-        aclrtFreeHost(data);
-        return rtErr;
-    }
-    AscendCFunMetaMixCoreType* mixration = reinterpret_cast<AscendCFunMetaMixCoreType*>(data);
-    *aicRation = mixration->taskRation0;
-    *aivRation = mixration->taskRation1;
-    aclrtFreeHost(data);
+    *aicRation = meta.taskRation0;
+    *aivRation = meta.taskRation1;
     return 0;
 }
 
