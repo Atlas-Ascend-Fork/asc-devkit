@@ -346,6 +346,8 @@ if(EXISTS "${ASC_COMM_CCU_CMAKE_DIR}/CMakeLists.txt")
                 ASCCOMM_CCU_LOCAL_LOGGING)
             target_include_directories(ccu_runtime_static PRIVATE
                 ${ASC_COMM_SOURCE_PATH}/include
+                ${ASC_COMM_SOURCE_PATH}/src
+                ${ASC_COMM_CCU_CMAKE_DIR}
                 ${ASC_COMM_SOURCE_PATH}/pkg_inc
                 ${ASC_COMM_CCU_CMAKE_DIR}/experimental)
             if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|arm")
