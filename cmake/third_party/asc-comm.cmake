@@ -82,13 +82,6 @@ install(DIRECTORY ${ASC_COMM_SRC_DIR}/
     REGEX "legacy" EXCLUDE
 )
 
-# 将 legacy jetty 公开头实体打包到 asc/include/comm_api/aicore/jetty/（原路径不变）
-install(DIRECTORY ${ASC_COMM_SRC_DIR}/aicore/legacy/jetty/
-    DESTINATION ${INSTALL_LIBRARY_DIR}/asc/include/comm_api/aicore/jetty
-    COMPONENT asc-devkit
-    FILES_MATCHING PATTERN "*.h"
-)
-
 # 将 include 下代码（direct_drive 除外）统一打包到 asc/include/comm_api/
 # （ain/jetty/asccomm 公开头实体随扫描进入 asc/include/comm_api/aicore/）
 install(DIRECTORY ${ASC_COMM_INCLUDE_DIR}/
