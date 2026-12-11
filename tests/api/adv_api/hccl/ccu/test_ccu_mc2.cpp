@@ -56,6 +56,7 @@ extern u32 g_stubTopoUserRankSize;
 extern bool g_stubHcommCcuKernelLaunchFail;
 extern uint32_t g_stubHcommCcuKernelLaunchCallCount;
 extern std::vector<std::vector<uint64_t>> g_stubHcommCcuKernelLaunchArgs;
+extern std::vector<aclrtStream> g_stubThreadAcquireStreams;
 extern bool g_stubHcommIsSupportCcuV2;
 } // namespace mc2_ops_hccl
 
@@ -348,6 +349,7 @@ static void StubCleanup()
     mc2_ops_hccl::g_stubHcommCcuKernelLaunchFail = false;
     mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount = 0U;
     mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs.clear();
+    mc2_ops_hccl::g_stubThreadAcquireStreams.clear();
     mc2_ops_hccl::g_stubHcommIsSupportCcuV2 = true;
     // hcomm_ccu_stub.cc 内 ccu_dynamic_res_stub.h 的桩态复位（desc 句柄/assignedInsByComm），
     // 与 ST fixture 的 ResetCcuDynResStub 同源：comm 指针跨用例复用会命中陈旧 assigned 条目。
@@ -2913,6 +2915,51 @@ TEST_F(CcuMc2TestSuite, Mc2CcKernelLaunch_CcuPathLegacyNullStream)
     EXPECT_EQ(Mc2CcKernelLaunch(nullptr, ccResCtx, ccResCtxSize), HCCL_SUCCESS);
     EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 1U);
     EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
+}
+
+TEST_F(CcuMc2TestSuite, Mc2CcKernelsLaunch_BindsStreamsInMissionOrder)
+{
+    AlgResourceCtxSerializable resources{};
+    resources.ccuKernels = {0x10U, 0x20U};
+    resources.kfcServerArgSize = KFC_SERVER_ARG_NUM;
+    const std::vector<uint64_t> mission0Args = {1U, 2U, 3U, 2U, 0U, 4U};
+    const std::vector<uint64_t> mission1Args = {1U, 2U, 3U, 2U, 1U, 5U};
+    resources.kfcServerArgs = mission0Args;
+    resources.kfcServerArgs.insert(resources.kfcServerArgs.end(), mission1Args.begin(), mission1Args.end());
+    auto serialized = resources.Serialize();
+    OpParam opParam{};
+    OpResCtx opResCtx = BuildLaunchOpResCtx(opParam, comm_, COMM_ENGINE_CCU);
+    opParam.resCtx = serialized.data();
+    opParam.ctxSize = serialized.size();
+
+    void* streams[] = {stream_, &dummyStream_, nullptr};
+    void* nullStream[] = {stream_, nullptr};
+    void* duplicateStream[] = {stream_, stream_};
+    EXPECT_EQ(Mc2CcKernelsLaunch(nullptr, 2U, &opResCtx, sizeof(opResCtx)), HCCL_E_PTR);
+    EXPECT_EQ(Mc2CcKernelsLaunch(streams, 0U, &opResCtx, sizeof(opResCtx)), HCCL_E_INTERNAL);
+    EXPECT_EQ(Mc2CcKernelsLaunch(streams, 1U, &opResCtx, sizeof(opResCtx)), HCCL_E_INTERNAL);
+    EXPECT_EQ(Mc2CcKernelsLaunch(nullStream, 2U, &opResCtx, sizeof(opResCtx)), HCCL_E_INTERNAL);
+    EXPECT_EQ(Mc2CcKernelsLaunch(duplicateStream, 2U, &opResCtx, sizeof(opResCtx)), HCCL_E_INTERNAL);
+    EXPECT_TRUE(mc2_ops_hccl::g_stubThreadAcquireStreams.empty());
+    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 0U);
+
+    ASSERT_EQ(Mc2CcKernelsLaunch(streams, 3U, &opResCtx, sizeof(opResCtx)), HCCL_SUCCESS);
+    const std::vector<aclrtStream> expectedStreams = {stream_, &dummyStream_};
+    EXPECT_EQ(mc2_ops_hccl::g_stubThreadAcquireStreams, expectedStreams);
+    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 2U);
+    const std::vector<std::vector<uint64_t>> expectedArgs = {mission0Args, mission1Args};
+    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs, expectedArgs);
+
+    resources.threads = {1U, 2U};
+    serialized = resources.Serialize();
+    opParam.resCtx = serialized.data();
+    opParam.ctxSize = serialized.size();
+    mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs.clear();
+    mc2_ops_hccl::g_stubThreadAcquireStreams.clear();
+    ASSERT_EQ(Mc2CcKernelsLaunch(nullptr, 0U, &opResCtx, sizeof(opResCtx)), HCCL_SUCCESS);
+    EXPECT_TRUE(mc2_ops_hccl::g_stubThreadAcquireStreams.empty());
+    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 4U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs, expectedArgs);
 }
 
 TEST_F(CcuMc2TestSuite, Mc2CcKernelLaunch_PropagatesCcuLaunchFailure)

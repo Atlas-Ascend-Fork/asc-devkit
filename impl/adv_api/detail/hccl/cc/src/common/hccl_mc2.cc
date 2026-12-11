@@ -1015,6 +1015,26 @@ static CcuResult ResolveStreamFromCcuThread(HcclComm comm, ThreadHandle threadHa
     return CCU_SUCCESS;
 }
 
+CcuResult ValidateMissionStreams(void** streams, size_t streamCount, uint32_t missionNum)
+{
+    CHK_PRT_RET(streams == nullptr, HCCL_ERROR("streams is nullptr"), CCU_E_PTR);
+    CHK_PRT_RET(
+        streamCount < missionNum,
+        HCCL_ERROR("[CcuKernelLaunch] streamCount[%u] is less than missionNum[%u].", streamCount, missionNum),
+        CCU_E_PARA);
+    for (uint32_t i = 0; i < missionNum; ++i) {
+        void* stream = streams[i];
+        CHK_PRT_RET(
+            stream == nullptr, HCCL_ERROR("[CcuKernelLaunch] stream for mission[%u] is nullptr.", i), CCU_E_PTR);
+        for (uint32_t j = 0; j < i; ++j) {
+            CHK_PRT_RET(
+                stream == streams[j], HCCL_ERROR("[CcuKernelLaunch] missions[%u] and [%u] use the same stream.", i, j),
+                CCU_E_PARA);
+        }
+    }
+    return CCU_SUCCESS;
+}
+
 CcuResult LaunchCcuKernel(const HcclComm comm, aclrtStream stream, const OpParam& opParamHost)
 {
     CHK_PRT_RET(comm == nullptr, HCCL_ERROR("[%s] comm is nullptr.", __func__), CCU_E_PTR);
@@ -1082,6 +1102,76 @@ CcuResult LaunchCcuKernel(const HcclComm comm, aclrtStream stream, const OpParam
     }
     if (collectLaunchInfo) {
         HCCL_RUN_INFO("[MC2_DATAPLANE] asccomm ccu kernel launch: %s", ssLaunchInfo.str().c_str());
+    }
+    return CCU_SUCCESS;
+}
+
+CcuResult LaunchCcuKernel(HcclComm comm, void** streams, size_t streamCount, const OpParam& opParamHost)
+{
+    CHK_PRT_RET(comm == nullptr, HCCL_ERROR("[%s] comm is nullptr.", __func__), CCU_E_PTR);
+    // streamCount 非0：用 HcclThreadAcquireWithStream 将用户 stream 封装为通信 thread；
+    // streamCount 为0：走资源上下文中预分配 threads 的流程。
+    const bool useLegacyThread = (streamCount == 0U);
+    AlgResourceCtxSerializable resourceCtx;
+    CcuResult ret = LoadResourceCtx(opParamHost, resourceCtx);
+    if (ret != CCU_SUCCESS) {
+        return ret;
+    }
+    uint32_t missionNum = 0;
+    ret = GetLaunchMissionNum(resourceCtx, missionNum, useLegacyThread);
+    if (ret != CCU_SUCCESS) {
+        return ret;
+    }
+    if (!useLegacyThread) {
+        ret = ValidateMissionStreams(streams, streamCount, missionNum);
+        if (ret != CCU_SUCCESS) {
+            return ret;
+        }
+    }
+    for (uint32_t missionIndex = 0; missionIndex < missionNum; ++missionIndex) {
+        ThreadHandle threadHandle = 0;
+        if (useLegacyThread) {
+            threadHandle = resourceCtx.threads[missionIndex];
+        } else {
+            auto stream = streams[missionIndex];
+            HcclResult acquireRet = HcclThreadAcquireWithStream(
+                comm, COMM_ENGINE_CCU, stream, resourceCtx.notifyNumOnMainThread, &threadHandle);
+            if (acquireRet != HCCL_SUCCESS) {
+                HCCL_ERROR(
+                    "[CcuKernelLaunch] mission[%u] HcclThreadAcquireWithStream failed, ret[%d], stream[%p].",
+                    missionIndex, acquireRet, stream);
+                return static_cast<CcuResult>(acquireRet);
+            }
+        }
+        const CcuKernelHandle kernelHandle = resourceCtx.ccuKernels[missionIndex];
+        CHK_PRT_RET(
+            threadHandle == 0 || kernelHandle == 0, HCCL_ERROR("invalid launch handles for mission[%u]", missionIndex),
+            CCU_E_PARA);
+        LogKernelLaunchArgs(resourceCtx, missionIndex, threadHandle, kernelHandle);
+        const void* kfcArgs =
+            static_cast<const void*>(resourceCtx.kfcServerArgs.data() + missionIndex * KFC_SERVER_ARG_NUM);
+        // 按芯片版本选 launch 通路：Ascend950(CCU_V1)走asc-comm launch；Ascend960(CCU_V2)走hcomm launch。
+        if (GetCcuVersion() == CcuVersion::CCU_V1) {
+            aclrtStream launchStream = nullptr;
+            ret = ResolveStreamFromCcuThread(comm, threadHandle, launchStream);
+            if (ret != CCU_SUCCESS) {
+                return ret;
+            }
+            HCCL_RUN_INFO(
+                "[MC2_DATAPLANE] asccomm ccu kernel launch: mission[%u], stream[%p], kernelHandle[0x%llx], "
+                "argSize[%u].",
+                missionIndex, launchStream, static_cast<unsigned long long>(kernelHandle),
+                resourceCtx.kfcServerArgSize);
+            const ccu_result launchRet = asccomm_ccu_kernel_launch(
+                reinterpret_cast<ccu_launch_stream>(launchStream), kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
+            ret = static_cast<CcuResult>(launchRet);
+        } else {
+            ret = HcommCcuKernelLaunch(threadHandle, kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
+        }
+        if (ret != CCU_SUCCESS) {
+            HCCL_ERROR("[CcuKernelLaunch] mission[%u] launch failed, ret[%d]", missionIndex, ret);
+            return ret;
+        }
     }
     return CCU_SUCCESS;
 }
@@ -1523,6 +1613,58 @@ uint32_t __attribute__((visibility("default"))) Mc2CcKernelLaunch(void* stream, 
             HCCL_ERROR(
                 "[Mc2CcKernelLaunch] unsupported commEngine[%d], supported values are CCU and AICPU.",
                 static_cast<int>(commEngine));
+            return HCCL_E_NOT_SUPPORT;
+    }
+}
+
+Mc2Result Mc2CcKernelsLaunch(void** streams, size_t streamCount, void* ccResCtx, uint32_t ccResCtxSize)
+{
+    if (streamCount > 0U) {
+        CHK_PTR_NULL(streams);
+    }
+    CHK_PTR_NULL(ccResCtx);
+    if (ccResCtxSize < sizeof(OpResCtx)) {
+        HCCL_ERROR(
+            "[Mc2CcKernelsLaunch] invalid ccResCtxSize[%u], expected at least[%zu].", ccResCtxSize, sizeof(OpResCtx));
+        return HCCL_E_PARA;
+    }
+
+    OpResCtx opResHost{};
+    CcuResult loadRet = CopyOpResCtxToHost(ccResCtx, opResHost);
+    if (loadRet != CCU_SUCCESS) {
+        HCCL_ERROR("[Mc2CcKernelsLaunch] failed to load OpResCtx, ret[%d].", loadRet);
+        return HCCL_E_INTERNAL;
+    }
+
+    CHK_RET(CheckMc2CcDeviceType(__func__));
+
+    const CommEngine commEngine = static_cast<CommEngine>(opResHost.commEngine);
+    switch (commEngine) {
+        case COMM_ENGINE_CCU: {
+            OpParam opParamHost{};
+            loadRet = CopyOpParamToHost(opResHost, opParamHost);
+            if (loadRet != CCU_SUCCESS) {
+                HCCL_ERROR("[Mc2CcKernelsLaunch] failed to load OpParam, ret[%d].", loadRet);
+                return HCCL_E_INTERNAL;
+            }
+            const HcclComm comm = static_cast<HcclComm>(opParamHost.hcclComm);
+            const CcuResult launchRet = LaunchCcuKernel(comm, streams, streamCount, opParamHost);
+            if (launchRet != CCU_SUCCESS) {
+                HCCL_ERROR("[Mc2CcKernelsLaunch] CcuKernelLaunch failed, ret[%d].", launchRet);
+                return HCCL_E_INTERNAL;
+            }
+            return HCCL_SUCCESS;
+        }
+        case COMM_ENGINE_AICPU: {
+            CHK_PRT_RET(
+                streamCount == 0U, HCCL_ERROR("[Mc2CcKernelsLaunch] AICPU requires a launch stream."), HCCL_E_PARA);
+            const auto stream = streams[0];
+            CHK_PTR_NULL(stream);
+            CHK_RET(LaunchAicpuKernel(stream, ccResCtx));
+            return HCCL_SUCCESS;
+        }
+        default:
+            HCCL_ERROR("[Mc2CcKernelsLaunch] unsupported commEngine[%d].", static_cast<int>(commEngine));
             return HCCL_E_NOT_SUPPORT;
     }
 }
