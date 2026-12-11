@@ -1490,8 +1490,11 @@ __aicore__ inline void CastImpl(
             }
             break;
         default:
-            ASCENDC_ASSERT(
-                (false), { KERNEL_LOG(KERNEL_ERROR, "illegal input cast mode %d", static_cast<int32_t>(roundMode)); });
+            ASCENDC_ASSERT((false), {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "Invalid cast mode %d; expected a RoundMode from CAST_NONE to CAST_HYBRID.",
+                    static_cast<int32_t>(roundMode));
+            });
             break;
     }
 }
@@ -1902,8 +1905,11 @@ __aicore__ inline void CastImplCommon(
             }
             break;
         default:
-            ASCENDC_ASSERT(
-                (false), { KERNEL_LOG(KERNEL_ERROR, "illegal input cast mode %d", static_cast<int32_t>(roundMode)); });
+            ASCENDC_ASSERT((false), {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "Invalid cast mode %d; expected a RoundMode from CAST_NONE to CAST_HYBRID.",
+                    static_cast<int32_t>(roundMode));
+            });
             break;
     }
 }

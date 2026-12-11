@@ -45,8 +45,8 @@ static bool CheckParamStructValid(ParamStruct& paramStruct)
 {
     if (paramStruct.paramType >= TPL_TYPE_STR_ARR.size()) {
         printf(
-            "[ERROR] ASCENDC_TPL_*_%s: %s type value is invalid! Type value should be in [0, 1, 2, 3, 4, 5, 6]\n",
-            paramStruct.macroType, paramStruct.name);
+            "[ERROR] ASCENDC_TPL_*_%s: %s type value %u is invalid. Type value should be in [0, 1, 2, 3, 4, 5, 6]\n",
+            paramStruct.macroType, paramStruct.name, paramStruct.paramType);
         return false;
     }
     if (paramStruct.vals.empty()) {
@@ -84,9 +84,9 @@ static bool ParseTplUintValue(ParamStruct& paramStruct)
     }
     if (uiFlag != ASCENDC_TPL_UI_RANGE && uiFlag != ASCENDC_TPL_UI_MIX) {
         printf(
-            "[ERROR] ASCENDC_TPL_UINT_%s: %s UI flag is invalid. "
+            "[ERROR] ASCENDC_TPL_UINT_%s: %s UI flag %u is invalid. "
             "It should be in [UI_RANGE, UI_LIST, UI_MIX]!\n",
-            paramStruct.macroType, paramStruct.name);
+            paramStruct.macroType, paramStruct.name, static_cast<unsigned>(uiFlag));
         return false;
     }
     std::vector<uint64_t> extendVal;
@@ -128,8 +128,8 @@ static bool CheckSelectParamValid(const TilingDeclareParams& declareParams, cons
             auto declareVals = declareParam.vals;
             if (declareType != selectParam.paramType) {
                 printf(
-                    "[ERROR] ASCENDC_TPL_%s_SEL: %s has different macro type!\n",
-                    TPL_TYPE_STR_ARR[declareParam.paramType], selectParam.name);
+                    "[ERROR] ASCENDC_TPL_%s_SEL: %s has declared type %u but selected type %u.\n",
+                    TPL_TYPE_STR_ARR[declareParam.paramType], selectParam.name, declareType, selectParam.paramType);
                 return false;
             }
             for (auto val : selectParam.vals) {

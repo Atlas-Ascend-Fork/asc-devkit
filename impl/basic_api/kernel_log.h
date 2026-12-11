@@ -364,9 +364,9 @@ __aicore__ static __attribute__((noinline)) void AssertPrint(__gm__ const char* 
     do {                                                                                                             \
         if (!(expr)) {                                                                                               \
             __asc_aicore::printf_impl(                                                                               \
-                "%s[WARNING] [CANN_VERSION : %s][TimeStamp : %u] %s:%u: Assertion `%s' " fmt, prompt,                \
-                (__gm__ const char*)(ASC_DEVKIT_VERSION_STR), static_cast<uint64_t>(ASC_DEVKIT_TIMESTAMP), __FILE__, \
-                __LINE__, #expr, ##__VA_ARGS__);                                                                     \
+                "%s[WARNING] [CANN_VERSION : %s][TimeStamp : %llu] %s:%u: Assertion `%s' " fmt, prompt,              \
+                (__gm__ const char*)(ASC_DEVKIT_VERSION_STR), static_cast<unsigned long long>(ASC_DEVKIT_TIMESTAMP), \
+                __FILE__, __LINE__, #expr, ##__VA_ARGS__);                                                           \
         }                                                                                                            \
     } while (0)
 #else

@@ -16,7 +16,7 @@
 #if !defined(__ASCENDC_INCLUDE_INTERNAL_HEADERS__)
 #define __ASCENDC_INCLUDE_INTERNAL_HEADERS__
 #define __UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_ASC_TIME_SIMT_IMPL__
-#warning "asc_time_simt_impl.h is an internal header file and must not be used directly. Functions or variables defined in this file maybe removed in the future. Please use "utils/debug/asc_time.h" and use public functions or variables defined in interface header files."
+#warning "asc_time_simt_impl.h is an internal header file and must not be used directly. Functions or variables defined in this file may be removed in the future. Please use "utils/debug/asc_time.h" and use public functions or variables defined in interface header files."
 #endif
 
 #ifndef IMPL_UTILS_DEBUG_ASC_TIME_SIMT_IMPL_H

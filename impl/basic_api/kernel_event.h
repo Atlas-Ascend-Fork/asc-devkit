@@ -924,19 +924,21 @@ __aicore__ inline void HSetFlagImpl(int32_t eventID)
     switch (event) {
         case HardEvent::MTE1_M:
             ASCENDC_ASSERT((memT != MemoryT::L1 && memT != MemoryT::L0C), {
-                KERNEL_LOG(KERNEL_ERROR, "For HSetFlag, memT only supports L0A, L0B, BIAS in MTE1_M.");
+                KERNEL_LOG(
+                    KERNEL_ERROR, "HSetFlag for MTE1_M: memT=%d; expected L0A, L0B, or BIAS.", static_cast<int>(memT));
             });
             hset_flag(PIPE_MTE1, PIPE_M, e, (mem_t)memT, isVirtual);
             break;
         case HardEvent::M_MTE1:
             ASCENDC_ASSERT((memT != MemoryT::L1 && memT != MemoryT::L0C), {
-                KERNEL_LOG(KERNEL_ERROR, "For HSetFlag, memT only supports L0A, L0B, BIAS in M_MTE1.");
+                KERNEL_LOG(
+                    KERNEL_ERROR, "HSetFlag for M_MTE1: memT=%d; expected L0A, L0B, or BIAS.", static_cast<int>(memT));
             });
             hset_flag(PIPE_M, PIPE_MTE1, e, (mem_t)memT, isVirtual);
             break;
         case HardEvent::M_FIX:
             ASCENDC_ASSERT((memT == MemoryT::L0C), {
-                KERNEL_LOG(KERNEL_ERROR, "For HSetFlag, memT only supports L0C in M_FIX.");
+                KERNEL_LOG(KERNEL_ERROR, "HSetFlag for M_FIX: memT=%d; expected L0C.", static_cast<int>(memT));
             });
             hset_flag(PIPE_M, PIPE_FIX, e, (mem_t)memT, isVirtual);
             break;
@@ -945,7 +947,11 @@ __aicore__ inline void HSetFlagImpl(int32_t eventID)
             hset_flag(PIPE_FIX, PIPE_M, e, (mem_t)memT, isVirtual);
             break;
         default:
-            ASCENDC_ASSERT((0), KERNEL_LOG(KERNEL_ERROR, "invalid event %d", static_cast<int32_t>(event)););
+            ASCENDC_ASSERT((0), {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "HSetFlag: unsupported event %d; expected MTE1_M, M_MTE1, M_FIX, or FIX_M.",
+                    static_cast<int>(event));
+            });
             break;
     }
 }
@@ -965,7 +971,8 @@ __aicore__ inline void HWaitFlagImpl(int32_t eventID)
     switch (event) {
         case HardEvent::MTE1_M:
             ASCENDC_ASSERT((memT != MemoryT::L1 && memT != MemoryT::L0C), {
-                KERNEL_LOG(KERNEL_ERROR, "For HWaitFlag, memT only supports L0A, L0B, BIAS in MTE1_M.");
+                KERNEL_LOG(
+                    KERNEL_ERROR, "HWaitFlag for MTE1_M: memT=%d; expected L0A, L0B, or BIAS.", static_cast<int>(memT));
             });
             hwait_flag(PIPE_MTE1, PIPE_M, e, (mem_t)memT, isVirtual);
             break;
@@ -976,7 +983,7 @@ __aicore__ inline void HWaitFlagImpl(int32_t eventID)
             break;
         case HardEvent::M_FIX:
             ASCENDC_ASSERT((memT == MemoryT::L0C), {
-                KERNEL_LOG(KERNEL_ERROR, "For HWaitFlag, memT only supports L0C in M_FIX.");
+                KERNEL_LOG(KERNEL_ERROR, "HWaitFlag for M_FIX: memT=%d; expected L0C.", static_cast<int>(memT));
             });
             hwait_flag(PIPE_M, PIPE_FIX, e, (mem_t)memT, isVirtual);
             break;
@@ -985,7 +992,11 @@ __aicore__ inline void HWaitFlagImpl(int32_t eventID)
             hwait_flag(PIPE_FIX, PIPE_M, e, (mem_t)memT, isVirtual);
             break;
         default:
-            ASCENDC_ASSERT((0), KERNEL_LOG(KERNEL_ERROR, "invalid event %d", static_cast<int32_t>(event)););
+            ASCENDC_ASSERT((0), {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "HWaitFlag: unsupported event %d; expected MTE1_M, M_MTE1, M_FIX, or FIX_M.",
+                    static_cast<int>(event));
+            });
             break;
     }
 }
@@ -1126,7 +1137,11 @@ __aicore__ inline void SetFlagImpl(int32_t eventID)
         case HardEvent::MAX:
             break;
         default:
-            ASCENDC_ASSERT((0), { KERNEL_LOG(KERNEL_ERROR, "invalid event %d", static_cast<int32_t>(event)); });
+            ASCENDC_ASSERT((0), {
+                KERNEL_LOG(
+                    KERNEL_ERROR, "SetFlag: unsupported event %d; expected a hardware-supported HardEvent in [0, %d).",
+                    static_cast<int>(event), static_cast<int>(HardEvent::MAX));
+            });
             break;
     }
 }

@@ -185,7 +185,7 @@ __aicore__ inline void ReleaseMutexID(MutexID id)
                               (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
     ASCENDC_ASSERT((id <= MAX_MUTEXID), {
         KERNEL_LOG(
-            KERNEL_ERROR, "current id is %d, which should be larger than or equals to 0, and less than or equal to %d",
+            KERNEL_ERROR, "current id is %d, which should be greater than or equal to 0, and less than or equal to %d",
             static_cast<int32_t>(id), MAX_MUTEXID);
     });
     Internal::g_bufId = sbitset0(Internal::g_bufId, id);

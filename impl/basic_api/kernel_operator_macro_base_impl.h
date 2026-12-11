@@ -276,14 +276,16 @@ template <typename T, typename U>
 __aicore__ inline void FixpipeImpl(const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpParams& params)
 {
     const Hardware srcScope = GetPhyType((TPosition)src.GetPosition());
-    ASSERT(srcScope == Hardware::L1 && "Fixpipe src must be L1 Buffer");
+    ASSERT(
+        srcScope == Hardware::L1 ||
+        (fprintf(stderr, "Fixpipe srcScope=%d; expected L1.\n", static_cast<int>(srcScope)), false));
     const Hardware dstScope = GetPhyType((TPosition)dst.GetPosition());
     if (dstScope == Hardware::L1) {
         FixpipeL1ToL1Cal((__cbuf__ PrimT<T>*)dst.GetPhyAddr(), (__cbuf__ PrimT<U>*)src.GetPhyAddr(), params);
     } else if (dstScope == Hardware::UB) {
         FixpipeL1ToUbCal((__ubuf__ PrimT<T>*)dst.GetPhyAddr(), (__cbuf__ PrimT<U>*)src.GetPhyAddr(), params);
     } else {
-        ASSERT(false && "Fixpipe dst only supports L1 Buffer or UB");
+        ASSERT((fprintf(stderr, "Fixpipe dstScope=%d; expected L1 or UB.\n", static_cast<int>(dstScope)), false));
     }
 }
 
@@ -292,14 +294,16 @@ __aicore__ inline void FixpipeImpl(
     const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpBitModeParams& params)
 {
     const Hardware srcScope = GetPhyType((TPosition)src.GetPosition());
-    ASSERT(srcScope == Hardware::L1 && "Fixpipe src must be L1 Buffer");
+    ASSERT(
+        srcScope == Hardware::L1 ||
+        (fprintf(stderr, "Fixpipe srcScope=%d; expected L1.\n", static_cast<int>(srcScope)), false));
     const Hardware dstScope = GetPhyType((TPosition)dst.GetPosition());
     if (dstScope == Hardware::L1) {
         FixpipeL1ToL1Cal((__cbuf__ PrimT<T>*)dst.GetPhyAddr(), (__cbuf__ PrimT<U>*)src.GetPhyAddr(), params);
     } else if (dstScope == Hardware::UB) {
         FixpipeL1ToUbCal((__ubuf__ PrimT<T>*)dst.GetPhyAddr(), (__cbuf__ PrimT<U>*)src.GetPhyAddr(), params);
     } else {
-        ASSERT(false && "Fixpipe dst only supports L1 Buffer or UB");
+        ASSERT((fprintf(stderr, "Fixpipe dstScope=%d; expected L1 or UB.\n", static_cast<int>(dstScope)), false));
     }
 }
 
@@ -307,7 +311,9 @@ template <typename T, typename U>
 __aicore__ inline void FixpipeImpl(const GlobalTensor<T>& dst, const LocalTensor<U>& src, const FixpParams& params)
 {
     const Hardware srcScope = GetPhyType((TPosition)src.GetPosition());
-    ASSERT(srcScope == Hardware::L1 && "Fixpipe src must be L1 Buffer");
+    ASSERT(
+        srcScope == Hardware::L1 ||
+        (fprintf(stderr, "Fixpipe srcScope=%d; expected L1.\n", static_cast<int>(srcScope)), false));
     FixpipeL1ToGmCal((__gm__ PrimT<T>*)dst.GetPhyAddr(), (__cbuf__ PrimT<U>*)src.GetPhyAddr(), params);
 }
 
@@ -316,7 +322,9 @@ __aicore__ inline void FixpipeImpl(
     const GlobalTensor<T>& dst, const LocalTensor<U>& src, const FixpBitModeParams& params)
 {
     const Hardware srcScope = GetPhyType((TPosition)src.GetPosition());
-    ASSERT(srcScope == Hardware::L1 && "Fixpipe src must be L1 Buffer");
+    ASSERT(
+        srcScope == Hardware::L1 ||
+        (fprintf(stderr, "Fixpipe srcScope=%d; expected L1.\n", static_cast<int>(srcScope)), false));
     FixpipeL1ToGmCal((__gm__ PrimT<T>*)dst.GetPhyAddr(), (__cbuf__ PrimT<U>*)src.GetPhyAddr(), params);
 }
 #endif // __NPU_ARCH__ 5101/5161/5165/5163

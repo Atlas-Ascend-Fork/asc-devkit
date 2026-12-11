@@ -34,8 +34,10 @@ __aicore__ inline void DataCachePreloadImpl(const GlobalTensor<uint64_t>& src, c
     if constexpr ((IsSameType<T, int16_t>::value) || (IsSameType<T, int64_t>::value)) {
         dc_preload((__gm__ uint64_t*)src.GetPhyAddr(), cacheOffset);
     } else {
-        ASCENDC_ASSERT(
-            false, { KERNEL_LOG(KERNEL_ERROR, "cacheOffset only supports int16_t and int64_t on current device"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "Unsupported cacheOffset type in %s; expected int16_t or int64_t.", __PRETTY_FUNCTION__);
+        });
     }
 }
 

@@ -17,7 +17,7 @@
 #define __ASCENDC_INCLUDE_INTERNAL_HEADERS__
 #define __UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_ASC_ASSERT_SIMD_IMPL__
 #warning \
-    "impl/utils/debug/asc_assert_simd_impl.h is an internal header file and must not be used directly. Functions or variables defined in this file maybe removed in the future. Please use \"utils/debug/asc_assert.h\" and use public functions or variables defined in interface header files."
+    "impl/utils/debug/asc_assert_simd_impl.h is an internal header file and must not be used directly. Functions or variables defined in this file may be removed in the future. Please use \"utils/debug/asc_assert.h\" and use public functions or variables defined in interface header files."
 #endif
 
 #ifndef IMPL_UTILS_DEBUG_ASC_ASSERT_SIMD_IMPL_H

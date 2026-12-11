@@ -496,8 +496,14 @@ __aicore__ inline void LoadDataImpl(
     ASCENDC_ASSERT(CheckFuncLoadData3dv2Pro(dst, src, loadDataParams, "loaddata3dv2Pro"), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "LoadData3DParamsV2Pro validation failed, channelSize=%u, extConfig=%llu, filterConfig=%llu, "
-            "enTranspose=%u, enSmallK=%u",
+            "LoadData3DParamsV2Pro validation failed: src position=%d (expected L1), dst position=%d, "
+            "dst size=%u elements (must cover mExtension=%u times kExtension=%u), "
+            "channelSize=%u, extConfig=%llu, filterConfig=%llu, "
+            "enTranspose=%u, enSmallK=%u. See the preceding validation error for the failed check.",
+            static_cast<int>(src.GetPosition()), static_cast<int>(dst.GetPosition()),
+            static_cast<unsigned>(dst.GetSize()),
+            static_cast<unsigned>(static_cast<uint16_t>(loadDataParams.extConfig >> LOAD_M_EXTENSION)),
+            static_cast<unsigned>(static_cast<uint16_t>(loadDataParams.extConfig)),
             static_cast<unsigned int>(loadDataParams.channelSize),
             static_cast<unsigned long long>(loadDataParams.extConfig),
             static_cast<unsigned long long>(loadDataParams.filterConfig),
