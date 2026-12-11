@@ -241,11 +241,12 @@ __simd_callee__ inline void GetLogFExtStepTwo(
 __simd_callee__ inline void ComputeExpoOddInt(
     Reg::MaskReg& oddMask, Reg::RegTensor<float>& expReg, Reg::RegTensor<float>& twoReg, Reg::MaskReg& mask)
 {
-    // calculate exp is odd or not: expo_odd_int = fmaf (-2.0f, floorf (0.5f * b), b) == 1.0f;
+    Reg::RegTensor<float> absExpReg;
     Reg::RegTensor<float> tmpFloatReg;
-    Reg::Muls(tmpFloatReg, expReg, 0.5f, mask);
+    Reg::Abs(absExpReg, expReg, mask);
+    Reg::Muls(tmpFloatReg, absExpReg, 0.5f, mask);
     RFloor(tmpFloatReg, tmpFloatReg, mask);
-    Reg::FusedMulDstAdd(tmpFloatReg, twoReg, expReg, mask);
+    Reg::FusedMulDstAdd(tmpFloatReg, twoReg, absExpReg, mask);
     Reg::CompareScalar<float, CMPMODE::EQ>(oddMask, tmpFloatReg, 1.0f, mask);
 }
 
