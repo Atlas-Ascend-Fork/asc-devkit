@@ -1,13 +1,12 @@
 #!/usr/bin/python3
 # coding=utf-8
-
 # ----------------------------------------------------------------------------------------------------------
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
 # This program is free software, you can redistribute it and/or modify it under the terms and conditions of
 # CANN Open Software License Agreement Version 2.0 (the "License").
 # Please refer to the License for details. You may not use this file except in compliance with the License.
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
-# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 
@@ -39,11 +38,7 @@ def gen_golden_data_simple(scenario_num):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "-scenarioNum",
-        type=int,
-        default=1,
-        choices=[1, 2],
-        help="Scenario number: 1=Max(x,y), 2=Max(x,scalar)",
+        "-scenarioNum", type=int, default=1, choices=[1, 2], help="Scenario number: 1=Max(x,y), 2=Max(x,scalar)"
     )
     args = parser.parse_args()
     gen_golden_data_simple(args.scenarioNum)
