@@ -22,6 +22,7 @@
 #include <boost/system/error_code.hpp>
 #include <cstdlib>
 #include <fstream>
+#include <limits>
 #include <string>
 #include <sys/stat.h>
 #include <sys/mman.h>
@@ -235,6 +236,42 @@ TEST(CompilationManifestParserTest, RepeatedSelectionsDoNotRetainPartialResults)
     ASSERT_EQ(parser.ParseSelected("add_custom_100000", false, manifest), ascendc::aclrtc::ACLRTC_SUCCESS);
     EXPECT_EQ(manifest.commands.size(), 1U);
     EXPECT_EQ(manifest.constants.size(), 1U);
+}
+
+TEST(CompilationManifestParserTest, RejectsNonIntegerCommandStages)
+{
+    Json json = CreateManifest();
+    auto& command = json["kernels"][1]["objects"][0]["commands"][0];
+    const Json invalidStages[] = {"1", 1.5, true, nullptr, Json::array(), Json::object()};
+    for (const auto& stage : invalidStages) {
+        SCOPED_TRACE(stage.dump());
+        command["stage"] = stage;
+        CompilationManifest manifest;
+        EXPECT_EQ(
+            CompilationManifestParser(json).ParseSelected("add_custom_100000", false, manifest), ACLRTC_ERROR_FAILURE);
+        EXPECT_TRUE(manifest.commands.empty());
+    }
+}
+
+TEST(CompilationManifestParserTest, ChecksUint32CommandStageBoundaries)
+{
+    Json json = CreateManifest();
+    auto& command = json["kernels"][1]["objects"][0]["commands"][0];
+    constexpr uint32_t maxStage = std::numeric_limits<uint32_t>::max();
+    const Json invalidStages[] = {-1, static_cast<uint64_t>(maxStage) + 1U};
+    CompilationManifest manifest;
+    for (const auto& stage : invalidStages) {
+        SCOPED_TRACE(stage.dump());
+        command["stage"] = stage;
+        EXPECT_EQ(
+            CompilationManifestParser(json).ParseSelected("add_custom_100000", false, manifest), ACLRTC_ERROR_FAILURE);
+        EXPECT_TRUE(manifest.commands.empty());
+    }
+
+    command["stage"] = maxStage;
+    ASSERT_EQ(CompilationManifestParser(json).ParseSelected("add_custom_100000", false, manifest), ACLRTC_SUCCESS);
+    ASSERT_EQ(manifest.commands.size(), 1U);
+    EXPECT_EQ(manifest.commands[0].parallelStage, maxStage);
 }
 
 TEST(KernelCompilationPlanBuilderTest, BuildsRepeatedPlansWithoutMutatingParsedConstants)

@@ -76,16 +76,22 @@ aclError CompilationManifestParser::ParseCommand(
     }
     parsedCommand.objectKind = objectKind;
     parsedCommand.diagnosticLabel = objectName + "/" + type + "[" + std::to_string(index) + "]";
-    if (command.contains("stage")) {
-        const Json& stage = command.at("stage");
-        if (!stage.is_number_integer() || (!stage.is_number_unsigned() && stage.get<int64_t>() < 0) ||
-            stage.get<uint64_t>() > std::numeric_limits<uint32_t>::max()) {
+    const auto stage = command.find("stage");
+    if (stage != command.end()) {
+        if (!stage->is_number_integer()) {
             ASCENDLOGE(
-                "Manifest command %s stage must be an integer in the uint32_t range",
-                parsedCommand.diagnosticLabel.c_str());
+                "Manifest command %s stage must be an integer: actual_type=%s", parsedCommand.diagnosticLabel.c_str(),
+                stage->type_name());
             return ACLRTC_ERROR_FAILURE;
         }
-        parsedCommand.parallelStage = stage.get<uint32_t>();
+        if ((!stage->is_number_unsigned() && stage->get<int64_t>() < 0) ||
+            stage->get<uint64_t>() > std::numeric_limits<uint32_t>::max()) {
+            ASCENDLOGE(
+                "Manifest command %s stage must be an integer in the uint32_t range: actual=%s",
+                parsedCommand.diagnosticLabel.c_str(), stage->dump().c_str());
+            return ACLRTC_ERROR_FAILURE;
+        }
+        parsedCommand.parallelStage = stage->get<uint32_t>();
     }
     const auto argv = command.at("cmd").get<std::vector<std::string>>();
     if (argv.empty()) {

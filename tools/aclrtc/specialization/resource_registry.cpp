@@ -485,27 +485,29 @@ ResourceStatus ValidateResourceFilePayload(
 {
     if (file.size > MAX_RESOURCE_FILE_SIZE) {
         ASCENDLOGE(
-            "Compile resource file exceeds size limit: resource_id=%s path=%s actual=%" PRIu64 " limit=%" PRIu64,
+            "Compile resource file exceeds size limit: resource_id=%s path=%s actual=%" PRIu64 " bytes limit=%" PRIu64
+            " bytes",
             resourceId.c_str(), relativePath.c_str(), file.size, MAX_RESOURCE_FILE_SIZE);
         return ResourceStatus::InvalidResource;
     }
     if (file.size != 0U && file.data == nullptr) {
         ASCENDLOGE(
-            "Compile resource file has null payload: resource_id=%s path=%s size=%" PRIu64 " expected=non-null data",
+            "Compile resource file has null payload: resource_id=%s path=%s size=%" PRIu64
+            " bytes expected=non-null data",
             resourceId.c_str(), relativePath.c_str(), file.size);
         return ResourceStatus::InvalidResource;
     }
     if (!TryAddWithinLimit(file.size, MAX_MANIFEST_RESOURCE_SIZE, manifestBytes)) {
         ASCENDLOGE(
             "Compile resource manifest payload exceeds size limit: resource_id=%s path=%s current=%" PRIu64
-            " incoming=%" PRIu64 " limit=%" PRIu64,
+            " bytes incoming=%" PRIu64 " bytes limit=%" PRIu64 " bytes",
             resourceId.c_str(), relativePath.c_str(), manifestBytes, file.size, MAX_MANIFEST_RESOURCE_SIZE);
         return ResourceStatus::InvalidResource;
     }
     if (!TryAddWithinLimit(file.size, MAX_REGISTRY_RESOURCE_SIZE, staged.bytes)) {
         ASCENDLOGE(
             "Staged compile resource payload exceeds registry size limit: resource_id=%s path=%s current=%" PRIu64
-            " incoming=%" PRIu64 " limit=%" PRIu64,
+            " bytes incoming=%" PRIu64 " bytes limit=%" PRIu64 " bytes",
             resourceId.c_str(), relativePath.c_str(), staged.bytes, file.size, MAX_REGISTRY_RESOURCE_SIZE);
         return ResourceStatus::InvalidResource;
     }
