@@ -76,13 +76,9 @@ class OpKernelInfo:
     @staticmethod
     def get_inout_flags(op_content, input_list, output_list):
         for key, _ in op_content.items():
-            if (key.startswith("input") and key[5:].isdigit()) or (
-                key.startswith("Input") and key[5:].isdigit()
-            ):
+            if (key.startswith("input") and key[5:].isdigit()) or (key.startswith("Input") and key[5:].isdigit()):
                 input_list.append(key)
-            elif (key.startswith("output") and key[6:].isdigit()) or (
-                key.startswith("Output") and key[6:].isdigit()
-            ):
+            elif (key.startswith("output") and key[6:].isdigit()) or (key.startswith("Output") and key[6:].isdigit()):
                 output_list.append(key)
 
     @staticmethod
@@ -480,7 +476,7 @@ class OpPathParse(object):
                         else:
                             logger.debug("{}'s already exsited.".format(curr_custom))
                 else:
-                    curr_custom = "{}/vendors/{}".format(ascend_opp_path, custom_str[1])
+                    curr_custom = "{}/vendors/{}".format(ascend_opp_path, custom_str[1].strip())
                     self.vendors_opp_path_list.append(curr_custom.strip())
 
         for index, custom in enumerate(self.vendors_opp_path_list):

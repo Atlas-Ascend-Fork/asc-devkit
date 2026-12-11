@@ -24,8 +24,7 @@ def test_inout_flags_ignore_memory_continuity_metadata():
     output_list = []
 
     OpKernelInfo.get_inout_flags(
-        {"input0": {}, "Input1": {}, "output0": {}, "Output1": {}, "inputMemContinues": {},
-         "outputMemContinues": {}},
+        {"input0": {}, "Input1": {}, "output0": {}, "Output1": {}, "inputMemContinues": {}, "outputMemContinues": {}},
         input_list,
         output_list,
     )
@@ -35,12 +34,9 @@ def test_inout_flags_ignore_memory_continuity_metadata():
 
 
 def test_empty_attrs_are_completed_from_op_info_store(monkeypatch):
-    attr_info = type("AttrInfo", (), {
-        "name": "axis",
-        "type": "int",
-        "param_type": OpParamType.OPT,
-        "default_value": 1,
-    })()
+    attr_info = type(
+        "AttrInfo", (), {"name": "axis", "type": "int", "param_type": OpParamType.OPT, "default_value": 1}
+    )()
     monkeypatch.setattr(op_info_parser, "get_attr_info_from_opstore", lambda _: [attr_info])
     parser = OpInfoParser({"attrs": []}, {}, {})
 
