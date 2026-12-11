@@ -28,6 +28,13 @@ constexpr uint8_t ELTWISE_OP_DEFAULT = 0;
 
 constexpr uint64_t QUANT_POST_DEFAULT = 0;
 
+__aicore__ inline void asc_set_gm2l1_padding(uint64_t config)
+{
+    if ASC_IS_AIC {
+        set_pad_val_outtol1(config);
+    }
+}
+
 // ==========asc_copy_l0c2l1==========
 // half  float
 __aicore__ inline void asc_copy_l0c2l1(

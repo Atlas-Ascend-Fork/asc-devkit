@@ -1569,22 +1569,15 @@ __aicore__ inline void asc_set_l13d_padding(uint16_t config)
     }
 }
 
-__aicore__ inline void asc_set_gm2l1_padding(uint64_t config)
-{
-    if ASC_IS_AIC {
-        set_padding(config);
-    }
-}
-
 __aicore__ inline void asc_set_gm2l1_padding(int8_t padding_value)
 {
     uint64_t value = static_cast<uint64_t>(static_cast<uint8_t>(padding_value));
-    asc_set_l12l0a_3d_padding((value << ASC_3D_PADDING_SHIFT_BIT) | value);
+    asc_set_gm2l1_padding((value << ASC_3D_PADDING_SHIFT_BIT) | value);
 }
 
 __aicore__ inline void asc_set_gm2l1_padding(uint8_t padding_value)
 {
-    asc_set_l12l0a_3d_padding((static_cast<uint64_t>(padding_value) << ASC_3D_PADDING_SHIFT_BIT) | padding_value);
+    asc_set_gm2l1_padding((static_cast<uint64_t>(padding_value) << ASC_3D_PADDING_SHIFT_BIT) | padding_value);
 }
 
 __aicore__ inline void asc_set_gm2l1_padding(int16_t padding_value)
@@ -1592,7 +1585,7 @@ __aicore__ inline void asc_set_gm2l1_padding(int16_t padding_value)
     asc_3d_padding_bitcode bitcode;
     bitcode.output = 0;
     bitcode.input_int16 = padding_value;
-    asc_set_l12l0a_3d_padding(bitcode.output);
+    asc_set_gm2l1_padding(bitcode.output);
 }
 
 __aicore__ inline void asc_set_gm2l1_padding(uint16_t padding_value)
@@ -1600,7 +1593,7 @@ __aicore__ inline void asc_set_gm2l1_padding(uint16_t padding_value)
     asc_3d_padding_bitcode bitcode;
     bitcode.output = 0;
     bitcode.input_uint16 = padding_value;
-    asc_set_l12l0a_3d_padding(bitcode.output);
+    asc_set_gm2l1_padding(bitcode.output);
 }
 
 __aicore__ inline void asc_set_gm2l1_padding(half padding_value)
@@ -1608,7 +1601,7 @@ __aicore__ inline void asc_set_gm2l1_padding(half padding_value)
     asc_3d_padding_bitcode bitcode;
     bitcode.output = 0;
     bitcode.input_half = padding_value;
-    asc_set_l12l0a_3d_padding(bitcode.output);
+    asc_set_gm2l1_padding(bitcode.output);
 }
 
 __aicore__ inline void asc_set_gm2l1_padding(bfloat16_t padding_value)
@@ -1616,7 +1609,7 @@ __aicore__ inline void asc_set_gm2l1_padding(bfloat16_t padding_value)
     asc_3d_padding_bitcode bitcode;
     bitcode.output = 0;
     bitcode.input_bfloat16 = padding_value;
-    asc_set_l12l0a_3d_padding(bitcode.output);
+    asc_set_gm2l1_padding(bitcode.output);
 }
 
 __aicore__ inline void asc_set_gm2l1_padding(int32_t padding_value)
@@ -1624,7 +1617,7 @@ __aicore__ inline void asc_set_gm2l1_padding(int32_t padding_value)
     asc_3d_padding_bitcode bitcode;
     bitcode.output = 0;
     bitcode.input_int32 = padding_value;
-    asc_set_l12l0a_3d_padding(bitcode.output);
+    asc_set_gm2l1_padding(bitcode.output);
 }
 
 __aicore__ inline void asc_set_gm2l1_padding(uint32_t padding_value)
@@ -1632,7 +1625,7 @@ __aicore__ inline void asc_set_gm2l1_padding(uint32_t padding_value)
     asc_3d_padding_bitcode bitcode;
     bitcode.output = 0;
     bitcode.input_uint32 = padding_value;
-    asc_set_l12l0a_3d_padding(bitcode.output);
+    asc_set_gm2l1_padding(bitcode.output);
 }
 
 __aicore__ inline void asc_set_gm2l1_padding(float padding_value)
@@ -1640,7 +1633,7 @@ __aicore__ inline void asc_set_gm2l1_padding(float padding_value)
     asc_3d_padding_bitcode bitcode;
     bitcode.output = 0;
     bitcode.input_float = padding_value;
-    asc_set_l12l0a_3d_padding(bitcode.output);
+    asc_set_gm2l1_padding(bitcode.output);
 }
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_set_l12l0b_3d_padding)

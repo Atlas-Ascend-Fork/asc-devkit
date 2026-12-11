@@ -28,6 +28,13 @@ constexpr uint8_t ELTWISE_OP_DEFAULT = 0;
 
 constexpr uint64_t QUANT_POST_DEFAULT = 0;
 
+__aicore__ inline void asc_set_gm2l1_padding(uint64_t config)
+{
+    if ASC_IS_AIC {
+        set_padding(config);
+    }
+}
+
 // Generate the existing concrete overloads for each intrinsic and signature.
 #define ASC_DEFINE_3510_COPY_L0C2GM_1(Type1, Type2)                                                                  \
     ASC_DEPRECATED(                                                                                                  \
