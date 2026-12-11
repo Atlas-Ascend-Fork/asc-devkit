@@ -111,7 +111,7 @@ __simd_callee__ inline void asc_loadunalign(vector_float& dst, vector_load_unali
 
 __simd_callee__ inline void asc_loadunalign(vector_int64_t& dst, vector_load_unalign& src0, __ubuf__ int64_t* src1);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_loadunalign(
     vector_bfloat16_t& dst, vector_load_unalign& src0, __ubuf__ bfloat16_t* src1);
 
@@ -163,7 +163,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_int64_t& dst, vector_load_unalign& src0, __ubuf__ int64_t*& src1, uint32_t count);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_bfloat16_t& dst, vector_load_unalign& src0, __ubuf__ bfloat16_t*& src1, uint32_t count);
 
@@ -216,7 +216,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_int64_t& dst, vector_load_unalign& src0, __ubuf__ int64_t* src1, addr_reg& offset, uint32_t inc);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_bfloat16_t& dst, vector_load_unalign& src0, __ubuf__ bfloat16_t* src1, addr_reg& offset, uint32_t inc);
 

@@ -77,7 +77,7 @@ struct asc_float_float_pair {
     vector_float second;
 };
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 struct asc_fp8_e8m0_t_fp8_e8m0_t_pair {
     vector_fp8_e8m0_t first;
     vector_fp8_e8m0_t second;
@@ -109,7 +109,7 @@ struct asc_bool_bool_pair {
     vector_bool second;
 };
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 struct asc_fp4x2_e2m1_t_fp4x2_e2m1_t_pair {
     vector_fp4x2_e2m1_t first;
     vector_fp4x2_e2m1_t second;

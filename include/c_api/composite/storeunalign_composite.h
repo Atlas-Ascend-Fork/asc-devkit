@@ -29,7 +29,7 @@ __simd_callee__ inline void asc_store(__ubuf__ int8_t* dst, vector_int8_t src);
 
 __simd_callee__ inline void asc_store(__ubuf__ uint8_t* dst, vector_uint8_t src);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e2m1_t* dst, vector_fp4x2_e2m1_t src);
 
 __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e1m2_t* dst, vector_fp4x2_e1m2_t src);
@@ -51,7 +51,7 @@ __simd_callee__ inline void asc_store(__ubuf__ uint16_t* dst, vector_uint16_t sr
 
 __simd_callee__ inline void asc_store(__ubuf__ half* dst, vector_half src);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_store(__ubuf__ bfloat16_t* dst, vector_bfloat16_t src);
 #endif
 
@@ -81,7 +81,7 @@ __simd_callee__ inline void asc_store(__ubuf__ float* dst, vector_float src, uin
 
 __simd_callee__ inline void asc_store(__ubuf__ int64_t* dst, vector_int64_t src, uint32_t count);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_store(__ubuf__ bfloat16_t* dst, vector_bfloat16_t src, uint32_t count);
 
 __simd_callee__ inline void asc_store(__ubuf__ fp8_e8m0_t* dst, vector_fp8_e8m0_t src, uint32_t count);

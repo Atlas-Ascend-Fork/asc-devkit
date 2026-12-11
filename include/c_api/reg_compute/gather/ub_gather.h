@@ -43,7 +43,7 @@ __simd_callee__ inline vector_half asc_gather(__ubuf__ half* src, vector_uint16_
 
 __simd_callee__ inline vector_float asc_gather(__ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline vector_bfloat16_t asc_gather(__ubuf__ bfloat16_t* src, vector_uint16_t index, vector_bool mask);
 
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather(
@@ -66,7 +66,7 @@ __simd_callee__ inline vector_uint16_t asc_gather(__ubuf__ uint16_t* src, vector
 
 __simd_callee__ inline vector_half asc_gather(__ubuf__ half* src, vector_uint32_t index, vector_bool mask);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline vector_bfloat16_t asc_gather(__ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
 #endif
 
@@ -98,7 +98,7 @@ __simd_callee__ inline void asc_gather(vector_half& dst, __ubuf__ half* src, vec
 
 __simd_callee__ inline void asc_gather(vector_float& dst, __ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_gather(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, vector_uint16_t index, vector_bool mask);
 
@@ -128,7 +128,7 @@ __simd_callee__ inline void asc_gather(
 
 __simd_callee__ inline void asc_gather(vector_half& dst, __ubuf__ half* src, vector_uint32_t index, vector_bool mask);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_gather(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
 #endif
@@ -155,7 +155,7 @@ __simd_callee__ inline vector_half asc_gather_datablock(__ubuf__ half* src, vect
 
 __simd_callee__ inline vector_float asc_gather_datablock(__ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline vector_bfloat16_t asc_gather_datablock(
     __ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
 
@@ -202,7 +202,7 @@ __simd_callee__ inline vector_half asc_gather_datablock(__ubuf__ half* src, vect
 
 __simd_callee__ inline vector_float asc_gather_datablock(__ubuf__ float* src, vector_uint32_t index);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline vector_bfloat16_t asc_gather_datablock(__ubuf__ bfloat16_t* src, vector_uint32_t index);
 
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather_datablock(__ubuf__ fp8_e4m3fn_t* src, vector_uint32_t index);
@@ -254,7 +254,7 @@ __simd_callee__ inline void asc_gather_datablock(
 __simd_callee__ inline void asc_gather_datablock(
     vector_float& dst, __ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_gather_datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
 
@@ -307,7 +307,7 @@ __simd_callee__ inline void asc_gather_datablock(vector_half& dst, __ubuf__ half
 
 __simd_callee__ inline void asc_gather_datablock(vector_float& dst, __ubuf__ float* src, vector_uint32_t index);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 __simd_callee__ inline void asc_gather_datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, vector_uint32_t index);
 
