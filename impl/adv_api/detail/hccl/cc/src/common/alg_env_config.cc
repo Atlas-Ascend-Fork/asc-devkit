@@ -801,7 +801,7 @@ HcclResult ParseOpExpansion()
 
     if (opExpansionModeEnv == "AI_CPU") {
         if (deviceType == DevType::DEV_TYPE_910) {
-            HCCL_WARNING("910 do not support AICPU unfold.");
+            HCCL_WARNING("Ascend 910 does not support AICPU unfold.");
         } else {
             g_algEnvConfig.aicpuUnfold = true;
         }
@@ -823,11 +823,13 @@ HcclResult ParseOpExpansion()
         if (deviceType == DevType::DEV_TYPE_910B) {
             g_algEnvConfig.enableFfts = false;
         } else {
-            HCCL_WARNING("deviceType[%u] does not support HOST_TS", deviceType);
+            HCCL_WARNING(
+                "deviceType[%u] does not support HOST_TS, only deviceType[%u] is supported.", deviceType,
+                static_cast<u32>(DevType::DEV_TYPE_910B));
         }
     } else if (opExpansionModeEnv == "AICPU_CacheDisable") {
         if (deviceType == DevType::DEV_TYPE_910) {
-            HCCL_WARNING("910 do not support AICPU unfold.");
+            HCCL_WARNING("Ascend 910 does not support AICPU unfold.");
         } else {
             g_algEnvConfig.aicpuUnfold = true;
             g_algEnvConfig.aicpuCacheEnable = 0; // Disable aicpu cache
@@ -994,8 +996,9 @@ HcclResult ParseDeterministic()
             // 规约保序仅支持A2 A3场景
             HCCL_ERROR(
                 "HCCL_DETERMINISTIC is set to [%s], Reduce order preservation is not supported for "
-                "deviceType[%d], please check",
-                hcclDeterministicEnv.c_str(), deviceType);
+                "deviceType[%d], only deviceType[%d] and deviceType[%d] are supported, please check",
+                hcclDeterministicEnv.c_str(), static_cast<int>(deviceType), static_cast<int>(DevType::DEV_TYPE_910B),
+                static_cast<int>(DevType::DEV_TYPE_910_93));
             return HCCL_E_NOT_SUPPORT;
         }
         g_algEnvConfig.hcclDeterministic = static_cast<u8>(DeterministicEnableLevel::DETERMINISTIC_STRICT);

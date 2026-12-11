@@ -19,16 +19,16 @@
 
 namespace mc2_ops_hccl {
 
-#define ACLCHECK(cmd)                                                                                           \
-    do {                                                                                                        \
-        aclError ret = cmd;                                                                                     \
-        if (ret != ACL_SUCCESS) {                                                                               \
-            HCCL_ERROR("acl interface return err %s:%d, retcode: %d.\n", __FILE__, __LINE__, ret);              \
-            if (ret == ACL_ERROR_RT_MEMORY_ALLOCATION) {                                                        \
-                HCCL_ERROR("memory allocation error, check whether the current memory space is sufficient.\n"); \
-            }                                                                                                   \
-            return HCCL_E_RUNTIME;                                                                              \
-        }                                                                                                       \
+#define ACLCHECK(cmd)                                                                                         \
+    do {                                                                                                      \
+        aclError ret = cmd;                                                                                   \
+        if (ret != ACL_SUCCESS) {                                                                             \
+            HCCL_ERROR("acl interface return err %s:%d, retcode: %d.", __FILE__, __LINE__, ret);              \
+            if (ret == ACL_ERROR_RT_MEMORY_ALLOCATION) {                                                      \
+                HCCL_ERROR("memory allocation error, check whether the current memory space is sufficient."); \
+            }                                                                                                 \
+            return HCCL_E_RUNTIME;                                                                            \
+        }                                                                                                     \
     } while (0)
 
 HcclResult haclrtGetPairDeviceLinkType(s32 phyDevId, s32 otherPhyDevId, LinkTypeInServer& linkType);

@@ -559,7 +559,7 @@ static CcuResult BcastLocToRmt(
 {
     if (dstAddr.size() != ctx.channelCount + 1) {
         HCCL_ERROR("[BcastLocToRmt] dstAddr.size[%zu] != channels_ size[%zu] + 1", dstAddr.size(), ctx.channelCount);
-        return CCU_SUCCESS;
+        return CCU_E_PARA;
     }
     ctx.srcMem.addr = srcAddr;
     ctx.srcMem.addr += ctx.sliceOffset;
@@ -612,7 +612,7 @@ static CcuResult ReduceRmtToLoc(
     ccu::Variable offset;
     if (srcAddr.size() != ctx.channelCount + 1) {
         HCCL_ERROR("[ReduceRmtToLoc] srcAddr.size[%zu] != channels_ size[%zu] +1", srcAddr.size(), ctx.channelCount);
-        return CCU_SUCCESS;
+        return CCU_E_PARA;
     }
 
     ctx.localDstMem.addr = dstAddr;
@@ -683,7 +683,7 @@ static CcuResult ReduceRmtToLocChunking(
     if (srcAddr.size() != ctx.channelCount + 1) {
         HCCL_ERROR(
             "[ReduceRmtToLocChunking] srcAddr.size[%zu] != channels_ size[%zu] +1", srcAddr.size(), ctx.channelCount);
-        return CCU_SUCCESS;
+        return CCU_E_PARA;
     }
 
     ctx.localDstMem.addr = dstAddr;
@@ -752,7 +752,7 @@ static CcuResult BcastLocToRmtChunking(
     if (dstAddr.size() != ctx.channelCount + 1) {
         HCCL_ERROR(
             "[BcastLocToRmtChunking] dstAddr.size[%zu] != channels_ size[%zu] + 1", dstAddr.size(), ctx.channelCount);
-        return CCU_SUCCESS;
+        return CCU_E_PARA;
     }
     ctx.srcMem.addr = srcAddr;
     ctx.srcMem.addr += ctx.sliceOffset;
