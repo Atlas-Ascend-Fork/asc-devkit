@@ -1198,8 +1198,8 @@ HcclResult GetCcuOpParamResCtx(
     *resCtxOut = nullptr;
     HCCL_INFO("[GetCcuOpParamResCtx]start GetCcuOpParamResCtx!");
     HCCL_INFO(
-        "[GetCcuOpParamResCtx]received: workspace[%p], size[%llu] bytes", reinterpret_cast<void*>(opResCtx.workSpace),
-        opResCtx.workSpaceSize);
+        "[GetCcuOpParamResCtx]received: workspace[0x%llx], size[%llu] bytes",
+        static_cast<unsigned long long>(opResCtx.workSpace), static_cast<unsigned long long>(opResCtx.workSpaceSize));
     std::unique_ptr<InsCollAlgBase> executor = CollAlgExecRegistryV2::Instance().GetAlgExec(opParam.opType, algName);
     HCCL_INFO("[GetCcuOpParamResCtx]Generate executor successfully!");
     CHK_PRT_RET(
@@ -1527,8 +1527,8 @@ HcclResult CcuSelectAlg(
 {
     HCCL_INFO("[CcuSelectAlg]start CcuSelectAlg!");
     HCCL_INFO(
-        "[CcuSelectAlg]received: workspace[%p], size[%llu] bytes", reinterpret_cast<void*>(opResCtx.workSpace),
-        opResCtx.workSpaceSize);
+        "[CcuSelectAlg]received: workspace[0x%llx], size[%llu] bytes",
+        static_cast<unsigned long long>(opResCtx.workSpace), static_cast<unsigned long long>(opResCtx.workSpaceSize));
     Mc2InitTilingInner* initTiling = static_cast<Mc2InitTilingInner*>(mc2Tiling);
     std::vector<OpParam> opParamVec(tilingNum);
     AlgResourceRequest request;
