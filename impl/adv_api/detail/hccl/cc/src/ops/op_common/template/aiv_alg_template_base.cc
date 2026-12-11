@@ -80,9 +80,12 @@ HcclResult AivAlgTemplateBase::CalNumBlocks(u32& numBlocks, u64 dataSize, u32 nu
 HcclResult AivAlgTemplateBase::PreSyncInterQueues(const std::vector<ThreadHandle>& threads) const
 {
     for (u32 queIdx = 0; queIdx < threads.size(); queIdx++) {
+        const HcclResult ret = PreSync(queIdx, threads);
         CHK_PRT_RET(
-            PreSync(queIdx, threads) != HcclResult::HCCL_SUCCESS,
-            HCCL_ERROR("[AivAlgTemplateBase] Rank [%d], Que [%u], Semaphore Synchronization Failed.", myRank_, queIdx),
+            ret != HcclResult::HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[AivAlgTemplateBase] Rank [%d], Que [%u], Semaphore PreSync failed, ret[%d].", myRank_, queIdx,
+                static_cast<int32_t>(ret)),
             HcclResult::HCCL_E_INTERNAL);
     }
 
@@ -92,9 +95,12 @@ HcclResult AivAlgTemplateBase::PreSyncInterQueues(const std::vector<ThreadHandle
 HcclResult AivAlgTemplateBase::PostSyncInterQueues(const std::vector<ThreadHandle>& threads) const
 {
     for (u32 queIdx = 0; queIdx < threads.size(); queIdx++) {
+        const HcclResult ret = PostSync(queIdx, threads);
         CHK_PRT_RET(
-            PostSync(queIdx, threads) != HcclResult::HCCL_SUCCESS,
-            HCCL_ERROR("[AivCollAlgFactory] Rank [%d], Que [%u], Semaphore Synchronization Failed.", myRank_, queIdx),
+            ret != HcclResult::HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[AivAlgTemplateBase] Rank [%d], Que [%u], Semaphore PostSync failed, ret[%d].", myRank_, queIdx,
+                static_cast<int32_t>(ret)),
             HcclResult::HCCL_E_INTERNAL);
     }
 
