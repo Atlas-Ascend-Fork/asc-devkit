@@ -28,6 +28,18 @@
 
 namespace AscendC {
 namespace Reg {
+__simd_callee__ inline void StoreAlignSqueezeStatusImpl(__ubuf__ uint32_t* dstAddr, int32_t offset)
+{
+    sprsts(SPR_AR, dstAddr, offset);
+}
+
+template <PostLiteral postMode>
+__simd_callee__ inline void StoreAlignSqueezeStatusImpl(__ubuf__ uint32_t*& dstAddr, int32_t offset)
+{
+    static_assert(postMode == PostLiteral::POST_MODE_UPDATE, "only POST_MODE_UPDATE is supported");
+    sprsts(SPR_AR, dstAddr, offset, POST_UPDATE);
+}
+
 template <int InputNum, StoreDist dist>
 __simd_callee__ inline void CheckStoreDist()
 {

@@ -210,7 +210,8 @@ __simd_callee__ inline void StoreUnAlign(__ubuf__ T*& dstAddr, MaskReg& mask, Un
 template <typename T>
 __simd_callee__ inline void StoreUnalign(__ubuf__ T*& dstAddr, MaskReg& mask, UnalignRegForStore& ureg);
 
-#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)) || (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
+#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)) || \
+    (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
 // sprsts
 __simd_callee__ inline void StoreAlignSqueezeStatus(__ubuf__ uint32_t* dstAddr);
 

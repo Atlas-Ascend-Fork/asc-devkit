@@ -97,7 +97,7 @@ __aicore__ inline int64_t GetSpr()
     return GetSprImpl<spr>();
 }
 
-#if __NPU_ARCH__ == 3510
+#if __NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201
 __aicore__ inline int64_t GetSqueezeStatus() { return GetSprImpl<SpecialPurposeReg::AR>(); }
 #endif
 
