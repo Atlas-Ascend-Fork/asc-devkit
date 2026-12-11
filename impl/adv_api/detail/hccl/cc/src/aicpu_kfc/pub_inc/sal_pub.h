@@ -79,19 +79,22 @@ using HcclUs = std::chrono::steady_clock::time_point;
 #define DURATION_US(x) (std::chrono::duration_cast<std::chrono::microseconds>(x))
 #define TAKE_TIME_US(x, y) (DURATION_US(x) - DURATION_US(y))
 #define TIME_NOW() ({ std::chrono::steady_clock::now(); })
-#define CHECK_WARNTIME(x, warntime)              \
-    do {                                         \
-        if ((x) > (warntime))                    \
-            HCCL_WARNING("over warning Time\n"); \
+#define CHECK_WARNTIME(x, warntime)                                                                           \
+    do {                                                                                                      \
+        if ((x) > (warntime)) {                                                                               \
+            HCCL_WARNING(                                                                                     \
+                "time cost[%llu] us exceeds warning threshold[%llu] us.", static_cast<unsigned long long>(x), \
+                static_cast<unsigned long long>(warntime));                                                   \
+        }                                                                                                     \
     } while (0)
 
 #ifdef TIME_PROFILING
-#define TIME_PRINT(x)                                                                                             \
-    do {                                                                                                          \
-        auto startTime = TIME_NOW();                                                                              \
-        auto timeGap = TIME_NOW() - startTime;                                                                    \
-        x;                                                                                                        \
-        HCCL_ERROR("Time Cost: cost time %llu us %s", TAKE_TIME_US((TIME_NOW() - startTime), (3 * timeGap)), #x); \
+#define TIME_PRINT(x)                                                                                                \
+    do {                                                                                                             \
+        auto startTime = TIME_NOW();                                                                                 \
+        auto timeGap = TIME_NOW() - startTime;                                                                       \
+        x;                                                                                                           \
+        HCCL_RUN_INFO("Time Cost: cost time %llu us %s", TAKE_TIME_US((TIME_NOW() - startTime), (3 * timeGap)), #x); \
     } while (0)
 #else
 #define TIME_PRINT(x) \

@@ -165,12 +165,13 @@ const u64 HCCL_MODULE_ID = 5;
     } while (0)
 
 // 检查C++11的智能指针, 若为空, 则记录日志, 并返回
-#define CHK_SMART_PTR_RET_NULL(smart_ptr)                                                                   \
-    do {                                                                                                    \
-        if (UNLIKELY(!(smart_ptr))) {                                                                       \
-            HCCL_ERROR("[%s]errNo[0x%016llx]smart_ptr is nullptr.", __func__, HCCL_ERROR_CODE(HCCL_E_PTR)); \
-            return;                                                                                         \
-        }                                                                                                   \
+#define CHK_SMART_PTR_RET_NULL(smart_ptr)                                                                        \
+    do {                                                                                                         \
+        if (UNLIKELY(!(smart_ptr))) {                                                                            \
+            HCCL_ERROR(                                                                                          \
+                "[%s]errNo[0x%016llx] ptr [%s] is nullptr.", __func__, HCCL_ERROR_CODE(HCCL_E_PTR), #smart_ptr); \
+            return;                                                                                              \
+        }                                                                                                        \
     } while (0)
 
 /* 检查指针, 若指针为NULL, 则记录日志, 并返回错误 */

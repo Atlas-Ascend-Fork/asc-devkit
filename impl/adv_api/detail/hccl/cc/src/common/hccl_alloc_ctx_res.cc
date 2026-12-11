@@ -147,15 +147,15 @@ HcclResult ClearMc2Workspaces(const HcclComm comm)
         CHK_PRT_RET(
             memSize < msgAreaOffset + clearSize,
             HCCL_ERROR(
-                "[ClearMc2Workspaces] invalid workspace, tag[%s], addr[%p], size[%llu], required[%llu].",
+                "[ClearMc2Workspaces] invalid workspace, tag[%s], addr[%p], size[%llu bytes], required[%llu bytes].",
                 workspace.tag.c_str(), workSpacePtr, static_cast<unsigned long long>(memSize),
                 static_cast<unsigned long long>(msgAreaOffset + clearSize)),
             HCCL_E_MEMORY);
         CHK_RET(HcclEngineCtxCopy(
             comm, workspace.engine, workspace.tag.c_str(), zeroArea.data(), clearSize, msgAreaOffset));
         HCCL_INFO(
-            "[ClearMc2Workspaces] workspace message area cleared, tag[%s], addr[%p], msgAreaOffset[%llu], "
-            "size[%llu].",
+            "[ClearMc2Workspaces] workspace message area cleared, tag[%s], addr[%p], msgAreaOffset[%llu bytes], "
+            "size[%llu bytes].",
             workspace.tag.c_str(), workSpacePtr, static_cast<unsigned long long>(msgAreaOffset),
             static_cast<unsigned long long>(clearSize));
     }
@@ -311,7 +311,10 @@ HcclResult CheckCcuKfcFlow(const void* mc2Tiling, const void* ccTilingList[], ui
         return HCCL_E_NOT_SUPPORT;
     }
     if (tilingNum == 0U || tilingNum > MAX_CC_TILING_NUM || tilingNum != initTiling->mc2HcommCnt) {
-        HCCL_ERROR("Invalid CCU KFC tiling number %u, init tiling number %u.", tilingNum, initTiling->mc2HcommCnt);
+        HCCL_ERROR(
+            "Invalid CCU KFC tiling number %u, init tiling number %u, expect range [1, %u] and equal to init tiling "
+            "number.",
+            tilingNum, initTiling->mc2HcommCnt, MAX_CC_TILING_NUM);
         return HCCL_E_NOT_SUPPORT;
     }
     for (uint32_t i = 0U; i < tilingNum; ++i) {
@@ -379,7 +382,7 @@ HcclResult AllocCcuOpResCtx(HcclComm comm, const std::string& ctxTag, u32 rankSi
         opResCtx.res[RES_IDX_CCL_BUFFER_ADDR] = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(cclBufferAddr));
         opResCtx.res[RES_IDX_CCL_BUFFER_SIZE] = cclBufferSize;
         HCCL_INFO(
-            "[AllocCcuOpResCtx] cclBuffer[0x%llx], cclBufferSize[%llu] via res[%u]/res[%u].",
+            "[AllocCcuOpResCtx] cclBuffer[0x%llx], cclBufferSize[%llu bytes] via res[%u]/res[%u].",
             static_cast<unsigned long long>(opResCtx.res[RES_IDX_CCL_BUFFER_ADDR]),
             static_cast<unsigned long long>(opResCtx.res[RES_IDX_CCL_BUFFER_SIZE]), RES_IDX_CCL_BUFFER_ADDR,
             RES_IDX_CCL_BUFFER_SIZE);
@@ -425,15 +428,15 @@ HcclResult AllocOpParamMemory(
                 static_cast<unsigned long long>(allocatedOpParamSize)),
             HCCL_E_MEMORY);
         HCCL_INFO(
-            "HcclEngineCtxGet success, tagParam[%s], opParamAddr[%p], opParamSize[%llu]", tagParam.c_str(), opParamPtr,
-            static_cast<unsigned long long>(allocatedOpParamSize));
+            "HcclEngineCtxGet success, tagParam[%s], opParamAddr[%p], opParamSize[%llu bytes]", tagParam.c_str(),
+            opParamPtr, static_cast<unsigned long long>(allocatedOpParamSize));
         opParamAddr = reinterpret_cast<uint64_t>(opParamPtr);
     } else {
         CHK_RET(HcclEngineCtxCreate(comm, tagParam.c_str(), commEngine, opParamSize, &opParamPtr));
         opParamAddr = reinterpret_cast<uint64_t>(opParamPtr);
     }
     HCCL_INFO(
-        "HcclAllocOpResCtx the %uth opParam: opParamAddr[%llu], opParamSize[%llu]", index,
+        "HcclAllocOpResCtx opParam[%u]: opParamAddr[%llu], opParamSize[%llu bytes]", index,
         static_cast<unsigned long long>(opParamAddr), static_cast<unsigned long long>(opParamSize));
 
     CHK_RET(HcclEngineCtxCopy(comm, commEngine, tagParam.c_str(), serializedOpParam.data(), opParamSize, 0));
@@ -481,8 +484,8 @@ HcclResult AllocWorkspaceMemory(HcclComm comm, const std::string& ctxTag, CommEn
         }
 
         HCCL_INFO(
-            "Initialized MC2 message area, tag[%s], addr[%p], workspaceSize[%llu], msgAreaOffset[%llu], "
-            "msgAreaSize[%llu]",
+            "Initialized MC2 message area, tag[%s], addr[%p], workspaceSize[%llu bytes], msgAreaOffset[%llu bytes], "
+            "msgAreaSize[%llu bytes]",
             tagWorkSpace.c_str(), workSpacePtr, static_cast<unsigned long long>(workspaceSize),
             static_cast<unsigned long long>(msgAreaOffset), static_cast<unsigned long long>(msgAreaSize));
     }
@@ -529,14 +532,14 @@ HcclResult AllocAndCopyOpResCtx(
                 static_cast<unsigned long long>(allocatedSize)),
             HCCL_E_MEMORY);
         HCCL_INFO(
-            "HcclEngineCtxGet success, tagOpResCtx[%s], opResCtxAddr[%p], allocatedSize[%llu]", tagOpResCtx.c_str(),
-            opResCtxPtr, static_cast<unsigned long long>(allocatedSize));
+            "HcclEngineCtxGet success, tagOpResCtx[%s], opResCtxAddr[%p], allocatedSize[%llu bytes]",
+            tagOpResCtx.c_str(), opResCtxPtr, static_cast<unsigned long long>(allocatedSize));
     } else {
         CHK_RET(HcclEngineCtxCreate(comm, tagOpResCtx.c_str(), commEngine, opResCtxSize, opResCtxPtr));
     }
 
     HCCL_INFO(
-        "HcclAllocOpResCtx the opResCtx: opResCtxAddr[%p], opResCtxSize[%llu]", opResCtxPtr,
+        "HcclAllocOpResCtx the opResCtx: opResCtxAddr[%p], opResCtxSize[%llu bytes]", opResCtxPtr,
         static_cast<unsigned long long>(opResCtxSize));
 
     CHK_RET(HcclEngineCtxCopy(comm, commEngine, tagOpResCtx.c_str(), &resCtx, opResCtxSize, 0));
@@ -594,7 +597,11 @@ HcclResult ConvertAlltoAllParam(
 {
     CHK_PRT_RET(
         sdispls.size() < rankSize || rdispls.size() < rankSize,
-        HCCL_ERROR("[ConvertAlltoAllParam] invalid rankSize[%u].", rankSize), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[ConvertAlltoAllParam] invalid rankSize[%u], sdispls size[%zu], rdispls size[%zu], "
+            "expect both sizes to be greater than or equal to rankSize.",
+            rankSize, sdispls.size(), rdispls.size()),
+        HCCL_E_PARA);
     u64 dataCountOffset = 0;
     for (u64 i = 0; i < rankSize; i++) {
         sdispls[i] = dataCountOffset;

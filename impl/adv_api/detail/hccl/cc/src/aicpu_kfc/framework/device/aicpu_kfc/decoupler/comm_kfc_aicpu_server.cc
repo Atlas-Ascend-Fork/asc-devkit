@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <limits>
 #include <numeric>
+#include <sstream>
 #include "adapter_rts_common.h"
 #include "alg_param.h"
 #include "hccl_diag.h"
@@ -402,8 +403,13 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
             CHK_PRT_RET(
                 execCtx.resCtxHolder->threads.empty() || execCtx.resCtxHolder->threads[0] == 0U,
                 HCCL_ERROR(
-                    "Group %u: invalid open op resource ctx threads, thread num %zu, opParamKey %#llx.", groupIdx_,
-                    execCtx.resCtxHolder->threads.size(), opParamKey),
+                    "Group %u: invalid open op resource ctx threads, thread num %zu, main thread %llu, "
+                    "opParamKey %#llx, expect non-empty threads and non-zero main thread.",
+                    groupIdx_, execCtx.resCtxHolder->threads.size(),
+                    execCtx.resCtxHolder->threads.empty() ?
+                        0ULL :
+                        static_cast<unsigned long long>(execCtx.resCtxHolder->threads[0]),
+                    opParamKey),
                 HCCL_E_PARA);
             execCtx.resourceType = ServerExecResourceType::NEXT_AICPU;
             execCtx.mainThread = execCtx.resCtxHolder->threads[0];
@@ -626,7 +632,10 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         HCCL_E_INTERNAL);
 
     const HcclHandle handle = msg.addMsg.v1Msg.selfHandleID;
-    CHK_PRT_RET(handle < 0, HCCL_ERROR("Group %u: invalid handle id %d.", groupIdx_, handle), HCCL_E_INTERNAL);
+    CHK_PRT_RET(
+        handle < 0,
+        HCCL_ERROR("Group %u: invalid handle id %d, expect a value greater than or equal to 0.", groupIdx_, handle),
+        HCCL_E_INTERNAL);
     const u32 repeatCnt = static_cast<u32>(msg.addMsg.v1Msg.repeatCnt);
     const u64 waitAddr = reinterpret_cast<u64>(&(msgArea_->commMsg.singleMsg.commitTurnCnt[msgPos].cnt));
     const u64 recordAddr = reinterpret_cast<u64>(&(msgArea_->commMsg.singleMsg.finishedTurnCnt[msgPos].cnt));
@@ -861,9 +870,10 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
 
     if (!g_mc2SuccessDumpDone.load(std::memory_order_relaxed)) {
         HCCL_INFO(
-            "[SuccessDumpDiag] fuse[%d] weak[%d] ctx[%d] type[%u] threads[%zu] turnIdx[%u].",
+            "[SuccessDumpDiag] fuse[%d] weak[%d] ctx[%d] resourceType[%u] threads[%zu] turnIdx[%u].",
             g_mc2SuccessDumpDone.load(std::memory_order_relaxed), asccomm_diag_dump_sq != nullptr,
-            syncExecCtx_ != nullptr, (syncExecCtx_ != nullptr) ? static_cast<u32>(syncExecCtx_->resourceType) : 99U,
+            syncExecCtx_ != nullptr,
+            (syncExecCtx_ != nullptr) ? static_cast<u32>(syncExecCtx_->resourceType) : AICPU_ORDER_DFX_INVALID_VALUE,
             (syncExecCtx_ != nullptr && syncExecCtx_->resCtxHolder != nullptr) ?
                 syncExecCtx_->resCtxHolder->threads.size() :
                 0U,
@@ -927,11 +937,18 @@ HcclResult CommKfcAicpuServer::IsAllTaskFinished(u32 msgPos, bool& isFinish)
         return HCCL_SUCCESS;
     }
 
-    HcclTaskStatus status;
-    if (HcclGetTaskStatus(firstHandle, &status) != HCCL_SUCCESS || status != HcclTaskStatus::HCCL_NORMAL_STATUS) {
-        HCCL_ERROR("Group %u: abnormal task status %u.", groupIdx_, static_cast<u32>(status));
-        return HCCL_E_INTERNAL;
-    }
+    HcclTaskStatus status = HcclTaskStatus::HCCL_NORMAL_STATUS;
+    const HcclResult taskStatusRet = HcclGetTaskStatus(firstHandle, &status);
+    CHK_PRT_RET(
+        taskStatusRet != HCCL_SUCCESS,
+        HCCL_ERROR("Group %u: failed to get task status, ret[%d], handle[%p].", groupIdx_, taskStatusRet, firstHandle),
+        HCCL_E_INTERNAL);
+    CHK_PRT_RET(
+        status != HcclTaskStatus::HCCL_NORMAL_STATUS,
+        HCCL_ERROR(
+            "Group %u: abnormal task status %u, expect %u, handle[%p].", groupIdx_, static_cast<u32>(status),
+            static_cast<u32>(HcclTaskStatus::HCCL_NORMAL_STATUS), firstHandle),
+        HCCL_E_INTERNAL);
 
     msgArea_->commMsg.singleMsg.finishedTurnCnt[msgPos].cnt = FINALIZE_FINISH_CNT;
 #ifdef __aarch64__
@@ -946,10 +963,14 @@ HcclResult CommKfcAicpuServer::IsAllTaskFinished(u32 msgPos, bool& isFinish)
             turnNumsAddr_, syncExecCtx_);
     }
     HCCL_INFO("Group %u: all tasks are finished at message pos %u.", groupIdx_, msgPos);
+    std::stringstream ssReleasedHandles;
     for (auto it : ctxToOpHandle_) {
         CHK_RET(HcclReleaseComm(it.second));
-        HCCL_INFO("Group %u: Op handle %#llx is released, HCCL context %#llxx.", groupIdx_, it.second, it.first);
+        ssReleasedHandles << "handle[" << static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(it.second))
+                          << "] "
+                          << "context[" << static_cast<unsigned long long>(it.first) << "]; ";
     }
+    HCCL_INFO("Group %u: %s are released.", groupIdx_, ssReleasedHandles.str().c_str());
     return HCCL_SUCCESS;
 #endif
 }
@@ -964,7 +985,9 @@ HcclResult CommKfcAicpuServer::InterGroupSync(const CommKfcAicpuServer& otherSer
         return ret;
     }
     CHK_PRT_RET(
-        msgPos >= HCCL_MSG_CNT, HCCL_ERROR("Group %u: invalid message index %u.", groupIdx_, msgPos), HCCL_E_PARA);
+        msgPos >= HCCL_MSG_CNT,
+        HCCL_ERROR("Group %u: invalid message index %u, expect range [0, %u).", groupIdx_, msgPos, HCCL_MSG_CNT),
+        HCCL_E_PARA);
 
     HcclMsgArea* msgArea = otherServer.GetMsgAreaAddr();
     CHK_PTR_NULL(msgArea);
@@ -1080,7 +1103,10 @@ void CommKfcAicpuServer::DumpTimeoutDfx(u32 msgPos, bool isHardTimeout) const
 
 HcclResult CommKfcAicpuServer::GetServerInfoForSync(HcclHandle handle, u32& msgPos, u32& repeat) const
 {
-    CHK_PRT_RET(handle < 0, HCCL_ERROR("Group %u: invalid handle id %d.", groupIdx_, handle), HCCL_E_PARA);
+    CHK_PRT_RET(
+        handle < 0,
+        HCCL_ERROR("Group %u: invalid handle id %d, expect a value greater than or equal to 0.", groupIdx_, handle),
+        HCCL_E_PARA);
     auto it = handleIdToMsgPos_.find(handle);
     if (it == handleIdToMsgPos_.end()) {
         HCCL_INFO("Group %u: handle %d in this group is not ready.", groupIdx_, handle);

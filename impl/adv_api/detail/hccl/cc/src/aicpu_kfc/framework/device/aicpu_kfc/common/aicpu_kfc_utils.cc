@@ -465,23 +465,20 @@ void AicpuKfcUtils::PrintAllHcclMsgArea(HcclMsgArea* hcclMsgArea, u32 rankSize, 
         return;
     }
     const SingleQueueMsg& msg = hcclMsgArea->commMsg.singleMsg;
+    std::stringstream ssSendMsg;
+    std::stringstream ssMsgExt;
     for (uint32_t i = 0; i < HCCL_MSG_CNT; ++i) {
         HcclCMDType type = static_cast<HcclCMDType>(msg.sendMsgs[i].commType.msgType);
         if (type == HcclCMDType::HCCL_CMD_INVALID || type >= HcclCMDType::HCCL_CMD_MAX) {
             continue;
         }
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "[AICPU_ORDER_DFX][Msg] SendMsg[%d]: %s", i, GetMsgSimpleStr(msg.sendMsgs[i]).c_str());
-    }
-    // recvMsgList暂不支持，不处理了
-    for (uint32_t i = 0; i < HCCL_MSG_CNT; ++i) {
-        if (static_cast<HcclCMDType>(msg.sendMsgs[i].commType.msgType) != HcclCMDType::HCCL_CMD_ALLTOALLV) {
-            continue;
+        ssSendMsg << "SendMsg[" << i << "]: " << GetMsgSimpleStr(msg.sendMsgs[i]) << "; ";
+        if (type == HcclCMDType::HCCL_CMD_ALLTOALLV) {
+            ssMsgExt << "MsgExt[" << i << "]: " << GetMsgSimpleStr(rankSize, msg.paramExtMsgList[i]) << "; ";
         }
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "[AICPU_ORDER_DFX][MsgExt] MsgExt[%d]: %s", i,
-            GetMsgSimpleStr(rankSize, msg.paramExtMsgList[i]).c_str());
     }
+    HCCL_LOG_BY_LEVEL(logLevel, "[AICPU_ORDER_DFX][Msg] %s", ssSendMsg.str().c_str());
+    HCCL_LOG_BY_LEVEL(logLevel, "[AICPU_ORDER_DFX][MsgExt] %s", ssMsgExt.str().c_str());
 
     std::stringstream ssCommitCnt;
     for (uint32_t i = 0; i < HCCL_MSG_CNT; ++i) {
@@ -508,17 +505,17 @@ void AicpuKfcUtils::PrintAllHcclMsgAreaForMulti(HcclMsgArea* hcclMsgArea, bool e
         return;
     }
     const MultiQueueMsg& msg = hcclMsgArea->commMsg.multiMsg;
+    std::stringstream ssSendMsg;
     for (u32 i = 0U; i < MAX_QUE_NUM; ++i) {
-        for (u32 j = 0; j < HCCL_MSG_CNT; ++j) {
+        for (u32 j = 0U; j < HCCL_MSG_CNT; ++j) {
             HcclCMDType type = static_cast<HcclCMDType>(msg.sendMsgs[i][j].commType.msgType);
             if (type == HcclCMDType::HCCL_CMD_INVALID || type >= HcclCMDType::HCCL_CMD_MAX) {
                 continue;
             }
-            HCCL_LOG_BY_LEVEL(
-                logLevel, "[AICPU_ORDER_DFX][Msg] SendMsg[%u/%u]: %s", i, j,
-                GetMsgSimpleStr(msg.sendMsgs[i][j]).c_str());
+            ssSendMsg << "SendMsg[" << i << "/" << j << "]: " << GetMsgSimpleStr(msg.sendMsgs[i][j]) << "; ";
         }
     }
+    HCCL_LOG_BY_LEVEL(logLevel, "[AICPU_ORDER_DFX][Msg] %s", ssSendMsg.str().c_str());
     HCCL_LOG_BY_LEVEL(logLevel, "********* msgArea %p end print **********", hcclMsgArea);
 }
 

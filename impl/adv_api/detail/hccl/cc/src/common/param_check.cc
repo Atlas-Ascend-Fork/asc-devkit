@@ -115,27 +115,30 @@ HcclResult HcomCheckReductionOp(const HcclReduceOp op)
 HcclResult HcomCheckOpParam(const char* tag, const u64 count, const HcclDataType dataType)
 {
     HcclResult ret = HcomCheckTag(tag);
+    const std::string expectTag = "supported operation name (e.g., \"AllReduce\", \"AllGather\")";
     RPT_INPUT_ERR(
         ret != HCCL_SUCCESS, "EI0003", std::vector<std::string>({"ccl_op", "value", "parameter", "expect"}),
-        std::vector<std::string>(
-            {"HcomCheckTag", tag, "tag", "supported operation name (e.g., \"AllReduce\", \"AllGather\")"}));
+        std::vector<std::string>({"HcomCheckTag", tag, "tag", expectTag}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS, HCCL_ERROR("[Check][OpParam]errNo[0x%016llx] tag is invalid", HCOM_ERROR_CODE(ret)), ret);
 
     ret = HcomCheckCount(count);
+    const std::string expectCount = "integer in range [0, " + std::to_string(SYS_MAX_COUNT) + "]";
     RPT_INPUT_ERR(
         ret != HCCL_SUCCESS, "EI0003", std::vector<std::string>({"ccl_op", "value", "parameter", "expect"}),
-        std::vector<std::string>({tag, std::to_string(count), "count", "positive integer (>=1)"}));
+        std::vector<std::string>({tag, std::to_string(count), "count", expectCount}));
     CHK_PRT_RET(
-        ret != HCCL_SUCCESS, HCCL_ERROR("[Check][OpParam]errNo[0x%016llx] count is out of range", HCOM_ERROR_CODE(ret)),
+        ret != HCCL_SUCCESS,
+        HCCL_ERROR(
+            "[Check][OpParam]errNo[0x%016llx] count is out of range, count[%llu], expect range [0, %llu].",
+            HCOM_ERROR_CODE(ret), count, SYS_MAX_COUNT),
         ret);
 
     ret = HcomCheckDataType(dataType);
+    const std::string expectDataType = "valid data type (e.g., HCCL_DATA_TYPE_FP32, HCCL_DATA_TYPE_INT64)";
     RPT_INPUT_ERR(
         ret != HCCL_SUCCESS, "EI0003", std::vector<std::string>({"ccl_op", "value", "parameter", "expect"}),
-        std::vector<std::string>(
-            {tag, GetDataTypeEnumStr(dataType), "dataType",
-             "valid data type (e.g., HCCL_DATA_TYPE_FP32, HCCL_DATA_TYPE_INT64)"}));
+        std::vector<std::string>({tag, GetDataTypeEnumStr(dataType), "dataType", expectDataType}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS, HCCL_ERROR("[Check][OpParam]errNo[0x%016llx] dataType is invalid", HCOM_ERROR_CODE(ret)),
         ret);

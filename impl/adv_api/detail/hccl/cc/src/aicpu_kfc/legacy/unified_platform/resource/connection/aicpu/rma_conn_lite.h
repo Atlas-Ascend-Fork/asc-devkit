@@ -113,7 +113,7 @@ public:
     {
         HCCL_INFO(
             "RmaConnLite WriteWithNotify start. loc.addr = %llx, rmt.addr = %llx, cfg.cqeEn = %u, "
-            "out.pi = %u, notify.addr = %llx, notifyData = %u",
+            "out.pi = %u, notify.addr = %llx, notifyData = %llu",
             loc.GetAddr(), rmt.GetAddr(), cfg.cqeEn, out.pi, notify.GetAddr(), notifyData);
     }
 

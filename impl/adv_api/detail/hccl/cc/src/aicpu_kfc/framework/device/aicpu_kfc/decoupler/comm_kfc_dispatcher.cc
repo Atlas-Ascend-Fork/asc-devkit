@@ -61,7 +61,8 @@ HcclResult GetCurrentMsg(AscCommServerInfo& server)
 {
     if (server.retryCnt > 0) {
         CHK_PRT_RET(
-            server.retryCnt > MAX_RETRY_CNT, HCCL_ERROR("Retry count %d exceeds max value.", server.retryCnt),
+            server.retryCnt > MAX_RETRY_CNT,
+            HCCL_ERROR("Retry count %d exceeds max retry count %d.", server.retryCnt, static_cast<int>(MAX_RETRY_CNT)),
             HCCL_E_INTERNAL);
         HCCL_INFO(
             "Process cache message %s at seq num %u, retry count %u.",

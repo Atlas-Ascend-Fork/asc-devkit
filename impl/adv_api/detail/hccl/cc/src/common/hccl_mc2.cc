@@ -150,8 +150,9 @@ HcclResult CheckMc2CcDeviceType(const char* apiName)
     }
     if (deviceType != DevType::DEV_TYPE_950 && deviceType != DevType::DEV_TYPE_960) {
         HCCL_ERROR(
-            "[%s] unsupported device type[%u], MC2 CCU / AICPU path only supports device types 950 and 960.", apiName,
-            static_cast<uint32_t>(deviceType));
+            "[%s] unsupported device type[%u], MC2 CCU / AICPU path only supports device type[%u] and device type[%u].",
+            apiName, static_cast<uint32_t>(deviceType), static_cast<uint32_t>(DevType::DEV_TYPE_950),
+            static_cast<uint32_t>(DevType::DEV_TYPE_960));
         return HCCL_E_NOT_SUPPORT;
     }
     return HCCL_SUCCESS;
@@ -250,7 +251,7 @@ HcclResult CreateMc2DeviceOpResCtx(Mc2CcuBuiltinCtx& builtinCtx)
     builtinCtx.deviceOpResCtxSize = static_cast<uint32_t>(opResCtxSize);
     CHK_RET(SaveCcuHostOpResCtx(builtinCtx.comm, opResCtxPtr, builtinCtx.hostOpResCtx));
     HCCL_INFO(
-        "[CreateMc2DeviceOpResCtx] opResCtx[%p], size[%u], workspace[0x%llx], workspaceSize[%llu], "
+        "[CreateMc2DeviceOpResCtx] opResCtx[%p], size[%u bytes], workspace[0x%llx], workspaceSize[%llu bytes], "
         "rank[%llu/%llu], xnAddr[0x%llx], ckeAddr[0x%llx], scratch[0x%llx].",
         builtinCtx.deviceOpResCtx, builtinCtx.deviceOpResCtxSize,
         static_cast<unsigned long long>(builtinCtx.opResCtx.workSpace),
@@ -1033,6 +1034,8 @@ CcuResult LaunchCcuKernel(const HcclComm comm, aclrtStream stream, const OpParam
     HCCL_INFO(
         "[CcuKernelLaunch] start [%u] KFC server missions, stream[%p], mode[%s].", missionNum, stream,
         useLegacyThread ? "legacy-preallocated-thread" : "stream-acquired-thread");
+    const bool collectLaunchInfo = HcclCheckLogLevel(HCCL_LOG_INFO, HCCL_LOG_MASK);
+    std::stringstream ssLaunchInfo;
     for (uint32_t missionIndex = 0; missionIndex < missionNum; ++missionIndex) {
         ThreadHandle threadHandle = 0;
         if (useLegacyThread) {
@@ -1061,11 +1064,11 @@ CcuResult LaunchCcuKernel(const HcclComm comm, aclrtStream stream, const OpParam
             if (ret != CCU_SUCCESS) {
                 return ret;
             }
-            HCCL_RUN_INFO(
-                "[MC2_DATAPLANE] asccomm ccu kernel launch: mission[%u], stream[%p], kernelHandle[0x%llx], "
-                "argSize[%u].",
-                missionIndex, launchStream, static_cast<unsigned long long>(kernelHandle),
-                resourceCtx.kfcServerArgSize);
+            if (collectLaunchInfo) {
+                ssLaunchInfo << "mission[" << missionIndex << "] stream[" << launchStream << "] kernelHandle[0x"
+                             << std::hex << static_cast<unsigned long long>(kernelHandle) << std::dec << "] argSize["
+                             << resourceCtx.kfcServerArgSize << " bytes]; ";
+            }
             const ccu_result launchRet = asccomm_ccu_kernel_launch(
                 reinterpret_cast<ccu_launch_stream>(launchStream), kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
             ret = static_cast<CcuResult>(launchRet);
@@ -1076,6 +1079,9 @@ CcuResult LaunchCcuKernel(const HcclComm comm, aclrtStream stream, const OpParam
             HCCL_ERROR("[CcuKernelLaunch] mission[%u] launch failed, ret[%d]", missionIndex, ret);
             return ret;
         }
+    }
+    if (collectLaunchInfo) {
+        HCCL_RUN_INFO("[MC2_DATAPLANE] asccomm ccu kernel launch: %s", ssLaunchInfo.str().c_str());
     }
     return CCU_SUCCESS;
 }
@@ -1105,6 +1111,8 @@ CcuResult LaunchCcuKernelCapture(const HcclComm comm, aclrtStream stream, const 
     HCCL_INFO(
         "[CcuKernelLaunch] start [%u] KFC server missions, stream[%p], mode[capture-preallocated-thread].", missionNum,
         stream);
+    const bool collectLaunchInfo = HcclCheckLogLevel(HCCL_LOG_INFO, HCCL_LOG_MASK);
+    std::stringstream ssLaunchInfo;
     for (uint32_t missionIndex = 0; missionIndex < missionNum; ++missionIndex) {
         const ThreadHandle threadHandle = resourceCtx.threads[missionIndex];
         const CcuKernelHandle kernelHandle = resourceCtx.ccuKernels[missionIndex];
@@ -1121,11 +1129,11 @@ CcuResult LaunchCcuKernelCapture(const HcclComm comm, aclrtStream stream, const 
             if (ret != CCU_SUCCESS) {
                 return ret;
             }
-            HCCL_RUN_INFO(
-                "[MC2_DATAPLANE] asccomm ccu kernel launch: mission[%u], stream[%p], kernelHandle[0x%llx], "
-                "argSize[%u], mode[capture-preallocated-thread].",
-                missionIndex, launchStream, static_cast<unsigned long long>(kernelHandle),
-                resourceCtx.kfcServerArgSize);
+            if (collectLaunchInfo) {
+                ssLaunchInfo << "mission[" << missionIndex << "] stream[" << launchStream << "] kernelHandle[0x"
+                             << std::hex << static_cast<unsigned long long>(kernelHandle) << std::dec << "] argSize["
+                             << resourceCtx.kfcServerArgSize << " bytes]; ";
+            }
             ret = static_cast<CcuResult>(asccomm_ccu_kernel_launch(
                 reinterpret_cast<ccu_launch_stream>(launchStream), kernelHandle, kfcArgs,
                 resourceCtx.kfcServerArgSize));
@@ -1136,6 +1144,9 @@ CcuResult LaunchCcuKernelCapture(const HcclComm comm, aclrtStream stream, const 
             HCCL_ERROR("[CcuKernelLaunch] mission[%u] launch failed, ret[%d]", missionIndex, ret);
             return ret;
         }
+    }
+    if (collectLaunchInfo) {
+        HCCL_RUN_INFO("[MC2_DATAPLANE] asccomm ccu kernel launch: %s", ssLaunchInfo.str().c_str());
     }
     return CCU_SUCCESS;
 }

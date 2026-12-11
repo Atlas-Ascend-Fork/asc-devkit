@@ -201,7 +201,7 @@ HcclResult LaunchOpenOpParamDataImpl(
         CHK_SMART_PTR_NULL(executor);
         return executor->Orchestrate(*param, resCtx);
     });
-    CHK_PRT_RET(ret != HCCL_SUCCESS, HCCL_ERROR("orchestrate failed for alg:%s", param->algName), ret);
+    CHK_PRT_RET(ret != HCCL_SUCCESS, HCCL_ERROR("orchestrate failed for alg:%s, ret[%d]", param->algName, ret), ret);
 
     return HCCL_SUCCESS;
 }
