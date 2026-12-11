@@ -532,8 +532,8 @@ HcclResult AllocComResourceByTilingCcu(
         CHK_RET(AllocCcuOpResCtx(comm, ctxTag, rankSize, userRank, resCtx));
         HCCL_INFO("[AllocComResourceByTilingCcu]AllocCcuOpResCtx successfully!");
         HCCL_INFO(
-            "[AllocComResourceByTilingCcu]allocated: workspace[%p], size[%llu] bytes", (void*)resCtx.workSpace,
-            resCtx.workSpaceSize);
+            "[AllocComResourceByTilingCcu]allocated: workspace[0x%llx], size[%llu] bytes",
+            static_cast<unsigned long long>(resCtx.workSpace), static_cast<unsigned long long>(resCtx.workSpaceSize));
     }
 
     // 逐算子选择算法 + 资源准备（executor->CalcRes + GetAlgResCcu）
