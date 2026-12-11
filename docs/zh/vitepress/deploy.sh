@@ -34,9 +34,24 @@ SERVE_PORT=38090
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --nginx)    MODE="nginx"; shift ;;
-        --port)     NGINX_PORT="$2"; shift 2 ;;
+        --port)
+            if [[ -z "${2:-}" || "$2" == -* ]]; then
+                err "--port requires a port"
+                exit 1
+            fi
+            NGINX_PORT="$2"
+            shift 2
+            ;;
         --preview)  MODE="preview"; shift ;;
-        --serve)    MODE="serve"; SERVE_PORT="$2"; shift 2 ;;
+        --serve)
+            if [[ -z "${2:-}" || "$2" == -* ]]; then
+                err "--serve requires a port"
+                exit 1
+            fi
+            MODE="serve"
+            SERVE_PORT="$2"
+            shift 2
+            ;;
         --help|-h)
             echo "用法: $0 [选项]"
             echo ""
@@ -45,7 +60,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --nginx         构建并配置Nginx，注册为systemd开机自启服务"
             echo "  --port <端口>   Nginx监听端口 (默认 80)"
             echo "  --preview       构建并以预览模式启动 (开发用)"
-            echo "  --serve <端口>   构建并在指定端口提供静态服务 (默认 38090)"
+            echo "  --serve <端口>   构建并在指定端口提供静态服务 (例如 38090)"
             echo "  --help, -h      显示帮助"
             exit 0
             ;;
@@ -431,7 +446,7 @@ case "$MODE" in
         build_docs
         log "构建完成! 使用以下命令启动服务:"
         log "  sudo $0 --nginx        # Nginx生产部署"
-        log "  $0 --serve          # 临时静态服务 (端口 $SERVE_PORT)"
+        log "  $0 --serve $SERVE_PORT  # 临时静态服务"
         log "  $0 --serve 8080     # 指定端口"
         log "  $0 --preview        # VitePress预览模式"
         ;;
