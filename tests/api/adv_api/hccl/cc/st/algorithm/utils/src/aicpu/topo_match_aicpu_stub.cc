@@ -47,7 +47,9 @@ HcclResult TopoMatch1D::MatchTopo(
 {
     (void)comm;
     CHK_PTR_NULL(topoInfo);
-    CHK_PRT_RET(topoInfo->userRankSize == 0, HCCL_ERROR("[TopoMatch1D][UT] rankSize is 0."), HCCL_E_PARA);
+    CHK_PRT_RET(
+        topoInfo->userRankSize == 0,
+        HCCL_ERROR("[TopoMatch1D][UT] rankSize[%u] is invalid, expected >= 1.", topoInfo->userRankSize), HCCL_E_PARA);
 
     algHierarchyInfo.infos.clear();
     algHierarchyInfo.infos.resize(1);
@@ -117,7 +119,9 @@ HcclResult TopoMatchMultilevel::TopoForLayer1(
     CHK_RET(HcclRankGraphGetTopoInstsByLayer(comm, netLayer, &topoInsts, &topoInstNum));
     CHK_PRT_RET(
         topoInstNum != NET_INST_NUM_1,
-        HCCL_ERROR("[TopoMatchMultilevel][UT] invalid layer1 topoInstNum [%u].", topoInstNum), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[TopoMatchMultilevel][UT] invalid layer1 topoInstNum [%u], expected [%d].", topoInstNum, NET_INST_NUM_1),
+        HCCL_E_PARA);
 
     uint32_t* ranks = nullptr;
     uint32_t rankNum = 0;
@@ -223,7 +227,8 @@ HcclResult TopoMatchUBX::TopoForLayer1(
     uint32_t topoInstNum = 0;
     CHK_RET(HcclRankGraphGetTopoInstsByLayer(comm, NET_LAYER1, &topoInsts, &topoInstNum));
     CHK_PRT_RET(
-        topoInstNum != NET_INST_NUM_1, HCCL_ERROR("[TopoMatchUBX][UT] invalid layer1 topoInstNum [%u].", topoInstNum),
+        topoInstNum != NET_INST_NUM_1,
+        HCCL_ERROR("[TopoMatchUBX][UT] invalid layer1 topoInstNum [%u], expected [%d].", topoInstNum, NET_INST_NUM_1),
         HCCL_E_PARA);
 
     uint32_t* ranks = nullptr;

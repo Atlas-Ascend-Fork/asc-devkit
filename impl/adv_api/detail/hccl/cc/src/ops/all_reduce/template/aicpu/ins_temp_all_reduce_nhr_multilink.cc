@@ -37,7 +37,12 @@ HcclResult InsTempAllReduceNHRMultiLink::CalcRes(
     CHK_PTR_NULL(topoInfo);
     CHK_PRT_RET(
         !IsAllReduceNHRMultiLinkSupported(param, *topoInfo),
-        HCCL_ERROR("[InsTempAllReduceNHRMultiLink] unsupported operation or topology"), HCCL_E_NOT_SUPPORT);
+        HCCL_ERROR(
+            "[InsTempAllReduceNHRMultiLink] unsupported operation or topology, topoSupported[%d], opType[%u], "
+            "dataType[%u], reduceType[%u].",
+            static_cast<int>(IsAllReduceNHRMultiLinkTopoSupported(*topoInfo)), static_cast<u32>(param.opType),
+            static_cast<u32>(param.DataDes.dataType), static_cast<u32>(param.reduceType)),
+        HCCL_E_NOT_SUPPORT);
     std::vector<HcclChannelDesc> level1Channels;
     CHK_RET(CalcAllReduceNHRMultiLinkChannels(comm, param, topoInfo, subCommRanks_, level1Channels));
     resourceRequest.channels.push_back(level1Channels);
@@ -92,7 +97,10 @@ HcclResult InsTempAllReduceNHRMultiLink::PrepareDataSplitForMultiChannel(const T
     for (const auto& peer : templateResource.channels) {
         CHK_PRT_RET(
             peer.second.size() != channelsPerRank_,
-            HCCL_ERROR("[NHRMultiLink] inconsistent channels for peer[%u]", peer.first), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[NHRMultiLink] inconsistent channels for peer[%u], peerChannelNum[%zu], expected[%u].", peer.first,
+                peer.second.size(), channelsPerRank_),
+            HCCL_E_PARA);
         u32 totalPorts = 0;
         const u64 maxSliceCount = std::max(sliceSize_, tailSize_) / dataTypeSize_;
         for (const auto& channel : peer.second) {
@@ -100,13 +108,17 @@ HcclResult InsTempAllReduceNHRMultiLink::PrepareDataSplitForMultiChannel(const T
                 channel.portGroupSize > std::numeric_limits<u32>::max() - totalPorts ||
                     (channel.portGroupSize != 0 &&
                      maxSliceCount > std::numeric_limits<u64>::max() / channel.portGroupSize),
-                HCCL_ERROR("[NHRMultiLink] port-weighted split overflow"), HCCL_E_PARA);
+                HCCL_ERROR(
+                    "[NHRMultiLink] port-weighted split overflow, portGroupSize[%u], totalPorts[%u], "
+                    "maxSliceCount[%llu].",
+                    channel.portGroupSize, totalPorts, static_cast<unsigned long long>(maxSliceCount)),
+                HCCL_E_PARA);
             totalPorts += channel.portGroupSize;
         }
     }
     CHK_PRT_RET(
         templateResource.channels.empty() || templateResource.channels.begin()->second.empty(),
-        HCCL_ERROR("[InsTempAllReduceNHRMultiLink][PrepareDataSplitForMultiChannel] channels is empty."),
+        HCCL_ERROR("[InsTempAllReduceNHRMultiLink][PrepareDataSplitForMultiChannel] channels are empty."),
         HCCL_E_INTERNAL);
     std::vector<u64> elemCountOut;
     u64 totalDataCount = sliceSize_ / dataTypeSize_;
@@ -143,7 +155,9 @@ HcclResult InsTempAllReduceNHRMultiLink::KernelRun(
     CHK_PRT_RET(
         rankList_.size() != templateRankSize_ || templateRankSize_ == 0 || templateRankSize_ > nhrMultiLinkMaxRankSize,
         HCCL_ERROR(
-            "[InsTempAllReduceNHRMultiLink][KernelRun] rank count is invalid in rank list, myRank[%u].", myRank_),
+            "[InsTempAllReduceNHRMultiLink][KernelRun] rank count is invalid in rank list, myRank[%u], "
+            "rankListSize[%zu], rankSize[%u], maxRankSize[%u].",
+            myRank_, rankList_.size(), templateRankSize_, nhrMultiLinkMaxRankSize),
         HcclResult::HCCL_E_INTERNAL);
 
     // 获取当前rank在rank列表中的序号
@@ -153,12 +167,20 @@ HcclResult InsTempAllReduceNHRMultiLink::KernelRun(
     count_ = tempAlgParams.count;
     dataType_ = param.DataDes.dataType;
     CHK_PRT_RET(
-        static_cast<u32>(dataType_) >= HCCL_DATA_TYPE_RESERVED, HCCL_ERROR("[NHRMultiLink] invalid data type"),
+        static_cast<u32>(dataType_) >= HCCL_DATA_TYPE_RESERVED,
+        HCCL_ERROR(
+            "[NHRMultiLink] invalid data type[%u], expected range is [0, %u).", static_cast<u32>(dataType_),
+            static_cast<u32>(HCCL_DATA_TYPE_RESERVED)),
         HCCL_E_PARA);
     dataTypeSize_ = DATATYPE_SIZE_TABLE[dataType_];
     CHK_PRT_RET(
         dataTypeSize_ == 0 || count_ > std::numeric_limits<u64>::max() / dataTypeSize_,
-        HCCL_ERROR("[NHRMultiLink] invalid data size"), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[NHRMultiLink] invalid data size, count[%llu], dataTypeSize[%u], maxCount[%llu].",
+            static_cast<unsigned long long>(count_), dataTypeSize_,
+            static_cast<unsigned long long>(
+                dataTypeSize_ == 0 ? 0ULL : std::numeric_limits<u64>::max() / dataTypeSize_)),
+        HCCL_E_PARA);
     tempAlgParams_ = tempAlgParams;
     supportSymmetricMemAccess_ = param.supportSymmetricMemory;
 
@@ -196,8 +218,9 @@ HcclResult InsTempAllReduceNHRMultiLink::KernelRun(
     CHK_PRT_RET(
         threadNum_ == 0 || threadNum_ > templateResource.threads.size(),
         HCCL_ERROR(
-            "[InsTempAllReduceNHRMultiLink][KernelRun] thread num[%u] more than threads size[%zu].", threadNum_,
-            templateResource.threads.size()),
+            "[InsTempAllReduceNHRMultiLink][KernelRun] thread num[%u] is invalid, threads size[%zu], "
+            "expected range is [1, %zu].",
+            threadNum_, templateResource.threads.size(), templateResource.threads.size()),
         HcclResult::HCCL_E_INTERNAL);
 
     // 预计算 ReduceScatter 和 AllGather 步骤信息，供后续复用

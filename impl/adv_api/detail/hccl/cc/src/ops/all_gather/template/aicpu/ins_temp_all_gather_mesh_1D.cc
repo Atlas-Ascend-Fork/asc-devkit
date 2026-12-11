@@ -72,7 +72,7 @@ u64 InsTempAllGatherMesh1D::GetThreadNum() const
 HcclResult InsTempAllGatherMesh1D::SetchannelsPerRank(const std::map<u32, std::vector<ChannelInfo>>& channels)
 {
     CHK_PRT_RET(
-        channels.empty(), HCCL_ERROR("[InsTempAllGatherMesh1D][SetchannelsPerRank] channels is empty."),
+        channels.empty(), HCCL_ERROR("[InsTempAllGatherMesh1D][SetchannelsPerRank] channels are empty."),
         HCCL_E_INTERNAL);
     channelsPerRank_ = CalcChannelsPerRankMin(channels);
     maxChannelsPerRank_ = CalcChannelsPerRank(channels);
@@ -217,8 +217,13 @@ HcclResult InsTempAllGatherMesh1D::RunAllGatherMeshOnChannel(
         CHK_RET(SendRecvRead(sendRecvInfo, thread));
         return HCCL_SUCCESS;
     }
+    const HcclResult batchReadRet = SendRecvBatchRead(sendRecvInfo, thread);
     CHK_PRT_RET(
-        SendRecvBatchRead(sendRecvInfo, thread), HCCL_ERROR("[InsTempAllGatherMesh1D] RunAllGather Send failed"),
+        batchReadRet != HcclResult::HCCL_SUCCESS,
+        HCCL_ERROR(
+            "[InsTempAllGatherMesh1D] RunAllGather SendRecvBatchRead failed, ret[%d], rank[%u], peer[%u], "
+            "channel[%u].",
+            static_cast<int>(batchReadRet), myRank_, connectedRank, channelIdx),
         HcclResult::HCCL_E_INTERNAL);
     return HCCL_SUCCESS;
 }
@@ -278,7 +283,8 @@ HcclResult InsTempAllGatherMesh1D::RunAllGatherMesh(
             CHK_PRT_RET(
                 queIdx >= threads.size(),
                 HCCL_ERROR(
-                    "[InsTempAllGatherMesh1D][RankID]=%u queIdx=%u, threads.size=%zu", myRank_, queIdx, threads.size()),
+                    "[InsTempAllGatherMesh1D][RankID]=%u queIdx[%u] is out of range, threads.size[%zu].", myRank_,
+                    queIdx, threads.size()),
                 HcclResult::HCCL_E_INTERNAL);
             const ChannelInfo& linkRemote = curChannels[channelIdx];
             CHK_RET(RunAllGatherMeshOnChannel(
@@ -442,9 +448,11 @@ HcclResult InsTempAllGatherMesh1D::PostLocalCopy(const std::vector<ThreadHandle>
             DataSlice srcSlice(tempAlgParams_.buffInfo.hcclBuff.addr, scratchOffset, sliceSize, sliceCount);
             DataSlice dstSlice(tempAlgParams_.buffInfo.outputPtr, outOffset, sliceSize, sliceCount);
             HCCL_DEBUG(
-                "[InsTempAllGatherMesh1D] LocalDataCopy RankID [%d] dataRank [%d] dataAlgRank[%d] "
-                "scratchBase[%d] outBaseOff[%d] scratchOffset[%d] outOffset[%d].",
-                myRank_, rank, algRank, outBaseOff, outBaseOff, scratchOffset, outOffset);
+                "[InsTempAllGatherMesh1D] LocalDataCopy RankID [%u] dataRank [%u] dataAlgRank[%u] "
+                "scratchBase[%llu] outBaseOff[%llu] scratchOffset[%llu] outOffset[%llu].",
+                myRank_, rank, algRank, static_cast<unsigned long long>(scratchBase),
+                static_cast<unsigned long long>(outBaseOff), static_cast<unsigned long long>(scratchOffset),
+                static_cast<unsigned long long>(outOffset));
             CHK_RET(LocalCopy(threads[0], srcSlice, dstSlice));
         }
     }

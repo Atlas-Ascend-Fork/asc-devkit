@@ -53,6 +53,15 @@ static constexpr u32 AICPU_ORDER_DFX_INVALID_VALUE = 0xFFFFFFFFU;
 static const std::vector<HcclCMDType> SUPPORT_OP_LIST{
     HCCL_CMD_ALLREDUCE, HCCL_CMD_ALLGATHER, HCCL_CMD_REDUCE_SCATTER, HCCL_CMD_ALLTOALLV, HCCL_CMD_ALLTOALL};
 
+std::string SupportedOpsString()
+{
+    std::string ops;
+    for (const auto& supportedOp : SUPPORT_OP_LIST) {
+        ops += std::to_string(static_cast<u32>(supportedOp)) + ",";
+    }
+    return ops;
+}
+
 #define MC2_TIMEOUT_LOG(isHardTimeout, format, ...) \
     do {                                            \
         if (isHardTimeout) {                        \
@@ -156,8 +165,9 @@ u64 SafeMultiplyForDfx(u64 lhs, u64 rhs)
     }
     if (lhs > std::numeric_limits<u64>::max() / rhs) {
         HCCL_WARNING(
-            "[%s] DFX value overflow, lhs[%llu], rhs[%llu].", __func__, static_cast<unsigned long long>(lhs),
-            static_cast<unsigned long long>(rhs));
+            "[%s] DFX value overflow, lhs[%llu], rhs[%llu], limit[%llu].", __func__,
+            static_cast<unsigned long long>(lhs), static_cast<unsigned long long>(rhs),
+            static_cast<unsigned long long>(std::numeric_limits<u64>::max() / rhs));
         return 0U;
     }
     return lhs * rhs;
@@ -167,8 +177,9 @@ u64 SafeAddForDfx(u64 lhs, u64 rhs)
 {
     if (lhs > std::numeric_limits<u64>::max() - rhs) {
         HCCL_WARNING(
-            "[%s] DFX value overflow, lhs[%llu], rhs[%llu].", __func__, static_cast<unsigned long long>(lhs),
-            static_cast<unsigned long long>(rhs));
+            "[%s] DFX value overflow, lhs[%llu], rhs[%llu], limit[%llu].", __func__,
+            static_cast<unsigned long long>(lhs), static_cast<unsigned long long>(rhs),
+            static_cast<unsigned long long>(std::numeric_limits<u64>::max() - rhs));
         return 0U;
     }
     return lhs + rhs;
@@ -345,7 +356,10 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
         HCCL_E_PARA);
     CHK_PRT_RET(
         msgArea_ != nullptr && reinterpret_cast<u64>(msgArea_) != ctx->workspace,
-        HCCL_ERROR("Group %u: message area addr should be %#llx, not %#llx.", groupIdx_, msgArea_, ctx->workspace),
+        HCCL_ERROR(
+            "Group %u: message area addr should be %#llx, not %#llx.", groupIdx_,
+            static_cast<unsigned long long>(reinterpret_cast<u64>(msgArea_)),
+            static_cast<unsigned long long>(ctx->workspace)),
         HCCL_E_PARA);
     if (msgArea_ == nullptr) {
         msgArea_ = reinterpret_cast<HcclMsgArea*>(ctx->workspace);
@@ -402,8 +416,12 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
             CHK_PRT_RET(
                 execCtx.resCtxHolder->threads.empty() || execCtx.resCtxHolder->threads[0] == 0U,
                 HCCL_ERROR(
-                    "Group %u: invalid open op resource ctx threads, thread num %zu, opParamKey %#llx.", groupIdx_,
-                    execCtx.resCtxHolder->threads.size(), opParamKey),
+                    "Group %u: invalid open op resource ctx threads, thread num %zu (expected >= 1), mainThread %#llx "
+                    "(expected non-zero), opParamKey %#llx.",
+                    groupIdx_, execCtx.resCtxHolder->threads.size(),
+                    static_cast<unsigned long long>(
+                        execCtx.resCtxHolder->threads.empty() ? 0ULL : execCtx.resCtxHolder->threads[0]),
+                    static_cast<unsigned long long>(opParamKey)),
                 HCCL_E_PARA);
             execCtx.resourceType = ServerExecResourceType::NEXT_AICPU;
             execCtx.mainThread = execCtx.resCtxHolder->threads[0];
@@ -441,8 +459,9 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
         HCCL_INFO(
             "Group %u: add exec ctx for opParamKey %#llx, commName[%s], resource type %u, "
             "mainThread %#llx, message area address %#llx.",
-            groupIdx_, opParamKey, commName.c_str(), static_cast<u32>(execCtx.resourceType), execCtx.mainThread,
-            msgArea_);
+            groupIdx_, static_cast<unsigned long long>(opParamKey), commName.c_str(),
+            static_cast<u32>(execCtx.resourceType), static_cast<unsigned long long>(execCtx.mainThread),
+            static_cast<unsigned long long>(reinterpret_cast<u64>(msgArea_)));
         HCCL_INFO(
             "[AICPU_ORDER_DFX][HcommApi] AddExecCtx group[%u], opParamKey[%#llx], commName[%s], "
             "resourceType[%u], mainThread[%#llx], msgArea[%p], turnNumsAddr[%#llx].",
@@ -613,7 +632,12 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
     KeepAlive();
     CHK_PTR_NULL(msgArea_);
     const HcclCMDType opType = static_cast<HcclCMDType>(msg.commType.prepareType);
-    CHK_PRT_RET(!IsSupportedOp(opType), HCCL_ERROR("Unsupported comm type %u.", static_cast<u32>(opType)), HCCL_E_PARA);
+    CHK_PRT_RET(
+        !IsSupportedOp(opType),
+        HCCL_ERROR(
+            "Unsupported comm type %u, supported types are [%s].", static_cast<u32>(opType),
+            SupportedOpsString().c_str()),
+        HCCL_E_PARA);
 
     const u64 opParamKey = msg.addMsg.v1Msg.ccOpTilingData;
     const ServerExecCtx* execCtx = MatchExecCtx(opParamKey);
@@ -626,7 +650,8 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         HCCL_E_INTERNAL);
 
     const HcclHandle handle = msg.addMsg.v1Msg.selfHandleID;
-    CHK_PRT_RET(handle < 0, HCCL_ERROR("Group %u: invalid handle id %d.", groupIdx_, handle), HCCL_E_INTERNAL);
+    CHK_PRT_RET(
+        handle < 0, HCCL_ERROR("Group %u: invalid handle id %d, expected >= 0.", groupIdx_, handle), HCCL_E_INTERNAL);
     const u32 repeatCnt = static_cast<u32>(msg.addMsg.v1Msg.repeatCnt);
     const u64 waitAddr = reinterpret_cast<u64>(&(msgArea_->commMsg.singleMsg.commitTurnCnt[msgPos].cnt));
     const u64 recordAddr = reinterpret_cast<u64>(&(msgArea_->commMsg.singleMsg.finishedTurnCnt[msgPos].cnt));
@@ -863,7 +888,8 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
         HCCL_INFO(
             "[SuccessDumpDiag] fuse[%d] weak[%d] ctx[%d] type[%u] threads[%zu] turnIdx[%u].",
             g_mc2SuccessDumpDone.load(std::memory_order_relaxed), asccomm_diag_dump_sq != nullptr,
-            syncExecCtx_ != nullptr, (syncExecCtx_ != nullptr) ? static_cast<u32>(syncExecCtx_->resourceType) : 99U,
+            syncExecCtx_ != nullptr,
+            (syncExecCtx_ != nullptr) ? static_cast<u32>(syncExecCtx_->resourceType) : AICPU_ORDER_DFX_INVALID_VALUE,
             (syncExecCtx_ != nullptr && syncExecCtx_->resCtxHolder != nullptr) ?
                 syncExecCtx_->resCtxHolder->threads.size() :
                 0U,
@@ -927,9 +953,12 @@ HcclResult CommKfcAicpuServer::IsAllTaskFinished(u32 msgPos, bool& isFinish)
         return HCCL_SUCCESS;
     }
 
-    HcclTaskStatus status;
-    if (HcclGetTaskStatus(firstHandle, &status) != HCCL_SUCCESS || status != HcclTaskStatus::HCCL_NORMAL_STATUS) {
-        HCCL_ERROR("Group %u: abnormal task status %u.", groupIdx_, static_cast<u32>(status));
+    HcclTaskStatus status = HcclTaskStatus::HCCL_NORMAL_STATUS;
+    const HcclResult taskStatusRet = HcclGetTaskStatus(firstHandle, &status);
+    if (taskStatusRet != HCCL_SUCCESS || status != HcclTaskStatus::HCCL_NORMAL_STATUS) {
+        HCCL_ERROR(
+            "Group %u: abnormal task status %u, expected %u, getRet[%d].", groupIdx_, static_cast<u32>(status),
+            static_cast<u32>(HcclTaskStatus::HCCL_NORMAL_STATUS), static_cast<int>(taskStatusRet));
         return HCCL_E_INTERNAL;
     }
 
@@ -948,7 +977,10 @@ HcclResult CommKfcAicpuServer::IsAllTaskFinished(u32 msgPos, bool& isFinish)
     HCCL_INFO("Group %u: all tasks are finished at message pos %u.", groupIdx_, msgPos);
     for (auto it : ctxToOpHandle_) {
         CHK_RET(HcclReleaseComm(it.second));
-        HCCL_INFO("Group %u: Op handle %#llx is released, HCCL context %#llxx.", groupIdx_, it.second, it.first);
+        HCCL_DEBUG(
+            "Group %u: Op handle %#llx is released, HCCL context %#llx.", groupIdx_,
+            static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(it.second)),
+            static_cast<unsigned long long>(it.first));
     }
     return HCCL_SUCCESS;
 #endif
@@ -964,7 +996,9 @@ HcclResult CommKfcAicpuServer::InterGroupSync(const CommKfcAicpuServer& otherSer
         return ret;
     }
     CHK_PRT_RET(
-        msgPos >= HCCL_MSG_CNT, HCCL_ERROR("Group %u: invalid message index %u.", groupIdx_, msgPos), HCCL_E_PARA);
+        msgPos >= HCCL_MSG_CNT,
+        HCCL_ERROR("Group %u: invalid message index %u, expected range is [0, %u).", groupIdx_, msgPos, HCCL_MSG_CNT),
+        HCCL_E_PARA);
 
     HcclMsgArea* msgArea = otherServer.GetMsgAreaAddr();
     CHK_PTR_NULL(msgArea);
@@ -1080,7 +1114,8 @@ void CommKfcAicpuServer::DumpTimeoutDfx(u32 msgPos, bool isHardTimeout) const
 
 HcclResult CommKfcAicpuServer::GetServerInfoForSync(HcclHandle handle, u32& msgPos, u32& repeat) const
 {
-    CHK_PRT_RET(handle < 0, HCCL_ERROR("Group %u: invalid handle id %d.", groupIdx_, handle), HCCL_E_PARA);
+    CHK_PRT_RET(
+        handle < 0, HCCL_ERROR("Group %u: invalid handle id %d, expected >= 0.", groupIdx_, handle), HCCL_E_PARA);
     auto it = handleIdToMsgPos_.find(handle);
     if (it == handleIdToMsgPos_.end()) {
         HCCL_INFO("Group %u: handle %d in this group is not ready.", groupIdx_, handle);
@@ -1121,16 +1156,29 @@ HcclResult CommKfcAicpuServer::ErrorDfxProcess(HcclResult errorCode)
 
     if (syncExecCtx_ == nullptr && ctxToOpHandle_.empty()) {
         AicpuKfcUtils::PrintAllHcclMsgArea(msgArea_, rankNum_, errorCode != HCCL_E_AGAIN);
-        HCCL_ERROR(
-            "Group %u: server error before exec ctx is ready, errorCode[%u].", groupIdx_, static_cast<u32>(errorCode));
+        if (errorCode == HCCL_E_AGAIN) {
+            HCCL_WARNING(
+                "Group %u: server retry before exec ctx is ready, errorCode[%u].", groupIdx_,
+                static_cast<u32>(errorCode));
+        } else {
+            HCCL_ERROR(
+                "Group %u: server error before exec ctx is ready, errorCode[%u].", groupIdx_,
+                static_cast<u32>(errorCode));
+        }
         return (errorCode == HCCL_E_AGAIN) ? HCCL_SUCCESS : errorCode;
     }
 
 #ifdef MC2_SERVER_ONLY
     AicpuKfcUtils::PrintAllHcclMsgArea(msgArea_, rankNum_, errorCode != HCCL_E_AGAIN);
-    HCCL_ERROR(
-        "Group %u: mc2_server does not support legacy error process, errorCode[%u].", groupIdx_,
-        static_cast<u32>(errorCode));
+    if (errorCode == HCCL_E_AGAIN) {
+        HCCL_WARNING(
+            "Group %u: mc2_server retry, legacy error process is unsupported, errorCode[%u].", groupIdx_,
+            static_cast<u32>(errorCode));
+    } else {
+        HCCL_ERROR(
+            "Group %u: mc2_server does not support legacy error process, errorCode[%u].", groupIdx_,
+            static_cast<u32>(errorCode));
+    }
     return (errorCode == HCCL_E_AGAIN) ? HCCL_SUCCESS : errorCode;
 #else
     CHK_PRT_RET(ctxToOpHandle_.empty(), HCCL_ERROR("Group %u: legacy op handle is empty.", groupIdx_), HCCL_E_INTERNAL);

@@ -76,7 +76,8 @@ public:
         HCCL_INFO(
             "RmaConnLite ReadReduce start.  dataType = %u, reduceOp %u, loc.addr = %llx, "
             "rmt.addr = %llx, cfg.cqeEn = %u, out.pi = %u",
-            reduceIn.dataType, reduceIn.reduceOp, loc.GetAddr(), rmt.GetAddr(), cfg.cqeEn, out.pi);
+            static_cast<u32>(reduceIn.dataType), static_cast<u32>(reduceIn.reduceOp), loc.GetAddr(), rmt.GetAddr(),
+            cfg.cqeEn, out.pi);
     }
 
     virtual void Write(
@@ -104,7 +105,7 @@ public:
         HCCL_INFO(
             "RmaConnLite WriteReduce start. dataType = %u, reduceOp %u, loc.addr = %llx, "
             "rmt.addr = %llx, cfg.cqeEn = %u, out.pi = %u",
-            dataType, reduceOp, loc.GetAddr(), rmt.GetAddr(), cfg.cqeEn, out.pi);
+            static_cast<u32>(dataType), static_cast<u32>(reduceOp), loc.GetAddr(), rmt.GetAddr(), cfg.cqeEn, out.pi);
     }
 
     virtual void WriteWithNotify(
@@ -113,8 +114,9 @@ public:
     {
         HCCL_INFO(
             "RmaConnLite WriteWithNotify start. loc.addr = %llx, rmt.addr = %llx, cfg.cqeEn = %u, "
-            "out.pi = %u, notify.addr = %llx, notifyData = %u",
-            loc.GetAddr(), rmt.GetAddr(), cfg.cqeEn, out.pi, notify.GetAddr(), notifyData);
+            "out.pi = %u, notify.addr = %llx, notifyData = %llu",
+            loc.GetAddr(), rmt.GetAddr(), cfg.cqeEn, out.pi, notify.GetAddr(),
+            static_cast<unsigned long long>(notifyData));
     }
 
     virtual void WriteReduceWithNotify(
@@ -123,9 +125,10 @@ public:
         u64 notifyData)
     {
         HCCL_INFO(
-            "RmaConnLite WriteReduceWithNotify start.  dataType = %d, , reduceOp %d, loc.addr = %llx, "
+            "RmaConnLite WriteReduceWithNotify start.  dataType = %u, reduceOp %u, loc.addr = %llx, "
             "rmt.addr = %llx, cfg.cqeEn = %u, out.pi = %u, notify.addr = %llx, notifyData = %llu",
-            dataType, reduceOp, loc.GetAddr(), rmt.GetAddr(), cfg.cqeEn, out.pi, notify.GetAddr(), notifyData);
+            static_cast<u32>(dataType), static_cast<u32>(reduceOp), loc.GetAddr(), rmt.GetAddr(), cfg.cqeEn, out.pi,
+            notify.GetAddr(), notifyData);
     }
 
     virtual void BatchOneSidedRead(

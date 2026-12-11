@@ -93,7 +93,10 @@ HcclResult InsTempAllReduceMesh1DTwoShot::KernelRun(
         HcclResult::HCCL_E_INTERNAL);
 
     CHK_PRT_RET(
-        subCommRanks_.size() == 0, HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][KernelRun] subCommRanks is empty."),
+        subCommRanks_.size() == 0,
+        HCCL_ERROR(
+            "[InsTempAllReduceMesh1DTwoShot][KernelRun] sub comm rank number[%zu] is invalid, expected >= 1.",
+            subCommRanks_.size()),
         HcclResult::HCCL_E_INTERNAL);
     rankList_ = subCommRanks_.at(0);
 
@@ -125,7 +128,7 @@ HcclResult InsTempAllReduceMesh1DTwoShot::KernelRun(
     CHK_PRT_RET(
         sliceInfoList_.size() != templateRankSize_,
         HCCL_ERROR(
-            "[InsTempAllReduceMesh1DTwoShot][KernelRun] slice num[%u] is not equal to rank size[%u].",
+            "[InsTempAllReduceMesh1DTwoShot][KernelRun] slice num[%zu] is not equal to rank size[%u].",
             sliceInfoList_.size(), templateRankSize_),
         HcclResult::HCCL_E_INTERNAL);
 
@@ -167,7 +170,7 @@ HcclResult InsTempAllReduceMesh1DTwoShot::SplitData()
 
     for (u32 i = 0; i < sliceInfoList_.size(); ++i) {
         HCCL_DEBUG(
-            "[InsTempAllReduceMesh1DTwoShot] SliceInfo: offset[%llu] size[%llu] count[%llu]",
+            "[InsTempAllReduceMesh1DTwoShot] SliceInfo: offset[%llu bytes] size[%llu bytes] count[%llu]",
             sliceInfoList_.at(i).offset, sliceInfoList_.at(i).size, sliceInfoList_.at(i).count);
     }
 
@@ -229,9 +232,12 @@ HcclResult InsTempAllReduceMesh1DTwoShot::ScatterData(
         if (remoteIdx == myRankIdx_) {
             DataSlice copySrcSlice(localInBuffPtr, inBuffBaseOffset + sendOffset, sendSize, sendCount);
             DataSlice copyDstSlice(localHcclBuffPtr, hcclBuffBaseOffset + remoteIdx * recvSize, recvSize, recvCount);
+            const HcclResult copyRet = LocalCopy(threads.at(remoteIdx), copySrcSlice, copyDstSlice);
             CHK_PRT_RET(
-                LocalCopy(threads.at(remoteIdx), copySrcSlice, copyDstSlice),
-                HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][ScatterData] LocalCopy failed."),
+                copyRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceMesh1DTwoShot][ScatterData] LocalCopy failed, ret[%d], rank[%u], remoteIdx[%u].",
+                    static_cast<int>(copyRet), myRank_, remoteIdx),
                 HcclResult::HCCL_E_INTERNAL);
             continue;
         }
@@ -257,24 +263,38 @@ HcclResult InsTempAllReduceMesh1DTwoShot::ScatterData(
             // 发送数据片为0时，只接收数据
             SlicesList recvSlicesList(recvSrcSlicesList, recvDstSlicesList);
             DataInfo recvInfo(sendRecvChannel, recvSlicesList);
+            const HcclResult recvRet = RecvWrite(recvInfo, threads.at(remoteIdx));
             CHK_PRT_RET(
-                RecvWrite(recvInfo, threads.at(remoteIdx)),
-                HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][ScatterData] Recv failed."), HcclResult::HCCL_E_INTERNAL);
+                recvRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceMesh1DTwoShot][ScatterData] RecvWrite failed, ret[%d], rank[%u], "
+                    "remoteIdx[%u].",
+                    static_cast<int>(recvRet), myRank_, remoteIdx),
+                HcclResult::HCCL_E_INTERNAL);
         } else if (recvSize == 0) {
             // 接收数据片为0时，只发送数据
             SlicesList sendSlicesList(sendSrcSlicesList, sendDstSlicesList);
             DataInfo sendInfo(sendRecvChannel, sendSlicesList, dataType_);
+            const HcclResult sendRet = SendBatchWrite(sendInfo, threads.at(remoteIdx));
             CHK_PRT_RET(
-                SendBatchWrite(sendInfo, threads.at(remoteIdx)),
-                HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][ScatterData] Send failed."), HcclResult::HCCL_E_INTERNAL);
+                sendRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceMesh1DTwoShot][ScatterData] SendBatchWrite failed, ret[%d], rank[%u], "
+                    "remoteIdx[%u].",
+                    static_cast<int>(sendRet), myRank_, remoteIdx),
+                HcclResult::HCCL_E_INTERNAL);
         } else {
             TxRxChannels sendRecvChannels(sendRecvChannel, sendRecvChannel); // 收发双向用同一个Channel
             TxRxSlicesList sendRecvSlicesList(
                 {sendSrcSlicesList, sendDstSlicesList}, {recvSrcSlicesList, recvDstSlicesList});
             SendRecvInfo sendRecvInfo(sendRecvChannels, sendRecvSlicesList, dataType_);
+            const HcclResult sendRecvRet = SendRecvBatchWrite(sendRecvInfo, threads.at(remoteIdx));
             CHK_PRT_RET(
-                SendRecvBatchWrite(sendRecvInfo, threads.at(remoteIdx)),
-                HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][ScatterData] SendRecv failed."),
+                sendRecvRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceMesh1DTwoShot][ScatterData] SendRecvBatchWrite failed, ret[%d], "
+                    "rank[%u], remoteIdx[%u].",
+                    static_cast<int>(sendRecvRet), myRank_, remoteIdx),
                 HcclResult::HCCL_E_INTERNAL);
         }
     }
@@ -302,9 +322,14 @@ HcclResult InsTempAllReduceMesh1DTwoShot::ReduceData(
     for (u32 sliceIdx = 1; sliceIdx < templateRankSize_; ++sliceIdx) {
         DataSlice reduceSrcSlice(localHcclBuffPtr, hcclBuffBaseOffset + sliceIdx * sliceSize, sliceSize, sliceCount);
         // 确定性计算，顺序Reduce
+        const HcclResult reduceRet = LocalReduce(threads[0], reduceSrcSlice, reduceDstSlice, dataType_, reduceOp_);
         CHK_PRT_RET(
-            LocalReduce(threads[0], reduceSrcSlice, reduceDstSlice, dataType_, reduceOp_),
-            HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][ReduceData] LocalReduce failed"), HcclResult::HCCL_E_INTERNAL);
+            reduceRet != HcclResult::HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[InsTempAllReduceMesh1DTwoShot][ReduceData] LocalReduce failed, ret[%d], rank[%u], "
+                "sliceIdx[%u].",
+                static_cast<int>(reduceRet), myRank_, sliceIdx),
+            HcclResult::HCCL_E_INTERNAL);
     }
 
     return HcclResult::HCCL_SUCCESS;
@@ -352,9 +377,12 @@ HcclResult InsTempAllReduceMesh1DTwoShot::GatherData(
         if (remoteIdx == myRankIdx_) {
             DataSlice copySrcSlice(localHcclBuffPtr, hcclBuffBaseOffset, sendSize, sendCount);
             DataSlice copyDstSlice(localOutBuffPtr, outBuffBaseOffset + recvOffset, recvSize, recvCount);
+            const HcclResult copyRet = LocalCopy(threads.at(remoteIdx), copySrcSlice, copyDstSlice);
             CHK_PRT_RET(
-                LocalCopy(threads.at(remoteIdx), copySrcSlice, copyDstSlice),
-                HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][ScatterData] LocalCopy failed."),
+                copyRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceMesh1DTwoShot][GatherData] LocalCopy failed, ret[%d], rank[%u], remoteIdx[%u].",
+                    static_cast<int>(copyRet), myRank_, remoteIdx),
                 HcclResult::HCCL_E_INTERNAL);
             continue;
         }
@@ -379,24 +407,38 @@ HcclResult InsTempAllReduceMesh1DTwoShot::GatherData(
             // 发送数据片为0时，只接收数据
             SlicesList recvSlicesList(recvSrcSlicesList, recvDstSlicesList);
             DataInfo recvInfo(sendRecvChannel, recvSlicesList, dataType_);
+            const HcclResult recvRet = RecvBatchRead(recvInfo, threads.at(remoteIdx));
             CHK_PRT_RET(
-                RecvBatchRead(recvInfo, threads.at(remoteIdx)),
-                HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][ScatterData] Recv failed."), HcclResult::HCCL_E_INTERNAL);
+                recvRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceMesh1DTwoShot][GatherData] RecvBatchRead failed, ret[%d], rank[%u], "
+                    "remoteIdx[%u].",
+                    static_cast<int>(recvRet), myRank_, remoteIdx),
+                HcclResult::HCCL_E_INTERNAL);
         } else if (recvSize == 0) {
             // 接收数据片为0时，只发送数据
             SlicesList sendSlicesList(sendSrcSlicesList, sendDstSlicesList);
             DataInfo sendInfo(sendRecvChannel, sendSlicesList, dataType_);
+            const HcclResult sendRet = SendRead(sendInfo, threads.at(remoteIdx));
             CHK_PRT_RET(
-                SendRead(sendInfo, threads.at(remoteIdx)),
-                HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][ScatterData] Send failed."), HcclResult::HCCL_E_INTERNAL);
+                sendRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceMesh1DTwoShot][GatherData] SendRead failed, ret[%d], rank[%u], "
+                    "remoteIdx[%u].",
+                    static_cast<int>(sendRet), myRank_, remoteIdx),
+                HcclResult::HCCL_E_INTERNAL);
         } else {
             TxRxChannels sendRecvChannels(sendRecvChannel, sendRecvChannel); // 收发双向用同一个Channel
             TxRxSlicesList sendRecvSlicesList(
                 {sendSrcSlicesList, sendDstSlicesList}, {recvSrcSlicesList, recvDstSlicesList});
             SendRecvInfo sendRecvInfo(sendRecvChannels, sendRecvSlicesList, dataType_);
+            const HcclResult sendRecvRet = SendRecvBatchRead(sendRecvInfo, threads.at(remoteIdx));
             CHK_PRT_RET(
-                SendRecvBatchRead(sendRecvInfo, threads.at(remoteIdx)),
-                HCCL_ERROR("[InsTempAllReduceMesh1DTwoShot][ScatterData] SendRecv failed."),
+                sendRecvRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceMesh1DTwoShot][GatherData] SendRecvBatchRead failed, ret[%d], "
+                    "rank[%u], remoteIdx[%u].",
+                    static_cast<int>(sendRecvRet), myRank_, remoteIdx),
                 HcclResult::HCCL_E_INTERNAL);
         }
     }

@@ -231,7 +231,7 @@ HcclResult InsTempUBXAllToAllVMesh1D::GetRankNumPerBoard(const TemplateResource&
         u32 linkNumSendRecv = channels.at(rank).size();
         if (linkNumSendRecv == 1) { // 说明是fullmesh内
             HCCL_DEBUG(
-                "[InsTempUBXAllToAllVMesh1D][GetRankNumPerBoard] myRank[%u] and curRank[%u] is fullMesh link",
+                "[InsTempUBXAllToAllVMesh1D][GetRankNumPerBoard] myRank[%u] and curRank[%u] are in a fullMesh link",
                 myAlgRank_, rank);
             fullMeshRankNum++;
         }
@@ -281,7 +281,7 @@ HcclResult InsTempUBXAllToAllVMesh1D::CheckPathNum(const TemplateResource& templ
             continue;
         }
         u32 linkNumSendRecv = channels.at(rank).size();
-        HCCL_INFO("myRank is [%u], targetRank is [%u], linkNum is [%u] ", myAlgRank_, rank, linkNumSendRecv);
+        HCCL_DEBUG("myRank is [%u], targetRank is [%u], linkNum is [%u] ", myAlgRank_, rank, linkNumSendRecv);
         if (linkNumSendRecv > maxPathNum_) {
             HCCL_ERROR(
                 "myRank is [%u], targetRank is [%u], linkNum is [%u], linkNum should not be bigger than [%u]",
@@ -515,8 +515,8 @@ HcclResult InsTempUBXAllToAllVMesh1D::RunPairwise(
         if (targetRank >= templateRankSize_) {
             HCCL_INFO(
                 "[InsTempUBXAllToAllVMesh1D] myRank is [%u], targetRank is [%u], "
-                "targetRank is out of rankSize, skip",
-                myAlgRank_, targetRank);
+                "targetRank is out of rankSize[%u], skip",
+                myAlgRank_, targetRank, templateRankSize_);
             continue;
         }
 
@@ -558,7 +558,9 @@ HcclResult InsTempUBXAllToAllVMesh1D::InitRankAndDataType(const OpParam& param)
     if (iter != subCommRanks_[0].end()) {
         myAlgRank_ = std::distance(subCommRanks_[0].begin(), iter);
     } else {
-        HCCL_ERROR("[InsTempUBXAllToAllVMesh1D][InitParam] subCommRanks_ or myRank_ is error.");
+        HCCL_ERROR(
+            "[InsTempUBXAllToAllVMesh1D][InitParam] myRank[%u] is absent from sub comm ranks, rankListSize[%zu].",
+            myRank_, subCommRanks_[0].size());
         return HCCL_E_INTERNAL;
     }
     return HcclResult::HCCL_SUCCESS;
@@ -606,8 +608,9 @@ void InsTempUBXAllToAllVMesh1D::LogInitState() const
     HCCL_INFO(
         "[InsTempUBXAllToAllVMesh1D] myRank_ is [%u], myAlgRank_ is [%u], rankNumPerBoard_ is [%u], "
         "templateRankSize_ is [%u], currBoard_ is [%u], currRankIndex_ is [%u], boardNum_ is [%u], "
-        "algBoardNum_ is [%u], threadNum_ is [%u], scratchBufferSizePerRank_ is [%llu], dataStridePerRank_ is [%llu], "
-        "curProcessedDataCount_ is [%llu], curDataCount_ is [%llu], curDataSize_ is [%llu]",
+        "algBoardNum_ is [%u], threadNum_ is [%u], scratchBufferSizePerRank_ is [%llu bytes], "
+        "dataStridePerRank_ is [%llu bytes], "
+        "curProcessedDataCount_ is [%llu], curDataCount_ is [%llu], curDataSize_ is [%llu bytes]",
         myRank_, myAlgRank_, rankNumPerBoard_, templateRankSize_, currBoard_, currRankIndex_, boardNum_, algBoardNum_,
         threadNum_, scratchBufferSizePerRank_, dataStridePerRank_, curProcessedDataCount_, curDataCount_, curDataSize_);
 }

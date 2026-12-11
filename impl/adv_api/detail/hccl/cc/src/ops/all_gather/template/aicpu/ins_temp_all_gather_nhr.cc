@@ -157,7 +157,7 @@ HcclResult InsTempAllGatherNHR::ValidateKernelRunParams(const TemplateResource& 
     CHK_PRT_RET(
         channelsPerRank_ == 0 || channelsPerRank_ > maxChannelsPerRank_,
         HCCL_ERROR(
-            "[InsTempAllGatherNHR] Rank [%u], channelsPerRank_[%u] is invalid, maxChannelsPerRank_[%u].", myRank_,
+            "[InsTempAllGatherNHR] Rank [%u], channelsPerRank_[%u] is invalid, expected range is [1, %u].", myRank_,
             channelsPerRank_, maxChannelsPerRank_),
         HcclResult::HCCL_E_INTERNAL);
     return HCCL_SUCCESS;

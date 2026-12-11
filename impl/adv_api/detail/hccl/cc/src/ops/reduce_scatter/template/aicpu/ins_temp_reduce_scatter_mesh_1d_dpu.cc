@@ -204,7 +204,9 @@ HcclResult InsTempReduceScatterMesh1dDpu::PostLocalReduce(
     if (iter != rankIds.end()) {
         myAlgRank = std::distance(rankIds.begin(), iter);
     } else {
-        HCCL_ERROR("[InsTempReduceScatterMesh1dDpu][PostLocalReduce] rankIds or myRank_ is error.");
+        HCCL_ERROR(
+            "[InsTempReduceScatterMesh1dDpu][PostLocalReduce] myRank[%u] is absent from rankIds, rankIdsSize[%zu].",
+            myRank_, rankIds.size());
         return HCCL_E_INTERNAL;
     }
     for (u32 repeatIdx = 0; repeatIdx < tempAlgParams.repeatNum; repeatIdx++) {

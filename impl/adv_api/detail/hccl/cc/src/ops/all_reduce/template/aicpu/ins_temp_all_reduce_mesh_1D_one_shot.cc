@@ -155,9 +155,14 @@ HcclResult InsTempAllReduceMesh1DOneShot::RunAllReduce(
 
         SendRecvInfo sendRecvInfo{
             {linkSend, linkRecv}, {{txSrcSlices, txDstSlices}, {rxSrcSlices, rxDstSlices}}, dataType_};
+        const HcclResult sendRecvRet = SendRecvBatchWrite(sendRecvInfo, threads[queIdx]);
         CHK_PRT_RET(
-            SendRecvBatchWrite(sendRecvInfo, threads[queIdx]),
-            HCCL_ERROR("[InsTempAllReduceMesh1DOneShot] RunAllReduce SendRecv failed"), HcclResult::HCCL_E_INTERNAL);
+            sendRecvRet != HcclResult::HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[InsTempAllReduceMesh1DOneShot] RunAllReduce SendRecvBatchWrite failed, ret[%d], rank[%u], "
+                "queIdx[%u].",
+                static_cast<int>(sendRecvRet), myRank_, queIdx),
+            HcclResult::HCCL_E_INTERNAL);
     }
 
     return HCCL_SUCCESS;

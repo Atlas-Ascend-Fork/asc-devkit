@@ -291,7 +291,8 @@ __aicore__ inline void UpdateControlMsgCount(__gm__ HcclMsgArea* hcclMsgArea, Co
     const uint32_t firstMsgValue = static_cast<uint32_t>(ControlMsgType::HCCL_CMD_FINALIZE);
     const uint32_t maxMsgValue = static_cast<uint32_t>(ControlMsgType::HCCL_CMD_MAX);
     if ((msgValue < firstMsgValue) || (msgValue >= maxMsgValue)) {
-        KERNEL_LOG(KERNEL_ERROR, "Invalid msg type %u.", msgValue);
+        KERNEL_LOG(
+            KERNEL_ERROR, "Invalid msg type %u, expected range is [%u, %u).", msgValue, firstMsgValue, maxMsgValue);
         return;
     }
     __gm__ TurnCnt* apiInfo = &(hcclMsgArea->apiStats.msgStats[msgValue - firstMsgValue]);

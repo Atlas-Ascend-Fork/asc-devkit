@@ -254,7 +254,7 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
         if (HcommIsSupportHcommRegOpInfo() &&
             HcommRegOpInfo(param->commName, reinterpret_cast<void*>(&opInfo), sizeof(ScatterOpInfo)) != HCCL_SUCCESS) {
             HCCL_ERROR(
-                "%s HcommRegOpInfo fail, commName[%s], algTag[%s], size[%u]", __func__, param->commName, opInfo.algTag,
+                "%s HcommRegOpInfo fail, commName[%s], algTag[%s], size[%zu]", __func__, param->commName, opInfo.algTag,
                 sizeof(ScatterOpInfo));
             return 1;
         }
@@ -348,7 +348,7 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
             }
         }
         HCCL_DEBUG(
-            "[%s]Notify wait on thread[%llu], maxNotifyNum[%u], timeout[%u]", __func__, thread, maxNotifyNum,
+            "[%s]Notify wait on thread[%llu], maxNotifyNum[%u], timeout[%u s]", __func__, thread, maxNotifyNum,
             CUSTOM_TIMEOUT);
         // 等待 host 门铃：maxNotifyNum 槽，与 EntranceLaunch 记录配对（布局见 HcclGetThread）。
         CHK_RET(static_cast<HcclResult>(asccomm_thread_notify_wait_on_thread(thread, maxNotifyNum, CUSTOM_TIMEOUT)));
@@ -422,7 +422,7 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
 
             // 主thread等待Host stream的通知
             HCCL_DEBUG(
-                "[%s]Notify wait on thread[%llu], notifyNumOnMainThread[%u], timeout[%u]", __func__, thread,
+                "[%s]Notify wait on thread[%llu], notifyNumOnMainThread[%u], timeout[%u s]", __func__, thread,
                 notifyNumOnMainThread, CUSTOM_TIMEOUT);
             CHK_RET(static_cast<HcclResult>(
                 asccomm_thread_notify_wait_on_thread(thread, notifyNumOnMainThread, CUSTOM_TIMEOUT)));
@@ -509,9 +509,10 @@ HcclResult mc2_ops_hccl::RestoreVarDataBatchSendRecv(OpParam& param)
     u64 itemNum = static_cast<u64>(param.batchSendRecvDataDes.itemNum);
     if (param.varMemSize != itemNum * sendRecvItemSize) {
         HCCL_ERROR(
-            "param.varMemSize[%lu] is not equal to itemNum[%lu] multiply [HcclSendRecvItem] size[%lu]."
+            "param.varMemSize[%llu bytes] is not equal to itemNum[%llu] multiply [HcclSendRecvItem] size[%llu bytes]."
             " Failed to restore end recv info for BatchSendRecv!",
-            param.varMemSize, itemNum, sendRecvItemSize);
+            static_cast<unsigned long long>(param.varMemSize), static_cast<unsigned long long>(itemNum),
+            static_cast<unsigned long long>(sendRecvItemSize));
         return HCCL_E_PARA;
     }
     param.batchSendRecvDataDes.sendRecvItemsPtr = reinterpret_cast<HcclSendRecvItem*>(param.varData);
@@ -524,9 +525,10 @@ HcclResult mc2_ops_hccl::RestoreVarDataAlltoAllV(OpParam& param, const AlgResour
     CHK_PRT_RET(
         param.varMemSize != ALL_TO_ALL_V_VECTOR_NUM * rankSize * sizeof(u64),
         HCCL_ERROR(
-            "[RestoreVarDataAlltoAllV] param.varMemSize [%llu] is invalid,"
-            " ALL_TO_ALL_V_VECTOR_NUM is [%u], rankSize is [%u], sizeof(u64) is [%u],",
-            param.varMemSize, ALL_TO_ALL_V_VECTOR_NUM, rankSize, sizeof(u64)),
+            "[RestoreVarDataAlltoAllV] param.varMemSize [%llu bytes] is invalid,"
+            " ALL_TO_ALL_V_VECTOR_NUM is [%llu], rankSize is [%llu], sizeof(u64) is [%zu bytes],",
+            static_cast<unsigned long long>(param.varMemSize), static_cast<unsigned long long>(ALL_TO_ALL_V_VECTOR_NUM),
+            static_cast<unsigned long long>(rankSize), sizeof(u64)),
         HCCL_E_PARA);
 
     constexpr u32 ALL_TO_ALL_V_OFFSET_SCOUNTS = 0;
@@ -546,13 +548,15 @@ HcclResult mc2_ops_hccl::RestoreVarDataAlltoAllV(OpParam& param, const AlgResour
 HcclResult mc2_ops_hccl::RestoreVarDataReduceScatterV(OpParam& param, const AlgResourceCtxSerializable& resCtx)
 {
     u64 rankSize = resCtx.topoInfo.userRankSize;
-    HCCL_INFO("rankSize:%u", rankSize);
+    HCCL_INFO("rankSize:%llu", static_cast<unsigned long long>(rankSize));
     CHK_PRT_RET(
         param.varMemSize != REDUCE_SCATTER_V_VECTOR_NUM * rankSize * sizeof(u64),
         HCCL_ERROR(
-            "[RestoreVarDataReduceScatterV] param.varMemSize [%llu] is invalid,"
-            " REDUCE_SCATTER_V_VECTOR_NUM is [%llu], rankSize is [%llu], sizeof(u64) is [%zu],",
-            param.varMemSize, REDUCE_SCATTER_V_VECTOR_NUM, rankSize, sizeof(u64)),
+            "[RestoreVarDataReduceScatterV] param.varMemSize [%llu bytes] is invalid, "
+            "REDUCE_SCATTER_V_VECTOR_NUM is [%llu], rankSize is [%llu], sizeof(u64) is [%zu bytes].",
+            static_cast<unsigned long long>(param.varMemSize),
+            static_cast<unsigned long long>(REDUCE_SCATTER_V_VECTOR_NUM), static_cast<unsigned long long>(rankSize),
+            sizeof(u64)),
         HCCL_E_PARA);
 
     u64* data = reinterpret_cast<u64*>(param.varData);
@@ -564,13 +568,14 @@ HcclResult mc2_ops_hccl::RestoreVarDataReduceScatterV(OpParam& param, const AlgR
 HcclResult mc2_ops_hccl::RestoreVarDataAllGatherV(OpParam& param, const AlgResourceCtxSerializable& resCtx)
 {
     u64 rankSize = resCtx.topoInfo.userRankSize;
-    HCCL_INFO("rankSize:%u", rankSize);
+    HCCL_INFO("rankSize:%llu", static_cast<unsigned long long>(rankSize));
     CHK_PRT_RET(
         param.varMemSize != ALL_GATHER_V_VECTOR_NUM * rankSize * sizeof(u64),
         HCCL_ERROR(
-            "[RestoreVarDataAllGatherV] param.varMemSize [%llu] is invalid,"
-            " ALL_GATHER_V_VECTOR_NUM is [%llu], rankSize is [%llu], sizeof(u64) is [%zu],",
-            param.varMemSize, ALL_GATHER_V_VECTOR_NUM, rankSize, sizeof(u64)),
+            "[RestoreVarDataAllGatherV] param.varMemSize [%llu bytes] is invalid, "
+            "ALL_GATHER_V_VECTOR_NUM is [%llu], rankSize is [%llu], sizeof(u64) is [%zu bytes].",
+            static_cast<unsigned long long>(param.varMemSize), static_cast<unsigned long long>(ALL_GATHER_V_VECTOR_NUM),
+            static_cast<unsigned long long>(rankSize), sizeof(u64)),
         HCCL_E_PARA);
 
     u64* data = reinterpret_cast<u64*>(param.varData);

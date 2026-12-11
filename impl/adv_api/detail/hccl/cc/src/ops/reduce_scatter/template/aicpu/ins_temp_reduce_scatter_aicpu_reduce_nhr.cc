@@ -109,7 +109,7 @@ HcclResult InsTempReduceScatterAicpuReduceNHR::LocalDataCopy(const std::vector<T
         DataSlice dst =
             DataSlice(tempAlgParams_.buffInfo.hcclBuff.addr, scOff, tempAlgParams_.sliceSize, tempAlgParams_.count);
 
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[InsTempReduceScatterAicpuReduceNHR][LocalDataCopy] rpt[%u] inOff[%llu] scOff[%llu] sliceSize[%llu]", rpt,
             inOff, scOff, tempAlgParams_.sliceSize);
 
@@ -138,7 +138,7 @@ HcclResult InsTempReduceScatterAicpuReduceNHR::LocalCopyToOutput(const std::vect
             DataSlice(tempAlgParams_.buffInfo.inputPtr, inOff, tempAlgParams_.sliceSize, tempAlgParams_.count);
         DataSlice dst =
             DataSlice(tempAlgParams_.buffInfo.outputPtr, outBaseOff, tempAlgParams_.sliceSize, tempAlgParams_.count);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[InsTempReduceScatterAicpuReduceNHR][LocalCopyToOutput] rpt[%u] inOff[%llu] outBaseOff[%llu] "
             "sliceSize[%llu]",
             rpt, inOff, outBaseOff, tempAlgParams_.sliceSize);

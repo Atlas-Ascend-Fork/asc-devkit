@@ -108,13 +108,13 @@ std::vector<std::string> QueryAndParseAlgList(HcclComm comm, uint8_t cmd, void* 
     p += strlen("\"alg_list\":[");
     while (*p != ']') {
         if (*p != '"') {
-            ADD_FAILURE() << "alg_list 元素未以引号开头: " << buf;
+            ADD_FAILURE() << "alg_list element does not start with a quote: " << buf;
             return out;
         }
         ++p;
         const char* q = strchr(p, '"');
         if (q == nullptr) {
-            ADD_FAILURE() << "alg_list 元素缺闭合引号: " << buf;
+            ADD_FAILURE() << "alg_list element is missing the closing quote: " << buf;
             return out;
         }
         out.emplace_back(p, static_cast<size_t>(q - p));
@@ -783,7 +783,7 @@ TEST_F(AicpuMc2Test, GetSupportAlgListConcurrentFirstCall)
         worker.join();
     }
     for (uint32_t i = 0U; i < THREAD_NUM; ++i) {
-        EXPECT_EQ(results[i], baseline) << "thread[" << i << "] 名单与基线不一致";
+        EXPECT_EQ(results[i], baseline) << "thread[" << i << "] alg list differs from baseline";
     }
     EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
 }

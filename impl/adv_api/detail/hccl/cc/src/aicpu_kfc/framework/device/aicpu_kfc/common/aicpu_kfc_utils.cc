@@ -184,7 +184,7 @@ std::string AicpuKfcUtils::GetMsgSimpleStr(const HcclMsg& msg)
 std::string AicpuKfcUtils::GetMsgSimpleStr(u32 rankSize, const HcclMsgExt& msg)
 {
     if (!IsValidHcclMsgRankSize(rankSize)) {
-        HCCL_ERROR(
+        HCCL_WARNING(
             "Invalid rank size %u for extended message log, valid range is [1, %u].", rankSize, HCCL_MAX_RANK_NUM_V2);
         return "";
     }
@@ -421,7 +421,7 @@ void AicpuKfcUtils::PrintAllHcclMsgArea(HcclMsgArea* hcclMsgArea, u32 rankSize, 
             continue;
         }
         HCCL_LOG_BY_LEVEL(
-            logLevel, "[AICPU_ORDER_DFX][Msg] SendMsg[%d]: %s", i, GetMsgSimpleStr(msg.sendMsgs[i]).c_str());
+            logLevel, "[AICPU_ORDER_DFX][Msg] SendMsg[%u]: %s", i, GetMsgSimpleStr(msg.sendMsgs[i]).c_str());
     }
     // recvMsgList暂不支持，不处理了
     for (uint32_t i = 0; i < HCCL_MSG_CNT; ++i) {
@@ -429,7 +429,7 @@ void AicpuKfcUtils::PrintAllHcclMsgArea(HcclMsgArea* hcclMsgArea, u32 rankSize, 
             continue;
         }
         HCCL_LOG_BY_LEVEL(
-            logLevel, "[AICPU_ORDER_DFX][MsgExt] MsgExt[%d]: %s", i,
+            logLevel, "[AICPU_ORDER_DFX][MsgExt] MsgExt[%u]: %s", i,
             GetMsgSimpleStr(rankSize, msg.paramExtMsgList[i]).c_str());
     }
 

@@ -45,7 +45,7 @@ HcclResult InsTempAllReduceNHR::CalcRes(
     } else {
         CHK_RET(CalcChannelRequestNhr(comm, param, topoInfo, subCommRanks_, level1Channels));
     }
-    HCCL_DEBUG(" %s level1Channels.size() is %u ", __func__, level1Channels.size());
+    HCCL_DEBUG(" %s level1Channels.size() is %zu ", __func__, level1Channels.size());
     resourceRequest.channels.push_back(level1Channels);
     channelsPerRank_ = CalcChannelsPerRank(level1Channels);
     if (isUBX && channelsPerRank_ > MAX_JETTY_NUM) {
@@ -95,7 +95,7 @@ HcclResult InsTempAllReduceNHR::PrepareDataSplitForMultiChannel(const TemplateRe
 {
     CHK_PRT_RET(
         templateResource.channels.empty() || templateResource.channels.begin()->second.empty(),
-        HCCL_ERROR("[InsTempAllReduceNHR][PrepareDataSplitForMultiChannel] channels is empty."), HCCL_E_INTERNAL);
+        HCCL_ERROR("[InsTempAllReduceNHR][PrepareDataSplitForMultiChannel] channels are empty."), HCCL_E_INTERNAL);
     std::vector<u64> elemCountOut;
     u64 totalDataCount = sliceSize_ / dataTypeSize_;
     CHK_RET(CalcDataSplitByPortGroupCommon(

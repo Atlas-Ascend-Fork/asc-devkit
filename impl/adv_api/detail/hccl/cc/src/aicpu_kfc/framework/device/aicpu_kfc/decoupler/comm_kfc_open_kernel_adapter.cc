@@ -57,11 +57,13 @@ HcclResult LoadOpenOpParamData(
     uint64_t opParamKey, uint64_t opParamSize, std::string& commName, std::vector<uint8_t>& opParam)
 {
     if (opParamKey == 0U) {
-        HCCL_ERROR("Invalid opParamKey %#llx.", opParamKey);
+        HCCL_ERROR("Invalid opParamKey %#llx, expected non-zero.", opParamKey);
         return HCCL_E_PARA;
     }
-    if (opParamSize < sizeof(mc2_ops_hccl::OpParam) || opParamSize > std::numeric_limits<size_t>::max()) {
-        HCCL_ERROR("Invalid OpParam size %llu.", static_cast<unsigned long long>(opParamSize));
+    if (opParamSize < sizeof(mc2_ops_hccl::OpParam)) {
+        HCCL_ERROR(
+            "Invalid OpParam size %llu bytes, expected >= %zu bytes.", static_cast<unsigned long long>(opParamSize),
+            sizeof(mc2_ops_hccl::OpParam));
         return HCCL_E_PARA;
     }
 

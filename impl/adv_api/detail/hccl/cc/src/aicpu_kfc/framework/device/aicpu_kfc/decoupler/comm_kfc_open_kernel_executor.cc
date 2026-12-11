@@ -64,14 +64,18 @@ HcclResult RestoreVarDataAlltoAllV(mc2_ops_hccl::OpParam& param, const mc2_ops_h
         param.varMemSize != mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM * rankSize * sizeof(u64),
         HCCL_ERROR(
             "[RestoreVarDataAlltoAllV] param.varMemSize [%llu] is invalid, "
-            "ALL_TO_ALL_V_VECTOR_NUM is [%u], rankSize is [%u], sizeof(u64) is [%u].",
-            param.varMemSize, mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM, rankSize, sizeof(u64)),
+            "ALL_TO_ALL_V_VECTOR_NUM is [%llu], rankSize is [%llu], sizeof(u64) is [%zu].",
+            static_cast<unsigned long long>(param.varMemSize),
+            static_cast<unsigned long long>(mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM),
+            static_cast<unsigned long long>(rankSize), sizeof(u64)),
         HCCL_E_PARA);
 
     HCCL_INFO(
         "[RestoreVarDataAlltoAllV] param.varMemSize [%llu], "
-        "ALL_TO_ALL_V_VECTOR_NUM is [%u], rankSize is [%u], sizeof(u64) is [%u].",
-        param.varMemSize, mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM, rankSize, sizeof(u64));
+        "ALL_TO_ALL_V_VECTOR_NUM is [%llu], rankSize is [%llu], sizeof(u64) is [%zu].",
+        static_cast<unsigned long long>(param.varMemSize),
+        static_cast<unsigned long long>(mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM),
+        static_cast<unsigned long long>(rankSize), sizeof(u64));
     for (uint32_t i = 0; i < rankSize; i++) {
         HCCL_DEBUG(
             "param.all2AllVDataDes.sendCounts[%d]:[%llu], param.all2AllVDataDes.recvCounts[%d]:[%llu], "

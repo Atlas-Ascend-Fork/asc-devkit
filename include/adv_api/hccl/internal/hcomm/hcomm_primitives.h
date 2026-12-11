@@ -119,7 +119,7 @@ extern int32_t HcommThreadNotifyRecordOnThread(ThreadHandle thread, ThreadHandle
  * @brief 本地等待通知
  * @param[in] thread 线程句柄
  * @param[in] notifyIdx 通知索引
- * @param[in] timeOut 超时时间(毫秒)
+ * @param[in] timeOut 超时时间(秒)
  * @return int32_t 执行结果状态码
  * @note 配合HcommThreadNotifyRecordOnThread使用
  */
@@ -141,9 +141,9 @@ extern int32_t HcommAclrtNotifyRecordOnThread(ThreadHandle thread, uint64_t dstN
 
 /**
  * @brief 等待通知事件（消费者）
- * @param[in] streamHandle 异步流句柄
+ * @param[in] thread 线程句柄
  * @param[in] notifyId 通知id
- * @param[in] timeOut 超时时间
+ * @param[in] timeOut 超时时间(秒)
  * @return 执行状态码 int32_t
  */
 extern int32_t HcommAclrtNotifyWaitOnThread(ThreadHandle thread, uint64_t notifyId, uint32_t timeOut);
@@ -348,7 +348,7 @@ extern int32_t HcommChannelNotifyRecord(ChannelHandle channel, uint32_t remoteNo
  * @param[in] thread 线程句柄
  * @param[in] channel 通道句柄
  * @param[in] localNotifyIdx 本地通知索引
- * @param[in] timeOut 超时时间(毫秒)
+ * @param[in] timeOut 超时时间(秒)
  * @return int32_t 执行结果状态码
  */
 extern int32_t HcommChannelNotifyWaitOnThread(
@@ -358,7 +358,7 @@ extern int32_t HcommChannelNotifyWaitOnThread(
  * @brief 等待通知事件
  * @param[in] channel 通道句柄
  * @param[in] localNotifyIdx 本地通知索引
- * @param[in] timeOut 超时时间(毫秒)
+ * @param[in] timeOut 超时时间(秒)
  * @return int32_t 执行结果状态码
  *
  * WARNING: experimental API, No compatibility is currently guaranteed for this API

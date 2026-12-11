@@ -32,7 +32,9 @@ __aicore__ inline bool HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
         "param sendCounts/recvCounts/sdispls/rdispls is nullptr, invalid.");
     const uint32_t rankDim = rankNum;
     if (!IsValidMsgExtRankNum(rankDim)) {
-        KERNEL_LOG(KERNEL_ERROR, "Invalid rank num %u for extended message.", rankDim);
+        KERNEL_LOG(
+            KERNEL_ERROR, "Invalid rank num %u for extended message, expected range is [1, %u].", rankDim,
+            HCCL_MAX_RANK_NUM_V2);
         return false;
     }
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
@@ -111,8 +113,9 @@ __aicore__ inline bool HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
         cmdType == HcclCMDType::HCCL_CMD_BATCH_WRITE ||
             (param.dataType >= HCCL_DATA_TYPE_INT8 && param.dataType < HCCL_DATA_TYPE_RESERVED),
 #endif
-        { return false; }, "Call Prepare[%d] failed, param HcclDataType is %d, invalid.", static_cast<int32_t>(cmdType),
-        static_cast<int32_t>(param.dataType));
+        { return false; }, "Call Prepare[%d] failed, param HcclDataType is %d, invalid, expected range is [%d, %d).",
+        static_cast<int32_t>(cmdType), static_cast<int32_t>(param.dataType), static_cast<int32_t>(HCCL_DATA_TYPE_INT8),
+        static_cast<int32_t>(HCCL_DATA_TYPE_RESERVED));
     if constexpr (cmdType == HcclCMDType::HCCL_CMD_ALLTOALLV) {
         return CheckAlltoAllVPrepareParamValid(param, rankNum);
     } else {
@@ -422,7 +425,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
     } while ((debugMode_ != HCCL_ONLY_COMPUTE) &&
              (ld_dev(cntAddr, 0) >= static_cast<uint64_t>(handleIdCommitTurnCnt_[handleId])));
     KERNEL_LOG(
-        KERNEL_INFO, "Block idx[%d] write commit turn cnt[%u].", DEFAULT_CFG.blockId, handleIdCommitTurnCnt_[handleId]);
+        KERNEL_INFO, "Block idx[%d] writes commit turn cnt[%u].", DEFAULT_CFG.blockId,
+        handleIdCommitTurnCnt_[handleId]);
     st_dev(static_cast<uint64_t>(handleIdCommitTurnCnt_[handleId]), cntAddr, 0);
     DataSyncBarrier<MemDsbT::ALL>();
 #else
@@ -436,7 +440,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
         FlushDataCache(commitGM);
     } while ((debugMode_ != HCCL_ONLY_COMPUTE) && (commitGM->cnt >= handleIdCommitTurnCnt_[handleId]));
     KERNEL_LOG(
-        KERNEL_INFO, "Block idx[%d] write commit turn cnt[%u].", DEFAULT_CFG.blockId, handleIdCommitTurnCnt_[handleId]);
+        KERNEL_INFO, "Block idx[%d] writes commit turn cnt[%u].", DEFAULT_CFG.blockId,
+        handleIdCommitTurnCnt_[handleId]);
     commitGM->cnt = handleIdCommitTurnCnt_[handleId];
     commitGM->valid = COMMIT_VALID_MASK;
     FlushDataCache(commitGM);
@@ -626,7 +631,7 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
     param.commType.msgType = ControlMsgType::HCCL_CMD_FINALIZE;
     for (uint16_t idx = 0U; idx < totalQueNum; ++idx) {
         KERNEL_LOG(
-            KERNEL_INFO, "Only block idx[%ld] write sendMsgList[%u] when Finalize.", GetBlockIdx(),
+            KERNEL_INFO, "Only block idx[%ld] writes sendMsgList[%u] when Finalize.", GetBlockIdx(),
             curMsgPosition_[idx]);
         SendMsgToServer<HcclCMDType::HCCL_CMD_INVALID>(idx, param, -1, INVALID_HANDLE_ID, 0UL);
         if constexpr (!sync) {
@@ -642,7 +647,8 @@ template <const auto& config>
 __aicore__ inline uint32_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>::GetRankId()
 {
     ASCENDC_HCCL_API_ASSERT(
-        hcclContext_ != nullptr, { return UINT32_MAX; }, "Call GetRankDim failed, ensure InitV2 has been called!");
+        hcclContext_ != nullptr, { return UINT32_MAX; },
+        "Call GetRankId failed, hcclContext is nullptr, ensure InitV2 has been called!");
     return hcclContext_->rankId;
 }
 
@@ -653,7 +659,8 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, co
 {
     ASCENDC_HCCL_API_ASSERT(
         op >= HCCL_REDUCE_SUM && op < HCCL_REDUCE_RESERVED, { return INVALID_HANDLE_ID; },
-        "Call AllReduce failed, param HcclReduceOp is %d, invalid.", static_cast<int32_t>(op));
+        "Call AllReduce failed, param HcclReduceOp is %d, invalid, expected range is [%d, %d).",
+        static_cast<int32_t>(op), static_cast<int32_t>(HCCL_REDUCE_SUM), static_cast<int32_t>(HCCL_REDUCE_RESERVED));
 
     return CommonPrepareImpl<commit, HcclCMDType::HCCL_CMD_ALLREDUCE>(
         {HcclCMDType::HCCL_CMD_ALLREDUCE, sendBuf, recvBuf, count, dataType, dataType, op, 0, repeat});
@@ -677,7 +684,8 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, co
 {
     ASCENDC_HCCL_API_ASSERT(
         op >= HCCL_REDUCE_SUM && op < HCCL_REDUCE_RESERVED, { return INVALID_HANDLE_ID; },
-        "Call ReduceScatter failed, param HcclReduceOp is %d, invalid.", static_cast<int32_t>(op));
+        "Call ReduceScatter failed, param HcclReduceOp is %d, invalid, expected range is [%d, %d).",
+        static_cast<int32_t>(op), static_cast<int32_t>(HCCL_REDUCE_SUM), static_cast<int32_t>(HCCL_REDUCE_RESERVED));
     return CommonPrepareImpl<commit, HcclCMDType::HCCL_CMD_REDUCE_SCATTER>(
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, sendBuf, recvBuf, recvCount, dataType, dataType, op, strideCount,
          repeat});
@@ -859,7 +867,7 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
         // 3. wait for server sqe task finished, and client can ResetFinishedTurnCnt
         // 4. reset finishedTurnCnt, then the finishedTurnCnt can be used by next op.
         __gm__ TurnCnt* finishGM = hcclMsgArea_->commMsg.singleMsg.finishedTurnCnt + curMsgPosition_[0U];
-        KERNEL_LOG(KERNEL_INFO, "Only block idx[%ld] wait until Finalize msg has been read.", GetBlockIdx());
+        KERNEL_LOG(KERNEL_INFO, "Only block idx[%ld] waits until Finalize msg has been read.", GetBlockIdx());
         do {
             HCCL_CHECK_RESTART(hcclMsgArea_, return);
             FlushDataCache(finishGM);

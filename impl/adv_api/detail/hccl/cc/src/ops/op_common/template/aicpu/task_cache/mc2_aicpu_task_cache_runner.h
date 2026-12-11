@@ -103,16 +103,22 @@ HcclResult RunWithMc2TaskCache(
     if (isHit) {
         const HcclResult executeRet = Mc2AicpuTaskCacheExecute(plan);
         const HcclResult endRet = static_cast<HcclResult>(asccomm_batch_mode_end(param.algTag));
-        HCCL_INFO(
-            "[MC2_TASK_CACHE][Hit] tag[%s], executeRet[%d], batchEndRet[%d].", plan.tag.c_str(), executeRet, endRet);
         if (executeRet != HCCL_SUCCESS) {
+            HCCL_ERROR(
+                "[MC2_TASK_CACHE][Hit] execute failed, tag[%s], executeRet[%d], batchEndRet[%d].", plan.tag.c_str(),
+                static_cast<int>(executeRet), static_cast<int>(endRet));
             ClearMc2TaskCacheBestEffort(plan, "execute", manager);
             return executeRet;
         }
         if (endRet != HCCL_SUCCESS) {
+            HCCL_ERROR(
+                "[MC2_TASK_CACHE][Hit] batch end failed, tag[%s], batchEndRet[%d].", plan.tag.c_str(),
+                static_cast<int>(endRet));
             ClearMc2TaskCacheBestEffort(plan, "hit batch end", manager);
             return endRet;
         }
+        HCCL_INFO(
+            "[MC2_TASK_CACHE][Hit] tag[%s], executeRet[%d], batchEndRet[%d].", plan.tag.c_str(), executeRet, endRet);
         return HCCL_SUCCESS;
     }
 

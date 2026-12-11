@@ -44,7 +44,7 @@ HcclResult InsTempReduceScatterNHR::CalcRes(
     HCCL_INFO("[InsTempReduceScatterNHR][CalcRes] channelsPerRank: [%u].", channelsPerRank);
     channelsPerRank_ = channelsPerRank;
     if (channelsPerRank_ > MAX_JETTY_NUM) {
-        HCCL_ERROR(
+        HCCL_WARNING(
             " %s channelsPerRank_ %u is greater than MAX_JETTY_NUM %u", __func__, channelsPerRank_, MAX_JETTY_NUM);
     } else {
         HCCL_DEBUG(" %s channelsPerRank_ is %u ", __func__, channelsPerRank_);
@@ -81,7 +81,12 @@ HcclResult InsTempReduceScatterNHR::KernelRun(
     }
     CHK_PRT_RET(
         templateResource.channels.empty() || templateResource.threads.size() < GetThreadNum(),
-        HCCL_ERROR("[InsTempReduceScatterNHR] missing channels or threads"), HCCL_E_INTERNAL);
+        HCCL_ERROR(
+            "[InsTempReduceScatterNHR] missing channels or threads, channelNum[%zu], threadNum[%zu], "
+            "requiredThreadNum[%llu]",
+            templateResource.channels.size(), templateResource.threads.size(),
+            static_cast<unsigned long long>(GetThreadNum())),
+        HCCL_E_INTERNAL);
     for (const auto& peer : templateResource.channels) {
         CHK_PRT_RET(
             peer.second.size() < channelsPerRank_,
@@ -279,15 +284,20 @@ HcclResult InsTempReduceScatterNHR::RunNHR(const std::vector<ThreadHandle>& thre
         const u32 sendToRank = subCommRanks_[0][st.toRank];
         CHK_PRT_RET(
             recvFromRank == static_cast<u32>(-1) || sendToRank == static_cast<u32>(-1),
-            HCCL_ERROR("[RS-NHR][RunNHR] rank map failed: from[%u] to[%u]", st.fromRank, st.toRank),
+            HCCL_ERROR(
+                "[RS-NHR][RunNHR] rank map failed: from[%u] to[%u], recvFromRank[%u] sendToRank[%u]", st.fromRank,
+                st.toRank, recvFromRank, sendToRank),
             HcclResult::HCCL_E_INTERNAL);
 
         CHK_PRT_RET(
             channels_.count(recvFromRank) == 0 || channels_.count(sendToRank) == 0 ||
                 channelIdx >= channels_[recvFromRank].size() || channelIdx >= channels_[sendToRank].size(),
             HCCL_ERROR(
-                "[RS-NHR][RunNHR] link missing: recvFrom=%d sendTo=%d channelIdx=%u", recvFromRank, sendToRank,
-                channelIdx),
+                "[RS-NHR][RunNHR] link missing: recvFrom=%u sendTo=%u channelIdx=%u, recvChannelNum[%zu] "
+                "sendChannelNum[%zu], expected channelIdx less than both",
+                recvFromRank, sendToRank, channelIdx,
+                channels_.count(recvFromRank) == 0 ? 0 : channels_[recvFromRank].size(),
+                channels_.count(sendToRank) == 0 ? 0 : channels_[sendToRank].size()),
             HcclResult::HCCL_E_INTERNAL);
         ChannelInfo linkRecv = channels_[recvFromRank].at(channelIdx);
         ChannelInfo linkSend = channels_[sendToRank].at(channelIdx);

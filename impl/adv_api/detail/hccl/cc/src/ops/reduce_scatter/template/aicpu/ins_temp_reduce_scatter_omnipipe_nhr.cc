@@ -84,7 +84,10 @@ HcclResult InsTempReduceScatterOmniPipeNHR::DoLocalCopy(
         srcAddr = tempAlgParams.buffInfo.hcclBuff.addr;
         dstAddr = tempAlgParams.buffInfo.outputPtr;
     } else {
-        HCCL_ERROR("[%s]InputBufferType Error.", __func__);
+        HCCL_ERROR(
+            "[%s] Invalid inBuffType[%u], expected INPUT[%u] or HCCL_BUFFER[%u].", __func__,
+            static_cast<u32>(tempAlgParams.buffInfo.inBuffType), static_cast<u32>(BufferType::INPUT),
+            static_cast<u32>(BufferType::HCCL_BUFFER));
         return HCCL_E_PARA;
     }
     // 这里的循环precopy是ranksize-1，postcopy是1
@@ -161,7 +164,9 @@ HcclResult InsTempReduceScatterOmniPipeNHR::RunNHR(const std::vector<ThreadHandl
         const u32 sendToRank = subCommRanks_[0].at(st.toRank);
         CHK_PRT_RET(
             recvFromRank == static_cast<u32>(-1) || sendToRank == static_cast<u32>(-1),
-            HCCL_ERROR("[RS-NHR][RunNHR] rank map failed: from[%u] to[%u]", st.fromRank, st.toRank),
+            HCCL_ERROR(
+                "[RS-NHR][RunNHR] rank map failed: from[%u] to[%u], recvFromRank[%u] sendToRank[%u]", st.fromRank,
+                st.toRank, recvFromRank, sendToRank),
             HcclResult::HCCL_E_INTERNAL);
 
         CHK_PRT_RET(
@@ -188,13 +193,23 @@ HcclResult InsTempReduceScatterOmniPipeNHR::RunNHR(const std::vector<ThreadHandl
         SendRecvReduceInfo info{
             {linkSend, linkRecv}, {{txSrcSlices, txDstSlices}, {rxSrcSlices, rxDstSlices}}, dataType_, reduceOp_};
         if (isPcieProtocal) {
+            const HcclResult readReduceRet = SendRecvReadReduce(info, threads[channelIdx]);
             CHK_PRT_RET(
-                SendRecvReadReduce(info, threads[channelIdx]),
-                HCCL_ERROR("[RS-NHR][RunNHR] SendRecvReduce failed (step=%u)", st.step), HcclResult::HCCL_E_INTERNAL);
+                readReduceRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[RS-NHR][RunNHR] SendRecvReadReduce failed, ret[%d], rank[%u], step[%u], recvFromRank[%u] "
+                    "sendToRank[%u]",
+                    static_cast<int>(readReduceRet), myRank_, st.step, recvFromRank, sendToRank),
+                HcclResult::HCCL_E_INTERNAL);
         } else {
+            const HcclResult writeReduceRet = SendRecvWriteReduce(info, threads[channelIdx]);
             CHK_PRT_RET(
-                SendRecvWriteReduce(info, threads[channelIdx]),
-                HCCL_ERROR("[RS-NHR][RunNHR] SendRecvReduce failed (step=%u)", st.step), HcclResult::HCCL_E_INTERNAL);
+                writeReduceRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[RS-NHR][RunNHR] SendRecvWriteReduce failed, ret[%d], rank[%u], step[%u], recvFromRank[%u] "
+                    "sendToRank[%u]",
+                    static_cast<int>(writeReduceRet), myRank_, st.step, recvFromRank, sendToRank),
+                HcclResult::HCCL_E_INTERNAL);
         }
     }
     return HcclResult::HCCL_SUCCESS;

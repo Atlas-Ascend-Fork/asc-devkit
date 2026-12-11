@@ -47,8 +47,9 @@ HcclResult RestoreVarDataAlltoAllV(mc2_ops_hccl::OpParam& param, const mc2_ops_h
     const uint64_t rankSize = resCtx.topoInfo.userRankSize;
     if (param.varMemSize != mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM * rankSize * sizeof(uint64_t)) {
         HCCL_ERROR(
-            "[AicpuStKernelRunner] varMemSize[%llu] invalid for AlltoAllV, rankSize[%llu].", param.varMemSize,
-            rankSize);
+            "[AicpuStKernelRunner] varMemSize[%llu] invalid for AlltoAllV, rankSize[%llu], expected[%llu].",
+            param.varMemSize, rankSize,
+            static_cast<unsigned long long>(mc2_ops_hccl::ALL_TO_ALL_V_VECTOR_NUM * rankSize * sizeof(uint64_t)));
         return HCCL_E_PARA;
     }
     constexpr uint64_t OFFSET_RECV_COUNTS = 1;
@@ -68,8 +69,9 @@ HcclResult RestoreVarDataReduceScatterV(
     const uint64_t rankSize = resCtx.topoInfo.userRankSize;
     if (param.varMemSize != mc2_ops_hccl::REDUCE_SCATTER_V_VECTOR_NUM * rankSize * sizeof(uint64_t)) {
         HCCL_ERROR(
-            "[AicpuStKernelRunner] varMemSize[%llu] invalid for ReduceScatterV, rankSize[%llu].", param.varMemSize,
-            rankSize);
+            "[AicpuStKernelRunner] varMemSize[%llu] invalid for ReduceScatterV, rankSize[%llu], expected[%llu].",
+            param.varMemSize, rankSize,
+            static_cast<unsigned long long>(mc2_ops_hccl::REDUCE_SCATTER_V_VECTOR_NUM * rankSize * sizeof(uint64_t)));
         return HCCL_E_PARA;
     }
     uint64_t* data = reinterpret_cast<uint64_t*>(param.varData);
@@ -84,8 +86,9 @@ HcclResult RestoreVarDataAllGatherV(
     const uint64_t rankSize = resCtx.topoInfo.userRankSize;
     if (param.varMemSize != mc2_ops_hccl::ALL_GATHER_V_VECTOR_NUM * rankSize * sizeof(uint64_t)) {
         HCCL_ERROR(
-            "[AicpuStKernelRunner] varMemSize[%llu] invalid for AllGatherV, rankSize[%llu].", param.varMemSize,
-            rankSize);
+            "[AicpuStKernelRunner] varMemSize[%llu] invalid for AllGatherV, rankSize[%llu], expected[%llu].",
+            param.varMemSize, rankSize,
+            static_cast<unsigned long long>(mc2_ops_hccl::ALL_GATHER_V_VECTOR_NUM * rankSize * sizeof(uint64_t)));
         return HCCL_E_PARA;
     }
     uint64_t* data = reinterpret_cast<uint64_t*>(param.varData);
@@ -145,7 +148,12 @@ HcclResult AicpuStKernelRunner::Run(
     CHK_RET(HcclGetAlgRes(comm, param, executor, topoInfo.get(), resCtxHost, &resCtxSequence, isResourceReused));
     if (isResourceReused) {
         CHK_PTR_NULL(resCtxSequence);
-        CHK_PRT_RET(param.ctxSize == 0U, HCCL_ERROR("[AicpuStKernelRunner] reused ctx size is zero."), HCCL_E_PARA);
+        CHK_PRT_RET(
+            param.ctxSize == 0U,
+            HCCL_ERROR(
+                "[AicpuStKernelRunner] reused ctx size[%llu] is invalid, expected >= 1.",
+                static_cast<unsigned long long>(param.ctxSize)),
+            HCCL_E_PARA);
     }
     // （原 :507-534 HcclDfxRegOpInfo：DFX 桩空实现、无任务图足迹——省略）
 
@@ -168,8 +176,12 @@ HcclResult AicpuStKernelRunner::Run(
     //  对应物（同步模型下发与执行合一），DFX 桩空——由下方 kernel run 内联替代）
 
     // ═══ ③ kernel run 段（收编自 HcclLaunchAicpuKernel 950 路径 kernel_launch.cc:238-389）═══
+    const auto acquireRet = HcommAcquireComm(param.commName);
     CHK_PRT_RET(
-        HcommAcquireComm(param.commName) != 0, HCCL_ERROR("[AicpuStKernelRunner] HcommAcquireComm fail"),
+        acquireRet != 0,
+        HCCL_ERROR(
+            "[AicpuStKernelRunner] HcommAcquireComm failed, ret[%d], commName[%s].", static_cast<int>(acquireRet),
+            param.commName),
         HCCL_E_INTERNAL);
 
     // 反序列化（原 :276-301；省 g_cacheManager 缓存——ST 每用例独立世界，直接反序列化等价）
@@ -182,8 +194,12 @@ HcclResult AicpuStKernelRunner::Run(
     CHK_RET(InitHcommBatchTransferOnThreadSupported(resCtx.isHcommBatchTransferOnThreadSupported));
 
     ThreadHandle thread = resCtx.threads[0];
+    const auto batchStartRet = HcommBatchModeStart(param.algTag);
     CHK_PRT_RET(
-        HcommBatchModeStart(param.algTag) != 0, HCCL_ERROR("[AicpuStKernelRunner] HcommBatchModeStart fail"),
+        batchStartRet != 0,
+        HCCL_ERROR(
+            "[AicpuStKernelRunner] HcommBatchModeStart failed, ret[%d], algTag[%s].", static_cast<int>(batchStartRet),
+            param.algTag),
         HCCL_E_INTERNAL);
     // （原 :333-339 HcommProfilingReportKernelStartTask：DFX 桩空——省略）
 
@@ -212,11 +228,19 @@ HcclResult AicpuStKernelRunner::Run(
     CHK_RET(
         static_cast<HcclResult>(HcommThreadNotifyRecordOnThread(thread, exportedAicpuTsThread, DEFAULT_NOTIFY_IDX)));
     // （原 :378-384 HcommProfilingReportKernelEndTask：DFX 桩空——省略）
+    const auto batchEndRet = HcommBatchModeEnd(param.algTag);
     CHK_PRT_RET(
-        HcommBatchModeEnd(param.algTag) != 0, HCCL_ERROR("[AicpuStKernelRunner] HcommBatchModeEnd fail"),
+        batchEndRet != 0,
+        HCCL_ERROR(
+            "[AicpuStKernelRunner] HcommBatchModeEnd failed, ret[%d], algTag[%s].", static_cast<int>(batchEndRet),
+            param.algTag),
         HCCL_E_INTERNAL);
+    const auto releaseRet = HcommReleaseComm(param.commName);
     CHK_PRT_RET(
-        HcommReleaseComm(param.commName) != 0, HCCL_ERROR("[AicpuStKernelRunner] HcommReleaseComm fail"),
+        releaseRet != 0,
+        HCCL_ERROR(
+            "[AicpuStKernelRunner] HcommReleaseComm failed, ret[%d], commName[%s].", static_cast<int>(releaseRet),
+            param.commName),
         HCCL_E_INTERNAL);
 
     // ═══ ④ host 等待 device 完成（收编自 HcclAicpuKernelEntranceLaunch 尾部 op_common.cc:652-654，handshake 4/4）═══

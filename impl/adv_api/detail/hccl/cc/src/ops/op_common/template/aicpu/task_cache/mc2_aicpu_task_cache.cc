@@ -738,7 +738,7 @@ HcclResult BuildMc2AicpuTaskCachePlan(
     }
     plan.enabled = true;
     HCCL_INFO(
-        "[MC2_TASK_CACHE][Plan] tag[%s], input[%p,%llu], output[%p,%llu].", plan.tag.c_str(), plan.addrs[0],
+        "[MC2_TASK_CACHE][Plan] tag[%s], input[%p,%llu bytes], output[%p,%llu bytes].", plan.tag.c_str(), plan.addrs[0],
         static_cast<unsigned long long>(plan.sizes[0]), plan.addrs[1], static_cast<unsigned long long>(plan.sizes[1]));
     return HCCL_SUCCESS;
 }
@@ -797,7 +797,7 @@ Mc2TaskCacheReserveResult Mc2AicpuTaskCacheManager::TryReserve(void* comm, const
     const bool bytesFull = tag.size() > maxTagBytes_ - std::min(trackedTagBytes_, maxTagBytes_);
     if (countFull || bytesFull) {
         if (!capacityWarningReported_) {
-            HCCL_INFO(
+            HCCL_WARNING(
                 "[MC2_TASK_CACHE][Capacity] bypass new tags, trackedCount[%zu/%zu], trackedBytes[%zu/%zu].",
                 trackedTagCount_, maxTagCount_, trackedTagBytes_, maxTagBytes_);
             capacityWarningReported_ = true;
@@ -854,14 +854,22 @@ HcclResult Mc2AicpuTaskCacheManager::Evict(void* comm)
     }
 
     HcclResult result = HCCL_SUCCESS;
+    size_t failedCount = 0;
+    const std::string* lastFailedTag = nullptr;
     for (const std::string& tag : tags) {
         const HcclResult ret = static_cast<HcclResult>(Mc2HcommAicpuTsTaskCacheClear(tag.c_str()));
         if (ret != HCCL_SUCCESS) {
-            HCCL_ERROR("[MC2_TASK_CACHE][Evict] comm[%p], tag[%s], ret[%d].", comm, tag.c_str(), ret);
+            ++failedCount;
             result = ret;
+            lastFailedTag = &tag;
             continue;
         }
         Unregister(comm, tag);
+    }
+    if (failedCount > 0) {
+        HCCL_ERROR(
+            "[MC2_TASK_CACHE][Evict] failed to clear %zu of %zu tags, comm[%p], lastFailedTag[%s], ret[%d].",
+            failedCount, tags.size(), comm, lastFailedTag->c_str(), static_cast<int>(result));
     }
     return result;
 }

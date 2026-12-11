@@ -35,7 +35,7 @@ static constexpr u32 MAX_RETRY_CNT = 10U;
 
 HcclResult CreateServerList(void* args[], u32 ctxNum, std::vector<AscCommServerInfo>& serverList)
 {
-    CHK_PRT_RET(ctxNum == 0U, HCCL_ERROR("Invalid context number."), HCCL_E_PARA);
+    CHK_PRT_RET(ctxNum == 0U, HCCL_ERROR("Invalid context number %u, expected >= 1.", ctxNum), HCCL_E_PARA);
     std::unordered_map<uintptr_t, size_t> workspaceToServerIdx{};
     for (u32 i = 0U; i < ctxNum; ++i) {
         const HcclApi::OpResCtx* ctx = static_cast<const HcclApi::OpResCtx*>(args[i]);
@@ -61,8 +61,8 @@ HcclResult GetCurrentMsg(AscCommServerInfo& server)
 {
     if (server.retryCnt > 0) {
         CHK_PRT_RET(
-            server.retryCnt > MAX_RETRY_CNT, HCCL_ERROR("Retry count %d exceeds max value.", server.retryCnt),
-            HCCL_E_INTERNAL);
+            server.retryCnt > MAX_RETRY_CNT,
+            HCCL_ERROR("Retry count %u exceeds max value %u.", server.retryCnt, MAX_RETRY_CNT), HCCL_E_INTERNAL);
         HCCL_INFO(
             "Process cache message %s at seq num %u, retry count %u.",
             AicpuKfcUtils::GetMsgSimpleStr(server.msg).c_str(), server.msgPos, server.retryCnt);
@@ -110,7 +110,7 @@ HcclResult InterGroupSyncProcess(std::vector<AscCommServerInfo>& serverList, u32
     CHK_PRT_RET(
         groupId >= serverList.size() || groupId == curGroupIdx || handleId < 0,
         HCCL_ERROR(
-            "Invalid handle id %d or group id %u, current group id %u/%u.", handleId, groupId, curGroupIdx,
+            "Invalid handle id %d or group id %u, current group id %u/%zu.", handleId, groupId, curGroupIdx,
             serverList.size()),
         HCCL_E_PARA);
     HcclResult ret = server.serverIns.InterGroupSync(serverList[groupId].serverIns, handleId);
@@ -165,7 +165,7 @@ HcclResult GroupServerProcess(std::vector<AscCommServerInfo>& serverList, u32 gr
         if (isFinish) {
             server.finishFlag = true;
             ++finishCnt;
-            HCCL_INFO("Group %u is finished, total finished number %u/%u.", groupIdx, finishCnt, serverList.size());
+            HCCL_INFO("Group %u is finished, total finished number %u/%zu.", groupIdx, finishCnt, serverList.size());
         } else {
             ret = server.serverIns.CheckTimeOut(server.msgPos);
             if (ret != HCCL_SUCCESS) {

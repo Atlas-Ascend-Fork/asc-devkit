@@ -32,7 +32,7 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::CalcRes(
     level1ChannelNumPerRank_ = level1Channels.empty() ? 0 : CalcChannelsPerRank(level1Channels);
     channelsPerRank_ = level0ChannelNumPerRank_ + level1ChannelNumPerRank_;
     std::vector<HcclChannelDesc> mergedChannels;
-    HCCL_INFO("level0Channels[%zu]level1Channels[%zu]", level0Channels.size(), level1Channels.size());
+    HCCL_INFO("level0Channels[%zu], level1Channels[%zu]", level0Channels.size(), level1Channels.size());
     mergedChannels.insert(mergedChannels.end(), level0Channels.begin(), level0Channels.end());
     mergedChannels.insert(mergedChannels.end(), level1Channels.begin(), level1Channels.end());
     resourceRequest.channels.push_back(mergedChannels);
@@ -79,7 +79,7 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::CalcDataSplitByPortGroup(
 HcclResult InsTempAllGatherMesh1D1DZAxisDetour::SetchannelsPerRank(
     const std::map<u32, std::vector<ChannelInfo>>& channels)
 {
-    CHK_PRT_RET(channels.empty(), HCCL_ERROR("[SetchannelsPerRank] channels is empty."), HCCL_E_INTERNAL);
+    CHK_PRT_RET(channels.empty(), HCCL_ERROR("[SetchannelsPerRank] channels are empty."), HCCL_E_INTERNAL);
     channelsPerRank_ = CalcChannelsPerRank(channels);
     if (channelsPerRank_ > 1) {
         level0ChannelNumPerRank_ = MESH_CHANNELS_NUM;
@@ -182,13 +182,23 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::ExecuteSendRecvForChannel(
     TxRxChannels sendRecvChannels(linkRemote, linkRemote);
     SendRecvInfo sendRecvInfo(sendRecvChannels, sendRecvSlicesList);
     if (dmaRead) {
+        const HcclResult readRet = SendRecvRead(sendRecvInfo, threads[threadIdx]);
         CHK_PRT_RET(
-            SendRecvRead(sendRecvInfo, threads[threadIdx]),
-            HCCL_ERROR("[InsTempAllGatherMesh1D1DZAxisDetour] RunAllGather Send failed"), HcclResult::HCCL_E_INTERNAL);
+            readRet != HcclResult::HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[InsTempAllGatherMesh1D1DZAxisDetour] RunAllGather SendRecvRead failed, ret[%d], rank[%u], "
+                "peer[%u], threadIdx[%u].",
+                static_cast<int>(readRet), myRank_, linkRemote.remoteRank, threadIdx),
+            HcclResult::HCCL_E_INTERNAL);
     } else {
+        const HcclResult writeRet = SendRecvWrite(sendRecvInfo, threads[threadIdx]);
         CHK_PRT_RET(
-            SendRecvWrite(sendRecvInfo, threads[threadIdx]),
-            HCCL_ERROR("[InsTempAllGatherMesh1D1DZAxisDetour] RunAllGather Send failed"), HcclResult::HCCL_E_INTERNAL);
+            writeRet != HcclResult::HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[InsTempAllGatherMesh1D1DZAxisDetour] RunAllGather SendRecvWrite failed, ret[%d], rank[%u], "
+                "peer[%u], threadIdx[%u].",
+                static_cast<int>(writeRet), myRank_, linkRemote.remoteRank, threadIdx),
+            HcclResult::HCCL_E_INTERNAL);
     }
     return HCCL_SUCCESS;
 }
@@ -200,16 +210,16 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::ProcessSingleChannel(
     u32 connectedRank = mergedChannels[threadIdx].remoteRank;
     const std::vector<ChannelInfo>& curChannels = channels.at(connectedRank);
     channelsPerRank_ = curChannels.size();
-    HCCL_INFO("[RunAllGatherMesh]channelsPerRank_[%u]", channelsPerRank_);
+    HCCL_DEBUG("[RunAllGatherMesh]channelsPerRank_[%u]", channelsPerRank_);
     u32 idx = (channelsPerRank_ == 0) ? 0 : (threadIdx % channelsPerRank_);
     u32 connectedAlgRank = 0;
     CHK_RET(GetAlgRank(connectedRank, subCommRanks_[0], connectedAlgRank));
-    HCCL_INFO(
-        "[InsTempAllGatherMesh1D1DZAxisDetour] RunAllGatherMesh RankIDs[%d], connectedRank[%d], connectedAlgRank[%d].",
+    HCCL_DEBUG(
+        "[InsTempAllGatherMesh1D1DZAxisDetour] RunAllGatherMesh RankIDs[%u], connectedRank[%u], connectedAlgRank[%u].",
         myRank_, connectedRank, connectedAlgRank);
     u64 sliceSize = CalcSliceSizeForChannel(myAlgRank, connectedAlgRank, dmaRead);
     u64 sliceCount = sliceSize / dataTypeSize;
-    HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] sliceCount[%llu]", sliceCount);
+    HCCL_DEBUG("[InsTempAllGatherMesh1D1DZAxisDetour] sliceCount[%llu]", static_cast<unsigned long long>(sliceCount));
     elemCountOut_.clear();
     sizeOut_.clear();
     elemOffset_.clear();
@@ -217,8 +227,8 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::ProcessSingleChannel(
     CHK_PRT_RET(
         threadIdx >= threads.size() || channels.count(connectedRank) == 0 || channels.at(connectedRank).empty(),
         HCCL_ERROR(
-            "[InsTempAllGatherMesh1D1DZAxisDetour][RankID]=%u threadIdx=%u, threads.size=%zu, "
-            "connectedRank=%u, peerChannelCount=%zu",
+            "[InsTempAllGatherMesh1D1DZAxisDetour][RankID]=%u threadIdx[%u] is out of range or peer channels are "
+            "empty, threads.size[%zu], connectedRank[%u], peerChannelCount[%zu]",
             myRank_, threadIdx, threads.size(), connectedRank, curChannels.size()),
         HcclResult::HCCL_E_INTERNAL);
     const ChannelInfo& linkRemote = channels.at(connectedRank)[idx];
@@ -235,6 +245,7 @@ HcclResult InsTempAllGatherMesh1D1DZAxisDetour::LocalDataCopy(const std::vector<
 {
     HCCL_INFO("[InsTempAllGatherMesh1D1DZAxisDetour] LocalDataCopy.");
     if (threads.empty()) {
+        HCCL_ERROR("[InsTempAllGatherMesh1D1DZAxisDetour] LocalDataCopy failed, threads are empty, rank[%u].", myRank_);
         return HcclResult::HCCL_E_INTERNAL;
     }
 

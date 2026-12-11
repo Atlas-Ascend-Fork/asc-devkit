@@ -76,10 +76,14 @@ HcclResult InsTempAllReduceAicpuReduceNHR::KernelRun(
         HCCL_SUCCESS);
 
     CHK_PRT_RET(
-        templateRankSize_ == 0, HCCL_ERROR("[InsTempAllReduceAicpuReduceNHR] rankSize is 0"),
+        templateRankSize_ == 0,
+        HCCL_ERROR("[InsTempAllReduceAicpuReduceNHR] rankSize[%u] is invalid, expected >= 1.", templateRankSize_),
         HcclResult::HCCL_E_INTERNAL);
     CHK_PRT_RET(
-        subCommRanks_.size() == 0, HCCL_ERROR("[InsTempAllReduceAicpuReduceNHR] subCommRanks_ is empty"),
+        subCommRanks_.size() == 0,
+        HCCL_ERROR(
+            "[InsTempAllReduceAicpuReduceNHR] sub comm rank number[%zu] is invalid, expected >= 1.",
+            subCommRanks_.size()),
         HcclResult::HCCL_E_INTERNAL);
 
     thread_ = templateResource.threads.at(0);
@@ -102,7 +106,7 @@ HcclResult InsTempAllReduceAicpuReduceNHR::KernelRun(
 
     const std::map<u32, std::vector<ChannelInfo>>& channels = templateResource.channels;
     HCCL_DEBUG(
-        "[Kernel Run] myRank_[%u], channels.size():%u, channels first[%u]", myRank_, channels.size(),
+        "[Kernel Run] myRank_[%u], channels.size():%zu, channels first[%u]", myRank_, channels.size(),
         channels.begin()->first);
 
     bool isPcieProtocal = IsPcieProtocol(channels); // 判断是否存在pcie链路
@@ -140,16 +144,18 @@ HcclResult InsTempAllReduceAicpuReduceNHR::CalcSlice(u64 chunkSize)
         u64 currChunkSize = std::min<u64>(dataSize - accumOff, chunkSize);
         sliceInfoVec_[rankIdx].emplace_back(SliceInfo{accumOff, currChunkSize});
         HCCL_DEBUG(
-            "[InsTempAllReduceAicpuReduceNHR] rankIdx [%u] CalcSlice accumOff[%llu], currChunkSize[%llu]", rankIdx,
-            accumOff, currChunkSize);
+            "[InsTempAllReduceAicpuReduceNHR] rankIdx [%u] CalcSlice accumOff[%llu bytes], currChunkSize[%llu bytes]",
+            rankIdx, accumOff, currChunkSize);
         accumOff += currChunkSize;
     }
 
+    const auto& lastSlice = sliceInfoVec_[templateRankSize_ - 1][0];
     CHK_PRT_RET(
-        (sliceInfoVec_[templateRankSize_ - 1][0].offset + sliceInfoVec_[templateRankSize_ - 1][0].size != dataSize),
+        (lastSlice.offset + lastSlice.size != dataSize),
         HCCL_ERROR(
-            "[InsTempAllReduceAicpuReduceNHR] chunkSize:[%llu], Rank:[%d], SliceInfo calculation error!", chunkSize,
-            myRank_),
+            "[InsTempAllReduceAicpuReduceNHR] Rank:[%u], chunkSize:[%llu bytes], last slice offset[%llu bytes], "
+            "last slice size[%llu bytes], total data size[%llu bytes], expected offset + size equals total data size.",
+            myRank_, chunkSize, lastSlice.offset, lastSlice.size, dataSize),
         HcclResult::HCCL_E_INTERNAL);
 
     return HcclResult::HCCL_SUCCESS;
@@ -202,13 +208,21 @@ HcclResult InsTempAllReduceAicpuReduceNHR::RunGather(const std::map<u32, std::ve
 
         SendRecvInfo sendRecvInfo(sendRecvChannels, sendRecvSlicesList);
         if (isDmaRead_) {
+            const HcclResult readRet = SendRecvRead(sendRecvInfo, thread_);
             CHK_PRT_RET(
-                SendRecvRead(sendRecvInfo, thread_),
-                HCCL_ERROR("[InsTempAllReduceAicpuReduceNHR] RunGather send/recv failed"), HcclResult::HCCL_E_INTERNAL);
+                readRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceAicpuReduceNHR] RunGather SendRecvRead failed, ret[%d], rank[%u].",
+                    static_cast<int>(readRet), myRank_),
+                HcclResult::HCCL_E_INTERNAL);
         } else {
+            const HcclResult writeRet = SendRecvWrite(sendRecvInfo, thread_);
             CHK_PRT_RET(
-                SendRecvWrite(sendRecvInfo, thread_),
-                HCCL_ERROR("[InsTempAllReduceAicpuReduceNHR] RunGather send/recv failed"), HcclResult::HCCL_E_INTERNAL);
+                writeRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceAicpuReduceNHR] RunGather SendRecvWrite failed, ret[%d], rank[%u].",
+                    static_cast<int>(writeRet), myRank_),
+                HcclResult::HCCL_E_INTERNAL);
         }
     }
 

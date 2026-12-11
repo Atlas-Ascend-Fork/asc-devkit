@@ -142,7 +142,11 @@ HcclResult InsTempAlltoAllVMesh1D::CalcRes(
         HCCL_E_NOT_SUPPORT);
     CHK_PRT_RET(
         subCommRanks_.empty() || templateRankSize_ == 0U,
-        HCCL_ERROR("[InsTempAlltoAllVMesh1D][CalcRes] sub communication ranks are empty."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsTempAlltoAllVMesh1D][CalcRes] sub communication ranks are empty or rank size is 0, "
+            "subCommNum[%zu], rankSize[%u].",
+            subCommRanks_.size(), templateRankSize_),
+        HCCL_E_PARA);
 
     std::vector<HcclChannelDesc> level0Channels;
     CHK_RET(CalcChannelRequestMesh1D(comm, param, topoInfo, subCommRanks_, level0Channels));
@@ -155,7 +159,11 @@ HcclResult InsTempAlltoAllVMesh1D::CalcResByChannelDescs(
 {
     CHK_PRT_RET(
         subCommRanks_.empty() || templateRankSize_ == 0U,
-        HCCL_ERROR("[InsTempAlltoAllVMesh1D][CalcResByChannelDescs] sub communication ranks are empty."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsTempAlltoAllVMesh1D][CalcResByChannelDescs] sub communication ranks are empty or rank size is 0, "
+            "subCommNum[%zu], rankSize[%u].",
+            subCommRanks_.size(), templateRankSize_),
+        HCCL_E_PARA);
     channelsPerRank_ = 1U;
     if (std::string(param.algName) != ALLTOALL_SINGLE_CHANNEL_ALG && templateRankSize_ > 1U) {
         CHK_PRT_RET(
@@ -259,7 +267,10 @@ HcclResult InsTempAlltoAllVMesh1D::SetRuntimeChannelsPerRank(
     const u64 dataTypeSize = DATATYPE_SIZE_TABLE[param.all2AllVDataDes.sendType];
     CHK_PRT_RET(
         dataTypeSize == 0U || templateRankSize_ == 0U,
-        HCCL_ERROR("[InsTempAlltoAllVMesh1D] invalid datatype size or rank size."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsTempAlltoAllVMesh1D] invalid datatype size or rank size, dataTypeSize[%llu], rankSize[%u].",
+            static_cast<unsigned long long>(dataTypeSize), templateRankSize_),
+        HCCL_E_PARA);
     const u64 sendCount = static_cast<const u64*>(param.all2AllVDataDes.sendCounts)[0];
     const bool useMultiChannel = ShouldUseMultiChannelForAlltoAll(sendCount, dataTypeSize, templateRankSize_);
     channelsPerRank_ = useMultiChannel ? allocatedChannelsPerRank : 1U;
@@ -276,7 +287,11 @@ HcclResult InsTempAlltoAllVMesh1D::ValidateKernelInput(
 {
     CHK_PRT_RET(
         subCommRanks_.empty() || templateRankSize_ == 0U,
-        HCCL_ERROR("[InsTempAlltoAllVMesh1D] sub communication ranks are empty."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsTempAlltoAllVMesh1D] sub communication ranks are empty or rank size is 0, subCommNum[%zu], "
+            "rankSize[%u].",
+            subCommRanks_.size(), templateRankSize_),
+        HCCL_E_PARA);
     CHK_PRT_RET(
         templateResource.threads.empty(), HCCL_ERROR("[InsTempAlltoAllVMesh1D] threads are empty."), HCCL_E_PARA);
     CHK_PRT_RET(
@@ -290,7 +305,11 @@ HcclResult InsTempAlltoAllVMesh1D::ValidateKernelInput(
         HCCL_E_PARA);
     const auto rankIter = std::find(subCommRanks_[0].begin(), subCommRanks_[0].end(), myRank_);
     CHK_PRT_RET(
-        rankIter == subCommRanks_[0].end(), HCCL_ERROR("[InsTempAlltoAllVMesh1D] local rank is absent."), HCCL_E_PARA);
+        rankIter == subCommRanks_[0].end(),
+        HCCL_ERROR(
+            "[InsTempAlltoAllVMesh1D] local rank is absent, myRank[%u], rankListSize[%zu].", myRank_,
+            subCommRanks_[0].size()),
+        HCCL_E_PARA);
     const u32 myAlgRank = static_cast<u32>(std::distance(subCommRanks_[0].begin(), rankIter));
     CHK_PRT_RET(
         tempAlgParams.sendCounts[myAlgRank] != tempAlgParams.recvCounts[myAlgRank],

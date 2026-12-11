@@ -108,8 +108,9 @@ HcclResult InsTempAllGatherOmniPipeMesh1D::RunMeshPeer(
         HCCL_ERROR(
             "[InsTempAllGatherOmniPipeMesh1D][RunAllGatherMesh] thread or channel resource is "
             "missing, localRank[%u], remoteRank[%u], threadIdx[%u], threadNum[%zu], "
-            "channelCount[%zu].",
-            myRank_, connectedRank, threadIdx, threads.size(), channels.size()),
+            "peerChannelCount[%zu].",
+            myRank_, connectedRank, threadIdx, threads.size(),
+            channels.count(connectedRank) == 0 ? 0 : channels.at(connectedRank).size()),
         HcclResult::HCCL_E_INTERNAL);
 
     MeshPeerSlices slices;

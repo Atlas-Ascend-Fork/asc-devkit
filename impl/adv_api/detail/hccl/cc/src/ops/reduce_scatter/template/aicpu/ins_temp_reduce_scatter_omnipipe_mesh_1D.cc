@@ -31,7 +31,7 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::CalcRes(
 
     std::vector<HcclChannelDesc> level0Channels;
     CHK_RET(CalcChannelRequestMesh1D(comm, param, topoInfo, subCommRanks_, level0Channels));
-    HCCL_INFO("InsTempReduceScatterOmniPipeMesh1D--CalcRes],level0Channels.size()=[%u]", level0Channels.size());
+    HCCL_INFO("InsTempReduceScatterOmniPipeMesh1D--CalcRes],level0Channels.size()=[%zu]", level0Channels.size());
     resourceRequest.channels.push_back(level0Channels);
     HCCL_WARNING("Resource calculation is temporarily not performed in the template.");
     return HCCL_SUCCESS;
@@ -97,7 +97,9 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::DoLocalCopy(
     if (iter != subCommRanks_[0].end()) {
         rankIdx = std::distance(subCommRanks_[0].begin(), iter);
     } else {
-        HCCL_ERROR("[%s]subCommRanks_ or myRank_ is invalid.", __func__);
+        HCCL_ERROR(
+            "[%s] myRank[%u] is absent from subCommRanks_, rankListSize[%zu].", __func__, myRank_,
+            subCommRanks_[0].size());
         return HCCL_E_INTERNAL;
     }
     (void)rankIdx;
@@ -114,7 +116,10 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::DoLocalCopy(
         srcAddr = tempAlgParams.buffInfo.hcclBuff.addr;
         dstAddr = tempAlgParams.buffInfo.outputPtr;
     } else {
-        HCCL_ERROR("[%s]InputBufferType Error.", __func__);
+        HCCL_ERROR(
+            "[%s] Invalid inBuffType[%u], expected INPUT[%u] or HCCL_BUFFER[%u].", __func__,
+            static_cast<u32>(tempAlgParams.buffInfo.inBuffType), static_cast<u32>(BufferType::INPUT),
+            static_cast<u32>(BufferType::HCCL_BUFFER));
         return HCCL_E_PARA;
     }
     for (u64 i = 0; i < tempAlgParams.repeatNum; ++i) {
@@ -125,9 +130,9 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::DoLocalCopy(
         auto dstSlice = DataSlice(
             dstAddr, tempAlgParams.buffInfo.outBuffBaseOff + i * tempAlgParams.outputSliceStride,
             tempAlgParams.sliceSize, tempAlgParams.count);
-        HCCL_INFO(
-            "myRank[%u], i[%u], srcSlice:%s, dstSlice:%s", myRank_, i, srcSlice.Describe().c_str(),
-            dstSlice.Describe().c_str());
+        HCCL_DEBUG(
+            "myRank[%u], i[%llu], srcSlice:%s, dstSlice:%s", myRank_, static_cast<unsigned long long>(i),
+            srcSlice.Describe().c_str(), dstSlice.Describe().c_str());
         CHK_RET(static_cast<HcclResult>(LocalCopy(threads[0], srcSlice, dstSlice)));
     }
     return HcclResult::HCCL_SUCCESS;
@@ -169,7 +174,10 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::PostReduce(
     if (iter != subCommRanks_[0].end()) {
         rankIdx = std::distance(subCommRanks_[0].begin(), iter);
     } else {
-        HCCL_ERROR("[InsTempReduceScatterOmniPipeMesh1D][RunReduceScatter] subCommRanks_ or myRank_ is invalid.");
+        HCCL_ERROR(
+            "[InsTempReduceScatterOmniPipeMesh1D][PostReduce] myRank[%u] is absent from subCommRanks_, "
+            "rankListSize[%zu].",
+            myRank_, subCommRanks_[0].size());
         return HCCL_E_INTERNAL;
     }
 
@@ -210,13 +218,16 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::RunReduceScatter(
     const std::map<u32, std::vector<ChannelInfo>>& channels, const std::vector<ThreadHandle>& threads,
     const TemplateDataParams& tempAlgParam)
 {
-    HCCL_INFO("MT start to RunReduceScatter, channels.size()=%u", channels.size());
+    HCCL_INFO("MT start to RunReduceScatter, channels.size()=%zu", channels.size());
     u32 myAlgRank = 0;
     auto iter = std::find(subCommRanks_[0].begin(), subCommRanks_[0].end(), myRank_);
     if (iter != subCommRanks_[0].end()) {
         myAlgRank = std::distance(subCommRanks_[0].begin(), iter);
     } else {
-        HCCL_ERROR("[InsTempReduceScatterOmniPipeMesh1D][RunReduceScatter] subCommRanks_ or myRank_ is invalid.");
+        HCCL_ERROR(
+            "[InsTempReduceScatterOmniPipeMesh1D][RunReduceScatter] myRank[%u] is absent from subCommRanks_, "
+            "rankListSize[%zu].",
+            myRank_, subCommRanks_[0].size());
         return HCCL_E_INTERNAL;
     }
     HCCL_DEBUG("MT threadNum_=%u, myAlgRank=%u", threadNum_, myAlgRank);
@@ -270,9 +281,13 @@ HcclResult InsTempReduceScatterOmniPipeMesh1D::RunReduceScatter(
         }
         SendRecvInfo sendRecvInfo{{linkRemote, linkRemote}, {{txSrcSlices, txDstSlices}, {rxSrcSlices, rxDstSlices}}};
 
+        const HcclResult sendRecvRet = SendRecvWrite(sendRecvInfo, threads[queIdx]);
         CHK_PRT_RET(
-            SendRecvWrite(sendRecvInfo, threads[queIdx]),
-            HCCL_ERROR("[InsTempReduceScatterOmniPipeMesh1D] RunReduceScatter Send failed"),
+            sendRecvRet != HcclResult::HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[InsTempReduceScatterOmniPipeMesh1D] RunReduceScatter SendRecvWrite failed, ret[%d], rank[%u], "
+                "remoteRank[%u], queIdx[%u], batchSize[%zu].",
+                static_cast<int>(sendRecvRet), myRank_, remoteRank, queIdx, txSrcSlices.size()),
             HcclResult::HCCL_E_INTERNAL);
     }
     return HcclResult::HCCL_SUCCESS;

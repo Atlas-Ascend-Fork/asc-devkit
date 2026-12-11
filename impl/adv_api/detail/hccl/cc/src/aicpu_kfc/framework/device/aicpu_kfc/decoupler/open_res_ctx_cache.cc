@@ -134,7 +134,10 @@ HcclResult BuildHolder(const mc2_ops_hccl::OpParam& param, mc2_open::OpenResCtxH
         return HCCL_E_PARA;
     }
     if (mutableHolder->threads.empty() || mutableHolder->threads[0] == 0U) {
-        HCCL_ERROR("Invalid open resource ctx threads, threadNum[%zu].", mutableHolder->threads.size());
+        HCCL_ERROR(
+            "Invalid open resource ctx threads, threadNum[%zu] (expected >= 1), mainThread[%llx] (expected non-zero).",
+            mutableHolder->threads.size(),
+            static_cast<unsigned long long>(mutableHolder->threads.empty() ? 0ULL : mutableHolder->threads[0]));
         return HCCL_E_PARA;
     }
     if (mutableHolder->topoInfo.userRankSize == 0U ||

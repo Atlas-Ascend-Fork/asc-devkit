@@ -36,7 +36,9 @@ HcclResult CreateScatter(OpParam* param, ScatterOpInfo* opInfo)
 void GetScatterOpInfo(const void* opInfo, char* outPut, size_t size)
 {
     if (opInfo == nullptr || outPut == nullptr || size == 0U) {
-        HCCL_ERROR("[%s] invalid input: opInfo or outPut is null, or size is zero.", __func__);
+        HCCL_ERROR(
+            "[%s] invalid input: opInfo[%p], outPut[%p], size[%zu], expected non-null pointers and size >= 1.",
+            __func__, opInfo, outPut, size);
         return;
     }
     const ScatterOpInfo* info = reinterpret_cast<const ScatterOpInfo*>(opInfo);

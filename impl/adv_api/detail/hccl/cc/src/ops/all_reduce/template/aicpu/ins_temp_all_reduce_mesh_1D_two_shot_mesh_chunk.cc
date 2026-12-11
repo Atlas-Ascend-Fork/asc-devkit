@@ -53,7 +53,9 @@ HcclResult InsTempAllReduceMesh1DTwoShotMeshChunk::CalcRes(
 HcclResult InsTempAllReduceMesh1DTwoShotMeshChunk::CalcSliceInfoVec(const u64& dataSize, RankSliceInfo& sliceInfoVec)
 {
     CHK_PRT_RET(
-        templateRankSize_ == 0, HCCL_ERROR("[InsTempAllReduceMesh1DTwoShotMeshChunk] rankSize is 0."),
+        templateRankSize_ == 0,
+        HCCL_ERROR(
+            "[InsTempAllReduceMesh1DTwoShotMeshChunk] rankSize[%u] is invalid, expected >= 1.", templateRankSize_),
         HcclResult::HCCL_E_INTERNAL);
     std::vector<SliceInfo> tmp(subCommRanks_.size());
     sliceInfoVec.resize(templateRankSize_, tmp);
@@ -125,7 +127,7 @@ HcclResult InsTempAllReduceMesh1DTwoShotMeshChunk::KernelRun(
     CHK_PRT_RET(
         sliceInfoVec.size() != templateRankSize_,
         HCCL_ERROR(
-            "[InsTempAllReduceMesh1DTwoShotMeshChunk][KernelRun] slice num[%u] is not equal to rank size[%u].",
+            "[InsTempAllReduceMesh1DTwoShotMeshChunk][KernelRun] slice num[%zu] is not equal to rank size[%u].",
             sliceInfoVec.size(), templateRankSize_),
         HcclResult::HCCL_E_INTERNAL);
 
