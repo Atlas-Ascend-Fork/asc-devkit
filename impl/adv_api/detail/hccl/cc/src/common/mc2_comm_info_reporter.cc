@@ -53,6 +53,7 @@ public:
                 return;
             }
             register_ = reinterpret_cast<decltype(register_)>(dlsym(handle_, "MsprofRegisterCallback"));
+            registerType_ = reinterpret_cast<decltype(registerType_)>(dlsym(handle_, "MsprofRegTypeInfo"));
             hash_ = reinterpret_cast<decltype(hash_)>(dlsym(handle_, "MsprofGetHashId"));
             time_ = reinterpret_cast<decltype(time_)>(dlsym(handle_, "MsprofSysCycleTime"));
             report_ = reinterpret_cast<decltype(report_)>(dlsym(handle_, "MsprofReportAdditionalInfo"));
@@ -94,11 +95,29 @@ private:
                 return 0;
             }
             std::vector<uint32_t> devices(command.devIdList, command.devIdList + command.devNums);
-            Get().state_.Switch(devices, command.type == PROF_COMMANDHANDLE_TYPE_START);
+            auto& reporter = Get();
+            const bool start = command.type == PROF_COMMANDHANDLE_TYPE_START;
+            if (start) {
+                reporter.RegisterCommInfoType();
+            }
+            reporter.state_.Switch(devices, start);
         } catch (...) {
             HCCL_WARNING("[ASC_MC2_COMMINFO] profiling callback failed");
         }
         return 0;
+    }
+
+    void RegisterCommInfoType() const
+    {
+        // START can replay cached relations before HCOMM registers its profiling types.
+        if (registerType_ == nullptr) {
+            HCCL_WARNING("[ASC_MC2_COMMINFO] MsprofRegTypeInfo unavailable");
+            return;
+        }
+        const auto ret = registerType_(MSPROF_REPORT_NODE_LEVEL, MSPROF_REPORT_NODE_MC2_COMMINFO_TYPE, "mc2_comm_info");
+        if (ret != 0) {
+            HCCL_WARNING("[ASC_MC2_COMMINFO] MsprofRegTypeInfo failed ret[%d]", ret);
+        }
     }
 
     bool Report(const Mc2CommRelation& relation, size_t offset, size_t count)
@@ -146,6 +165,7 @@ private:
     void* selfHandle_ = nullptr;
     void* handle_ = nullptr;
     decltype(&MsprofRegisterCallback) register_ = nullptr;
+    decltype(&MsprofRegTypeInfo) registerType_ = nullptr;
     decltype(&MsprofGetHashId) hash_ = nullptr;
     decltype(&MsprofSysCycleTime) time_ = nullptr;
     decltype(&MsprofReportAdditionalInfo) report_ = nullptr;
@@ -164,13 +184,24 @@ HcclResult CollectRelation(
     if (!api.dlHcclThreadResGetInfo) {
         return HCCL_E_NOT_SUPPORT;
     }
-    int32_t device = -1;
+    int32_t userDevice = -1;
+    int32_t logicDevice = -1;
     int32_t logicalStream = -1;
     void* stream = nullptr;
-    if (aclrtGetDevice(&device) != ACL_SUCCESS || device < 0) {
+    // Profiler START/STOP commands use runtime logic IDs, including when visible devices are remapped.
+    const aclError deviceRet = aclrtGetDevice(&userDevice);
+    if (deviceRet != ACL_SUCCESS || userDevice < 0) {
+        HCCL_WARNING("[ASC_MC2_COMMINFO] aclrtGetDevice failed ret[%d] userDevice[%d]", deviceRet, userDevice);
         return HCCL_E_RUNTIME;
     }
-    relation.device = static_cast<uint32_t>(device);
+    const aclError logicRet = aclrtGetLogicDevIdByUserDevId(userDevice, &logicDevice);
+    if (logicRet != ACL_SUCCESS || logicDevice < 0) {
+        HCCL_WARNING(
+            "[ASC_MC2_COMMINFO] aclrtGetLogicDevIdByUserDevId failed ret[%d] userDevice[%d] logicDevice[%d]", logicRet,
+            userDevice, logicDevice);
+        return HCCL_E_RUNTIME;
+    }
+    relation.device = static_cast<uint32_t>(logicDevice);
     relation.commName = param.commName;
     CHK_RET(HcclGetRankId(comm, &relation.rank));
     CHK_RET(HcclGetRankSize(comm, &relation.rankSize));
