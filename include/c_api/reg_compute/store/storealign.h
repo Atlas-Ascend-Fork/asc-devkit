@@ -21,7 +21,7 @@
 #define INCLUDE_C_API_REG_COMPUTE_STORE_STOREALIGN_H
 #include "c_api/defs/defs.h"
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || (__NPU_ARCH__ == 9201 && ASC_DEVKIT_VERSION_NUM >= 90300000))
 #include "impl/c_api/reg_base_impl/storealign_intf_impl.h"
 #endif
 
@@ -687,7 +687,7 @@ __simd_callee__ inline void asc_storealign_squeeze_status(__ubuf__ uint32_t* dst
 
 __simd_callee__ inline void asc_storealign_squeeze_status_postupdate(__ubuf__ uint32_t*& dst, int32_t offset);
 
-#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_storealign(__ubuf__ fp8_e6m2_t* dst, vector_fp8_e6m2_t src, vector_bool mask);
 __simd_callee__ inline void asc_storealign(
     __ubuf__ fp8_e6m2_t* dst, vector_fp8_e6m2_t src, int32_t offset, vector_bool mask);
