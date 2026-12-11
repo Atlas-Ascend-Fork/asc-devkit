@@ -34,7 +34,8 @@ __aicore__ inline void VectorPaddingIntrinsicsImpl(
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check dtype in VectorPadding, current api support dtype combination is src and dst both: half / "
-            "int16_t / uint16_t / float / int32_t / uint32_t.");
+            "int16_t / uint16_t / float / int32_t / uint32_t. Current type T: %s",
+            __PRETTY_FUNCTION__);
     });
     ASCENDC_CHECK_VALUE_RANGE(padMode, 0, 2, "padMode", "VectorPadding");
     if constexpr (sizeof(T) == B16_BYTE_SIZE) {

@@ -194,7 +194,7 @@ __aicore__ inline void Gather(
         (SupportType<PrimType, uint8_t, int8_t, half, bfloat16_t, uint16_t, int16_t, float, uint32_t, int32_t>()), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Failed to check dtype in Gather, current api support dtype combination is src and "
+                "Failed to check dtype in Gather, the current API supports dtype combination of src and "
                 "dst both: uint8 / int8 / half / bfloat16_t / uint16_t / int16_t / float / uint32_t / int32_t. "
                 "Current src and dst template type T (PrimType = PrimT<T>): %s",
                 __PRETTY_FUNCTION__);
@@ -269,7 +269,7 @@ __aicore__ inline void GatherDataCopy(
         {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Failed to check dtype in GatherDataCopy, current api support dtype combination is src and "
+                "Failed to check dtype in GatherDataCopy, the current API supports dtype combination of src and "
                 "dst both: uint8_t, int8_t, fp8_e4m3fn_t, half, bfloat16_t, uint16_t, int16_t, float, uint32_t, "
                 "int32_t, int64_t, uint64_t. Current src and dst type T: %s",
                 __PRETTY_FUNCTION__);
