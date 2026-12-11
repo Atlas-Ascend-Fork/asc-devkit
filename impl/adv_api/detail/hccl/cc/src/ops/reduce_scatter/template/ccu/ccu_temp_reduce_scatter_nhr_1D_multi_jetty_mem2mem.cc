@@ -117,8 +117,9 @@ HcclResult CcuTempReduceScatterNhrMultiJettyMem2Mem1D::KernelRun(
         sliceLastJettySize, repeatNum, inputRepeatStride, outputRepeatStride);
 
     HCCL_INFO(
-        "[CcuTempReduceScatterNhrMultiJettyMem2Mem1D::KernelRun] inputAddr[%llx], outputAddr[%llx], sliceSize[%u], "
-        "sliceOneJettySize[%u], repeatNum[%llu], inputRepeatStride[%u], outputRepeatStride[%u]",
+        "[CcuTempReduceScatterNhrMultiJettyMem2Mem1D::KernelRun] inputAddr[%llx], outputAddr[%llx], "
+        "sliceSize[%llu] bytes, sliceOneJettySize[%llu] bytes, repeatNum[%llu], inputRepeatStride[%llu] bytes, "
+        "outputRepeatStride[%llu] bytes",
         inputAddr, outputAddr, sliceSize, sliceOneJettySize, repeatNum, inputRepeatStride, outputRepeatStride);
     if (sliceSize == 0) {
         HCCL_INFO("[CcuTempReduceScatterNhrMultiJettyMem2Mem1D] sliceSize == 0, Template Run Ends.");

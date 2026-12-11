@@ -170,7 +170,7 @@ std::vector<uint64_t> CcuKernelReduceScatterMesh2Die::GeneArgs(const CcuTaskArg&
     auto localReduceGoSize1 = CalGoSize(localRedcueSize1);
 
     HCCL_INFO(
-        "[CcuKernelReduceScatterMesh2Die][GeneArgs] myInput[%llu], myOutput[%llu], myScratch[%llu]"
+        "[CcuKernelReduceScatterMesh2Die][GeneArgs] myInput[%llu], myOutput[%llu], myScratch[%llu], "
         "rmtReduceSliceOffset[%llu], sliceSize[%llu], localRedcueSize0[%llu], localRedcueSize1[%llu], "
         "offsetSliceSize[%llu]",
         myInput, myOutput, myScratch, rmtReduceSliceOffset, sliceSize, localRedcueSize0, localRedcueSize1,

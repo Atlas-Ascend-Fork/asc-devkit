@@ -197,7 +197,11 @@ HcclResult CcuTempReduceScatterNHR1DMem2Mem::KernelRun(
     u32 kernelNum = templateResource.ccuKernels.size();
 
     if (templateDataParams.sliceSize == 0 && templateDataParams.tailSize == 0) {
-        HCCL_INFO("[CcuTempReduceScatterNHR1DMem2Mem] sliceSize is 0, no need to run, return success directly.");
+        HCCL_INFO(
+            "[CcuTempReduceScatterNHR1DMem2Mem] sliceSize[%llu] and tailSize[%llu] are 0, no need to run, return "
+            "success directly.",
+            static_cast<unsigned long long>(templateDataParams.sliceSize),
+            static_cast<unsigned long long>(templateDataParams.tailSize));
         return HCCL_SUCCESS;
     }
     uint64_t die0Size = 0;
@@ -223,12 +227,12 @@ HcclResult CcuTempReduceScatterNHR1DMem2Mem::KernelRun(
     uint64_t outputRepeatStride = templateDataParams.outputRepeatStride;
     uint64_t repeatNumVar = UINT64_MAX - repeatNum;
     HCCL_INFO(
-        "[CcuTempReduceScatterNHR1DMem2Mem] dimSize[%llu], die0Size[%llu], die1Size[%llu],"
-        "die0LastSliceSize[%llu], die1LastSliceSize[%llu], inputAddr[%llu],"
-        "outputAddr[%llu], repeatNum[%llu], inputSliceStride[%llu], outputSliceStride[%llu],"
-        "inputRepeatStride[%llu], outputRepeatStride[%llu]",
-        templateRankSize_, die0Size, die1Size, die0LastSliceSize, die1LastSliceSize, inputAddr, outputAddr, repeatNum,
-        inputSliceStride, outputSliceStride, inputRepeatStride, outputRepeatStride);
+        "[CcuTempReduceScatterNHR1DMem2Mem] dimSize[%llu], die0Size[%llu] bytes, die1Size[%llu] bytes, "
+        "die0LastSliceSize[%llu] bytes, die1LastSliceSize[%llu] bytes, inputAddr[%llu], outputAddr[%llu], "
+        "repeatNum[%llu], inputSliceStride[%llu] bytes, outputSliceStride[%llu] bytes, "
+        "inputRepeatStride[%llu] bytes, outputRepeatStride[%llu] bytes",
+        static_cast<unsigned long long>(templateRankSize_), die0Size, die1Size, die0LastSliceSize, die1LastSliceSize,
+        inputAddr, outputAddr, repeatNum, inputSliceStride, outputSliceStride, inputRepeatStride, outputRepeatStride);
 
     // 前流同步
     if (kernelNum > 1) {

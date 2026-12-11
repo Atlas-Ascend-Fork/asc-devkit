@@ -171,7 +171,9 @@ HcclResult InsReduceScatterConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, Ins
 {
     constexpr u32 minMembers = 2;
     if (algHierarchyInfo_.infos.empty() || algHierarchyInfo_.infos[0].size() < minMembers) {
-        HCCL_ERROR("[%s] algHierarchyInfo_.infos[0] is invalid (empty or size < %u).", __func__, minMembers);
+        HCCL_ERROR(
+            "[%s] algHierarchyInfo_.infos[0] is invalid, size[%zu], expect at least [%u].", __func__,
+            algHierarchyInfo_.infos.empty() ? static_cast<size_t>(0) : algHierarchyInfo_.infos[0].size(), minMembers);
         return HCCL_E_PARA;
     }
     HCCL_INFO("[InsReduceScatterConcurrentExecutor][OrchestrateLoop] Start");

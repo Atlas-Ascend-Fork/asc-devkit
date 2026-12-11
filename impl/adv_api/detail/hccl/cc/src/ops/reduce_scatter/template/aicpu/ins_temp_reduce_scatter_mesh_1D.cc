@@ -76,7 +76,7 @@ HcclResult InsTempReduceScatterMesh1D::KernelRun(
     count_ = tempAlgParams.sliceSize / DATATYPE_SIZE_TABLE[dataType_];
     HCCL_INFO("[InsTempReduceScatterMesh1D] Run Start");
     HCCL_INFO(
-        "[InsTempReduceScatterMesh1D] KernelRun threadNum_[%u], templateResource.threads.size()[%u]", threadNum_,
+        "[InsTempReduceScatterMesh1D] KernelRun threadNum_[%u], templateResource.threads.size()[%zu]", threadNum_,
         templateResource.threads.size());
     if (threadNum_ > 1) {
         std::vector<ThreadHandle> subThreads(templateResource.threads.begin() + 1, templateResource.threads.end());
@@ -241,9 +241,14 @@ HcclResult InsTempReduceScatterMesh1D::RunReduceScatter(
             }
             SendRecvInfo sendRecvInfo{
                 {linkSend, linkRecv}, {{txSrcSlices, txDstSlices}, {rxSrcSlices, rxDstSlices}}, dataType_};
+            HcclResult sendRet = SendRecvBatchWrite(sendRecvInfo, threads[queIdx]);
             CHK_PRT_RET(
-                SendRecvBatchWrite(sendRecvInfo, threads[queIdx]),
-                HCCL_ERROR("[InsTempReduceScatterMesh1D] RunReduceScatter Send failed"), HcclResult::HCCL_E_INTERNAL);
+                sendRet != HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempReduceScatterMesh1D] RunReduceScatter SendRecvBatchWrite failed, myRank[%d], "
+                    "remoteRank[%d], channelIdx[%u], queIdx[%u], ret[%d]",
+                    myRank_, remoteRank, channelIdx, queIdx, static_cast<int>(sendRet)),
+                HcclResult::HCCL_E_INTERNAL);
             queIdx++;
         }
     }

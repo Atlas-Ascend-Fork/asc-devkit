@@ -70,8 +70,17 @@ HcclResult InsV2ReduceScatterSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchest
     strideCount_ = param.DataDes.strideCount;
     dataType_ = param.DataDes.dataType;
     CHK_PRT_RET(
-        static_cast<u32>(dataType_) >= HCCL_DATA_TYPE_RESERVED || DATATYPE_SIZE_TABLE[dataType_] == 0,
-        HCCL_ERROR("Invalid ReduceScatter datatype"), HCCL_E_PARA);
+        static_cast<u32>(dataType_) >= HCCL_DATA_TYPE_RESERVED,
+        HCCL_ERROR(
+            "Invalid ReduceScatter datatype[%d], index out of range [0, %d).", static_cast<int>(dataType_),
+            static_cast<int>(HCCL_DATA_TYPE_RESERVED)),
+        HCCL_E_PARA);
+    CHK_PRT_RET(
+        DATATYPE_SIZE_TABLE[dataType_] == 0,
+        HCCL_ERROR(
+            "Invalid ReduceScatter datatype[%d], unsupported data type or data size is 0.",
+            static_cast<int>(dataType_)),
+        HCCL_E_PARA);
     dataTypeSize_ = DATATYPE_SIZE_TABLE[param.DataDes.dataType];
     CHK_PRT_RET(
         dataCount_ > UINT64_MAX / dataTypeSize_ || strideCount_ > UINT64_MAX / dataTypeSize_,
