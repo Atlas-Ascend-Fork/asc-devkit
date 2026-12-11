@@ -128,7 +128,7 @@ struct MainTileOnlyTiling {
     }
     ```
 
-上述代码片段属于同一个`KernelAdd`类，类中需要声明`__gm__ half *xGm, *yGm, *zGm;`、`uint32_t tileNum, lastTileLength;`和`static constexpr uint32_t mainTileLength = 3200;`。包含头文件`"c_api/asc_simd.h"`，核函数入口前先定义算子类。示例串行复用UB，跨块流水重叠参见[DoubleBuffer场景](../double_buffer_scenario.md)。Host按16个half向上对齐后，须为对齐部分预留GM空间。
+上述代码片段属于同一个`KernelAdd`类，类中需要保存输入、输出数据的GM地址，以及完整分块数量和尾块长度，并将主块长度定义为类内常量。使用时需包含C API头文件，并在核函数入口之前定义算子类。示例串行复用UB，跨块流水重叠参见[DoubleBuffer场景](../double_buffer_scenario.md)。Host按16个half向上对齐后，须为对齐部分预留GM空间。
 
 ## Reg矢量函数实现
 
