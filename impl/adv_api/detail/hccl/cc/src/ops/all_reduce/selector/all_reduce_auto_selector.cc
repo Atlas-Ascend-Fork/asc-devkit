@@ -287,8 +287,8 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpu(
                 }
                 // hccl：< 32M 选 AicpuAllReduceParallelMeshNHR，>= 32M 选 AicpuAllReducePipeLineMeshNHR。
                 // devkit 的 Parallel/PipeLine executor 注册在 TopoMatchPcieMix 上，对应 PCIe 机型实现为
-                // AicpuAllreduceParallelMeshNHRPcie / AicpuAllReducePipeLinePcie。
-                selectAlgName = (dataSize < OMNI_PCIE_AR_DATA_SIZE) ? "AicpuAllreduceParallelMeshNHRPcie" :
+                // AicpuAllReduceParallelMeshNHRPcie / AicpuAllReducePipeLinePcie。
+                selectAlgName = (dataSize < OMNI_PCIE_AR_DATA_SIZE) ? "AicpuAllReduceParallelMeshNHRPcie" :
                                                                       "AicpuAllReducePipeLinePcie";
             }
         } else {

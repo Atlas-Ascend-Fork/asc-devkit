@@ -613,17 +613,17 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
 };
 
 REGISTER_EXECUTOR_BY_TWO_TEMPS(
-    HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherParallelMesh1DNHR, InsV2AllGatherParallelExecutor, TopoMatchMultilevel,
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherParallelMeshNHR, InsV2AllGatherParallelExecutor, TopoMatchMultilevel,
     InsTempAllGatherMesh1D, InsTempAllGatherNHR);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherParallelMesh1DNHR, AlgEngine::AICPU, "parallel[mesh,nhr]", COND_NONE,
-    kInsAllGatherParallelMesh1DNHRPatterns, 0);
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherParallelMeshNHR, AlgEngine::AICPU, "parallel[mesh,nhr]", COND_NONE,
+    kAicpuAllGatherParallelMeshNHRPatterns, 0);
 REGISTER_EXECUTOR_BY_TWO_TEMPS(
-    HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherParallelMesh1DNHRMultiJetty, InsV2AllGatherParallelExecutor,
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherParallelMeshNHRMultiJetty, InsV2AllGatherParallelExecutor,
     TopoMatchUBX, InsTempAllGatherMesh1D, InsTempAllGatherNHR);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherParallelMesh1DNHRMultiJetty, AlgEngine::AICPU,
-    "parallel[mesh,nhr.multi_channel]", COND_NONE, kInsAllGatherParallelMesh1DNHRMultiJettyPatterns, 0);
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherParallelMeshNHRMultiJetty, AlgEngine::AICPU,
+    "parallel[mesh,nhr.multi_channel]", COND_NONE, kAicpuAllGatherParallelMeshNHRMultiJettyPatterns, 0);
 REGISTER_EXECUTOR_BY_TWO_TEMPS(
     HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherParallelMesh1DNHRPcie, InsV2AllGatherParallelExecutor,
     TopoMatchPcieMix, InsTempAllGatherMesh1D, InsTempAllGatherNHR);

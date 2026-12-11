@@ -292,9 +292,9 @@ HcclResult InsV2ReduceScatterSequenceExecutor<AlgTopoMatch, InsAlgTemplate0, Ins
 }
 
 REGISTER_EXECUTOR_BY_TWO_TEMPS(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterSequenceMeshMeshDPU, InsV2ReduceScatterSequenceExecutor,
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, DpuReduceScatterSequenceMeshMesh, InsV2ReduceScatterSequenceExecutor,
     TopoMatchMultilevel, InsTempReduceScatterMesh1D, InsTempReduceScatterMesh1dDpu);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterSequenceMeshMeshDPU, AlgEngine::DPU, "sequence[mesh,mesh]",
-    COND_NONE, kInsReduceScatterSequenceMeshMeshDPUPatterns, 0);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, DpuReduceScatterSequenceMeshMesh, AlgEngine::DPU, "sequence[mesh,mesh]",
+    COND_NONE, kDpuReduceScatterSequenceMeshMeshPatterns, 0);
 } // namespace mc2_ops_hccl

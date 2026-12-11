@@ -303,20 +303,20 @@ TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMesh_LogLevel_Control_2Rank_SingleDie_
 // selector 语义（alltoall_auto_selector.cc SelectMesh1DClosAlgo）：
 // meshNum==closNum 且 rankSize<=4 且 dataSize>512B → CcuSchedAllToAllSoleMeshConcurrent，否则 MultiJetty
 
-TEST_F(CcuStAllToAll, CcuSchedAllToAllMesh1DMultiJetty_4Rank_Mesh1DClos_Fp16_100B)
+TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMeshMultiJetty_4Rank_Mesh1DClos_Fp16_100B)
 {
     // 100B <= BIG_DATA_SIZE_LIMIT(512B)，Concurrent 让位条件不满足 → MultiJetty
     TopoMeta topo = MakeMesh1dClosTopo({0, 1, 2, 3});
     CcuStScenario scenario = MakeScenario(topo, HCCL_DATA_TYPE_FP16, 100);
-    scenario.expectedAlgName = "CcuSchedAllToAllMesh1DMultiJetty";
+    scenario.expectedAlgName = "CcuSchedAllToAllSoleMeshMultiJetty";
     VerifyScenario(scenario);
 }
 
-TEST_F(CcuStAllToAll, CcuSchedAllToAllMesh1DMultiJetty_8Rank_Mesh1DClos_Fp16_64B)
+TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMeshMultiJetty_8Rank_Mesh1DClos_Fp16_64B)
 {
     // rankSize=8 > CONCURRENT_RANK_LIMIT(4)，Concurrent 让位条件必然不满足 → MultiJetty
     TopoMeta topo = MakeMesh1dClosTopo({0, 1, 2, 3, 4, 5, 6, 7});
     CcuStScenario scenario = MakeScenario(topo, HCCL_DATA_TYPE_FP16, 64);
-    scenario.expectedAlgName = "CcuSchedAllToAllMesh1DMultiJetty";
+    scenario.expectedAlgName = "CcuSchedAllToAllSoleMeshMultiJetty";
     VerifyScenario(scenario);
 }

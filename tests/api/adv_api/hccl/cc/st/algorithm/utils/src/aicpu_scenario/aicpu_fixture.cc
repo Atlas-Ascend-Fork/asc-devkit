@@ -95,7 +95,7 @@ Mc2CcTilingInner AicpuStFixture::BuildTiling(HcclCMDType opType, HcclDataType da
 // 不支持域的两个子情形（原因不同，报错文案区分）：
 //  1) 64bit 类型：产品支持该组合，但直算越出 ST 假地址仿真边界（SIGSEGV）——需真机验证；
 //  2) PROD + 常规类型：产品 selector 与执行能力错配——selector 照选算法（如
-//     InsReduceScatterMesh1D），但 AicpuReduce 仅支持 INT64/UINT64/FP64，
+//     AicpuReduceScatterSoleMesh），但 AicpuReduce 仅支持 INT64/UINT64/FP64，
 //     执行报 DataType not support（真机同样报错，属产品缺陷，需上游修）。
 //
 // 守卫在 VerifyScenario 入口（rank 线程启动前）显式拒绝并给出完整原因——优于

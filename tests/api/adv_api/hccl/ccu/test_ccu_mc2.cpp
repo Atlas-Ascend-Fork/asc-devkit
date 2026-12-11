@@ -70,7 +70,8 @@ REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLGATHER, CcuSchedAllGatherSoleMesh, AlgEngine::CCU, "sole[mesh]", COND_NONE, kTestPatterns,
     0);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherMesh1D, AlgEngine::AICPU, "sole[mesh]", COND_NONE, kTestPatterns, 0);
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherSoleMesh, AlgEngine::AICPU, "sole[mesh]", COND_NONE, kTestPatterns,
+    0);
 REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLREDUCE, CcuSchedAllReduceSoleMesh, AlgEngine::CCU, "sole[mesh]", COND_NONE, kTestPatterns,
     0);
@@ -116,7 +117,7 @@ static const HcclResult g_queryTagAllGatherLongExternal = CollAlgExecRegistryV2:
 static const HcclResult g_queryTagAllGatherLenGated = CollAlgExecRegistryV2::Instance().Register(
     HcclCMDType::HCCL_CMD_ALLGATHER, "CcuSchedAllGatherLenGated", QueryTagOnlyCreator);
 static const HcclResult g_queryTagAllGatherAicpu = CollAlgExecRegistryV2::Instance().Register(
-    HcclCMDType::HCCL_CMD_ALLGATHER, "InsAllGatherMesh1D", QueryTagOnlyCreator);
+    HcclCMDType::HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleMesh", QueryTagOnlyCreator);
 static const HcclResult g_queryTagAllGatherNoMeta = CollAlgExecRegistryV2::Instance().Register(
     HcclCMDType::HCCL_CMD_ALLGATHER, "CcuSchedAgExecutorOnly", QueryTagOnlyCreator);
 
@@ -191,14 +192,14 @@ static const TopoPattern kRsMatrixAicpuReduceNhrPatterns[] = {
     TopoPattern().SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
 };
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterParallelMesh1DNHR, AlgEngine::AICPU, "parallel[mesh,nhr]",
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterParallelMeshNHR, AlgEngine::AICPU, "parallel[mesh,nhr]",
     COND_NONE, kRsMatrixParallelPatterns, 0);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterNHR, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleNHR, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
     kRsMatrixNhrPatterns, 0);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterAicpuReduceNHR, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
-    kRsMatrixAicpuReduceNhrPatterns, 0);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleNHRAicpuReduce, AlgEngine::AICPU, "sole[nhr]",
+    COND_NONE, kRsMatrixAicpuReduceNhrPatterns, 0);
 
 // RS·CCU 查询面：既有 (RS, sole[mesh]) 全 Any meta 供 resolver/GateB 不可改挂掩码 →
 // 摘除其查询 tag，由 query 专用名承载（外部名同产品）；sole[nhr] 两层支无 INT8 门只挂引擎门。
@@ -224,11 +225,11 @@ REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CcuSchedReduceScatterSoleNHRTwoLevel, AlgEngine::CCU, "sole[nhr]", COND_NONE,
     kRsCcuTwoLevelPatterns, 0);
 static const HcclResult g_queryTagRsParallel = CollAlgExecRegistryV2::Instance().Register(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "InsReduceScatterParallelMesh1DNHR", QueryTagOnlyCreator);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "AicpuReduceScatterParallelMeshNHR", QueryTagOnlyCreator);
 static const HcclResult g_queryTagRsNhr = CollAlgExecRegistryV2::Instance().Register(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "InsReduceScatterNHR", QueryTagOnlyCreator);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "AicpuReduceScatterSoleNHR", QueryTagOnlyCreator);
 static const HcclResult g_queryTagRsAicpuReduceNhr = CollAlgExecRegistryV2::Instance().Register(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "InsReduceScatterAicpuReduceNHR", QueryTagOnlyCreator);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "AicpuReduceScatterSoleNHRAicpuReduce", QueryTagOnlyCreator);
 static const HcclResult g_queryTagRsCcuSoleMeshInt8 = CollAlgExecRegistryV2::Instance().Register(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "CcuSchedReduceScatterSoleMeshInt8Gate", QueryTagOnlyCreator);
 static const HcclResult g_queryTagRsCcuMultiLinkInt8 = CollAlgExecRegistryV2::Instance().Register(
@@ -260,22 +261,22 @@ static const HcclResult g_queryTagA2aSingleChannel = CollAlgExecRegistryV2::Inst
 
 // AG 查询 E2E 镜像注册：产品 AG 全族 pattern 无 dtype/op 掩码（all_gather_alg_patterns.h 零
 // 掩码调用），镜面按全 Any 简化——不变性用例只消费"无门"这一事实。取 3 个代表名（连同既有
-// InsAllGatherMesh1D 行构成 4 外部名）。产品 AG 掩码若加门须同步本镜面。
+// AicpuAllGatherSoleMesh 行构成 4 外部名）。产品 AG 掩码若加门须同步本镜面。
 REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherSoleNHRMultiLink, AlgEngine::AICPU, "sole[nhr.multi_channel]",
     COND_NONE, kTestPatterns, 0);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherParallelMesh1DNHR, AlgEngine::AICPU, "parallel[mesh,nhr]", COND_NONE,
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherParallelMeshNHR, AlgEngine::AICPU, "parallel[mesh,nhr]", COND_NONE,
     kTestPatterns, 0);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshNHR, AlgEngine::AICPU, "concur[mesh,nhr]", COND_NONE,
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshMesh, AlgEngine::AICPU, "concur[mesh,nhr]", COND_NONE,
     kTestPatterns, 0);
 static const HcclResult g_queryTagAgSoleNhrMultiLink = CollAlgExecRegistryV2::Instance().Register(
     HcclCMDType::HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleNHRMultiLink", QueryTagOnlyCreator);
 static const HcclResult g_queryTagAgParallelMeshNhr = CollAlgExecRegistryV2::Instance().Register(
-    HcclCMDType::HCCL_CMD_ALLGATHER, "InsAllGatherParallelMesh1DNHR", QueryTagOnlyCreator);
+    HcclCMDType::HCCL_CMD_ALLGATHER, "AicpuAllGatherParallelMeshNHR", QueryTagOnlyCreator);
 static const HcclResult g_queryTagAgConcurMeshNhr = CollAlgExecRegistryV2::Instance().Register(
-    HcclCMDType::HCCL_CMD_ALLGATHER, "AicpuAllGatherConcurMeshNHR", QueryTagOnlyCreator);
+    HcclCMDType::HCCL_CMD_ALLGATHER, "AicpuAllGatherConcurMeshMesh", QueryTagOnlyCreator);
 
 // 静态注册自检（fixture 前置校验）：tag 落库失败（如重名）会静默产生空名单，
 // 后续断言随之失去意义，消费名单的用例统一先经此 helper 校验一次
@@ -908,7 +909,7 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
     EXPECT_EQ(
         algorithmMap.at("CcuSchedReduceScatterSoleNHRMultiLink"), AlgorithmType::CcuSchedReduceScatterSoleNHRMultiLink);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllToAllSoleMesh"), AlgorithmType::CcuSchedAllToAllSoleMesh);
-    EXPECT_EQ(algorithmMap.at("CcuSchedAllToAllMesh1DMultiJetty"), AlgorithmType::CcuSchedAllToAllMesh1DMultiJetty);
+    EXPECT_EQ(algorithmMap.at("CcuSchedAllToAllSoleMeshMultiJetty"), AlgorithmType::CcuSchedAllToAllSoleMeshMultiJetty);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllToAllVSoleMesh"), AlgorithmType::CcuSchedAllToAllVSoleMesh);
     EXPECT_EQ(
         algorithmMap.at("CcuSchedAllToAllVSoleMeshMultiJetty"), AlgorithmType::CcuSchedAllToAllVSoleMeshMultiJetty);
@@ -948,7 +949,7 @@ TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMesh), 150U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMesh), 151U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSoleMesh), 153U);
-    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllMesh1DMultiJetty), 157U);
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshMultiJetty), 157U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleNHRMultiLink), 154U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshConcurrent), 155U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterConcurMeshNHRMultiLink), 156U);
@@ -1164,8 +1165,8 @@ TEST_F(CcuMc2TestSuite, GetOpParam_ExternalNameResourceFallbackToSelector)
     tiling.reduceType = HCCL_REDUCE_SUM;
     strcpy(tiling.algConfig, "sole[mesh]");
 
-    // 仅定名算法（夹具 AICPU 行 InsAllGatherMesh1D）资源不足；回退算法资源正常
-    mc2_ops_hccl::g_stubCcuAlgResUnavailableName = "InsAllGatherMesh1D";
+    // 仅定名算法（夹具 AICPU 行 AicpuAllGatherSoleMesh）资源不足；回退算法资源正常
+    mc2_ops_hccl::g_stubCcuAlgResUnavailableName = "AicpuAllGatherSoleMesh";
     mc2_ops_hccl::g_stubSelectorAlgName = "AicpuAllGatherSoleNHR";
 
     OpParam opParam{};
@@ -2136,7 +2137,7 @@ TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_ListSemantics)
     ASSERT_NE(ccArgsAicpu, nullptr);
     const std::vector<std::string> aicpuList = QueryAndParseAlgList(comm_, allGatherType, ccArgsAicpu);
     const std::set<std::string> aicpuUniq(aicpuList.begin(), aicpuList.end());
-    EXPECT_EQ(aicpuUniq.count("sole[mesh]"), 1U); // AICPU 侧 InsAllGatherMesh1D 的外部名
+    EXPECT_EQ(aicpuUniq.count("sole[mesh]"), 1U); // AICPU 侧 AicpuAllGatherSoleMesh 的外部名
 
     // RS + AICPU_TS：RS 矩阵镜面注册后名单 = 普通多层形态两名（parallel[mesh,nhr] + 裸名 NHR
     // 的 sole[nhr]；默认 FP16+SUM 下特殊专属拆支不命中）——旧"该 cmd 只有 CCU 注册名 → 空"的
@@ -2449,7 +2450,7 @@ TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_AgMaskAllZeroInvariance)
     void* ccArgs = CreateMc2CcArgs(static_cast<uint8_t>(OpExecuteConfig::AICPU_TS), nullptr);
     ASSERT_NE(ccArgs, nullptr);
 
-    // 默认 (FP16,SUM)：AG AICPU 侧全部可用名（含既有 InsAllGatherMesh1D 镜面行共 4 外部名）
+    // 默认 (FP16,SUM)：AG AICPU 侧全部可用名（含既有 AicpuAllGatherSoleMesh 镜面行共 4 外部名）
     std::vector<std::string> list = QueryAndParseAlgList(comm_, agType, ccArgs);
     const std::set<std::string> expected{
         "sole[mesh]", "sole[nhr.multi_channel]", "parallel[mesh,nhr]", "concur[mesh,nhr]"};

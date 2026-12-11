@@ -18,7 +18,7 @@ namespace mc2_ops_hccl {
 InsTempAllGatherMesh1D::InsTempAllGatherMesh1D(
     const OpParam& param, const u32 rankId, const std::vector<std::vector<u32>>& subCommRanks)
     : InsAlgTemplateBase(param, rankId, subCommRanks),
-      isConcurrent_(std::string(param.algName) == "AicpuAllGatherConcurMeshNHR")
+      isConcurrent_(std::string(param.algName) == "AicpuAllGatherConcurMeshMesh")
 {}
 InsTempAllGatherMesh1D::~InsTempAllGatherMesh1D() {}
 

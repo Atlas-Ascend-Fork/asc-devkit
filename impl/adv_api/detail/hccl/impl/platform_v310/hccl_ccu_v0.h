@@ -314,7 +314,7 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
             CcuPrepareForAllReduceM2M(&handleParamGM_[handleId]);
         }
     } else if (handleParamGM_[handleId].commType.prepareType == HcclCMDType::HCCL_CMD_ALLTOALL) {
-        if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllMesh1DMultiJetty)) {
+        if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshMultiJetty)) {
             ccuUsedXnNum_ = KFC_A2A_MJ_PARAM_NUM;
             CcuPrepareForAllToAllMultiJetty(&handleParamGM_[handleId]);
         } else if (missionNum == KFC_MAX_MISSION_NUM) {

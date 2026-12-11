@@ -966,20 +966,20 @@ TEST_F(MeshChunkTest, NhrMigrationPreservesDefaultSelectionAndFallbacks)
     topo.topLevelUboe = false;
     topo.Level1Nhr = true;
     ASSERT_EQ(base.SelectAicpuAlgo(&topo, param, {}, name), SelectorStatus::MATCH);
-    EXPECT_EQ(name, "InsReduceScatterNHR");
+    EXPECT_EQ(name, "AicpuReduceScatterSoleNHR");
     topo.Level1Nhr = false;
     topo.netLayerDetails.localNetInsSizeOfLayer[0] = 1;
     ASSERT_EQ(base.SelectAicpuAlgo(&topo, param, {}, name), SelectorStatus::MATCH);
-    EXPECT_EQ(name, "InsReduceScatterNHR");
+    EXPECT_EQ(name, "AicpuReduceScatterSoleNHR");
     for (auto dtype : {HCCL_DATA_TYPE_INT64, HCCL_DATA_TYPE_UINT64, HCCL_DATA_TYPE_FP64}) {
         param.DataDes.dataType = dtype;
         ASSERT_EQ(base.SelectAicpuAlgo(&topo, param, {}, name), SelectorStatus::MATCH);
-        EXPECT_EQ(name, "InsReduceScatterAicpuReduceNHR");
+        EXPECT_EQ(name, "AicpuReduceScatterSoleNHRAicpuReduce");
     }
     param.DataDes.dataType = HCCL_DATA_TYPE_FP32;
     param.reduceType = HCCL_REDUCE_PROD;
     ASSERT_EQ(base.SelectAicpuAlgo(&topo, param, {}, name), SelectorStatus::MATCH);
-    EXPECT_EQ(name, "InsReduceScatterAicpuReduceNHR");
+    EXPECT_EQ(name, "AicpuReduceScatterSoleNHRAicpuReduce");
 }
 
 // 对齐 hccl 后的选路闭环：已迁移名精确命中，未迁移算法（SoleMeshConcur / PipeLineMeshNHR UBX 变体）NOT_MATCH。
@@ -1007,10 +1007,10 @@ TEST_F(MeshChunkTest, SelectorAlignsWithHcclAndErrorsOnUnmigratedAlgo)
     twoLevelNet.userRankSize = 2;
     param.DataDes.count = 1024 * 1024; // FP32 4MB
     EXPECT_EQ(base.SelectAicpuAlgo(&twoLevelNet, param, {}, name), SelectorStatus::NOT_MATCH);
-    // 2P 小数据仍走 InsReduceScatterMesh1D（ratio=16，4KB*16 < 16MB）
+    // 2P 小数据仍走 AicpuReduceScatterSoleMesh（ratio=16，4KB*16 < 16MB）
     param.DataDes.count = 1024;
     EXPECT_EQ(base.SelectAicpuAlgo(&twoLevelNet, param, {}, name), SelectorStatus::MATCH);
-    EXPECT_EQ(name, "InsReduceScatterMesh1D");
+    EXPECT_EQ(name, "AicpuReduceScatterSoleMesh");
 
     // 512 rank、perRank 4MB（total 2GB > 1536MB 且 ratio 折算未超 16MB）：对齐 hccl 选 SoleMeshChunk
     twoLevelNet.userRankSize = 512;
@@ -1035,10 +1035,10 @@ TEST_F(MeshChunkTest, SelectorAlignsWithHcclAndErrorsOnUnmigratedAlgo)
     // 对称内存 + >=16MB：hccl 选 PipeLineMeshNHR（UBX 变体），未迁移 → NOT_MATCH
     param.supportSymmetricMemory = true;
     EXPECT_EQ(base.SelectAicpuAlgo(&ubx, param, {}, name), SelectorStatus::NOT_MATCH);
-    // 非对称内存大数据：对齐 hccl MultiJetty 映射 → AicpuReduceScatterParallelMeshNHRUBX
+    // 非对称内存大数据：对齐 hccl MultiJetty 映射 → AicpuReduceScatterParallelMeshNHRMultiJetty
     param.supportSymmetricMemory = false;
     EXPECT_EQ(base.SelectAicpuAlgo(&ubx, param, {}, name), SelectorStatus::MATCH);
-    EXPECT_EQ(name, "AicpuReduceScatterParallelMeshNHRUBX");
+    EXPECT_EQ(name, "AicpuReduceScatterParallelMeshNHRMultiJetty");
 
     // 多层 mesh（topoLevelNums=2，level0 实例数>1）：序列阈值对齐 hccl 4GB
     TopoInfoWithNetLayerDetails multiMesh = twoLevelNet;
@@ -1047,16 +1047,16 @@ TEST_F(MeshChunkTest, SelectorAlignsWithHcclAndErrorsOnUnmigratedAlgo)
     // perRank 384MB，total 6GB > 4GB → Sequence
     param.DataDes.count = 96ULL * 1024 * 1024;
     EXPECT_EQ(base.SelectAicpuAlgo(&multiMesh, param, {}, name), SelectorStatus::MATCH);
-    EXPECT_EQ(name, "InsReduceScatterSequenceMesh1DNhr");
+    EXPECT_EQ(name, "AicpuReduceScatterSequenceMeshConcurNHR");
     // perRank 256MB，total 恰 4GB（不超过）→ Parallel
     param.DataDes.count = 64ULL * 1024 * 1024;
     EXPECT_EQ(base.SelectAicpuAlgo(&multiMesh, param, {}, name), SelectorStatus::MATCH);
-    EXPECT_EQ(name, "InsReduceScatterParallelMesh1DNHR");
+    EXPECT_EQ(name, "AicpuReduceScatterParallelMeshNHR");
     // 256P 前置分支：perRank 20MB、total 5GB > 4GB，仍直接选 Parallel（hccl 256P+1GB 分支）
     multiMesh.userRankSize = 256;
     param.DataDes.count = 5ULL * 1024 * 1024;
     EXPECT_EQ(base.SelectAicpuAlgo(&multiMesh, param, {}, name), SelectorStatus::MATCH);
-    EXPECT_EQ(name, "InsReduceScatterParallelMesh1DNHR");
+    EXPECT_EQ(name, "AicpuReduceScatterParallelMeshNHR");
 }
 
 namespace {
@@ -1233,7 +1233,7 @@ TEST_F(MeshChunkTest, NhrMultiLinkKfcDispatchHonorsRepeatsAndExplicitOrDefaultRa
 
 TEST_F(MeshChunkTest, NhrDefaultAndMigratedNamesResolveThroughKfcDispatch)
 {
-    for (const char* algName : {"InsReduceScatterNHR", "AicpuReduceScatterSoleNHRMultiLink"}) {
+    for (const char* algName : {"AicpuReduceScatterSoleNHR", "AicpuReduceScatterSoleNHRMultiLink"}) {
         SCOPED_TRACE(algName);
         EXPECT_TRUE(CollAlgExecRegistryV2::Instance().IsRegistered(HCCL_CMD_REDUCE_SCATTER, algName));
         EXPECT_FALSE(CollAlgExecRegistryV2::Instance().IsRegistered(HCCL_CMD_ALLGATHER, algName));

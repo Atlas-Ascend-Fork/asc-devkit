@@ -512,7 +512,7 @@ TopoInfoWithNetLayerDetails MakeBareRankTopo(u32 rankSize)
 // 多层链（RS :433 Level1Nhr → :436 Level0Nhr → :439/:460 实例数；AG :262 → :265 → :267）。
 // 凡 level0Inst.cmp != ANY 的条目所镜像的 selector 路径，必已以 Level1Nhr==false 与
 // Level0Nhr==false 通过两道门，条目须如实记录双 Tri::No。缺省 Any（Tri 默认）在 Level0Nhr=
-// true 时条目仍可命中，而 selector 已在 :436/:265 改选 InsReduceScatterNHR /
+// true 时条目仍可命中，而 selector 已在 :436/:265 改选 AicpuReduceScatterSoleNHR /
 // AicpuAllGatherSoleNHR——模式面多报（onlyInPattern 假阳性），正是 fb9930fa3a 勘误补回
 // 65 条 level0Nhr=No 的病灶；本断言把该类错误从"矩阵向量恰好路过才暴露"升级为全量静态可检
 void ExpectInstEntsBelowBothNhrGates(const TopoPattern* pats, size_t count, const char* what)
@@ -563,7 +563,7 @@ void ExpectNoInstConstraint(const TopoPattern* pats, size_t count, const char* w
 } // namespace
 
 // 形状 A：两层 Mesh Level1Nhr，rank32——Level1Nhr 早返回族；AICPU 双 dtype 覆盖
-// RS/AR 的 special 分支（InsReduceScatterAicpuReduceNHR / AicpuAllReduceSoleNHRAicpuReduce）
+// RS/AR 的 special 分支（AicpuReduceScatterSoleNHRAicpuReduce / AicpuAllReduceSoleNHRAicpuReduce）
 TEST(PatternDifferential, ShapeA_TwoLevelMeshLevel1Nhr)
 {
     const TopoInfoWithNetLayerDetails topo = MakeTwoLevelMeshTopo(32U, true, 8U);
@@ -796,7 +796,7 @@ TEST(PatternDifferential, RankSizeBoundaryScanTwoLevelMesh)
 
 // [0]==0 形状（退化实例卡数）：RS 多层 MESH_1D 的 [0]==0 落 selector 最终 else NOT_MATCH
 // （:465-468），普通点（FP32+SUM）空集；特殊点（INT64+SUM）在多层第一支改选 AicpuReduceNHR，
-// 恰只剩该名——Mesh 分档条目的 GT 例外（spec §7.1 规则 2）使 NHR 分档（InsReduceScatterNHR
+// 恰只剩该名——Mesh 分档条目的 GT 例外（spec §7.1 规则 2）使 NHR 分档（AicpuReduceScatterSoleNHR
 // 的 Mesh 档、ParallelMesh1DNHR、SequenceMesh1DNhr）不进命中集，显式断言钉死。AG 多层无 GT
 // 例外（NE 忠实）：[0]==0 与 [0]>1 命中集完全一致（AICPU 的 NE 1 条目、CCU 的 NE 1 条目、
 // DPU 的不读实例数条目三面齐证）。RS+CCU 的 [0]==0 不测：SoleNHR 的 else 支（:263-266）
@@ -808,14 +808,14 @@ TEST(PatternDifferential, ZeroInstNumDegenerateShapes)
     const std::set<std::string> rsHits = PatternMatches(
         HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::AICPU, mesh00, k4MB, HCCL_DATA_TYPE_FP32,
         HcclReduceOp::HCCL_REDUCE_SUM);
-    EXPECT_EQ(rsHits.count("InsReduceScatterNHR"), 0U) << "NHR 分档（GT 例外）不得命中 [0]==0";
-    EXPECT_EQ(rsHits.count("InsReduceScatterParallelMesh1DNHR"), 0U);
-    EXPECT_EQ(rsHits.count("InsReduceScatterSequenceMesh1DNhr"), 0U);
+    EXPECT_EQ(rsHits.count("AicpuReduceScatterSoleNHR"), 0U) << "NHR 分档（GT 例外）不得命中 [0]==0";
+    EXPECT_EQ(rsHits.count("AicpuReduceScatterParallelMeshNHR"), 0U);
+    EXPECT_EQ(rsHits.count("AicpuReduceScatterSequenceMeshConcurNHR"), 0U);
     EXPECT_TRUE(rsHits.empty()) << "普通点 [0]==0 须空集（selector 最终 else NOT_MATCH）";
     const std::set<std::string> rsHitsSpecial = PatternMatches(
         HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::AICPU, mesh00, k4MB, HCCL_DATA_TYPE_INT64,
         HcclReduceOp::HCCL_REDUCE_SUM);
-    EXPECT_EQ(rsHitsSpecial.count("InsReduceScatterAicpuReduceNHR"), 1U) << "特殊点唯一存活面是 64bit 拆支";
+    EXPECT_EQ(rsHitsSpecial.count("AicpuReduceScatterSoleNHRAicpuReduce"), 1U) << "特殊点唯一存活面是 64bit 拆支";
 
     const TopoInfoWithNetLayerDetails mesh08 = MakeTwoLevelMeshTopo(32U, false, 8U);
     const std::set<std::string> hits00 = PatternMatches(
@@ -961,7 +961,7 @@ TEST(PatternDifferential, MultiLevelClosExcludeEFPaths)
 //   立断言 level1Nhr 单 No：RS CCU 5 数组、AG CCU 4 数组、AR 全 10 数组（三链无 Level0Nhr
 //     读点，实例数读点只由 Level1Nhr 把守）；
 //   立断言 禁止 level0Inst：A2A 13 数组 + RS DPU + RS UBX/PCIE 4 数组（链从不读实例数）；
-//   不立断言：AG DPU（kInsAllGatherMeshNhrDPUPatterns）——SelectDPUAlgo :358 读 [0]==1 前无
+//   不立断言：AG DPU（kDpuAllGatherSequenceMeshNHRPatterns）——SelectDPUAlgo :358 读 [0]==1 前无
 //     任何 Nhr 门，EQ 条目合法且不带 level0Nhr 是链序的忠实镜像，强加 level0Nhr=No 断言反而
 //     与链不符（该链的实例数读点不经 Nhr 门，属"从无门可漏写"形态）。
 TEST(PatternDifferential, ChainOrderInvariants)
@@ -969,29 +969,29 @@ TEST(PatternDifferential, ChainOrderInvariants)
     // New AR metadata is forced eligibility: it deliberately has no normal-priority instance gate.
     NO_INST_CONSTRAINT(kAicpuAllReduceSoleNHRMultiLinkPatterns);
     // RS AICPU（reduce_scatter_auto_selector.cc :433 → :436 → :439/:460）
-    INST_BELOW_BOTH_NHR_GATES(kInsReduceScatterNHRPatterns);
-    INST_BELOW_BOTH_NHR_GATES(kInsReduceScatterParallelMesh1DNHRPatterns);
-    INST_BELOW_BOTH_NHR_GATES(kInsReduceScatterSequenceMesh1DNhrPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuReduceScatterSoleNHRPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuReduceScatterParallelMeshNHRPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuReduceScatterSequenceMeshConcurNHRPatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuReduceScatterSoleNHRMultiLinkPatterns);
-    INST_BELOW_BOTH_NHR_GATES(kInsReduceScatterMesh1DPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuReduceScatterSoleMeshPatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuReduceScatterSoleMeshChunkPatterns);
-    INST_BELOW_BOTH_NHR_GATES(kInsReduceScatterAicpuReduceNHRPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuReduceScatterSoleNHRAicpuReducePatterns);
     // RS AICPU·UBX/PCIE 四数组（并入禁实例数档）：镜像链 SelectMeshAlgoAicpuForMesh1DClos
     // （:580-:621 单层路径，grep 无 localNetInsSizeOfLayer 读点——从无门可漏写形态），当前
     // 条目均无 level0Inst 子句，并入防未来新条目误加（A2A 同款先例）
     NO_INST_CONSTRAINT(kAicpuReduceScatterConcurMeshNHRPatterns);
-    NO_INST_CONSTRAINT(kAicpuReduceScatterParallelMeshNHRUBXPatterns);
+    NO_INST_CONSTRAINT(kAicpuReduceScatterParallelMeshNHRMultiJettyPatterns);
     NO_INST_CONSTRAINT(kInsReduceScatterParallelMesh1DNHRPciePatterns);
     NO_INST_CONSTRAINT(kAicpuReduceScatterPipeLinePciePatterns);
     // AG AICPU（all_gather_auto_selector.cc :262 → :265 → :267）；单层数组现无 level0Inst 条目，
     // 断言对它们为空转，留作未来补条目的门禁
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherSoleNHRPatterns);
-    INST_BELOW_BOTH_NHR_GATES(kInsAllGatherParallelMesh1DNHRPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherParallelMeshNHRPatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherSequenceMeshConcurNHRPatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherSoleNHRMultiLinkPatterns);
-    INST_BELOW_BOTH_NHR_GATES(kInsAllGatherMesh1DPatterns);
-    INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherConcurMeshNHRPatterns);
-    INST_BELOW_BOTH_NHR_GATES(kInsAllGatherParallelMesh1DNHRMultiJettyPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherSoleMeshPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherConcurMeshMeshPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherParallelMeshNHRMultiJettyPatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherPipeLineMeshNHRPatterns);
     INST_BELOW_BOTH_NHR_GATES(kInsAllGatherParallelMesh1DNHRPciePatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherPipeLinePciePatterns);
@@ -1014,7 +1014,7 @@ TEST(PatternDifferential, ChainOrderInvariants)
     INST_BELOW_L1_NHR_GATE(kAicpuAllReduceSoleMeshOneShotPatterns);
     INST_BELOW_L1_NHR_GATE(kAicpuAllReduceSoleMeshTwoShotPatterns);
     INST_BELOW_L1_NHR_GATE(kAicpuAllReduceSoleMeshChunkTwoShotPatterns);
-    INST_BELOW_L1_NHR_GATE(kAicpuAllreduceParallelMeshNHRPciePatterns);
+    INST_BELOW_L1_NHR_GATE(kAicpuAllReduceParallelMeshNHRPciePatterns);
     INST_BELOW_L1_NHR_GATE(kAicpuAllReducePipeLinePciePatterns);
     INST_BELOW_L1_NHR_GATE(kAicpuAllReduceSoleNHRAicpuReducePatterns);
     INST_BELOW_L1_NHR_GATE(kCcuSchedAllReduceSoleMeshPatterns);
@@ -1023,10 +1023,10 @@ TEST(PatternDifferential, ChainOrderInvariants)
     // A2A 全族 + RS DPU（链从不读实例数，level0Inst 条目一律禁止）
     NO_INST_CONSTRAINT(kAicpuAllToAllSoleMeshPatterns);
     NO_INST_CONSTRAINT(kAicpuAllToAllSoleMeshConcurrentPatterns);
-    NO_INST_CONSTRAINT(kAicpuAllToAllSoleMeshUBXPatterns);
+    NO_INST_CONSTRAINT(kAicpuAllToAllSoleMeshMultiJettyPatterns);
     NO_INST_CONSTRAINT(kCcuSchedAllToAllSoleMeshPatterns);
     NO_INST_CONSTRAINT(kCcuSchedAllToAllSoleMeshConcurrentPatterns);
-    NO_INST_CONSTRAINT(kCcuSchedAllToAllMesh1DMultiJettyPatterns);
+    NO_INST_CONSTRAINT(kCcuSchedAllToAllSoleMeshMultiJettyPatterns);
     NO_INST_CONSTRAINT(kAicpuAllToAllVSolePairwisePatterns);
     NO_INST_CONSTRAINT(kAicpuAllToAllVSoleMeshPatterns);
 #if !defined(HCCL_CANN_COMPAT_850)
@@ -1036,7 +1036,7 @@ TEST(PatternDifferential, ChainOrderInvariants)
     NO_INST_CONSTRAINT(kCcuSchedAllToAllVSoleMeshPatterns);
     NO_INST_CONSTRAINT(kCcuHalfAll2AllVMesh1DPatterns);
     NO_INST_CONSTRAINT(kAicpuAllToAllSoleMeshSingleChannelPatterns);
-    NO_INST_CONSTRAINT(kInsReduceScatterSequenceMeshMeshDPUPatterns);
+    NO_INST_CONSTRAINT(kDpuReduceScatterSequenceMeshMeshPatterns);
 }
 
 // 计数锚运行时复述：四族 56 数组（AG 15 / AR 10 / RS 18 / A2A 13，include 后实际清单
@@ -1048,16 +1048,16 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
 {
     // AG（15 数组）
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleNHRPatterns, 9);
-    EXPECT_PATTERN_COUNT(kInsAllGatherParallelMesh1DNHRPatterns, 2);
+    EXPECT_PATTERN_COUNT(kAicpuAllGatherParallelMeshNHRPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSequenceMeshConcurNHRPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleNHRMultiLinkPatterns, 2);
-    EXPECT_PATTERN_COUNT(kInsAllGatherMesh1DPatterns, 3);
-    EXPECT_PATTERN_COUNT(kAicpuAllGatherConcurMeshNHRPatterns, 1);
-    EXPECT_PATTERN_COUNT(kInsAllGatherParallelMesh1DNHRMultiJettyPatterns, 1);
+    EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleMeshPatterns, 3);
+    EXPECT_PATTERN_COUNT(kAicpuAllGatherConcurMeshMeshPatterns, 1);
+    EXPECT_PATTERN_COUNT(kAicpuAllGatherParallelMeshNHRMultiJettyPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherPipeLineMeshNHRPatterns, 1);
     EXPECT_PATTERN_COUNT(kInsAllGatherParallelMesh1DNHRPciePatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherPipeLinePciePatterns, 1);
-    EXPECT_PATTERN_COUNT(kInsAllGatherMeshNhrDPUPatterns, 2);
+    EXPECT_PATTERN_COUNT(kDpuAllGatherSequenceMeshNHRPatterns, 2);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSoleNHRPatterns, 7);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSoleMeshPatterns, 7);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherConcurMeshNHRMultiLinkPatterns, 1);
@@ -1070,25 +1070,25 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshOneShotPatterns, 9);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshTwoShotPatterns, 15);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleMeshChunkTwoShotPatterns, 9);
-    EXPECT_PATTERN_COUNT(kAicpuAllreduceParallelMeshNHRPciePatterns, 2);
+    EXPECT_PATTERN_COUNT(kAicpuAllReduceParallelMeshNHRPciePatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllReducePipeLinePciePatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRAicpuReducePatterns, 10);
     EXPECT_PATTERN_COUNT(kCcuSchedAllReduceSoleMeshPatterns, 10);
     EXPECT_PATTERN_COUNT(kCcuSchedAllReduceSoleNHRMultiLinkPatterns, 3);
 
     // RS（18 数组）
-    EXPECT_PATTERN_COUNT(kInsReduceScatterNHRPatterns, 63);
-    EXPECT_PATTERN_COUNT(kInsReduceScatterParallelMesh1DNHRPatterns, 22);
-    EXPECT_PATTERN_COUNT(kInsReduceScatterSequenceMesh1DNhrPatterns, 10);
+    EXPECT_PATTERN_COUNT(kAicpuReduceScatterSoleNHRPatterns, 63);
+    EXPECT_PATTERN_COUNT(kAicpuReduceScatterParallelMeshNHRPatterns, 22);
+    EXPECT_PATTERN_COUNT(kAicpuReduceScatterSequenceMeshConcurNHRPatterns, 10);
     EXPECT_PATTERN_COUNT(kAicpuReduceScatterSoleNHRMultiLinkPatterns, 14);
-    EXPECT_PATTERN_COUNT(kInsReduceScatterMesh1DPatterns, 34);
+    EXPECT_PATTERN_COUNT(kAicpuReduceScatterSoleMeshPatterns, 34);
     EXPECT_PATTERN_COUNT(kAicpuReduceScatterSoleMeshChunkPatterns, 26);
     EXPECT_PATTERN_COUNT(kAicpuReduceScatterConcurMeshNHRPatterns, 2);
-    EXPECT_PATTERN_COUNT(kAicpuReduceScatterParallelMeshNHRUBXPatterns, 1);
+    EXPECT_PATTERN_COUNT(kAicpuReduceScatterParallelMeshNHRMultiJettyPatterns, 1);
     EXPECT_PATTERN_COUNT(kInsReduceScatterParallelMesh1DNHRPciePatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuReduceScatterPipeLinePciePatterns, 2);
-    EXPECT_PATTERN_COUNT(kInsReduceScatterAicpuReduceNHRPatterns, 8);
-    EXPECT_PATTERN_COUNT(kInsReduceScatterSequenceMeshMeshDPUPatterns, 1);
+    EXPECT_PATTERN_COUNT(kAicpuReduceScatterSoleNHRAicpuReducePatterns, 8);
+    EXPECT_PATTERN_COUNT(kDpuReduceScatterSequenceMeshMeshPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterSoleNHRPatterns, 6);
     EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterSoleMeshPatterns, 10);
     EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterConcurMeshNHRMultiLinkPatterns, 1);
@@ -1099,10 +1099,10 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     // A2A（13 数组，含 HalfA2AV 与手写 SingleChannel；850 宏守卫与头文件同款）
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshPatterns, 3);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshConcurrentPatterns, 1);
-    EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshUBXPatterns, 3);
+    EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshMultiJettyPatterns, 3);
     EXPECT_PATTERN_COUNT(kCcuSchedAllToAllSoleMeshPatterns, 5);
     EXPECT_PATTERN_COUNT(kCcuSchedAllToAllSoleMeshConcurrentPatterns, 1);
-    EXPECT_PATTERN_COUNT(kCcuSchedAllToAllMesh1DMultiJettyPatterns, 3);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllToAllSoleMeshMultiJettyPatterns, 3);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllVSolePairwisePatterns, 8);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllVSoleMeshPatterns, 36);
 #if !defined(HCCL_CANN_COMPAT_850)
@@ -1563,43 +1563,43 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // 义务|L319 | CcuSchedReduceScatterSoleNHRMultiLink                      | UbxFaces
 // 义务|L359 | CcuSchedReduceScatterSoleNHR                               | ClosA2A
 // 义务|L399 | CcuSchedReduceScatterSoleMesh                              | ErrataCcu,UbxFaces
-// 义务|L422 | InsReduceScatterAicpuReduceNHR | ClosEF,MeshBands,NhrFaces,RankScan,ShapeA,ShapeB,ZeroInst
+// 义务|L422 | AicpuReduceScatterSoleNHRAicpuReduce | ClosEF,MeshBands,NhrFaces,RankScan,ShapeA,ShapeB,ZeroInst
 // 豁免|L427 | AicpuReduceScatterPipeLineMeshNHR(未迁移)                    | ClosEF
 // 豁免|L429 | AicpuReduceScatterPipeLineMeshNHRMesh(未迁移)                 | ClosEF
-// 义务|L432 | InsReduceScatterParallelMesh1DNHR                          | ClosEF,ShapeA
-// 义务|L434 | InsReduceScatterNHR                                        | ShapeA
-// 义务|L437 | InsReduceScatterNHR                                        | NhrFaces
+// 义务|L432 | AicpuReduceScatterParallelMeshNHR                          | ClosEF,ShapeA
+// 义务|L434 | AicpuReduceScatterSoleNHR                                        | ShapeA
+// 义务|L437 | AicpuReduceScatterSoleNHR                                        | NhrFaces
 // 豁免|L445 | AicpuReduceScatterSequenceMeshConcurNHRNHR(未迁移)            | -
-// 义务|L447 | InsReduceScatterNHR                                        | MeshBands
-// 义务|L452 | InsReduceScatterParallelMesh1DNHR                          | MeshBands,ShapeB
-// 义务|L454 | InsReduceScatterSequenceMesh1DNhr|InsReduceScatterParallel | MeshBands
-// 义务|L455 | InsReduceScatterSequenceMesh1DNhr                          | MeshBands
-// 义务|L456 | InsReduceScatterParallelMesh1DNHR                          | MeshBands,RankScan
-// 义务|L458 | InsReduceScatterNHR                                        | RankScan
-// 义务|L461 | InsReduceScatterNHR                                        | ClosEF,NhrFaces
+// 义务|L447 | AicpuReduceScatterSoleNHR                                        | MeshBands
+// 义务|L452 | AicpuReduceScatterParallelMeshNHR                          | MeshBands,ShapeB
+// 义务|L454 | AicpuReduceScatterSequenceMeshConcurNHR|InsReduceScatterParallel | MeshBands
+// 义务|L455 | AicpuReduceScatterSequenceMeshConcurNHR                          | MeshBands
+// 义务|L456 | AicpuReduceScatterParallelMeshNHR                          | MeshBands,RankScan
+// 义务|L458 | AicpuReduceScatterSoleNHR                                        | RankScan
+// 义务|L461 | AicpuReduceScatterSoleNHR                                        | ClosEF,NhrFaces
 // 义务|L463 | AicpuReduceScatterSoleNHRMultiLink                         | ClosEF
-// 义务|L493 | InsReduceScatterAicpuReduceNHR                             | ClosA2A
+// 义务|L493 | AicpuReduceScatterSoleNHRAicpuReduce                             | ClosA2A
 // 义务|L495 | AicpuReduceScatterSoleNHRMultiLink                         | ClosA2A
 // 豁免|L529 | AivReduceScatterMesh1D(AIV,未注册)                            | -
-// 义务|L542 | InsReduceScatterSequenceMeshMeshDPU                        | RankScan,ShapeA,ZeroInst
-// 义务|L555 | InsReduceScatterMesh1D                                     | EngineLenCombos,ErrataRs,UbxFaces
+// 义务|L542 | DpuReduceScatterSequenceMeshMesh                        | RankScan,ShapeA,ZeroInst
+// 义务|L555 | AicpuReduceScatterSoleMesh                                     | EngineLenCombos,ErrataRs,UbxFaces
 // 豁免|L560 | AicpuReduceScatterSoleMeshConcur(未迁移)                      | ErrataRs
 // 义务|L562 | AicpuReduceScatterSoleMeshChunk                            | ErrataRs
 // 义务|L564 | AicpuReduceScatterSoleMeshChunk                            | ErrataRs
-// 义务|L566 | InsReduceScatterMesh1D                                     | ErrataRs
+// 义务|L566 | AicpuReduceScatterSoleMesh                                     | ErrataRs
 // 义务|L570 | AicpuReduceScatterSoleMeshChunk                            | EngineLenCombos,ErrataRs,UbxFaces
-// 义务|L572 | InsReduceScatterMesh1D                                     | EngineLenCombos,ErrataRs,UbxFaces
+// 义务|L572 | AicpuReduceScatterSoleMesh                                     | EngineLenCombos,ErrataRs,UbxFaces
 // 豁免|L590 | AicpuReduceScatterSequenceMeshNHRAicpuReduce(未迁移)          | UbxFaces
 // 义务|L593 | InsReduceScatterParallelMesh1DNHRPcie                      | UbxFaces
 // 义务|L595 | AicpuReduceScatterPipeLinePcie                             | UbxFaces
-// 义务|L600 | InsReduceScatterMesh1D                                     | UbxFaces
+// 义务|L600 | AicpuReduceScatterSoleMesh                                     | UbxFaces
 // 义务|L602 | AicpuReduceScatterConcurMeshNHR                            | UbxFaces
 // 义务|L604 | AicpuReduceScatterSoleMeshChunk                            | UbxFaces
-// 义务|L606 | InsReduceScatterMesh1D                                     | UbxFaces
-// 义务|L609 | InsReduceScatterAicpuReduceNHR                             | UbxFaces
+// 义务|L606 | AicpuReduceScatterSoleMesh                                     | UbxFaces
+// 义务|L609 | AicpuReduceScatterSoleNHRAicpuReduce                             | UbxFaces
 // 豁免|L613 | AicpuReduceScatterPipeLineMeshNHR(未迁移)                     | -
-// 义务|L615 | AicpuReduceScatterParallelMeshNHRUBX                       | UbxFaces
-// 义务|L618 | InsReduceScatterNHR                                        | UbxFaces
+// 义务|L615 | AicpuReduceScatterParallelMeshNHRMultiJetty                       | UbxFaces
+// 义务|L618 | AicpuReduceScatterSoleNHR                                        | UbxFaces
 // ---- AG（all_gather_auto_selector.cc）----
 // 义务|L46  | CcuSchedAllGatherSoleMesh                                  | ClosA2A,EngineLenCombos
 // 豁免|L66  | CcuSchedAllGatherSoleMesh(死方法)                             | -
@@ -1619,20 +1619,20 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // 义务|L266 | AicpuAllGatherSoleNHR                                      | NhrFaces,ShapeE/F
 // 义务|L268 | AicpuAllGatherSoleNHR                                      | ShapeE/F
 // 义务|L273 | AicpuAllGatherSoleNHR                                      | MeshBands
-// 义务|L277 | InsAllGatherParallelMesh1DNHR                              | ShapeB,ZeroInst
+// 义务|L277 | AicpuAllGatherParallelMeshNHR                              | ShapeB,ZeroInst
 // 义务|L279 | AicpuAllGatherSequenceMeshConcurNHR|InsAllGatherParallelMe | ZeroInst
 // 义务|L283 | AicpuAllGatherSoleNHR                                      | RankScan,ZeroInst
 // 义务|L286 | AicpuAllGatherSoleNHRMultiLink                             | ClosEF
-// 义务|L293 | InsAllGatherMesh1D                                         | EngineLenCombos
-// 义务|L298 | InsAllGatherMesh1D                                         | UbxFaces
+// 义务|L293 | AicpuAllGatherSoleMesh                                         | EngineLenCombos
+// 义务|L298 | AicpuAllGatherSoleMesh                                         | UbxFaces
 // 义务|L300 | InsAllGatherParallelMesh1DNHRPcie|AicpuAllGatherPipeLinePc | UbxFaces
-// 义务|L317 | AicpuAllGatherConcurMeshNHR                                | ShapeC
-// 义务|L319 | InsAllGatherMesh1D                                         | ShapeC
-// 义务|L323 | InsAllGatherParallelMesh1DNHRMultiJetty|AicpuAllGatherPipe | UbxFaces
+// 义务|L317 | AicpuAllGatherConcurMeshMesh                                | ShapeC
+// 义务|L319 | AicpuAllGatherSoleMesh                                         | ShapeC
+// 义务|L323 | AicpuAllGatherParallelMeshNHRMultiJetty|AicpuAllGatherPipe | UbxFaces
 // 义务|L326 | AicpuAllGatherSoleNHR                                      | UbxFaces
 // 义务|L329 | AicpuAllGatherSoleNHRMultiLink                             | ClosA2A
 // 豁免|L347 | AivAllGatherMesh1D(AIV,未注册)                                | -
-// 义务|L360 | InsAllGatherMeshNhrDPU                                     | RankScan,ShapeA,ShapeB,ZeroInst
+// 义务|L360 | DpuAllGatherSequenceMeshNHR                                     | RankScan,ShapeA,ShapeB,ZeroInst
 // ---- AR（all_reduce_auto_selector.cc）----
 // 义务|L89  | AicpuAllReduceSoleNHRAicpuReduce                           | MeshBands,NhrFaces,RankScan,ShapeA
 // 义务|L101 | AicpuAllReduceParallelMeshNHR                              | MeshBands
@@ -1655,7 +1655,7 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // ClosA2A 义务|L271 | AicpuAllReduceSoleMeshOneShot|AicpuAllReduceSoleMeshTwoSho | UbxFaces 义务|L274 |
 // AicpuAllReduceSoleMeshOneShot                              | UbxFaces 义务|L276 | AicpuAllReduceSoleMeshChunkTwoShot
 // | UbxFaces 义务|L278 | AicpuAllReduceSoleMeshTwoShot                              | UbxFaces 义务|L290 |
-// AicpuAllreduceParallelMeshNHRPcie|AicpuAllReducePipeLinePc | UbxFaces 豁免|L350 | CcuSchedAllReduceSoleNHR(未注册) |
+// AicpuAllReduceParallelMeshNHRPcie|AicpuAllReducePipeLinePc | UbxFaces 豁免|L350 | CcuSchedAllReduceSoleNHR(未注册) |
 // - 豁免|L360 | CcuSchedAllReduceSoleNHR(未注册)                              | - 豁免|L372 |
 // CcuSchedAllReduceSequenceMeshMesh(未注册)                     | RankScan 豁免|L381 |
 // CcuSchedAllReduceSequenceMeshMesh(未注册)                     | RankScan 义务|L391 | CcuSchedAllReduceSoleMesh |
@@ -1672,14 +1672,14 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // 豁免|L44  | CcuSchedAllToAllSoleMeshMultiLink(未注册)                     | -
 // 义务|L69  | CcuSchedAllToAllSoleMesh                                   | ClosA2A
 // 义务|L87  | CcuSchedAllToAllSoleMeshConcurrent                         | A2A边界
-// 义务|L90  | CcuSchedAllToAllMesh1DMultiJetty                           | A2A边界
+// 义务|L90  | CcuSchedAllToAllSoleMeshMultiJetty                           | A2A边界
 // 豁免|L101 | CcuSchedAllToAllSoleMesh2Die(未注册)                          | -
 // 豁免|L112 | CcuSchedAllToAllSoleMeshConcur(未注册)                        | -
 // 义务|L117 | CcuSchedAllToAllSoleMesh                                   | ClosA2A
 // 义务|L126 | CcuSchedAllToAllSoleMesh                                   | ClosA2A
 // 义务|L148 | AicpuAllToAllSoleMesh                                      | ClosA2A
 // 义务|L154 | AicpuAllToAllSoleMesh                                      | ClosA2A
-// 义务|L176 | AicpuAllToAllSoleMeshConcurrent|AicpuAllToAllSoleMeshUBX   | A2A边界
+// 义务|L176 | AicpuAllToAllSoleMeshConcurrent|AicpuAllToAllSoleMeshMultiJetty   | A2A边界
 // ---- A2AV（alltoallv_auto_selector.cc）----
 // 义务|L46  | AicpuAllToAllVSolePairwise                                 | ClosA2A
 // 义务|L51  | AicpuAllToAllVSoleMesh                                     | ClosA2A

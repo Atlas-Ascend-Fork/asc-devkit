@@ -467,11 +467,11 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
 
 // 算法注册
 REGISTER_EXECUTOR_BY_TWO_TEMPS(
-    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshNHR, InsV2AllGatherConcurrentExecutor, TopoMatchUBX,
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshMesh, InsV2AllGatherConcurrentExecutor, TopoMatchUBX,
     InsTempAllGatherMesh1D, InsTempAllGatherMesh1D);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshNHR, AlgEngine::AICPU, "concur[mesh,nhr]", COND_NONE,
-    kAicpuAllGatherConcurMeshNHRPatterns, 0);
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshMesh, AlgEngine::AICPU, "concur[mesh,nhr]", COND_NONE,
+    kAicpuAllGatherConcurMeshMeshPatterns, 0);
 
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
 REGISTER_EXECUTOR_BY_TWO_TEMPS(

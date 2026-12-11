@@ -316,7 +316,7 @@ TEST_F(AicpuAllReduceSelectorTest, PcieMixNotFull_SmallData_MatchParallelMeshNHR
     OpParam param = MakeArParamByBytes(4U * ONE_MB);
     std::string algName;
     EXPECT_EQ(SelectAicpu(&topo, param, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "AicpuAllreduceParallelMeshNHRPcie");
+    EXPECT_EQ(algName, "AicpuAllReduceParallelMeshNHRPcie");
 }
 
 TEST_F(AicpuAllReduceSelectorTest, PcieMixNotFull_LargeData_MatchPipeLinePcie)

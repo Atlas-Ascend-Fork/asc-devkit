@@ -402,11 +402,11 @@ REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLTOALL, AicpuAllToAllSoleMesh, AlgEngine::AICPU, "sole[mesh]", COND_NONE,
     kAicpuAllToAllSoleMeshPatterns, 0);
 REGISTER_EXEC_V2(
-    HcclCMDType::HCCL_CMD_ALLTOALL, AicpuAllToAllSoleMeshUBX, InsV2AlltoAllVSoleExecutor, TopoMatchUBX1d,
+    HcclCMDType::HCCL_CMD_ALLTOALL, AicpuAllToAllSoleMeshMultiJetty, InsV2AlltoAllVSoleExecutor, TopoMatchUBX1d,
     InsTempUBXAllToAllVMesh1D);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLTOALL, AicpuAllToAllSoleMeshUBX, AlgEngine::AICPU, "sole[mesh]", COND_NONE,
-    kAicpuAllToAllSoleMeshUBXPatterns, 0);
+    HcclCMDType::HCCL_CMD_ALLTOALL, AicpuAllToAllSoleMeshMultiJetty, AlgEngine::AICPU, "sole[mesh]", COND_NONE,
+    kAicpuAllToAllSoleMeshMultiJettyPatterns, 0);
 REGISTER_EXEC_V2(
     HcclCMDType::HCCL_CMD_ALLTOALLV, AicpuAllToAllVSoleMeshMultiJetty, InsV2AlltoAllVSoleExecutor, TopoMatchUBX,
     InsTempUBXAllToAllVMesh1D);
@@ -428,11 +428,11 @@ REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLTOALLV, CcuSchedAllToAllVSoleMeshMultiJetty, AlgEngine::CCU, "sole[mesh.multi_channel]",
     COND_NONE, kCcuSchedAllToAllVSoleMeshMultiJettyPatterns, 0);
 REGISTER_EXEC_V2(
-    HcclCMDType::HCCL_CMD_ALLTOALL, CcuSchedAllToAllMesh1DMultiJetty, InsV2AlltoAllVSoleExecutor, TopoMatchUBX1d,
+    HcclCMDType::HCCL_CMD_ALLTOALL, CcuSchedAllToAllSoleMeshMultiJetty, InsV2AlltoAllVSoleExecutor, TopoMatchUBX1d,
     CcuTempAllToAllMesh1DMultiJetty);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLTOALL, CcuSchedAllToAllMesh1DMultiJetty, AlgEngine::CCU, "sole[mesh.multi_channel]",
-    COND_NONE, kCcuSchedAllToAllMesh1DMultiJettyPatterns, 0);
+    HcclCMDType::HCCL_CMD_ALLTOALL, CcuSchedAllToAllSoleMeshMultiJetty, AlgEngine::CCU, "sole[mesh.multi_channel]",
+    COND_NONE, kCcuSchedAllToAllSoleMeshMultiJettyPatterns, 0);
 #endif
 #ifndef AICPU_COMPILE
 REGISTER_EXEC_V2(

@@ -499,11 +499,12 @@ TEST(TopoPatternMask, ArSplitPairBranchesShareTopoFace)
 TEST(TopoPatternMask, RsSplitPairBranchesShareTopoFace)
 {
     ExpectSplitPairs(
-        kInsReduceScatterMesh1DPatterns, sizeof(kInsReduceScatterMesh1DPatterns) / sizeof(TopoPattern), 5U,
-        "kInsReduceScatterMesh1DPatterns");
+        kAicpuReduceScatterSoleMeshPatterns, sizeof(kAicpuReduceScatterSoleMeshPatterns) / sizeof(TopoPattern), 5U,
+        "kAicpuReduceScatterSoleMeshPatterns");
     ExpectSplitPairs(
-        kInsReduceScatterAicpuReduceNHRPatterns, sizeof(kInsReduceScatterAicpuReduceNHRPatterns) / sizeof(TopoPattern),
-        4U, "kInsReduceScatterAicpuReduceNHRPatterns");
+        kAicpuReduceScatterSoleNHRAicpuReducePatterns,
+        sizeof(kAicpuReduceScatterSoleNHRAicpuReducePatterns) / sizeof(TopoPattern), 4U,
+        "kAicpuReduceScatterSoleNHRAicpuReducePatterns");
 }
 
 // ===== 裸名/特化互补面级不变量（Task 12，Task 10 审查建议）=====
@@ -700,9 +701,9 @@ TEST(TopoPatternMask, MaskComplementarity)
         kAicpuAllReduceSoleNHRAicpuReducePatterns,
         sizeof(kAicpuAllReduceSoleNHRAicpuReducePatterns) / sizeof(TopoPattern), "AR SoleNHR/AicpuReduce");
     ExpectMaskComplementarity(
-        kInsReduceScatterNHRPatterns, sizeof(kInsReduceScatterNHRPatterns) / sizeof(TopoPattern),
-        kInsReduceScatterAicpuReduceNHRPatterns, sizeof(kInsReduceScatterAicpuReduceNHRPatterns) / sizeof(TopoPattern),
-        "RS NHR/AicpuReduce");
+        kAicpuReduceScatterSoleNHRPatterns, sizeof(kAicpuReduceScatterSoleNHRPatterns) / sizeof(TopoPattern),
+        kAicpuReduceScatterSoleNHRAicpuReducePatterns,
+        sizeof(kAicpuReduceScatterSoleNHRAicpuReducePatterns) / sizeof(TopoPattern), "RS NHR/AicpuReduce");
 }
 
 // #4 良性共域（spec §16 排除项）：A2A 的 sole[mesh]（无长度子句）与

@@ -83,7 +83,7 @@ TEST_F(ST_ALL_TO_ALL_MESH1D_AICPU_TEST, execute_selector_uses_local_devkit_for_a
     std::string algName;
 
     EXPECT_EQ(selector.Run(param, &topo, algName), HCCL_SUCCESS);
-    EXPECT_EQ(algName, "AicpuAllToAllSoleMeshUBX");
+    EXPECT_EQ(algName, "AicpuAllToAllSoleMeshMultiJetty");
 }
 
 TEST_F(ST_ALL_TO_ALL_MESH1D_AICPU_TEST, local_registry_contains_mesh1d_and_concurrent_algorithms)
@@ -108,7 +108,7 @@ TEST_F(ST_ALL_TO_ALL_MESH1D_AICPU_TEST, local_concurrent_selectors_obey_topology
     std::string algName;
 
     EXPECT_EQ(alltoallSelector.Select(param, &topo, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "AicpuAllToAllSoleMeshUBX");
+    EXPECT_EQ(algName, "AicpuAllToAllSoleMeshMultiJetty");
     sendCounts[0] = 513U;
     param = MakeAicpuParam(HCCL_CMD_ALLTOALL);
     param.all2AllVDataDes.sendCounts = sendCounts;
@@ -318,7 +318,7 @@ TEST_F(ST_ALL_TO_ALL_MESH1D_AICPU_TEST, aicpu_mesh1d_clos_nullptr_sendcounts_sel
     param.all2AllVDataDes.sendCounts = nullptr; // tiling 期常态
     std::string algName;
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "AicpuAllToAllSoleMeshUBX"); // 0 > 512 为假 → 最小路径
+    EXPECT_EQ(algName, "AicpuAllToAllSoleMeshMultiJetty"); // 0 > 512 为假 → 最小路径
 }
 
 TEST_F(ST_ALL_TO_ALL_MESH1D_AICPU_TEST, aicpu_multilevel_mesh1d_clos_keeps_concurrent_ubx_judgment)
@@ -334,7 +334,7 @@ TEST_F(ST_ALL_TO_ALL_MESH1D_AICPU_TEST, aicpu_multilevel_mesh1d_clos_keeps_concu
     // Concurrent/UBX 不受"SoleMesh 双实例契约阻塞"影响（与 alltoallv 多级拒绝不矛盾）：
     //   - AicpuAllToAllSoleMeshConcurrent → InsV2AllToAllConcurrentExecutor + TopoMatchUBX，
     //     自有 CalcRes 恰好要求双实例（meshRanks/closRanks 双模板），TopoMatchUBX 正供给该结构；
-    //   - AicpuAllToAllSoleMeshUBX → InsV2AlltoAllVSoleExecutor + TopoMatchUBX1d，
+    //   - AicpuAllToAllSoleMeshMultiJetty → InsV2AlltoAllVSoleExecutor + TopoMatchUBX1d，
     //     该 matcher 产双实例（满足 BuildResourceHierarchyInfo 的 infos[0].size()==2 校验）
     //     且多级时产 infos[1]（layer3 组）；
     //   - 被阻塞的仅是 TopoMatch1D（扁平结构）+ MESH_1D_CLOS 双实例要求的错配组合，
@@ -344,7 +344,7 @@ TEST_F(ST_ALL_TO_ALL_MESH1D_AICPU_TEST, aicpu_multilevel_mesh1d_clos_keeps_concu
 
     param.all2AllVDataDes.sendCounts = nullptr; // 多级 + nullptr → 最小路径 UBX
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "AicpuAllToAllSoleMeshUBX");
+    EXPECT_EQ(algName, "AicpuAllToAllSoleMeshMultiJetty");
 }
 
 TEST_F(ST_ALL_TO_ALL_MESH1D_AICPU_TEST, aicpu_alltoallv_multilevel_mesh1d_clos_is_not_supported)

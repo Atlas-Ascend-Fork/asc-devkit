@@ -109,7 +109,7 @@ SelectorStatus AlltoAllAutoSelector::SelectMesh1DClosAlgo(
         selectAlgName = "CcuSchedAllToAllSoleMeshConcurrent";
         HCCL_INFO("[AlltoAllAutoSelector][%s] Algo match[%s].", __func__, selectAlgName.c_str());
     } else {
-        selectAlgName = "CcuSchedAllToAllMesh1DMultiJetty";
+        selectAlgName = "CcuSchedAllToAllSoleMeshMultiJetty";
         HCCL_INFO("[AlltoAllAutoSelector][%s] Algo match[%s].", __func__, selectAlgName.c_str());
     }
     return SelectorStatus::MATCH;
@@ -195,7 +195,7 @@ SelectorStatus AlltoAllAutoSelector::SelectAicpuAlgo(
     const u64 sendCount0 = (sendCounts == nullptr) ? 0U : sendCounts[0];
     const bool concurrentCondition = isMeshNumEqualToClosNum && topoInfo->userRankSize <= CONCURRENT_RANK_LIMIT &&
                                      sendCount0 > CONCURRENT_COUNT_LIMIT;
-    selectAlgName = concurrentCondition ? "AicpuAllToAllSoleMeshConcurrent" : "AicpuAllToAllSoleMeshUBX";
+    selectAlgName = concurrentCondition ? "AicpuAllToAllSoleMeshConcurrent" : "AicpuAllToAllSoleMeshMultiJetty";
     HCCL_INFO("[AlltoAllAutoSelector] Algo match[%s].", selectAlgName.c_str());
     return SelectorStatus::MATCH;
 }

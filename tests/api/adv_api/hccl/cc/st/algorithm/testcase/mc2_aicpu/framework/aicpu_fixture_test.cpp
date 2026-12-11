@@ -57,7 +57,7 @@ TEST_F(AicpuStSmokeFixture, ChainSmoke_AllGatherMesh1D_2Rank_Int8)
     scenario.opType = HcclCMDType::HCCL_CMD_ALLGATHER;
     scenario.dataType = HCCL_DATA_TYPE_INT8;
     scenario.count = 16;
-    scenario.expectedAlgName = "InsAllGatherMesh1D";
+    scenario.expectedAlgName = "AicpuAllGatherSoleMesh";
     VerifyScenario(scenario);
 }
 
@@ -96,7 +96,7 @@ TEST_F(AicpuStEmptyGoldenFixture, UnexpectedEmptyGoldenFailsForNonZeroScenario)
     scenario.opType = HcclCMDType::HCCL_CMD_ALLGATHER;
     scenario.dataType = HCCL_DATA_TYPE_INT8;
     scenario.count = 16;
-    scenario.expectedAlgName = "InsAllGatherMesh1D";
+    scenario.expectedAlgName = "AicpuAllGatherSoleMesh";
     EXPECT_NONFATAL_FAILURE(VerifyScenario(scenario), "golden unexpectedly empty");
 }
 

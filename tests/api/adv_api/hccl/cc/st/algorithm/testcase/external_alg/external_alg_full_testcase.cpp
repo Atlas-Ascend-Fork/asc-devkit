@@ -43,7 +43,7 @@ TEST(ExtAlgForced, FourStateClassification)
     EXPECT_EQ(ClassifyForcedAlgConfig("allgather=level0:fullmesh", spec, errMsg), ForcedAlgKind::LEGACY);
 
     // 裸算法名不再作为强制算法入口，归为 NONE
-    EXPECT_EQ(ClassifyForcedAlgConfig("InsAllGatherMesh1D", spec, errMsg), ForcedAlgKind::NONE);
+    EXPECT_EQ(ClassifyForcedAlgConfig("AicpuAllGatherSoleMesh", spec, errMsg), ForcedAlgKind::NONE);
 
     EXPECT_EQ(ClassifyForcedAlgConfig("parallel[mesh, nhr]", spec, errMsg), ForcedAlgKind::EXTERNAL);
     EXPECT_TRUE(errMsg.empty());

@@ -440,7 +440,7 @@ SelectorStatus ReduceScatterAutoSelector::SelectAicpuAlgo(
     if (topoInfo->topoLevelNums > 1) {
         bool level0AndLevel1Symetric = topoInfo->level0Symmetric && topoInfo->level1Symmetric;
         if (Is64BitDataType(opParam.DataDes.dataType) || opParam.reduceType == HcclReduceOp::HCCL_REDUCE_PROD) {
-            selectAlgName = "InsReduceScatterAicpuReduceNHR";
+            selectAlgName = "AicpuReduceScatterSoleNHRAicpuReduce";
         } else if (
             level0AndLevel1Symetric && topoInfo->deviceNumPerModule == DEVICE_NUM_PER_MODULE_8 &&
             topoInfo->topLevelUboe) {
@@ -450,12 +450,12 @@ SelectorStatus ReduceScatterAutoSelector::SelectAicpuAlgo(
                 return AlgoNotMigrated("AicpuReduceScatterPipeLineMeshNHRMesh", "symmetric 3-level uboe");
             }
         } else if (level0AndLevel1Symetric && topoInfo->topoLevelNums == TOPO_LEVEL_NUM_3 && topoInfo->topLevelUboe) {
-            selectAlgName = "InsReduceScatterParallelMesh1DNHR";
+            selectAlgName = "AicpuReduceScatterParallelMeshNHR";
         } else if (topoInfo->Level1Nhr) {
-            selectAlgName = "InsReduceScatterNHR";
+            selectAlgName = "AicpuReduceScatterSoleNHR";
             HCCL_INFO("[ReduceScatterAutoSelector] Level1Nhr=true, select [%s]", selectAlgName.c_str());
         } else if (topoInfo->Level0Nhr) {
-            selectAlgName = "InsReduceScatterNHR";
+            selectAlgName = "AicpuReduceScatterSoleNHR";
         } else if (
             topoInfo->netLayerDetails.localNetInsSizeOfLayer.at(0) > 1 &&
             topoInfo->level0Topo == Level0Shape::MESH_1D) {
@@ -465,21 +465,21 @@ SelectorStatus ReduceScatterAutoSelector::SelectAicpuAlgo(
                 if (level0AndLevel1Symetric) {
                     return AlgoNotMigrated("AicpuReduceScatterSequenceMeshConcurNHRNHR", "3-level symmetric mesh");
                 } else {
-                    selectAlgName = "InsReduceScatterNHR";
+                    selectAlgName = "AicpuReduceScatterSoleNHR";
                 }
             } else if (
                 dataSize * topoInfo->userRankSize >= AICPU_2LEVEL_MAX_TOTAL_DATA_SIZE &&
                 topoInfo->userRankSize >= AICPU_MAX_RANKSIZE) {
-                selectAlgName = "InsReduceScatterParallelMesh1DNHR";
+                selectAlgName = "AicpuReduceScatterParallelMeshNHR";
             } else if (dataSize > RS_AICPU_1D_MIN_DATA_SIZE) {
                 selectAlgName = (dataSize * topoInfo->userRankSize > RS_AICPU_SEQUENCE_SIZE_THRESHOLD) ?
-                                    "InsReduceScatterSequenceMesh1DNhr" :
-                                    "InsReduceScatterParallelMesh1DNHR";
+                                    "AicpuReduceScatterSequenceMeshConcurNHR" :
+                                    "AicpuReduceScatterParallelMeshNHR";
             } else {
-                selectAlgName = "InsReduceScatterNHR";
+                selectAlgName = "AicpuReduceScatterSoleNHR";
             }
         } else if (topoInfo->netLayerDetails.localNetInsSizeOfLayer.at(0) == 1) {
-            selectAlgName = "InsReduceScatterNHR";
+            selectAlgName = "AicpuReduceScatterSoleNHR";
         } else if (topoInfo->level0Topo == Level0Shape::CLOS) {
             selectAlgName = "AicpuReduceScatterSoleNHRMultiLink";
         } else {
@@ -511,7 +511,7 @@ SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoAicpu(
         return SelectMeshAlgoAicpuForMesh1D(topoInfo, opParam, selectAlgName, dataSize, ratio);
     } else if (topoInfo->level0Topo == Level0Shape::CLOS) {
         if (Is64BitDataType(opParam.DataDes.dataType) || opParam.reduceType == HcclReduceOp::HCCL_REDUCE_PROD) {
-            selectAlgName = "InsReduceScatterAicpuReduceNHR";
+            selectAlgName = "AicpuReduceScatterSoleNHRAicpuReduce";
         } else {
             selectAlgName = "AicpuReduceScatterSoleNHRMultiLink";
         }
@@ -560,8 +560,8 @@ SelectorStatus ReduceScatterAutoSelector::SelectDPUAlgo(
         "topoInfo->topoLevelNums is %u, topoInfo->level0Topo is %u", topoInfo->topoLevelNums, topoInfo->level0Topo);
     (void)configAlgMap;
     if (topoInfo->topoLevelNums > 1) {
-        selectAlgName = "InsReduceScatterSequenceMeshMeshDPU";
-        HCCL_INFO("Using algo InsReduceScatterSequenceMeshMeshDPU");
+        selectAlgName = "DpuReduceScatterSequenceMeshMesh";
+        HCCL_INFO("Using algo DpuReduceScatterSequenceMeshMesh");
         return SelectorStatus::MATCH;
     }
 
@@ -573,7 +573,7 @@ SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoAicpuForMesh1D(
     double ratio) const
 {
     if (Is64BitDataType(opParam.DataDes.dataType) || opParam.reduceType == HcclReduceOp::HCCL_REDUCE_PROD) {
-        selectAlgName = "InsReduceScatterMesh1D";
+        selectAlgName = "AicpuReduceScatterSoleMesh";
     } else {
         if (IsTwoLevelNetLayer(topoInfo)) {
             if (topoInfo->userRankSize == 2 && dataSize >= RS_2P_DETOUR_DATA_SIZE) {
@@ -584,13 +584,13 @@ SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoAicpuForMesh1D(
             } else if (dataSize * ratio > RS_AICPU_1D_MAX_DATA_SIZE) {
                 selectAlgName = "AicpuReduceScatterSoleMeshChunk";
             } else {
-                selectAlgName = "InsReduceScatterMesh1D";
+                selectAlgName = "AicpuReduceScatterSoleMesh";
             }
         } else {
             if (dataSize * ratio > RS_AICPU_1D_MAX_DATA_SIZE) {
                 selectAlgName = "AicpuReduceScatterSoleMeshChunk";
             } else {
-                selectAlgName = "InsReduceScatterMesh1D";
+                selectAlgName = "AicpuReduceScatterSoleMesh";
             }
         }
     }
@@ -618,25 +618,25 @@ SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoAicpuForMesh1DClos(
     } else if (IsLayerAllConnetedWithTopo(topoInfo, 0, CommTopo::COMM_TOPO_1DMESH)) {
         // MESH_1D 即可链接所有卡， 使用 MESH_1D 算法
         if (Is64BitDataType(opParam.DataDes.dataType) || opParam.reduceType == HcclReduceOp::HCCL_REDUCE_PROD) {
-            selectAlgName = "InsReduceScatterMesh1D";
+            selectAlgName = "AicpuReduceScatterSoleMesh";
         } else if (!IsSmallData(dataSize)) {
             selectAlgName = "AicpuReduceScatterConcurMeshNHR";
         } else if (dataSize * ratio > RS_AICPU_1D_MAX_DATA_SIZE) {
             selectAlgName = "AicpuReduceScatterSoleMeshChunk";
         } else {
-            selectAlgName = "InsReduceScatterMesh1D";
+            selectAlgName = "AicpuReduceScatterSoleMesh";
         }
     } else if (Is64BitDataType(opParam.DataDes.dataType) || opParam.reduceType == HcclReduceOp::HCCL_REDUCE_PROD) {
-        selectAlgName = "InsReduceScatterAicpuReduceNHR";
+        selectAlgName = "AicpuReduceScatterSoleNHRAicpuReduce";
     } else if (isClosNumMultipleOfMeshNum && IsLargeData(dataSize)) {
         if (opParam.supportSymmetricMemory && dataSize >= OMNI_UBX_RS_LARGE_SIZE) {
             // hccl 走 AicpuReduceScatterPipeLineMeshNHR（UBX 对称内存），devkit 未迁移
             return AlgoNotMigrated("AicpuReduceScatterPipeLineMeshNHR", "UBX symmetric-memory large data");
         } else {
-            selectAlgName = "AicpuReduceScatterParallelMeshNHRUBX";
+            selectAlgName = "AicpuReduceScatterParallelMeshNHRMultiJetty";
         }
     } else {
-        selectAlgName = "InsReduceScatterNHR";
+        selectAlgName = "AicpuReduceScatterSoleNHR";
     }
     HCCL_DEBUG("[ReduceScatterAutoSelector][%s] Algo match [%s]", __func__, selectAlgName.c_str());
     return SelectorStatus::MATCH;

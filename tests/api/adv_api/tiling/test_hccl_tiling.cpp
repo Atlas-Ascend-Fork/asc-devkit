@@ -211,7 +211,7 @@ TEST_F(TestHcclTilingCcuKfc, AllToAllCcuSchedBareNameUsesCcuNewVersion)
 TEST_F(TestHcclTilingCcuKfc, AllToAllMultiJettyCcuSchedBareNameUsesCcuNewVersion)
 {
     ExpectInitTilingVersion(
-        static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLTOALL), "CcuSchedAllToAllMesh1DMultiJetty", 6U,
+        static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLTOALL), "CcuSchedAllToAllSoleMeshMultiJetty", 6U,
         INIT_TILING_CCU_NEW_VERSION);
 }
 

@@ -83,7 +83,7 @@ TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_mesh1d_clos_nullptr_sendcounts_selects_smalle
     param.all2AllVDataDes.sendCounts = nullptr;
     std::string algName;
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "CcuSchedAllToAllMesh1DMultiJetty"); // dataSize=0 → 非并发
+    EXPECT_EQ(algName, "CcuSchedAllToAllSoleMeshMultiJetty"); // dataSize=0 → 非并发
 }
 
 TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_multilevel_mesh1d_never_matches_ccu)

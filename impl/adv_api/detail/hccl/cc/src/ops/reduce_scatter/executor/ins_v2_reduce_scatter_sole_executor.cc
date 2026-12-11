@@ -274,11 +274,11 @@ HcclResult InsV2ReduceScatterSoleExecutor<AlgTopoMatch, InsAlgTemplate>::FastLau
 
 // 第二个参数是Reduce Scatter的template文件
 REGISTER_EXEC_V2(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterMesh1D, InsV2ReduceScatterSoleExecutor, TopoMatch1D,
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleMesh, InsV2ReduceScatterSoleExecutor, TopoMatch1D,
     InsTempReduceScatterMesh1D);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterMesh1D, AlgEngine::AICPU, "sole[mesh]", COND_NONE,
-    kInsReduceScatterMesh1DPatterns, 0);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleMesh, AlgEngine::AICPU, "sole[mesh]", COND_NONE,
+    kAicpuReduceScatterSoleMeshPatterns, 0);
 REGISTER_EXEC_V2(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleMeshChunk, InsV2ReduceScatterSoleExecutor, TopoMatch1D,
     InsTempReduceScatterMesh1DMeshChunk);
@@ -286,11 +286,11 @@ REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleMeshChunk, AlgEngine::AICPU, "sole[mesh.chunk]",
     COND_NONE, kAicpuReduceScatterSoleMeshChunkPatterns, 0);
 REGISTER_EXEC_V2(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterNHR, InsV2ReduceScatterSoleExecutor, TopoMatch1D,
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleNHR, InsV2ReduceScatterSoleExecutor, TopoMatch1D,
     InsTempReduceScatterNHR);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterNHR, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
-    kInsReduceScatterNHRPatterns, 0);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleNHR, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
+    kAicpuReduceScatterSoleNHRPatterns, 0);
 REGISTER_EXEC_V2(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleNHRMultiLink, InsV2ReduceScatterSoleExecutor,
     TopoMatch1D, InsTempReduceScatterNHR);
@@ -298,12 +298,12 @@ REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleNHRMultiLink, AlgEngine::AICPU,
     "sole[nhr.multi_channel]", COND_NONE, kAicpuReduceScatterSoleNHRMultiLinkPatterns, 0);
 REGISTER_EXEC_V2(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterAicpuReduceNHR, InsV2ReduceScatterSoleExecutor, TopoMatch1D,
-    InsTempReduceScatterAicpuReduceNHR);
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleNHRAicpuReduce, InsV2ReduceScatterSoleExecutor,
+    TopoMatch1D, InsTempReduceScatterAicpuReduceNHR);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, InsReduceScatterAicpuReduceNHR, AlgEngine::AICPU, "sole[nhr]", COND_NONE,
-    kInsReduceScatterAicpuReduceNHRPatterns, 0);
-// ZAxisDetour 与裸名 InsReduceScatterMesh1D 共用外部名 "sole[mesh]"，
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleNHRAicpuReduce, AlgEngine::AICPU, "sole[nhr]",
+    COND_NONE, kAicpuReduceScatterSoleNHRAicpuReducePatterns, 0);
+// ZAxisDetour 与裸名 AicpuReduceScatterSoleMesh 共用外部名 "sole[mesh]"，
 // 同名且无法按数据量区分——定名链传 (0,0) 哨兵跳过长度子句、字典序裸名居前，
 // 强制 "sole[mesh]" 恒选普通 Mesh（2P 两层网单卡 >= 4MB 原选 ZAxisDetour 的场景，
 // 查询列名与实际执行算法不一致）。需为本变体改独立对外算法名。

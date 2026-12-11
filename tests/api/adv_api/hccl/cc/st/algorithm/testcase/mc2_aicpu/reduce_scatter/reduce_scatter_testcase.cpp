@@ -17,7 +17,7 @@ using namespace HcclSim::AicpuSt;
 
 namespace {
 
-// 单 die MESH_1D 小数据（分片 ≤16MB）下 RS 的 AICPU selector 选中 InsReduceScatterMesh1D
+// 单 die MESH_1D 小数据（分片 ≤16MB）下 RS 的 AICPU selector 选中 AicpuReduceScatterSoleMesh
 // （reduce_scatter_auto_selector.cc SelectMeshAlgoAicpuForMesh1D:349-355；PROD/64bit 也走它 :340-341）。
 AicpuStScenario MakeScenario(
     const TopoMeta& topoMeta, HcclDataType dataType, uint64_t count, HcclReduceOp reduceType = HCCL_REDUCE_SUM)
@@ -28,7 +28,7 @@ AicpuStScenario MakeScenario(
     scenario.opType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
     scenario.count = count; // 每 rank 输出元素数（分片大小）
     scenario.reduceType = reduceType;
-    scenario.expectedAlgName = "InsReduceScatterMesh1D";
+    scenario.expectedAlgName = "AicpuReduceScatterSoleMesh";
     return scenario;
 }
 
@@ -75,7 +75,7 @@ TEST_F(AicpuStReduceScatter, InsReduceScatterMesh1D_2Rank_SingleDie_Bfp16_Sum_10
 // PROD 不测的边界说明（产品与仿真两层原因）：
 // 1) 产品层：LocalReduce wrapper 对 PROD 或 64bit 类型转发 AicpuReduce（alg_data_trans_wrapper.cc:738-744），
 //    其仅支持 INT64/UINT64/FP64——PROD+常规类型是 selector 与执行能力的已知错配
-//    （selector :340 照选 InsReduceScatterMesh1D，执行报 DataType not support）。
+//    （selector :340 照选 AicpuReduceScatterSoleMesh，执行报 DataType not support）。
 // 2) 仿真层：AicpuReduce 在 host 侧直接解引用数据指针（真机 HBM 可映射），而 sim 的 buffer
 //    是假设备地址（经 SimNpu::GetSlice 解码），直接解引用必 SIGSEGV——64bit/PROD 路径
 //    超出 ST 仿真能力边界，需真机验证。
@@ -122,7 +122,7 @@ TEST_F(AicpuStReduceScatter, InsReduceScatterMesh1D_2Rank_SingleDie_Int8_Sum_Zer
 TEST_F(AicpuStReduceScatter, InsReduceScatterMesh1D_ForcedAlg_2Rank_SingleDie_Int8_Sum_16B)
 {
     AicpuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1}}}}, HCCL_DATA_TYPE_INT8, 16);
-    scenario.algConfig = "InsReduceScatterMesh1D";
+    scenario.algConfig = "AicpuReduceScatterSoleMesh";
     VerifyScenario(scenario);
 }
 

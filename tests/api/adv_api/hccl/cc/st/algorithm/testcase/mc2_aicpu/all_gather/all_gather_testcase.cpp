@@ -29,7 +29,7 @@ AicpuStScenario MakeScenario(const TopoMeta& topoMeta, HcclDataType dataType, ui
     scenario.dataType = dataType;
     scenario.opType = HcclCMDType::HCCL_CMD_ALLGATHER;
     scenario.count = count;
-    scenario.expectedAlgName = "InsAllGatherMesh1D";
+    scenario.expectedAlgName = "AicpuAllGatherSoleMesh";
     return scenario;
 }
 
@@ -97,12 +97,12 @@ TEST_F(AicpuStAllGather, InsAllGatherMesh1D_2Rank_SingleDie_Int8_ZeroLength)
 TEST_F(AicpuStAllGather, InsAllGatherMesh1D_ForcedAlg_2Rank_SingleDie_Int8_16B)
 {
     AicpuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1}}}}, HCCL_DATA_TYPE_INT8, 16);
-    scenario.algConfig = "InsAllGatherMesh1D";
+    scenario.algConfig = "AicpuAllGatherSoleMesh";
     VerifyScenario(scenario);
 }
 
 // ===== expectedAlgName 留空模式 =====
-// 留空 expectedAlgName：跳过算法断言，golden 仍按实际选中算法（InsAllGatherMesh1D）选择，数据面照常逐字节验证
+// 留空 expectedAlgName：跳过算法断言，golden 仍按实际选中算法（AicpuAllGatherSoleMesh）选择，数据面照常逐字节验证
 TEST_F(AicpuStAllGather, EmptyExpectedAlgName_SkipsAssertion_StillVerifiesData)
 {
     AicpuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1}}}}, HCCL_DATA_TYPE_INT8, 16);

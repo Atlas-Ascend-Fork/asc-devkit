@@ -26,7 +26,7 @@ std::vector<uint8_t> BuildMesh1DExpectation(uint32_t rankSize, const AicpuStScen
 
 void RegisterAllGatherMesh1DVariant()
 {
-    AicpuStAllGather::RegisterVariant("InsAllGatherMesh1D", BuildMesh1DExpectation);
+    AicpuStAllGather::RegisterVariant("AicpuAllGatherSoleMesh", BuildMesh1DExpectation);
 }
 
 } // namespace AicpuSt

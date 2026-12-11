@@ -48,7 +48,7 @@ bool g_registered = []() {
         [](void* p) { delete static_cast<AllToAllMjKernelConfig*>(p); });
 
     CcuStAllToAll::RegisterVariant(
-        "CcuSchedAllToAllMesh1DMultiJetty",
+        "CcuSchedAllToAllSoleMeshMultiJetty",
         [](const CcuStScenario& scenario, const std::vector<KernelHandle>& handles) -> ScenarioData {
             return BuildMjScenario(scenario, handles);
         });

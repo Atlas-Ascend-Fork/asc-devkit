@@ -22,7 +22,7 @@ using namespace mc2_ops_hccl;
 
 namespace checker {
 namespace {
-constexpr char MULTI_JETTY_ALGORITHM_NAME[] = "InsAllGatherParallelMesh1DNHRMultiJetty";
+constexpr char MULTI_JETTY_ALGORITHM_NAME[] = "AicpuAllGatherParallelMeshNHRMultiJetty";
 constexpr u32 MULTI_JETTY_RANK_SIZE = 16U;
 constexpr u32 MULTI_JETTY_MESH_SIZE = 8U;
 constexpr u32 MULTI_JETTY_CLOS_SIZE = 16U;
@@ -135,12 +135,12 @@ protected:
 TEST_F(ST_ALL_GATHER_AICPU_TEST, local_registry_contains_all_gather_algorithms)
 {
     CollAlgExecRegistryV2& registry = CollAlgExecRegistryV2::Instance();
-    EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "InsAllGatherMesh1D"), nullptr);
+    EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleMesh"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleNHR"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleNHRMultiLink"), nullptr);
-    EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherConcurMeshNHR"), nullptr);
+    EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherConcurMeshMesh"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSequenceMeshConcurNHR"), nullptr);
-    EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "InsAllGatherParallelMesh1DNHRMultiJetty"), nullptr);
+    EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherParallelMeshNHRMultiJetty"), nullptr);
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "CcuSchedAllGatherParallelMeshNHRMultiLink"), nullptr);
 #endif
@@ -176,12 +176,12 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, aicpu_selector_obeys_count_and_rank_boundaries)
 
     param.DataDes.count = countAtLimit;
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "InsAllGatherMesh1D");
+    EXPECT_EQ(algName, "AicpuAllGatherSoleMesh");
 
     param = MakeAicpuParam();
     param.DataDes.count = countAtLimit + 1U;
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "AicpuAllGatherConcurMeshNHR");
+    EXPECT_EQ(algName, "AicpuAllGatherConcurMeshMesh");
 
     topo = MakeConcurrentTopo(5U);
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
@@ -194,7 +194,7 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, concurrent_executor_calculates_resources_with_h
     OpParam param = MakeAicpuParam();
     param.DataDes.count = 513U;
     param.algName[0] = '\0';
-    ASSERT_GT(std::snprintf(param.algName, sizeof(param.algName), "%s", "AicpuAllGatherConcurMeshNHR"), 0);
+    ASSERT_GT(std::snprintf(param.algName, sizeof(param.algName), "%s", "AicpuAllGatherConcurMeshMesh"), 0);
 
     TopoInfoWithNetLayerDetails topo = MakeConcurrentTopo(rankSize);
     AlgHierarchyInfoForAllLevel hierarchy;
@@ -225,7 +225,7 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, multijetty_selector_uses_algorithm_for_uneven_m
     std::string algName;
 
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "InsAllGatherParallelMesh1DNHRMultiJetty");
+    EXPECT_EQ(algName, "AicpuAllGatherParallelMeshNHRMultiJetty");
 }
 
 TEST_F(ST_ALL_GATHER_AICPU_TEST, aicpu_selector_uses_nhr_multilink_for_clos_topo)
@@ -289,7 +289,7 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, aicpu_selector_keeps_parallel_for_medium_data_o
 
     param.DataDes.count = 300U * 1024U;
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "InsAllGatherParallelMesh1DNHR");
+    EXPECT_EQ(algName, "AicpuAllGatherParallelMeshNHR");
 }
 
 TEST_F(ST_ALL_GATHER_AICPU_TEST, aicpu_selector_blind_select_uses_sole_nhr_on_two_level_mesh)

@@ -14,7 +14,7 @@
 
 namespace mc2_ops_hccl {
 
-static const TopoPattern kInsReduceScatterNHRPatterns[] = {
+static const TopoPattern kAicpuReduceScatterSoleNHRPatterns[] = {
     // Level1Nhr，层数 2
     TopoPattern()
         .SetLevel({2, 2})
@@ -650,12 +650,12 @@ static const TopoPattern kInsReduceScatterNHRPatterns[] = {
         .SetDtypeMask(kDtypeMaskExcept64Bit)
         .SetOpMask(kOpMaskExceptProd),
 };
-constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_NHR = 63;
+constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_NHR = 63;
 static_assert(
-    sizeof(kInsReduceScatterNHRPatterns) / sizeof(TopoPattern) == PATTERN_NUM_INS_REDUCE_SCATTER_NHR,
+    sizeof(kAicpuReduceScatterSoleNHRPatterns) / sizeof(TopoPattern) == PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_NHR,
     "RS NHR count drift");
 
-static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
+static const TopoPattern kAicpuReduceScatterParallelMeshNHRPatterns[] = {
     // 三层，两层都对称，topLevelUboe，每模块卡数不是 8
     TopoPattern()
         .SetLevel({3, 3})
@@ -940,15 +940,15 @@ static const TopoPattern kInsReduceScatterParallelMesh1DNHRPatterns[] = {
         .SetDtypeMask(kDtypeMaskExcept64Bit)
         .SetOpMask(kOpMaskExceptProd),
 };
-constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_PARALLEL_MESH1_DNHR = 22;
+constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_PARALLEL_MESH_NHR = 22;
 static_assert(
-    sizeof(kInsReduceScatterParallelMesh1DNHRPatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_INS_REDUCE_SCATTER_PARALLEL_MESH1_DNHR,
+    sizeof(kAicpuReduceScatterParallelMeshNHRPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_REDUCE_SCATTER_PARALLEL_MESH_NHR,
     "RS Parallel count drift");
 
 // 只在 rank <= 255、单卡 > 4MB、总量 > 4GB；层数 2 与 >=4（三层对称 Mesh 的 Sequence 未迁移
 // 层数 3 分支 :443-448 先行）。数组名保真注册名 Nhr 小写 hr
-static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
+static const TopoPattern kAicpuReduceScatterSequenceMeshConcurNHRPatterns[] = {
     // 层数 2 Mesh，本实例卡数 > 1（GT 例外），rank <= 255，单卡 > 4MB 且总量 > 4GB
     TopoPattern()
         .SetLevel({2, 2})
@@ -1088,10 +1088,10 @@ static const TopoPattern kInsReduceScatterSequenceMesh1DNhrPatterns[] = {
         .SetDtypeMask(kDtypeMaskExcept64Bit)
         .SetOpMask(kOpMaskExceptProd),
 };
-constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_SEQUENCE_MESH1_D_NHR = 10;
+constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_SEQUENCE_MESH_CONCUR_NHR = 10;
 static_assert(
-    sizeof(kInsReduceScatterSequenceMesh1DNhrPatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_INS_REDUCE_SCATTER_SEQUENCE_MESH1_D_NHR,
+    sizeof(kAicpuReduceScatterSequenceMeshConcurNHRPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_REDUCE_SCATTER_SEQUENCE_MESH_CONCUR_NHR,
     "RS Sequence count drift");
 
 // 多层 CLOS 的 NE 1 判定依据：AICPU 链 :460 读 .at(0)==1 先选 NHR（该支不读 level0Topo）
@@ -1253,7 +1253,7 @@ static_assert(
 // twoLevelNet 与 topoLevelNums 解耦：IsTwoLevelNetLayer 读 localNetInsSizeOfLayer[0]（本实例
 // 卡数）不读 netInstNumOfLayer（实例数），单层拓扑可带两层网——SelectMeshAlgoAicpu 只在单层
 // 路径被调，本组 twoLevelNet 条目定义在该形态上（golden 夹具同构，见 UT）
-static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
+static const TopoPattern kAicpuReduceScatterSoleMeshPatterns[] = {
     // --- normal（普通类型，长度分档生效） ---
     // 纯 Mesh，twoLevel = No：r=0 静态（ratio=1 → 16MB）+ r>=1 公式（T_rs = r²·256KB）
     TopoPattern()
@@ -1582,9 +1582,9 @@ static const TopoPattern kInsReduceScatterMesh1DPatterns[] = {
         .SetMeshFullConnect(Tri::Yes)
         .SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
 };
-constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_MESH1_D = 34;
+constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_MESH = 34;
 static_assert(
-    sizeof(kInsReduceScatterMesh1DPatterns) / sizeof(TopoPattern) == PATTERN_NUM_INS_REDUCE_SCATTER_MESH1_D,
+    sizeof(kAicpuReduceScatterSoleMeshPatterns) / sizeof(TopoPattern) == PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_MESH,
     "RS Mesh1D count drift");
 
 // r=0 两层支无「总量 > 1536MB」条目（rank 0 总量恒 0）；rank==2 的 [4MB,∞) 被 2P 绕行 NOT_MATCH 掏空
@@ -1902,7 +1902,7 @@ static_assert(
     "RS Concur count drift");
 
 // 对称内存且 >= 16MB 那一截由执行前检查拿掉——非模式字段）
-static const TopoPattern kAicpuReduceScatterParallelMeshNHRUBXPatterns[] = {
+static const TopoPattern kAicpuReduceScatterParallelMeshNHRMultiJettyPatterns[] = {
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -1913,10 +1913,10 @@ static const TopoPattern kAicpuReduceScatterParallelMeshNHRUBXPatterns[] = {
         .SetDtypeMask(kDtypeMaskExcept64Bit)
         .SetOpMask(kOpMaskExceptProd),
 };
-constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_PARALLEL_MESH_NHRUBX = 1;
+constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_PARALLEL_MESH_NHR_MULTI_JETTY = 1;
 static_assert(
-    sizeof(kAicpuReduceScatterParallelMeshNHRUBXPatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_AICPU_REDUCE_SCATTER_PARALLEL_MESH_NHRUBX,
+    sizeof(kAicpuReduceScatterParallelMeshNHRMultiJettyPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_REDUCE_SCATTER_PARALLEL_MESH_NHR_MULTI_JETTY,
     "RS ParallelUBX count drift");
 
 // 特殊类型在此 NOT_MATCH）
@@ -1972,7 +1972,7 @@ static_assert(
         PATTERN_NUM_AICPU_REDUCE_SCATTER_PIPE_LINE_PCIE,
     "RS PipeLinePcie count drift");
 
-static const TopoPattern kInsReduceScatterAicpuReduceNHRPatterns[] = {
+static const TopoPattern kAicpuReduceScatterSoleNHRAicpuReducePatterns[] = {
     // 多层（64bit 支）：进入 Mesh/CLOS 细分之前
     TopoPattern().SetLevel({2, kMaxU32}).SetDtypeMask(kDtypeMask64Bit),
     // 多层（PROD 支）：同拓扑，按规约切
@@ -2014,19 +2014,19 @@ static const TopoPattern kInsReduceScatterAicpuReduceNHRPatterns[] = {
         .SetMeshFullConnect(Tri::No)
         .SetOpMask(kOpBit(HcclReduceOp::HCCL_REDUCE_PROD)),
 };
-constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_AICPU_REDUCE_NHR = 8;
+constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_NHR_AICPU_REDUCE = 8;
 static_assert(
-    sizeof(kInsReduceScatterAicpuReduceNHRPatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_INS_REDUCE_SCATTER_AICPU_REDUCE_NHR,
+    sizeof(kAicpuReduceScatterSoleNHRAicpuReducePatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_NHR_AICPU_REDUCE,
     "RS AicpuReduce count drift");
 
-static const TopoPattern kInsReduceScatterSequenceMeshMeshDPUPatterns[] = {
+static const TopoPattern kDpuReduceScatterSequenceMeshMeshPatterns[] = {
     TopoPattern().SetLevel({2, kMaxU32}),
 };
-constexpr size_t PATTERN_NUM_INS_REDUCE_SCATTER_SEQUENCE_MESH_MESH_DPU = 1;
+constexpr size_t PATTERN_NUM_DPU_REDUCE_SCATTER_SEQUENCE_MESH_MESH = 1;
 static_assert(
-    sizeof(kInsReduceScatterSequenceMeshMeshDPUPatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_INS_REDUCE_SCATTER_SEQUENCE_MESH_MESH_DPU,
+    sizeof(kDpuReduceScatterSequenceMeshMeshPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_DPU_REDUCE_SCATTER_SEQUENCE_MESH_MESH,
     "RS DPU count drift");
 
 // 条目 3-4 的 No 按 GT 例外转写（:220 严格 >1 的三路链，[0]==0 走 else 不看框数但按 spec

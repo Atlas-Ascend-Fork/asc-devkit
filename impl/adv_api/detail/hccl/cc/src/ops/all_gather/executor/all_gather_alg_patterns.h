@@ -83,7 +83,7 @@ static_assert(
     sizeof(kAicpuAllGatherSoleNHRPatterns) / sizeof(TopoPattern) == PATTERN_NUM_AICPU_ALL_GATHER_SOLE_NHR,
     "AG SoleNHR count drift");
 
-static const TopoPattern kInsAllGatherParallelMesh1DNHRPatterns[] = {
+static const TopoPattern kAicpuAllGatherParallelMeshNHRPatterns[] = {
     // 两层 Mesh，rank >= 1024，总量 >= 1GB（任意单卡长度）
     TopoPattern()
         .SetLevel({2, 2})
@@ -106,10 +106,10 @@ static const TopoPattern kInsAllGatherParallelMesh1DNHRPatterns[] = {
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k1MB})
         .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k4GB}),
 };
-constexpr size_t PATTERN_NUM_INS_ALL_GATHER_PARALLEL_MESH1_DNHR = 2;
+constexpr size_t PATTERN_NUM_AICPU_ALL_GATHER_PARALLEL_MESH_NHR = 2;
 static_assert(
-    sizeof(kInsAllGatherParallelMesh1DNHRPatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_INS_ALL_GATHER_PARALLEL_MESH1_DNHR,
+    sizeof(kAicpuAllGatherParallelMeshNHRPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_ALL_GATHER_PARALLEL_MESH_NHR,
     "AG Parallel count drift");
 
 static const TopoPattern kAicpuAllGatherSequenceMeshConcurNHRPatterns[] = {
@@ -149,7 +149,7 @@ static_assert(
         PATTERN_NUM_AICPU_ALL_GATHER_SOLE_NHR_MULTI_LINK,
     "AG MultiLink count drift");
 
-static const TopoPattern kInsAllGatherMesh1DPatterns[] = {
+static const TopoPattern kAicpuAllGatherSoleMeshPatterns[] = {
     // 一层 Mesh
     TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::MESH_1D),
     // 一层 UBX，PCIe 混插且 layer0 全互联
@@ -168,12 +168,12 @@ static const TopoPattern kInsAllGatherMesh1DPatterns[] = {
         .SetRankSize({0, 4})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k512KB}),
 };
-constexpr size_t PATTERN_NUM_INS_ALL_GATHER_MESH1_D = 3;
+constexpr size_t PATTERN_NUM_AICPU_ALL_GATHER_SOLE_MESH = 3;
 static_assert(
-    sizeof(kInsAllGatherMesh1DPatterns) / sizeof(TopoPattern) == PATTERN_NUM_INS_ALL_GATHER_MESH1_D,
+    sizeof(kAicpuAllGatherSoleMeshPatterns) / sizeof(TopoPattern) == PATTERN_NUM_AICPU_ALL_GATHER_SOLE_MESH,
     "AG Mesh1D count drift");
 
-static const TopoPattern kAicpuAllGatherConcurMeshNHRPatterns[] = {
+static const TopoPattern kAicpuAllGatherConcurMeshMeshPatterns[] = {
     // 一层 UBX，mesh == clos，rank <= 4，单卡 > 512KB
     TopoPattern()
         .SetLevel({1, 1})
@@ -184,12 +184,13 @@ static const TopoPattern kAicpuAllGatherConcurMeshNHRPatterns[] = {
         .SetRankSize({0, 4})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k512KB}),
 };
-constexpr size_t PATTERN_NUM_AICPU_ALL_GATHER_CONCUR_MESH_NHR = 1;
+constexpr size_t PATTERN_NUM_AICPU_ALL_GATHER_CONCUR_MESH_MESH = 1;
 static_assert(
-    sizeof(kAicpuAllGatherConcurMeshNHRPatterns) / sizeof(TopoPattern) == PATTERN_NUM_AICPU_ALL_GATHER_CONCUR_MESH_NHR,
+    sizeof(kAicpuAllGatherConcurMeshMeshPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_ALL_GATHER_CONCUR_MESH_MESH,
     "AG Concur count drift");
 
-static const TopoPattern kInsAllGatherParallelMesh1DNHRMultiJettyPatterns[] = {
+static const TopoPattern kAicpuAllGatherParallelMeshNHRMultiJettyPatterns[] = {
     // 一层 UBX，clos 是 mesh 的倍数，单卡 > 512KB 且 < 16MB
     TopoPattern()
         .SetLevel({1, 1})
@@ -200,10 +201,10 @@ static const TopoPattern kInsAllGatherParallelMesh1DNHRMultiJettyPatterns[] = {
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k512KB})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k16MB}),
 };
-constexpr size_t PATTERN_NUM_INS_ALL_GATHER_PARALLEL_MESH1_DNHR_MULTI_JETTY = 1;
+constexpr size_t PATTERN_NUM_AICPU_ALL_GATHER_PARALLEL_MESH_NHR_MULTI_JETTY = 1;
 static_assert(
-    sizeof(kInsAllGatherParallelMesh1DNHRMultiJettyPatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_INS_ALL_GATHER_PARALLEL_MESH1_DNHR_MULTI_JETTY,
+    sizeof(kAicpuAllGatherParallelMeshNHRMultiJettyPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_ALL_GATHER_PARALLEL_MESH_NHR_MULTI_JETTY,
     "AG MultiJetty count drift");
 
 static const TopoPattern kAicpuAllGatherPipeLineMeshNHRPatterns[] = {
@@ -251,15 +252,15 @@ static_assert(
     sizeof(kAicpuAllGatherPipeLinePciePatterns) / sizeof(TopoPattern) == PATTERN_NUM_AICPU_ALL_GATHER_PIPE_LINE_PCIE,
     "AG PipeLinePcie count drift");
 
-static const TopoPattern kInsAllGatherMeshNhrDPUPatterns[] = {
+static const TopoPattern kDpuAllGatherSequenceMeshNHRPatterns[] = {
     // 层数大于 1 且 layer0 单实例（SelectDPUAlgo 两支「或」拆开，不读长度）
     TopoPattern().SetLevel({2, kMaxU32}).SetLevel0Inst({0, InstCmp::EQ, 1}),
     // 层数大于 1 且 level0 为 Mesh
     TopoPattern().SetLevel({2, kMaxU32}).SetLevel0(Level0Shape::MESH_1D),
 };
-constexpr size_t PATTERN_NUM_INS_ALL_GATHER_MESH_NHR_DPU = 2;
+constexpr size_t PATTERN_NUM_DPU_ALL_GATHER_SEQUENCE_MESH_NHR = 2;
 static_assert(
-    sizeof(kInsAllGatherMeshNhrDPUPatterns) / sizeof(TopoPattern) == PATTERN_NUM_INS_ALL_GATHER_MESH_NHR_DPU,
+    sizeof(kDpuAllGatherSequenceMeshNHRPatterns) / sizeof(TopoPattern) == PATTERN_NUM_DPU_ALL_GATHER_SEQUENCE_MESH_NHR,
     "AG DPU count drift");
 
 static const TopoPattern kCcuSchedAllGatherSoleNHRPatterns[] = {

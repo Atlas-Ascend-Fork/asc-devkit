@@ -225,9 +225,9 @@ HcclResult InsV2AllGatherSequenceExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
 }
 
 REGISTER_EXECUTOR_BY_TWO_TEMPS(
-    HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherMeshNhrDPU, InsV2AllGatherSequenceExecutor, TopoMatchMultilevel,
+    HcclCMDType::HCCL_CMD_ALLGATHER, DpuAllGatherSequenceMeshNHR, InsV2AllGatherSequenceExecutor, TopoMatchMultilevel,
     InsTempAllGatherMesh1D, InsTempAllGatherNHRDPU);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLGATHER, InsAllGatherMeshNhrDPU, AlgEngine::DPU, "sequence[mesh,nhr]", COND_NONE,
-    kInsAllGatherMeshNhrDPUPatterns, 0);
+    HcclCMDType::HCCL_CMD_ALLGATHER, DpuAllGatherSequenceMeshNHR, AlgEngine::DPU, "sequence[mesh,nhr]", COND_NONE,
+    kDpuAllGatherSequenceMeshNHRPatterns, 0);
 } // namespace mc2_ops_hccl

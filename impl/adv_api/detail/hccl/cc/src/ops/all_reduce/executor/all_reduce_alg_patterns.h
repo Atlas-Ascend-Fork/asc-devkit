@@ -810,7 +810,7 @@ static_assert(
         PATTERN_NUM_AICPU_ALL_REDUCE_SOLE_MESH_CHUNK_TWO_SHOT,
     "AR ChunkTwoShot count drift");
 
-static const TopoPattern kAicpuAllreduceParallelMeshNHRPciePatterns[] = {
+static const TopoPattern kAicpuAllReduceParallelMeshNHRPciePatterns[] = {
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -830,10 +830,10 @@ static const TopoPattern kAicpuAllreduceParallelMeshNHRPciePatterns[] = {
         .SetDtypeMask(kDtypeMaskExcept64Bit)
         .SetOpMask(kOpMaskExceptProd),
 };
-constexpr size_t PATTERN_NUM_AICPU_ALLREDUCE_PARALLEL_MESH_NHR_PCIE = 2;
+constexpr size_t PATTERN_NUM_AICPU_ALL_REDUCE_PARALLEL_MESH_NHR_PCIE = 2;
 static_assert(
-    sizeof(kAicpuAllreduceParallelMeshNHRPciePatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_AICPU_ALLREDUCE_PARALLEL_MESH_NHR_PCIE,
+    sizeof(kAicpuAllReduceParallelMeshNHRPciePatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_ALL_REDUCE_PARALLEL_MESH_NHR_PCIE,
     "AR ParallelPcie count drift");
 
 static const TopoPattern kAicpuAllReducePipeLinePciePatterns[] = {

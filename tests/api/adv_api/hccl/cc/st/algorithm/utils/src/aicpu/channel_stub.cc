@@ -15,7 +15,7 @@
 namespace mc2_ops_hccl {
 namespace {
 constexpr u32 MULTI_JETTY_CHANNEL_NUM = 4U;
-constexpr char MULTI_JETTY_ALGORITHM_NAME[] = "InsAllGatherParallelMesh1DNHRMultiJetty";
+constexpr char MULTI_JETTY_ALGORITHM_NAME[] = "AicpuAllGatherParallelMeshNHRMultiJetty";
 
 CommProtocol SelectLocalProtocol(const OpParam& param)
 {

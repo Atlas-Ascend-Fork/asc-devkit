@@ -149,7 +149,7 @@ TEST(ExtAlgClassify, ThreeStates)
     EXPECT_EQ(ClassifyForcedAlgConfig("", spec, errMsg), ForcedAlgKind::NONE);
     EXPECT_EQ(ClassifyForcedAlgConfig("allgather=level0:fullmesh", spec, errMsg), ForcedAlgKind::LEGACY);
     // 裸算法名不再作为强制算法入口，归为 NONE
-    EXPECT_EQ(ClassifyForcedAlgConfig("InsReduceScatterMesh1D", spec, errMsg), ForcedAlgKind::NONE);
+    EXPECT_EQ(ClassifyForcedAlgConfig("AicpuReduceScatterSoleMesh", spec, errMsg), ForcedAlgKind::NONE);
     EXPECT_EQ(ClassifyForcedAlgConfig("parallel[mesh, nhr]", spec, errMsg), ForcedAlgKind::EXTERNAL);
     EXPECT_TRUE(errMsg.empty());
     EXPECT_EQ(spec.canonical(), "parallel[mesh,nhr]");
@@ -162,7 +162,7 @@ TEST(ExtAlgV2Registry, EnumerateRegisteredTags)
     auto& registry = CollAlgExecRegistryV2::Instance();
     const std::vector<std::string> agTags = registry.GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLGATHER);
     // 本目标全量编译（-DMC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE 守卫裁剪），AG 应为 15 条：
-    // 10 条 AICPU 注册（含 omnipipe）+ 1 条 DPU 注册（InsAllGatherMeshNhrDPU）+ 4 条 CCU 注册
+    // 10 条 AICPU 注册（含 omnipipe）+ 1 条 DPU 注册（DpuAllGatherSequenceMeshNHR）+ 4 条 CCU 注册
     // （CcuSchedAllGatherSoleMesh / CcuSchedAllGatherSoleNHR / CcuSchedAllGatherParallelMeshNHRMultiLink /
     // CcuSchedAllGatherConcurMeshNHRMultiLink）；InsAllGatherParallelMesh1DNHRUBX 注册已删除；
     // 此断言同时防止枚举接口漏实现
@@ -179,7 +179,7 @@ TEST(ExtAlgMetaRegistry, RegisterAndQuery)
 {
     // 用本目标已注册的 sidecar 行验证
     const AlgMeta* meta =
-        AlgMetaRegistry::Instance().Get(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "InsReduceScatterMesh1D");
+        AlgMetaRegistry::Instance().Get(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "AicpuReduceScatterSoleMesh");
     ASSERT_NE(meta, nullptr);
     EXPECT_EQ(meta->engine, AlgEngine::AICPU);
     EXPECT_EQ(std::string(meta->externalName), "sole[mesh]");
@@ -662,15 +662,16 @@ TEST(ExtAlgResolver, GoldenAllEngines)
     const Case cases[] = {
         // ---- 纯查表组合（AICPU/DPU）。AG 行模式化后拓扑须命中对应 TopoPattern
         // （sole[nhr] 至少两层非 NHR；sole[nhr.multi_channel] 单层 CLOS；concur 系 UBX mesh == clos 且 rank <= 4）
-        {HcclCMDType::HCCL_CMD_ALLGATHER, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_AICPU_TS, "InsAllGatherMesh1D"},
+        {HcclCMDType::HCCL_CMD_ALLGATHER, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_AICPU_TS,
+         "AicpuAllGatherSoleMesh"},
         {HcclCMDType::HCCL_CMD_ALLGATHER, "sole[nhr]", &multi, CommEngine::COMM_ENGINE_AICPU_TS,
          "AicpuAllGatherSoleNHR"},
         {HcclCMDType::HCCL_CMD_ALLGATHER, "sole[nhr.multi_channel]", &clos, CommEngine::COMM_ENGINE_AICPU_TS,
          "AicpuAllGatherSoleNHRMultiLink"},
         {HcclCMDType::HCCL_CMD_ALLGATHER, "parallel[mesh,nhr.multi_channel]", &ubx, CommEngine::COMM_ENGINE_AICPU_TS,
-         "InsAllGatherParallelMesh1DNHRMultiJetty"},
+         "AicpuAllGatherParallelMeshNHRMultiJetty"},
         {HcclCMDType::HCCL_CMD_ALLGATHER, "concur[mesh,nhr]", &ubxEqual, CommEngine::COMM_ENGINE_AICPU_TS,
-         "AicpuAllGatherConcurMeshNHR"},
+         "AicpuAllGatherConcurMeshMesh"},
         {HcclCMDType::HCCL_CMD_ALLGATHER, "pipeline[mesh,nhr]", &pcie, CommEngine::COMM_ENGINE_AICPU_TS,
          "AicpuAllGatherPipeLinePcie"},
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh.chunk]", &flat, CommEngine::COMM_ENGINE_AICPU_TS,
@@ -678,7 +679,7 @@ TEST(ExtAlgResolver, GoldenAllEngines)
         // RS·sequence[mesh,nhr]：模式化后两层 Mesh 需 level0 本实例卡数 > 1（GT 例外）；
         // multi 夹具 inst[0]==1 在真实 selector 走 :460 单实例支选 NHR，改 twoLevel 真命中
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sequence[mesh,nhr]", &twoLevel, CommEngine::COMM_ENGINE_AICPU_TS,
-         "InsReduceScatterSequenceMesh1DNhr"},
+         "AicpuReduceScatterSequenceMeshConcurNHR"},
         // RS·concur[mesh,nhr]：模式面需全互联 mesh==clos（同 AG concur 先例用 ubxEqual；
         // MakeUbxTopo 的 mesh 恒 8 卡覆盖不到 meshEqClos 分支）
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "concur[mesh,nhr]", &ubxEqual, CommEngine::COMM_ENGINE_AICPU_TS,
@@ -741,7 +742,7 @@ TEST(ExtAlgResolver, GoldenAllEngines)
          "CcuSchedAllReduceSoleNHRMultiLink"},
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_CCU, "CcuSchedAllToAllSoleMesh"},
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh.multi_channel]", &ubx, CommEngine::COMM_ENGINE_CCU,
-         "CcuSchedAllToAllMesh1DMultiJetty"},
+         "CcuSchedAllToAllSoleMeshMultiJetty"},
         // A2A·CCU·concur[mesh,mesh]：模式面需 mesh==clos 且 rank <= 4（PER_RANK 字节子句在
         // 定名 len=0 下跳过），改 ubxEqual 真命中（同上 AICPU 版）
         {HcclCMDType::HCCL_CMD_ALLTOALL, "concur[mesh,mesh]", &ubxEqual, CommEngine::COMM_ENGINE_CCU,
@@ -755,22 +756,22 @@ TEST(ExtAlgResolver, GoldenAllEngines)
         // topoLevelNums 解耦（IsTwoLevelNetLayer 不读实例总数），改单层 twoLevelNet 夹具真命中
         // Mesh1D 的 twoLevelNet=Yes 面（旧 twoLevel 夹具是 2 级拓扑，真实 selector 走多级路径）
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh]", &singleLevelTwoLevel, CommEngine::COMM_ENGINE_AICPU_TS,
-         "InsReduceScatterMesh1D"},
+         "AicpuReduceScatterSoleMesh"},
         // CCU·RS·sole[mesh]：UT 无真实 comm，COND_PEER_ONLY 保守不命中 -> 裸名兜底
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_CCU,
          "CcuSchedReduceScatterSoleMesh"},
         // AICPU·AG·parallel[mesh,nhr] 拓扑分流（模式化后；UBX 变体注册已删除，
         // 其单层形态不再有候选命中）。两层 Mesh 需 level0 本实例卡数 > 1（NE 1）
         {HcclCMDType::HCCL_CMD_ALLGATHER, "parallel[mesh,nhr]", &twoLevel, CommEngine::COMM_ENGINE_AICPU_TS,
-         "InsAllGatherParallelMesh1DNHR"},
+         "AicpuAllGatherParallelMeshNHR"},
         {HcclCMDType::HCCL_CMD_ALLGATHER, "parallel[mesh,nhr]", &pcie, CommEngine::COMM_ENGINE_AICPU_TS,
          "InsAllGatherParallelMesh1DNHRPcie"},
         // AICPU·RS·parallel[mesh,nhr]：模式化后两层 Mesh 需 level0 本实例卡数 > 1（GT 例外），
         // multi 夹具 inst[0]==1 在真实 selector 走 :460 单实例支选 NHR，改 twoLevel 真命中（同 AR 先例）
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "parallel[mesh,nhr]", &twoLevel, CommEngine::COMM_ENGINE_AICPU_TS,
-         "InsReduceScatterParallelMesh1DNHR"},
+         "AicpuReduceScatterParallelMeshNHR"},
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "parallel[mesh,nhr]", &ubx, CommEngine::COMM_ENGINE_AICPU_TS,
-         "AicpuReduceScatterParallelMeshNHRUBX"},
+         "AicpuReduceScatterParallelMeshNHRMultiJetty"},
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "parallel[mesh,nhr]", &pcie, CommEngine::COMM_ENGINE_AICPU_TS,
          "InsReduceScatterParallelMesh1DNHRPcie"},
         // AICPU·AR·parallel[mesh,nhr]（无 UBX 变体）。模式化后两层 Mesh 需 level0 本实例卡数 > 1
@@ -779,17 +780,17 @@ TEST(ExtAlgResolver, GoldenAllEngines)
         {HcclCMDType::HCCL_CMD_ALLREDUCE, "parallel[mesh,nhr]", &twoLevel, CommEngine::COMM_ENGINE_AICPU_TS,
          "AicpuAllReduceParallelMeshNHR"},
         {HcclCMDType::HCCL_CMD_ALLREDUCE, "parallel[mesh,nhr]", &pcie, CommEngine::COMM_ENGINE_AICPU_TS,
-         "AicpuAllreduceParallelMeshNHRPcie"},
+         "AicpuAllReduceParallelMeshNHRPcie"},
         // AICPU·A2A·sole[mesh]
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_AICPU_TS,
          "AicpuAllToAllSoleMesh"},
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh]", &ubx, CommEngine::COMM_ENGINE_AICPU_TS,
-         "AicpuAllToAllSoleMeshUBX"},
+         "AicpuAllToAllSoleMeshMultiJetty"},
         // ---- DPU 行只在 engine==COMM_ENGINE_CPU 命中 ----
         {HcclCMDType::HCCL_CMD_ALLGATHER, "sequence[mesh,nhr]", &multi, CommEngine::COMM_ENGINE_CPU,
-         "InsAllGatherMeshNhrDPU"},
+         "DpuAllGatherSequenceMeshNHR"},
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sequence[mesh,mesh]", &multi, CommEngine::COMM_ENGINE_CPU,
-         "InsReduceScatterSequenceMeshMeshDPU"},
+         "DpuReduceScatterSequenceMeshMesh"},
     };
 
     ExternalAlgSpec spec;
@@ -851,7 +852,7 @@ TEST(ExtAlgResolver, VariantPairDisambiguation)
     // 单层 twoLevelNet + TP2 夹具（twoLevelNet 与 topoLevelNums 解耦，见夹具注释）：ZAxisDetour
     // 拓扑面 = 单层 MESH_1D + rankSize 2 + twoLevelNet。COND_Z_AXIS 已删（spec D22，判据迁
     // pattern PER_RANK GE k4MB len 子句）：len 子句定名不生效（D3 哨兵，resolver 恒传 (0,0)），
-    // 删 cond 后特异性排序归零退化字典序——裸名 InsReduceScatterMesh1D 居前且其 2P twoLevelNet
+    // 删 cond 后特异性排序归零退化字典序——裸名 AicpuReduceScatterSoleMesh 居前且其 2P twoLevelNet
     // 面（LE k1MB 子句同样被哨兵跳过）恒命中，ZAxisDetour 在定名路径被恒遮蔽（任何数据量均
     // 定名裸名；len 子句唯一生效处为查询接口，语义由 ZAxisDetourLenClauseSemantics 覆盖）。
     // 迁移前大数据定名 ZAxisDetour——行为对照与裁决记录见 pattern 头注释（spec §16 勘误）。
@@ -864,23 +865,23 @@ TEST(ExtAlgResolver, VariantPairDisambiguation)
     big.DataDes.dataType = HCCL_DATA_TYPE_FP32;
     big.DataDes.count = 24U * 1024 * 1024 + 1U; // 96MB+4B >= 4MB（原 COND_Z_AXIS 触发量级）
     EXPECT_EQ(ResolveExternalAlg(big, &twoRankTwoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
-    EXPECT_EQ(algName, "InsReduceScatterMesh1D");
+    EXPECT_EQ(algName, "AicpuReduceScatterSoleMesh");
 
     OpParam small = big;
     small.DataDes.count = 1024U;
     EXPECT_EQ(ResolveExternalAlg(small, &twoRankTwoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
-    EXPECT_EQ(algName, "InsReduceScatterMesh1D");
+    EXPECT_EQ(algName, "AicpuReduceScatterSoleMesh");
 
     // specialDT -> AicpuReduceNHR；否则裸 NHR
     ASSERT_TRUE(ParseExternalAlg("sole[nhr]", spec, errMsg));
     OpParam int64 = MakeResolveParam(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CommEngine::COMM_ENGINE_AICPU_TS);
     int64.DataDes.dataType = HCCL_DATA_TYPE_INT64;
     EXPECT_EQ(ResolveExternalAlg(int64, &twoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
-    EXPECT_EQ(algName, "InsReduceScatterAicpuReduceNHR");
+    EXPECT_EQ(algName, "AicpuReduceScatterSoleNHRAicpuReduce");
 
     OpParam fp32 = MakeResolveParam(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CommEngine::COMM_ENGINE_AICPU_TS);
     EXPECT_EQ(ResolveExternalAlg(fp32, &twoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
-    EXPECT_EQ(algName, "InsReduceScatterNHR");
+    EXPECT_EQ(algName, "AicpuReduceScatterSoleNHR");
 
     // AR sole[nhr]
     OpParam arProd = MakeResolveParam(HcclCMDType::HCCL_CMD_ALLREDUCE, CommEngine::COMM_ENGINE_AICPU_TS);
@@ -892,7 +893,7 @@ TEST(ExtAlgResolver, VariantPairDisambiguation)
     EXPECT_EQ(algName, "AicpuAllReduceSoleNHR");
 
     // AG sequence[mesh,nhr] 引擎消歧：AICPU 命中 AicpuAllGatherSequenceMeshConcurNHR（两层 Mesh1D
-    // 且 level0 本实例卡数 > 1），DPU 行仅 CPU 引擎命中（CPU -> InsAllGatherMeshNhrDPU 由 GoldenAllEngines 覆盖）
+    // 且 level0 本实例卡数 > 1），DPU 行仅 CPU 引擎命中（CPU -> DpuAllGatherSequenceMeshNHR 由 GoldenAllEngines 覆盖）
     ASSERT_TRUE(ParseExternalAlg("sequence[mesh,nhr]", spec, errMsg));
     OpParam aicpu = MakeResolveParam(HcclCMDType::HCCL_CMD_ALLGATHER, CommEngine::COMM_ENGINE_AICPU_TS);
     EXPECT_EQ(ResolveExternalAlg(aicpu, &twoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
@@ -928,12 +929,12 @@ TEST(ExtAlgResolver, SpecialDtForcedOrdinaryPathRejectedAtResolve)
     // 对照组：普通类型（FP32+SUM）同键同拓扑仍正常定名（GoldenAllEngines 同款行）
     OpParam fp32 = MakeResolveParam(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CommEngine::COMM_ENGINE_AICPU_TS);
     EXPECT_EQ(ResolveExternalAlg(fp32, &twoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
-    EXPECT_EQ(algName, "InsReduceScatterParallelMesh1DNHR");
+    EXPECT_EQ(algName, "AicpuReduceScatterParallelMeshNHR");
 
     // PROD 拆支定名（VariantPairDisambiguation 已覆盖 64bit 支，此处补 PROD 支）
     ASSERT_TRUE(ParseExternalAlg("sole[nhr]", spec, errMsg));
     EXPECT_EQ(ResolveExternalAlg(prod, &twoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
-    EXPECT_EQ(algName, "InsReduceScatterAicpuReduceNHR");
+    EXPECT_EQ(algName, "AicpuReduceScatterSoleNHRAicpuReduce");
 }
 
 // A2AV forced 路径 sendType 读取（union 修复验证）：A2A 族 OpParam union 里 DataDes.dataType
@@ -1063,8 +1064,8 @@ TEST(ExtAlgResolver, SpecificityOrdering)
         lastSpecificity = specificity;
     }
     EXPECT_EQ(cands[0].registeredName, "CcuSchedReduceScatterSoleMeshPeerOnly"); // 特化档
-    EXPECT_EQ(cands[1].registeredName, "CcuSchedReduceScatterSoleMesh");         // 裸名字典序（C < I）
-    EXPECT_EQ(cands[2].registeredName, "InsReduceScatterMesh1D");
+    EXPECT_EQ(cands[1].registeredName, "AicpuReduceScatterSoleMesh");            // 裸名字典序（A < C < I）
+    EXPECT_EQ(cands[2].registeredName, "CcuSchedReduceScatterSoleMesh");
     EXPECT_EQ(cands[3].registeredName, "InsReduceScatterMesh1DZAxisDetour");
 }
 

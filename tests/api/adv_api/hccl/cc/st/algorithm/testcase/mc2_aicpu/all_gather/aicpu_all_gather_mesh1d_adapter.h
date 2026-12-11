@@ -14,7 +14,7 @@
 namespace HcclSim {
 namespace AicpuSt {
 
-// 静态注册 InsAllGatherMesh1D 的 golden 构造器（当前与默认拼接语义一致，
+// 静态注册 AicpuAllGatherSoleMesh 的 golden 构造器（当前与默认拼接语义一致，
 // 显式注册以便后续变体（NHR 等）接入时模式统一）。
 void RegisterAllGatherMesh1DVariant();
 

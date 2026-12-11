@@ -42,7 +42,7 @@ static_assert(
         PATTERN_NUM_AICPU_ALL_TO_ALL_SOLE_MESH_CONCURRENT,
     "A2A Concur count drift");
 
-static const TopoPattern kAicpuAllToAllSoleMeshUBXPatterns[] = {
+static const TopoPattern kAicpuAllToAllSoleMeshMultiJettyPatterns[] = {
     TopoPattern()
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
         .SetLevel0PcieMix(Tri::No)
@@ -61,9 +61,10 @@ static const TopoPattern kAicpuAllToAllSoleMeshUBXPatterns[] = {
         .SetRankSize({2, 4})
         .AddLenClause({LenMetric::ELEMENT, LenCmp::LE, LenScale::NONE, 512}),
 };
-constexpr size_t PATTERN_NUM_AICPU_ALL_TO_ALL_SOLE_MESH_UBX = 3;
+constexpr size_t PATTERN_NUM_AICPU_ALL_TO_ALL_SOLE_MESH_MULTI_JETTY = 3;
 static_assert(
-    sizeof(kAicpuAllToAllSoleMeshUBXPatterns) / sizeof(TopoPattern) == PATTERN_NUM_AICPU_ALL_TO_ALL_SOLE_MESH_UBX,
+    sizeof(kAicpuAllToAllSoleMeshMultiJettyPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_ALL_TO_ALL_SOLE_MESH_MULTI_JETTY,
     "A2A UBX count drift");
 
 // MultiLink（未注册），只剩一层。Mesh 上 2die 两形态失败，剩 SINGLE_DIE/NOT_MESH，rank 上界
@@ -140,7 +141,7 @@ static_assert(
         PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_V_SOLE_MESH_CONCURRENT,
     "A2AV CcuConcur count drift");
 
-static const TopoPattern kCcuSchedAllToAllMesh1DMultiJettyPatterns[] = {
+static const TopoPattern kCcuSchedAllToAllSoleMeshMultiJettyPatterns[] = {
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
@@ -164,10 +165,10 @@ static const TopoPattern kCcuSchedAllToAllMesh1DMultiJettyPatterns[] = {
         .SetRankSize({0, 4})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, 512}),
 };
-constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_MESH1_D_MULTI_JETTY = 3;
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH_MULTI_JETTY = 3;
 static_assert(
-    sizeof(kCcuSchedAllToAllMesh1DMultiJettyPatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_MESH1_D_MULTI_JETTY,
+    sizeof(kCcuSchedAllToAllSoleMeshMultiJettyPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH_MULTI_JETTY,
     "A2A CcuMultiJetty count drift");
 
 // selector 共用守卫，ins_temp_all_to_all_v_pairwise.cc:51-58）——层数 > 1、level0 Mesh、每框
