@@ -76,21 +76,21 @@ HcclResult haclrtGetCaptureInfo(aclrtStream stream, aclmdlRICaptureStatus& captu
 extern "C" {
 void Mc2HcommDlInit(void) { fprintf(stderr, "[HcclWrapper-STUB] Mc2HcommDlInit stub called (EMPTY IMPLEMENTATION)\n"); }
 
-int GetHcommVersion(void)
+int Mc2GetHcommVersion(void)
 {
-    fprintf(stderr, "[HcclWrapper-STUB] GetHcommVersion stub called\n");
+    fprintf(stderr, "[HcclWrapper-STUB] Mc2GetHcommVersion stub called\n");
     return 90000009;
 }
 
-bool HcommIsProfilingSupported()
+bool Mc2HcommIsProfilingSupported()
 {
-    fprintf(stderr, "[HcclWrapper-STUB] HcommIsProfilingSupported stub called\n");
+    fprintf(stderr, "[HcclWrapper-STUB] Mc2HcommIsProfilingSupported stub called\n");
     return true;
 }
 
-bool HcommIsExportThreadSupported()
+bool Mc2HcommIsExportThreadSupported()
 {
-    fprintf(stderr, "[HcclWrapper-STUB] HcommIsExportThreadSupported stub called\n");
+    fprintf(stderr, "[HcclWrapper-STUB] Mc2HcommIsExportThreadSupported stub called\n");
     return true;
 }
 }

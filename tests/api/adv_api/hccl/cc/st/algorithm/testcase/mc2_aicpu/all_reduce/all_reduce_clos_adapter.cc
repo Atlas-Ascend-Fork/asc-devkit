@@ -197,13 +197,13 @@ HcclResult __wrap_HcclConfigGetInfo(HcclComm comm, HcclConfigType type, uint32_t
     }
     return __real_HcclConfigGetInfo(comm, type, len, info);
 }
-int __real_GetHcommVersion(void);
-int __wrap_GetHcommVersion(void)
+int __real_Mc2GetHcommVersion(void);
+int __wrap_Mc2GetHcommVersion(void)
 {
     if (g_active.load() && g_symmetric) {
         return symmetricHcommVersion;
     }
-    return __real_GetHcommVersion();
+    return __real_Mc2GetHcommVersion();
 }
 aclError __real_aclrtGetDeviceInfo(uint32_t, aclrtDevAttr, int64_t*);
 aclError __wrap_aclrtGetDeviceInfo(uint32_t device, aclrtDevAttr attr, int64_t* value)

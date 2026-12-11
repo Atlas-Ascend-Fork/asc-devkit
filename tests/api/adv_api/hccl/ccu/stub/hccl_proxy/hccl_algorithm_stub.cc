@@ -60,9 +60,9 @@ HcclResult haclrtGetCaptureInfo(aclrtStream stream, aclmdlRICaptureStatus& captu
 extern "C" {
 void Mc2HcommDlInit(void) {}
 
-int GetHcommVersion(void) { return 90000009; }
+int Mc2GetHcommVersion(void) { return 90000009; }
 
-bool HcommIsProfilingSupported() { return true; }
+bool Mc2HcommIsProfilingSupported() { return true; }
 
-bool HcommIsExportThreadSupported() { return true; }
+bool Mc2HcommIsExportThreadSupported() { return true; }
 }

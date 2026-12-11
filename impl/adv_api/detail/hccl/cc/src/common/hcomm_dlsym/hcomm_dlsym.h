@@ -19,11 +19,11 @@ extern "C" {
 
 // 动态库管理接口（大驼峰命名）
 void Mc2HcommDlInit(void);
-int GetHcommVersion(void);
+int Mc2GetHcommVersion(void);
 
 // 功能支持情况查询
-bool HcommIsProfilingSupported();
-bool HcommIsExportThreadSupported();
+bool Mc2HcommIsProfilingSupported();
+bool Mc2HcommIsExportThreadSupported();
 
 #ifdef __cplusplus
 }

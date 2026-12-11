@@ -33,7 +33,7 @@ extern "C" {
 static void* gLibHandle = nullptr;
 static int gHcommVersion = 0;
 
-int GetHcommVersion(void)
+int Mc2GetHcommVersion(void)
 {
     if (gHcommVersion == 0) {
         char hcommPkgName[] = "hcomm";
@@ -45,18 +45,18 @@ int GetHcommVersion(void)
     return gHcommVersion;
 }
 
-bool HcommIsProfilingSupported()
+bool Mc2HcommIsProfilingSupported()
 {
-    if (GetHcommVersion() >= 90000000) {
+    if (Mc2GetHcommVersion() >= 90000000) {
         return true;
     } else {
         return false;
     }
 }
 
-bool HcommIsExportThreadSupported()
+bool Mc2HcommIsExportThreadSupported()
 {
-    if (GetHcommVersion() >= 90000000 && HcommIsSupportHcclThreadExportToCommEngine()) {
+    if (Mc2GetHcommVersion() >= 90000000 && HcommIsSupportHcclThreadExportToCommEngine()) {
         return true;
     } else {
         return false;

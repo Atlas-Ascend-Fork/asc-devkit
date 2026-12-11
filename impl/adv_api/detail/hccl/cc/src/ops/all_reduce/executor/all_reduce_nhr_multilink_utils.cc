@@ -299,7 +299,8 @@ HcclResult RefreshAllReduceNHRMultiLinkSymmetricMemory(OpParam& param, const Top
     param.inputOffset = 0;
     param.outputOffset = 0;
     if (!IsAllReduceNHRMultiLinkSupported(param, topoInfo) || param.engine != CommEngine::COMM_ENGINE_AICPU_TS ||
-        param.opMode != OpMode::OPBASE || topoInfo.topoLevelNums != 1 || GetHcommVersion() < minSymmetricHcommVersion) {
+        param.opMode != OpMode::OPBASE || topoInfo.topoLevelNums != 1 ||
+        Mc2GetHcommVersion() < minSymmetricHcommVersion) {
         return HCCL_SUCCESS;
     }
     if (!IsNhrDayuMainboard()) {

@@ -116,7 +116,7 @@ foreach(symbol HcclRankGraphGetLayers HcclRankGraphGetTopoInstsByLayer
     HcclRankGraphGetRanksByTopoInst HcclRankGraphGetTopoType HcclRankGraphGetEndpointNum
     HcclRankGraphGetEndpointDesc HcclRankGraphGetLinks HcclRankGraphGetEndpointInfo
     HcclRankGraphGetInstSizeListByLayer HcclRankGraphGetRanksByLayer HcclConfigGetInfo
-    GetHcommVersion aclrtGetDeviceInfo HcclSymWinGetPeerPointer)
+    Mc2GetHcommVersion aclrtGetDeviceInfo HcclSymWinGetPeerPointer)
     target_link_options(${HCCL_AICPU_ST_TARGET} PRIVATE "-Wl,--wrap=${symbol}")
 endforeach()
 
