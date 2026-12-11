@@ -9,6 +9,7 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
+import importlib
 import os
 import sys
 import unittest
@@ -31,6 +32,7 @@ from asc_op_compile_base.common.ccec import (
     _build_aicore_compile_cmd,
 )
 from asc_op_compile_base.common.buildcfg.buildcfg_mapping import dynamic_shape
+from asc_op_compile_base.common.error_mgr.tbe_python_error_mgr import TBEPythonError
 from asc_op_compile_base.common.platform.platform_info import COMPILER_ARCH, ASCEND_031, ASCEND_910B
 
 
@@ -93,6 +95,14 @@ class TestCcec(unittest.TestCase):
         ]
         cmd = _build_aicore_compile_cmd("test_src", "test_dst", "testname_mix_aic")
         self.assertEqual(cmd, expect_cmd)
+
+    def test_unsupported_platform_raises_tbe_error(self):
+        ccec_mod = sys.modules["asc_op_compile_base.common.ccec"]
+        with patch.object(sys, "platform", "unsupported_os"):
+            with self.assertRaises(TBEPythonError) as ctx:
+                importlib.reload(ccec_mod)
+        importlib.reload(ccec_mod)
+        self.assertIn("Platform unsupported_os is not support now", str(ctx.exception))
 
 
 if __name__ == "__main__":

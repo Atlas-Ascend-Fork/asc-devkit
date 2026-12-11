@@ -357,4 +357,4 @@ if sys.platform.startswith("linux"):
 elif sys.platform.startswith("win32"):
     PATH_DELIMITER = ";"
 else:
-    raise_tbe_python_err(TBE_DEFAULT_PYTHON_ERROR_CODE, ("Platform % is not support now" % sys.platform))
+    raise_tbe_python_err(TBE_DEFAULT_PYTHON_ERROR_CODE, ("Platform %s is not support now" % sys.platform))
