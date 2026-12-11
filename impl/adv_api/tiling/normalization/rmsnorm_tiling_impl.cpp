@@ -40,7 +40,7 @@ constexpr uint32_t MAX_REPEAT = 255;
  */
 inline uint32_t AlignToBlock(const uint32_t inputValue, const uint32_t typeSize)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return 0, "typeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return 0, "typeSize=%u must be greater than 0.", typeSize);
     const uint32_t alignUnit = ONE_BLK_SIZE / typeSize;
     return (inputValue + alignUnit - 1) / alignUnit * alignUnit;
 }

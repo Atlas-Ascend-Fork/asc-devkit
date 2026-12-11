@@ -79,13 +79,19 @@ public:
         const auto tiling = MATMUL_MODULE(MatmulShapeTiling)->GetTiling();
         if constexpr (DoMatmulIBShareNorm(MM_CFG)) {
             ASCENDC_ASSERT((tiling.GetSingleCoreM() >= tailM), {
-                KERNEL_LOG(KERNEL_ERROR, "tailM is %d , which should be not more than singleCoreM_", tailM);
+                KERNEL_LOG(
+                    KERNEL_ERROR, "tailM is %d, which should be not more than singleCoreM %d", tailM,
+                    tiling.GetSingleCoreM());
             });
             ASCENDC_ASSERT((tiling.GetSingleCoreN() >= tailN), {
-                KERNEL_LOG(KERNEL_ERROR, "tailN is %d , which should be not more than singleCoreN_", tailN);
+                KERNEL_LOG(
+                    KERNEL_ERROR, "tailN is %d, which should be not more than singleCoreN %d", tailN,
+                    tiling.GetSingleCoreN());
             });
             ASCENDC_ASSERT((tiling.GetSingleCoreK() >= tailK), {
-                KERNEL_LOG(KERNEL_ERROR, "tailK is %d , which should be not more than singleCoreK_", tailK);
+                KERNEL_LOG(
+                    KERNEL_ERROR, "tailK is %d, which should be not more than singleCoreK %d", tailK,
+                    tiling.GetSingleCoreK());
             });
         }
     }

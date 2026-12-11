@@ -137,13 +137,13 @@ template <
 void TopkInputCheck(const int32_t k, const TopKInfo& topKInfo)
 {
     ASCENDC_ASSERT((1 <= k) && (k <= topKInfo.n), {
-        KERNEL_LOG(KERNEL_ERROR, "The value of k must be greater than or equal to 1 and less than or equal to inner.");
+        KERNEL_LOG(KERNEL_ERROR, "The value of k is %d, must be in range [1, n=%u]", k, topKInfo.n);
     });
     ASCENDC_ASSERT((1 <= topKInfo.n) && (topKInfo.n <= topKInfo.inner), {
-        KERNEL_LOG(KERNEL_ERROR, "The value of n must be greater than or equal to 1 and less than or equal to inner.");
+        KERNEL_LOG(KERNEL_ERROR, "The value of n is %u, must be in range [1, inner=%u]", topKInfo.n, topKInfo.inner);
     });
     ASCENDC_ASSERT((topKInfo.inner % TOPK_INNER_ALIGN_LEN == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "The value of inner must be an integer multiple of 32.");
+        KERNEL_LOG(KERNEL_ERROR, "The value of inner (%d) must be an integer multiple of 32.", topKInfo.inner);
     });
 
     if constexpr (config.algo == TopKAlgo::MERGE_SORT) {
@@ -153,12 +153,12 @@ void TopkInputCheck(const int32_t k, const TopKInfo& topKInfo)
     }
     if constexpr (topkMode == TopKMode::TOPK_NORMAL) {
         ASCENDC_ASSERT((topKInfo.inner <= TOPK_NORMAL_INNER_MAX_LEN), {
-            KERNEL_LOG(KERNEL_ERROR, "The maximum value supported by inner is 4096.");
+            KERNEL_LOG(KERNEL_ERROR, "The value of inner (%d) exceeds the maximum 4096.", topKInfo.inner);
         });
     }
     if constexpr (topkMode == TopKMode::TOPK_NSMALL) {
         ASCENDC_ASSERT((topKInfo.inner == TOPK_NSMALL_INNER_LEN), {
-            KERNEL_LOG(KERNEL_ERROR, "The value of inner must be an equal 32.");
+            KERNEL_LOG(KERNEL_ERROR, "The value of inner (%d) must be equal to 32.", topKInfo.inner);
         });
     }
 }

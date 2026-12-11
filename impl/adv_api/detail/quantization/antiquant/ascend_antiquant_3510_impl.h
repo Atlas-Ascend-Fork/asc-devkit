@@ -329,14 +329,14 @@ __aicore__ inline void AscendAntiQuantImpl(
     __ubuf__ fp8_e8m0_t* scaleUb = (__ubuf__ fp8_e8m0_t*)scale.GetPhyAddr();
     if constexpr (isTranspose) {
         ASCENDC_ASSERT((k != 0 && (k / HALF_FACTOR) % ONE_BLK_SIZE == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "K should be larger than 0 && should be 32B aligned!");
+            KERNEL_LOG(KERNEL_ERROR, "K is %u, should be larger than 0 and 32B aligned!", k);
         });
         uint32_t n = (shapeInfo.scaleHeight == 0 ? scale.GetShapeInfo().shape[0] : shapeInfo.scaleHeight);
         AscendAntiQuantTranspose(dst, src, scale, sharedTmpBuffer, k, n);
     } else {
         uint32_t n1 = (shapeInfo.scaleWidth == 0 ? scale.GetShapeInfo().shape[1] : shapeInfo.scaleWidth);
         ASCENDC_ASSERT((n1 != 0 && (n1 / HALF_FACTOR) % ONE_BLK_SIZE == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "k should be larger than 0 && should be 32B aligned!");
+            KERNEL_LOG(KERNEL_ERROR, "n1 is %u, should be larger than 0 and 32B aligned!", n1);
         });
         AscendAntiQuantNoTranspose<SrcType, OutputDataType>(dstUb, srcUb, scaleUb, k, n1);
     }
@@ -810,7 +810,7 @@ __aicore__ inline void AntiQuantPerchannelImpl(
     } else { // src [k,n] offset [1,n]
         uint32_t n = (shapeInfo.offsetWidth == 0 ? offset.GetShapeInfo().shape[1] : shapeInfo.offsetWidth);
         if (n < 32) { // b8 input single line is not 32B aligned such as input n == 16
-            ASCENDC_ASSERT((k % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "input calculate size must be 32B aligned!"); });
+            ASCENDC_ASSERT((k % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "input calculate size %u must be aligned!", k); });
             AntiQuantUnalignedProcess<SrcType, OutputDataType>(dst, src, offset, scale, k, n);
         } else {
             AntiQuantPerchannelNoTranspose<SrcType, OutputDataType>(dst, src, offset, scale, k, n);
@@ -2148,8 +2148,9 @@ __aicore__ inline void AscendAntiQuantImpl(
                 KERNEL_ERROR, "calCount is %u, which should be in [0, min(%u, %u)]", para.calCount, srcTensor.GetSize(),
                 dstTensor.GetSize());
         });
-    ASCENDC_ASSERT(
-        (para.calCount % para.n == 0), { KERNEL_LOG(KERNEL_ERROR, "calCount must be an integer multiple of n!"); });
+    ASCENDC_ASSERT((para.calCount % para.n == 0), {
+        KERNEL_LOG(KERNEL_ERROR, "calCount %u must be an integer multiple of n %u!", para.calCount, para.n);
+    });
     if constexpr (policy == AscendAntiQuantPolicy::PER_TOKEN) {
         static_assert(
             SupportType<srcT, int8_t, fp8_e4m3fn_t, fp8_e5m2_t, hifloat8_t>(),
@@ -2164,7 +2165,8 @@ __aicore__ inline void AscendAntiQuantImpl(
         static_assert(
             ((config.kDim == 1) || (config.kDim == 0)), "AscendAntiQuant PerGroup only support K is axis 0/1!");
         ASCENDC_ASSERT((para.groupSize > 0 && para.groupSize % 32 == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0 !");
+            KERNEL_LOG(
+                KERNEL_ERROR, "groupSize %u must be an integer multiple of 32 and greater than 0!", para.groupSize);
         });
         if constexpr ((config.kDim == 1 && !config.isTranspose) || (config.kDim == 0 && config.isTranspose)) {
             AscendAntiQuantPerGroupForCol<dstT, srcT, scaleT, config>(

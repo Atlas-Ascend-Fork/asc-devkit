@@ -101,7 +101,9 @@ __aicore__ inline bool IsDequantParamsValid(
     uint32_t oneBlockNum = ONE_BLK_SIZE / sizeof(dstT);
     uint32_t alignInner = (params.n + oneBlockNum - 1) / oneBlockNum * oneBlockNum;
     ASCENDC_ASSERT((params.m * alignInner <= dstTensor.GetSize()), {
-        KERNEL_LOG(KERNEL_ERROR, "dstTensor element num should be not less than %u", params.m * alignInner);
+        KERNEL_LOG(
+            KERNEL_ERROR, "dstTensor element num is %u, which should be not less than %u", dstTensor.GetSize(),
+            params.m * alignInner);
     });
 
     return true;
@@ -165,7 +167,11 @@ __aicore__ inline void AscendDequantTmpCalc(
     deqScaleSize = (deqScaleSize + FLOAT_PER_BLOCK - 1) / FLOAT_PER_BLOCK * FLOAT_PER_BLOCK; // guarantee 32B aligned
     // one 256B is reserved for safety (avoid writing extra space in normal mode)
     uint32_t tmpSrcSize = (stackBuffer.GetSize() - deqScaleSize) / base * base;
-    ASCENDC_ASSERT((tmpSrcSize > 0), { KERNEL_LOG(KERNEL_ERROR, "stackBuffer size is not large enough"); });
+    ASCENDC_ASSERT((tmpSrcSize > 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "stackBuffer size is %u, which should be larger than %u.", stackBuffer.GetSize(),
+            deqScaleSize + base);
+    });
     tmpSrcSize = (tmpSrcSize > srcSize) ? srcSize : tmpSrcSize; // max tmpSize is srcTensor size
     params.tmpSize = tmpSrcSize;                                // FP32 element num of src tmpBuffer
     params.tmpAddrA = stackBuffer;                              // FP32 deqScale
@@ -472,7 +478,7 @@ __aicore__ inline void AscendDequantImpl(
 {
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     AscendDequantImpl<dstT, scaleT, true, mode>(
         dstTensor, srcTensor, deqScale, sharedTmpBuffer, params, params.m * params.n);
 }
@@ -496,7 +502,7 @@ __aicore__ inline void AscendDequantCalcountImpl(
 {
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     AscendDequantCalcountImpl<dstT, scaleT, mode>(dstTensor, srcTensor, deqScale, sharedTmpBuffer, calCount);
 }
 
@@ -519,7 +525,7 @@ __aicore__ inline void AscendDequantNoCalcountImpl(
 {
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     AscendDequantNoCalcountImpl<dstT, scaleT, mode>(dstTensor, srcTensor, deqScale, sharedTmpBuffer);
 }
 
@@ -568,7 +574,7 @@ __aicore__ inline void AscendDequantScalarImpl(
 {
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     AscendDequantScalarImpl<dstT, scaleT, true, mode>(dstTensor, srcTensor, deqScale, sharedTmpBuffer, params);
 }
 
@@ -581,7 +587,7 @@ __aicore__ inline void AscendDequantImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for stackTensor in LCM."); });
     AscendDequantImpl<dstT, srcT, scaleT, config, policy>(
         dstTensor, srcTensor, stackTensor, scaleTensor, offsetTensor, para);
 }

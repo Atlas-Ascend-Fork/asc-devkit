@@ -82,13 +82,19 @@ __aicore__ inline void ReGluImpl(
     const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
 {
     CHECK_FUNC_HIGHLEVEL_API(ReGlu, (T, isReuseSource), (dstTensor, srcTensor0, srcTensor1, sharedTmpBuffer, calCount));
-    ASCENDC_ASSERT((calCount <= srcTensor0.GetSize()), { KERNEL_LOG(KERNEL_ERROR, "calCount must <= srcSize!"); });
+    ASCENDC_ASSERT((calCount <= srcTensor0.GetSize()), {
+        KERNEL_LOG(KERNEL_ERROR, "calCount %u exceeds src size %u", calCount, srcTensor0.GetSize());
+    });
 
     ASCENDC_ASSERT(
         ((TPosition)dstTensor.GetPosition() == TPosition::VECIN ||
          (TPosition)dstTensor.GetPosition() == TPosition::VECOUT ||
          (TPosition)dstTensor.GetPosition() == TPosition::VECCALC),
-        { KERNEL_LOG(KERNEL_ERROR, "dst position not support, supported positions are UB(VECIN/VECOUT/VECCALC)."); });
+        {
+            KERNEL_LOG(
+                KERNEL_ERROR, "dst position %d is not supported, supported positions are UB(VECIN/VECOUT/VECCALC).",
+                static_cast<int>(dstTensor.GetPosition()));
+        });
 
     SetMaskCount();
     if constexpr (IsSameType<T, float>::value) {
@@ -96,13 +102,16 @@ __aicore__ inline void ReGluImpl(
         Compute(dstTensor, srcTensor0, srcTensor1);
     } else {
         uint32_t tmpBufferSize = sharedTmpBuffer.GetSize() / sizeof(float);
-        ASCENDC_ASSERT((tmpBufferSize > 0), { KERNEL_LOG(KERNEL_ERROR, "tmpBufferSize must > 0!"); });
+        ASCENDC_ASSERT((tmpBufferSize > 0), {
+            KERNEL_LOG(KERNEL_ERROR, "tmpBufferSize is %u, which must be greater than 0", tmpBufferSize);
+        });
         LocalTensor<float> tmpBuffer;
         tmpBuffer = sharedTmpBuffer.ReinterpretCast<float>();
         uint32_t stackSize = 0;
 
         stackSize = tmpBufferSize / REGLU_HALF_CALC_PROCEDURE / ONE_BLK_SIZE * ONE_BLK_SIZE;
-        ASCENDC_ASSERT((stackSize > 0), { KERNEL_LOG(KERNEL_ERROR, "stackSize must > 0!"); });
+        ASCENDC_ASSERT(
+            (stackSize > 0), { KERNEL_LOG(KERNEL_ERROR, "stackSize is %u, which must be greater than 0", stackSize); });
 
         const uint32_t round = calCount / stackSize;
         const uint32_t tail = calCount % stackSize;

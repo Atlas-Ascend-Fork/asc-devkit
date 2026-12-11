@@ -1103,12 +1103,12 @@ void MatmulTilingAlgorithm::NeitherFullLoadMN(
     errno_t err =
         memcpy_s(static_cast<void*>(&l1Mfirst), sizeof(l1Mfirst), static_cast<void*>(&l1Status), sizeof(l1Mfirst));
     if (err != EOK) {
-        TILING_LOG_ERROR("memcpy error");
+        TILING_LOG_ERROR("Copying l1Status to l1Mfirst failed (memcpy_s error %d).", err);
         return;
     }
     err = memcpy_s(static_cast<void*>(&l1Nfirst), sizeof(l1Nfirst), static_cast<void*>(&l1Status), sizeof(l1Nfirst));
     if (err != EOK) {
-        TILING_LOG_ERROR("memcpy error");
+        TILING_LOG_ERROR("Copying l1Status to l1Nfirst failed (memcpy_s error %d).", err);
     }
     // default l1Status.nBL1 = 1
     // calculate M first condition
@@ -1204,13 +1204,13 @@ void MatmulTilingAlgorithm::NeitherFullLoadMN(
         if (l1Nfirst.loadSize > l1Mfirst.loadSize) {
             const errno_t errnoT = memcpy_s(&l1Status, sizeof(l1Status), &l1Mfirst, sizeof(l1Status));
             if (errnoT != EOK) {
-                TILING_LOG_ERROR("memcpy error");
+                TILING_LOG_ERROR("Copying l1Mfirst to l1Status failed (memcpy_s error %d).", errnoT);
                 return;
             }
         } else {
             const errno_t errnoT = memcpy_s(&l1Status, sizeof(l1Status), &l1Nfirst, sizeof(l1Status));
             if (errnoT != EOK) {
-                TILING_LOG_ERROR("memcpy error");
+                TILING_LOG_ERROR("Copying l1Nfirst to l1Status failed (memcpy_s error %d).", errnoT);
                 return;
             }
         }
@@ -1219,7 +1219,7 @@ void MatmulTilingAlgorithm::NeitherFullLoadMN(
         l1Mfirst.nBL1 = 1;
         const errno_t errnoT = memcpy_s(&l1Status, sizeof(l1Status), &l1Mfirst, sizeof(l1Status));
         if (errnoT != EOK) {
-            TILING_LOG_ERROR("memcpy error");
+            TILING_LOG_ERROR("Copying l1Mfirst to l1Status failed (memcpy_s error %d).", errnoT);
             return;
         }
     }
@@ -1227,7 +1227,7 @@ void MatmulTilingAlgorithm::NeitherFullLoadMN(
         l1Nfirst.mAL1 = 1;
         const errno_t errnoT = memcpy_s(&l1Status, sizeof(l1Status), &l1Nfirst, sizeof(l1Status));
         if (errnoT != EOK) {
-            TILING_LOG_ERROR("memcpy error");
+            TILING_LOG_ERROR("Copying l1Nfirst to l1Status failed (memcpy_s error %d).", errnoT);
             return;
         }
     }
@@ -3262,19 +3262,24 @@ bool MatmulTilingAlgorithm::CheckFinalParams(const CoreStatusPack& coreStatus) c
     const int32_t uBSize = tilingIns_->tiling_.get_shareUbSize();
 
     if (stepM == 0 || stepN == 0 || depthA1 == 0 || depthB1 == 0) {
-        TILING_LOG_WARNING("MatmulApi Tiling : stepM/N, depthA1/B1 should be greater than zero.");
+        TILING_LOG_WARNING(
+            "stepM=%d, stepN=%d, depthA1=%d and depthB1=%d must be nonzero.", stepM, stepN, depthA1, depthB1);
         return false;
     }
 
     if (stepM > depthA1 || stepN > depthB1) {
-        TILING_LOG_WARNING("MatmulApi Tiling : stepM/N should be less than or equal to depthA1/B1.");
+        TILING_LOG_WARNING(
+            "stepM (%d) must not exceed depthA1 (%d); stepN (%d) must not exceed depthB1 (%d).", stepM, depthA1, stepN,
+            depthB1);
         return false;
     }
 
     if (l1Size > tilingIns_->bufferPool_.l1Size || l0CSize > tilingIns_->bufferPool_.l0CSize ||
         uBSize > tilingIns_->bufferPool_.ubSize) {
         TILING_LOG_WARNING(
-            "MatmulApi Tiling : L1/L0C/UB used size should be less than or equal to L1Size/L0CSize/UbSize.");
+            "L1, L0C and UB usage (%d, %d, %d bytes) must fit available capacities (%d, %d, %d bytes).", l1Size,
+            l0CSize, uBSize, tilingIns_->bufferPool_.l1Size, tilingIns_->bufferPool_.l0CSize,
+            tilingIns_->bufferPool_.ubSize);
         return false;
     }
 
@@ -3288,7 +3293,12 @@ bool MatmulTilingAlgorithm::CheckFinalParams(const CoreStatusPack& coreStatus) c
                  tilingIns_->tiling_.get_BatchNum() * dateDtypeSize / BITS_PER_BYTE +
              biasL1Size >
          tilingIns_->bufferPool_.l1Size)) {
-        TILING_LOG_WARNING("MatmulApi Tiling : a/b matrix size of batch mm should be less than or equal to L1Size.");
+        auto& tiling = tilingIns_->tiling_;
+        const auto matrixBytes = (static_cast<int64_t>(tiling.get_singleCoreM()) + tiling.get_singleCoreN()) *
+                                 tiling.get_singleCoreK() * tiling.get_BatchNum() * dateDtypeSize / BITS_PER_BYTE;
+        TILING_LOG_WARNING(
+            "Batch matrices require %lld bytes plus %d bias bytes, exceeding L1 capacity %d bytes.",
+            static_cast<long long>(matrixBytes), biasL1Size, tilingIns_->bufferPool_.l1Size);
         return false;
     }
 
@@ -3807,7 +3817,7 @@ bool MatmulTilingAlgorithm::CheckFixSplitInputs(int32_t singleCoreM) const
     }
 
     if (tilingIns_->baseM == 0) {
-        TILING_LOG_WARNING("MatmulApi Tiling : baseM should be larger than zero.");
+        TILING_LOG_WARNING("baseM=%d should be larger than zero", tilingIns_->baseM);
         return false;
     }
     int32_t blockM = MathUtil::CeilDivision(singleCoreM, tilingIns_->baseM);
@@ -4338,7 +4348,8 @@ bool MatmulTilingAlgorithm::EnableL1BankConflictOptimise() const
 {
     // mdl
     if (tilingIns_->mmConfigType != 1) {
-        TILING_LOG_WARNING("MatmulApi Tiling : L1BankConflictOptimise only supports MDL.");
+        TILING_LOG_WARNING(
+            "L1BankConflictOptimise requires MDL; mmConfigType=%d.", static_cast<int>(tilingIns_->mmConfigType));
         return false;
     }
 
@@ -4347,7 +4358,11 @@ bool MatmulTilingAlgorithm::EnableL1BankConflictOptimise() const
         (tilingIns_->aType_.hasSetScaleType && tilingIns_->aType_.scalePos != TPosition::GM) ||
         (tilingIns_->bType_.hasSetScaleType && tilingIns_->bType_.scalePos != TPosition::GM) ||
         (tilingIns_->isBias && tilingIns_->biasType_.pos != TPosition::GM)) {
-        TILING_LOG_WARNING("MatmulApi Tiling : L1BankConflictOptimise only supports GM input.");
+        TILING_LOG_WARNING(
+            "L1BankConflictOptimise requires GM inputs: A=%d, B=%d, A scale=%d, B scale=%d, bias=%d.",
+            static_cast<int>(tilingIns_->aType_.pos), static_cast<int>(tilingIns_->bType_.pos),
+            static_cast<int>(tilingIns_->aType_.scalePos), static_cast<int>(tilingIns_->bType_.scalePos),
+            static_cast<int>(tilingIns_->biasType_.pos));
         return false;
     }
 

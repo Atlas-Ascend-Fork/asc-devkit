@@ -52,14 +52,14 @@ void CheckDequantHostCommon(
     const char* apiName, const char* hostFuncName, const AscendC::TensorShape& srcShape, const uint32_t typeSize)
 {
     ASCENDC_HOST_ASSERT(
-        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size must be greater than 0.", apiName,
-        hostFuncName);
+        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size is %zu, must be greater than 0.", apiName,
+        hostFuncName, static_cast<size_t>(srcShape.GetShapeSize()));
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() <= EXPECTED_SHAPE_DIM && srcShape.GetDimNum() > 0, return,
         "[%s][%s] SrcShape dim %zu is unsupported, must be 1 or 2!", apiName, hostFuncName, srcShape.GetDimNum());
     ASCENDC_HOST_ASSERT(
-        typeSize == DEQUANT_INT32_SIZE, return, "[%s][%s] Type size %u is unsupported!", apiName, hostFuncName,
-        typeSize);
+        typeSize == DEQUANT_INT32_SIZE, return, "[%s][%s] Type size %u is unsupported, must be 4!", apiName,
+        hostFuncName, typeSize);
     return;
 }
 } // namespace
@@ -94,7 +94,8 @@ void GetAscendDequantMaxMinTmpSize(
     } else if (shapeDims.size() == 1) {
         inner = static_cast<uint32_t>(shapeDims[0]);
     } else {
-        ASCENDC_HOST_ASSERT(false, return, "srcShape should be 1-dimensional / 2-dimensional.");
+        ASCENDC_HOST_ASSERT(
+            false, return, "srcShape has %zu dims, should be 1-dimensional or 2-dimensional.", shapeDims.size());
         return;
     }
 

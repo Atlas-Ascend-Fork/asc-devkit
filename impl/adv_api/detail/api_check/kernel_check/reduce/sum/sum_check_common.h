@@ -45,16 +45,16 @@ public:
         ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[%s] SumParams.inner is %u must be less than or equal to srcTensor size, srcTensor size is %u",
+                "[%s] SumParams.inner is %u and must be less than or equal to srcTensor size, srcTensor size is %u",
                 this->apiName, sumParams.inner, srcTensor.GetSize());
         });
         ans = ((sumParams.n >= 1) && (sumParams.n <= sumParams.inner));
         ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[%s] SumParams.n must be greater than or equal to 1 and less than or equal to SumParams.inner, but "
-                "actual only %u",
-                this->apiName, sumParams.n);
+                "[%s] SumParams.n is %u, must be in the range [1, %u] (SumParams.inner), but actual value is out of "
+                "range.",
+                this->apiName, sumParams.n, sumParams.inner);
         });
         if constexpr (HighLevelAPIParametersPrint) {
             KERNEL_LOG(KERNEL_INFO, "[%s] The parameter SumParams.outter is %u!", apiName, sumParams.outter);
@@ -109,7 +109,9 @@ public:
         uint32_t repeatTimes = (sumParams.n + elementNumPerRep - 1) / elementNumPerRep;
         uint32_t finalWorkSize = (repeatTimes + elementNumPerBlk - 1) / elementNumPerBlk * elementNumPerBlk * sizeof(T);
         ASCENDC_ASSERT((sharedTmpBuffer.GetSize() >= finalWorkSize || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_ERROR, "[%s] sharedTmpBuffer must be greater than %u!", this->apiName, finalWorkSize);
+            KERNEL_LOG(
+                KERNEL_ERROR, "[%s] sharedTmpBuffer size is %u, must be greater than or equal to %u!", this->apiName,
+                sharedTmpBuffer.GetSize(), finalWorkSize);
         });
         bool ans = sharedTmpBuffer.GetSize() > 0;
         ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {

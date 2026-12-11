@@ -50,7 +50,7 @@ void GetBitwiseXorMaxMinTmpSize(
     auto npuArch = ascendcPlatform.GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
-        "Unsupported NpuArch of BitwiseXor API.");
+        "Unsupported NpuArch %d of BitwiseXor API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
 
     if (!HighLevelApiCheck::SrcShapeSizeVerifyingParameters<BITWISE_XOR_GET_MAX_MIN>(inputSize, typeSize)) {
         return;
@@ -71,7 +71,7 @@ void GetBitwiseXorTmpBufferFactorSize(
     auto npuArch = ascendcPlatform.GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
-        "Unsupported NpuArch of BitwiseXor API.");
+        "Unsupported NpuArch %d of BitwiseXor API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
     if (!HighLevelApiCheck::TypeSizeVerifyingParameters<BITWISE_XOR_GET_TMP_BUFFER>(typeSize, SUPPORT_TYPESIZE)) {
         return;
     }

@@ -43,7 +43,9 @@ __aicore__ inline bool IsDeepNormParamValid(DeepNormTiling& tiling)
         KERNEL_LOG(KERNEL_ERROR, "DeepNorm only support data type: float/half");
     });
     ASCENDC_ASSERT(tiling.oneTmpSize > 0, {
-        KERNEL_LOG(KERNEL_ERROR, "In DeepNorm, Reduce axis is too long to put it in Pop Stack Buffer!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "In DeepNorm, reduce axis length is %u, oneTmpSize (%u) must be greater than zero!",
+            tiling.hLength, tiling.oneTmpSize);
     });
 
     const bool hDivBy64 =
@@ -556,7 +558,9 @@ __aicore__ inline void DeepNormImpl(
     if (!DeepNormAPI::IsDeepNormParamValid<T, isBasicBlock>(tiling)) {
         return;
     }
-    ASCENDC_ASSERT((sharedTmpBuffer.GetSize() > 0), { KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer size must > 0!"); });
+    ASCENDC_ASSERT((sharedTmpBuffer.GetSize() > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer size (%u) must be > 0!", sharedTmpBuffer.GetSize());
+    });
     LocalTensor<float> stackBuffer = sharedTmpBuffer.ReinterpretCast<float>();
 
     DeepNormParams<float> deepnormParams;

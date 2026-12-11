@@ -107,7 +107,9 @@ public:
             cacheHead_ = qidCache_.template AllocTensor<TransT>(); // To use que to insert events
         } else if (cacheProc_ >= cacheSize_) {
             ASCENDC_ASSERT((false), { // Logically, it shouldn't be entered.
-                KERNEL_LOG(KERNEL_ERROR, "illegal branch");
+                KERNEL_LOG(
+                    KERNEL_ERROR, "Cache allocation failed: cacheProc=%d reached cacheSize=%d.", cacheProc_,
+                    cacheSize_);
             });
             qidCache_.FreeTensor(cacheHead_);
             cacheHead_ = qidCache_.template AllocTensor<TransT>(); // To use que to insert events

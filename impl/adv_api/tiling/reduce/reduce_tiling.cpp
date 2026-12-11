@@ -58,8 +58,8 @@ inline void CheckParams(
     const auto npuArch = platform->GetCurNpuArch();
 
     ASCENDC_HOST_ASSERT(
-        shapeDims.size() == ALLOWED_SHAPE_DIM, return, "[%s][%s] srcShape dims must be 2.", apiName.c_str(),
-        funcName.c_str());
+        shapeDims.size() == ALLOWED_SHAPE_DIM, return, "[%s][%s] srcShape dims is %zu, must be 2.", apiName.c_str(),
+        funcName.c_str(), shapeDims.size());
     if (!((apiName == "ReduceMin" || apiName == "ReduceMax" || apiName == "ReduceSum") &&
           (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201))) {
         ASCENDC_HOST_ASSERT(
@@ -68,11 +68,13 @@ inline void CheckParams(
     }
     ASCENDC_HOST_ASSERT(
         pattern == ReducePattern::AR || pattern == ReducePattern::RA, return,
-        "[%s][%s] Currently only support AR and RA pattern.", apiName.c_str(), funcName.c_str());
+        "[%s][%s] Current pattern is %d, only AR and RA pattern are supported.", apiName.c_str(), funcName.c_str(),
+        static_cast<int>(pattern));
     if (!(npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201)) {
         ASCENDC_HOST_ASSERT(
-            first > 0 && last > 0, return, "[%s][%s] both first and last axis must be greater than 0.", apiName.c_str(),
-            funcName.c_str());
+            first > 0 && last > 0, return,
+            "[%s][%s] first is %u, last is %u, both first and last axis must be greater than 0.", apiName.c_str(),
+            funcName.c_str(), first, last);
     }
 }
 } // namespace
@@ -184,7 +186,8 @@ void GetReduceProdMaxMinTmpSize(
 {
     ASCENDC_HOST_ASSERT(
         dataType == ge::DT_FLOAT, return,
-        "[ReduceProd][GetReduceProdMaxMinTmpSize] it only supports float type on this platform.");
+        "[ReduceProd][GetReduceProdMaxMinTmpSize] dataType=%d, it only supports float type on this platform.",
+        static_cast<int>(dataType));
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     const uint32_t first = static_cast<uint32_t>(shapeDims[0]);
     const uint32_t last = static_cast<uint32_t>(shapeDims[1]);
@@ -224,13 +227,16 @@ void GetReduceMaxMaxMinTmpSize(
                 dataType == ge::DT_UINT16 || dataType == ge::DT_FLOAT16 || dataType == ge::DT_BF16 ||
                 dataType == ge::DT_INT32 || dataType == ge::DT_UINT32 || dataType == ge::DT_FLOAT ||
                 dataType == ge::DT_INT64 || dataType == ge::DT_UINT64,
-            return, "[ReduceMax][GetReduceMaxMaxMinTmpSize] it only supports \
+            return, "[ReduceMax][GetReduceMaxMaxMinTmpSize] dataType=%d, it only supports \
                 int8_t/uint8_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float/int64_t/uint64_t \
-                type on this platform.");
+                type on this platform.",
+            static_cast<int>(dataType));
     } else {
         ASCENDC_HOST_ASSERT(
             dataType == ge::DT_FLOAT || dataType == ge::DT_FLOAT16, return,
-            "[ReduceMax][GetReduceMaxMaxMinTmpSize] it only supports float and half type on this platform.");
+            "[ReduceMax][GetReduceMaxMaxMinTmpSize] dataType=%d, it only supports float and half type on this "
+            "platform.",
+            static_cast<int>(dataType));
     }
     GetReduceCommonMaxMinTmpSize(
         srcShape, dataType, pattern, isSrcInnerPad, isReuseSource, maxValue, minValue, false, "ReduceMax",
@@ -250,13 +256,16 @@ void GetReduceMinMaxMinTmpSize(
                 dataType == ge::DT_UINT16 || dataType == ge::DT_FLOAT16 || dataType == ge::DT_BF16 ||
                 dataType == ge::DT_INT32 || dataType == ge::DT_UINT32 || dataType == ge::DT_FLOAT ||
                 dataType == ge::DT_INT64 || dataType == ge::DT_UINT64,
-            return, "[ReduceMin][GetReduceMinMaxMinTmpSize] it only supports \
+            return, "[ReduceMin][GetReduceMinMaxMinTmpSize] dataType=%d, it only supports \
                 int8_t/uint8_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float/int64_t/uint64_t \
-                type on this platform.");
+                type on this platform.",
+            static_cast<int>(dataType));
     } else {
         ASCENDC_HOST_ASSERT(
             dataType == ge::DT_FLOAT || dataType == ge::DT_FLOAT16, return,
-            "[ReduceMin][GetReduceMinMaxMinTmpSize] it only supports float and half type on this platform.");
+            "[ReduceMin][GetReduceMinMaxMinTmpSize] dataType=%d, it only supports float and half type on this "
+            "platform.",
+            static_cast<int>(dataType));
     }
     GetReduceCommonMaxMinTmpSize(
         srcShape, dataType, pattern, isSrcInnerPad, isReuseSource, maxValue, minValue, false, "ReduceMin",
@@ -269,7 +278,8 @@ void GetReduceAnyMaxMinTmpSize(
 {
     ASCENDC_HOST_ASSERT(
         dataType == ge::DT_FLOAT || dataType == ge::DT_UINT8, return,
-        "[ReduceAny][GetReduceAnyMaxMinTmpSize] it only supports float and uint8_t type on this platform.");
+        "[ReduceAny][GetReduceAnyMaxMinTmpSize] dataType=%d, it only supports float and uint8_t type on this platform.",
+        static_cast<int>(dataType));
     if (dataType == ge::DT_UINT8) {
         GetReduceAnyAllCommonTmpSize(
             srcShape, pattern, isSrcInnerPad, isReuseSource, maxValue, minValue, "ReduceAny",
@@ -287,7 +297,8 @@ void GetReduceAllMaxMinTmpSize(
 {
     ASCENDC_HOST_ASSERT(
         (dataType == ge::DT_FLOAT || dataType == ge::DT_UINT8), return,
-        "[ReduceAll][GetReduceAllMaxMinTmpSize] it only supports float and uint8 type on this platform.");
+        "[ReduceAll][GetReduceAllMaxMinTmpSize] dataType=%d, it only supports float and uint8 type on this platform.",
+        static_cast<int>(dataType));
     if (dataType == ge::DT_UINT8) {
         GetReduceAnyAllCommonTmpSize(
             srcShape, pattern, isSrcInnerPad, isReuseSource, maxValue, minValue, "ReduceAll",
@@ -311,12 +322,15 @@ void GetReduceSumMaxMinTmpSize(
             dataType == ge::DT_INT32 || dataType == ge::DT_UINT32 || dataType == ge::DT_FLOAT ||
                 dataType == ge::DT_INT64 || dataType == ge::DT_UINT64,
             return,
-            "[ReduceSum][GetReduceSumMaxMinTmpSize] it only supports int32_t/uint32_t/float/int64_t/uint64_t type on "
-            "this platform.");
+            "[ReduceSum][GetReduceSumMaxMinTmpSize] dataType=%d, it only supports "
+            "int32_t/uint32_t/float/int64_t/uint64_t type on "
+            "this platform.",
+            static_cast<int>(dataType));
     } else {
         ASCENDC_HOST_ASSERT(
             dataType == ge::DT_FLOAT, return,
-            "[ReduceSum][GetReduceSumMaxMinTmpSize] it only supports float type on this platform.");
+            "[ReduceSum][GetReduceSumMaxMinTmpSize] dataType=%d, it only supports float type on this platform.",
+            static_cast<int>(dataType));
     }
     GetReduceSumMeanCommonTmpSize(
         srcShape, pattern, isSrcInnerPad, isReuseSource, maxValue, minValue, "ReduceSum", "GetReduceSumMaxMinTmpSize");
@@ -328,7 +342,8 @@ void GetReduceMeanMaxMinTmpSize(
 {
     ASCENDC_HOST_ASSERT(
         dataType == ge::DT_FLOAT, return,
-        "[ReduceMean][GetReduceMeanMaxMinTmpSize] it only supports float type on this platform.");
+        "[ReduceMean][GetReduceMeanMaxMinTmpSize] dataType=%d, it only supports float type on this platform.",
+        static_cast<int>(dataType));
     GetReduceSumMeanCommonTmpSize(
         srcShape, pattern, isSrcInnerPad, isReuseSource, maxValue, minValue, "ReduceMean",
         "GetReduceMeanMaxMinTmpSize");

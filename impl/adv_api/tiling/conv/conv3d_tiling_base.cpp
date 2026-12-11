@@ -351,7 +351,7 @@ bool Conv3dTilingBase::CheckSingleInputInfo()
 
     if (this->shapeInfo.cinOpt <= 0 || this->shapeInfo.coutOpt <= 0) {
         TILING_LOG_ERROR(
-            "Illegal cinOpt and coutOpt have set: cinOpt=%ld, coutOpt=%ld.", this->shapeInfo.cinOpt,
+            "Invalid channel configuration: cinOpt=%ld, coutOpt=%ld, which must be > 0.", this->shapeInfo.cinOpt,
             this->shapeInfo.coutOpt);
         return false;
     }
@@ -807,13 +807,13 @@ bool Conv3dTilingBase::ShapeInitCalc()
         return false;
     }
     if (this->shapeCalc.orgDo > MAX_ONE_DIM_SIZE) {
-        TILING_LOG_WARNING("Dout (%lu) is out of range[1, %lu].", this->shapeCalc.orgDo, MAX_OUT_ONE_DIM_SIZE);
+        TILING_LOG_WARNING("Dout (%lu) is out of range[1, %lu].", this->shapeCalc.orgDo, MAX_ONE_DIM_SIZE);
     }
     if (this->shapeCalc.orgHo > MAX_ONE_DIM_SIZE) {
-        TILING_LOG_WARNING("Hout (%lu) is out of range[1, %lu].", this->shapeCalc.orgHo, MAX_OUT_ONE_DIM_SIZE);
+        TILING_LOG_WARNING("Hout (%lu) is out of range[1, %lu].", this->shapeCalc.orgHo, MAX_ONE_DIM_SIZE);
     }
     if (this->shapeCalc.orgWo > MAX_ONE_DIM_SIZE) {
-        TILING_LOG_WARNING("Wout (%lu) is out of range[1, %lu].", this->shapeCalc.orgWo, MAX_OUT_ONE_DIM_SIZE);
+        TILING_LOG_WARNING("Wout (%lu) is out of range[1, %lu].", this->shapeCalc.orgWo, MAX_ONE_DIM_SIZE);
     }
     if (this->shapeInfo.singleDo > static_cast<int64_t>(this->shapeCalc.orgDo)) {
         TILING_LOG_ERROR(
@@ -848,7 +848,9 @@ bool Conv3dTilingBase::CheckParamsOverflow()
             CeilDiv(this->shapeInfo.coutOpt, this->cubeInfo.k0), this->shapeCalc.orgHo, this->shapeCalc.orgWo,
             static_cast<uint64_t>(this->cubeInfo.k0) * g_dtypeSizeTab.at(this->descInfo.outputType.dtype));
     if (isOverflow) {
-        TILING_LOG_ERROR("Overflow detected, input or weight size exceeds UINT64_MAX.");
+        TILING_LOG_ERROR(
+            "Tensor size exceeds UINT64_MAX: cinOpt=%ld, coutOpt=%ld, kernel H=%ld, W=%ld.", this->shapeInfo.cinOpt,
+            this->shapeInfo.coutOpt, this->shapeInfo.singlekH, this->shapeInfo.singlekW);
         return false;
     }
     return true;

@@ -59,7 +59,7 @@ void GetLgammaMaxMinTmpSize(
     uint32_t& minValue)
 {
     const uint32_t inputSize = srcShape.GetShapeSize();
-    ASCENDC_HOST_ASSERT(inputSize > 0, return, "Input Shape size must be greater than 0.");
+    ASCENDC_HOST_ASSERT(inputSize > 0, return, "Input Shape size %u must be greater than 0.", inputSize);
     platform_ascendc::PlatformAscendC* platform = platform_ascendc::PlatformAscendCManager::GetInstance();
     ASCENDC_HOST_ASSERT((platform != nullptr), return, "Failed to get PlatformAscendC.");
     const auto npuArch = platform->GetCurNpuArch();

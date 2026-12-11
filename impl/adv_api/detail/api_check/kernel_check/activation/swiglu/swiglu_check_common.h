@@ -83,8 +83,8 @@ public:
             {
                 KERNEL_LOG(
                     KERNEL_ERROR,
-                    "[SoftMaxFlashV2] The dstTensor size is %u, srcTensor0 size %u, srcTensor1 size is %u, they should "
-                    "be equal.",
+                    "[SwiGLU] The dstTensor size is %u, srcTensor0 size is %u, srcTensor1 size is %u, they should be "
+                    "equal.",
                     dstTensor.GetSize(), srcTensor0.GetSize(), srcTensor1.GetSize());
             });
     };

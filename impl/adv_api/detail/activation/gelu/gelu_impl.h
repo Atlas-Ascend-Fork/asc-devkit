@@ -255,7 +255,11 @@ __aicore__ inline void GeluFormulasTmpCalc(GeluParams<T>& params)
 
     params.tempTensorA = params.sharedTmpBuffer;
     params.stackSize = params.tmpBufferSize / needConvBuffer / ONE_BLK_SIZE * ONE_BLK_SIZE;
-    ASCENDC_ASSERT((params.stackSize > 0), { KERNEL_LOG(KERNEL_ERROR, "params.stackSize must > 0!"); });
+    ASCENDC_ASSERT((params.stackSize > 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "params.stackSize %u must be greater than 0 (tmpBufferSize=%u)", params.stackSize,
+            params.tmpBufferSize);
+    });
 
     uint32_t nextTmpPos = params.stackSize;
     if constexpr (bufferNumber == TWO_OF_STACK_BUFFER) {
@@ -369,7 +373,9 @@ __aicore__ inline void GeluClass(
     params.sharedTmpBuffer = sharedTmpBuffer.ReinterpretCast<float>();
     params.tmpBufferSize = sharedTmpBuffer.GetSize() / sizeof(float);
 
-    ASCENDC_ASSERT((params.tmpBufferSize > 0), { KERNEL_LOG(KERNEL_ERROR, "params.tmpBufferSize must > 0!"); });
+    ASCENDC_ASSERT((params.tmpBufferSize > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "params.tmpBufferSize %u must be greater than 0", params.tmpBufferSize);
+    });
     GeluFormulasHighPrecision<bufferNumber>(dstLocal, srcLocal, params, func);
 }
 
@@ -383,7 +389,9 @@ __aicore__ inline void GeluClass(
     params.sharedTmpBuffer = sharedTmpBuffer.ReinterpretCast<T>();
     params.tmpBufferSize = sharedTmpBuffer.GetSize() / sizeof(T);
 
-    ASCENDC_ASSERT((params.tmpBufferSize > 0), { KERNEL_LOG(KERNEL_ERROR, "params.tmpBufferSize must > 0!"); });
+    ASCENDC_ASSERT((params.tmpBufferSize > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "params.tmpBufferSize %u must be greater than 0", params.tmpBufferSize);
+    });
     GeluFormulas<T, bufferNumber>(dstLocal, srcLocal, params, func);
 }
 

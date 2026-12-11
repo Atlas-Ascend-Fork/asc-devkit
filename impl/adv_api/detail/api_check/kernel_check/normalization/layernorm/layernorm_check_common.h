@@ -141,8 +141,8 @@ private:
         });
         ASCENDC_ASSERT((para.rLengthWithPadding * sizeof(T) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[LayerNorm Rtsd] The para.rLengthWithPadding is %u, should be 32B aligned.",
-                para.rLengthWithPadding);
+                KERNEL_ERROR, "[LayerNorm] Padded row length %zu bytes must be 32B aligned.",
+                para.rLengthWithPadding * sizeof(T));
         });
     }
 

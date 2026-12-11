@@ -140,9 +140,8 @@ __aicore__ inline void CumSumFirstDim(
 #if ASCENDC_CPU_DEBUG
     ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "tmpBufferSize can't smaller than minTmpBufferSize, tmpBufferSize is %u, minTmpBufferSize is %u!",
-            tmpBufferSize, minTmpBufferSize);
+            KERNEL_ERROR, "tmpBufferSize (%u bytes) must be at least minTmpBufferSize (%u bytes).", tmpBufferSize,
+            minTmpBufferSize);
     });
 #endif
     LocalTensor<float> tmpBuffer = sharedTmpBuffer.ReinterpretCast<float>();
@@ -180,9 +179,8 @@ __aicore__ inline void CumSumImpl(
 #if ASCENDC_CPU_DEBUG
         ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
             KERNEL_LOG(
-                KERNEL_ERROR,
-                "tmpBufferSize can't smaller than minTmpBufferSize, tmpBufferSize is %u, minTmpBufferSize is %u!",
-                tmpBufferSize, minTmpBufferSize);
+                KERNEL_ERROR, "tmpBufferSize (%u bytes) must be at least minTmpBufferSize (%u bytes).", tmpBufferSize,
+                minTmpBufferSize);
         });
 #endif
         // loop over the outter and process at least 16 rows of data each time.

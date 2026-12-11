@@ -42,7 +42,8 @@ void GetRintMaxMinTmpSize(
     auto npuArch = ascendcPlatform.GetCurNpuArch();
 
     ASCENDC_HOST_ASSERT(
-        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return, "Unsupported NpuArch of Rint API.");
+        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
+        "Unsupported NpuArch %d of Rint API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
     maxValue = 0u;
     minValue = 0u;
 }
@@ -56,7 +57,8 @@ void GetRintTmpBufferFactorSize(
     }
     auto npuArch = ascendcPlatform.GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
-        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return, "Unsupported NpuArch of Rint API.");
+        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
+        "Unsupported NpuArch %d of Rint API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
     extraBuf = 0u;
     maxLivedNodeCount = 0u;
 }

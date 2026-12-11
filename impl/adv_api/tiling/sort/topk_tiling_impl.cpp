@@ -456,33 +456,35 @@ void CheckTopKHostCommon(
 {
     const auto npuArch = ascendcPlatform.GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
-        inner > 0, return, "[%s][%s] The length of the inner axis must be greater than 0!", apiName, hostFuncName);
+        inner > 0, return, "[%s][%s] The length of the inner axis is %d, must be greater than 0!", apiName,
+        hostFuncName, inner);
     ASCENDC_HOST_ASSERT(
-        inner % 32 == 0, return, "[%s][%s] The length of the inner axis must be a multiple of 32!", apiName,
-        hostFuncName);
+        inner % 32 == 0, return, "[%s][%s] The length of the inner axis is %d, must be a multiple of 32!", apiName,
+        hostFuncName, inner);
     if (mode == TopKMode::TOPK_NSMALL) {
         ASCENDC_HOST_ASSERT(
-            inner == 32, return, "[%s][%s] In Small mode, the length of the inner axis must be 32!", apiName,
-            hostFuncName);
+            inner == 32, return, "[%s][%s] In Small mode, the length of the inner axis is %d, must be 32!", apiName,
+            hostFuncName, inner);
     }
     if (npuArch == NpuArch::DAV_2002 && isInitIndex == false) {
         ASCENDC_HOST_ASSERT(
             inner <= 2048, return,
-            "[%s][%s] In Atlas inference products, when the data type is half and the parameter isInitIndex "
-            "is set to false, the inner axis length must be less than or equal to 2048!",
-            apiName, hostFuncName);
+            "[%s][%s] In Atlas inference products, when the data type is half and isInitIndex is false, inner (%d) "
+            "must be at most 2048!",
+            apiName, hostFuncName, inner);
     }
     ASCENDC_HOST_ASSERT(
-        outter > 0, return, "[%s][%s] The length of the outter axis must be greater than 0!", apiName, hostFuncName);
+        outter > 0, return, "[%s][%s] The length of the outter axis is %d, must be greater than 0!", apiName,
+        hostFuncName, outter);
     uint64_t ubSize = 0;
     ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSize);
     ASCENDC_HOST_ASSERT(
         static_cast<uint64_t>(inner * outter * dataTypeSize) <= ubSize, return,
-        "[%s][%s] The size of srcShape is %luB, should be less than UB size.", apiName, hostFuncName,
-        static_cast<uint64_t>(inner * outter * dataTypeSize));
+        "[%s][%s] The size of srcShape is %lluB, should be less than or equal to UB size %lluB.", apiName, hostFuncName,
+        static_cast<unsigned long long>(inner * outter * dataTypeSize), static_cast<unsigned long long>(ubSize));
     ASCENDC_HOST_ASSERT(
         dataTypeSize == TOPK_HALF_SIZE || dataTypeSize == TOPK_FLOAT_SIZE, return,
-        "[%s][%s] Type size %u is unsupported!", apiName, hostFuncName, dataTypeSize);
+        "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, dataTypeSize);
     return;
 }
 } // namespace
@@ -517,12 +519,12 @@ bool GetTopKMaxMinTmpSize(
     auto npuArch = platform->GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return false,
-        "Unsupported NpuArch of Topk radix select API.");
+        "NpuArch %d is unsupported for TopK radix select API, should be DAV_3510/DAV_9201.", static_cast<int>(npuArch));
 
-    ASCENDC_HOST_ASSERT((inner % 32 == 0), return false, "The value of inner must be an integer multiple of 32.");
     ASCENDC_HOST_ASSERT(
-        (1 <= k) && (k <= inner), return false,
-        "The value of k must be greater than or equal to 1 and less than or equal to inner.");
+        (inner % 32 == 0), return false, "The value of inner is %d, must be an integer multiple of 32.", inner);
+    ASCENDC_HOST_ASSERT(
+        (1 <= k) && (k <= inner), return false, "The value of k is %d, should be in [1, %d].", k, inner);
 
     std::map<AscendC::TensorDataType, uint32_t> supportTypes = {
         {ge::DT_INT8, TOPK_RADIX_B8_SIZE},   {ge::DT_UINT8, TOPK_RADIX_B8_SIZE},
@@ -537,7 +539,10 @@ bool GetTopKMaxMinTmpSize(
 
     auto typeSizeData = supportTypes.find(dataType);
     ASCENDC_HOST_ASSERT(
-        typeSizeData != supportTypes.end(), return false, "Unsupported valueType of TopK radix select API.");
+        typeSizeData != supportTypes.end(), return false,
+        "valueType %d is unsupported for TopK radix select API, should be one of "
+        "INT8/UINT8/FLOAT/FLOAT16/BF16/INT16/UINT16/INT32/UINT32/INT64/UINT64.",
+        static_cast<int>(dataType));
 
     auto dataTypeSize = typeSizeData->second;
     uint32_t tmpBufferSize =
@@ -586,7 +591,7 @@ bool TopKTilingFunc(
 {
     CheckTopKHostCommon("TopK", "TopKTilingFunc", ascendcPlatform, inner, outter, isInitIndex, mode, dataTypeSize);
     ASCENDC_HOST_ASSERT(
-        k >= 1 && k <= inner, continue, "[TopK][TopKTilingFunc] The range of value k is [1, %d]!", inner);
+        k >= 1 && k <= inner, continue, "[TopK][TopKTilingFunc] The value of k is %d, should be in [1, %d]!", k, inner);
     const auto npuArch = ascendcPlatform.GetCurNpuArch();
     return TopKTilingFunc(inner, outter, k, dataTypeSize, isInitIndex, mode, topKTiling, isLargest, npuArch);
 }
@@ -598,7 +603,7 @@ bool TopKTilingFunc(
 {
     CheckTopKHostCommon("TopK", "TopKTilingFunc", ascendcPlatform, inner, outter, isInitIndex, mode, dataTypeSize);
     ASCENDC_HOST_ASSERT(
-        k >= 1 && k <= inner, continue, "[TopK][TopKTilingFunc] The range of value k is [1, %d]!", inner);
+        k >= 1 && k <= inner, continue, "[TopK][TopKTilingFunc] The value of k is %d, should be in [1, %d]!", k, inner);
     const auto npuArch = ascendcPlatform.GetCurNpuArch();
     optiling::TopkTiling tilingData;
     bool ret = TopKTilingFunc(inner, outter, k, dataTypeSize, isInitIndex, mode, tilingData, isLargest, npuArch);

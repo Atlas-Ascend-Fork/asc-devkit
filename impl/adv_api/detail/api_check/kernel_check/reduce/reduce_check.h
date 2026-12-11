@@ -44,7 +44,7 @@ public:
         });
         if constexpr (HighLevelAPIParametersPrint) {
             KERNEL_LOG(
-                KERNEL_INFO, "[%s] The parameter srcShape firstAxis is %u, srcShape firstAxis is %u!", apiName,
+                KERNEL_INFO, "[%s] The parameter srcShape firstAxis is %u, srcShape lastAxis is %u!", apiName,
                 firstAxis, lastAxis);
         }
     }

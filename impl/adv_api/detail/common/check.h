@@ -59,9 +59,9 @@ __aicore__ inline void CheckTmpBufferSize(
     ASCENDC_ASSERT((checkBufferSize > compBufferSize), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Insufficient temporary space, current operation is not enough, "
-            "but only %u units are available, please check the host tiling.",
-            tmpBufferSize);
+            "Checked size %u must be greater than %u (in the checked size's units). "
+            "Original temporary buffer size: %u (in the caller's buffer units). Please check the host tiling.",
+            checkBufferSize, compBufferSize, tmpBufferSize);
     });
 }
 

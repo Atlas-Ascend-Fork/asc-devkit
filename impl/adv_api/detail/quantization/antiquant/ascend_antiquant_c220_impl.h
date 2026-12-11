@@ -38,7 +38,7 @@ __aicore__ inline void CheckApiDtypeValid()
     ASCENDC_ASSERT((inputValid && outputValid), {
         KERNEL_LOG(
             KERNEL_ERROR, "Failed to check dtype in AscendAntiQuant, "
-                          "current api support dtype combination is src: int8_t / int4b_t, dst: half / bfloat16_t.");
+                          "supported dtype combination: src: int8_t / int4b_t, dst: half / bfloat16_t.");
     });
 }
 

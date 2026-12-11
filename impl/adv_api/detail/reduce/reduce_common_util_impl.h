@@ -67,7 +67,7 @@ enum class ApiMode : uint8_t { API_MODE_SUM = 0, API_MODE_MIN, API_MODE_MAX, API
 // Find the closest power of two, except 0.
 __aicore__ inline uint32_t FindClosestPowerOfTwo(uint32_t n)
 {
-    ASCENDC_ASSERT(n != 0, { KERNEL_LOG(KERNEL_ERROR, "input n must be non-zero!"); });
+    ASCENDC_ASSERT(n != 0, { KERNEL_LOG(KERNEL_ERROR, "input n must be non-zero, current n is %u", n); });
     constexpr uint32_t totalShiftBits = 63;
     return totalShiftBits - ScalarCountLeadingZero(n);
 }

@@ -122,7 +122,13 @@ private:
                 dst, co1Local, curRow, curCol, baseHeight, baseWidth, baseBlockHeight, baseBlockWidth);
 #endif
         } else {
-            ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Copy: unsupported Matmul format type."); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(
+                    KERNEL_ERROR,
+                    "Unsupported C format %d for copy-out; expected ND, ND_ALIGN or NZ (or COLUMN_MAJOR on supported "
+                    "architectures).",
+                    static_cast<int>(C_TYPE::format));
+            });
         }
     }
 
@@ -363,8 +369,9 @@ private:
         const T& dst, const LocalTensor<SrcT>& co1Local, int32_t curRow, int32_t curCol, int32_t baseHeight,
         int32_t baseWidth, int32_t baseBlockHeight, int32_t baseBlockWidth)
     {
-        ASCENDC_ASSERT(
-            PhyPosIsGM(C_TYPE::pos), { KERNEL_LOG(KERNEL_ERROR, "Unsupported TPosition for output matrix."); });
+        ASCENDC_ASSERT(PhyPosIsGM(C_TYPE::pos), {
+            KERNEL_LOG(KERNEL_ERROR, "Output matrix position %d must be GM.", static_cast<int>(C_TYPE::pos));
+        });
         auto stride = baseHeight;
         int64_t dstOffset = 0;
         if constexpr (!enSequentialWrite) {

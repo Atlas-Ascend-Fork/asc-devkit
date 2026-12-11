@@ -68,7 +68,8 @@ __aicore__ inline void SigmoidImpl(
     });
 
     uint32_t splitSize = sharedTmpBuffer.GetSize() / sizeof(T);
-    ASCENDC_ASSERT((splitSize != 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize should not be 0!"); });
+    ASCENDC_ASSERT(
+        (splitSize != 0), { KERNEL_LOG(KERNEL_ERROR, "splitSize is %u, which should not be 0", splitSize); });
 
     uint32_t loopCount = calCount / splitSize;
     uint32_t calcTail = calCount % splitSize;

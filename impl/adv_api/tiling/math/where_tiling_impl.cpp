@@ -43,7 +43,8 @@ void GetWhereMaxMinTmpSize(
     auto npuArch = ascendcPlatform.GetCurNpuArch();
 
     ASCENDC_HOST_ASSERT(
-        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return, "Unsupported NpuArch for Where API.");
+        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
+        "Unsupported NpuArch %d for Where API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
     (void)srcShape;
     (void)typeSize;
     (void)isReuseSource;
@@ -61,7 +62,8 @@ void GetWhereTmpBufferFactorSize(
     }
     auto npuArch = ascendcPlatform.GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
-        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return, "Unsupported NpuArch of Where API.");
+        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
+        "Unsupported NpuArch %d of Where API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
     (void)typeSize;
     extraBuf = 0u;
     maxLivedNodeCount = 0u;

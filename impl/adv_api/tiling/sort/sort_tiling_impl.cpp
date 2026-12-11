@@ -26,16 +26,18 @@ void CheckSortHostCommon(
     const char* apiName, const char* hostFuncName, const platform_ascendc::PlatformAscendC& ascendcPlatform,
     const uint32_t elemCount, const uint32_t dataTypeSize)
 {
-    ASCENDC_HOST_ASSERT(elemCount > 0, return, "[%s][%s] The elemCount must be greater than 0.", apiName, hostFuncName);
+    ASCENDC_HOST_ASSERT(
+        elemCount > 0, return, "[%s][%s] The elemCount is %u, must be greater than 0.", apiName, hostFuncName,
+        elemCount);
     ASCENDC_HOST_ASSERT(
         dataTypeSize == SORT_HALF_SIZE || dataTypeSize == SORT_FLOAT_SIZE, return,
-        "[%s][%s] Type size %u is unsupported!", apiName, hostFuncName, dataTypeSize);
+        "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, dataTypeSize);
     uint64_t ubSize = 0;
     ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSize);
     ASCENDC_HOST_ASSERT(
         static_cast<uint64_t>(elemCount * dataTypeSize) < ubSize, continue,
-        "[%s][%s] The size of srcShape is %luB, should be less than UB size.", apiName, hostFuncName,
-        static_cast<uint64_t>(elemCount * dataTypeSize));
+        "[%s][%s] The size of srcShape is %lluB, should be less than UB size %lluB.", apiName, hostFuncName,
+        static_cast<unsigned long long>(elemCount * dataTypeSize), static_cast<unsigned long long>(ubSize));
     return;
 }
 } // namespace
@@ -48,7 +50,8 @@ void GetSortMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(platform != nullptr, return, "Failed to get PlatformAscendC");
     auto npuArch = platform->GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
-        npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201, return, "Unsupported NpuArch for Sort API.");
+        npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201, return,
+        "NpuArch %d is unsupported for Sort API, should be DAV_3510/DAV_9201.", static_cast<int>(npuArch));
     std::set<AscendC::TensorDataType> supportValueType = {ge::DT_INT8,   ge::DT_UINT8,  ge::DT_FLOAT, ge::DT_FLOAT16,
                                                           ge::DT_BF16,   ge::DT_INT16,  ge::DT_INT32, ge::DT_UINT16,
                                                           ge::DT_UINT32, ge::DT_UINT64, ge::DT_INT64};
@@ -56,12 +59,19 @@ void GetSortMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(
         (!config.hasSrcIndex || config.hasDstIndex), return, "Sort API cannot only have source input index.");
     ASCENDC_HOST_ASSERT(
-        supportValueType.find(valueType) != supportValueType.end(), return, "Unsupported valueType for Sort API.");
+        supportValueType.find(valueType) != supportValueType.end(), return,
+        "valueType %d is unsupported for Sort API, should be one of "
+        "INT8/UINT8/FLOAT/FLOAT16/BF16/INT16/INT32/UINT16/UINT32/UINT64/INT64.",
+        static_cast<int>(valueType));
     if (config.hasSrcIndex) {
         ASCENDC_HOST_ASSERT(
-            supportIndexType.find(indexType) != supportIndexType.end(), return, "Unsupported indexType for Sort API.");
+            supportIndexType.find(indexType) != supportIndexType.end(), return,
+            "indexType %d is unsupported for Sort API, should be one of INT32/UINT32/INT64/UINT64.",
+            static_cast<int>(indexType));
     } else if (config.hasDstIndex) {
-        ASCENDC_HOST_ASSERT(indexType == ge::DT_UINT32, return, "Unsupported indexType for Sort API.");
+        ASCENDC_HOST_ASSERT(
+            indexType == ge::DT_UINT32, return, "indexType %d is unsupported for Sort API, should be UINT32.",
+            static_cast<int>(indexType));
     }
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     uint32_t inputSize = 1;

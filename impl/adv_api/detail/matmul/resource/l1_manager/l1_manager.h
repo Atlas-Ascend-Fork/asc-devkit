@@ -53,10 +53,8 @@ public:
         curL1LowerHalfAddr_ += lowerHalfSize;
         ASCENDC_ASSERT((!CheckBufferOverflow()), {
             KERNEL_LOG(
-                KERNEL_ERROR,
-                "Larger than upper or lower half of L1 buffer size. Upper half address is %u, "
-                "lower half address is %u.",
-                curL1UpperHalfAddr_, curL1LowerHalfAddr_);
+                KERNEL_ERROR, "L1 upper address %u exceeds %u or lower address %u exceeds %u.", curL1UpperHalfAddr_,
+                static_cast<unsigned>(L1SIZE / L1_SPLIT_NUM), curL1LowerHalfAddr_, static_cast<unsigned>(L1SIZE));
         });
     }
 

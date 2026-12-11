@@ -89,7 +89,9 @@ __aicore__ inline void DropOutImpl(
     static_assert(
         (dropOutMode == 0 || dropOutMode == 1 || dropOutMode == 2 || dropOutMode == 3 || dropOutMode == 4),
         "dropOutMode should be 0 / 1 / 2 / 3 / 4");
-    ASCENDC_ASSERT((info.firstAxis > 0), { KERNEL_LOG(KERNEL_ERROR, "info.firstAxis must > 0!"); });
+    ASCENDC_ASSERT((info.firstAxis > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "info.firstAxis is %u, which should be larger than 0", info.firstAxis);
+    });
     constexpr float keepProbMin = 0;
     constexpr float keepProbMax = 1;
     ASCENDC_ASSERT(((keepProb > keepProbMin) && (keepProb < keepProbMax)), {
@@ -98,7 +100,9 @@ __aicore__ inline void DropOutImpl(
     });
     if constexpr (dropOutMode == 1 || dropOutMode == 4) {
         ASCENDC_ASSERT((info.maskLastAxis % 2 == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "maskLastAxis should be multiples of 2 when dropOutMode is 1 or 4!");
+            KERNEL_LOG(
+                KERNEL_ERROR, "maskLastAxis is %u, which should be multiples of 2 when dropOutMode is 1 or 4",
+                info.maskLastAxis);
         });
     }
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113)

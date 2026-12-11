@@ -141,13 +141,19 @@ __aicore__ inline __inout_pipe__(V) void SelectWithBytesMaskImpl(
     const uint32_t srcSize = src0.GetSize();
 
     ASCENDC_ASSERT((srcSize == firstAxis * srcLastAxis), {
-        KERNEL_LOG(KERNEL_ERROR, "ShapeInfo must match with src Tensor size.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "ShapeInfo must match with src Tensor size, srcSize is %u, expected %u", srcSize,
+            firstAxis * srcLastAxis);
     });
     ASCENDC_ASSERT((mask.GetSize() == firstAxis * maskLastAxis), {
-        KERNEL_LOG(KERNEL_ERROR, "ShapeInfo must match with mask Tensor size.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "ShapeInfo must match with mask Tensor size, mask size is %u, expected %u", mask.GetSize(),
+            firstAxis * maskLastAxis);
     });
     ASCENDC_ASSERT((maskLastAxis >= srcLastAxis), {
-        KERNEL_LOG(KERNEL_ERROR, "maskLastAxis must be greater than or equal to srcLastAxis.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "maskLastAxis is %u, must be greater than or equal to srcLastAxis %u", maskLastAxis,
+            srcLastAxis);
     });
 
     SelectWithBytesMaskProcess<T, U, reverse>(dst, src0, src1, mask, info);

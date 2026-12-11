@@ -29,7 +29,7 @@ void CheckLayerNormGradBetaHostCommon(
 {
     ASCENDC_HOST_ASSERT(
         typeSize == LAYERNORM_GRAD_BETA_HALF_SIZE || typeSize == LAYERNORM_GRAD_BETA_FLOAT_SIZE, return,
-        "[%s][%s] Type size %u is unsupported!", apiName, hostFuncName, typeSize);
+        "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, typeSize);
     ASCENDC_HOST_ASSERT(
         srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size must be greater than 0.", apiName,
         hostFuncName);
@@ -47,7 +47,8 @@ uint32_t GetLayerNormGradBetaMaxTmpSize(
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     constexpr uint32_t LAYERNORM_GRAD_BETA_SHAPE_SIZE = 4;
     ASCENDC_HOST_ASSERT(
-        shapeDims.size() >= LAYERNORM_GRAD_BETA_SHAPE_SIZE, return 0, "srcShape dims must not be less than 4.");
+        shapeDims.size() >= LAYERNORM_GRAD_BETA_SHAPE_SIZE, return 0, "srcShape dims is %zu, must not be less than 4.",
+        shapeDims.size());
     const uint32_t bLength = static_cast<uint32_t>(shapeDims[LAYERNORM_GRAD_BETA_INDEX_BLENGTH]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[LAYERNORM_GRAD_BETA_INDEX_SLENGTH]);
     const uint32_t hLength = static_cast<uint32_t>(shapeDims[LAYERNORM_GRAD_BETA_INDEX_HLENGTH]);
@@ -106,7 +107,8 @@ void GetLayerNormGradBetaMaxMinTmpSize(
 {
     CheckLayerNormGradBetaHostCommon("LayerNormGradBeta", "GetLayerNormGradBetaMaxMinTmpSize", srcShape, typeSize);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() > LAYERNORM_GRAD_BETA_INDEX_HLENGTH, return, "srcShape must have at least 3 dims.");
+        srcShape.GetDimNum() > LAYERNORM_GRAD_BETA_INDEX_HLENGTH, return, "srcShape dims is %zu, must be at least 3.",
+        static_cast<size_t>(srcShape.GetDimNum()));
     maxValue = GetLayerNormGradBetaMaxTmpSize(srcShape, typeSize, isReuseSource);
     minValue = GetLayerNormGradBetaMinTmpSize(srcShape, typeSize, isReuseSource);
 }
@@ -122,7 +124,8 @@ void GetLayerNormGradBetaNDTilingInfo(
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     constexpr uint32_t LAYERNORM_GRAD_BETA_SHAPE_SIZE = 4;
     ASCENDC_HOST_ASSERT(
-        shapeDims.size() >= LAYERNORM_GRAD_BETA_SHAPE_SIZE, return, "srcShape dims must not be less than 4.");
+        shapeDims.size() >= LAYERNORM_GRAD_BETA_SHAPE_SIZE, return, "srcShape dims is %zu, must not be less than 4.",
+        shapeDims.size());
     // detection shapeDims dimension
 
     tilingTmp.bLength = static_cast<uint32_t>(shapeDims[LAYERNORM_GRAD_BETA_INDEX_BLENGTH]);
@@ -136,7 +139,8 @@ void GetLayerNormGradBetaNDTilingInfo(
     tilingTmp.stackBufferSize = stackBufferSize / sizeof(float);
     ASCENDC_HOST_ASSERT(
         (tilingTmp.stackBufferSize >= (tilingTmp.hLength + tilingTmp.hLength)), return,
-        "stackBufferSize is not enough.");
+        "stackBufferSize %u is not enough, should be at least %u.", tilingTmp.stackBufferSize,
+        tilingTmp.hLength + tilingTmp.hLength);
 
     tilingTmp.oneCalSize = tilingTmp.stackBufferSize;
     tilingTmp.numberOfTmpBuf = LAYERNORM_GRAD_BETA_ONE_BUF_NUM;
@@ -146,9 +150,11 @@ void GetLayerNormGradBetaNDTilingInfo(
         tilingTmp.oneCalSize = tilingTmp.oneCalSize - tilingTmp.hLength - tilingTmp.hLength;
         tilingTmp.oneCalSize = tilingTmp.oneCalSize / tilingTmp.numberOfTmpBuf;
     }
-    ASCENDC_HOST_ASSERT(tilingTmp.hLength != 0, return, "the value of hLength should not be zero.");
+    ASCENDC_HOST_ASSERT(tilingTmp.hLength != 0, return, "hLength=%u should not be zero.", tilingTmp.hLength);
     tilingTmp.oneCalSize = tilingTmp.oneCalSize / tilingTmp.hLength * tilingTmp.hLength;
-    ASCENDC_HOST_ASSERT(tilingTmp.oneCalSize != 0, return, "stackBufferSize is not enough.");
+    ASCENDC_HOST_ASSERT(
+        tilingTmp.oneCalSize != 0, return, "stackBufferSize=%u yields oneCalSize=%u, which must be greater than 0.",
+        tilingTmp.stackBufferSize, tilingTmp.oneCalSize);
 
     if (tilingTmp.oneCalSize >= tilingTmp.bshLength) {
         tilingTmp.oneCalSize = tilingTmp.bshLength;

@@ -74,8 +74,8 @@ private:
         uint32_t alignInner = (params.n + oneBlockNum - 1) / oneBlockNum * oneBlockNum;
         ASCENDC_ASSERT((params.m * alignInner <= dstTensor.GetSize()) || HighLevelAPIParametersPrint, {
             KERNEL_LOG(
-                KERNEL_ERROR, "[AscendDequant] dstTensor element num should be not less than %u",
-                params.m * alignInner);
+                KERNEL_ERROR, "[AscendDequant] dstTensor element num is %u, should be not less than %u",
+                dstTensor.GetSize(), params.m * alignInner);
         });
         // params.calCount must <= deqScale element num
         ASCENDC_ASSERT((params.calCount <= deqScale.GetSize() || HighLevelAPIParametersPrint), {
@@ -179,8 +179,8 @@ private:
         uint32_t alignInner = (params.n + oneBlockNum - 1) / oneBlockNum * oneBlockNum;
         ASCENDC_ASSERT((params.m * alignInner <= dstTensor.GetSize()) || HighLevelAPIParametersPrint, {
             KERNEL_LOG(
-                KERNEL_ERROR, "[AscendDequant] dstTensor element num should be not less than %u",
-                params.m * alignInner);
+                KERNEL_ERROR, "[AscendDequant] dstTensor element num is %u, should be not less than %u",
+                dstTensor.GetSize(), params.m * alignInner);
         });
     }
 

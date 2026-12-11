@@ -35,23 +35,23 @@ public:
     __aicore__ inline void CheckMeanParamsMeanParams(const MeanParams& meanParams)
     {
         ASCENDC_ASSERT(((meanParams.outter != 0) || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_ERROR, "[%s] MeanParams.outter can't be zero!", this->apiName);
+            KERNEL_LOG(
+                KERNEL_ERROR, "[%s] MeanParams.outter is %u and must be nonzero.", this->apiName, meanParams.outter);
         });
         ASCENDC_ASSERT(((meanParams.inner != 0) || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_ERROR, "[%s] MeanParams.inner can't be zero!", this->apiName);
+            KERNEL_LOG(
+                KERNEL_ERROR, "[%s] MeanParams.inner is %u and must be nonzero.", this->apiName, meanParams.inner);
         });
         ASCENDC_ASSERT(((meanParams.inner * sizeof(T) % ONE_BLK_SIZE == 0) || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[%s] MeanParams.inner must be 32B aligned, but the actual value is %u!", this->apiName,
-                meanParams.inner);
+                KERNEL_ERROR, "[%s] MeanParams.inner (%u) spans %zu bytes and must be 32B aligned.", this->apiName,
+                meanParams.inner, meanParams.inner * sizeof(T));
         });
         bool ans = ((meanParams.n >= 1) && (meanParams.n <= meanParams.inner));
         ASCENDC_ASSERT((ans || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR,
-                "[%s] MeanParams.n must be greater than or equal to 1 and less than or equal to MeanParams.inner, but "
-                "actual only %u!",
-                this->apiName, meanParams.n);
+                KERNEL_ERROR, "[%s] MeanParams.n must be in range [1, MeanParams.inner %u], but actual is %u!",
+                this->apiName, meanParams.inner, meanParams.n);
         });
         if constexpr (HighLevelAPIParametersPrint) {
             KERNEL_LOG(KERNEL_INFO, "[%s] The parameter MeanParams.outter is %u!", apiName, meanParams.outter);

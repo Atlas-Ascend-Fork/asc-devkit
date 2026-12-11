@@ -531,7 +531,8 @@ private:
                 ->CopyNZ2NZ(dst, src, curRow * baseHeight, curCol * baseWidth, tileHeight, tileWidth, orgHeight);
         } else if constexpr (INPUT_TYPE::format == CubeFormat::VECTOR) {
             ASCENDC_ASSERT(false, {
-                KERNEL_LOG(KERNEL_ERROR, "When input format is VECTOR, only support A transpose and B untranspose.");
+                KERNEL_LOG(
+                    KERNEL_ERROR, "When input format is VECTOR, only transposed A and non-transposed B are supported.");
             });
             MATMUL_MODULE(DataCopyWrapper)->CopyVector2A1(dst, src, curCol * baseWidth, Ceil(tileWidth, c0Size_));
         } else if constexpr (INPUT_TYPE::format == CubeFormat::SCALAR) {

@@ -37,7 +37,7 @@ const float DEFAULT_EPSILON = 1e-5;
 
 template <typename T>
 struct NormalizeTmpTensor {
-    __aicore__ NormalizeTmpTensor(){};
+    __aicore__ NormalizeTmpTensor() {};
     LocalTensor<T> tempTensorA;
     LocalTensor<T> tempTensorB;
     LocalTensor<T> gammaTmpTensor;
@@ -75,19 +75,28 @@ __aicore__ inline void GetNormalizeTensorInfo(
     // total needed space: A(rstd) + 2R(gamma + beta, half->float) + 2R * N (based on space left)
     // min space is at least A FP32. Thus use A FP32 calculate first, then these A FP32 used for 2R + 2R * N calculation
     ASCENDC_ASSERT((stackBuffer.GetSize() >= para.aLength), {
-        KERNEL_LOG(KERNEL_ERROR, "StackBuffer size must be at least A FP32!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "stackBuffer size is %u elements, must be at least %u FP32 elements (aLength).",
+            stackBuffer.GetSize(), para.aLength);
     });
     uint32_t R2 = para.rLengthWithPadding * 2; // 2 * R
     if constexpr (IsSameType<U, float>::value) {
         N = stackBuffer.GetSize() / R2;
         N = (N >= para.aLength) ? para.aLength : N;
-        ASCENDC_ASSERT((N > 0), { KERNEL_LOG(KERNEL_ERROR, "Stackbuffer size is too small!"); });
+        ASCENDC_ASSERT((N > 0), {
+            KERNEL_LOG(
+                KERNEL_ERROR, "stackBuffer size is %u, too small for required minimum %u.", stackBuffer.GetSize(), R2);
+        });
         tempTensor.tempTensorA = stackBuffer[0];                           // NR length tmp buffer 1
         tempTensor.tempTensorB = stackBuffer[N * para.rLengthWithPadding]; // NR length tmp buffer 2
     } else {
         N = (stackBuffer.GetSize() - R2) / R2;
         N = (N >= para.aLength) ? para.aLength : N;
-        ASCENDC_ASSERT((N > 0), { KERNEL_LOG(KERNEL_ERROR, "Stackbuffer size is too small!"); });
+        ASCENDC_ASSERT((N > 0), {
+            KERNEL_LOG(
+                KERNEL_ERROR, "stackBuffer size is %u, too small for required minimum %u.", stackBuffer.GetSize(),
+                R2 + R2);
+        });
         tempTensor.tempTensorA = stackBuffer[0];                                  // NR length tmp buffer 1
         tempTensor.tempTensorB = stackBuffer[N * para.rLengthWithPadding];        // NR length tmp buffer 2
         tempTensor.gammaTmpTensor = stackBuffer[R2 * N];                          // R

@@ -58,7 +58,9 @@ __aicore__ inline bool IsDequantizeParamsValid(
     uint32_t alignInner = (params.n + oneBlockNum - 1) / oneBlockNum * oneBlockNum;
     uint32_t alignedNum = params.m * alignInner;
     ASCENDC_ASSERT((alignedNum <= dstTensor.GetSize()), {
-        KERNEL_LOG(KERNEL_ERROR, "dstTensor element num should be not less than %u", alignedNum);
+        KERNEL_LOG(
+            KERNEL_ERROR, "dstTensor element num is %u, which should be not less than %u", dstTensor.GetSize(),
+            alignedNum);
     });
 
     return true;
@@ -106,7 +108,11 @@ __aicore__ inline void DequantizePerTensorImpl(
         IsDataTypeValid<DstT, ScaleT, config.policy>(),
         "current combination of scale dtype and dstTensor dtype is not supported, please check the document");
     ASCENDC_ASSERT((params.n * sizeof(SrcT) % 32 == 0) && (params.n * sizeof(DstT) % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "params.n %u must be 32B aligned", params.n);
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "params.n=%u, sizeof(SrcT)=%zu, sizeof(DstT)=%zu. "
+            "Source and destination row sizes (%zu and %zu bytes) must be 32B aligned.",
+            params.n, sizeof(SrcT), sizeof(DstT), params.n * sizeof(SrcT), params.n * sizeof(DstT));
     });
     DequantParams deqParams{params.m, params.n, params.n};
     if (!IsDequantizeParamsValid<DstT>(srcTensor, dstTensor, deqParams)) {
@@ -127,7 +133,11 @@ __aicore__ inline void DequantizePerChannelImpl(
         IsDataTypeValid<DstT, typename ScaleT::PrimType, config.policy>(),
         "current combination of scale dtype and dstTensor dtype is not supported, please check the document");
     ASCENDC_ASSERT((params.n * sizeof(SrcT) % 32 == 0) && (params.n * sizeof(DstT) % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "params.n %u must be 32B aligned", params.n);
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "params.n=%u, sizeof(SrcT)=%zu, sizeof(DstT)=%zu. "
+            "Source and destination row sizes (%zu and %zu bytes) must be 32B aligned.",
+            params.n, sizeof(SrcT), sizeof(DstT), params.n * sizeof(SrcT), params.n * sizeof(DstT));
     });
     DequantParams deqParams{params.m, params.n, params.n};
     if (!IsDequantizeParamsValid<DstT>(srcTensor, dstTensor, deqParams)) {
@@ -152,7 +162,11 @@ __aicore__ inline void DequantizePerTokenImpl(
         IsDataTypeValid<DstT, typename ScaleT::PrimType, config.policy>(),
         "current combination of scale dtype and dstTensor dtype is not supported, please check the document");
     ASCENDC_ASSERT((params.n * sizeof(SrcT) % 32 == 0) && (params.n * sizeof(DstT) % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "params.n %u must be 32B aligned", params.n);
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "params.n=%u, sizeof(SrcT)=%zu, sizeof(DstT)=%zu. "
+            "Source and destination row sizes (%zu and %zu bytes) must be 32B aligned.",
+            params.n, sizeof(SrcT), sizeof(DstT), params.n * sizeof(SrcT), params.n * sizeof(DstT));
     });
 
     static constexpr AscendDeQuantConfig deqConfig = {false, config.kDim};
@@ -177,10 +191,16 @@ __aicore__ inline void DequantizePerGroupImpl(
         "current combination of scale dtype and dstTensor dtype is not supported, please check the document");
     static_assert(((config.kDim == 1) || (config.kDim == 0)), "Dequantize PER_GROUP only support kDim is axis 0/1!");
     ASCENDC_ASSERT((params.groupSize > 0 && params.groupSize % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0 !");
+        KERNEL_LOG(
+            KERNEL_ERROR, "groupSize is %u, which must be an integer multiple of 32 and greater than 0",
+            params.groupSize);
     });
     ASCENDC_ASSERT((params.n * sizeof(SrcT) % 32 == 0) && (params.n * sizeof(DstT) % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "params.n %u must be 32B aligned", params.n);
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "params.n=%u, sizeof(SrcT)=%zu, sizeof(DstT)=%zu. "
+            "Source and destination row sizes (%zu and %zu bytes) must be 32B aligned.",
+            params.n, sizeof(SrcT), sizeof(DstT), params.n * sizeof(SrcT), params.n * sizeof(DstT));
     });
     static constexpr AscendDeQuantConfig deqConfig = {false, config.kDim};
     AscendDeQuantParam deqParams = {params.m, params.n, params.m * params.n, params.groupSize};
@@ -201,7 +221,7 @@ __aicore__ inline void DequantizePerTensorImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     DequantizePerTensorImpl<config>(dstTensor, srcTensor, scale, offset, stackTensor, params);
 }
 
@@ -212,7 +232,7 @@ __aicore__ inline void DequantizePerChannelImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     DequantizePerChannelImpl<config>(dstTensor, srcTensor, scale, offset, stackTensor, params);
 }
 
@@ -223,7 +243,7 @@ __aicore__ inline void DequantizePerTokenImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     DequantizePerTokenImpl<config>(dstTensor, srcTensor, scale, offset, stackTensor, params);
 }
 
@@ -234,7 +254,7 @@ __aicore__ inline void DequantizePerGroupImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     DequantizePerGroupImpl<config>(dstTensor, srcTensor, scale, offset, stackTensor, params);
 }
 

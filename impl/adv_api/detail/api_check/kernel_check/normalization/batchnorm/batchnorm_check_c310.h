@@ -50,16 +50,16 @@ private:
     {
         ASCENDC_ASSERT(((outputMean.GetSize() * sizeof(T) % ONE_BLK_SIZE == 0) || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[BatchNorm] slength * hlength is %u, should be 32B aligned.",
+                KERNEL_ERROR, "[BatchNorm] slength * hlength is %zu, should be 32B aligned.",
                 outputMean.GetSize() * sizeof(T));
         });
         ASCENDC_ASSERT(((gamm.GetSize() * sizeof(T) % ONE_BLK_SIZE == 0) || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[BatchNorm] The gamm length is %u, should be 32B aligned.", gamm.GetSize() * sizeof(T));
+                KERNEL_ERROR, "[BatchNorm] The gamm length is %zu, should be 32B aligned.", gamm.GetSize() * sizeof(T));
         });
         ASCENDC_ASSERT(((beta.GetSize() * sizeof(T) % ONE_BLK_SIZE == 0) || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[BatchNorm] The beta length is %u, should be 32B aligned.", beta.GetSize() * sizeof(T));
+                KERNEL_ERROR, "[BatchNorm] The beta length is %zu, should be 32B aligned.", beta.GetSize() * sizeof(T));
         });
     }
 };

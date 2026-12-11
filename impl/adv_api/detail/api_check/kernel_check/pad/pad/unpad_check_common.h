@@ -50,8 +50,8 @@ private:
         ASCENDC_ASSERT(((tiling.srcWidth) * sizeof(T) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[UnPad] The result of tiling.srcWidth * sizeof(T) cannot be %lu, "
-                "should be an integer multiple of 32.",
+                "[UnPad] The result of tiling.srcWidth * sizeof(T) cannot be %zu, "
+                "should be an integer multiple of 32 bytes.",
                 (tiling.srcWidth) * sizeof(T));
         });
         ASCENDC_ASSERT((unPadParams.rightPad > 0 || HighLevelAPIParametersPrint), {
@@ -62,13 +62,15 @@ private:
         ASCENDC_ASSERT((unPadParams.rightPad * sizeof(T) < ONE_BLK_SIZE || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[UnPad] The result of unPadParams.rightPad * sizeof(T) cannot be %lu, "
-                "should be less than 32.",
+                "[UnPad] The result of unPadParams.rightPad * sizeof(T) cannot be %zu, "
+                "should be less than 32 bytes.",
                 unPadParams.rightPad * sizeof(T));
         });
         ASCENDC_LOG_IF_CHECK((unPadParams.leftPad == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_WARN, "[UnPad] The unPadParams.leftPad is %u, may not be effective.", unPadParams.leftPad);
+                KERNEL_WARN,
+                "[UnPad] The unPadParams.leftPad is %u, but should be 0, otherwise it may not be effective.",
+                unPadParams.leftPad);
         });
     }
 

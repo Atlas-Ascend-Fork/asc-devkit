@@ -83,10 +83,11 @@ void GetBroadCastMaxMinTmpSizeRegbase(
     maxValue = 0;
     ASCENDC_HOST_ASSERT(
         typeSize == sizeof(uint8_t) || typeSize == sizeof(uint16_t) || typeSize == sizeof(uint32_t), return,
-        "Broadcast typeSize must be 1, 2 or 4.");
+        "Broadcast typeSize=%u is unsupported, must be 1, 2 or 4.", typeSize);
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() == 1 || srcShape.GetDimNum() == CAST_DIM_TWO, return,
-        "Broadcast temporary size query only supports one or two dimensions.");
+        "Broadcast temporary size query only supports 1 or 2 dims, current dims=%zu.",
+        static_cast<size_t>(srcShape.GetDimNum()));
     if (srcShape.GetShapeSize() == dstShape.GetShapeSize() || srcShape.GetShapeSize() == 1) {
         return;
     }
@@ -143,11 +144,12 @@ void GetBroadCastMaxMinTmpSize(
     auto npuArch = ascendcPlatform.GetCurNpuArch();
     if (npuArch == NpuArch::DAV_2201 || npuArch == NpuArch::DAV_2002) {
         ASCENDC_HOST_ASSERT(
-            (dstShapeDimNum == needDstShapeDimNum || dstShapeDimNum == 1), return, "Now only support dim = 1 or 2.");
+            (dstShapeDimNum == needDstShapeDimNum || dstShapeDimNum == 1), return,
+            "dstShapeDimNum=%zu, now only support dim = 1 or 2.", dstShapeDimNum);
     }
     ASCENDC_HOST_ASSERT(
         (srcShape.GetDimNum() == dstShapeDimNum), return, "SrcShape dim num and dstShape dim num should be same.");
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "TypeSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "TypeSize=%u must be greater than 0.", typeSize);
     for (size_t i = 0; i < dstShapeDimNum; i++) {
         ASCENDC_HOST_ASSERT(
             (srcShape.GetDim(i) == dstShape.GetDim(i) || srcShape.GetDim(i) == 1), return,
@@ -155,7 +157,7 @@ void GetBroadCastMaxMinTmpSize(
     }
 
     auto srcSize = srcShape.GetShapeSize();
-    ASCENDC_HOST_ASSERT(srcSize > 0, return, "SrcSize must be greater than 0.");
+    ASCENDC_HOST_ASSERT(srcSize > 0, return, "SrcSize=%lld must be greater than 0.", static_cast<long long>(srcSize));
 
     if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003 ||
         npuArch == NpuArch::DAV_3113) {
@@ -184,7 +186,8 @@ void GetBroadCastMaxMinTmpSize(
         if (axis == 0) {
             const uint32_t castTempBuffer = GetCastTempBuffer(srcShape, dstShape, typeSize);
             ASCENDC_HOST_ASSERT(
-                dstShape.GetDim(1) % (ONE_BLK_SIZE / typeSize) == 0, return, "dim[1] is not 32-byte aligned.");
+                dstShape.GetDim(1) % (ONE_BLK_SIZE / typeSize) == 0, return, "dim[1]=%ld is not 32-byte aligned.",
+                dstShape.GetDim(1));
             minValue = ONE_BLK_SIZE + castTempBuffer;
             maxValue = ONE_BLK_SIZE + castTempBuffer;
             return;
@@ -196,7 +199,9 @@ void GetBroadCastMaxMinTmpSize(
     } else if (npuArch == NpuArch::DAV_2002) {
         const uint32_t castTempBuffer = GetCastTempBuffer(srcShape, dstShape, typeSize);
         const uint32_t oneBlockElementNum = ONE_BLK_SIZE / typeSize;
-        ASCENDC_HOST_ASSERT(dstShape.GetDim(0) % oneBlockElementNum == 0, return, "dim[0] is not 32-byte aligned.");
+        ASCENDC_HOST_ASSERT(
+            dstShape.GetDim(0) % oneBlockElementNum == 0, return, "dim[0]=%ld is not 32-byte aligned.",
+            dstShape.GetDim(0));
         const uint32_t minTmpBufferSize =
             oneBlockElementNum * ((dstShape.GetDim(1) + BRCB_ONE_SIZE - 1) / BRCB_ONE_SIZE) * typeSize;
         minValue = ONE_BLK_SIZE + castTempBuffer + minTmpBufferSize;

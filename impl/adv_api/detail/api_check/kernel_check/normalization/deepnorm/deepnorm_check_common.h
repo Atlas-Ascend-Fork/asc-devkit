@@ -67,9 +67,7 @@ private:
                 betaLocal.GetSize());
         });
         ASCENDC_ASSERT((gammaLocal.GetSize() <= 2040 || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(
-                KERNEL_ERROR, "[DeepNorm] The value of last axis can not be greater than 2040! current size is %u\n",
-                betaLocal.GetSize());
+            KERNEL_LOG(KERNEL_ERROR, "gammaLocal size is %u, should not be greater than 2040.", gammaLocal.GetSize());
         });
     }
 };

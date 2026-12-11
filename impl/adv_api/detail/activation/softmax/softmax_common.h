@@ -49,18 +49,25 @@ __aicore__ inline void CreateSpecialFormatMask(
 {
     // create mask in "01111111 11111111 01111111 11111111" format
     // maskLen is 1-15
-    ASCENDC_ASSERT((maskLen <= totalLen), { KERNEL_LOG(KERNEL_ERROR, "maskLen must be less than totalLen"); });
+    ASCENDC_ASSERT((maskLen <= totalLen), {
+        KERNEL_LOG(KERNEL_ERROR, "maskLen(%u) must not exceed totalLen(%u)", maskLen, totalLen);
+    });
     if (totalLen == SOFTMAX_SHAPE_NZ_BASIC_COUNT) {
         ASCENDC_ASSERT((nzBlockCount <= B32_BYTE_SIZE), {
-            KERNEL_LOG(KERNEL_ERROR, "nzBlockCount must be less than 4 when totalLen is 16");
+            KERNEL_LOG(
+                KERNEL_ERROR, "nzBlockCount(%u) must be less than or equal to %u when totalLen is %u", nzBlockCount,
+                B32_BYTE_SIZE, SOFTMAX_SHAPE_NZ_BASIC_COUNT);
         });
     }
     if (totalLen >= B32_DATA_NUM_PER_BLOCK) {
         ASCENDC_ASSERT((nzBlockCount <= B64_BYTE_SIZE), {
-            KERNEL_LOG(KERNEL_ERROR, "nzBlockCount must be less than 8 when totalLen is no greater than 8");
+            KERNEL_LOG(
+                KERNEL_ERROR, "nzBlockCount(%u) must be less than or equal to %u when totalLen is at least %u",
+                nzBlockCount, B64_BYTE_SIZE, B32_DATA_NUM_PER_BLOCK);
         });
     }
-    ASCENDC_ASSERT((nzBlockCount >= 1), { KERNEL_LOG(KERNEL_ERROR, "nzBlockCount must be large than 1"); });
+    ASCENDC_ASSERT(
+        (nzBlockCount >= 1), { KERNEL_LOG(KERNEL_ERROR, "nzBlockCount(%u) must be at least 1", nzBlockCount); });
     uint16_t originalMask = totalLen == SOFTMAX_SHAPE_NZ_BASIC_COUNT ? 0xFFFF : 0xFF;
     uint64_t defaultMask = originalMask >> (totalLen - maskLen); // logic shift right
     lowMask = defaultMask;

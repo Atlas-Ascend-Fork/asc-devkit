@@ -475,7 +475,10 @@ protected:
             C_TYPE::format != CubeFormat::ND && C_TYPE::format != CubeFormat::ND_ALIGN &&
             C_TYPE::format != CubeFormat::NZ && C_TYPE::format != CubeFormat::COLUMN_MAJOR) {
             ASCENDC_ASSERT((false), {
-                KERNEL_LOG(KERNEL_ERROR, "Data format of C matrix should be ND, ND_ALIGN, COLUMN_MAJOR or NZ.");
+                KERNEL_LOG(
+                    KERNEL_ERROR,
+                    "Data format of C matrix should be ND, ND_ALIGN, COLUMN_MAJOR or NZ. Current format is %d.",
+                    static_cast<int>(C_TYPE::format));
             });
         }
         // remove dependency conflicts only for scene which is not db

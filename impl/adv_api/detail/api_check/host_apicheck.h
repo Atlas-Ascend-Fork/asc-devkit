@@ -29,7 +29,8 @@ template <const char* func>
 inline bool SrcShapeSizeVerifyingParameters(const size_t shapeSize, const uint32_t typeSize)
 {
     (void)typeSize;
-    ASCENDC_HOST_ASSERT(shapeSize > 0u, return false, "[%s] Input shape size should be greater than 0!", func);
+    ASCENDC_HOST_ASSERT(
+        shapeSize > 0u, return false, "[%s] Input shape size %zu should be greater than 0!", func, shapeSize);
     return true;
 }
 
@@ -40,10 +41,12 @@ inline bool ShapeLastAxisAlignVerifyingParameters(
     std::vector<int64_t> shapeDims = shape.GetDims();
     auto lastAxisDataLength = shapeDims.back() * dataTypeSize;
     ASCENDC_HOST_ASSERT(
-        (shapeDims.back() > 0u), return false, "[%s] The shape LastAxis size should be greater than 0!", func);
+        (shapeDims.back() > 0u), return false, "[%s] The shape LastAxis size %lld should be greater than 0!", func,
+        static_cast<long long>(shapeDims.back()));
     ASCENDC_HOST_ASSERT(
         (lastAxisDataLength % blockSize == 0u), return false,
-        "[%s] The shape LastAxis data size must be 32-byte aligned!", func);
+        "[%s] The shape LastAxis data size %lld must be 32-byte aligned!", func,
+        static_cast<long long>(lastAxisDataLength));
     return true;
 }
 
@@ -51,7 +54,8 @@ template <const char* func>
 inline bool LocalWorkSpaceSizeVerifyingParameters(const uint32_t localWorkSpaceSize)
 {
     ASCENDC_HOST_ASSERT(
-        (localWorkSpaceSize > 0u), return false, "[%s] The localWorkSpaceSize should be greater than 0!", func);
+        (localWorkSpaceSize > 0u), return false, "[%s] The localWorkSpaceSize %u should be greater than 0!", func,
+        localWorkSpaceSize);
     return true;
 }
 

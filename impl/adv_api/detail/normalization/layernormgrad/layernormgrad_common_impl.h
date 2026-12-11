@@ -181,7 +181,9 @@ __aicore__ inline void BroadcastLastDimImpl(
 __aicore__ inline void ReduceSumImpl(
     const LocalTensor<float>& dst, const LocalTensor<float>& src, const uint32_t calSize, const uint32_t hLength)
 {
-    ASCENDC_ASSERT((hLength != 0), { KERNEL_LOG(KERNEL_ERROR, "error shape for layernormgrad."); });
+    ASCENDC_ASSERT((hLength != 0), {
+        KERNEL_LOG(KERNEL_ERROR, "Failed to check hLength, current hLength is %u, it must be greater than 0.", hLength);
+    });
     const uint32_t count = calSize / hLength;
 
     for (uint32_t i = 0; i < count; i++) {
@@ -518,7 +520,9 @@ __aicore__ inline void LayerNormGradImpl(
          tiling, shapeInfo));
 
     ASCENDC_ASSERT((sharedTmpBuffer.GetSize() >= tiling.stackBufferSize), {
-        KERNEL_LOG(KERNEL_ERROR, "Stack buffer size not enough.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "stackBuffer size is %u, should be not less than tiling.stackBufferSize %u.",
+            sharedTmpBuffer.GetSize(), tiling.stackBufferSize);
     });
 
     LocalTensor<float> stackBuffer = sharedTmpBuffer.ReinterpretCast<float>();

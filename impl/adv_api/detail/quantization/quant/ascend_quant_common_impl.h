@@ -54,7 +54,7 @@ __aicore__ inline void AscendQuantImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     AscendQuantImpl<T, isReuseSource, config>(dstTensor, srcTensor, stackTensor, scale, offset, calCount);
 }
 
@@ -65,7 +65,7 @@ __aicore__ inline void AscendQuantImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     AscendQuantImpl<T, isReuseSource, config>(
         dstTensor, srcTensor, stackTensor, scaleTensor, offset, scaleCount, calCount);
 }
@@ -77,7 +77,7 @@ __aicore__ inline void AscendQuantImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     AscendQuantImpl<T, isReuseSource, config>(
         dstTensor, srcTensor, stackTensor, scaleTensor, offsetTensor, scaleCount, offsetCount, calCount);
 }
@@ -94,7 +94,7 @@ __aicore__ inline void AscendQuantImpl(
     }
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     AscendQuantImpl<dstT, srcT, isReuseSource>(dstTensor, srcTensor, stackTensor, scale, offset, calCount);
 }
 template <typename dstT, typename srcT, bool isReuseSource = false>
@@ -108,7 +108,7 @@ __aicore__ inline void AscendQuantImpl(
     }
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     AscendQuantImpl<dstT, srcT, isReuseSource>(
         dstTensor, srcTensor, stackTensor, scaleTensor, offsetTensor, scaleCount, offsetCount, calCount);
 }
@@ -123,7 +123,7 @@ __aicore__ inline void AscendQuantImpl(
     }
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     AscendQuantImpl<dstT, srcT, isReuseSource>(
         dstTensor, srcTensor, stackTensor, scaleTensor, offset, scaleCount, calCount);
 }
@@ -177,7 +177,7 @@ __aicore__ inline void IsQuantParamValid(
             scaleTensor.GetSize());
     });
     ASCENDC_ASSERT(
-        (scaleCount > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount is %u, which should be not zero.", scaleCount); });
+        (scaleCount > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount is %u, which should not be zero.", scaleCount); });
     ASCENDC_ASSERT((calCount % scaleCount == 0 && calCount > 0), {
         KERNEL_LOG(
             KERNEL_ERROR, "calCount is %u, which should be integral multiple of scaleCount %u and not zero.", calCount,
@@ -197,7 +197,7 @@ __aicore__ inline void AscendQuantImpl(
     }
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     AscendQuantImpl<dstT, srcT, scaleT, isReuseSource, config, policy>(
         dstTensor, srcTensor, stackTensor, scaleTensor, offsetTensor, para);
 }
@@ -214,7 +214,7 @@ __aicore__ inline void AscendQuantImpl(
     }
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer failed for stackTensor in LCM."); });
     AscendQuantImpl<dstT, srcT, scaleT, isReuseSource, config, policy>(
         dstTensor, srcTensor, stackTensor, scaleTensor, offset, para);
 }
@@ -268,7 +268,7 @@ __aicore__ inline void IsQuantParamValid(
             scaleTensor.GetSize());
     });
     ASCENDC_ASSERT(
-        (scaleCount > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount is %u, which should be not zero.", scaleCount); });
+        (scaleCount > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount is %u, which should not be zero.", scaleCount); });
     ASCENDC_ASSERT((calCount % scaleCount == 0 && calCount > 0), {
         KERNEL_LOG(
             KERNEL_ERROR, "calCount is %u, which should be integral multiple of scaleCount %u and not zero.", calCount,

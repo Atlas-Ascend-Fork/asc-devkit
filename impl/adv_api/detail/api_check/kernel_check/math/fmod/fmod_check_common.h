@@ -47,7 +47,7 @@ private:
     {
         ASCENDC_ASSERT((src0Tensor.GetSize() == src1Tensor.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[Fmod] src0Tensor size is %u, should be equal with src1Tensor size %u!",
+                KERNEL_ERROR, "[Fmod] src0Tensor size is %u, should be equal to src1Tensor size %u!",
                 src0Tensor.GetSize(), src1Tensor.GetSize());
         });
     }

@@ -33,7 +33,8 @@ void GetSumMaxMinTmpSize(
     uint32_t elementNumPerBlk = sumOneBlkSize / typeSize; // half=16 float=8
     uint32_t elementNumPerRep = sumOneRepeatByteSize / typeSize;
 
-    ASCENDC_HOST_ASSERT((elementNumPerBlk > 0 && elementNumPerRep > 0), return, "typeSize value is too large.");
+    ASCENDC_HOST_ASSERT(
+        (elementNumPerBlk > 0 && elementNumPerRep > 0), return, "typeSize is %u, must be 2 or 4.", typeSize);
 
     uint32_t repeatTimes = (n + elementNumPerRep - 1) / elementNumPerRep;
     uint32_t finalWorkSize = (repeatTimes + elementNumPerBlk - 1) / elementNumPerBlk * elementNumPerBlk * typeSize;

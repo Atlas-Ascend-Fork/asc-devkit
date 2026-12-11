@@ -55,9 +55,9 @@ public:
         ASCENDC_ASSERT((row >= 0), { KERNEL_LOG(KERNEL_ERROR, "row is %d, which should be no less than 0.", row); });
         ASCENDC_ASSERT((col >= 0), { KERNEL_LOG(KERNEL_ERROR, "col is %d, which should be no less than 0.", col); });
         ASCENDC_ASSERT(
-            (height > 0), { KERNEL_LOG(KERNEL_ERROR, "height is %d, which should be no less than 0.", height); });
+            (height > 0), { KERNEL_LOG(KERNEL_ERROR, "height is %d, which should be greater than 0.", height); });
         ASCENDC_ASSERT(
-            (width > 0), { KERNEL_LOG(KERNEL_ERROR, "width is %d, which should be no less than 0.", width); });
+            (width > 0), { KERNEL_LOG(KERNEL_ERROR, "width is %d, which should be greater than 0.", width); });
         ASCENDC_ASSERT((gCol >= width), {
             KERNEL_LOG(
                 KERNEL_ERROR,

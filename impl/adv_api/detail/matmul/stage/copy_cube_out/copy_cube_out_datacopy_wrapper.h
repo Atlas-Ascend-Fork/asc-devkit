@@ -134,8 +134,8 @@ public:
         CopyOutEnQue();
         ASCENDC_ASSERT(((blockWidth * GetBlockCount() * sizeof(DstT) / ONE_BLK_SIZE) <= MAX_REPEAT_TIMES), {
             KERNEL_LOG(
-                KERNEL_ERROR, "blockWidth is %d, blockCount is %d, repeat time exceeds max time %d", blockWidth,
-                GetBlockCount(), MAX_REPEAT_TIMES);
+                KERNEL_ERROR, "Repeat count %zu exceeds the maximum %u.",
+                blockWidth * GetBlockCount() * sizeof(DstT) / ONE_BLK_SIZE, static_cast<unsigned>(MAX_REPEAT_TIMES));
         });
         if constexpr (IsSameType<DstT, int8_t>::value || IsSameType<DstT, uint8_t>::value) {
             TransNZ2NDByVecDstB8(trans, localBuf, blockHigh, blockWidth, baseHeight, baseWidth, baseBlockWidth);

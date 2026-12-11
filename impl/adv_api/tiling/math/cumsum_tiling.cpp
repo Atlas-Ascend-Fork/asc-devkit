@@ -23,13 +23,17 @@ void GetCumSumMaxMinTmpSize(
 {
     (void)isReuseSource;
     size_t srcShapeDimNum = srcShape.GetDimNum();
-    ASCENDC_HOST_ASSERT((srcShapeDimNum == 2), return, "Now only support dim = 2."); // 2 is for 2 dim
     ASCENDC_HOST_ASSERT(
-        (typeSize == sizeof(uint16_t) || typeSize == sizeof(float)), return, "Now only support half and float.");
+        (srcShapeDimNum == 2), return, "Now only support dim = 2, current dim = %zu.",
+        static_cast<size_t>(srcShapeDimNum)); // 2 is for 2 dim
+    ASCENDC_HOST_ASSERT(
+        (typeSize == sizeof(uint16_t) || typeSize == sizeof(float)), return,
+        "Now only support half and float, current typeSize = %u.", typeSize);
     constexpr uint32_t oneBlockSize = 32;
     ASCENDC_HOST_ASSERT(
         ((srcShape.GetDim(1) > 0) && ((srcShape.GetDim(1) * typeSize) % oneBlockSize == 0)), return,
-        "The inner dim should be 32B aligned.");
+        "The inner dim %lld (byte size %lld) should be 32B aligned.", static_cast<long long>(srcShape.GetDim(1)),
+        static_cast<long long>(srcShape.GetDim(1) * typeSize));
 
     if (!isLastAxis) {
         if (typeSize == sizeof(uint16_t)) {

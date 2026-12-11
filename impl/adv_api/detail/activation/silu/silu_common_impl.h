@@ -60,7 +60,11 @@ __aicore__ inline __inout_pipe__(V) void SiluCompute(
     CHECK_FUNC_HIGHLEVEL_API(Silu, (T, isReuseSource), (dstLocal, srcLocal, dataSize));
 #if ASCENDC_CPU_DEBUG
     bool ans = (dataSize <= srcLocal.GetSize()) && (dataSize <= dstLocal.GetSize());
-    ASCENDC_ASSERT(ans, { KERNEL_LOG(KERNEL_ERROR, "dataSize must be less than or equal to src/dst tensor"); });
+    ASCENDC_ASSERT(ans, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "dataSize is %u, which must be less than or equal to src length %u and dst length %u",
+            dataSize, srcLocal.GetSize(), dstLocal.GetSize());
+    });
 
     ans = (std::is_same<T, half>::value) || (std::is_same<T, float>::value);
     ASCENDC_ASSERT(ans, { KERNEL_LOG(KERNEL_ERROR, "type must be half or float"); });

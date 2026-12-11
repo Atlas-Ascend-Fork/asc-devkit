@@ -88,10 +88,12 @@ __aicore__ inline void SumCheckParams(
     CheckTensorPos<uint8_t>(sharedTmpBuffer, Hardware::UB, "sharedTmpBuffer", "VECIN/VECCALC/VECOUT", "Sum");
     constexpr uint32_t sumInnerAlignLen = 32;
     ASCENDC_ASSERT((1 <= sumParams.n) && (sumParams.n <= sumParams.inner), {
-        KERNEL_LOG(KERNEL_ERROR, "The value of n must be greater than or equal to 1 and less than or equal to inner.");
+        KERNEL_LOG(KERNEL_ERROR, "The value of n is %u, must be in range [1, inner=%u]", sumParams.n, sumParams.inner);
     });
     ASCENDC_ASSERT((sumParams.inner * sizeof(T) % sumInnerAlignLen == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "The value of inner * sizeof(T) must be an integer multiple of 32.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "The value of inner * sizeof(T) is %zu, must be an integer multiple of 32",
+            sumParams.inner * sizeof(T));
     });
 }
 

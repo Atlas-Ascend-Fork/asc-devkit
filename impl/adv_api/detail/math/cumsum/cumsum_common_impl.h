@@ -327,9 +327,9 @@ __aicore__ inline void CumSumFirstDim(
         ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Insufficient temporary space, current operation is not enough, "
-                "but only %u units are available, please check the host tiling.",
-                tmpBufferSize);
+                "Insufficient temporary space, %u bytes available, "
+                "but at least %u bytes required, please check the host tiling.",
+                tmpBufferSize, minTmpBufferSize);
         });
 #endif
         SetMaskCount();
@@ -396,9 +396,9 @@ __aicore__ inline void CumSumImpl(
         ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "Insufficient temporary space, current operation is not enough, "
-                "but only %u units are available, please check the host tiling.",
-                tmpBufferSize);
+                "Insufficient temporary space, %u bytes available, "
+                "but at least %u bytes required, please check the host tiling.",
+                tmpBufferSize, minTmpBufferSize);
         });
 #endif
         // outter serves as the loop count, process at least 16 rows of data at once.

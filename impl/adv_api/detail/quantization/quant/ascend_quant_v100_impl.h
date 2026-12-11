@@ -107,7 +107,9 @@ __aicore__ inline void AscendQuantImpl(
     ASCENDC_ASSERT((splitSize != 0), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "Insufficient temporary space, current operation is not enough, please check the host tiling.");
+            "Insufficient temporary space, current size is %u bytes, at least %u bytes required, please check the host "
+            "tiling.",
+            sharedTmpBuffer.GetSize(), static_cast<unsigned>(sizeof(half) * ONE_BLK_SIZE));
     });
     uint32_t loopCount = calCount / splitSize;
     for (uint32_t i = 0; i < loopCount; ++i) {

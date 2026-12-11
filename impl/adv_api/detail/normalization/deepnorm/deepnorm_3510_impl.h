@@ -289,15 +289,19 @@ __aicore__ inline bool IsDeepNormParamValid(DeepNormTiling& tiling)
     ASCENDC_ASSERT((IsSameType<T, half>::value || IsSameType<T, float>::value), {
         KERNEL_LOG(KERNEL_ERROR, "DeepNorm only support data type: float/half");
     });
-    ASCENDC_ASSERT(
-        tiling.oneTmpSize > 0, { KERNEL_LOG(KERNEL_ERROR, "In DeepNorm, each tmpsize in sharedTmpBuffer must > 0!"); });
+    ASCENDC_ASSERT(tiling.oneTmpSize > 0, {
+        KERNEL_LOG(KERNEL_ERROR, "In DeepNorm, oneTmpSize (%d) must be > 0!", tiling.oneTmpSize);
+    });
     const bool hDivBy64 = (tiling.hLength % 64 == 0) && (tiling.originalHLength % 64 == 0);
     const bool bsDivBy8 = ((tiling.bLength * tiling.sLength) % 8 == 0);
     if constexpr (isBasicBlock) {
         ASCENDC_ASSERT(hDivBy64 && bsDivBy8, {
             KERNEL_LOG(
-                KERNEL_ERROR, "In DeepNorm, when isBasicBlock is true, input must have hLength %% 64 = 0, "
-                              "originalHLength %% 64 = 0 and (bLength * sLength) %% 8 = 0 !");
+                KERNEL_ERROR,
+                "In DeepNorm, when isBasicBlock is true, hLength (%u) and originalHLength (%u) "
+                "must be multiples of 64, and bLength * sLength (%llu) must be a multiple of 8.",
+                tiling.hLength, tiling.originalHLength,
+                static_cast<unsigned long long>(tiling.bLength) * tiling.sLength);
         });
     }
     return true;
@@ -337,7 +341,9 @@ __aicore__ inline void DeepNormImpl(
     if (!DeepNormAPI::IsDeepNormParamValid<T, isBasicBlock>(tiling)) {
         return;
     }
-    ASCENDC_ASSERT((sharedTmpBuffer.GetSize() > 0), { KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer size must > 0!"); });
+    ASCENDC_ASSERT((sharedTmpBuffer.GetSize() > 0), {
+        KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer size (%u) must be > 0!", sharedTmpBuffer.GetSize());
+    });
     Internal::DeepnormPara para;
     Internal::GetDeepnormPara(para, tiling);
     DeepNormImplHalf<T>(

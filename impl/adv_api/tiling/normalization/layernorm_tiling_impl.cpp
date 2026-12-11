@@ -40,15 +40,15 @@ void CheckLayerNormHostCommon(
     const char* apiName, const char* hostFuncName, const AscendC::TensorShape& srcShape, const uint32_t typeSize)
 {
     ASCENDC_HOST_ASSERT(
-        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size must be greater than 0.", apiName,
-        hostFuncName);
+        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size=%zu must be greater than 0.", apiName,
+        hostFuncName, static_cast<size_t>(srcShape.GetShapeSize()));
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() == LAYERNORM_SRC_DIM_NUM, return,
         "[%s][%s] The dims of srcShape is %zu, should be 4 (e.g. [B, S, storageHLength, originHLength])!", apiName,
         hostFuncName, srcShape.GetDimNum());
     ASCENDC_HOST_ASSERT(
         typeSize == LAYERNORM_SIZEOF_HALF || typeSize == LAYERNORM_SIZEOF_FLOAT, return,
-        "[%s][%s] Type size %u is unsupported!", apiName, hostFuncName, typeSize);
+        "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, typeSize);
     return;
 }
 
@@ -99,7 +99,9 @@ void GetLayerNormNDTilingInfoImpl(
     const bool isReuseSource, optiling::LayerNormTiling& tiling)
 {
     std::vector<int64_t> shapeDims = srcShape.GetDims();
-    ASCENDC_HOST_ASSERT(shapeDims.size() >= LAYERNORM_SRC_DIM_NUM, return, "srcShape must have at least 4 dims.");
+    ASCENDC_HOST_ASSERT(
+        shapeDims.size() >= LAYERNORM_SRC_DIM_NUM, return, "srcShape dims=%zu must be at least 4.",
+        static_cast<size_t>(shapeDims.size()));
 
     const uint32_t bLength = static_cast<uint32_t>(shapeDims[0]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[1]);
@@ -128,7 +130,7 @@ void GetLayerNormNDTilingInfoImpl(
     const uint32_t tmpBufSize = stackBufferSize / LAYERNORM_SIZEOF_FLOAT;
 
     uint32_t oneTmpSize = (tmpBufSize - meanVarTotalSize) / numberOfTmpBuf;
-    ASCENDC_HOST_ASSERT(hLength != 0, return, "the value of hLength should not be zero.");
+    ASCENDC_HOST_ASSERT(hLength != 0, return, "hLength=%u should not be zero.", hLength);
     oneTmpSize = oneTmpSize / hLength * hLength;
 
     if (oneTmpSize > inputXSize) {
@@ -204,7 +206,8 @@ void GetLayerNormMaxMinTmpSize(
 {
     CheckLayerNormHostCommon("LayerNorm", "GetLayerNormMaxMinTmpSize", srcShape, typeSize);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() >= LAYERNORM_SRC_DIM_NUM - 1, return, "srcShape must have at least 3 dims.");
+        srcShape.GetDimNum() >= LAYERNORM_SRC_DIM_NUM - 1, return, "srcShape dims=%zu must be at least 3.",
+        static_cast<size_t>(srcShape.GetDimNum()));
     maxValue = GetLayerNormMaxTmpSize(srcShape, typeSize, isReuseSource);
     minValue = GetLayerNormMinTmpSize(srcShape, typeSize, isReuseSource);
 }
@@ -250,7 +253,7 @@ void GetWelfordUpdateMaxMinTmpSize(
         return;
     } else {
         std::vector<int64_t> shapeDims = srcShape.GetDims();
-        ASCENDC_HOST_ASSERT(shapeDims.size() == SHAPE_DIM, return, "srcShape dims must be 2.");
+        ASCENDC_HOST_ASSERT(shapeDims.size() == SHAPE_DIM, return, "srcShape dims=%zu must be 2.", shapeDims.size());
 
         const uint32_t rnLength = static_cast<uint32_t>(shapeDims[0]);
         const uint32_t abLength = static_cast<uint32_t>(shapeDims[1]);
@@ -270,8 +273,8 @@ void GetLayerNormMaxMinTmpSize(
     const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd,
     const bool isOnlyOutput, uint32_t& maxValue, uint32_t& minValue)
 {
-    ASCENDC_HOST_ASSERT(typeSize != 0, return, "typeSize can not be 0!");
-    ASCENDC_HOST_ASSERT(isOnlyOutput == false, return, "isOnlyOutput current only support false.");
+    ASCENDC_HOST_ASSERT(typeSize != 0, return, "typeSize=%u can not be 0!", typeSize);
+    ASCENDC_HOST_ASSERT(isOnlyOutput == false, return, "isOnlyOutput=%d current only support false.", isOnlyOutput);
     platform_ascendc::PlatformAscendC* platform = platform_ascendc::PlatformAscendCManager::GetInstance();
     ASCENDC_HOST_ASSERT((platform != nullptr), return, "Failed to get PlatformAscendC.");
     const auto npuArch = platform->GetCurNpuArch();
@@ -281,8 +284,8 @@ void GetLayerNormMaxMinTmpSize(
         ASCENDC_HOST_ASSERT(!shapeDims.empty(), return, "srcShape must not be empty.");
         const uint32_t vecLenB32 = platform->GetVecRegLen() / LAYERNORM_SIZEOF_FLOAT;
         const uint32_t vecLenB16 = platform->GetVecRegLen() / LAYERNORM_SIZEOF_HALF;
-        ASCENDC_HOST_ASSERT(vecLenB32 != 0, return, "vecLenB32 can not be 0!");
-        ASCENDC_HOST_ASSERT(vecLenB16 != 0, return, "vecLenB16 can not be 0!");
+        ASCENDC_HOST_ASSERT(vecLenB32 != 0, return, "vecLenB32=%u can not be 0!", vecLenB32);
+        ASCENDC_HOST_ASSERT(vecLenB16 != 0, return, "vecLenB16=%u can not be 0!", vecLenB16);
         const uint32_t rLength = static_cast<uint32_t>(shapeDims.back());
         uint32_t rLengthWithPadding = (rLength + vecLenB32 - 1) / vecLenB32 * vecLenB32;
         const uint32_t varianceLen = static_cast<uint32_t>(shapeDims.front());
@@ -296,7 +299,9 @@ void GetLayerNormMaxMinTmpSize(
     } else {
         CheckLayerNormHostCommon("LayerNorm", "GetLayerNormMaxMinTmpSize", srcShape, typeSize);
         std::vector<int64_t> shapeDims = srcShape.GetDims();
-        ASCENDC_HOST_ASSERT(shapeDims.size() >= SHAPE_DIM, return, "srcShape must have at least 2 dims.");
+        ASCENDC_HOST_ASSERT(
+            shapeDims.size() >= SHAPE_DIM, return, "srcShape dims=%zu must be at least 2.",
+            static_cast<size_t>(shapeDims.size()));
         const uint32_t aLength = static_cast<uint32_t>(shapeDims[0]);
         const uint32_t rLength = static_cast<uint32_t>(shapeDims[1]);
         int32_t typeAignSize = 32 / typeSize;
@@ -333,7 +338,7 @@ void GetLayerNormNDTilingInfo(
 {
     (void)isReuseSource;
     (void)isComputeRstd;
-    ASCENDC_HOST_ASSERT(typeSize != 0, return, "typeSize can not be 0!");
+    ASCENDC_HOST_ASSERT(typeSize != 0, return, "typeSize=%u can not be 0!", typeSize);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     platform_ascendc::PlatformAscendC* platform = platform_ascendc::PlatformAscendCManager::GetInstance();
     ASCENDC_HOST_ASSERT((platform != nullptr), return, "Failed to get PlatformAscendC.");
@@ -346,7 +351,7 @@ void GetLayerNormNDTilingInfo(
         ASCENDC_HOST_ASSERT(typeAignSize != 0, return, "typeAignSize must not be zero.");
         uint32_t rLengthWithPadding = (rLength + typeAignSize - 1) / typeAignSize * typeAignSize;
         uint32_t rHeadLength = platform->GetVecRegLen() / sizeof(float);
-        ASCENDC_HOST_ASSERT(rHeadLength != 0, return, "rHeadLength can not be 0");
+        ASCENDC_HOST_ASSERT(rHeadLength != 0, return, "rHeadLength=%u can not be 0", rHeadLength);
         uint32_t k = static_cast<uint32_t>(log2(rHeadLength));
         for (uint32_t i = 0; i < rLengthWithPadding; i++) {
             if (rHeadLength * LAYERNORM_FOLD_NUM > rLength) {
@@ -370,7 +375,9 @@ void GetLayerNormNDTilingInfo(
         return;
     } else {
         CheckLayerNormHostCommon("LayerNorm", "GetLayerNormNDTilingInfo", srcShape, typeSize);
-        ASCENDC_HOST_ASSERT(shapeDims.size() >= SHAPE_DIM, return, "srcShape must have at least 2 dims.");
+        ASCENDC_HOST_ASSERT(
+            shapeDims.size() >= SHAPE_DIM, return, "srcShape dims=%zu must be at least 2.",
+            static_cast<size_t>(shapeDims.size()));
         const uint32_t aLength = static_cast<uint32_t>(shapeDims[0]);
         const uint32_t rLength = static_cast<uint32_t>(shapeDims[1]);
         int32_t typeAignSize = 32 / typeSize;

@@ -60,7 +60,7 @@ void GetCosMaxMinTmpSize(
     uint32_t& minValue)
 {
     const uint32_t inputSize = srcShape.GetShapeSize();
-    ASCENDC_HOST_ASSERT(inputSize > 0, return, "Input Shape size must be greater than 0.");
+    ASCENDC_HOST_ASSERT(inputSize > 0, return, "Input Shape size %u must be greater than 0.", inputSize);
 
     minValue = GetCosMinTmpSize(typeSize, isReuseSource);
     maxValue = GetCosMaxTmpSize(inputSize, typeSize, isReuseSource);
@@ -84,7 +84,8 @@ void GetCosMaxMinTmpSize(
 
     auto npuArch = platform->GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
-        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return, "Unsupported NpuArch of Cos API.");
+        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
+        "Unsupported NpuArch %d of Cos API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
 
     if (config.algo == CosAlgo::POLYNOMIAL_APPROXIMATION) {
         maxValue = 0;
@@ -109,7 +110,8 @@ void GetCosTmpBufferFactorSize(
 
     auto npuArch = platform->GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
-        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return, "Unsupported NpuArch of Cos API.");
+        (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
+        "Unsupported NpuArch %d of Cos API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
     if (config.algo == CosAlgo::POLYNOMIAL_APPROXIMATION) {
         extraBuf = 0;
         maxLiveNodeCount = 0;

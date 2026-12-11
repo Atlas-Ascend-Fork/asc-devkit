@@ -232,12 +232,15 @@ void GetPowerMaxMinTmpSize(
 {
     ASCENDC_HOST_ASSERT(
         platform_ascendc::PlatformAscendCManager::GetInstance() != nullptr, return,
-        "PlatformAscendCManager gets instance failed!");
+        "Failed to get PlatformAscendCManager instance.");
     auto npuArch = platform_ascendc::PlatformAscendCManager::GetInstance()->GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_2201 || npuArch == NpuArch::DAV_2002 || npuArch == NpuArch::DAV_3510 ||
          npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003 || npuArch == NpuArch::DAV_3113),
-        return, "GetPowerMaxMinTmpSize is not supported on current device!");
+        return,
+        "GetPowerMaxMinTmpSize is not supported on current device %d, supported archs: DAV_2201, DAV_2002, DAV_3510, "
+        "DAV_9201, DAV_3003, DAV_3113.",
+        static_cast<int>(npuArch));
     if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003 ||
         npuArch == NpuArch::DAV_3113) {
         maxValue = GetPowerMaxTmpSizeArch3510(srcShape1, srcShape2, typeIsInt, isReuseSource);
@@ -254,12 +257,15 @@ void GetPowerTmpBufferFactorSize(
 {
     ASCENDC_HOST_ASSERT(
         platform_ascendc::PlatformAscendCManager::GetInstance() != nullptr, return,
-        "PlatformAscendCManager gets instance failed!");
+        "Failed to get PlatformAscendCManager instance.");
     const auto npuArch = platform_ascendc::PlatformAscendCManager::GetInstance()->GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_2201 || npuArch == NpuArch::DAV_2002 || npuArch == NpuArch::DAV_3510 ||
          npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003 || npuArch == NpuArch::DAV_3113),
-        return, "GetPowerTmpBufferFactorSize is not supported on current device!");
+        return,
+        "GetPowerTmpBufferFactorSize is not supported on current device %d, supported archs: DAV_2201, DAV_2002, "
+        "DAV_3510, DAV_9201, DAV_3003, DAV_3113.",
+        static_cast<int>(npuArch));
 
     if (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003 ||
         npuArch == NpuArch::DAV_3113) {

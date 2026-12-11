@@ -1017,7 +1017,9 @@ __aicore__ inline void QuantizeImpl(
         (config.policy == QuantizePolicy::PER_TENSOR || config.policy == QuantizePolicy::PER_CHANNEL ||
          config.policy == QuantizePolicy::PER_TOKEN || config.policy == QuantizePolicy::PER_GROUP),
         "unsupported policy for Quantize in current device!");
-    ASCENDC_ASSERT((params.n % GetDataBlockSizeInBytes() == 0), { KERNEL_LOG(KERNEL_ERROR, "n must be 32B aligned"); });
+    ASCENDC_ASSERT((params.n % GetDataBlockSizeInBytes() == 0), {
+        KERNEL_LOG(KERNEL_ERROR, "n must be 32B aligned, current n is %u", params.n);
+    });
     if constexpr (config.policy == QuantizePolicy::PER_TENSOR) {
         static_assert(
 #if !(defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113))
@@ -1056,7 +1058,9 @@ __aicore__ inline void QuantizeImpl(
 #endif
         static_assert(((config.kDim == 1) || (config.kDim == 0)), "Quantize PerGroup only support K is axis 0/1!");
         ASCENDC_ASSERT((params.groupSize > 0 && params.groupSize % 32 == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater then 0 !");
+            KERNEL_LOG(
+                KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0, current groupSize is %u",
+                params.groupSize);
         });
         if constexpr (config.kDim == 1) {
             QuantizePerGroupForKCol<config, DstT, SrcT, ScaleT, OffsetT>(dstTensor, srcTensor, scale, offset, params);

@@ -39,24 +39,33 @@ void TopkInputCheck(const int32_t k, const TopKInfo& topKInfo)
 {
     bool ans = (1 <= k) && (k <= topKInfo.n);
     ASCENDC_ASSERT(ans, {
-        KERNEL_LOG(KERNEL_ERROR, "The value of k must be greater than or equal to 1 and less than or equal to inner.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "The value of k (%d) must be greater than or equal to 1 and less than or equal to n (%d).", k,
+            topKInfo.n);
     });
     ans = (1 <= topKInfo.n) && (topKInfo.n <= topKInfo.inner);
     ASCENDC_ASSERT(ans, {
-        KERNEL_LOG(KERNEL_ERROR, "The value of n must be greater than or equal to 1 and less than or equal to inner.");
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "The value of n (%d) must be greater than or equal to 1 and less than or equal to inner (%d).", topKInfo.n,
+            topKInfo.inner);
     });
     ans = (std::is_same<T, half>::value) || (std::is_same<T, float>::value);
     ASCENDC_ASSERT(ans, { KERNEL_LOG(KERNEL_ERROR, "type must be half or float"); });
     ans = (topKInfo.inner % TOPK_INNER_ALIGN_LEN == 0);
-    ASCENDC_ASSERT(ans, { KERNEL_LOG(KERNEL_ERROR, "The value of inner must be an integer multiple of 32."); });
+    ASCENDC_ASSERT(ans, {
+        KERNEL_LOG(KERNEL_ERROR, "The value of inner (%d) must be an integer multiple of 32.", topKInfo.inner);
+    });
 
     if constexpr (topkMode == TopKMode::TOPK_NORMAL) {
         ans = (topKInfo.inner <= TOPK_NORMAL_INNER_MAX_LEN);
-        ASCENDC_ASSERT(ans, { KERNEL_LOG(KERNEL_ERROR, "The maximum value supported by inner is 4096."); });
+        ASCENDC_ASSERT(
+            ans, { KERNEL_LOG(KERNEL_ERROR, "The value of inner (%d) exceeds the maximum 4096.", topKInfo.inner); });
     }
     if constexpr (topkMode == TopKMode::TOPK_NSMALL) {
         ans = (topKInfo.inner == TOPK_NSMALL_INNER_LEN);
-        ASCENDC_ASSERT(ans, { KERNEL_LOG(KERNEL_ERROR, "The value of inner must be an equal 32."); });
+        ASCENDC_ASSERT(
+            ans, { KERNEL_LOG(KERNEL_ERROR, "The value of inner (%d) must be equal to 32.", topKInfo.inner); });
     }
 }
 #endif

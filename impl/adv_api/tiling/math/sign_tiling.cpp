@@ -29,7 +29,7 @@ inline uint32_t GetSignMaxTmpSize(
     for (const auto dim : shapeDims) {
         inputSize *= dim;
     }
-    ASCENDC_HOST_ASSERT(inputSize > 0, return 0, "Input Shape size must be greater than 0.");
+    ASCENDC_HOST_ASSERT(inputSize > 0, return 0, "Input Shape size %u is invalid, must be greater than 0.", inputSize);
     uint8_t calcPro = SIGN_CALC_PROC;
     return calcPro * inputSize * typeSize;
 }

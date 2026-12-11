@@ -68,7 +68,7 @@ public:
             });
         ASCENDC_ASSERT(((gammaShape.shape[0] * sizeof(T) % ONE_BLK_SIZE == 0) || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[RmsNorm] The gammaLocal length is %u, should be 32B aligned.",
+                KERNEL_ERROR, "[RmsNorm] The gammaLocal length is %zu bytes, should be 32B aligned.",
                 gammaShape.shape[0] * sizeof(T));
         });
         DataTypeCheckFuncBasicClass::DataTypeVerifyingParameters<T, half, float>(

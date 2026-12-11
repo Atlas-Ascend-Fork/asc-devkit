@@ -183,7 +183,9 @@ __aicore__ inline void AntiQuantizePerGroupImpl(
         "current combination of scale dtype and dstTensor dtype is not supported, please check the document");
     static_assert(((config.kDim == 1) || (config.kDim == 0)), "AntiQuantize PerGroup only support K is axis 0/1!");
     ASCENDC_ASSERT((params.groupSize > 0 && params.groupSize % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "groupSize must be an integer multiple of 32 and greater than 0 !");
+        KERNEL_LOG(
+            KERNEL_ERROR, "groupSize is %u, which must be an integer multiple of 32 and greater than 0",
+            params.groupSize);
     });
 
     if constexpr (IsSameType<SrcT, fp4x2_e1m2_t>::value || IsSameType<SrcT, fp4x2_e2m1_t>::value) {
@@ -231,7 +233,7 @@ __aicore__ inline void AntiQuantizePerTensorImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for stackTensor in LCM."); });
     AntiQuantizePerTensorImpl<config>(dstTensor, srcTensor, scale, offset, stackTensor, params);
 }
 
@@ -242,7 +244,7 @@ __aicore__ inline void AntiQuantizePerChannelImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for stackTensor in LCM."); });
     AntiQuantizePerChannelImpl<config>(dstTensor, srcTensor, scale, offset, stackTensor, params);
 }
 
@@ -253,7 +255,7 @@ __aicore__ inline void AntiQuantizePerTokenImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for stackTensor in LCM."); });
     AntiQuantizePerTokenImpl<config>(dstTensor, srcTensor, scale, offset, stackTensor, params);
 }
 
@@ -264,7 +266,7 @@ __aicore__ inline void AntiQuantizePerGroupImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for stackTensor in LCM."); });
     AntiQuantizePerGroupImpl<config>(dstTensor, srcTensor, scale, offset, stackTensor, params);
 }
 
@@ -316,7 +318,11 @@ __aicore__ inline void AntiQuantizeImpl(
     } else if constexpr (config.policy == AntiQuantizePolicy::PER_GROUP) {
         AntiQuantizePerGroupImpl<config>(dstTensor, srcTensor, scale, offset, params);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Unsupported AntiQuantize policy on current device"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "AntiQuantize policy %d must be PER_TENSOR, PER_CHANNEL, PER_TOKEN or PER_GROUP.",
+                static_cast<int>(config.policy));
+        });
     }
 }
 #endif

@@ -193,12 +193,12 @@ MatmulApiTilingBase::MatmulApiTilingBase(const PlatformInfo& platform)
                                       static_cast<int32_t>(BT_SIZE) :
                                       0;
 
-    TILING_LOG_INFO("l1Size = %d", this->oriBufferPool_.l1Size);
-    TILING_LOG_INFO("l0CSize = %d", this->oriBufferPool_.l0CSize);
-    TILING_LOG_INFO("ubSize = %d", this->oriBufferPool_.ubSize);
-    TILING_LOG_INFO("l0ASize = %d", this->oriBufferPool_.l0ASize);
-    TILING_LOG_INFO("l0BSize = %d", this->oriBufferPool_.l0BSize);
-    TILING_LOG_INFO("btSize = %d", this->oriBufferPool_.btSize);
+    TILING_LOG_INFO("l1Size = %d bytes", this->oriBufferPool_.l1Size);
+    TILING_LOG_INFO("l0CSize = %d bytes", this->oriBufferPool_.l0CSize);
+    TILING_LOG_INFO("ubSize = %d bytes", this->oriBufferPool_.ubSize);
+    TILING_LOG_INFO("l0ASize = %d bytes", this->oriBufferPool_.l0ASize);
+    TILING_LOG_INFO("l0BSize = %d bytes", this->oriBufferPool_.l0BSize);
+    TILING_LOG_INFO("btSize = %d bytes", this->oriBufferPool_.btSize);
 
     this->oriBufferPool_.l1AlignSize = ALIGN_SIZE;
     this->oriBufferPool_.l0CAlignSize = ALIGN_SIZE;
@@ -489,7 +489,7 @@ int32_t MatmulApiTilingBase::SetDoubleBuffer(bool a, bool b, bool c, bool bias, 
     (void)bias;
     (void)transND2NZ;
     (void)transNZ2ND;
-    TILING_LOG_INFO("This is a reserved API.");
+    TILING_LOG_DEBUG("This is a reserved API.");
     return 0;
 }
 
@@ -637,7 +637,7 @@ bool MatmulApiTilingBase::CheckSetParam()
     if (socVersion == platform_ascendc::SocVersion::ASCEND910 ||
         socVersion == platform_ascendc::SocVersion::ASCEND310P) {
         if (isBias && biasType_.pos == TPosition::TSCM) {
-            TILING_LOG_INFO("for ascend310p/ascend910, bias not support TSCM pos");
+            TILING_LOG_INFO("for ascend310p/ascend910, bias does not support TSCM pos");
             return false;
         }
     }
@@ -803,9 +803,9 @@ void MatmulApiTilingBase::PrintTilingDataInfo(AscendC::tiling::TCubeTiling& tili
     TILING_LOG_INFO("MatmulTiling: transLength   = %d", tiling.transLength);
     TILING_LOG_INFO("MatmulTiling: iterateOrder  = %d", tiling.iterateOrder);
     TILING_LOG_INFO("MatmulTiling: shareMode     = %d", tiling.shareMode);
-    TILING_LOG_INFO("MatmulTiling: usedL1Size    = %d", tiling.shareL1Size);
-    TILING_LOG_INFO("MatmulTiling: usedL0CSize   = %d", tiling.shareL0CSize);
-    TILING_LOG_INFO("MatmulTiling: usedUBSize    = %d", tiling.shareUbSize);
+    TILING_LOG_INFO("MatmulTiling: usedL1Size    = %d bytes", tiling.shareL1Size);
+    TILING_LOG_INFO("MatmulTiling: usedL0CSize   = %d bytes", tiling.shareL0CSize);
+    TILING_LOG_INFO("MatmulTiling: usedUBSize    = %d bytes", tiling.shareUbSize);
     TILING_LOG_INFO("MatmulTiling: batchM        = %d", tiling.batchM);
     TILING_LOG_INFO("MatmulTiling: batchN        = %d", tiling.batchN);
     TILING_LOG_INFO("MatmulTiling: singleBatchM  = %d", tiling.singleBatchM);
@@ -816,72 +816,70 @@ void MatmulApiTilingBase::PrintTilingDataInfo(AscendC::tiling::TCubeTiling& tili
 
 void MatmulApiTilingBase::PrintTilingData()
 {
-    std::cout << "tiling.usedCoreNum   = " << this->tiling_.get_usedCoreNum() << std::endl;
-    std::cout << "tiling.M             = " << this->tiling_.get_M() << std::endl;
-    std::cout << "tiling.N             = " << this->tiling_.get_N() << std::endl;
-    std::cout << "tiling.Ka            = " << this->tiling_.get_Ka() << std::endl;
-    std::cout << "tiling.Kb            = " << this->tiling_.get_Kb() << std::endl;
-    std::cout << "tiling.singleCoreM   = " << this->tiling_.get_singleCoreM() << std::endl;
-    std::cout << "tiling.singleCoreN   = " << this->tiling_.get_singleCoreN() << std::endl;
-    std::cout << "tiling.singleCoreK   = " << this->tiling_.get_singleCoreK() << std::endl;
-    std::cout << "tiling.baseM         = " << this->tiling_.get_baseM() << std::endl;
-    std::cout << "tiling.baseN         = " << this->tiling_.get_baseN() << std::endl;
-    std::cout << "tiling.baseK         = " << this->tiling_.get_baseK() << std::endl;
-    std::cout << "tiling.depthA1       = " << this->tiling_.get_depthA1() << std::endl;
-    std::cout << "tiling.depthB1       = " << this->tiling_.get_depthB1() << std::endl;
-    std::cout << "tiling.depthAL1CacheUB     = " << this->tiling_.get_depthAL1CacheUB() << std::endl;
-    std::cout << "tiling.depthBL1CacheUB     = " << this->tiling_.get_depthBL1CacheUB() << std::endl;
-    std::cout << "tiling.stepM         = " << this->tiling_.get_stepM() << std::endl;
-    std::cout << "tiling.stepN         = " << this->tiling_.get_stepN() << std::endl;
-    std::cout << "tiling.isBias        = " << this->tiling_.get_isBias() << std::endl;
-    std::cout << "tiling.transLength   = " << this->tiling_.get_transLength() << std::endl;
-    std::cout << "tiling.iterateOrder  = " << this->tiling_.get_iterateOrder() << std::endl;
-    std::cout << "tiling.shareMode     = " << this->tiling_.get_shareMode() << std::endl;
-    std::cout << "tiling.usedL1Size    = " << this->tiling_.get_shareL1Size() << std::endl;
-    std::cout << "tiling.usedL0CSize   = " << this->tiling_.get_shareL0CSize() << std::endl;
-    std::cout << "tiling.usedUBSize    = " << this->tiling_.get_shareUbSize() << std::endl;
-    std::cout << "tiling.batchM        = " << this->tiling_.get_batchM() << std::endl;
-    std::cout << "tiling.batchN        = " << this->tiling_.get_batchN() << std::endl;
-    std::cout << "tiling.singleBatchM  = " << this->tiling_.get_singleBatchM() << std::endl;
-    std::cout << "tiling.singleBatchN  = " << this->tiling_.get_singleBatchN() << std::endl;
-    std::cout << "tiling.stepKa        = " << this->tiling_.get_stepKa() << std::endl;
-    std::cout << "tiling.stepKb        = " << this->tiling_.get_stepKb() << std::endl;
-    std::cout << "tiling.dbL0A         = " << this->tiling_.get_dbL0A() << std::endl;
-    std::cout << "tiling.dbL0B         = " << this->tiling_.get_dbL0B() << std::endl;
-    std::cout << "tiling.dbL0C         = " << this->tiling_.get_dbL0C() << std::endl;
+    TILING_LOG_INFO("tiling.usedCoreNum = %lld", static_cast<long long>(this->tiling_.get_usedCoreNum()));
+    TILING_LOG_INFO("tiling.M = %lld", static_cast<long long>(this->tiling_.get_M()));
+    TILING_LOG_INFO("tiling.N = %lld", static_cast<long long>(this->tiling_.get_N()));
+    TILING_LOG_INFO("tiling.Ka = %lld", static_cast<long long>(this->tiling_.get_Ka()));
+    TILING_LOG_INFO("tiling.Kb = %lld", static_cast<long long>(this->tiling_.get_Kb()));
+    TILING_LOG_INFO("tiling.singleCoreM = %lld", static_cast<long long>(this->tiling_.get_singleCoreM()));
+    TILING_LOG_INFO("tiling.singleCoreN = %lld", static_cast<long long>(this->tiling_.get_singleCoreN()));
+    TILING_LOG_INFO("tiling.singleCoreK = %lld", static_cast<long long>(this->tiling_.get_singleCoreK()));
+    TILING_LOG_INFO("tiling.baseM = %lld", static_cast<long long>(this->tiling_.get_baseM()));
+    TILING_LOG_INFO("tiling.baseN = %lld", static_cast<long long>(this->tiling_.get_baseN()));
+    TILING_LOG_INFO("tiling.baseK = %lld", static_cast<long long>(this->tiling_.get_baseK()));
+    TILING_LOG_INFO("tiling.depthA1 = %lld", static_cast<long long>(this->tiling_.get_depthA1()));
+    TILING_LOG_INFO("tiling.depthB1 = %lld", static_cast<long long>(this->tiling_.get_depthB1()));
+    TILING_LOG_INFO("tiling.depthAL1CacheUB = %lld", static_cast<long long>(this->tiling_.get_depthAL1CacheUB()));
+    TILING_LOG_INFO("tiling.depthBL1CacheUB = %lld", static_cast<long long>(this->tiling_.get_depthBL1CacheUB()));
+    TILING_LOG_INFO("tiling.stepM = %lld", static_cast<long long>(this->tiling_.get_stepM()));
+    TILING_LOG_INFO("tiling.stepN = %lld", static_cast<long long>(this->tiling_.get_stepN()));
+    TILING_LOG_INFO("tiling.isBias = %lld", static_cast<long long>(this->tiling_.get_isBias()));
+    TILING_LOG_INFO("tiling.transLength = %lld", static_cast<long long>(this->tiling_.get_transLength()));
+    TILING_LOG_INFO("tiling.iterateOrder = %lld", static_cast<long long>(this->tiling_.get_iterateOrder()));
+    TILING_LOG_INFO("tiling.shareMode = %lld", static_cast<long long>(this->tiling_.get_shareMode()));
+    TILING_LOG_INFO("tiling.usedL1Size = %lld", static_cast<long long>(this->tiling_.get_shareL1Size()));
+    TILING_LOG_INFO("tiling.usedL0CSize = %lld", static_cast<long long>(this->tiling_.get_shareL0CSize()));
+    TILING_LOG_INFO("tiling.usedUBSize = %lld", static_cast<long long>(this->tiling_.get_shareUbSize()));
+    TILING_LOG_INFO("tiling.batchM = %lld", static_cast<long long>(this->tiling_.get_batchM()));
+    TILING_LOG_INFO("tiling.batchN = %lld", static_cast<long long>(this->tiling_.get_batchN()));
+    TILING_LOG_INFO("tiling.singleBatchM = %lld", static_cast<long long>(this->tiling_.get_singleBatchM()));
+    TILING_LOG_INFO("tiling.singleBatchN = %lld", static_cast<long long>(this->tiling_.get_singleBatchN()));
+    TILING_LOG_INFO("tiling.stepKa = %lld", static_cast<long long>(this->tiling_.get_stepKa()));
+    TILING_LOG_INFO("tiling.stepKb = %lld", static_cast<long long>(this->tiling_.get_stepKb()));
+    TILING_LOG_INFO("tiling.dbL0A = %lld", static_cast<long long>(this->tiling_.get_dbL0A()));
+    TILING_LOG_INFO("tiling.dbL0B = %lld", static_cast<long long>(this->tiling_.get_dbL0B()));
+    TILING_LOG_INFO("tiling.dbL0C = %lld", static_cast<long long>(this->tiling_.get_dbL0C()));
 
-    std::cout << "tiling.ALayoutInfoB        = " << this->tiling_.get_ALayoutInfoB() << std::endl;
-    std::cout << "tiling.ALayoutInfoS        = " << this->tiling_.get_ALayoutInfoS() << std::endl;
-    std::cout << "tiling.ALayoutInfoN        = " << this->tiling_.get_ALayoutInfoN() << std::endl;
-    std::cout << "tiling.ALayoutInfoG        = " << this->tiling_.get_ALayoutInfoG() << std::endl;
-    std::cout << "tiling.ALayoutInfoD        = " << this->tiling_.get_ALayoutInfoD() << std::endl;
-    std::cout << "tiling.BLayoutInfoB        = " << this->tiling_.get_BLayoutInfoB() << std::endl;
-    std::cout << "tiling.BLayoutInfoS        = " << this->tiling_.get_BLayoutInfoS() << std::endl;
-    std::cout << "tiling.BLayoutInfoN        = " << this->tiling_.get_BLayoutInfoN() << std::endl;
-    std::cout << "tiling.BLayoutInfoG        = " << this->tiling_.get_BLayoutInfoG() << std::endl;
-    std::cout << "tiling.BLayoutInfoD        = " << this->tiling_.get_BLayoutInfoD() << std::endl;
-    std::cout << "tiling.CLayoutInfoB        = " << this->tiling_.get_CLayoutInfoB() << std::endl;
-    std::cout << "tiling.CLayoutInfoS1        = " << this->tiling_.get_CLayoutInfoS1() << std::endl;
-    std::cout << "tiling.CLayoutInfoN        = " << this->tiling_.get_CLayoutInfoN() << std::endl;
-    std::cout << "tiling.CLayoutInfoG        = " << this->tiling_.get_CLayoutInfoG() << std::endl;
-    std::cout << "tiling.CLayoutInfoS2        = " << this->tiling_.get_CLayoutInfoS2() << std::endl;
-    std::cout << "tiling.BatchNum        = " << this->tiling_.get_BatchNum() << std::endl;
-    std::cout << "tiling.mxTypePara        = " << this->tiling_.get_mxTypePara() << std::endl;
+    TILING_LOG_INFO("tiling.ALayoutInfoB = %lld", static_cast<long long>(this->tiling_.get_ALayoutInfoB()));
+    TILING_LOG_INFO("tiling.ALayoutInfoS = %lld", static_cast<long long>(this->tiling_.get_ALayoutInfoS()));
+    TILING_LOG_INFO("tiling.ALayoutInfoN = %lld", static_cast<long long>(this->tiling_.get_ALayoutInfoN()));
+    TILING_LOG_INFO("tiling.ALayoutInfoG = %lld", static_cast<long long>(this->tiling_.get_ALayoutInfoG()));
+    TILING_LOG_INFO("tiling.ALayoutInfoD = %lld", static_cast<long long>(this->tiling_.get_ALayoutInfoD()));
+    TILING_LOG_INFO("tiling.BLayoutInfoB = %lld", static_cast<long long>(this->tiling_.get_BLayoutInfoB()));
+    TILING_LOG_INFO("tiling.BLayoutInfoS = %lld", static_cast<long long>(this->tiling_.get_BLayoutInfoS()));
+    TILING_LOG_INFO("tiling.BLayoutInfoN = %lld", static_cast<long long>(this->tiling_.get_BLayoutInfoN()));
+    TILING_LOG_INFO("tiling.BLayoutInfoG = %lld", static_cast<long long>(this->tiling_.get_BLayoutInfoG()));
+    TILING_LOG_INFO("tiling.BLayoutInfoD = %lld", static_cast<long long>(this->tiling_.get_BLayoutInfoD()));
+    TILING_LOG_INFO("tiling.CLayoutInfoB = %lld", static_cast<long long>(this->tiling_.get_CLayoutInfoB()));
+    TILING_LOG_INFO("tiling.CLayoutInfoS1 = %lld", static_cast<long long>(this->tiling_.get_CLayoutInfoS1()));
+    TILING_LOG_INFO("tiling.CLayoutInfoN = %lld", static_cast<long long>(this->tiling_.get_CLayoutInfoN()));
+    TILING_LOG_INFO("tiling.CLayoutInfoG = %lld", static_cast<long long>(this->tiling_.get_CLayoutInfoG()));
+    TILING_LOG_INFO("tiling.CLayoutInfoS2 = %lld", static_cast<long long>(this->tiling_.get_CLayoutInfoS2()));
+    TILING_LOG_INFO("tiling.BatchNum = %lld", static_cast<long long>(this->tiling_.get_BatchNum()));
+    TILING_LOG_INFO("tiling.mxTypePara = %lld", static_cast<long long>(this->tiling_.get_mxTypePara()));
 
-    std::cout << "tiling.L1Ratio       = " << (this->tiling_.get_shareL1Size() + 0.0) / this->oriBufferPool_.l1Size
-              << std::endl;
+    TILING_LOG_INFO("tiling.L1Ratio = %g", (this->tiling_.get_shareL1Size() + 0.0) / this->oriBufferPool_.l1Size);
 
-    std::cout << "tiling.L0CRatio      = "
-              << (static_cast<float>(this->tiling_.get_shareL0CSize()) + 0.0) /
-                     static_cast<float>(this->oriBufferPool_.l0CSize)
-              << std::endl;
-    std::cout << "tiling.L0ARatio      = "
-              << (this->tiling_.get_baseM() * this->tiling_.get_baseK() + 0.0) *
-                     DTYPE_BIT_TAB.at(this->aType_.dataType) / BITS_PER_BYTE / this->oriBufferPool_.l0ASize
-              << std::endl;
-    std::cout << "tiling.L0BRatio      = "
-              << (this->tiling_.get_baseN() * this->tiling_.get_baseK() + 0.0) *
-                     DTYPE_BIT_TAB.at(this->bType_.dataType) / BITS_PER_BYTE / this->oriBufferPool_.l0BSize
-              << std::endl;
+    TILING_LOG_INFO(
+        "tiling.L0CRatio = %g", (static_cast<float>(this->tiling_.get_shareL0CSize()) + 0.0) /
+                                    static_cast<float>(this->oriBufferPool_.l0CSize));
+    TILING_LOG_INFO(
+        "tiling.L0ARatio = %g", (this->tiling_.get_baseM() * this->tiling_.get_baseK() + 0.0) *
+                                    DTYPE_BIT_TAB.at(this->aType_.dataType) / BITS_PER_BYTE /
+                                    this->oriBufferPool_.l0ASize);
+    TILING_LOG_INFO(
+        "tiling.L0BRatio = %g", (this->tiling_.get_baseN() * this->tiling_.get_baseK() + 0.0) *
+                                    DTYPE_BIT_TAB.at(this->bType_.dataType) / BITS_PER_BYTE /
+                                    this->oriBufferPool_.l0BSize);
 }
 } // namespace matmul_tiling

@@ -47,7 +47,7 @@ void GetBitwiseAndMaxMinTmpSize(
 
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
-        "Unsupported NpuArch of BitwiseAnd API.");
+        "Unsupported NpuArch %d of BitwiseAnd API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
     maxValue = 0u;
     minValue = 0u;
 }
@@ -62,7 +62,7 @@ void GetBitwiseAndTmpBufferFactorSize(
     auto npuArch = ascendcPlatform.GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201), return,
-        "Unsupported NpuArch of BitwiseAnd API.");
+        "Unsupported NpuArch %d of BitwiseAnd API, supported archs: DAV_3510, DAV_9201.", static_cast<int>(npuArch));
     extraBuf = 0u;
     maxLivedNodeCount = 0u;
 }

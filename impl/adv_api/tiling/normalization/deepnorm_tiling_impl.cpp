@@ -83,33 +83,36 @@ void CheckDeepNormHostCommon(
     const bool isBasicBlock)
 {
     ASCENDC_HOST_ASSERT(
-        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size must be greater than 0.", apiName,
-        hostFuncName);
+        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size %llu is invalid, must be greater than 0.",
+        apiName, hostFuncName, static_cast<unsigned long long>(srcShape.GetShapeSize()));
     ASCENDC_HOST_ASSERT(
         typeSize == DEEPNORM_HALF_SIZE || typeSize == DEEPNORM_FLOAT_SIZE, return,
-        "[%s][%s] Type size %u is unsupported!", apiName, hostFuncName, typeSize);
+        "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, typeSize);
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() == DEEPNORM_SRC_DIM_NUM, return,
-        "[%s][%s] The dims of srcShape is %zu, should be 3 (e.g. [B, S, H])!", apiName, hostFuncName,
+        "[%s][%s] The dims of srcShape are %zu, should be 3 (e.g. [B, S, H])!", apiName, hostFuncName,
         srcShape.GetDimNum());
     uint32_t bsLength = static_cast<uint32_t>(srcShape.GetDim(0) * srcShape.GetDim(1));
     uint32_t hLength = static_cast<uint32_t>(srcShape.GetDim(2));
-    ASCENDC_HOST_ASSERT(hLength > 0, return, "[%s][%s] The last axis H must be greater than 0!", apiName, hostFuncName);
     ASCENDC_HOST_ASSERT(
-        bsLength > 0, return, "[%s][%s] The non-last axis B*S must be greater than 0!", apiName, hostFuncName);
+        hLength > 0, return, "[%s][%s] The last axis H is %u, must be greater than 0!", apiName, hostFuncName, hLength);
     ASCENDC_HOST_ASSERT(
-        hLength * typeSize % DEEPNORM_ALIGN_LAST_DIM == 0, return, "[%s][%s] The last axis H must be 32B aligned!",
-        apiName, hostFuncName);
+        bsLength > 0, return, "[%s][%s] The non-last axis B*S is %u, must be greater than 0!", apiName, hostFuncName,
+        bsLength);
     ASCENDC_HOST_ASSERT(
-        hLength <= 2040, return, "[%s][%s] The value of last axis can not be greater than 2040!", apiName,
-        hostFuncName);
+        hLength * typeSize % DEEPNORM_ALIGN_LAST_DIM == 0, return,
+        "[%s][%s] The last axis H is %u, byte size %u, must be 32B aligned!", apiName, hostFuncName, hLength,
+        hLength * typeSize);
+    ASCENDC_HOST_ASSERT(
+        hLength <= 2040, return, "[%s][%s] The value of last axis H is %u, can not be greater than 2040!", apiName,
+        hostFuncName, hLength);
     if (isBasicBlock) {
         ASCENDC_HOST_ASSERT(
-            hLength % BASIC_BLK_HLENGTH == 0, return, "[%s][%s] The last axis H must be 64 aligned!", apiName,
-            hostFuncName);
+            hLength % BASIC_BLK_HLENGTH == 0, return, "[%s][%s] The last axis H is %u, must be 64 aligned!", apiName,
+            hostFuncName, hLength);
         ASCENDC_HOST_ASSERT(
-            bsLength % BASIC_BLK_BSLENGTH == 0, return, "[%s][%s] The non-last axis B*S must be 8 aligned!", apiName,
-            hostFuncName);
+            bsLength % BASIC_BLK_BSLENGTH == 0, return, "[%s][%s] The non-last axis B*S is %u, must be 8 aligned!",
+            apiName, hostFuncName, bsLength);
     }
     return;
 }
@@ -139,7 +142,9 @@ bool GetDeepNormMaxMinTmpSize(
 {
     CheckDeepNormHostCommon("DeepNorm", "GetDeepNormMaxMinTmpSize", srcShape, typeSize, isBasicBlock);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
-    ASCENDC_HOST_ASSERT(shapeDims.size() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape must have at least 3 dims.");
+    ASCENDC_HOST_ASSERT(
+        shapeDims.size() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape dims is %zu, must be at least 3.",
+        static_cast<size_t>(shapeDims.size()));
     const uint32_t bLength = static_cast<uint32_t>(shapeDims[0]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[1]);
     const uint32_t hLength = static_cast<uint32_t>(shapeDims[2]);
@@ -162,9 +167,11 @@ bool GetDeepNormTilingInfo(
 {
     CheckDeepNormHostCommon("DeepNorm", "GetDeepNormTilingInfo", srcShape, typeSize, isBasicBlock);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape must have at least 3 dims.");
+        srcShape.GetDimNum() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape dims is %zu, must be at least 3.",
+        static_cast<size_t>(srcShape.GetDimNum()));
     ASCENDC_HOST_ASSERT(
-        originSrcShape.GetDimNum() >= DEEPNORM_SRC_DIM_NUM, return false, "originSrcShape must have at least 3 dims.");
+        originSrcShape.GetDimNum() >= DEEPNORM_SRC_DIM_NUM, return false,
+        "originSrcShape dims is %zu, must be at least 3.", static_cast<size_t>(originSrcShape.GetDimNum()));
     CheckDeepNormTilingInfo("DeepNorm", "GetDeepNormTilingInfo", srcShape, originSrcShape, isBasicBlock);
     uint32_t maxSize = 0;
     uint32_t minSize = 0;

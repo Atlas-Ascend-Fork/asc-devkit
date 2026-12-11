@@ -43,7 +43,7 @@ inline uint32_t GetSinMaxTmpSize(
     for (const auto dim : shapeDims) {
         inputSize *= dim;
     }
-    ASCENDC_HOST_ASSERT(inputSize > 0, return 0, "Input Shape size must be greater than 0.");
+    ASCENDC_HOST_ASSERT(inputSize > 0, return 0, "Input Shape size %u is invalid, must be greater than 0.", inputSize);
     uint32_t calcFactor = 0;
     if (typeSize == sizeof(float)) {
         calcFactor = isReuseSource ? SIN_FLOAT_REUSE_CALC_FAC : SIN_FLOAT_NOREUSE_CALC_FAC;
@@ -89,7 +89,7 @@ void GetSinTmpBufferFactorSize(
     auto npuArch = platform->GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003), return,
-        "Unsupported NpuArch of Cos API.");
+        "Unsupported NpuArch %d of Sin API, supported archs: DAV_3510, DAV_9201, DAV_3003.", static_cast<int>(npuArch));
     if (config.algo == SinAlgo::POLYNOMIAL_APPROXIMATION) {
         extraBuf = 0;
         maxLiveNodeCount = 0;
@@ -117,7 +117,7 @@ void GetSinMaxMinTmpSize(
     auto npuArch = platform->GetCurNpuArch();
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_3003), return,
-        "Unsupported NpuArch of Cos API.");
+        "Unsupported NpuArch %d of Sin API, supported archs: DAV_3510, DAV_9201, DAV_3003.", static_cast<int>(npuArch));
 
     if (config.algo == SinAlgo::POLYNOMIAL_APPROXIMATION) {
         maxValue = 0;

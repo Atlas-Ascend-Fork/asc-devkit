@@ -59,8 +59,15 @@ __aicore__ inline bool SoftMaxTilingFunc(
     softmaxTiling.splitM = softmaxTiling.reduceM;
     softmaxTiling.splitK = srcK;
     softmaxTiling.splitSize = softmaxTiling.reduceM * srcK;
-    ASCENDC_ASSERT(
-        (softmaxTiling.reduceM > 0), { KERNEL_LOG(KERNEL_ERROR, "softmax need min tmpbuffer is not enough."); });
+    ASCENDC_ASSERT((softmaxTiling.reduceM > 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Temporary buffer size %u, minimum size required by softmax for one row: %u. reduceM must be positive.",
+            workLocalSize,
+            static_cast<unsigned>(
+                isDataFormatNZ ? SOFTMAX_SHAPE_NZ_BASIC_COUNT + srcK :
+                                 elementNumPerBlk + FLOAT_REPEAT_SIZE + (dataTypeSize1 == B16_BYTE_SIZE ? srcK : 0)));
+    });
     softmaxTiling.rangeM = oriSrcM / softmaxTiling.reduceM;
     softmaxTiling.tailM = oriSrcM % softmaxTiling.reduceM;
 
@@ -105,8 +112,16 @@ __aicore__ inline bool SoftMaxFlashTilingFunc(
     softmaxTiling.splitM = softmaxTiling.reduceM;
     softmaxTiling.splitK = ndinfo.k;
     softmaxTiling.splitSize = softmaxTiling.reduceM * ndinfo.k;
-    ASCENDC_ASSERT(
-        (softmaxTiling.reduceM > 0), { KERNEL_LOG(KERNEL_ERROR, "softmaxflash need min tmpbuffer is not enough."); });
+    ASCENDC_ASSERT((softmaxTiling.reduceM > 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Temporary buffer size %u, minimum size required by softmaxflash for one row: %u. reduceM must be "
+            "positive.",
+            workLocalSize,
+            static_cast<unsigned>(
+                elementNumPerBlk * (isUpdate ? SOFTMAXFLASH_COMPUTE_DIM : SOFTMAX_COMPUTE_DIM) +
+                ndinfo.k * SOFTMAX_COMPUTE_DIM));
+    });
     softmaxTiling.rangeM = ndinfo.m / softmaxTiling.reduceM;
     softmaxTiling.tailM = ndinfo.m % softmaxTiling.reduceM;
 
@@ -161,8 +176,17 @@ __aicore__ inline bool SoftMaxGradTilingFunc(
     softmaxTiling.splitM = softmaxTiling.reduceM;
     softmaxTiling.splitK = ndinfo.k;
     softmaxTiling.splitSize = softmaxTiling.reduceM * ndinfo.k;
-    ASCENDC_ASSERT(
-        (softmaxTiling.reduceM > 0), { KERNEL_LOG(KERNEL_ERROR, "softmaxgrad need min tmpbuffer is not enough."); });
+    ASCENDC_ASSERT((softmaxTiling.reduceM > 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Temporary buffer size %u, minimum size required by softmaxgrad for one row: %u. reduceM must be positive.",
+            workLocalSize,
+            static_cast<unsigned>(
+                elementNumPerBlk != ONE_BYTE_BIT_SIZE ?
+                    elementNumPerBlk * SOFTMAX_COMPUTE_DIM + ndinfo.k * SOFTMAXGRAD_COMPUTE_DIM + FLOAT_REPEAT_SIZE :
+                    ndinfo.k + FLOAT_REPEAT_SIZE +
+                        elementNumPerBlk * (isFront && !isDataFormatNZ ? 1 : SOFTMAX_COMPUTE_DIM)));
+    });
     softmaxTiling.rangeM = ndinfo.m / softmaxTiling.reduceM;
     softmaxTiling.tailM = ndinfo.m % softmaxTiling.reduceM;
 
@@ -171,7 +195,7 @@ __aicore__ inline bool SoftMaxGradTilingFunc(
     return true;
 }
 
-};     // namespace AscendC
+}; // namespace AscendC
 #endif // IMPL_ACTIVATION_SOFTMAX_SOFTMAX_TILING_FUNC_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_SOFTMAX_TILING_FUNC_H__)
 #undef __ASCENDC_INCLUDE_INTERNAL_HEADERS__
