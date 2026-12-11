@@ -82,6 +82,6 @@ def gen_golden_data(scenario_num=1):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("-scenario_num", type=int, default=1, choices=range(1, 8))
+    parser.add_argument("-scenarioNum", "-scenario_num", dest="scenario_num", type=int, default=1, choices=range(1, 8))
     args = parser.parse_args()
     gen_golden_data(args.scenario_num)

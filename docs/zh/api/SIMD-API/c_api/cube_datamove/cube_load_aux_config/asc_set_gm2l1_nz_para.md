@@ -70,8 +70,8 @@ __aicore__ inline void asc_set_gm2l1_nz_para(uint64_t config)
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | matrix_num | 输入 | 源操作数中ND矩阵或DN矩阵的数量，取值范围为[0, 4095]。取值为0时，后续搬运接口将被视为NOP（空操作）。 |
-| dst_nz_n_stride | 输入 | 目的Nz矩阵中相邻行起始地址间的偏移。取值范围为[1, 16384]，单位为32字节。 |
-| dst_nz_c0_stride | 输入 | 目的Nz矩阵中相邻Z分形起始地址间的偏移。取值范围为[1, 16384]，单位为32字节。 |
+| dst_nz_n_stride | 输入 | 目的Nz矩阵中相邻行起始地址间的偏移。取值范围为[1, 16384]，单位为32字节。<br>注意，当`asc_copy_gm2l1_nd2nz`或`asc_copy_gm2l1_dn2nz`接口开启SmallC0模式时，偏移值固定为`4 × sizeof(dtype)`字节，`dtype`为搬运的数据类型，本参数配置的值不生效。 |
+| dst_nz_c0_stride | 输入 | 目的Nz矩阵中相邻Z分形起始地址间的偏移。取值范围为[1, 16384]，单位为32字节。<br>注意，当`asc_copy_gm2l1_nd2nz`或`asc_copy_gm2l1_dn2nz`接口开启SmallC0模式时，目的Nz矩阵固定为一列Z分形，本参数配置的值不生效。 |
 | dst_nz_matrix_stride | 输入 | 目的操作数中相邻Nz矩阵起始地址间的偏移，取值范围为[0, 65535]，单位为32字节。<br>&nbsp;&nbsp;&bull; 矩阵个数为1即`matrix_num`设置为1时，此参数无意义，设置为0即可。<br>&nbsp;&nbsp;&bull; 当`matrix_num`设置大于1时，`dst_nz_matrix_stride = 0`时，后写入的Nz矩阵会覆盖第一个Nz矩阵。 |
 | config | 输入 | ND2Nz或DN2Nz搬运的64bit配置参数。由`matrix_num`，`dst_nz_n_stride`，`dst_nz_c0_stride`与`dst_nz_matrix_stride`拼装而成，各比特位含义参加[表2](#table2)。 |
 
@@ -80,8 +80,8 @@ __aicore__ inline void asc_set_gm2l1_nz_para(uint64_t config)
 | 比特位范围 | 字段名称 | 描述 |
 | ---------- | ---------- | ---------- |
 | 15:0 | matrix_num | 源操作数中ND矩阵或DN矩阵的数量，取值范围为[0, 4095]。取值为0时，后续搬运接口将被视为NOP（空操作）。 |
-| 31:16 | dst_nz_n_stride | 目的Nz矩阵中相邻行起始地址间的偏移。取值范围为[1, 16384]，单位为32字节。 |
-| 47:32 | dst_nz_c0_stride | 目的Nz矩阵中相邻Z分形起始地址间的偏移。取值范围为[1, 16384]，单位为32字节。 |
+| 31:16 | dst_nz_n_stride | 目的Nz矩阵中相邻行起始地址间的偏移。取值范围为[1, 16384]，单位为32字节。<br>注意，当`asc_copy_gm2l1_nd2nz`或`asc_copy_gm2l1_dn2nz`接口开启SmallC0模式时，偏移值固定为`4 × sizeof(dtype)`字节，`dtype`为搬运的数据类型，本参数配置的值不生效。 |
+| 47:32 | dst_nz_c0_stride | 目的Nz矩阵中相邻Z分形起始地址间的偏移。取值范围为[1, 16384]，单位为32字节。<br>注意，当`asc_copy_gm2l1_nd2nz`或`asc_copy_gm2l1_dn2nz`接口开启SmallC0模式时，目的Nz矩阵固定为一列Z分形，本参数配置的值不生效。 |
 | 63:48 | dst_nz_matrix_stride | 目的操作数中相邻Nz矩阵起始地址间的偏移，取值范围为[0, 65535]，单位为32字节。<br>&nbsp;&nbsp;&bull; 矩阵个数为1即`matrix_num`设置为1时，此参数无意义，设置为0即可。<br>&nbsp;&nbsp;&bull; 当`matrix_num`设置大于1时，`dst_nz_matrix_stride = 0`时，后写入的Nz矩阵会覆盖第一个Nz矩阵。 |
 
 三个步长字段均以32字节为单位，字段值表示相应地址偏移包含的32字节块数。例如，字段值为2时，表示地址偏移为64字节。

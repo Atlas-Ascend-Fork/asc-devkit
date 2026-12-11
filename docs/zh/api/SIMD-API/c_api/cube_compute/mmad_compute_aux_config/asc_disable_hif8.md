@@ -7,9 +7,6 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md
     kind: constrained_by
     condition: "须在矩阵乘加指令执行前调用"
-  - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md
-    kind: constrained_by
-    condition: "须在矩阵乘加指令执行前调用"
   - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_enable_hif8.md
     kind: related
     condition: "作用相反，重新开启HiF8模式需调用对方接口"
@@ -76,7 +73,7 @@ PIPE_S
 
 ## 约束说明
 
-- 本接口需在矩阵乘加指令（[asc_mmad](../mmad_compute/asc_mmad.md)、[asc_mmad_mx](../mmad_compute/asc_mmad_mx.md)）执行前调用，确保模式配置在矩阵乘加结果生成前生效。
+- 本接口需在矩阵乘加指令（[asc_mmad](../mmad_compute/asc_mmad.md)）执行前调用，确保模式配置在矩阵乘加结果生成前生效。
 - HiF8模式关闭后会持续生效，后续矩阵乘加指令若不显式重新配置，将沿用当前模式。如需开启HiF8模式，请重新调用[asc_enable_hif8](asc_enable_hif8.md)接口。
 - 本接口仅对矩阵乘加输入数据类型为`fp8_e4m3fn_t`×`fp8_e4m3fn_t`的场景生效，其他FP8数据类型组合（`fp8_e4m3fn_t`×`fp8_e5m2_t`、`fp8_e5m2_t`×`fp8_e4m3fn_t`、`fp8_e5m2_t`×`fp8_e5m2_t`）不支持HiF8模式选择，调用本接口不产生实际作用。
 

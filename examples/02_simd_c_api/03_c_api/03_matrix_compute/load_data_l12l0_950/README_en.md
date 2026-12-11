@@ -611,9 +611,9 @@ Run the following steps in the root directory of this example to build and run t
   SCENARIO_NUM=1
   mkdir -p build && cd build;
   cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 -DSCENARIO_NUM=$SCENARIO_NUM ..;make -j;
-  python3 ../scripts/gen_data.py -scenario_num=$SCENARIO_NUM
+  python3 ../scripts/gen_data.py -scenarioNum=$SCENARIO_NUM
   ./demo
-  python3 ../scripts/verify_result.py -scenario_num=$SCENARIO_NUM output/output.bin output/golden.bin
+  python3 ../scripts/verify_result.py -scenarioNum=$SCENARIO_NUM output/output.bin output/golden.bin
   ```
   To use NPU simulation mode, add the `-DCMAKE_ASC_RUN_MODE=sim` parameter.
 

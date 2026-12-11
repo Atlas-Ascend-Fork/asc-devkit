@@ -612,9 +612,9 @@ asc_copy_l12l0b_transpose(b_l0, b_l1, 0, 0,
   SCENARIO_NUM=1
   mkdir -p build && cd build;
   cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 -DSCENARIO_NUM=$SCENARIO_NUM ..;make -j;
-  python3 ../scripts/gen_data.py -scenario_num=$SCENARIO_NUM
+  python3 ../scripts/gen_data.py -scenarioNum=$SCENARIO_NUM
   ./demo
-  python3 ../scripts/verify_result.py -scenario_num=$SCENARIO_NUM output/output.bin output/golden.bin
+  python3 ../scripts/verify_result.py -scenarioNum=$SCENARIO_NUM output/output.bin output/golden.bin
   ```
   使用NPU仿真模式时，添加 `-DCMAKE_ASC_RUN_MODE=sim` 参数即可。
 

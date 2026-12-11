@@ -45,7 +45,7 @@ __aicore__ inline void asc_copy_l12fb(__fbuf__ void* dst,
 ```
 
 - `len_burst`以64字节为单位。
-- `src_gap_size`和`dst_gap_size`表示前一数据块结束地址到下一数据块起始地址的间隔，以32字节为单位。
+- `src_gap_size`和`dst_gap_size`表示前一数据块起始地址到下一数据块起始地址的间隔，分别以32字节和64字节为单位。
 - 随路量化参数场景下，`len_burst`和`dst_gap_size`需要是2的倍数；随路ReLU参数场景没有该偶数约束。
 - `n_burst`为0时不执行搬运；多块搬运时，目的跨度不得超过对应参数空间容量。
 

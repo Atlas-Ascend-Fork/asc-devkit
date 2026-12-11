@@ -99,11 +99,11 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(__cbuf__ half* dst,
 | dst | 输出 | 目的操作数，存储位置为L1 Buffer。起始地址需要按照32字节对齐。 |
 | src | 输入 | 源操作数，存储位置为GM。起始地址需要按照1字节对齐。 |
 | src_d_value | 输入 | 源矩阵相邻行起始地址之间的偏移，单位为字节。取值范围：[0, $2^{40}-1$]。 |
-| l2_cache_mode | 输入 | 使用[asc_load_l2_cache_mode](../../defs/enum/asc_load_l2_cache_mode.md)枚举值配置输入GM数据在L2 Cache中的管理策略。仅支持`asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM`、`asc_load_l2_cache_mode::NORMAL_LAST_VICTIM`、`asc_load_l2_cache_mode::NORMAL_PERSISTENT`和`asc_load_l2_cache_mode::NOTALLOC_KEEP`。 |
+| l2_cache_mode | 输入 | 使用[asc_load_l2_cache_mode](../../defs/enum/asc_load_l2_cache_mode.md)枚举值配置输入GM数据在L2 Cache中的管理策略。 |
 | n_value | 输入 | 源矩阵中ND矩阵的行数，单位为元素，取值范围：[1, 65535]。 |
 | d_value | 输入 | 源矩阵中ND矩阵的列数，单位为元素，取值范围：[1, $2^{21}-1$]。搬运过程中，当$d\_value \times \mathrm{sizeof}(\mathrm{dtype})$不满足32字节对齐时，硬件在目的矩阵中自动补0至32字节对齐。 |
 | src_nd_matrix_stride | 输入 | 源矩阵相邻ND矩阵起始地址间的偏移，单位为字节。取值范围：[0, $2^{40}-1$]。<br>&nbsp;&nbsp;&bull; 源矩阵ND矩阵个数为1时，此参数无意义，设置为0即可。<br>&nbsp;&nbsp;&bull; 源矩阵ND矩阵个数大于1时，当`src_nd_matrix_stride = 0`时，表示重复搬出源矩阵的第一个ND矩阵。 |
-| enable_small_c0 | 输入 | SmallC0模式开关，仅当$d\_value \le 4$时可开启，否则导致搬运异常。<br>&nbsp;&nbsp;&bull; `false`：不开启SmallC0模式，按标准Nz格式的C0（32字节）排布搬运；<br>&nbsp;&nbsp;&bull; `true`：开启SmallC0模式，搬运过程中搬运的数据量不满足$4 \times \mathrm{sizeof}(\mathrm{dtype})$字节对齐时，硬件在目的矩阵中自动补0至$4 \times \mathrm{sizeof}(\mathrm{dtype})$字节对齐。 |
+| enable_small_c0 | 输入 | SmallC0模式开关，仅当$d\_value \le 4$时可开启，否则导致搬运异常。<br>&nbsp;&nbsp;&bull; `false`：不开启SmallC0模式，按标准Nz格式的C0（32字节）排布搬运；<br>&nbsp;&nbsp;&bull; `true`：开启SmallC0模式，搬运过程中搬运的数据量不满足$4 \times \mathrm{sizeof}(\mathrm{dtype})$字节对齐时，硬件在目的矩阵中自动补0至$4 \times \mathrm{sizeof}(\mathrm{dtype})$字节对齐。<br>注意，开启SmallC0模式后，`asc_set_gm2l1_nz_para`接口的`dst_nz_n_stride`和`dst_nz_c0_stride`参数不再生效，目的Nz矩阵中相邻行起始地址间的偏移值固定为`4 × sizeof(dtype)`字节，目的Nz矩阵固定为一列Z分形。 |
 
 ND到Nz的格式转换如[图2](#nd2nz_conversion)所示。
 
