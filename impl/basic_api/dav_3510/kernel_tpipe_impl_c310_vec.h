@@ -1075,10 +1075,10 @@ __aicore__ inline __sync_noalias__ LocalTensor<T> TBuf<pos>::Get(uint32_t len)
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     ASCENDC_ASSERT((len > 0), { KERNEL_LOG(KERNEL_ERROR, "buffer length is %u, which should be larger than 0", len); });
     ASCENDC_ASSERT((len * sizeof(PrimType) % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer length is %u, which should be times of 32 Bytes", len);
+        KERNEL_LOG(KERNEL_ERROR, "buffer length is %zu bytes; expected a multiple of 32 bytes", len * sizeof(PrimType));
     });
     ASCENDC_ASSERT(((len * sizeof(PrimType)) <= bufLen), {
-        KERNEL_LOG(KERNEL_ERROR, "len is %lu, max buffer len is %u", len * sizeof(PrimType), bufLen);
+        KERNEL_LOG(KERNEL_ERROR, "len is %zu bytes, max buffer len is %u bytes", len * sizeof(PrimType), bufLen);
     });
 #endif
     auto ptr = this->bufStart;
@@ -1265,7 +1265,7 @@ __aicore__ inline uint32_t TBuf<pos>::GetBufLen() const
 template <TPosition pos>
 __aicore__ inline void TBuf<pos>::InitStartBufHandle(TBufHandle startBufhandle, uint8_t num, uint32_t len)
 {
-    ASCENDC_ASSERT((!isTQue), { KERNEL_LOG(KERNEL_ERROR, "InitStartBufHandle only support TBuf class"); });
+    ASCENDC_ASSERT((!isTQue), { KERNEL_LOG(KERNEL_ERROR, "InitStartBufHandle only supports the TBuf class"); });
     ASCENDC_ASSERT((startBufhandle != nullptr), { KERNEL_LOG(KERNEL_ERROR, "bufhandle cannot be nullptr"); });
     auto ptr = reinterpret_cast<TBufType*>(startBufhandle);
     this->bufStart = ptr;
@@ -1382,7 +1382,7 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBuffer(T& que, uint8
     AscendCBufInit(static_cast<uint8_t>(bufPos), 0, num, reinterpret_cast<uint64_t>(curPoolAddr + absAddr), len);
     que.SetTBufPoolHandle(reinterpret_cast<uint64_t>(&tBufPoolImpl));
     ASCENDC_ASSERT((curPoolAddr + num * len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limits is %d", curPoolAddr, bufferInitLen.at(pool));
+        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limit is %d", curPoolAddr, bufferInitLen.at(pool));
     });
 #endif
     for (int32_t i = 0; i < num; i++, ptr++) {
@@ -1410,7 +1410,7 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBuffer(T& que, uint8
     this->tBufPoolImpl.maxAddr_ = curPoolAddr;
     this->tBufPoolImpl.curBufSize_ += num;
     ASCENDC_ASSERT((this->tBufPoolImpl.curBufSize_ <= bufIDSize), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, limits is %d", this->tBufPoolImpl.curBufSize_, bufIDSize);
+        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, limit is %d", this->tBufPoolImpl.curBufSize_, bufIDSize);
     });
     return true;
 }
@@ -1435,7 +1435,9 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBuffer(TBuf<bufPos>&
     });
     constexpr auto pool = GetPhyType(bufPos);
     ASCENDC_ASSERT((GetPhyType(bufPos) == GetPhyType(pos)), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer pos should be same as pos of TBufPool");
+        KERNEL_LOG(
+            KERNEL_ERROR, "Buffer hardware type %d must match pool hardware type %d.",
+            static_cast<int>(GetPhyType(bufPos)), static_cast<int>(GetPhyType(pos)));
     });
     auto curPoolAddr = this->tBufPoolImpl.maxAddr_;
     auto ptr = buf.bufStart;
@@ -1502,7 +1504,8 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBufPool(T& bufPool, 
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
     ASCENDC_ASSERT((len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, exceeds the limit %d", len, bufferInitLen.at(pool));
+        KERNEL_LOG(
+            KERNEL_ERROR, "buffer size is %u bytes, which exceeds the limit of %u bytes", len, bufferInitLen.at(pool));
     });
     auto bufPos = T::poolPos;
     auto absAddr = GetTPipePtr()->GetBaseAddr(static_cast<int8_t>(bufPos));
@@ -1552,7 +1555,8 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBufPool(T& bufPool, 
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
     ASCENDC_ASSERT((len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, exceeds the limit %d", len, bufferInitLen.at(pool));
+        KERNEL_LOG(
+            KERNEL_ERROR, "buffer size is %u bytes, which exceeds the limit of %u bytes", len, bufferInitLen.at(pool));
     });
     auto bufPos = T::poolPos;
     auto absAddr = GetTPipePtr()->GetBaseAddr(static_cast<int8_t>(bufPos));

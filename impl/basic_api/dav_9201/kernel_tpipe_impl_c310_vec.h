@@ -926,7 +926,9 @@ __aicore__ inline void TQueBind<src, dst, depth, mask>::FreeAllEvent()
                 for (int i = 0; i < this->bufNum; i++, ptr++) {
                     // should be in deque status
                     ASCENDC_ASSERT((ptr->enQueEvtID == INVALID_TEVENTID), {
-                        KERNEL_LOG(KERNEL_ERROR, "enque event id can not be -1");
+                        KERNEL_LOG(
+                            KERNEL_ERROR, "Enqueue event ID is %d; expected INVALID_TEVENTID (%d).",
+                            static_cast<int>(ptr->enQueEvtID), static_cast<int>(INVALID_TEVENTID));
                     });
                     if (ptr->freeBufEvtID != INVALID_TEVENTID) {
                         WaitFlag<freeBufEvt>(ptr->freeBufEvtID);
@@ -1081,7 +1083,7 @@ __aicore__ inline __sync_noalias__ LocalTensor<T> TBuf<pos>::Get(uint32_t len)
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     ASCENDC_ASSERT((len > 0), { KERNEL_LOG(KERNEL_ERROR, "buffer length is %u, which should be larger than 0", len); });
     ASCENDC_ASSERT((len * sizeof(PrimType) % 32 == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer length is %u, which should be times of 32 Bytes", len);
+        KERNEL_LOG(KERNEL_ERROR, "buffer length is %zu bytes; expected a multiple of 32 bytes", len * sizeof(PrimType));
     });
     ASCENDC_ASSERT(((len * sizeof(PrimType)) <= bufLen), {
         KERNEL_LOG(KERNEL_ERROR, "len is %lu, max buffer len is %u", len * sizeof(PrimType), bufLen);
@@ -1367,7 +1369,7 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBuffer(T& que, uint8
     AscendCBufInit(static_cast<uint8_t>(bufPos), 0, num, reinterpret_cast<uint64_t>(curPoolAddr + absAddr), len);
     que.SetTBufPoolHandle(reinterpret_cast<uint64_t>(&tBufPoolImpl));
     ASCENDC_ASSERT((curPoolAddr + num * len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limits is %d", curPoolAddr, bufferInitLen.at(pool));
+        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limit is %d", curPoolAddr, bufferInitLen.at(pool));
     });
 #endif
     for (int32_t i = 0; i < num; i++, ptr++) {
@@ -1395,7 +1397,7 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBuffer(T& que, uint8
     this->tBufPoolImpl.maxAddr_ = curPoolAddr;
     this->tBufPoolImpl.curBufSize_ += num;
     ASCENDC_ASSERT((this->tBufPoolImpl.curBufSize_ <= bufIDSize), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, limits is %d", this->tBufPoolImpl.curBufSize_, bufIDSize);
+        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, limit is %d", this->tBufPoolImpl.curBufSize_, bufIDSize);
     });
     return true;
 }
@@ -1501,7 +1503,7 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBufPool(T& bufPool, 
 #endif
     curPoolAddr += len;
     ASCENDC_ASSERT((curPoolAddr <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limits is %d", curPoolAddr, bufferInitLen.at(pool));
+        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limit is %d", curPoolAddr, bufferInitLen.at(pool));
     });
     this->tBufPoolImpl.maxAddr_ = curPoolAddr;
     return true;

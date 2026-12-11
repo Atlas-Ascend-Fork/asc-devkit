@@ -128,7 +128,7 @@ __aicore__ inline void TPipe::Init()
 #if defined(ASCENDC_DEBUG) && !defined(ASCENDC_CPU_DEBUG)
     ASCENDC_DEBUG_ASSERT(
         GetTPipePtr() == nullptr,
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "TPipe has already been constructed at %p!\n", (void*)g_lastTpipeInitPos));
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "TPipe has already been constructed at %p!", (void*)g_lastTpipeInitPos));
     g_lastTpipeInitPos = get_pc();
 #endif
     ResetPool();
@@ -301,19 +301,20 @@ __aicore__ inline bool TPipe::InitBuffer(T& que, uint8_t num, uint32_t len)
             curPoolAddr += len;
         }
         ASCENDC_ASSERT((curPoolAddr <= bufferInitLen.at(pool)), {
-            KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limits is %d", curPoolAddr, bufferInitLen.at(pool));
+            KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limit is %d", curPoolAddr, bufferInitLen.at(pool));
         });
         this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(pool)].maxAddr = curPoolAddr;
         this->g_tpipeImpl.curBufSize_ += num;
         ASCENDC_ASSERT((this->g_tpipeImpl.curBufSize_ < QBUF_MAX_LEN), {
-            KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, limits is %d", this->g_tpipeImpl.curBufSize_, QBUF_MAX_LEN);
+            KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, limit is %d", this->g_tpipeImpl.curBufSize_, QBUF_MAX_LEN);
         });
         ASCENDC_ASSERT(
             (this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr <=
              this->g_tpipeImpl.tscmBufferPtr_),
             {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "tscm addr is %d, limits is %d", this->g_tpipeImpl.tscmBufferPtr_,
+                    KERNEL_ERROR, "TSCM address limit is %u bytes, but the L1 end address is %u bytes",
+                    this->g_tpipeImpl.tscmBufferPtr_,
                     this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr);
             });
         return true;
@@ -397,13 +398,14 @@ __aicore__ inline bool TPipe::InitBufPool(T& bufPool, uint32_t len)
 #endif
     curPoolAddr += len;
     ASCENDC_ASSERT((curPoolAddr <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limits is %d", curPoolAddr, bufferInitLen.at(pool));
+        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limit is %d", curPoolAddr, bufferInitLen.at(pool));
     });
     this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(pool)].maxAddr = curPoolAddr;
     ASCENDC_ASSERT(
         (this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr <= this->g_tpipeImpl.tscmBufferPtr_), {
             KERNEL_LOG(
-                KERNEL_ERROR, "tscm addr is %d, limits is %d", this->g_tpipeImpl.tscmBufferPtr_,
+                KERNEL_ERROR, "TSCM address limit is %u bytes, but the L1 end address is %u bytes",
+                this->g_tpipeImpl.tscmBufferPtr_,
                 this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr);
         });
     return true;

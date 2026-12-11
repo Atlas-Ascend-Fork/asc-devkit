@@ -614,7 +614,7 @@ __aicore__ inline void TPipe::InitSpmBuffer(const GlobalTensor<T>& workspace, co
 __aicore__ inline void TPipe::InitSpmBuffer(const int32_t bufferSize)
 {
     (void)(bufferSize);
-    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "only support platform ascend910, ascend310p"); });
+    ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Only Ascend910 and Ascend310p are supported."); });
 }
 
 template <typename T>

@@ -242,10 +242,10 @@ def check_attr_dict(attr_dict, is_valid, attr):
         print("If attr.list exists, {0}.type and {0}.value are required".format(attr))
     if param_type and param_type not in ATTR_PARAMTYPE_LIST:
         is_valid = False
-        print("{0}.paramType only support {1}.".format(attr, ATTR_PARAMTYPE_LIST))
+        print("{0}.paramType only supports {1}.".format(attr, ATTR_PARAMTYPE_LIST))
     if attr_type and attr_type not in ATTR_TYPE_LIST:
         is_valid = False
-        print("{0}.type only support {1}.".format(attr, ATTR_TYPE_LIST))
+        print("{0}.type only supports {1}.".format(attr, ATTR_TYPE_LIST))
     return is_valid
 
 
@@ -287,7 +287,7 @@ def check_bool_flag(op_dict, is_valid):
             op_bool_key = op_dict.get(key)
             if op_bool_key.get("flag").strip() not in BOOL_LIST:
                 is_valid = False
-                print("{0}.flag only support {1}.".format(key, BOOL_LIST))
+                print("{0}.flag only supports {1}.".format(key, BOOL_LIST))
     return is_valid
 
 
@@ -308,7 +308,7 @@ def check_type_format(op_info, is_valid, op_info_key):
         for dtype in op_info_dtype:
             if dtype.strip() not in DTYPE_LIST:
                 is_valid = False
-                print("{0}.dtype not support {1}.".format(op_info_key, dtype))
+                print("{0}.dtype does not support {1}.".format(op_info_key, dtype))
     op_info_format_str = op_info.get("format")
     if op_info_format_str:
         op_info_format = op_info_format_str.split(",")
@@ -316,11 +316,11 @@ def check_type_format(op_info, is_valid, op_info_key):
         for op_format in op_info_format:
             if op_format.strip() not in FORMAT_LIST:
                 is_valid = False
-                print("{0}.format not support {1}.".format(op_info_key, op_format))
+                print("{0}.format does not support {1}.".format(op_info_key, op_format))
     if op_info_dtype_num > 0 and op_info_format_num > 0:
         if op_info_dtype_num != op_info_format_num:
             is_valid = False
-            print("The number of {0}.dtype not match the number of {0}.format.".format(op_info_key))
+            print("The number of {0}.dtype does not match the number of {0}.format.".format(op_info_key))
     return is_valid
 
 
@@ -331,7 +331,7 @@ def check_op_info(tbe_ops):
     Parameter: tbe_ops
     Return Value: is_valid
     """
-    print("\n\n==============check valid for ops info start==============")
+    print("==============check valid for ops info start==============")
     required_op_input_info_keys = ["paramType", "name"]
     required_op_output_info_keys = ["paramType", "name"]
     param_type_valid_value = ["dynamic", "optional", "required"]
@@ -375,7 +375,7 @@ def check_op_info(tbe_ops):
                 is_valid = check_type_format(op_input_info, is_valid, op_info_key)
         is_valid = check_attr(op_dict, is_valid)
         is_valid = check_bool_flag(op_dict, is_valid)
-    print("==============check valid for ops info end================\n\n")
+    print("==============check valid for ops info end================")
     return is_valid
 
 

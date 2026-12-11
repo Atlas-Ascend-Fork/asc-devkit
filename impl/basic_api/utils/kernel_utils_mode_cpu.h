@@ -23,6 +23,7 @@
 #include "kernel_utils_constants.h"
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
 #include <random>
+#include <string>
 #endif
 
 namespace AscendC {
@@ -90,6 +91,19 @@ enum class BlockMode : uint8_t {
 };
 
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
+template <typename Map>
+inline std::string FormatBufferTypeIds(const Map& types)
+{
+    std::string ids;
+    for (const auto& entry : types) {
+        if (!ids.empty()) {
+            ids += ", ";
+        }
+        ids += std::to_string(static_cast<int>(entry.first));
+    }
+    return ids;
+}
+
 class ConstDefiner {
 public:
     static ConstDefiner& Instance()

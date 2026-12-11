@@ -804,7 +804,9 @@ __aicore__ inline void TQueBind<src, dst, depth, mask>::FreeAllEvent()
                 for (int i = 0; i < this->bufNum; i++, ptr++) {
                     // should be in deque status
                     ASCENDC_ASSERT((ptr->enQueEvtID == INVALID_TEVENTID), {
-                        KERNEL_LOG(KERNEL_ERROR, "enque event id can not be -1");
+                        KERNEL_LOG(
+                            KERNEL_ERROR, "Enqueue event ID is %d; expected INVALID_TEVENTID (%d).",
+                            static_cast<int>(ptr->enQueEvtID), static_cast<int>(INVALID_TEVENTID));
                     });
                     if (ptr->freeBufEvtID != INVALID_TEVENTID) {
                         WaitFlag<freeBufEvt>(ptr->freeBufEvtID);
@@ -994,9 +996,17 @@ __aicore__ inline __sync_noalias__ LocalTensor<T> TBuf<pos>::GetWithOffset(uint3
         dataLen = size * sizeof(PrimType);
     }
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
-    ASCENDC_ASSERT((size > 0), { KERNEL_LOG(KERNEL_ERROR, "size should be larger than 0"); });
-    ASCENDC_ASSERT((bufOffset % ONE_BLK_SIZE == 0), { KERNEL_LOG(KERNEL_ERROR, "bufOffset should be 32B aligned"); });
-    ASCENDC_ASSERT((dataLen <= bufLen - bufOffset), { KERNEL_LOG(KERNEL_ERROR, "data range exceeds TBuf length"); });
+    ASCENDC_ASSERT((size > 0), { KERNEL_LOG(KERNEL_ERROR, "size is %u; expected a positive element count.", size); });
+    ASCENDC_ASSERT((bufOffset % ONE_BLK_SIZE == 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "bufOffset is %u bytes; expected a multiple of %u bytes.", bufOffset,
+            static_cast<unsigned>(ONE_BLK_SIZE));
+    });
+    ASCENDC_ASSERT((dataLen <= bufLen - bufOffset), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Range of %u bytes at offset %u exceeds the TBuf length of %u bytes.", dataLen, bufOffset,
+            bufLen);
+    });
 #endif
     ptr->dataLen = dataLen;
     TBuffAddr addr;
@@ -1126,7 +1136,7 @@ __aicore__ inline uint32_t TBuf<pos>::GetBufLen() const
 template <TPosition pos>
 __aicore__ inline void TBuf<pos>::InitStartBufHandle(TBufHandle startBufhandle, uint8_t num, uint32_t len)
 {
-    ASCENDC_ASSERT((!isTQue), { KERNEL_LOG(KERNEL_ERROR, "InitStartBufHandle only support TBuf class"); });
+    ASCENDC_ASSERT((!isTQue), { KERNEL_LOG(KERNEL_ERROR, "InitStartBufHandle only supports the TBuf class"); });
     ASCENDC_ASSERT((startBufhandle != nullptr), { KERNEL_LOG(KERNEL_ERROR, "bufhandle couldn't be nullptr"); });
     auto ptr = reinterpret_cast<TBufType*>(startBufhandle);
     this->bufStart = ptr;
@@ -1227,12 +1237,13 @@ __aicore__ inline bool TPipe::InitBuffer(T& que, uint8_t num, uint32_t len)
         len = (len + ONE_BLK_SIZE - MIN_BLOCK_LEN) / ONE_BLK_SIZE * ONE_BLK_SIZE;
         ASCENDC_ASSERT((T::config.bufferLen == 0 || T::config.bufferLen == len), {
             KERNEL_LOG(
-                KERNEL_ERROR, "init buffer len %d must > 0 and <= bufferLen %d if bufferLen is > 0",
+                KERNEL_ERROR, "init buffer len %d must be positive and equal to bufferLen %d when bufferLen is > 0",
                 static_cast<int32_t>(len), static_cast<int32_t>(T::config.bufferLen));
         });
         ASCENDC_ASSERT((num > 0 && (T::config.bufferNumber == 0 || T::config.bufferNumber == num)), {
             KERNEL_LOG(
-                KERNEL_ERROR, "init buffer num %d must > 0 and <= bufferNumber %d if bufferNumber is > 0",
+                KERNEL_ERROR,
+                "init buffer num %d must be positive and equal to bufferNumber %d when bufferNumber is > 0",
                 static_cast<int32_t>(num), static_cast<int32_t>(T::config.bufferNumber));
         });
 
@@ -1248,7 +1259,8 @@ __aicore__ inline bool TPipe::InitBuffer(T& que, uint8_t num, uint32_t len)
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
         auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
         ASCENDC_ASSERT((num * len <= bufferInitLen.at(pool)), {
-            KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, exceed limits %d", num * len, bufferInitLen.at(pool));
+            KERNEL_LOG(
+                KERNEL_ERROR, "buffer size is %d, which exceeds the limit of %d", num * len, bufferInitLen.at(pool));
         });
         auto pos_ = GetPosition(T::srcPosition, T::dstPosition);
         auto absAddr = GetBaseAddr(static_cast<int8_t>(pos_));
@@ -1279,19 +1291,20 @@ __aicore__ inline bool TPipe::InitBuffer(T& que, uint8_t num, uint32_t len)
             curPoolAddr += len;
         }
         ASCENDC_ASSERT((curPoolAddr <= bufferInitLen.at(pool)), {
-            KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limits is %d", curPoolAddr, bufferInitLen.at(pool));
+            KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limit is %d", curPoolAddr, bufferInitLen.at(pool));
         });
         this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(pool)].maxAddr = curPoolAddr;
         this->g_tpipeImpl.curBufSize_ += num;
         ASCENDC_ASSERT((this->g_tpipeImpl.curBufSize_ < QBUF_MAX_LEN), {
-            KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, limits is %d", this->g_tpipeImpl.curBufSize_, QBUF_MAX_LEN);
+            KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, limit is %d", this->g_tpipeImpl.curBufSize_, QBUF_MAX_LEN);
         });
         ASCENDC_ASSERT(
             (this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr <=
              this->g_tpipeImpl.tscmBufferPtr_),
             {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "tscm addr is %d, limits is %d", this->g_tpipeImpl.tscmBufferPtr_,
+                    KERNEL_ERROR, "TSCM address limit is %u bytes, but the L1 end address is %u bytes",
+                    this->g_tpipeImpl.tscmBufferPtr_,
                     this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr);
             });
         return true;
@@ -1315,7 +1328,7 @@ __aicore__ inline bool TPipe::InitBuffer(TBuf<pos>& buf, uint32_t len)
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
     ASCENDC_ASSERT((len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "len is %u, exceed limits %d", len, bufferInitLen.at(pool));
+        KERNEL_LOG(KERNEL_ERROR, "len is %u, which exceeds the limit of %d", len, bufferInitLen.at(pool));
     });
     auto absAddr = GetBaseAddr(static_cast<int8_t>(pos));
     AscendCBufInit(static_cast<uint8_t>(pos), 1, 1, reinterpret_cast<uint64_t>(curPoolAddr + absAddr), len);
@@ -1329,14 +1342,15 @@ __aicore__ inline bool TPipe::InitBuffer(TBuf<pos>& buf, uint32_t len)
     curPoolAddr += len;
     ptr++;
     ASCENDC_ASSERT((curPoolAddr <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, exceed limits %d", curPoolAddr, bufferInitLen.at(pool));
+        KERNEL_LOG(
+            KERNEL_ERROR, "curPoolAddr is %d, which exceeds the limit of %d", curPoolAddr, bufferInitLen.at(pool));
     });
     this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(pool)].maxAddr = curPoolAddr;
     this->g_tpipeImpl.curBufSize_ += 1;
     ASCENDC_ASSERT((this->g_tpipeImpl.curBufSize_ < QBUF_MAX_LEN), {
         KERNEL_LOG(
-            KERNEL_ERROR, "current total buffer num is %d, exceed limits %d", this->g_tpipeImpl.curBufSize_,
-            QBUF_MAX_LEN);
+            KERNEL_ERROR, "current total buffer num is %d, which exceeds the limit of %d",
+            this->g_tpipeImpl.curBufSize_, QBUF_MAX_LEN);
     });
     return true;
 }
@@ -1360,7 +1374,7 @@ __aicore__ inline bool TPipe::InitBufPool(T& bufPool, uint32_t len)
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
     ASCENDC_ASSERT((len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, exceed limits %d", len, bufferInitLen.at(pool));
+        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, which exceeds the limit of %d", len, bufferInitLen.at(pool));
     });
     auto pos = T::poolPos;
     auto absAddr = GetBaseAddr(static_cast<int8_t>(pos));
@@ -1370,13 +1384,14 @@ __aicore__ inline bool TPipe::InitBufPool(T& bufPool, uint32_t len)
 #endif
     curPoolAddr += len;
     ASCENDC_ASSERT((curPoolAddr <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limits is %d", curPoolAddr, bufferInitLen.at(pool));
+        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limit is %d", curPoolAddr, bufferInitLen.at(pool));
     });
     this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(pool)].maxAddr = curPoolAddr;
     ASCENDC_ASSERT(
         (this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr <= this->g_tpipeImpl.tscmBufferPtr_), {
             KERNEL_LOG(
-                KERNEL_ERROR, "tscm addr is %d, limits is %d", this->g_tpipeImpl.tscmBufferPtr_,
+                KERNEL_ERROR, "TSCM address limit is %u bytes, but the L1 end address is %u bytes",
+                this->g_tpipeImpl.tscmBufferPtr_,
                 this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr);
         });
     return true;
@@ -1410,7 +1425,7 @@ __aicore__ inline bool TPipe::InitBufPool(T& bufPool, uint32_t len, U& shareBuf)
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
     ASCENDC_ASSERT((len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, exceed limits %d", len, bufferInitLen.at(pool));
+        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, which exceeds the limit of %d", len, bufferInitLen.at(pool));
     });
     auto pos = T::poolPos;
     auto absAddr = GetBaseAddr(static_cast<int8_t>(pos));
@@ -1424,13 +1439,15 @@ __aicore__ inline bool TPipe::InitBufPool(T& bufPool, uint32_t len, U& shareBuf)
 template <HardEvent evt>
 __aicore__ inline TEventID TPipe::AllocEventID()
 {
-    ASCENDC_ASSERT(
-        (evt < HardEvent::MAX), { KERNEL_LOG(KERNEL_ERROR, "illegal event %d", static_cast<int32_t>(evt)); });
+    ASCENDC_ASSERT((evt < HardEvent::MAX), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "event %d must be less than HardEvent::MAX (%d)", static_cast<int>(evt),
+            static_cast<int>(HardEvent::MAX));
+    });
     auto ptr = this->g_tpipeImpl.eventPool_ + EventToIndex(evt);
     auto lastId = sff0(ptr->eventOccupy);
     ASCENDC_ASSERT((lastId < QUE_MAX_EVENT && lastId >= 0), {
-        KERNEL_LOG(
-            KERNEL_ERROR, "current id is %ld, max buffer number in same queue position is %d", lastId, QUE_MAX_EVENT);
+        KERNEL_LOG(KERNEL_ERROR, "current id is %ld, expected an ID in [0, %d)", lastId, QUE_MAX_EVENT);
     });
     ptr->eventOccupy = sbitset1(ptr->eventOccupy, lastId);
     return lastId;
@@ -1449,9 +1466,10 @@ __aicore__ inline TBufId TPipe::AllocBufId()
         ASCENDC_ASSERT((bufId < this->g_tpipeImpl.tscmBufIdPool_), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "L1 Buffer(TSCM) source from GM and L1 Buffer(A1/B1) with staticEvtID used is out of limits 20, "
+                "L1 Buffer(TSCM) sourced from GM and L1 Buffer(A1/B1) with staticEvtID together exceed the limit of 20 "
+                "buffers, "
                 "current L1 Buffer(A1/B1) "
-                "uses %u buffer",
+                "uses %u buffers",
                 static_cast<uint32_t>(bufId + 1));
         });
     }
@@ -1478,9 +1496,10 @@ __aicore__ inline TBufId TPipe::AllocTscmBufId()
     ASCENDC_ASSERT((bufId >= this->g_tpipeImpl.bufIdPool_), {
         KERNEL_LOG(
             KERNEL_ERROR,
-            "L1 Buffer(TSCM) source from GM and L1 Buffer(A1/B1) with staticEvtID used is out of limits 20, current L1 "
+            "L1 Buffer(TSCM) sourced from GM and L1 Buffer(A1/B1) with staticEvtID together exceed the limit of 20 "
+            "buffers, current L1 "
             "Buffer(TSCM) uses "
-            "%u buffer",
+            "%u buffers",
             static_cast<uint32_t>(TSCM_BUFID_MAX - bufId));
     });
     return bufId;
@@ -1491,8 +1510,7 @@ __aicore__ inline void TPipe::ReleaseEventID(TEventID id)
 {
     ASCENDC_ASSERT((id >= 0 && id < QUE_MAX_EVENT), {
         KERNEL_LOG(
-            KERNEL_ERROR, "current id is %d, which should be larger than 0, and smaller than %d",
-            static_cast<int32_t>(id), QUE_MAX_EVENT);
+            KERNEL_ERROR, "current id is %d, expected an ID in [0, %d)", static_cast<int32_t>(id), QUE_MAX_EVENT);
     });
     ASCENDC_ASSERT((evt != HardEvent::MAX), { KERNEL_LOG(KERNEL_ERROR, "evt cannot be HardEvent::MAX"); });
     auto ptr = this->g_tpipeImpl.eventPool_ + EventToIndex(evt);
@@ -1505,8 +1523,7 @@ __aicore__ inline TEventID TPipe::FetchEventID(HardEvent evt)
     auto ptr = this->g_tpipeImpl.eventPool_ + EventToIndex(evt);
     auto lastId = sff0(ptr->eventOccupy);
     ASCENDC_ASSERT((lastId < QUE_MAX_EVENT && lastId >= 0), {
-        KERNEL_LOG(
-            KERNEL_ERROR, "current id is %ld, max buffer number in same queue position is %d", lastId, QUE_MAX_EVENT);
+        KERNEL_LOG(KERNEL_ERROR, "current id is %ld, expected an ID in [0, %d)", lastId, QUE_MAX_EVENT);
     });
     return lastId;
 }
@@ -1517,8 +1534,7 @@ __aicore__ inline TEventID TPipe::FetchEventID()
     auto ptr = this->g_tpipeImpl.eventPool_ + EventToIndex(evt);
     auto lastId = sff0(ptr->eventOccupy);
     ASCENDC_ASSERT((lastId < QUE_MAX_EVENT && lastId >= 0), {
-        KERNEL_LOG(
-            KERNEL_ERROR, "current id is %ld, max buffer number in same queue position is %d", lastId, QUE_MAX_EVENT);
+        KERNEL_LOG(KERNEL_ERROR, "current id is %ld, expected an ID in [0, %d)", lastId, QUE_MAX_EVENT);
     });
     return lastId;
 }
@@ -1861,11 +1877,15 @@ TPipe::GetAbsAddr(const LocalTensor<T>& tensor)
     int8_t logicPos = tensor.GetPosition();
     auto positionHardMap = ConstDefiner::Instance().positionHardMap;
     ASCENDC_ASSERT((positionHardMap.find((TPosition)logicPos) != positionHardMap.end()), {
-        KERNEL_LOG(KERNEL_ERROR, "illegal logicPos %d ", static_cast<int32_t>(logicPos));
+        KERNEL_LOG(
+            KERNEL_ERROR, "Unsupported logicPos %d; valid position IDs: %s", static_cast<int32_t>(logicPos),
+            FormatBufferTypeIds(positionHardMap).c_str());
     });
     Hardware hardType = positionHardMap.at((TPosition)logicPos);
     ASCENDC_ASSERT(((hardType == Hardware::UB) || (hardType == Hardware::L1)), {
-        KERNEL_LOG(KERNEL_ERROR, "illegal hardType %d ", static_cast<int32_t>(hardType));
+        KERNEL_LOG(
+            KERNEL_ERROR, "Unsupported hardware type %d; expected Hardware::UB or Hardware::L1.",
+            static_cast<int32_t>(hardType));
     });
     uint8_t* phyAddr = reinterpret_cast<uint8_t*>(tensor.GetPhyAddr());
     uint8_t* baseAddr = static_cast<uint8_t*>(g_tpipeImpl.bufPoolBaseAddr_[static_cast<uint32_t>(hardType)].absAddr);
@@ -1894,11 +1914,15 @@ inline uint64_t GetAbsAddr(TPipe* tpipe, const LocalTensor<T>& tensor)
     int8_t logicPos = tensor.GetPosition();
     auto positionHardMap = ConstDefiner::Instance().positionHardMap;
     ASCENDC_ASSERT((positionHardMap.find((TPosition)logicPos) != positionHardMap.end()), {
-        KERNEL_LOG(KERNEL_ERROR, "illegal logicPos %d ", static_cast<int32_t>(logicPos));
+        KERNEL_LOG(
+            KERNEL_ERROR, "Unsupported logicPos %d; valid position IDs: %s", static_cast<int32_t>(logicPos),
+            FormatBufferTypeIds(positionHardMap).c_str());
     });
     Hardware hardType = positionHardMap.at((TPosition)logicPos);
     ASCENDC_ASSERT(((hardType == Hardware::UB) || (hardType == Hardware::L1)), {
-        KERNEL_LOG(KERNEL_ERROR, "illegal hardType %d ", static_cast<int32_t>(hardType));
+        KERNEL_LOG(
+            KERNEL_ERROR, "Unsupported hardware type %d; expected Hardware::UB or Hardware::L1.",
+            static_cast<int32_t>(hardType));
     });
     uint8_t* phyAddr = reinterpret_cast<uint8_t*>(tensor.GetPhyAddr());
     uint8_t* baseAddr =
@@ -1924,7 +1948,9 @@ inline uint8_t* TPipe::GetBaseAddr(int8_t logicPos)
 {
     auto positionHardMap = ConstDefiner::Instance().positionHardMap;
     ASCENDC_ASSERT((positionHardMap.find((TPosition)logicPos) != positionHardMap.end()), {
-        KERNEL_LOG(KERNEL_ERROR, "illegal logicPos %d ", int32_t(logicPos));
+        KERNEL_LOG(
+            KERNEL_ERROR, "Unsupported logicPos %d; valid position IDs: %s", int32_t(logicPos),
+            FormatBufferTypeIds(positionHardMap).c_str());
     });
     Hardware hardType = positionHardMap.at((TPosition)logicPos);
     ASCENDC_ASSERT((hardType != Hardware::GM), { KERNEL_LOG(KERNEL_ERROR, "hardware position can not be gm"); });
@@ -1937,7 +1963,9 @@ void inline TPipe::SetBufferCtx(Hardware hard, struct BufPoolExtra* bufPool)
     ASCENDC_ASSERT((hard != Hardware::MAX), { KERNEL_LOG(KERNEL_ERROR, "hard type can not be Hardware::MAX"); });
     auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
     ASCENDC_ASSERT((bufferInitLen.find(hard) != bufferInitLen.end()), {
-        KERNEL_LOG(KERNEL_ERROR, "illegal hard type %d", static_cast<int32_t>(hard));
+        KERNEL_LOG(
+            KERNEL_ERROR, "Unsupported hardware type %d; valid hardware IDs: %s", static_cast<int32_t>(hard),
+            FormatBufferTypeIds(bufferInitLen).c_str());
     });
     uint8_t* ptr;
     if (hard == Hardware::GM) {
@@ -2155,7 +2183,9 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBuffer(T& que, uint8
     AscendCBufInit(static_cast<uint8_t>(bufPos), 0, num, reinterpret_cast<uint64_t>(curPoolAddr + absAddr), len);
     que.SetTBufPoolHandle(reinterpret_cast<uint64_t>(&tBufPoolImpl));
     ASCENDC_ASSERT((curPoolAddr + num * len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limits is %d", curPoolAddr, bufferInitLen.at(pool));
+        KERNEL_LOG(
+            KERNEL_ERROR, "Buffer offset %u plus %u requested bytes exceeds the limit of %u bytes.", curPoolAddr,
+            num * len, bufferInitLen.at(pool));
     });
 #endif
     for (int32_t i = 0; i < num; i++, ptr++) {
@@ -2299,7 +2329,9 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBufPool(T& bufPool, 
     constexpr auto pool = GetPhyType(T::poolPos);
     constexpr auto sharedPool = GetPhyType(U::poolPos);
     ASCENDC_ASSERT((pool == sharedPool), {
-        KERNEL_LOG(KERNEL_ERROR, "Position of input bufPool should be same with position of shareBuf");
+        KERNEL_LOG(
+            KERNEL_ERROR, "Buffer hardware type %d must match shared buffer hardware type %d.", static_cast<int>(pool),
+            static_cast<int>(sharedPool));
     });
     bufPool.tBufPoolImpl.startAddr_ = shareBuf.tBufPoolImpl.startAddr_;
     bufPool.tBufPoolImpl.maxAddr_ = bufPool.tBufPoolImpl.startAddr_;
@@ -2318,7 +2350,7 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBufPool(T& bufPool, 
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
     ASCENDC_ASSERT((len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, exceed limits %d", len, bufferInitLen.at(pool));
+        KERNEL_LOG(KERNEL_ERROR, "buffer size is %d, which exceeds the limit of %d", len, bufferInitLen.at(pool));
     });
     auto bufPos = T::poolPos;
     auto absAddr = GetTPipePtr()->GetBaseAddr(static_cast<int8_t>(bufPos));
