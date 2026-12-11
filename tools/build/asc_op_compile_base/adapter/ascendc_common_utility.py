@@ -816,15 +816,19 @@ class CommonUtility:
             raise_tbe_python_err(TBE_DEFAULT_PYTHON_ERROR_CODE, ("write log failed, reason is:", err))
 
         if ret_code != 0:
-            file_name_parts = file_name.split(".")
-            new_file_name = file_name_parts[0] + "_error." + file_name_parts[-1]
-            os.rename(file_name, new_file_name)
-            LogUtil.print_compile_log(
-                "",
-                'Operator {}_{}: errors occurred during compile phase \
-of {}, See also "{}"'.format(kernel_name, hash_name, str(stage), new_file_name),
-                AscendCLogLevel.LOG_ERROR,
-            )
+            try:
+                file_root, file_ext = os.path.splitext(file_name)
+                new_file_name = file_root + "_error" + file_ext
+                os.rename(file_name, new_file_name)
+            except OSError as err:
+                new_file_name = file_name
+                message = "Operator {}_{}: compile log rename failed ({}); original log: {}".format(
+                    kernel_name, hash_name, err, file_name
+                )
+            else:
+                message = 'Operator {}_{}: errors occurred during compile phase \
+of {}, See also "{}"'.format(kernel_name, hash_name, str(stage), new_file_name)
+            LogUtil.print_compile_log("", message, AscendCLogLevel.LOG_ERROR)
             raise Exception("An error occurred during compile phases of {}, msg is {}".format(str(stage), output))
         if stage == CompileStage.LINKRELOCATE and ret_code == 0:
             file_name_parts = file_name.split(".")

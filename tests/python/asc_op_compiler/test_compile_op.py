@@ -4001,6 +4001,7 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
             asc_op_compile_base.common.context.op_context.OpContext(),
             buildcfg.build_config(),
             mock.patch.object(CommonUtility, "run_cmd_inner", return_value=""),
+            mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)),
             mock.patch("os.remove"),
         ):
             DFXSectionGenerator().dfx_info_reset(op_info)
@@ -4405,6 +4406,7 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
             asc_op_compile_base.common.context.op_context.OpContext(),
             buildcfg.build_config(),
             mock.patch.object(CommonUtility, "run_cmd_inner", return_value=""),
+            mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)),
             mock.patch("os.remove"),
         ):
             DFXSectionGenerator().dfx_info_reset(op_info)
@@ -5360,6 +5362,7 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
                 with (
                     mock.patch.object(CommonUtility, "run_cmd_inner", return_value=""),
                     mock.patch("os.system", return_value=0),
+                    mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)),
                     mock.patch("os.remove", return_value=0),
                 ):
                     DFXSectionGenerator().dfx_info_reset(op_info)
@@ -5662,19 +5665,85 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
                     no_set_kernel_type,
                 )
 
+    def test_multi_tilingkey_recursive_make(self):
+        module = "asc_op_compile_base.asc_op_compiler.ascendc_compile_base"
+        env = dict(os.environ, LC_ALL="C", MAKEFLAGS="", PYTHONPATH=os.pathsep.join(map(os.path.abspath, sys.path)))
+        options = ["make", "-j2", "-f", "-"]
+        if "--jobserver-style" in subprocess.check_output(["make", "--help"], env=env, text=True):
+            options.append("--jobserver-style=pipe")
+        with TemporaryDirectory() as directory:
+            with open(os.path.join(directory, "inner.mk"), "w") as makefile:
+                makefile.write("all:\n\t@false\n")
+            for enabled in (False, True):
+                with self.subTest(log_enabled=enabled):
+                    with open(os.path.join(directory, "driver.py"), "w") as driver:
+                        driver.write(
+                            f"from {module} import _run_tilingkey_make, global_var_storage\n"
+                            f"global_var_storage.set_variable('ascendc_enable_build_log', {enabled})\n"
+                            "_run_tilingkey_make('inner.mk', ['1'], [['test.o']], '1')\n"
+                        )
+                    result = subprocess.run(
+                        options,
+                        cwd=directory,
+                        env=env,
+                        input=f'all:\n\t+@"{sys.executable}" driver.py\n',
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("make exited with 2", result.stderr)
+                    diagnostics = result.stderr
+                    if enabled:
+                        with open(os.path.join(directory, "test_test_error.log")) as log:
+                            diagnostics += log.read()
+                    self.assertNotIn("jobserver unavailable", diagnostics)
+
+    def test_compile_multi_tilingkey_make_failure(self):
+        from asc_op_compile_base.asc_op_compiler.compile_op import compile_multi_tilingkey
+
+        storage = compile_op_module.global_var_storage
+        for key in ("ascendc_enable_build_log", "ascendc_compile_debug_config", "ascendc_build_log_path"):
+            self.addCleanup(storage.set_variable, key, storage.get_variable(key))
+        with (
+            TemporaryDirectory(prefix="build.v1.") as directory,
+            mock.patch.object(CommonUtility, "get_kernel_meta_dir", return_value=directory),
+            mock.patch.object(CommonUtility, "is_v200", return_value=False),
+            mock.patch.dict(os.environ, {"TILINGKEY_PAR_COMPILE": "1"}),
+        ):
+            storage.set_variable("ascendc_build_log_path", directory)
+            target = "test_" + "a" * 32
+            commands = [["echo", target + "_1.o"], ["echo", "failed", ">&2", "&&", "false"]]
+            makefile = os.path.join(directory, f"test_{os.getpid()}.mk")
+            for enabled, debug in ((False, False), (True, False), (False, True)):
+                with self.subTest(enabled=enabled, debug=debug):
+                    storage.set_variable("ascendc_enable_build_log", enabled)
+                    storage.set_variable("ascendc_compile_debug_config", debug)
+                    with self.assertRaisesRegex(RuntimeError, "make exited with 2"):
+                        compile_multi_tilingkey(["1", "2"], commands, "test", None)
+                    if enabled:
+                        with open(os.path.join(directory, target + "_error.log")) as log:
+                            self.assertEqual(log.readline().strip(), f"make -f {makefile}")
+                            self.assertIn("failed", log.read().splitlines())
+                    self.assertEqual(os.path.exists(makefile), debug)
+
     def test_compile_multi_tilingkey(self):
         tiling_key_list = ["1"]
-        cmds_list = ["cmd"]
+        cmds_list = [["cmd", "test"]]
         dstfile_name = "test"
         compile_log_path = None
         from asc_op_compile_base.asc_op_compiler.compile_op import compile_multi_tilingkey
 
         with (
-            mock.patch.object(CommonUtility, "get_build_file_name", return_value=["", "", ""]),
+            mock.patch.object(
+                CommonUtility,
+                "get_build_file_name",
+                return_value=["build.v1/logs/test.log", "test_kernel", "test_hash"],
+            ),
             mock.patch("builtins.open", new_callable=mock.mock_open),
             mock.patch("os.chmod"),
-            mock.patch("os.system", return_value=1),
-            mock.patch("os.rename"),
+            mock.patch("subprocess.run", return_value=mock.Mock(returncode=1)) as run_mock,
+            mock.patch("os.rename") as rename_mock,
         ):
             compile_op_module.global_var_storage.set_variable("ascendc_enable_build_log", True)
             with mock.patch("os.environ", {"ASCENDC_PAR_COMPILE_JOB": "1", "TILINGKEY_PAR_COMPILE": "1"}):
@@ -5694,14 +5763,29 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
                 )
 
             with mock.patch("os.environ", {"ASCENDC_PAR_COMPILE_JOB": "0", "TILINGKEY_PAR_COMPILE": "0"}):
-                self.assertRaises(
-                    Exception, compile_multi_tilingkey, tiling_key_list, cmds_list, dstfile_name, compile_log_path
-                )
+                with self.assertRaisesRegex(Exception, "An error occurred during compile phases"):
+                    compile_multi_tilingkey(tiling_key_list, cmds_list, dstfile_name, compile_log_path)
+
+            self.assertTrue(run_mock.called)
+            self.assertEqual(rename_mock.call_args.args, ("build.v1/logs/test.log", "build.v1/logs/test_error.log"))
+            rename_mock.side_effect = OSError("cannot rename build log")
+            with mock.patch("os.environ", {"ASCENDC_PAR_COMPILE_JOB": "0", "TILINGKEY_PAR_COMPILE": "0"}):
+                with self.assertRaisesRegex(Exception, "An error occurred during compile phases"):
+                    compile_multi_tilingkey(tiling_key_list, cmds_list, dstfile_name, compile_log_path)
+            rename_mock.side_effect = None
+
+            compile_op_module.global_var_storage.set_variable("ascendc_enable_build_log", False)
+            run_mock.reset_mock()
+            with mock.patch("os.environ", {"ASCENDC_PAR_COMPILE_JOB": "0", "TILINGKEY_PAR_COMPILE": "0"}):
+                with self.assertRaisesRegex(Exception, "An error occurred during compile phases"):
+                    compile_multi_tilingkey(tiling_key_list, cmds_list, dstfile_name, compile_log_path)
+            self.assertEqual(run_mock.call_args.kwargs["stdout"], subprocess.DEVNULL)
+            compile_op_module.global_var_storage.set_variable("ascendc_enable_build_log", True)
         with (
             mock.patch.object(CommonUtility, "get_build_file_name", return_value=["", "", ""]),
             mock.patch("builtins.open", new_callable=mock.mock_open),
             mock.patch("os.chmod"),
-            mock.patch("os.system", return_value=0),
+            mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)),
             mock.patch("os.rename"),
         ):
             compile_op_module.global_var_storage.set_variable("ascendc_compile_debug_config", False)
@@ -5711,7 +5795,7 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
             mock.patch.object(CommonUtility, "get_build_file_name", return_value=["", "", ""]),
             mock.patch("builtins.open", new_callable=mock.mock_open),
             mock.patch("os.chmod"),
-            mock.patch("os.system", return_value=0),
+            mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)),
             mock.patch("os.rename"),
         ):
             compile_op_module.global_var_storage.set_variable("ascendc_compile_debug_config", False)
@@ -6215,7 +6299,7 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
             mock.patch.object(CommonUtility, "print_compile_log"),
             mock.patch("builtins.open", new_callable=mock.mock_open) as mock_open,
             mock.patch("os.chmod"),
-            mock.patch("os.rename"),
+            mock.patch("os.rename") as rename,
         ):
             cmds = ["test.o"]
             stage = CompileStage.PRECOMPILE
@@ -6225,7 +6309,14 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
             self.assertRaises(Exception, CommonUtility.dump_build_log, output, cmds, stage, ret_code)
             output = "ret_code=1, ascendc_enable_build_log is True"
             compile_op_module.global_var_storage.set_variable("ascendc_enable_build_log", True)
-            self.assertRaises(Exception, CommonUtility.dump_build_log, output, cmds, stage, ret_code)
+            rename.side_effect = OSError("rename failed")
+            with (
+                mock.patch.object(CommonUtility, "get_build_file_name", return_value=("build.v1/test.log", "op", "id")),
+                self.assertRaisesRegex(Exception, "msg is ret_code=1"),
+            ):
+                CommonUtility.dump_build_log(output, cmds, stage, ret_code)
+            rename.assert_called_once_with("build.v1/test.log", "build.v1/test_error.log")
+            rename.side_effect = None
             output = "ret_code=0, ascendc_enable_build_log is True"
             compile_op_module.global_var_storage.set_variable("ascendc_enable_build_log", True)
             ret_code = 0
@@ -8260,6 +8351,7 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
                 with (
                     mock.patch.object(CommonUtility, "run_cmd_inner", return_value=""),
                     mock.patch("os.system", return_value=0),
+                    mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)),
                     mock.patch("os.remove", return_value=0),
                 ):
                     with mock.patch.object(DFXSectionGenerator(), "generate_dfx_section", return_value=""):

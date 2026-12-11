@@ -357,43 +357,83 @@ TILINGKEY_PAR_COMPILE is {}".format(parallel_compile_check),
         )
 
     dstfile_with_pid = os.path.join(CommonUtility.get_kernel_meta_dir(), dstfile_name + "_" + str(os.getpid()))
-    write_mk(tiling_key_list, cmds_list, dstfile_with_pid, compile_log_path)
     mk_file = f"{dstfile_with_pid}.mk"
+    try:
+        write_mk(tiling_key_list, cmds_list, dstfile_with_pid, compile_log_path)
+        _run_tilingkey_make(mk_file, tiling_key_list, cmds_list, parallel_compile_check)
+    finally:
+        if not global_var_storage.get_variable("ascendc_compile_debug_config"):
+            try:
+                CommonUtility.remove_temp_file(mk_file)
+            except OSError as err:
+                CommonUtility.print_compile_log("", f"Failed to remove {mk_file}: {err}", AscendCLogLevel.LOG_WARNING)
+
+
+def _get_jobserver_fds():
+    flags = os.environ.get("MAKEFLAGS", "").split()
+    if "--" in flags:
+        flags = flags[: flags.index("--")]
+    for flag in reversed(flags):
+        if flag.startswith(("--jobserver-auth=", "--jobserver-fds=")):
+            match = re.fullmatch(r"--jobserver-(?:auth|fds)=([0-9]+),([0-9]+)", flag)
+            if match:
+                try:
+                    read_fd, write_fd = map(int, match.groups())
+                    if os.get_inheritable(read_fd) and os.get_inheritable(write_fd):
+                        pipe = os.fstat(read_fd)
+                        if stat.S_ISFIFO(pipe.st_mode) and os.path.samestat(pipe, os.fstat(write_fd)):
+                            return read_fd, write_fd
+                except (OSError, OverflowError, ValueError):
+                    pass
+            break
+    return ()
+
+
+def _run_tilingkey_make(mk_file, tiling_key_list, cmds_list, parallel_compile_check):
+    pass_fds = ()
     if parallel_compile_check == "1":
+        pass_fds = _get_jobserver_fds()
         _ignore_parallel_job_self_set()
         cmd = ["make", "-f", mk_file]
     else:
         ascendc_self_par_job_num = _get_parallel_job_without_op_project(len(tiling_key_list))
         cmd = ["make", "-f", mk_file, "-j", f"{ascendc_self_par_job_num}"]
     cmd_str = " ".join(cmd)
-    file_name = ""
-    if global_var_storage.get_variable("ascendc_enable_build_log") is True:
+    enable_build_log = global_var_storage.get_variable("ascendc_enable_build_log") is True
+    if enable_build_log:
         file_name, kernel_name, hash_name = CommonUtility.get_build_file_name(cmds_list[0], CompileStage.COMPILE)
         try:
-            with open(file_name, mode="at") as f:
-                os.chmod(file_name, stat.S_IRUSR + stat.S_IWUSR)
-                f.write("%s\n" % (cmd_str))
-                cmd.append("2>&1")
-                cmd.append("|")
-                cmd.append("tee -a")
-                cmd.append(file_name)
-                cmd_str = " ".join(cmd)
+            log_file = open(file_name, mode="at")
         except Exception as err:
             raise_tbe_python_err(TBE_DEFAULT_PYTHON_ERROR_CODE, ("write log failed, reason is:", err))
-    ret = os.system(f"{cmd_str} > /dev/null")
-    if ret != 0 and global_var_storage.get_variable("ascendc_enable_build_log") is True:
-        file_name_parts = file_name.split(".")
-        new_file_name = file_name_parts[0] + "_error." + file_name_parts[-1]
-        os.rename(file_name, new_file_name)
-        CommonUtility.print_compile_log(
-            "",
-            "Operator {}_{}: errors occurred during compile phase \
-of {}, See also {}".format(kernel_name, hash_name, str(CompileStage.COMPILE), new_file_name),
-            AscendCLogLevel.LOG_ERROR,
+        with log_file:
+            try:
+                os.chmod(file_name, stat.S_IRUSR + stat.S_IWUSR)
+                log_file.write("%s\n" % (cmd_str))
+                log_file.flush()
+            except Exception as err:
+                raise_tbe_python_err(TBE_DEFAULT_PYTHON_ERROR_CODE, ("write log failed, reason is:", err))
+            result = subprocess.run(cmd, stdout=log_file, stderr=subprocess.STDOUT, pass_fds=pass_fds, check=False)
+    else:
+        result = subprocess.run(cmd, stdout=subprocess.DEVNULL, pass_fds=pass_fds, check=False)
+    if result.returncode != 0:
+        if enable_build_log:
+            try:
+                file_root, file_ext = os.path.splitext(file_name)
+                new_file_name = file_root + "_error" + file_ext
+                os.rename(file_name, new_file_name)
+            except OSError as err:
+                new_file_name = file_name
+                message = "Operator {}_{}: compile log rename failed ({}); original log: {}".format(
+                    kernel_name, hash_name, err, file_name
+                )
+            else:
+                message = "Operator {}_{}: errors occurred during compile phase \
+of {}, See also {}".format(kernel_name, hash_name, str(CompileStage.COMPILE), new_file_name)
+            CommonUtility.print_compile_log("", message, AscendCLogLevel.LOG_ERROR)
+        raise RuntimeError(
+            f"An error occurred during compile phases of {CompileStage.COMPILE}, make exited with {result.returncode}"
         )
-        raise Exception("An error occurred during compile phases of {}".format(str(CompileStage.COMPILE)))
-    if not global_var_storage.get_variable("ascendc_compile_debug_config"):
-        CommonUtility.remove_temp_file(mk_file)
 
 
 def search_in_line(line, keywords):
