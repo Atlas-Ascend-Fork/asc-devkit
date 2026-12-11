@@ -47,10 +47,33 @@ SelectorStatus AlltoAllAutoSelector::SelectMultiLevelAlgo(
         return SelectorStatus::NOT_MATCH;
     }
     if (topoInfo->level0Topo == Level0Shape::CLOS) {
-        HCCL_WARNING("[AlltoAllAutoSelector] levelNum > 1 is not supported yet for clos.");
-    } else {
-        HCCL_WARNING("[AlltoAllAutoSelector] levelNum > 1 is not supported yet for 2d schedule mode.");
+        // 多 server 纯 CLOS：L0 每框一个 CLOS 实例（多实例时 topoInstNum!=1 落到
+        // CalcLevel0TopoShape 的默认 CLOS 兜底），L1 为覆盖通信域的单个跨框 CLOS 实例，
+        // 故 topoLevelNums>1 与 level0Topo==CLOS 并存。
+        // 建链层由模板侧的连通性探测决定（首个能到达全部对端的层，多 server 时为 L1）；
+        // 解析到的层次为两实例（各覆盖半数 rank），L0 上跨框对端无路径。
+        // 通道仍按 DIE1-only 建（单 kernel 全 channel 须同 die），选单 kernel 的 SoleMesh；
+        // MultiLink 按双 die 建两次链，本形态用不上。
+        // AICPU 侧同形态走 AicpuAllToAllSoleMesh（本文件 SelectAicpuAlgo 的
+        // MESH_1D||CLOS 分支不判层数），两引擎口径一致。
+        if (topoInfo->userRankSize > CCU_CLOS_MAX_RANK_SIZE) {
+            HCCL_WARNING(
+                "[AlltoAllAutoSelector][%s] rankSize[%u] exceeds CCU_CLOS_MAX_RANK_SIZE[%u] in multi-level clos.",
+                __func__, topoInfo->userRankSize, CCU_CLOS_MAX_RANK_SIZE);
+            return SelectorStatus::NOT_MATCH;
+        }
+        if (topoInfo->level0PcieMix) {
+            // L0 混 PCIe 时 netLayer0 上无 UBC_CTP/UBC_TP 链路，OnDie 建链必失败且 CCU 无回退
+            HCCL_WARNING(
+                "[AlltoAllAutoSelector][%s] pcie mixed multi-level clos is not supported for ccu schedule mode.",
+                __func__);
+            return SelectorStatus::NOT_MATCH;
+        }
+        selectAlgName = "CcuSchedAllToAllSoleMesh";
+        HCCL_INFO("[AlltoAllAutoSelector][%s] Algo match [%s].", __func__, selectAlgName.c_str());
+        return SelectorStatus::MATCH;
     }
+    HCCL_WARNING("[AlltoAllAutoSelector] levelNum > 1 is not supported yet for 2d schedule mode.");
     return SelectorStatus::NOT_MATCH;
 }
 

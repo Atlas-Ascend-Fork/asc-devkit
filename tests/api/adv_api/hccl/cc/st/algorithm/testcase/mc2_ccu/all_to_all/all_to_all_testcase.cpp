@@ -75,6 +75,27 @@ TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMesh_8Rank_PureClos_Fp32_1KB)
     VerifyScenario(scenario);
 }
 
+// ===== 多 server 纯 CLOS（topoLevelNums=2，建链层由连通性探测取 L1）=====
+// 2 台 server × 4 卡：L0 每台 server 一个 CLOS 实例（跨框对端在 L0 上无路径），
+// L1 单实例覆盖全部 8 rank；模板侧 GetFullMeshNetLayer 探测出建链层为 L1，再 DIE1-only 过滤。
+TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMesh_2Server_4Rank_PureClos_Fp16_64B)
+{
+    TopoMeta topo{{{{0, 1, 2, 3}}, {{0, 1, 2, 3}}}};
+    CcuStScenario scenario = MakeScenario(topo, HCCL_DATA_TYPE_FP16, 64);
+    scenario.pureClosTopo = true;
+    scenario.expectedAlgName = "CcuSchedAllToAllSoleMesh";
+    VerifyScenario(scenario);
+}
+
+TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMesh_2Server_4Rank_PureClos_Fp32_1KB)
+{
+    TopoMeta topo{{{{0, 1, 2, 3}}, {{0, 1, 2, 3}}}};
+    CcuStScenario scenario = MakeScenario(topo, HCCL_DATA_TYPE_FP32, 1024);
+    scenario.pureClosTopo = true;
+    scenario.expectedAlgName = "CcuSchedAllToAllSoleMesh";
+    VerifyScenario(scenario);
+}
+
 // ===== 拓扑泛化（FP16, CcuSchedAllToAllSoleMesh）=====
 TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMesh_2Rank_SingleDie_Fp16_100B)
 {

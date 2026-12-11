@@ -730,7 +730,24 @@ void TopoModel::Create910DLinks(uint32_t srcRank, uint32_t dstRank)
         }
         link.linkAttr.linkProtocol =
             isDpuEnable ? CommProtocol::COMM_PROTOCOL_ROCE : CommProtocol::COMM_PROTOCOL_UBC_CTP;
-        allLinkMap_[rankPair][NetLayerL1].push_back(link);
+        if (isPureClosTopo_ && !isDpuEnable) {
+            // 纯 CLOS 跨框：真实 ranktable 里 L1 的 rank_addr_list 与 L0 相同（同 EID、同端口），
+            // 故 L1 链路的本端 die 与 L0 一致。此处按 L0 同款生成 die0/die1 各一条 UBC_CTP 链路，
+            // 使多 server 纯 CLOS 走「探测覆盖全域的层 + DIE1-only 建链」时能取到 die1 链路。
+            uint32_t srcPhyId = rankId2PhyId_[srcRank];
+            uint32_t dstPhyId = rankId2PhyId_[dstRank];
+            CommLink die0Link = link;
+            die0Link.srcEndpointDesc.loc.device.devPhyId = srcPhyId % 4U;
+            die0Link.dstEndpointDesc.loc.device.devPhyId = dstPhyId % 4U;
+            allLinkMap_[rankPair][NetLayerL1].push_back(die0Link);
+
+            CommLink die1Link = link;
+            die1Link.srcEndpointDesc.loc.device.devPhyId = srcPhyId % 4U + 4U;
+            die1Link.dstEndpointDesc.loc.device.devPhyId = dstPhyId % 4U + 4U;
+            allLinkMap_[rankPair][NetLayerL1].push_back(die1Link);
+        } else {
+            allLinkMap_[rankPair][NetLayerL1].push_back(link);
+        }
         // 双 die L1 双链路 opt-in：同 pair 追加第二条链路，src/dst endpoint 的 devPhyId 翻转
         // die 位（+4 mod 8，与 HcclRankGraphGetEndpointInfo 的 devPhyId>=4→die1 判定配合），
         // 使 GetDieInfoFromChannelDescs 探测到 2 链路 2 die → dieNum=2（SoleNHR2die 双 mission）。

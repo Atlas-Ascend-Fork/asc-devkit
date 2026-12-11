@@ -62,8 +62,13 @@ HcclResult CcuTempAlltoAllVMesh1D::CalcRes(
         // CalcChannelRequestMesh1D 的 per peer 首条协议匹配链是 die 盲选，双 die 下必炸。
         // DIE1 对全部 peer 可达（12 口 = DIE0×4 + DIE1×8，任一 peer 的交换芯片必与我 DIE1 共享），
         // 故固定 DIE1-only 建链；AICPU 侧通道按 engine 分槽隔离，不受影响。
-        CHK_RET(
-            CalcChannelRequestMesh1DOnDie(comm, param, topoInfo, subCommRanks_, channelDescs, PURE_CLOS_CCU_DIE_ID));
+        // 建链层不能写死 layer0：多 server 时 layer0 每框一个 net instance，跨框对端只在
+        // layer1 的单实例上可达（layer0 上 GetPaths 直接空 → 报 there is no link）。
+        // 用连通性探测取首个能到达全部 level0 对端的层；单层纯 CLOS 命中 layer0，行为不变。
+        u32 fullMeshNetLayer = 0U;
+        CHK_RET(GetFullMeshNetLayer(comm, subCommRanks_, topoInfo->userRank, fullMeshNetLayer));
+        CHK_RET(CalcChannelRequestMesh1DOnDie(
+            comm, param, topoInfo, subCommRanks_, channelDescs, PURE_CLOS_CCU_DIE_ID, fullMeshNetLayer));
     } else if (topoInfo->level0Topo != Level0Shape::MESH_1D_CLOS) {
         CHK_RET(CalcChannelRequestMesh1D(comm, param, topoInfo, subCommRanks_, channelDescs));
     } else if (!topoInfo->level0PcieMix) {
