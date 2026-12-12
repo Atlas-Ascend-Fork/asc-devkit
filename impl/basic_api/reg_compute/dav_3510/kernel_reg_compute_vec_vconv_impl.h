@@ -126,7 +126,7 @@ __simd_callee__ inline void CastOperator(RegTensor<T>& dstReg, RegTensor<U>& src
         constexpr auto ppModeValue = std::integral_constant<::Part_T, static_cast<::Part_T>(layoutMode)>();
         if constexpr (SupportType<Tuple<T, U>, Tuple<int4x2_t, int16_t>>()) {
             // vcvt_ii s162s4x2
-            vcvt_s162s4(dstReg, srcReg, mask, satModeValue, ppModeValue, modeValue);
+            vcvt(dstReg, srcReg, mask, satModeValue, ppModeValue, modeValue);
         } else {
             // vcvt_ii u322u8/s322u8
             vcvt(dstReg, srcReg, mask, satModeValue, ppModeValue, modeValue);
