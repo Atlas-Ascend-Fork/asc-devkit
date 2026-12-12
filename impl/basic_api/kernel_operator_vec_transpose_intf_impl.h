@@ -257,7 +257,7 @@ __aicore__ inline void Transpose(
                     KERNEL_ERROR,
                     "Failed to check "
                     "hSize, wSize value in Transpose when transposeType is TRANSPOSE_NCHW2NHWC / TRANSPOSE_NHWC2NCHW, "
-                    "hSize * wSize * sizeof(T) should be 32B aligned, current value is %lu.",
+                    "hSize * wSize * sizeof(T) should be 32B aligned, current value is %lu bytes.",
                     imageSize * sizeof(PrimT<T>));
             });
 #endif
