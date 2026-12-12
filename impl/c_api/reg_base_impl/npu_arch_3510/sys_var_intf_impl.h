@@ -18,7 +18,9 @@
 #ifndef IMPL_C_API_REG_BASE_IMPL_NPU_ARCH_3510_SYS_VAR_INTF_IMPL_H
 #define IMPL_C_API_REG_BASE_IMPL_NPU_ARCH_3510_SYS_VAR_INTF_IMPL_H
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 ASC_DEPRECATED(9.2.0, "2027/09/07", block_idx and asc_get_sub_block_num and asc_get_sub_block_id)
+#endif
 __aicore__ inline int64_t asc_get_block_idx()
 {
 #if defined(__ASCENDC_ENABLE_SUPER_KERNEL__) && defined(ASCENDC_C_API_SK_LOGICAL_BLOCK_IDX) && \
