@@ -20,6 +20,11 @@ namespace Simt {
 
 using Dim3 = cce::dim3;
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use asc_vf_call instead.
+ */
 template <auto funcPtr, typename... Args>
 __aicore__ inline void VF_CALL(Dim3 threadNums, Args&&... args)
 {

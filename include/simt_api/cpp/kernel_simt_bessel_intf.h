@@ -16,28 +16,52 @@
 namespace AscendC {
 namespace Simt {
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use j0f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", j0f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T J0(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use j1f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", j1f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T J1(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use jnf instead.
+ */
 template <typename T, typename U>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", jnf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline U Jn(T n, U x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use y0f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", y0f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Y0(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use y1f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", y1f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Y1(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use ynf instead.
+ */
 template <typename T, typename U>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", ynf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline U Yn(T n, U x);
 
 } // namespace Simt

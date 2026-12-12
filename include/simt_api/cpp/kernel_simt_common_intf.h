@@ -23,17 +23,41 @@ namespace Simt {
 
 enum class SatMode { NO_SAT = 0, SAT };
 
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", warpSize)
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use warpSize instead.
+ */
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline int32_t GetWarpSize();
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use blockDim instead.
+ */
 template <int32_t dim = 0>
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline uint32_t GetThreadNum();
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use threadIdx instead.
+ */
 template <int32_t dim = 0>
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline uint32_t GetThreadIdx();
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use blockIdx instead.
+ */
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline uint32_t GetBlockIdx();
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use gridDim instead.
+ */
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline uint32_t GetBlockNum();
 
 } // namespace Simt
