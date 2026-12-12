@@ -22,9 +22,9 @@
 namespace HcclSim {
 namespace CcuSt {
 
-// 与 CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel 的 10 个 ccu::Variable 形参一一对应
+// 与 CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel 的 14 个 ccu::Variable 形参一一对应
 // （token 亦占一槽，KFC 直调模式下由 taskArgs 提供）。
-constexpr uint32_t REDUCE_SCATTER_NHR_ML_TASK_ARG_COUNT = 10;
+constexpr uint32_t REDUCE_SCATTER_NHR_ML_TASK_ARG_COUNT = 14;
 
 struct ReduceScatterNhrMultiLinkKernelConfig {
     uint32_t rankId{0}; // mySubCommRank
@@ -48,6 +48,8 @@ struct ReduceScatterNhrMultiLinkLaunchConfig {
     uint64_t sliceLastJettySize{0}; // portNum=1 时恒等于 sliceSize
     uint64_t inputRepeatStride{0};  // sole executor 恒 0
     uint64_t outputRepeatStride{0}; // sole executor 恒 0
+    // 收尾 GroupCopy 的 {addrOffset, loopParam, parallelParam, residual}
+    std::array<uint64_t, 4> goSize{};
 };
 
 Result CaptureCcuKfcReduceScatterNhrMultiLinkKernel(void* kernelArg);

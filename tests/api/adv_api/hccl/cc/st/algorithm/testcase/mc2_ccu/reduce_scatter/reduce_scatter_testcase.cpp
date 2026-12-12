@@ -171,6 +171,22 @@ TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleNHRMultiLink_8Rank_Fp16_512K
     VerifyScenario(MakeNhrMultiLinkScenario(TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP16, 512 * 1024));
 }
 
+// 收尾 GroupCopy 的 goSize 三分支逐个过（(8,32K) 口径）：MemSlice / MemSlice+2B / LoopSize
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleNHRMultiLink_2Rank_Fp16_GoSize_MemSlice)
+{
+    VerifyScenario(MakeNhrMultiLinkScenario(TopoMeta{{{{0, 1}}}}, HCCL_DATA_TYPE_FP16, 16384));
+}
+
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleNHRMultiLink_2Rank_Fp16_GoSize_MemSlicePlus2B)
+{
+    VerifyScenario(MakeNhrMultiLinkScenario(TopoMeta{{{{0, 1}}}}, HCCL_DATA_TYPE_FP16, 16385));
+}
+
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleNHRMultiLink_2Rank_Fp16_GoSize_LoopSize)
+{
+    VerifyScenario(MakeNhrMultiLinkScenario(TopoMeta{{{{0, 1}}}}, HCCL_DATA_TYPE_FP16, 131072));
+}
+
 TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleNHRMultiLink_ZeroLength)
 {
     VerifyScenario(MakeNhrMultiLinkScenario(TopoMeta{{{{0, 1}}}}, HCCL_DATA_TYPE_FP16, 0));

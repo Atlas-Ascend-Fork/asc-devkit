@@ -845,6 +845,10 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     xnData_[KFC_RS_SOLE_NHR_REPEAT_NUM_INV] = UINT64_MAX - 1U; // sole executor repeatNum=1
     xnData_[KFC_RS_SOLE_NHR_INPUT_REPEAT_STRIDE] = 0U;         // sole executor 双 stride=0
     xnData_[KFC_RS_SOLE_NHR_OUTPUT_REPEAT_STRIDE] = 0U;
+    // 收尾本地拷贝走 GroupCopy，goSize 口径同 SoleNHR 2Die（见 CcuPrepareForReduceScatterSoleNhr2DieM2M）
+    constexpr uint64_t localCopyLoopCount = 8U;
+    CalcGoSize(
+        sliceSize, localCopyLoopCount, CCU_MEMSLICE_SIZE * 8, &xnData_[KFC_RS_SOLE_NHR_GO_SIZE_0], ccuProtocolVersion_);
     KERNEL_LOG(
         KERNEL_INFO, "RS sole-NHR prepare: slice=0x%llx, stride=0x%llx, lastJetty=0x%llx\n", sliceSize, sliceStride,
         sliceLastJettySize);
@@ -854,16 +858,20 @@ template <const auto& config>
 __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::CcuPrepareForConcurrentReduceScatterM2M(
     __gm__ CommonPrepareParamCcu* commParam)
 {
-    // 将 hccl InsReduceScatterConcurrentExecutor::OrchestrateLoop 的 host 侧切分搬到 AIV：
-    // CCU_SCHED 带宽比 MESH_BW_SCHED:CLOS_BW_SCHED = 10:12，meshSize 按 128B 对齐下取整。
-    constexpr uint64_t meshBandwidth = 10U;
-    constexpr uint64_t totalBandwidth = 22U;
+    // 将 hccl InsReduceScatterConcurrentExecutor::OrchestrateLoop 的 host 侧切分搬到 AIV。
+    // 权重同 hccl GetParallelDataSplit 的 CCU_SCHED 分支 GetConcurrentPortNum(rankSize, 0, 0, ..., 28)：
+    // meshPort = 20×(rankSize-1)、closPort = 108（4P 即 60:108 = 10:18）。该函数定义在 host 侧
+    // executor_common_ops.h（AIV 编译上下文不可见），此处按值等价展开。meshSize 按 128B 对齐下取整。
+    constexpr uint64_t meshPortBase = 20U;
+    constexpr uint64_t closPort = 108U;
+    const uint64_t meshPort = ccuParam_.rankNum > 0U ? meshPortBase * (ccuParam_.rankNum - 1U) : 0U;
+    const uint64_t totalBandwidth = meshPort + closPort;
     constexpr uint64_t splitAlignment = 128U;
     constexpr uint64_t nhrJettyNum = 1U; // 与 hccl CcuTempReduceScatterNhrMultiJettyMem2Mem1D 的 portNum=1 一致
     const uint64_t dataTypeSize = GetHcclDataTypeSize(commParam->dataType);
     const uint64_t sliceSize = commParam->count * dataTypeSize; // 每 rank 输出份
     const uint64_t repeatOffset = sliceSize * ccuParam_.repeatIndex;
-    const uint64_t meshSize = (sliceSize * meshBandwidth / totalBandwidth / splitAlignment) * splitAlignment;
+    const uint64_t meshSize = (sliceSize * meshPort / totalBandwidth / splitAlignment) * splitAlignment;
     const uint64_t nhrSize = sliceSize - meshSize;
     const uint64_t sliceStride = commParam->strideCount == 0U ? sliceSize : commParam->strideCount * dataTypeSize;
     const uint64_t inputBase = reinterpret_cast<uint64_t>(commParam->sendBuf) + repeatOffset;
@@ -890,7 +898,7 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         meshTailSize, CCU_LOOP_COUNT_M2M_RE, CCU_MEMSLICE_SIZE, &xnData_[KFC_CONCURRENT_RS_MESH_TAIL_GO_ADDR_OFFSET],
         ccuProtocolVersion_);
 
-    // mission1：NHR 流（[16..24]，处理 meshSize 之后的尾段；sliceStride 用于定位各 rank 的输入分片）。
+    // mission1：NHR 流（[16..28]，处理 meshSize 之后的尾段；sliceStride 用于定位各 rank 的输入分片）。
     xnData_[KFC_CONCURRENT_RS_NHR_INPUT] = inputBase + meshSize;
     xnData_[KFC_CONCURRENT_RS_NHR_OUTPUT] = outputBase + meshSize;
     xnData_[KFC_CONCURRENT_RS_NHR_SLICE_SIZE] = nhrSize;
@@ -901,6 +909,11 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     xnData_[KFC_CONCURRENT_RS_NHR_REPEAT_NUM_INV] = UINT64_MAX - 1U;
     xnData_[KFC_CONCURRENT_RS_NHR_INPUT_REPEAT_STRIDE] = 0U;
     xnData_[KFC_CONCURRENT_RS_NHR_OUTPUT_REPEAT_STRIDE] = 0U;
+    // 收尾本地拷贝走 GroupCopy，goSize 口径同 SoleNHR 2Die（见 CcuPrepareForReduceScatterSoleNhr2DieM2M）
+    constexpr uint64_t localCopyLoopCount = 8U;
+    CalcGoSize(
+        nhrSize, localCopyLoopCount, CCU_MEMSLICE_SIZE * 8, &xnData_[KFC_CONCURRENT_RS_NHR_GO_SIZE_0],
+        ccuProtocolVersion_);
     KERNEL_LOG(
         KERNEL_INFO,
         "RS concur chunk debug: slice=0x%llx, mesh=0x%llx, nhr=0x%llx, chunk=0x%llx, meshLoop=0x%llx, "

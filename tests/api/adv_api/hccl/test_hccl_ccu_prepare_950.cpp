@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#include <array>
 #include <cstddef>
 #include <gtest/gtest.h>
 #include <mockcpp/mockcpp.hpp>
@@ -121,6 +122,116 @@ TEST_F(PeerOnlyPrepareTest, WorkspaceLayoutUnchanged)
     EXPECT_EQ(offsetof(CommonPrepareParamCcu, wParamExt), offsetof(CommonPrepareParam, wParamExt));
     EXPECT_EQ(offsetof(CommonPrepareParamCcu, skipLocalRankCopy), offsetof(CommonPrepareParamCcu, repeat) + 1);
     EXPECT_EQ(sizeof(CommonPrepareParamCcu) % 64, 0U);
+}
+
+// hccl f4a7cf6f sync: the NHR tail copy of ReduceScatter switches from local_copy to GroupCopy, so the AIV
+// prepare must write its goSize with the (loopCount=8, memSlice=32K) config. hccl 5cb93633 sync: the concurrent
+// Mesh/NHR weights follow GetConcurrentPortNum(rankSize, 0, 0, meshPort, closPort, 28), i.e. Mesh 20*(rankSize-1)
+// and CLOS 108 for CCU_SCHED. Expected values are derived from that hccl contract (per-rank bytes split by port
+// weight, Mesh share rounded down to 128B), not from the code.
+class ReduceScatterNhrGoSizePrepareTest : public ::testing::Test {
+protected:
+    using Impl = HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, DEFAULT_CFG>;
+    Impl impl;
+    CommonPrepareParamCcu handle{};
+    HcclCombineOpParam context{};
+    Mc2CcTilingInner tiling{};
+
+    // CCU_V1 parallel parameter: repeatNum<<55 | repeatLoopIndex<<48 | totalLoopNum<<41
+    static uint64_t PackV1ParallelParam(uint64_t repeatNum, uint64_t repeatLoopIndex, uint64_t totalLoopNum)
+    {
+        return (repeatNum << 55U) | (repeatLoopIndex << 48U) | (totalLoopNum << 41U);
+    }
+
+    void SetUp() override
+    {
+        context.rankNum = 4;
+        context.rankId = 0;
+        impl.newCcuFlag_ = false;
+        impl.hcclContext_ = &context;
+        impl.handleParamGM_ = &handle;
+        impl.curVersion_ = HcclTilingVersion::NEW_TILING_VERSION;
+        impl.ccuProtocolVersion_ = CcuProtocolVersion::CCU_V1;
+        tiling.opType = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER);
+        tiling.srcDataType = static_cast<uint8_t>(HCCL_DATA_TYPE_FP16);
+        tiling.dstDataType = tiling.srcDataType;
+        tiling.reduceType = static_cast<uint32_t>(HCCL_REDUCE_SUM);
+        impl.ccOpTilingDataTable_[tiling.opType] = reinterpret_cast<uint64_t>(&tiling);
+        handle.commType.prepareType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+        handle.sendBuf = reinterpret_cast<GM_ADDR>(0x100000);
+        handle.recvBuf = reinterpret_cast<GM_ADDR>(0x200000);
+        handle.strideCount = 0;
+        impl.InitCcuParam(0);
+    }
+
+    // ccuParam_.rankNum is snapshotted by InitCcuParam, so it must be refreshed after changing the context.
+    void SetRankNum(uint32_t rankNum)
+    {
+        context.rankNum = rankNum;
+        impl.InitCcuParam(0);
+    }
+};
+
+// FP16 counts make the per-rank bytes a multiple of (meshPort+closPort)*128B for the row's rank number, so the
+// Mesh share is a whole number of 128B units. The 4P rows equal a fixed 10:18 (the first one yields 1536B under
+// the earlier 10:12); the 3P/2P rows would yield 768B/1408B under a fixed 10:18 and pin the rank-size dependence.
+TEST_F(ReduceScatterNhrGoSizePrepareTest, ConcurrentSplitFollowsHcclPortWeightsAndWritesNhrGoSize)
+{
+    struct Row {
+        uint32_t rankNum;
+        uint64_t count;
+        uint64_t meshBytes;
+        std::array<uint64_t, 4> nhrGoSize;
+    };
+    const std::vector<Row> rows = {
+        {4U, 1792U, 1280U, {0U, 0U, PackV1ParallelParam(0, 0, 1), 2304U}},
+        {4U, 26880U, 19200U, {0U, 0U, PackV1ParallelParam(0, 1, 2), 1792U}},
+        {4U, 229376U, 163840U, {262144U, 1U, PackV1ParallelParam(0, 0, 1), 32768U}},
+        {3U, 1088U, 512U, {0U, 0U, PackV1ParallelParam(0, 0, 1), 1664U}},
+        {2U, 2048U, 640U, {0U, 0U, PackV1ParallelParam(0, 0, 1), 3456U}},
+    };
+    for (const Row& row : rows) {
+        SetRankNum(row.rankNum);
+        handle.count = row.count;
+        const uint64_t sliceBytes = row.count * GetHcclDataTypeSize(HCCL_DATA_TYPE_FP16);
+        impl.CcuPrepareForConcurrentReduceScatterM2M(&handle);
+        EXPECT_EQ(impl.xnData_[KFC_CONCURRENT_RS_MESH_INPUT], 0x100000U);
+        EXPECT_EQ(impl.xnData_[KFC_CONCURRENT_RS_NHR_INPUT], 0x100000U + row.meshBytes)
+            << "rankNum " << row.rankNum << " count " << row.count;
+        EXPECT_EQ(impl.xnData_[KFC_CONCURRENT_RS_NHR_OUTPUT], 0x200000U + row.meshBytes)
+            << "rankNum " << row.rankNum << " count " << row.count;
+        EXPECT_EQ(impl.xnData_[KFC_CONCURRENT_RS_NHR_SLICE_SIZE], sliceBytes - row.meshBytes);
+        for (uint32_t index = 0; index < 4U; ++index) {
+            EXPECT_EQ(impl.xnData_[KFC_CONCURRENT_RS_NHR_GO_SIZE_0 + index], row.nhrGoSize[index])
+                << "rankNum " << row.rankNum << " count " << row.count << " goSize[" << index << "]";
+        }
+    }
+}
+
+// CcuSchedReduceScatterSoleNHRMultiLink shares the kernel, so its goSize slots [10..13] cover the residual-only,
+// whole-memSlice, memSlice+2B, whole-loop and empty cases.
+TEST_F(ReduceScatterNhrGoSizePrepareTest, SoleNhrMultiLinkWritesTailCopyGoSize)
+{
+    struct Row {
+        uint64_t count;
+        std::array<uint64_t, 4> goSize;
+    };
+    const std::vector<Row> rows = {
+        {50U, {0U, 0U, PackV1ParallelParam(0, 0, 1), 100U}},
+        {16384U, {0U, 0U, PackV1ParallelParam(0, 0, 1), 32768U}},
+        {16385U, {0U, 0U, PackV1ParallelParam(0, 1, 2), 2U}},
+        {131072U, {262144U, 1U, 0U, 0U}},
+        {0U, {0U, 0U, 0U, 0U}},
+    };
+    for (const Row& row : rows) {
+        handle.count = row.count;
+        impl.CcuPrepareForReduceScatterSoleNhrM2M(&handle);
+        EXPECT_EQ(impl.xnData_[KFC_RS_SOLE_NHR_SLICE_SIZE], row.count * GetHcclDataTypeSize(HCCL_DATA_TYPE_FP16));
+        for (uint32_t index = 0; index < 4U; ++index) {
+            EXPECT_EQ(impl.xnData_[KFC_RS_SOLE_NHR_GO_SIZE_0 + index], row.goSize[index])
+                << "count " << row.count << " goSize[" << index << "]";
+        }
+    }
 }
 
 // Covers the CommonPrepareImpl param checks in hccl_ccu_v0.h L453-467:

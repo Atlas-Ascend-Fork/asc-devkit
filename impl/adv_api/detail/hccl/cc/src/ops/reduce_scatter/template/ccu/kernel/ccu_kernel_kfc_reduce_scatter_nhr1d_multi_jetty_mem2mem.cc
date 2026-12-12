@@ -48,6 +48,7 @@ struct KfcReduceScatterNhrContext : CcuKernelCtxBase {
     ccu::variable repeatNumInv;
     ccu::variable inputRepeatStride;
     ccu::variable outputRepeatStride;
+    GroupOpSizeVars goSize;
     ccu::event event;
     ccu::variable repeatNum;
     ccu::variable repeatFlag;
@@ -234,7 +235,8 @@ CcuResult RunNhr(KfcReduceScatterNhrContext& ctx)
         CCU_CHK_RET(RunStep(ctx, stepInfo));
     }
 
-    // 收尾：本 rank 的输入分片 local_copy 到输出。
+    // 收尾：本 rank 的输入分片拷贝到输出。同步 hccl f4a7cf6f：单条 local_copy 改走 CcuBuffer 中转 +
+    // LoopGroup 的 GroupCopy（GroupCopy 不记录完成事件，需显式 event_record 供下方 event_wait）。
     ctx.localDst_.addr = ctx.output;
     ctx.localDst_.token = ctx.token[localIdx];
     ctx.localSrc_.addr = ctx.input[localIdx];
@@ -251,7 +253,18 @@ CcuResult RunNhr(KfcReduceScatterNhrContext& ctx)
             ctx.localDst_.addr += ctx.outputRepeatStride;
         }
         CCU_IF(ctx.sliceSize == 0) { CCU_CHK_RET(ccu::event_record(ctx.event, 1U)); }
-        CCU_ELSE { CCU_CHK_RET(ccu::local_copy(ctx.localDst_, ctx.localSrc_, ctx.sliceSize, ctx.event, 1U)); }
+        CCU_ELSE
+        {
+            // GroupCopy 会原地推进入参地址（local_addr 拷贝构造是句柄别名），每轮从基址重新绑定到独立寄存器
+            ccu::local_addr src;
+            src.addr = ctx.localSrc_.addr;
+            src.token = ctx.localSrc_.token;
+            ccu::local_addr dst;
+            dst.addr = ctx.localDst_.addr;
+            dst.token = ctx.localDst_.token;
+            CCU_CHK_RET(GroupCopy(ctx, dst, src, ctx.goSize, GetCcuVersion()));
+            CCU_CHK_RET(ccu::event_record(ctx.event, 1U));
+        }
         CCU_CHK_RET(ccu::event_wait(ctx.event, 1U));
         ctx.repeatFlag = 1U;
     }
@@ -263,6 +276,7 @@ CcuResult CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
     ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable sliceSize,
     ccu::variable inputSliceStride, ccu::variable sliceOneJettySize, ccu::variable sliceLastJettySize,
     ccu::variable repeatNumInv, ccu::variable inputRepeatStride, ccu::variable outputRepeatStride,
+    ccu::variable goSize0, ccu::variable goSize1, ccu::variable goSize2, ccu::variable goSize3,
     const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSize, uint32_t rankId, uint32_t jettyNum,
     const HcclDataType& dataType, const HcclDataType& outputType, const HcclReduceOp& reduceType,
     const std::vector<KfcNhrStepInfo>& stepInfoVector, const std::map<uint32_t, uint32_t>& rank2ChannelIdx)
@@ -295,6 +309,10 @@ CcuResult CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
     ctx.repeatNumInv = repeatNumInv;
     ctx.inputRepeatStride = inputRepeatStride;
     ctx.outputRepeatStride = outputRepeatStride;
+    ctx.goSize.addr_offset = goSize0;
+    ctx.goSize.loop_param = goSize1;
+    ctx.goSize.parallel_param = goSize2;
+    ctx.goSize.residual = goSize3;
     ctx.constVar1 = 1U;
 
     CCU_CHK_RET(PreSync(ctx));
