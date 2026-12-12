@@ -683,7 +683,8 @@ typedef struct {
     unsigned short taskRation1;
 } AscendCFunMetaMixCoreType;
 
-static rtError_t ReadFunctionMetaInfo(rtFuncHandle funcHandle, rtFunctionMetaType type, void* meta, uint32_t metaSize)
+static rtError_t ReadFunctionMetaInfo(
+    const rtFuncHandle funcHandle, const rtFunctionMetaType type, void* meta, const uint32_t metaSize)
 {
     size_t size = 0;
     const rtError_t rtErr = rtFunctionGetMetaInfoSize(funcHandle, type, &size);
