@@ -168,7 +168,9 @@ enum KfcAllToAllMultiJettyParamIndex : uint32_t {
 };
 
 // Sole NHR MultiLink（CcuSchedReduceScatterSoleNHRMultiLink）单帧 xnData 布局：
-// [0]=opId 哨兵，NHR 参数从 1 顺排。AIV prepare（CcuPrepareForReduceScatterSoleNhrM2M）写入、
+// [0]=opId 哨兵，NHR 参数从 1 顺排，[10..13] 为收尾本地拷贝 GroupCopy 的 goSize
+// （loopCount=8, memSlice=4096*8=32K 口径，sliceSize 为 0 时全零）。
+// AIV prepare（CcuPrepareForReduceScatterSoleNhrM2M）写入、
 // KFC dispatch 逐槽转发、kernel 形参三处索引必须一致。
 enum KfcReduceScatterSoleNhrParamIndex : uint32_t {
     KFC_RS_SOLE_NHR_OP_ID = 0,
@@ -181,7 +183,11 @@ enum KfcReduceScatterSoleNhrParamIndex : uint32_t {
     KFC_RS_SOLE_NHR_REPEAT_NUM_INV = 7,
     KFC_RS_SOLE_NHR_INPUT_REPEAT_STRIDE = 8,
     KFC_RS_SOLE_NHR_OUTPUT_REPEAT_STRIDE = 9,
-    KFC_RS_SOLE_NHR_PARAM_NUM = 10,
+    KFC_RS_SOLE_NHR_GO_SIZE_0 = 10,
+    KFC_RS_SOLE_NHR_GO_SIZE_1 = 11,
+    KFC_RS_SOLE_NHR_GO_SIZE_2 = 12,
+    KFC_RS_SOLE_NHR_GO_SIZE_3 = 13,
+    KFC_RS_SOLE_NHR_PARAM_NUM = 14,
 };
 
 // Sole NHR 2Die（CcuSchedReduceScatterSoleNHR，两级拓扑 L1 NHR 中继）单帧 xnData 布局：
@@ -292,7 +298,8 @@ enum KfcAllReduceSoleNhrMultiLinkParamIndex : uint32_t {
     KFC_AR_SOLE_NHR_ML_PARAM_NUM = 8,
 };
 
-// ReduceScatter 并发(Mesh+NHR)单帧 xnData 布局：mission0 读 Mesh 区间，mission1 读 NHR 区间。
+// ReduceScatter 并发(Mesh+NHR)单帧 xnData 布局：mission0 读 Mesh 区间 [1..15]，mission1 读 NHR 区间 [16..28]，
+// 其中 [25..28] 为 NHR 收尾本地拷贝 GroupCopy 的 goSize（loopCount=8, memSlice=4096*8=32K 口径）。
 enum KfcConcurrentReduceScatterParamIndex : uint32_t {
     KFC_CONCURRENT_RS_OP_ID = 0,
     KFC_CONCURRENT_RS_MESH_INPUT = 1,
@@ -320,7 +327,11 @@ enum KfcConcurrentReduceScatterParamIndex : uint32_t {
     KFC_CONCURRENT_RS_NHR_REPEAT_NUM_INV = 22,
     KFC_CONCURRENT_RS_NHR_INPUT_REPEAT_STRIDE = 23,
     KFC_CONCURRENT_RS_NHR_OUTPUT_REPEAT_STRIDE = 24,
-    KFC_CONCURRENT_RS_PARAM_NUM = 25,
+    KFC_CONCURRENT_RS_NHR_GO_SIZE_0 = 25,
+    KFC_CONCURRENT_RS_NHR_GO_SIZE_1 = 26,
+    KFC_CONCURRENT_RS_NHR_GO_SIZE_2 = 27,
+    KFC_CONCURRENT_RS_NHR_GO_SIZE_3 = 28,
+    KFC_CONCURRENT_RS_PARAM_NUM = 29,
 };
 
 } // namespace HcclKfcProtocol

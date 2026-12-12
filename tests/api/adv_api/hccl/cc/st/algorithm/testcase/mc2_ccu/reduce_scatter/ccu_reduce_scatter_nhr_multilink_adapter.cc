@@ -88,16 +88,17 @@ Result CaptureCcuKfcReduceScatterNhrMultiLinkKernel(void* kernelArg)
     CompilerContext::Current().ConfigureProgram(config.rankId, config.rankSize, config.channels);
     const CcuResult result = mc2_ops_hccl::CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
         arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5], arguments[6], arguments[7],
-        arguments[8], arguments[9], config.channels.data(), static_cast<uint32_t>(config.channels.size()),
-        config.rankSize, config.rankId, config.jettyNum, config.dataType, config.outputType, config.reduceType,
-        config.stepInfoVector, config.rank2ChannelIdx);
+        arguments[8], arguments[9], arguments[10], arguments[11], arguments[12], arguments[13], config.channels.data(),
+        static_cast<uint32_t>(config.channels.size()), config.rankSize, config.rankId, config.jettyNum, config.dataType,
+        config.outputType, config.reduceType, config.stepInfoVector, config.rank2ChannelIdx);
     return result == CCU_SUCCESS ? Result::SUCCESS : Result::CONTRACT_ERROR;
 }
 
-// 10个taskArgs按kernel形参顺序排列，模拟AIV侧CcuPrepareForReduceScatterSoleNhrM2M写入HBM、
+// 14个taskArgs按kernel形参顺序排列，模拟AIV侧CcuPrepareForReduceScatterSoleNhrM2M写入HBM、
 // KFC dispatch（ccu_kernel_kfc_server.cc 的 RS 分支）逐槽转发的参数：
 // [0]=input [1]=output [2]=token [3]=sliceSize [4]=inputSliceStride
 // [5]=sliceOneJettySize [6]=sliceLastJettySize [7]=repeatNumInv [8]=inputRepeatStride [9]=outputRepeatStride
+// [10..13]=收尾 GroupCopy 的 goSize
 std::vector<uint64_t> PrepareReduceScatterNhrMultiLinkTaskArgs(const ReduceScatterNhrMultiLinkLaunchConfig& config)
 {
     return {
@@ -110,10 +111,46 @@ std::vector<uint64_t> PrepareReduceScatterNhrMultiLinkTaskArgs(const ReduceScatt
         config.sliceLastJettySize,
         std::numeric_limits<uint64_t>::max() - 1U, // repeatNumInv（sole executor repeatNum=1）
         config.inputRepeatStride,
-        config.outputRepeatStride};
+        config.outputRepeatStride,
+        config.goSize[0],
+        config.goSize[1],
+        config.goSize[2],
+        config.goSize[3]};
 }
 
 namespace {
+
+// goSize 口径与 AIV prepare 的 CalcGoSize(x, 8, 32768) 一致（hccl 模板 config：
+// loopCount=CCU_MS_LOCAL_COPY_LOOP_COUNT=8, memSlice=CCU_MS_SIZE*LOCAL_COPY_MS_PER_LOOP=32K）
+constexpr uint64_t NHR_ML_MEM_SLICE = 32768ULL;
+constexpr uint64_t NHR_ML_LOOP_SIZE = 8ULL * NHR_ML_MEM_SLICE;
+
+// V1 位布局（与 NHR 2Die adapter 同款）：repeatNum<<55 | repeatLoopIndex<<48 | totalLoopNum<<41，各 7bit。
+uint64_t PackNhrMultiLinkParallelParameters(uint64_t repeatNum, uint64_t repeatLoopIndex, uint64_t totalLoopNum)
+{
+    constexpr uint64_t mask = 0x7f;
+    return ((repeatNum & mask) << 55U) | ((repeatLoopIndex & mask) << 48U) | ((totalLoopNum & mask) << 41U);
+}
+
+std::array<uint64_t, 4> CalculateNhrMultiLinkGoSize(uint64_t size)
+{
+    const uint64_t fullLoops = size / NHR_ML_LOOP_SIZE;
+    const uint64_t remaining = size % NHR_ML_LOOP_SIZE;
+    const uint64_t slices = remaining / NHR_ML_MEM_SLICE;
+    const uint64_t residual = remaining % NHR_ML_MEM_SLICE;
+    std::array<uint64_t, 4> result{{fullLoops * NHR_ML_LOOP_SIZE, fullLoops, 0, 0}};
+    if (slices != 0 && residual == 0) {
+        result[2] = PackNhrMultiLinkParallelParameters(slices - 1, 0, 1);
+        result[3] = NHR_ML_MEM_SLICE;
+    } else if (slices == 0 && residual != 0) {
+        result[2] = PackNhrMultiLinkParallelParameters(0, 0, 1);
+        result[3] = residual;
+    } else if (slices != 0) {
+        result[2] = PackNhrMultiLinkParallelParameters(slices - 1, 1, 2);
+        result[3] = residual;
+    }
+    return result;
+}
 
 // 逐元素编码小整数（1..5）为各 dtype 的精确可表示常规幅值位模式：
 // FP16/BFP16 整数 ≤40 精确（常规数，避开 denormal——ST checker 的 Float16ToFloat 与 sim 规约器
@@ -196,6 +233,7 @@ ScenarioData BuildReduceScatterNhrMultiLinkScenario(
         config.sliceLastJettySize = sliceLastJettySize;
         config.inputRepeatStride = 0;
         config.outputRepeatStride = 0;
+        config.goSize = CalculateNhrMultiLinkGoSize(sliceSize);
         data.launches[rank] = RankLaunch{handles[rank], PrepareReduceScatterNhrMultiLinkTaskArgs(config), &memory};
     }
     return data;

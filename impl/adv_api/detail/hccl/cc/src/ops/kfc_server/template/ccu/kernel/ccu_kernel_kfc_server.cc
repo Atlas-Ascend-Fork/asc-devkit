@@ -490,16 +490,18 @@ static void DispatchKfcSubKernel(
                 ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
                 ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.reduceType);
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SOLE_NHR) {
-            // SoleNHRMultiLink 单帧布局见 KfcReduceScatterSoleNhrParamIndex（[0]=opId，[1..9] 为 NHR 参数）。
+            // SoleNHRMultiLink 单帧布局见 KfcReduceScatterSoleNhrParamIndex（[0]=opId，[1..9] 为 NHR 参数，
+            // [10..13] 为收尾 GroupCopy 的 goSize）。
             CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
                 param[KFC_RS_SOLE_NHR_INPUT], param[KFC_RS_SOLE_NHR_OUTPUT], ctx.token,
                 param[KFC_RS_SOLE_NHR_SLICE_SIZE], param[KFC_RS_SOLE_NHR_INPUT_SLICE_STRIDE],
                 param[KFC_RS_SOLE_NHR_SLICE_ONE_JETTY_SIZE], param[KFC_RS_SOLE_NHR_SLICE_LAST_JETTY_SIZE],
                 param[KFC_RS_SOLE_NHR_REPEAT_NUM_INV], param[KFC_RS_SOLE_NHR_INPUT_REPEAT_STRIDE],
-                param[KFC_RS_SOLE_NHR_OUTPUT_REPEAT_STRIDE], ctx.arg->channels, ctx.arg->channelCount,
-                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum,
-                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType,
-                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
+                param[KFC_RS_SOLE_NHR_OUTPUT_REPEAT_STRIDE], param[KFC_RS_SOLE_NHR_GO_SIZE_0],
+                param[KFC_RS_SOLE_NHR_GO_SIZE_1], param[KFC_RS_SOLE_NHR_GO_SIZE_2], param[KFC_RS_SOLE_NHR_GO_SIZE_3],
+                ctx.arg->channels, ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
+                ctx.arg->jettyNum, ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType,
+                ctx.arg->opParam.reduceType, ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SOLE_NHR_2DIE) {
             // SoleNHR 2Die 单帧布局见 KfcReduceScatterSoleNhr2DieParamIndex（[0]=opId，[1..20] 共 20 参数，
             // token 走 ctx.token）；双 die 两 mission 共享区间，axisId/axisSize 来自 kernelArg 区分实例。
@@ -524,13 +526,15 @@ static void DispatchKfcSubKernel(
                 ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType, ctx.arg->nhrStepInfoVector,
                 ctx.arg->nhrRank2ChannelIdx);
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_NHR) {
-            // 并发 RS 的 NHR mission 读 [16..24] 区间（见 KfcConcurrentReduceScatterParamIndex）。
+            // 并发 RS 的 NHR mission 读 [16..28] 区间（见 KfcConcurrentReduceScatterParamIndex）。
             CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
                 param[KFC_CONCURRENT_RS_NHR_INPUT], param[KFC_CONCURRENT_RS_NHR_OUTPUT], ctx.token,
                 param[KFC_CONCURRENT_RS_NHR_SLICE_SIZE], param[KFC_CONCURRENT_RS_NHR_INPUT_SLICE_STRIDE],
                 param[KFC_CONCURRENT_RS_NHR_SLICE_ONE_JETTY_SIZE], param[KFC_CONCURRENT_RS_NHR_SLICE_LAST_JETTY_SIZE],
                 param[KFC_CONCURRENT_RS_NHR_REPEAT_NUM_INV], param[KFC_CONCURRENT_RS_NHR_INPUT_REPEAT_STRIDE],
-                param[KFC_CONCURRENT_RS_NHR_OUTPUT_REPEAT_STRIDE], ctx.arg->channels, ctx.arg->channelCount,
+                param[KFC_CONCURRENT_RS_NHR_OUTPUT_REPEAT_STRIDE], param[KFC_CONCURRENT_RS_NHR_GO_SIZE_0],
+                param[KFC_CONCURRENT_RS_NHR_GO_SIZE_1], param[KFC_CONCURRENT_RS_NHR_GO_SIZE_2],
+                param[KFC_CONCURRENT_RS_NHR_GO_SIZE_3], ctx.arg->channels, ctx.arg->channelCount,
                 static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum,
                 ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType,
                 ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);

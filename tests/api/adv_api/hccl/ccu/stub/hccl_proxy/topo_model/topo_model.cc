@@ -16,6 +16,7 @@ constexpr uint32_t GRID_SIZE = 8;
 constexpr uint32_t NetLayerL0 = 0;
 constexpr uint32_t NetLayerL1 = 1;
 constexpr uint32_t NetLayerL2 = 2;
+constexpr uint32_t NetLayerL3 = 3; // RoCE 层，与 L2 同为全域实例
 constexpr uint32_t SERVER_CLOS_INSTID = 16;
 
 TopoModel::TopoModel(const TopoMeta& topoMeta)
@@ -303,7 +304,7 @@ void TopoModel::GetTopoInstsByLayer(uint32_t curRank, uint32_t netLayer, uint32_
     } else if (netLayer == NetLayerL1) {
         *topoInsts = level1TopoInsts_[podId].data();
         *topoInstNum = level1TopoInsts_[podId].size();
-    } else if (netLayer == NetLayerL2) {
+    } else if (netLayer == NetLayerL2 || netLayer == NetLayerL3) {
         *topoInsts = level2TopoInsts_.data();
         *topoInstNum = level2TopoInsts_.size();
     }
@@ -320,7 +321,7 @@ void TopoModel::GetRanksByTopoInst(
     } else if (netLayer == NetLayerL1) {
         *ranks = podId2RankList_[podId].data();
         *rankNum = podId2RankList_[podId].size();
-    } else if (netLayer == NetLayerL2) {
+    } else if (netLayer == NetLayerL2 || netLayer == NetLayerL3) {
         *ranks = allRankList_.data();
         *rankNum = allRankList_.size();
     }
@@ -576,6 +577,7 @@ void TopoModel::Create910DLinks(uint32_t srcRank, uint32_t dstRank)
     // level2
     link.linkAttr.linkProtocol = CommProtocol::COMM_PROTOCOL_ROCE; // 待确定协议类型
     allLinkMap_[rankPair][NetLayerL2].push_back(link);
+    allLinkMap_[rankPair][NetLayerL3].push_back(link);
 
     // level1 同pod才有level1链路
     if (IsSamePod(srcRank, dstRank)) {
