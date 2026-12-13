@@ -219,7 +219,19 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
     resourceRequest.notifyNumPerThread.insert(
         resourceRequest.notifyNumPerThread.end(), resReqlevel.notifyNumPerThread.begin(),
         resReqlevel.notifyNumPerThread.end());
-    resourceRequest.channels.emplace_back(resReqlevel.channels[0]);
+    // 对称路径将各层通道合并到 channels[0]，使公共资源层只发起一次 HcclChannelAcquire 统一交换对称内存句柄；
+    // 普通路径仍按层保存通道，保持原有资源布局。
+    if (!resReqlevel.channels.empty()) {
+        if (param.supportSymmetricMemory) {
+            if (resourceRequest.channels.empty()) {
+                resourceRequest.channels.resize(1);
+            }
+            resourceRequest.channels[0].insert(
+                resourceRequest.channels[0].end(), resReqlevel.channels[0].begin(), resReqlevel.channels[0].end());
+        } else {
+            resourceRequest.channels.emplace_back(resReqlevel.channels[0]);
+        }
+    }
     return HCCL_SUCCESS;
 }
 
@@ -376,6 +388,10 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
     u64 scratchBoundDataSize = maxTmpMemSize_ / rankSize_ / HCCL_MIN_SLICE_ALIGN * HCCL_MIN_SLICE_ALIGN / dataTypeSize_;
     u64 transportBoundDataSize = UB_MAX_DATA_SIZE;
     u64 maxCountPerLoop = std::min(scratchBoundDataSize, transportBoundDataSize);
+    // 对称路径不占用紧凑的 ccl scratch，按完整 user output 布局将 dataCount_ 作为单个 executor loop。
+    if (param.supportSymmetricMemory && dataCount_ > 0) {
+        maxCountPerLoop = dataCount_;
+    }
     CHK_PRT_RET(
         maxCountPerLoop == 0,
         HCCL_ERROR(
@@ -452,13 +468,22 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
         tempAlgParamMap[temp.first].buffInfo.hcclBuff = resCtx.cclMem;
         tempResMap[temp.first].npu2DpuShmemPtr = resCtx.npu2DpuShmemPtr;
         tempResMap[temp.first].dpu2NpuShmemPtr = resCtx.dpu2NpuShmemPtr;
+        // 下发用户输入输出地址和对称内存开关，模板据此选择 ccl scratch 或 user output 数据面。
+        tempAlgParamMap[temp.first].buffInfo.inputPtr = param.inputPtr;
+        tempAlgParamMap[temp.first].buffInfo.outputPtr = param.outputPtr;
+        tempAlgParamMap[temp.first].enableRemoteMemAccess = param.supportSymmetricMemory;
     }
     HCCL_DEBUG("loopTimes[%llu]", loopTimes);
     for (u64 loop = 0; loop < loopTimes; loop++) {
         u64 currDataCount = (loop == loopTimes - 1) ? dataCount_ - processedDataCount : maxCountPerLoop;
         DataSlice src(param.inputPtr, processedDataCount * dataTypeSize_, currDataCount * dataTypeSize_, currDataCount);
-        DataSlice dst(
-            resCtx.cclMem.addr, myRank_ * currDataCount * dataTypeSize_, currDataCount * dataTypeSize_, currDataCount);
+        // 对称路径先把本 rank 输入放入 user output 的本 rank 分片，后续直接在各 rank 的 output
+        // 对称窗口间交换；普通路径仍放入 ccl scratch 的本 rank 紧凑分片。
+        void* initDstPtr = param.supportSymmetricMemory ? param.outputPtr : resCtx.cclMem.addr;
+        u64 initDstOffset = param.supportSymmetricMemory ?
+                                (myRank_ * rankStrideBytes + processedDataCount * dataTypeSize_) :
+                                myRank_ * currDataCount * dataTypeSize_;
+        DataSlice dst(initDstPtr, initDstOffset, currDataCount * dataTypeSize_, currDataCount);
         CHK_RET(LocalCopy(controlThread_, src, dst));
 
         if (loop == loopTimes - 1 && dataCount_ % maxCountPerLoop != 0) {
@@ -483,11 +508,16 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
             if (rankSizeLevel_[OMNIPIPE_LEVEL2] > 1) {
                 CHK_RET(GenTemplateAlgParamsByDimData(
                     tempAlgParamMap[OMNIPIPE_LEVEL2], omniPipeSliceInfo.dataSliceLevel2[i]));
+                // 对称模板按 user output 完整布局寻址：目标分片描述布局，processedDataCount 推进 loop 偏移。
+                tempAlgParamMap[OMNIPIPE_LEVEL2].omniReadDstStepSliceInfo =
+                    omniPipeSliceLocalcopyInfo.dataSliceLevel2[i];
+                tempAlgParamMap[OMNIPIPE_LEVEL2].processedDataCount = processedDataCount;
                 CHK_RET(PreSyncInterThreads(controlThread_, tempMainThreadsZ_, ntfIdxCtrlToTempZ_));
             }
             for (u32 j = 0; j < level0StepCount; j++) {
                 CHK_RET(PreSyncInterThreads(controlThread_, tempMainThreadsXY_, ntfIdxCtrlToTempXY_));
-                if (omniUbxLastStepRead_ == true && j == level0StepCount - 1) {
+                // 对称路径每一步都直接写入 user output，不使用末步读和 ccl scratch 中转。
+                if (omniUbxLastStepRead_ == true && j == level0StepCount - 1 && !param.supportSymmetricMemory) {
                     tempAlgParamMap[OMNIPIPE_LEVEL0].omniLastStepRead_ = true;
                     tempAlgParamMap[OMNIPIPE_LEVEL0].omniReadDstStepSliceInfo =
                         omniPipeSliceLocalcopyInfo.dataSliceLevel0[i * level0StepCount + j];
@@ -518,7 +548,9 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
                     CHK_RET(tempMap[OMNIPIPE_LEVEL1]->KernelRun(
                         param, tempAlgParamMap[OMNIPIPE_LEVEL1], tempResMap[OMNIPIPE_LEVEL1]));
                 }
-                if (omniUbxLastStepRead_ && j != 0) {
+                // UBX 普通内存路径从第二步开始回拷上一步接收的数据，并与当前通信步骤并行执行。
+                // 对称路径的上一步结果已经位于 user output，无需补做中间本地拷贝。
+                if (omniUbxLastStepRead_ && j != 0 && !param.supportSymmetricMemory) {
                     CHK_RET(UbxLastStepLocalCopy(
                         param, omniPipeSliceInfo, omniPipeSliceLocalcopyInfo, tempAlgParamMap, processedDataCount, j));
                 }
@@ -531,20 +563,23 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
             }
         }
 
-        if (omniUbxLastStepRead_) {
-            CHK_RET(UbxLocalCopy(
-                param, omniPipeSliceInfo, omniPipeSliceLocalcopyInfo, tempAlgParamMap, processedDataCount,
-                level0StepCount));
-        } else {
-            HCCL_INFO("ccl->out_localcopy");
-            for (u32 rank = 0; rank < rankSize_; rank++) {
-                DataSlice dst(
-                    param.outputPtr, rank * rankStrideBytes + processedDataCount * dataTypeSize_,
-                    currDataCount * dataTypeSize_, currDataCount);
-                DataSlice src(
-                    resCtx.cclMem.addr, rank * currDataCount * dataTypeSize_, currDataCount * dataTypeSize_,
-                    currDataCount);
-                CHK_RET(LocalCopy(controlThread_, src, dst));
+        // 对称路径的数据已经位于 user output 对称窗口，仅普通路径需要执行最终回拷。
+        if (!param.supportSymmetricMemory) {
+            if (omniUbxLastStepRead_) {
+                CHK_RET(UbxLocalCopy(
+                    param, omniPipeSliceInfo, omniPipeSliceLocalcopyInfo, tempAlgParamMap, processedDataCount,
+                    level0StepCount));
+            } else {
+                HCCL_INFO("ccl->out_localcopy");
+                for (u32 rank = 0; rank < rankSize_; rank++) {
+                    DataSlice dst(
+                        param.outputPtr, rank * rankStrideBytes + processedDataCount * dataTypeSize_,
+                        currDataCount * dataTypeSize_, currDataCount);
+                    DataSlice src(
+                        resCtx.cclMem.addr, rank * currDataCount * dataTypeSize_, currDataCount * dataTypeSize_,
+                        currDataCount);
+                    CHK_RET(LocalCopy(controlThread_, src, dst));
+                }
             }
         }
         processedDataCount += currDataCount;
