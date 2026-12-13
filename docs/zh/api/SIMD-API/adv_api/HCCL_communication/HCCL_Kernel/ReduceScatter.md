@@ -81,7 +81,7 @@ __aicore__ inline HcclHandle ReduceScatter(GM_ADDR sendBuf, GM_ADDR recvBuf, uin
 - 对于Ascend 950PR&950DT系列产品：
 
     - AI CPU服务端：支持sum、prod、max、min操作，其中prod操作不支持int16_t、bfloat16_t数据类型。
-    - CCU服务端：仅支持sum、max、min操作。使用int8_t输入时，须选择支持int8_t的通信算法，并满足以下输入输出类型约束；当前CCU自动选路的部分算法不支持int8_t。
+    - CCU服务端：仅支持sum、max、min操作。其中int8_t是否支持取决于所选通信算法，且须满足以下输入输出类型约束，可通过[asccomm_api_bench](https://gitcode.com/cann/asc-comm/tree/master/tools/asccomm_api_bench)工具查询当前环境支持的算法，具体用法请参见[使用说明](https://gitcode.com/cann/asc-comm/blob/master/tools/asccomm_api_bench/docs/zh/usage.md)。
         - sum操作：仅适用于所选通信算法支持int8_t输入、浮点输出归约的场景。须通过[SetReduceType](../HCCL_Tiling/SetReduceType.md)将输出类型设置为half、bfloat16_t、float三者之一。
         - max、min操作：输出类型须与输入类型一致。
 <!-- end id13 -->
