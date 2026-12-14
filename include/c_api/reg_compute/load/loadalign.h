@@ -1888,38 +1888,6 @@ __simd_callee__ inline void asc_loadalign(vector_int64_t& dst, __ubuf__ int64_t*
  */
 __simd_callee__ inline void asc_loadalign(vector_uint64_t& dst, __ubuf__ uint64_t* src);
 
-__simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uint16_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int32_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uint32_t* src);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src);
-
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of 8-bit int8_t elements from a 32-byte-aligned UB address, duplicates every
@@ -3038,38 +3006,6 @@ __simd_callee__ inline void asc_loadalign(vector_int64_t& dst, __ubuf__ int64_t*
  * must remain 32-byte aligned and inside UB.
  */
 __simd_callee__ inline void asc_loadalign(vector_uint64_t& dst, __ubuf__ uint64_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int32_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uint32_t* src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -4376,45 +4312,6 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_int64_t& dst, __ubuf
  * increases by offset x sizeof(uint64_t) bytes.
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_uint64_t& dst, __ubuf__ uint64_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(
-    vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(
-    vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(
-    vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(
-    vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(
-    vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(
-    vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(
-    vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int32_t& dst, __ubuf__ int32_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint32_t& dst, __ubuf__ uint32_t*& src, int32_t offset);
-
-__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_float& dst, __ubuf__ float*& src, int32_t offset);
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6433,38 +6330,6 @@ __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src, 
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign(vector_float& dst, __ubuf__ float* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uint32_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int32_t* src, addr_reg offset);
-
-__simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src, addr_reg offset);
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -13053,6 +12918,1009 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
  * with asc_update_addr_reg and is consumed without being written back.
  */
 __simd_callee__ inline void asc_loadalign_brc_v3(vector_float& dst, __ubuf__ float* src, addr_reg offset);
+
+// ========== asc_loadalign_brc overloads ==========
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int8_t element at an address aligned to the dtype size and broadcasts it across the whole vector
+ * data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvi8_PUi8
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int8_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the uint8_t element at an address aligned to the dtype size and broadcasts it across the whole vector
+ * data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvu8_PUu8
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the uint8_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp4x2_e2m1_t element at an address aligned to the dtype size and broadcasts it across the whole
+ * vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf4e2m1x2_PUf4e2m1x2
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t vector data register written with the VL-length broadcast result;
+ * its dtype must match src.
+ * @param [in] src Source UB address of the fp4x2_e2m1_t element to broadcast; the effective read address must be
+ * aligned to the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp4x2_e1m2_t element at an address aligned to the dtype size and broadcasts it across the whole
+ * vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf4e1m2x2_PUf4e1m2x2
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t vector data register written with the VL-length broadcast result;
+ * its dtype must match src.
+ * @param [in] src Source UB address of the fp4x2_e1m2_t element to broadcast; the effective read address must be
+ * aligned to the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int4b_t element at an address aligned to the dtype size and broadcasts it across the whole vector
+ * data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvi4x2_PUi4x2
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int4b_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp8_e8m0_t element at an address aligned to the dtype size and broadcasts it across the whole
+ * vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf8e8m0_PUf8e8m0
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e8m0_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the fp8_e8m0_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp8_e5m2_t element at an address aligned to the dtype size and broadcasts it across the whole
+ * vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf8e5m2_PUf8e5m2
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the fp8_e5m2_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp8_e4m3fn_t element at an address aligned to the dtype size and broadcasts it across the whole
+ * vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf8e4m3_PUf8e4m3
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t vector data register written with the VL-length broadcast result;
+ * its dtype must match src.
+ * @param [in] src Source UB address of the fp8_e4m3fn_t element to broadcast; the effective read address must be
+ * aligned to the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the hifloat8_t element at an address aligned to the dtype size and broadcasts it across the whole
+ * vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvhf8_PUhf8
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the hifloat8_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int16_t element at an address aligned to the dtype size and broadcasts it across the whole vector
+ * data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvi16_PUi16
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int16_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the uint16_t element at an address aligned to the dtype size and broadcasts it across the whole
+ * vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvu16_PUu16
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the uint16_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uint16_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the half element at an address aligned to the dtype size and broadcasts it across the whole vector
+ * data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf16_PUf16
+ * @archs 3510
+ * @param [out] dst Destination vector_half vector data register written with the VL-length broadcast result; its dtype
+ * must match src.
+ * @param [in] src Source UB address of the half element to broadcast; the effective read address must be aligned to the
+ * dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the bfloat16_t element at an address aligned to the dtype size and broadcasts it across the whole
+ * vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvbf16_PUbf16
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the bfloat16_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int32_t element at an address aligned to the dtype size and broadcasts it across the whole vector
+ * data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvi32_PUi32
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int32_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int32_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the uint32_t element at an address aligned to the dtype size and broadcasts it across the whole
+ * vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvu32_PUu32
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the uint32_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uint32_t* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the float element at an address aligned to the dtype size and broadcasts it across the whole vector
+ * data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf32_PUf32
+ * @archs 3510
+ * @param [out] dst Destination vector_float vector data register written with the VL-length broadcast result; its dtype
+ * must match src.
+ * @param [in] src Source UB address of the float element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int8_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvi8_PUi8_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int8_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the uint8_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvu8_PUu8_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the uint8_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp4x2_e2m1_t element at offset elements past an address aligned to the dtype size and broadcasts
+ * it across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvf4e2m1x2_PUf4e2m1x2_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t vector data register written with the VL-length broadcast result;
+ * its dtype must match src.
+ * @param [in] src Source UB address of the fp4x2_e2m1_t element to broadcast; the effective read address must be
+ * aligned to the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp4x2_e1m2_t element at offset elements past an address aligned to the dtype size and broadcasts
+ * it across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvf4e1m2x2_PUf4e1m2x2_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t vector data register written with the VL-length broadcast result;
+ * its dtype must match src.
+ * @param [in] src Source UB address of the fp4x2_e1m2_t element to broadcast; the effective read address must be
+ * aligned to the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int4b_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvi4x2_PUi4x2_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int4b_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp8_e8m0_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvf8e8m0_PUf8e8m0_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e8m0_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the fp8_e8m0_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp8_e5m2_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvf8e5m2_PUf8e5m2_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the fp8_e5m2_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp8_e4m3fn_t element at offset elements past an address aligned to the dtype size and broadcasts
+ * it across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvf8e4m3_PUf8e4m3_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t vector data register written with the VL-length broadcast result;
+ * its dtype must match src.
+ * @param [in] src Source UB address of the fp8_e4m3fn_t element to broadcast; the effective read address must be
+ * aligned to the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the hifloat8_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvhf8_PUhf8_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the hifloat8_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int16_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvi16_PUi16_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int16_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the uint16_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvu16_PUu16_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the uint16_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the half element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvf16_PUf16_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_half vector data register written with the VL-length broadcast result; its dtype
+ * must match src.
+ * @param [in] src Source UB address of the half element to broadcast; the effective read address must be aligned to the
+ * dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the bfloat16_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvbf16_PUbf16_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the bfloat16_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int32_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvi32_PUi32_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int32_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int32_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the uint32_t element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvu32_PUu32_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the uint32_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uint32_t* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the float element at offset elements past an address aligned to the dtype size and broadcasts it
+ * across the whole vector data register written to dst, without updating src.
+ *
+ * @override_id asc_loadalign_brc__Rvf32_PUf32_i32
+ * @archs 3510
+ * @param [out] dst Destination vector_float vector data register written with the VL-length broadcast result; its dtype
+ * must match src.
+ * @param [in] src Source UB address of the float element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
+ * call.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp4x2_e1m2_t element at the element offset held in an addr_reg past an address aligned to the
+ * dtype size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf4e1m2x2_PUf4e1m2x2_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e1m2_t vector data register written with the VL-length broadcast result;
+ * its dtype must match src.
+ * @param [in] src Source UB address of the fp4x2_e1m2_t element to broadcast; the effective read address must be
+ * aligned to the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp4x2_e2m1_t element at the element offset held in an addr_reg past an address aligned to the
+ * dtype size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf4e2m1x2_PUf4e2m1x2_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_fp4x2_e2m1_t vector data register written with the VL-length broadcast result;
+ * its dtype must match src.
+ * @param [in] src Source UB address of the fp4x2_e2m1_t element to broadcast; the effective read address must be
+ * aligned to the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int4b_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvi4x2_PUi4x2_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_int4x2_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int4b_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the uint8_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvu8_PUu8_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_uint8_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the uint8_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int8_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvi8_PUi8_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_int8_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int8_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp8_e4m3fn_t element at the element offset held in an addr_reg past an address aligned to the
+ * dtype size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf8e4m3_PUf8e4m3_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e4m3fn_t vector data register written with the VL-length broadcast result;
+ * its dtype must match src.
+ * @param [in] src Source UB address of the fp8_e4m3fn_t element to broadcast; the effective read address must be
+ * aligned to the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the hifloat8_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvhf8_PUhf8_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_hifloat8_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the hifloat8_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp8_e5m2_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf8e5m2_PUf8e5m2_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e5m2_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the fp8_e5m2_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the fp8_e8m0_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf8e8m0_PUf8e8m0_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_fp8_e8m0_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the fp8_e8m0_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the uint16_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvu16_PUu16_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_uint16_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the uint16_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int16_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvi16_PUi16_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_int16_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int16_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the bfloat16_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvbf16_PUbf16_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_bfloat16_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the bfloat16_t element to broadcast; the effective read address must be aligned
+ * to the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the half element at the element offset held in an addr_reg past an address aligned to the dtype size
+ * and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf16_PUf16_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_half vector data register written with the VL-length broadcast result; its dtype
+ * must match src.
+ * @param [in] src Source UB address of the half element to broadcast; the effective read address must be aligned to the
+ * dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the uint32_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvu32_PUu32_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_uint32_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the uint32_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uint32_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the int32_t element at the element offset held in an addr_reg past an address aligned to the dtype
+ * size and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvi32_PUi32_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_int32_t vector data register written with the VL-length broadcast result; its
+ * dtype must match src.
+ * @param [in] src Source UB address of the int32_t element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int32_t* src, addr_reg offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Loads the float element at the element offset held in an addr_reg past an address aligned to the dtype size
+ * and broadcasts it across the whole vector data register written to dst.
+ *
+ * @override_id asc_loadalign_brc__Rvf32_PUf32_ar
+ * @archs 3510
+ * @param [out] dst Destination vector_float vector data register written with the VL-length broadcast result; its dtype
+ * must match src.
+ * @param [in] src Source UB address of the float element to broadcast; the effective read address must be aligned to
+ * the dtype size and stay inside UB.
+ * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
+ * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ */
+__simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src, addr_reg offset);
+
+// ========== asc_loadalign_brc_postupdate overloads ==========
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single int8_t element from the dtype aligned UB address src, broadcasts it across every lane of the
+ * vector_int8_t register dst, and then advances src by offset int8_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvi8_RPUi8_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_int8_t) whose lanes are all filled with the broadcast copy
+ * of the single int8_t element read from src.
+ * @param [in,out] src Source UB address holding the int8_t element; the address actually read must be aligned to
+ * sizeof(int8_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int8_t) bytes.
+ * @param [in] offset Post Update step counted in int8_t elements; src grows by offset * sizeof(int8_t) bytes and the
+ * updated address must still satisfy int8_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single uint8_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_uint8_t register dst, and then advances src by offset uint8_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvu8_RPUu8_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_uint8_t) whose lanes are all filled with the broadcast copy
+ * of the single uint8_t element read from src.
+ * @param [in,out] src Source UB address holding the uint8_t element; the address actually read must be aligned to
+ * sizeof(uint8_t) bytes and after the transfer the pointer is advanced by offset * sizeof(uint8_t) bytes.
+ * @param [in] offset Post Update step counted in uint8_t elements; src grows by offset * sizeof(uint8_t) bytes and the
+ * updated address must still satisfy uint8_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single fp4x2_e2m1_t element from the dtype aligned UB address src, broadcasts it across every lane
+ * of the vector_fp4x2_e2m1_t register dst, and then advances src by offset fp4x2_e2m1_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvf4e2m1x2_RPUf4e2m1x2_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_fp4x2_e2m1_t) whose lanes are all filled with the broadcast
+ * copy of the single fp4x2_e2m1_t element read from src.
+ * @param [in,out] src Source UB address holding the fp4x2_e2m1_t element; the address actually read must be aligned to
+ * sizeof(fp4x2_e2m1_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp4x2_e2m1_t) bytes.
+ * @param [in] offset Post Update step counted in fp4x2_e2m1_t elements; src grows by offset * sizeof(fp4x2_e2m1_t)
+ * bytes and the updated address must still satisfy fp4x2_e2m1_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(
+    vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single fp4x2_e1m2_t element from the dtype aligned UB address src, broadcasts it across every lane
+ * of the vector_fp4x2_e1m2_t register dst, and then advances src by offset fp4x2_e1m2_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvf4e1m2x2_RPUf4e1m2x2_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_fp4x2_e1m2_t) whose lanes are all filled with the broadcast
+ * copy of the single fp4x2_e1m2_t element read from src.
+ * @param [in,out] src Source UB address holding the fp4x2_e1m2_t element; the address actually read must be aligned to
+ * sizeof(fp4x2_e1m2_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp4x2_e1m2_t) bytes.
+ * @param [in] offset Post Update step counted in fp4x2_e1m2_t elements; src grows by offset * sizeof(fp4x2_e1m2_t)
+ * bytes and the updated address must still satisfy fp4x2_e1m2_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(
+    vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single fp8_e8m0_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_fp8_e8m0_t register dst, and then advances src by offset fp8_e8m0_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvf8e8m0_RPUf8e8m0_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_fp8_e8m0_t) whose lanes are all filled with the broadcast
+ * copy of the single fp8_e8m0_t element read from src.
+ * @param [in,out] src Source UB address holding the fp8_e8m0_t element; the address actually read must be aligned to
+ * sizeof(fp8_e8m0_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp8_e8m0_t) bytes.
+ * @param [in] offset Post Update step counted in fp8_e8m0_t elements; src grows by offset * sizeof(fp8_e8m0_t) bytes
+ * and the updated address must still satisfy fp8_e8m0_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(
+    vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single int4b_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_int4x2_t register dst, and then advances src by offset int4b_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvi4x2_RPUi4x2_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_int4x2_t) whose lanes are all filled with the broadcast
+ * copy of the single int4b_t element read from src.
+ * @param [in,out] src Source UB address holding the int4b_t element; the address actually read must be aligned to
+ * sizeof(int4b_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int4b_t) bytes.
+ * @param [in] offset Post Update step counted in int4b_t elements; src grows by offset * sizeof(int4b_t) bytes and the
+ * updated address must still satisfy int4b_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single fp8_e5m2_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_fp8_e5m2_t register dst, and then advances src by offset fp8_e5m2_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvf8e5m2_RPUf8e5m2_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_fp8_e5m2_t) whose lanes are all filled with the broadcast
+ * copy of the single fp8_e5m2_t element read from src.
+ * @param [in,out] src Source UB address holding the fp8_e5m2_t element; the address actually read must be aligned to
+ * sizeof(fp8_e5m2_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp8_e5m2_t) bytes.
+ * @param [in] offset Post Update step counted in fp8_e5m2_t elements; src grows by offset * sizeof(fp8_e5m2_t) bytes
+ * and the updated address must still satisfy fp8_e5m2_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(
+    vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single fp8_e4m3fn_t element from the dtype aligned UB address src, broadcasts it across every lane
+ * of the vector_fp8_e4m3fn_t register dst, and then advances src by offset fp8_e4m3fn_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvf8e4m3_RPUf8e4m3_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_fp8_e4m3fn_t) whose lanes are all filled with the broadcast
+ * copy of the single fp8_e4m3fn_t element read from src.
+ * @param [in,out] src Source UB address holding the fp8_e4m3fn_t element; the address actually read must be aligned to
+ * sizeof(fp8_e4m3fn_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp8_e4m3fn_t) bytes.
+ * @param [in] offset Post Update step counted in fp8_e4m3fn_t elements; src grows by offset * sizeof(fp8_e4m3fn_t)
+ * bytes and the updated address must still satisfy fp8_e4m3fn_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(
+    vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single hifloat8_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_hifloat8_t register dst, and then advances src by offset hifloat8_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvhf8_RPUhf8_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_hifloat8_t) whose lanes are all filled with the broadcast
+ * copy of the single hifloat8_t element read from src.
+ * @param [in,out] src Source UB address holding the hifloat8_t element; the address actually read must be aligned to
+ * sizeof(hifloat8_t) bytes and after the transfer the pointer is advanced by offset * sizeof(hifloat8_t) bytes.
+ * @param [in] offset Post Update step counted in hifloat8_t elements; src grows by offset * sizeof(hifloat8_t) bytes
+ * and the updated address must still satisfy hifloat8_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(
+    vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single int16_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_int16_t register dst, and then advances src by offset int16_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvi16_RPUi16_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_int16_t) whose lanes are all filled with the broadcast copy
+ * of the single int16_t element read from src.
+ * @param [in,out] src Source UB address holding the int16_t element; the address actually read must be aligned to
+ * sizeof(int16_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int16_t) bytes.
+ * @param [in] offset Post Update step counted in int16_t elements; src grows by offset * sizeof(int16_t) bytes and the
+ * updated address must still satisfy int16_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single uint16_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_uint16_t register dst, and then advances src by offset uint16_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvu16_RPUu16_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_uint16_t) whose lanes are all filled with the broadcast
+ * copy of the single uint16_t element read from src.
+ * @param [in,out] src Source UB address holding the uint16_t element; the address actually read must be aligned to
+ * sizeof(uint16_t) bytes and after the transfer the pointer is advanced by offset * sizeof(uint16_t) bytes.
+ * @param [in] offset Post Update step counted in uint16_t elements; src grows by offset * sizeof(uint16_t) bytes and
+ * the updated address must still satisfy uint16_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single half element from the dtype aligned UB address src, broadcasts it across every lane of the
+ * vector_half register dst, and then advances src by offset half elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvf16_RPUf16_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_half) whose lanes are all filled with the broadcast copy of
+ * the single half element read from src.
+ * @param [in,out] src Source UB address holding the half element; the address actually read must be aligned to
+ * sizeof(half) bytes and after the transfer the pointer is advanced by offset * sizeof(half) bytes.
+ * @param [in] offset Post Update step counted in half elements; src grows by offset * sizeof(half) bytes and the
+ * updated address must still satisfy half alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single bfloat16_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_bfloat16_t register dst, and then advances src by offset bfloat16_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvbf16_RPUbf16_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_bfloat16_t) whose lanes are all filled with the broadcast
+ * copy of the single bfloat16_t element read from src.
+ * @param [in,out] src Source UB address holding the bfloat16_t element; the address actually read must be aligned to
+ * sizeof(bfloat16_t) bytes and after the transfer the pointer is advanced by offset * sizeof(bfloat16_t) bytes.
+ * @param [in] offset Post Update step counted in bfloat16_t elements; src grows by offset * sizeof(bfloat16_t) bytes
+ * and the updated address must still satisfy bfloat16_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(
+    vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single int32_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_int32_t register dst, and then advances src by offset int32_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvi32_RPUi32_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_int32_t) whose lanes are all filled with the broadcast copy
+ * of the single int32_t element read from src.
+ * @param [in,out] src Source UB address holding the int32_t element; the address actually read must be aligned to
+ * sizeof(int32_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int32_t) bytes.
+ * @param [in] offset Post Update step counted in int32_t elements; src grows by offset * sizeof(int32_t) bytes and the
+ * updated address must still satisfy int32_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int32_t& dst, __ubuf__ int32_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single uint32_t element from the dtype aligned UB address src, broadcasts it across every lane of
+ * the vector_uint32_t register dst, and then advances src by offset uint32_t elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvu32_RPUu32_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_uint32_t) whose lanes are all filled with the broadcast
+ * copy of the single uint32_t element read from src.
+ * @param [in,out] src Source UB address holding the uint32_t element; the address actually read must be aligned to
+ * sizeof(uint32_t) bytes and after the transfer the pointer is advanced by offset * sizeof(uint32_t) bytes.
+ * @param [in] offset Post Update step counted in uint32_t elements; src grows by offset * sizeof(uint32_t) bytes and
+ * the updated address must still satisfy uint32_t alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint32_t& dst, __ubuf__ uint32_t*& src, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.load
+ * @brief Reads a single float element from the dtype aligned UB address src, broadcasts it across every lane of the
+ * vector_float register dst, and then advances src by offset float elements.
+ *
+ * @override_id asc_loadalign_brc_postupdate__Rvf32_RPUf32_i32
+ * @archs 3510
+ * @param [out] dst Destination vector data register (vector_float) whose lanes are all filled with the broadcast copy
+ * of the single float element read from src.
+ * @param [in,out] src Source UB address holding the float element; the address actually read must be aligned to
+ * sizeof(float) bytes and after the transfer the pointer is advanced by offset * sizeof(float) bytes.
+ * @param [in] offset Post Update step counted in float elements; src grows by offset * sizeof(float) bytes and the
+ * updated address must still satisfy float alignment.
+ */
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_float& dst, __ubuf__ float*& src, int32_t offset);
 
 #endif
 

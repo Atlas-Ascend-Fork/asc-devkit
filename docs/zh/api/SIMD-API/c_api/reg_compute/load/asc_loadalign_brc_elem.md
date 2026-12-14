@@ -1,16 +1,41 @@
 ---
 okftype: reference.api
-description: "将UB中一个元素广播到整个矢量数据寄存器，提供对齐、立即数偏移与地址寄存器偏移三种模式。"
+description: "从UB读取一个元素并广播至矢量数据寄存器，支持无偏移、立即数偏移和地址寄存器偏移。"
 tag:
   - roles: [data_movement]
-  - operations: [load]
-  - traits: [aligned_transfer, datablock_granularity]
+  - operations: [broadcast, load]
+  - traits: [aligned_transfer]
 dependencies:
   - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
     kind: requires
-    condition: "地址寄存器偏移模式需配合 asc_update_addr_reg"
-version: ">=9.2.0"
-version_changes: []
+    condition: "地址寄存器偏移重载需用该接口生成offset。"
+version: ">=9.0.0"
+version_changes:
+  - since: "9.1.0"
+    kind: overload_added
+    scope: "overload:asc_loadalign_brc__Rvi4x2_PUi4x2"
+    scope_basis: resolved
+    note: "新增无偏移重载。直接从src读取一个int4b_t元素，并广播到vector_int4x2_t目的寄存器。"
+  - since: "9.1.0"
+    kind: overload_added
+    scope: "overload:asc_loadalign_brc__Rvi4x2_PUi4x2_i32"
+    scope_basis: resolved
+    note: "新增立即数偏移重载。使用int32_t类型的offset指定相对src的元素偏移，读取该位置的int4b_t元素并广播到vector_int4x2_t目的寄存器。"
+  - since: "9.1.0"
+    kind: overload_added
+    scope: "overload:asc_loadalign_brc__Rvi4x2_PUi4x2_ar"
+    scope_basis: resolved
+    note: "新增地址寄存器偏移重载。使用iter_reg类型的offset指定相对src的元素偏移，读取该位置的int4b_t元素并广播到vector_int4x2_t目的寄存器。"
+  - since: "9.2.0"
+    kind: parameter_changed
+    scope: "param:offset"
+    scope_basis: resolved
+    note: "asc_loadalign_brc的地址寄存器偏移重载将offset类型由iter_reg更名为addr_reg。"
+  - since: "9.2.0"
+    kind: overload_added
+    scope: "section:函数原型"
+    scope_basis: resolved
+    note: "新增asc_loadalign_brc_elem名称，asc_loadalign_brc继续可用。新名称提供与原接口对应的三种输出参数形式，以及无偏移的返回值形式。"
 ---
 # asc_loadalign_brc_elem
 
@@ -49,6 +74,8 @@ version_changes: []
 - **立即数偏移搬入模式**：从相对源起始地址偏移指定距离的位置搬入数据。本接口不会自动更新源地址。
 - **地址寄存器偏移搬入模式**：通过地址寄存器指定相对源起始地址的偏移，常用于Hardware Loop内偏移随循环计数变化的对齐搬入场景。需要与[asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md)配合使用。
 
+`asc_loadalign_brc`与`asc_loadalign_brc_elem`的元素广播搬入功能相同，推荐使用`asc_loadalign_brc_elem`。该接口额外提供了带返回值的无偏移重载`asc_loadalign_brc_elem(src)`，可直接返回保存广播结果的矢量数据寄存器。
+
 **图1** 广播搬入矢量数据寄存器
 
 ![](../../../../figures/capi_loadalign_brc_elem.png)
@@ -66,6 +93,9 @@ __simd_callee__ inline vector_<dtype> asc_loadalign_brc_elem(__ubuf__ <dtype>* s
 // 通过引用参数输出结果。
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_<dtype>& dst,
                                                    __ubuf__ <dtype>* src)
+
+__simd_callee__ inline void asc_loadalign_brc(vector_<dtype>& dst,
+                                              __ubuf__ <dtype>* src)
 ```
 
 #### dtype支持数据类型
@@ -80,6 +110,9 @@ __simd_callee__ inline vector_int8_t asc_loadalign_brc_elem(__ubuf__ int8_t* src
 
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst,
                                                    __ubuf__ int8_t* src)
+
+__simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst,
+                                              __ubuf__ int8_t* src)
 ```
 
 ### 立即数偏移搬入模式
@@ -88,6 +121,10 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst,
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_<dtype>& dst,
                                                    __ubuf__ <dtype>* src,
                                                    int32_t offset)
+
+__simd_callee__ inline void asc_loadalign_brc(vector_<dtype>& dst,
+                                              __ubuf__ <dtype>* src,
+                                              int32_t offset)
 ```
 
 #### dtype支持数据类型
@@ -101,6 +138,10 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_<dtype>& dst,
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_float& dst,
                                                    __ubuf__ float* src,
                                                    int32_t offset)
+
+__simd_callee__ inline void asc_loadalign_brc(vector_float& dst,
+                                              __ubuf__ float* src,
+                                              int32_t offset)
 ```
 
 ### 地址寄存器偏移搬入模式
@@ -109,6 +150,10 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_float& dst,
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_<dtype>& dst,
                                                    __ubuf__ <dtype>* src,
                                                    addr_reg offset)
+
+__simd_callee__ inline void asc_loadalign_brc(vector_<dtype>& dst,
+                                              __ubuf__ <dtype>* src,
+                                              addr_reg offset)
 ```
 
 #### dtype支持数据类型
@@ -122,6 +167,10 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_<dtype>& dst,
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst,
                                                    __ubuf__ half* src,
                                                    addr_reg offset)
+
+__simd_callee__ inline void asc_loadalign_brc(vector_half& dst,
+                                              __ubuf__ half* src,
+                                              addr_reg offset)
 ```
 
 ## 参数说明

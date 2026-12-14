@@ -8,7 +8,7 @@ tag:
 dependencies:
   - path: docs/zh/api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md
     kind: requires
-    condition: "地址寄存器偏移模式需配合 asc_update_addr_reg"
+    condition: "地址寄存器偏移模式需配合asc_update_addr_reg"
 version: ">=9.2.0"
 version_changes: []
 ---
@@ -45,6 +45,8 @@ version_changes: []
 
 从Unified Buffer（UB）中按dtype对齐的起始地址读取一个元素，并将该元素广播到整个矢量数据寄存器。搬运过程中数据格式和内容保持不变。接口采用Post Update模式，搬运完成后自动更新源地址指针。
 
+`asc_loadalign_brc_postupdate`与`asc_loadalign_brc_elem_postupdate`的元素广播搬入和源指针自动更新功能相同，推荐使用`asc_loadalign_brc_elem_postupdate`。
+
 **图1** 广播搬入矢量数据寄存器
 
 ![](../../../../figures/capi_loadalign_brc_elem.png)
@@ -57,6 +59,10 @@ version_changes: []
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(vector_<dtype>& dst,
                                                               __ubuf__ <dtype>*& src,
                                                               int32_t offset)
+
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_<dtype>& dst,
+                                                         __ubuf__ <dtype>*& src,
+                                                         int32_t offset)
 ```
 
 ### dtype支持数据类型
@@ -70,6 +76,10 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(vector_<dtype>& ds
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(vector_int16_t& dst,
                                                               __ubuf__ int16_t*& src,
                                                               int32_t offset)
+
+__simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int16_t& dst,
+                                                         __ubuf__ int16_t*& src,
+                                                         int32_t offset)
 ```
 
 ## 参数说明
