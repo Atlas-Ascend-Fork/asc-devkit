@@ -68,11 +68,11 @@ The details are as follows:
         }
         ```
 
-        The following is the execution result output by the above code during CPU domain debugging. For the paths in the following example, use the actual paths.
+        The following is the execution result output by the above code during CPU domain debugging. For the paths and line numbers in the following example, use the actual paths and line numbers.
 
         ```
-        [ASSERT] $HOME/Ascend/xxxxx/include/ascendc/highlevel_api/lib/matmul/matmul_client.h:268: Assertion `isTransposeB <= B_TYPE::isTrans && "It is not allowed to do B transpose when matmul B transpose is not defined."'
-        [ASSERT] $HOME/Ascend/xxxxx/include/ascendc/highlevel_api/lib/matmul/matmul_client.h:268: Assertion `isTransposeB <= B_TYPE::isTrans && "It is not allowed to do B transpose when matmul B transpose is not defined."'
+        [ASSERT] $HOME/Ascend/xxxxx/asc/include/adv_api/matmul/matmul_client.h:268: Assertion `isTransposeB <= B_TYPE::isTrans && "It is not allowed to do B transpose when matmul B transpose is not defined."'
+        [ASSERT] $HOME/Ascend/xxxxx/asc/include/adv_api/matmul/matmul_client.h:268: Assertion `isTransposeB <= B_TYPE::isTrans && "It is not allowed to do B transpose when matmul B transpose is not defined."'
         ```
 
         The operator in this case has a precision problem, so CPU debugging is used to debug the operator functionality. After the CPU runs, according to the error information indicating that the transpose of cube B is undefined, check the code related to the settings of cube B. It is found that **B\_TYPE::isTrans** is not set when the Matmul object is defined, while the **SetTensorB** API sets **isTransB** to **true**, causing an execution error. Therefore, the root cause of this problem is that the **isTransB** value set by **SetTensorB** does not match **B\_TYPE**.

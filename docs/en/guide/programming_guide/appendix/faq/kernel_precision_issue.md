@@ -21,7 +21,7 @@ Ascend C provides the twin debugging feature, which locates logic issues in the 
     Check the console log for error messages. You can search for the keyword "failed". For example, the error example in the following figure indicates that the error occurs where the **LeakyRelu** API is called in the code.
 
     ```
-    leakyrelu_custom_cpu: /usr/local/Ascend/CANN-7.0/x86_64-linux/tikcpp/tikcfw/interface/kernel_operator_vec_binary_scalar_intf.h:447: void AscendC::LeakyRelu(const AscendC::LocalTensor<T>&, const AscendC::LocalTensor<T>&, const T&, const int32_t&) [with T = float16::Fp16T; int32_t = int]: Assertion `false && "check vlrelu instr failed"' failed
+    leakyrelu_custom_cpu: /usr/local/Ascend/cann/x86_64-linux/asc/include/basic_api/kernel_operator_vec_binary_scalar_intf.h:447: void AscendC::LeakyRelu(const AscendC::LocalTensor<T>&, const AscendC::LocalTensor<T>&, const T&, const int32_t&) [with T = float16::Fp16T; int32_t = int]: Assertion `false && "check vlrelu instr failed"' failed
     ```
 
     The preceding error log generally only helps locate the code line where the error occurs, but cannot identify the specific error. Next, use gdb debugging or printf printing to further pinpoint the error.

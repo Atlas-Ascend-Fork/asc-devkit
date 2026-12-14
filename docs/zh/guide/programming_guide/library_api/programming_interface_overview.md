@@ -22,9 +22,20 @@ Ascend C提供一组类库API，开发者使用标准C++语法和类库API进行
 >    - `${INSTALL_DIR}/asc/include/adv_api`
 >    - `${INSTALL_DIR}/asc/include/tiling`，
 > - Utils API：`${INSTALL_DIR}/asc/include/utils`
+>
 >`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
-> 
-> 使用Ascend C API依赖的库文件说明如下：
+>
+上述路径为CANN 9.2.0及后续版本的推荐对外路径，与NPU架构无关。旧版本或历史工程中常见的等价软链路径见下表；旧路径仅用于兼容，不建议在新代码中使用。
+
+| API类别 | 推荐路径 | 等价历史路径 |
+| --- | --- | --- |
+| 基础API | `${INSTALL_DIR}/asc/include/basic_api` | `${INSTALL_DIR}/asc/include/interface`<br>`${INSTALL_DIR}/aarch64-linux/ascendc/include/basic_api/interface`<br>`${INSTALL_DIR}/compiler/tikcpp/tikcfw/interface`<br>`${INSTALL_DIR}/aarch64-linux/include/ascendc/basic_api/interface` |
+| 高阶API | `${INSTALL_DIR}/asc/include/adv_api` | `${INSTALL_DIR}/aarch64-linux/ascendc/include/highlevel_api/lib`<br>`${INSTALL_DIR}/compiler/tikcpp/tikcfw/lib`<br>`${INSTALL_DIR}/aarch64-linux/include/ascendc/highlevel_api/lib` |
+
+`asc/include/interface`中的大部分头文件是`asc/include/basic_api`中同名头文件的软链接，用于兼容历史包含路径；新代码请优先使用`asc/include/basic_api`。`adv_api`是`highlevel_api/lib`统一后的目录名，二者指向同一类高阶API接口。
+
+>[!NOTE]说明 
+>使用Ascend C API依赖的库文件说明如下：
 >
 > - 语言扩展层C API：不涉及 
 > - 基础API：不涉及
