@@ -47,12 +47,13 @@ SelectorStatus AlltoAllAutoSelector::SelectMultiLevelAlgo(
         return SelectorStatus::NOT_MATCH;
     }
     if (topoInfo->level0Topo == Level0Shape::CLOS) {
-        // 多 server 纯 CLOS（多级）：L0 由多个 CLOS 实例构成（topoInstNum!=1 落到
-        // CalcLevel0TopoShape 的默认 CLOS 兜底），L1 为覆盖全域的跨框 CLOS 实例，
+        // 多 server 纯 CLOS：L0 每框一个 CLOS 实例（多实例时 topoInstNum!=1 落到
+        // CalcLevel0TopoShape 的默认 CLOS 兜底），L1 为覆盖通信域的单个跨框 CLOS 实例，
         // 故 topoLevelNums>1 与 level0Topo==CLOS 并存。
-        // 该形态下每层都覆盖全域，通信只取 netLayer0（与模板一致：SoleMesh 的纯 CLOS 分支
-        // 走 CalcChannelRequestMesh1DOnDie，其 `netLayer != 0 continue` 只取 L0 链路），
-        // 因此选单 kernel 的 SoleMesh 而非 MultiLink（后者按双 die 建两次链，本形态用不上）。
+        // 建链层由模板侧的连通性探测决定（首个能到达全部对端的层，多 server 时为 L1）；
+        // 解析到的层次为两实例（各覆盖半数 rank），L0 上跨框对端无路径。
+        // 通道仍按 DIE1-only 建（单 kernel 全 channel 须同 die），选单 kernel 的 SoleMesh；
+        // MultiLink 按双 die 建两次链，本形态用不上。
         // AICPU 侧同形态走 AicpuAllToAllSoleMesh（本文件 SelectAicpuAlgo 的
         // MESH_1D||CLOS 分支不判层数），两引擎口径一致。
         if (topoInfo->userRankSize > CCU_CLOS_MAX_RANK_SIZE) {

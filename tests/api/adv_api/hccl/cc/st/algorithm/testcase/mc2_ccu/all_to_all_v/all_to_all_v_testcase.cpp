@@ -89,6 +89,24 @@ TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_8Rank_PureClos_Fp32_1KB)
     VerifyScenario(scenario);
 }
 
+// ===== 多 server 纯 CLOS（topoLevelNums=2，建链层由连通性探测取 L1）=====
+// 2 台 server × 4 卡：L0 每台 server 一个 CLOS 实例（跨框对端在 L0 上无路径），
+// L1 单实例覆盖全部 8 rank。模板侧 GetFullMeshNetLayer 探测出建链层为 L1，
+// 再按 DIE1-only 过滤，每对端各一条通道（共 7 条），避开 L0 上 there is no link 报错。
+TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_2Server_4Rank_PureClos_Fp16_64B)
+{
+    CcuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1, 2, 3}}, {{0, 1, 2, 3}}}}, HCCL_DATA_TYPE_FP16, 64);
+    scenario.pureClosTopo = true;
+    VerifyScenario(scenario);
+}
+
+TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_2Server_4Rank_PureClos_Fp32_1KB)
+{
+    CcuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1, 2, 3}}, {{0, 1, 2, 3}}}}, HCCL_DATA_TYPE_FP32, 1024);
+    scenario.pureClosTopo = true;
+    VerifyScenario(scenario);
+}
+
 TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_4Rank_Fp16_64B)
 {
     VerifyScenario(MakeScenario(TopoMeta{{{{0, 1, 2, 3}}}}, HCCL_DATA_TYPE_FP16, 64));

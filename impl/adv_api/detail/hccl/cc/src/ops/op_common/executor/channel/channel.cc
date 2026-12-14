@@ -284,9 +284,57 @@ HcclResult CalcChannelRequestMesh1D(
     return HCCL_SUCCESS;
 }
 
+// 探测「level0 全部对端均有链路」的首个网络层（netLayers 升序，见 CommunicatorImpl::GetNetLayers
+// 返回的 std::set 序）。纯 CLOS 用它决定建链层：单层拓扑命中 layer0（与既有行为一致）；
+// 多 server 时 layer0 每框一个 net instance，跨框对端只在覆盖全域的 layer1 上可达。
+HcclResult GetFullMeshNetLayer(
+    HcclComm comm, const std::vector<std::vector<u32>>& subcommInfo, u32 myRank, u32& fullMeshNetLayer)
+{
+#ifndef AICPU_COMPILE
+    uint32_t* netLayers = nullptr;
+    uint32_t netLayerNum = 0U;
+    CHK_RET(HcclRankGraphGetLayers(comm, &netLayers, &netLayerNum));
+    CHK_PRT_RET(
+        netLayers == nullptr || netLayerNum == 0U, HCCL_ERROR("[GetFullMeshNetLayer] no network layer in rank graph."),
+        HcclResult::HCCL_E_INTERNAL);
+    for (uint32_t layerIdx = 0U; layerIdx < netLayerNum; ++layerIdx) {
+        const u32 netLayer = netLayers[layerIdx];
+        bool allPeersReachable = true;
+        for (u32 rank : subcommInfo[COMM_LEVEL0]) {
+            if (rank == myRank) {
+                continue;
+            }
+            CommLink* linkList = nullptr;
+            u32 listSize = 0U;
+            CHK_RET(HcclRankGraphGetLinks(comm, netLayer, myRank, rank, &linkList, &listSize));
+            if (listSize == 0U) {
+                allPeersReachable = false;
+                break;
+            }
+        }
+        HCCL_INFO(
+            "[GetFullMeshNetLayer] netLayer[%u] allPeersReachable[%d] myRank[%u]", netLayer,
+            static_cast<int>(allPeersReachable), myRank);
+        if (allPeersReachable) {
+            fullMeshNetLayer = netLayer;
+            return HCCL_SUCCESS;
+        }
+    }
+    HCCL_ERROR("[GetFullMeshNetLayer] no net layer reaches all level0 peers, myRank[%u].", myRank);
+    return HcclResult::HCCL_E_INTERNAL;
+#else
+    (void)comm;
+    (void)subcommInfo;
+    (void)myRank;
+    (void)fullMeshNetLayer;
+    return HcclResult::HCCL_E_NOT_SUPPORT;
+#endif
+}
+
 HcclResult CalcChannelRequestMesh1DOnDie(
     HcclComm comm, const OpParam& param, const TopoInfoWithNetLayerDetails* topoInfo,
-    const std::vector<std::vector<u32>>& subcommInfo, std::vector<HcclChannelDesc>& channels, u32 expectedDieId)
+    const std::vector<std::vector<u32>>& subcommInfo, std::vector<HcclChannelDesc>& channels, u32 expectedDieId,
+    u32 targetNetLayer)
 {
 #ifndef AICPU_COMPILE
     (void)param;
@@ -312,9 +360,10 @@ HcclResult CalcChannelRequestMesh1DOnDie(
         std::vector<uint32_t> netLayersVector(netLayers, netLayers + netLayerNum);
 
         for (auto netLayer : netLayersVector) {
-            // die 过滤仅在 NetLayer0 有意义（die 是设备侧端点属性，L0 是设备直连层）；
-            // L1/L2 的链路（如跨 server 出框链路）不经由本 die 的设备端口，不做 die 比较。
-            if (netLayer != 0U) {
+            // 只在 targetNetLayer 上建链：单层纯 CLOS 为 layer0；多 server 分组拓扑下
+            // layer0 每框一个 net instance，跨框对端在该层不可达，targetNetLayer 为覆盖全域的层。
+            // die 过滤仍按 expectedDieId 生效（端点 die 属性对同一物理口的各层一致）。
+            if (netLayer != targetNetLayer) {
                 continue;
             }
             CommLink* linkList = nullptr;

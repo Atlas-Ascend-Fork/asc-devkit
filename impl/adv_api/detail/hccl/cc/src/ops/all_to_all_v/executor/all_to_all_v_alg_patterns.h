@@ -83,10 +83,10 @@ static const TopoPattern kCcuSchedAllToAllSoleMeshPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({0, 16}),
     TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS).SetLevel2UbRtp(Tri::No).SetRankSize({0, 64}),
-    // 多 server 纯 CLOS（多级）：level0Topo==CLOS 且 topoLevelNums==2。每层均覆盖全域，
-    // 模板只取 netLayer0（CalcChannelRequestMesh1DOnDie 的 netLayer!=0 continue）。
+    // 多 server 纯 CLOS：level0Topo==CLOS 且 topoLevelNums==2。L0 每框一个 CLOS 实例，
+    // L1 单实例覆盖通信域；模板按连通性探测取建链层（多 server 时为 L1），仍 DIE1-only 建链。
     // 层数上界 2 与执行器 TopoMatch1D 的 [1,2] 契约、selector 的 >=3 前置拒绝三者同口径。
-    // pcieMix=No 与 selector 该分支的前置拒绝同口径（保持 selector/pattern 差分等价）
+    // pcieMix=No 与 selector 该分支的前置拒绝同口径；dtype 剔 INT8 与 selector int8 门同口径
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::CLOS)
@@ -499,8 +499,8 @@ static const TopoPattern kCcuSchedAllToAllVSoleMeshPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({0, 16}),
     TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS).SetLevel2UbRtp(Tri::No).SetRankSize({0, 64}),
-    // 多 server 纯 CLOS（多级）：level0Topo==CLOS 且 topoLevelNums==2。每层均覆盖全域，
-    // 模板只取 netLayer0（CalcChannelRequestMesh1DOnDie 的 netLayer!=0 continue）。
+    // 多 server 纯 CLOS：level0Topo==CLOS 且 topoLevelNums==2。L0 每框一个 CLOS 实例，
+    // L1 单实例覆盖通信域；模板按连通性探测取建链层（多 server 时为 L1），仍 DIE1-only 建链。
     // 层数上界 2 与执行器 TopoMatch1D 的 [1,2] 契约、selector 的 >=3 前置拒绝三者同口径。
     // pcieMix=No 与 selector 该分支的前置拒绝同口径；dtype 剔 INT8 与 selector int8 门同口径
     TopoPattern()

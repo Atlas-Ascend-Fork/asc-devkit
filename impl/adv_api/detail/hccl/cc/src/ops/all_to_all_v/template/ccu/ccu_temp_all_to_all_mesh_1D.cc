@@ -56,8 +56,12 @@ HcclResult CcuTempAlltoAllMesh1D::CalcRes(
     if (topoInfo->level0Topo == Level0Shape::CLOS) {
         // 大禹纯 CLOS：CCU 单 kernel 全 channel 必须同 die（hcomm CheckChannelsDie），
         // CalcChannelRequestMesh1D 是 die 盲选，双 die 下必炸；固定 DIE1-only 建链。
-        CHK_RET(
-            CalcChannelRequestMesh1DOnDie(comm, param, topoInfo, subCommRanks_, channelDescs, PURE_CLOS_CCU_DIE_ID));
+        // 建链层由连通性探测给出（多 server 时 layer0 每框一个 net instance，跨框对端不可达），
+        // 单层纯 CLOS 命中 layer0，与既有行为一致。
+        u32 fullMeshNetLayer = 0U;
+        CHK_RET(GetFullMeshNetLayer(comm, subCommRanks_, topoInfo->userRank, fullMeshNetLayer));
+        CHK_RET(CalcChannelRequestMesh1DOnDie(
+            comm, param, topoInfo, subCommRanks_, channelDescs, PURE_CLOS_CCU_DIE_ID, fullMeshNetLayer));
     } else {
         CHK_RET(CalcChannelRequestMesh1D(comm, param, topoInfo, subCommRanks_, channelDescs));
     }
