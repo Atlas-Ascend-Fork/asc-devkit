@@ -227,7 +227,20 @@ aclError ProcessCompilationContext::GetSpecializationFlagObject(
     const std::lock_guard<std::mutex> lock(specializationFlagMutex_);
     if (!specializationFlagDirectory_.GetDirectoryPath().empty()) {
         if (configuration != specializationFlagConfiguration_) {
-            ASCENDLOGE("Specialization metadata compiler configuration differs from the first successful compilation");
+            std::ostringstream currentOptions;
+            std::ostringstream expectedOptions;
+            for (const auto& option : targetOptions) {
+                currentOptions << option << ' ';
+            }
+            for (auto option = specializationFlagConfiguration_.begin() + 1;
+                 option != specializationFlagConfiguration_.end(); ++option) {
+                expectedOptions << *option << ' ';
+            }
+            ASCENDLOGE(
+                "Specialization metadata compiler configuration differs from the first successful compilation: "
+                "current_home=%s expected_home=%s current_options=[%s] expected_options=[%s]",
+                ascendHome.c_str(), specializationFlagConfiguration_.front().c_str(), currentOptions.str().c_str(),
+                expectedOptions.str().c_str());
             return ACLRTC_ERROR_COMPILATION;
         }
     } else {

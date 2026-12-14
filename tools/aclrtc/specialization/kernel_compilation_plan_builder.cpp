@@ -467,7 +467,9 @@ aclError KernelCompilationPlanBuilder::BindCompilationCommands(
         plan.compilationCommands.emplace_back(std::move(command));
     }
     if (preprocessedSources != nullptr && preprocessedSourceIndex != preprocessedSources->size()) {
-        ASCENDLOGE("Preprocessed source count does not match formal compilation command count");
+        ASCENDLOGE(
+            "Preprocessed source count %zu does not match formal compilation command count %zu",
+            preprocessedSources->size(), preprocessedSourceIndex);
         return ACLRTC_ERROR_COMPILATION;
     }
     return ACLRTC_SUCCESS;

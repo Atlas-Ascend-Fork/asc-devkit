@@ -360,6 +360,10 @@ TEST_F(KernelCompilationPreparationTest, CompilesPreprocessedInputsWithoutApplyi
                 EXPECT_EQ(arguments[index], "-xcce-cpp-output");
             }
         }
+        const std::vector<PreprocessedCompilationSource> extraSources{{source, preprocessed}, {source, preprocessed}};
+        KernelCompilationPlan mismatchedPlan;
+        EXPECT_EQ(
+            builder.BuildCompilationPlan(prepared, constants, mismatchedPlan, &extraSources), ACLRTC_ERROR_COMPILATION);
     }
 }
 

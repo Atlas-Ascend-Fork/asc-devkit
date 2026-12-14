@@ -555,8 +555,8 @@ bool CheckRegistryLimits(const StagedResources& staged, ResourceSourceType sourc
     const uint64_t currentBytes = bytes;
     if (!TryAddWithinLimit(staged.bytes, MAX_REGISTRY_RESOURCE_SIZE, bytes)) {
         ASCENDLOGE(
-            "Compile resource registry payload limit exceeded: source_type=%s current=%" PRIu64 " incoming=%" PRIu64
-            " limit=%" PRIu64,
+            "Compile resource registry payload limit exceeded: source_type=%s current_bytes=%" PRIu64
+            " incoming_bytes=%" PRIu64 " limit_bytes=%" PRIu64,
             SourceTypeName(sourceType), currentBytes, staged.bytes, MAX_REGISTRY_RESOURCE_SIZE);
         return false;
     }
@@ -602,9 +602,9 @@ ResourceStatus MergeStagedLibrary(const LibrarySpec& spec, StagedResources& inco
         ASCENDLOGW(
             "Skipping compile resource SO because cumulative staged resources exceed the registry limit: "
             "source_type=%s so=%s current_bytes=%" PRIu64 " incoming_bytes=%" PRIu64 " current_files=%" PRIu64
-            " incoming_files=%" PRIu64,
+            " incoming_files=%" PRIu64 " limit_bytes=%" PRIu64 " limit_files=%" PRIu64,
             SourceTypeName(spec.sourceType), spec.path.c_str(), staged.bytes, incoming.bytes, staged.files,
-            incoming.files);
+            incoming.files, MAX_REGISTRY_RESOURCE_SIZE, MAX_REGISTRY_FILE_COUNT);
         return ResourceStatus::InvalidResource;
     }
     staged.resources.merge(incoming.resources);

@@ -18,30 +18,35 @@
 #include <boost/filesystem/path.hpp>
 #include <boost/system/error_code.hpp>
 #include <cstring>
+#include <limits.h>
 #include <unistd.h>
 
 namespace ascendc {
 namespace aclrtc {
 namespace {
-constexpr size_t MAX_REQUEST_STRING_BYTES = 1024U * 1024U;
+constexpr size_t MAX_COMPILER_OPTION_BYTES = 1024U * 1024U;
+constexpr size_t MAX_RESOURCE_ID_BYTES = 64U;
+constexpr size_t MAX_KERNEL_ENTRY_BYTES = 256U;
+constexpr size_t MAX_OUTPUT_PATH_BYTES = PATH_MAX - 1U;
 constexpr size_t MAX_USER_OPTION_COUNT = 4096U;
 constexpr size_t MAX_REQUEST_TEXT_BYTES = 4U * 1024U * 1024U;
 constexpr char SUPER_KERNEL_ENABLE_OPTION[] = "--enable-super-kernel";
 
 bool CopyRequiredBoundedCString(
-    const char* input, const char* inputLocation, std::string& output, size_t& copiedRequestTextByteCount)
+    const char* input, const char* inputLocation, std::string& output, size_t& copiedRequestTextByteCount,
+    size_t maxStringBytes = MAX_COMPILER_OPTION_BYTES)
 {
     if (input == nullptr) {
         ASCENDLOGE("%s must not be null", inputLocation);
         return false;
     }
-    const size_t inputLength = strnlen(input, MAX_REQUEST_STRING_BYTES + 1U);
+    const size_t inputLength = strnlen(input, maxStringBytes + 1U);
     if (inputLength == 0U) {
         ASCENDLOGE("%s must not be empty", inputLocation);
         return false;
     }
-    if (inputLength > MAX_REQUEST_STRING_BYTES) {
-        ASCENDLOGE("%s must be NUL-terminated within %zu bytes", inputLocation, MAX_REQUEST_STRING_BYTES);
+    if (inputLength > maxStringBytes) {
+        ASCENDLOGE("%s must be NUL-terminated and no longer than %zu bytes", inputLocation, maxStringBytes);
         return false;
     }
     if (inputLength > MAX_REQUEST_TEXT_BYTES - copiedRequestTextByteCount) {
@@ -69,26 +74,24 @@ bool FindAsciiControlCharacter(const std::string& text, size_t& controlBytePosit
     return false;
 }
 
-bool ValidateOutputKernelEntryCharacters(const std::string& outputKernelEntry)
+bool ValidateKernelEntryName(const std::string& kernelEntry, const char* fieldName)
 {
-    size_t controlBytePosition = 0U;
-    unsigned char controlByteValue = 0U;
-    if (FindAsciiControlCharacter(outputKernelEntry, controlBytePosition, controlByteValue)) {
-        ASCENDLOGE(
-            "outputKernelEntry contains prohibited control byte 0x%02x at byte %zu",
-            static_cast<unsigned int>(controlByteValue), controlBytePosition);
-        return false;
-    }
-    const size_t commaPosition = outputKernelEntry.find(',');
-    if (commaPosition != std::string::npos) {
-        ASCENDLOGE(
-            "outputKernelEntry contains a comma at byte %zu; commas delimit objcopy section flags", commaPosition);
-        return false;
+    for (size_t bytePosition = 0U; bytePosition < kernelEntry.size(); ++bytePosition) {
+        const unsigned char byteValue = static_cast<unsigned char>(kernelEntry[bytePosition]);
+        const bool isAsciiLetter = (byteValue >= 'A' && byteValue <= 'Z') || (byteValue >= 'a' && byteValue <= 'z');
+        const bool isAsciiDigit = byteValue >= '0' && byteValue <= '9';
+        if (!isAsciiLetter && byteValue != '_' && !(bytePosition != 0U && isAsciiDigit)) {
+            ASCENDLOGE(
+                "%s must start with an English letter or underscore and contain only English letters, digits or "
+                "underscores: invalid byte 0x%02x at byte %zu",
+                fieldName, static_cast<unsigned int>(byteValue), bytePosition);
+            return false;
+        }
     }
     for (const std::string suffix : {"mix_aic", "mix_aiv"}) {
-        if (outputKernelEntry.size() >= suffix.size() &&
-            outputKernelEntry.compare(outputKernelEntry.size() - suffix.size(), suffix.size(), suffix) == 0) {
-            ASCENDLOGE("outputKernelEntry must not end with the reserved MIX suffix '%s'", suffix.c_str());
+        if (kernelEntry.size() >= suffix.size() &&
+            kernelEntry.compare(kernelEntry.size() - suffix.size(), suffix.size(), suffix) == 0) {
+            ASCENDLOGE("%s must not end with the reserved MIX suffix '%s'", fieldName, suffix.c_str());
             return false;
         }
     }
@@ -261,25 +264,30 @@ aclError NormalizeKernelSpecializationRequest(
 
     size_t copiedRequestTextByteCount = 0U;
     NormalizedKernelSpecializationRequest request;
-    if (!CopyRequiredBoundedCString(
-            apiRequest.resourceId, "resourceId", request.resourceId, copiedRequestTextByteCount)) {
+    const bool copiedResourceId = CopyRequiredBoundedCString(
+        apiRequest.resourceId, "resourceId", request.resourceId, copiedRequestTextByteCount, MAX_RESOURCE_ID_BYTES);
+    if (!copiedResourceId) {
         return ACLRTC_ERROR_INVALID_INPUT;
     }
-    if (!CopyRequiredBoundedCString(
-            apiRequest.kernelEntry, "kernelEntry", request.kernelName, copiedRequestTextByteCount)) {
+    const bool copiedKernelEntry = CopyRequiredBoundedCString(
+        apiRequest.kernelEntry, "kernelEntry", request.kernelName, copiedRequestTextByteCount, MAX_KERNEL_ENTRY_BYTES);
+    if (!copiedKernelEntry || !ValidateKernelEntryName(request.kernelName, "kernelEntry")) {
         return ACLRTC_ERROR_INVALID_INPUT;
     }
     if (apiRequest.outputKernelEntry == nullptr || apiRequest.outputKernelEntry[0] == '\0') {
         request.outputKernelName = request.kernelName;
     } else if (
         !CopyRequiredBoundedCString(
-            apiRequest.outputKernelEntry, "outputKernelEntry", request.outputKernelName, copiedRequestTextByteCount) ||
-        !ValidateOutputKernelEntryCharacters(request.outputKernelName)) {
+            apiRequest.outputKernelEntry, "outputKernelEntry", request.outputKernelName, copiedRequestTextByteCount,
+            MAX_KERNEL_ENTRY_BYTES) ||
+        !ValidateKernelEntryName(request.outputKernelName, "outputKernelEntry")) {
         return ACLRTC_ERROR_INVALID_INPUT;
     }
 
     std::string copiedOutputElfPath;
-    if (!CopyRequiredBoundedCString(outputElfPath, "outPath", copiedOutputElfPath, copiedRequestTextByteCount)) {
+    const bool copiedOutputPath = CopyRequiredBoundedCString(
+        outputElfPath, "outPath", copiedOutputElfPath, copiedRequestTextByteCount, MAX_OUTPUT_PATH_BYTES);
+    if (!copiedOutputPath) {
         return ACLRTC_ERROR_INVALID_INPUT;
     }
     boost::system::error_code outputPathError;
@@ -289,6 +297,11 @@ aclError NormalizeKernelSpecializationRequest(
         ASCENDLOGE(
             "Failed to resolve outPath '%s' against the current working directory: error=%d message=%s",
             copiedOutputElfPath.c_str(), outputPathError.value(), outputPathError.message().c_str());
+        return ACLRTC_ERROR_INVALID_INPUT;
+    }
+    if (normalizedOutputElfPath.native().size() > MAX_OUTPUT_PATH_BYTES) {
+        ASCENDLOGE(
+            "Absolute outPath must not exceed %zu bytes: %s", MAX_OUTPUT_PATH_BYTES, normalizedOutputElfPath.c_str());
         return ACLRTC_ERROR_INVALID_INPUT;
     }
     request.outputElfPath = normalizedOutputElfPath;

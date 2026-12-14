@@ -388,8 +388,8 @@ void KernelCompilationDiskCache::CleanCacheIfOverLimit(uint64_t maximumSizeBytes
             totalSize -= std::min(totalSize, entry.size);
         }
         ASCENDLOGI(
-            "Cleaned kernel compilation disk cache: directory=%s estimated_size=%llu target=%llu "
-            "estimated_freed=%llu removed_entries=%llu failed_entries=%llu target_reached=%d",
+            "Cleaned kernel compilation disk cache: directory=%s estimated_size_bytes=%llu target_bytes=%llu "
+            "estimated_freed_bytes=%llu removed_entries=%llu failed_entries=%llu target_reached=%d",
             directory_.c_str(), static_cast<unsigned long long>(totalSize), static_cast<unsigned long long>(targetSize),
             static_cast<unsigned long long>(initialSize - totalSize), static_cast<unsigned long long>(removedEntries),
             static_cast<unsigned long long>(failedEntries), static_cast<int>(totalSize <= targetSize));

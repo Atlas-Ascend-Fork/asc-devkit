@@ -32,10 +32,14 @@ typedef int aclError;
 typedef void* aclrtcProg;
 
 typedef struct aclrtcKernelSpecRequest {
+    // Resource identifier from the Manifest, currently generated as 64 bytes.
     const char* resourceId;
+    // Original Manifest kernel entry, 1-256 characters: starts with an English letter or underscore,
+    // contains only English letters, digits or underscores, and does not end with mix_aic/mix_aiv.
     const char* kernelEntry;
     // Kernel symbol in the output ELF/so. NULL or an empty string keeps kernelEntry.
     // An explicit name must not contain commas or ASCII control characters, or end with mix_aic/mix_aiv.
+    // An explicit name must follow the same length and naming rules as kernelEntry.
     const char* outputKernelEntry;
 
     uint64_t argsCount;
@@ -144,7 +148,8 @@ ACLRTC_API aclError aclrtcGetCompileLog(aclrtcProg prog, char* log);
  *                    the output kernel symbol; NULL or an empty string keeps kernelEntry.
  *                    An explicit outputKernelEntry must not contain commas or ASCII control characters.
  * @param[in] outPath Output path for the linked kernel ELF. A relative path is resolved against the current
- *                    working directory when this function is called.
+ *                    working directory when this function is called. Both the supplied path and the normalized
+ *                    absolute path must be 1-4095 bytes, excluding the terminating NUL.
  * @return aclError: ACL_SUCCESS or ACL_ERROR_RTC_XXX
  */
 ACLRTC_API aclError aclrtcKernelSpecialization(const aclrtcKernelSpecRequest* request, const char* outPath);

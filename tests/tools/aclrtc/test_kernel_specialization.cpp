@@ -105,32 +105,121 @@ TEST(KernelSpecializationRequestTest, NormalizesOptionalOutputKernelNameAndOwnsI
     EXPECT_EQ(normalized.outputKernelName, "specialized_add");
 
     for (const char* name :
-         {"specialized.add=$1", "specialized_mix_aic_extra", "specialized_mix_aiv_extra", "specialized"}) {
+         {"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_0123456789", "_specialized",
+          "specialized_mix_aic_extra", "specialized_mix_aiv_extra", "specialized"}) {
         SCOPED_TRACE(name);
-        request.outputKernelEntry = name;
-        ASSERT_EQ(ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, "kernel.elf", normalized), 0);
-        EXPECT_EQ(normalized.outputKernelName, name);
+        for (const bool isOutputName : {false, true}) {
+            request = CreateValidRequest();
+            if (isOutputName) {
+                request.outputKernelEntry = name;
+            } else {
+                request.kernelEntry = name;
+            }
+            ASSERT_EQ(ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, "kernel.elf", normalized), 0);
+            EXPECT_EQ(isOutputName ? normalized.outputKernelName : normalized.kernelName, name);
+        }
     }
 }
 
-TEST(KernelSpecializationRequestTest, RejectsInvalidOutputKernelNames)
+TEST(KernelSpecializationRequestTest, EnforcesKernelEntryLengthBoundaries)
+{
+    ascendc::aclrtc::NormalizedKernelSpecializationRequest normalized;
+    for (const auto field : {&aclrtcKernelSpecRequest::kernelEntry, &aclrtcKernelSpecRequest::outputKernelEntry}) {
+        for (const size_t length : {1U, 256U, 257U}) {
+            SCOPED_TRACE(length);
+            auto request = CreateValidRequest();
+            const std::string name(length, 'a');
+            request.*field = name.c_str();
+            const auto result =
+                ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, "kernel.elf", normalized);
+            EXPECT_EQ(result, length <= 256U ? 0 : ACL_ERROR_RTC_INVALID_INPUT);
+            if (result == 0) {
+                EXPECT_EQ(normalized.outputKernelName, name);
+            }
+        }
+    }
+}
+
+TEST(KernelSpecializationRequestTest, EnforcesResourceIdLengthBoundaries)
 {
     auto request = CreateValidRequest();
     ascendc::aclrtc::NormalizedKernelSpecializationRequest normalized;
-    normalized.outputKernelName = "unchanged";
-    std::vector<std::string> invalidNames{
-        "specialized,alloc",   "specialized,badflag", "mix_aic",           "mix_aiv", "specialized_mix_aic",
-        "specialized_mix_aiv", "specializedmix_aic",  "specializedmix_aiv"};
-    for (unsigned char control : {0x01, 0x09, 0x0a, 0x1f, 0x7f}) {
-        invalidNames.emplace_back("specialized" + std::string(1, static_cast<char>(control)) + "add");
+    for (const size_t length : {1U, 64U}) {
+        const std::string resourceId(length, 'r');
+        request.resourceId = resourceId.c_str();
+        ASSERT_EQ(ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, "kernel.elf", normalized), 0);
+        EXPECT_EQ(normalized.resourceId, resourceId);
     }
-    for (const auto& name : invalidNames) {
+    const std::string resourceId(65U, 'r');
+    request.resourceId = resourceId.c_str();
+    normalized.resourceId = "unchanged";
+    EXPECT_EQ(
+        ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, "kernel.elf", normalized),
+        ACL_ERROR_RTC_INVALID_INPUT);
+    EXPECT_EQ(normalized.resourceId, "unchanged");
+}
+
+TEST(KernelSpecializationRequestTest, EnforcesOutputPathLengthBoundaries)
+{
+    const auto request = CreateValidRequest();
+    ascendc::aclrtc::NormalizedKernelSpecializationRequest normalized;
+    for (const size_t length : {1U, 4095U}) {
+        std::string path(length, 'a');
+        for (size_t index = 0U; index + 1U < path.size(); index += 2U) {
+            path[index] = '/';
+        }
+        ASSERT_EQ(ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, path.c_str(), normalized), 0);
+        EXPECT_EQ(normalized.outputElfPath, boost::filesystem::absolute(path));
+    }
+    const std::string path(4096U, 'a');
+    normalized.outputElfPath = "unchanged";
+    EXPECT_EQ(
+        ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, path.c_str(), normalized),
+        ACL_ERROR_RTC_INVALID_INPUT);
+    EXPECT_EQ(normalized.outputElfPath, "unchanged");
+}
+
+TEST(KernelSpecializationRequestTest, RejectsRelativeOutputPathThatExceedsLimitAfterNormalization)
+{
+    const auto request = CreateValidRequest();
+    std::string relativePath;
+    while (relativePath.size() + 2U < 4095U) {
+        relativePath += "a/";
+    }
+    relativePath += 'a';
+    ASSERT_EQ(relativePath.size(), 4095U);
+    ASSERT_GT(boost::filesystem::absolute(relativePath).native().size(), 4095U);
+    ascendc::aclrtc::NormalizedKernelSpecializationRequest normalized;
+    normalized.outputElfPath = "unchanged";
+    EXPECT_EQ(
+        ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, relativePath.c_str(), normalized),
+        ACL_ERROR_RTC_INVALID_INPUT);
+    EXPECT_EQ(normalized.outputElfPath, "unchanged");
+}
+
+TEST(KernelSpecializationRequestTest, RejectsInvalidKernelEntryNames)
+{
+    auto request = CreateValidRequest();
+    ascendc::aclrtc::NormalizedKernelSpecializationRequest normalized;
+    for (const char* name :
+         {"1specialized", "specialized add", "specialized,alloc", "specialized\nadd", u8"specialized_\u4e2d", "mix_aic",
+          "specialized_mix_aiv"}) {
         SCOPED_TRACE(name);
-        request.outputKernelEntry = name.c_str();
-        EXPECT_EQ(
-            ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, "kernel.elf", normalized),
-            ACL_ERROR_RTC_INVALID_INPUT);
-        EXPECT_EQ(normalized.outputKernelName, "unchanged");
+        for (const bool isOutputName : {false, true}) {
+            request = CreateValidRequest();
+            if (isOutputName) {
+                request.outputKernelEntry = name;
+            } else {
+                request.kernelEntry = name;
+            }
+            normalized.kernelName = "unchanged";
+            normalized.outputKernelName = "unchanged";
+            EXPECT_EQ(
+                ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, "kernel.elf", normalized),
+                ACL_ERROR_RTC_INVALID_INPUT);
+            EXPECT_EQ(normalized.kernelName, "unchanged");
+            EXPECT_EQ(normalized.outputKernelName, "unchanged");
+        }
     }
 }
 

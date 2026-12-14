@@ -43,7 +43,7 @@ aclError aclrtcKernelSpecialization(const aclrtcKernelSpecRequest *request, cons
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
 | request | 输入 | Kernel常量化编译请求，不能为空。各成员的配置要求请参见[表2](#table-aclrtc-kernel-spec-request)。 |
-| outPath | 输入 | 特化Kernel ELF的输出文件路径，不能为空指针或空字符串。 |
+| outPath | 输入 | 特化Kernel ELF的输出文件路径，不能为空指针或空字符串。传入路径及转换、规范化后的绝对路径均须为1～4095字节。 |
 
 ### aclrtcKernelSpecRequest
 
@@ -53,9 +53,9 @@ aclError aclrtcKernelSpecialization(const aclrtcKernelSpecRequest *request, cons
 
 | 参数名 | 描述 |
 | :--- | :--- |
-| resourceId | 常量化编译资源标识，取资源Manifest中的`resource_id`，须精确匹配，不能为空指针或空字符串。Manifest为构建算子包时生成的常量化编译资源清单，获取方式请参见[生成Kernel Spec常量化编译资源](../../../guide/programming_guide/advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#kernel-spec)。 |
-| kernelEntry | 待常量化Kernel的原始入口名称，取资源Manifest中的`kernel_name`，须精确匹配。不能为空指针或空字符串。 |
-| outputKernelEntry | 可选参数，指出编译产物中的Kernel入口名称。传入`nullptr`或空字符串时，沿用`kernelEntry`。指定名称不得包含逗号或ASCII控制字符，且不能以`mix_aic`或`mix_aiv`结尾。 |
+| resourceId | 常量化编译资源标识，取资源Manifest中的`resource_id`，须精确匹配，不能为空指针或空字符串。当前默认生成64字节。Manifest为构建算子包时生成的常量化编译资源清单，获取方式请参见[生成Kernel Spec常量化编译资源](../../../guide/programming_guide/advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#kernel-spec)。 |
+| kernelEntry | 待常量化Kernel的原始入口名称，取资源Manifest中的`kernel_name`，须精确匹配。不能为空指针或空字符串，长度为1～256字节。以英文字母或下划线开头，后续仅包含英文字母、数字或下划线，且不能以`mix_aic`或`mix_aiv`结尾。 |
+| outputKernelEntry | 可选参数，指出编译产物中的Kernel入口名称。传入`nullptr`或空字符串时，沿用`kernelEntry`。显式指定非空名称时，名称长度为1～256字节，以英文字母或下划线开头，后续仅包含英文字母、数字或下划线，且不能以`mix_aic`或`mix_aiv`结尾。 |
 | argsCount | `argsAddr`的元素个数，包含用`nullptr`占位的元素。每个待常量化参数的下标均须小于此值。 |
 | argsAddr | 数据地址数组，按`kernelEntry`指定的核函数（Kernel）的参数顺序填写，下标从0开始。对Manifest指定的待常量化参数，填写其实际数据在Host上的地址；其余位置可填`nullptr`。 |
 | argsBytes | 数据长度数组，单位为字节，顺序与`argsAddr`一致。待常量化参数在Manifest中的`arg_type`为`struct`（默认值）时，填写实际数据长度，且须大于0；为`pointer`时，长度由Manifest指定。若所有待常量化参数的`arg_type`均为`pointer`，本参数可传入`nullptr`。 |
@@ -76,7 +76,7 @@ aclError为int类型变量，详细说明请参考[RTC错误码](RTC_error_code.
 - 调用前须确保`resourceId`对应的常量化编译资源已注册且可被运行时发现，`kernelEntry`在该资源中存在，参数数据类型及布局与该资源的常量参数声明一致。
 - `request`及其引用的字符串、数组和参数数据须在本次同步调用期间保持有效且不可修改。调用返回后可释放请求数组和常量参数缓冲区，接口不会替调用方释放这些内存。
 - 待常量化参数的Host缓冲区可读长度须不小于接口读取的数据长度。
-- `resourceId`、`kernelEntry`、`outPath`及各编译选项均须为空字符结尾的字符串；指定`outputKernelEntry`时，该字段也须为空字符结尾的字符串。每个字符串内容长度不超过1MiB，全部字符串内容的累计长度不超过4MiB，长度均不计结尾空字符。
+- `resourceId`、`kernelEntry`、`outPath`及各编译选项均须为空字符结尾的字符串。`kernelEntry`长度为1～256字节；`outPath`及转换、规范化后的绝对路径长度均为1～4095字节，路径实际可用长度还受文件系统和原子发布临时文件名长度限制。显式指定非空`outputKernelEntry`时，该字段也须为空字符结尾的字符串，内容长度为1～256字节。`kernelEntry`及显式指定的`outputKernelEntry`均须满足表2中的字符和保留后缀约束。每个编译选项字符串内容长度不超过1MiB，全部字符串内容的累计长度不超过4MiB，长度均不计结尾空字符。
 - 每个编译选项字符串作为一个完整参数传递，不按空格拆分。
 - 调用期间，调用方不应读取或替换outPath指定的输出文件。
 - 编译资源须在调用前通过[CMake接口](../../../guide/programming_guide/advanced_programming/aclnn_operator_development/appendix/cmake_function_reference.md#npu_op_package)配置并在算子包构建时生成。本接口仅使用该资源进行常量化编译，并输出生成的ELF文件。
