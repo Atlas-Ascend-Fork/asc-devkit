@@ -358,7 +358,7 @@ void TopoModel::GetEndpointDesc(
 {
     // 仅支持hostdpu使用，暂时仅支持layer1的出框的通信对端查询
     if (layer != NetLayerL1) {
-        printf("[ERROR][GetEndpointDesc] not support for layer[%u]\n", layer);
+        printf("[ERROR][GetEndpointDesc] layer[%u] is not supported\n", layer);
         return;
     }
 

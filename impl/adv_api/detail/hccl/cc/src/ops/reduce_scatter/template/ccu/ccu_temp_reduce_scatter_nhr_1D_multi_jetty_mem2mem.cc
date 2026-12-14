@@ -215,7 +215,7 @@ HcclResult CcuTempReduceScatterNhrMultiJettyMem2Mem1D::GetStepInfo(u32 step, NHR
     for (u32 i = 0; i < nSlices; i++) {
         stepInfo.txSliceIdxs.push_back(txSliceIdx); // 虚拟id
         stepInfo.rxSliceIdxs.push_back(rxSliceIdx);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CcuTempReduceScatterNhrMultiJettyMem2Mem1D][GetStepInfo] i[%u] txSliceIdx[%u] rxSliceIdx[%u]", i,
             txSliceIdx, rxSliceIdx);
         txSliceIdx = (txSliceIdx + templateRankSize_ - deltaSliceIndex) % templateRankSize_;

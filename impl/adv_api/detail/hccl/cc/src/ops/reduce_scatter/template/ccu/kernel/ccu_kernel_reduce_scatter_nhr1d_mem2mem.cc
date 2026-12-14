@@ -86,8 +86,9 @@ HcclResult CcuKernelReduceScatterNHR1DMem2Mem::InitResources()
 
     output_ = CreateVariable();
     for (uint32_t channelIdx = 0; channelIdx < localSize_; channelIdx++) {
-        HCCL_INFO(
-            "[CcuKernelReduceScatterNHR1DMem2Mem] mySubCommRankId[%u], channelId[%u]", mySubCommRankId_, channelIdx);
+        HCCL_DEBUG(
+            "[CcuKernelReduceScatterNHR1DMem2Mem] mySubCommRankId[%llu], channelId[%u]",
+            static_cast<unsigned long long>(mySubCommRankId_), channelIdx);
 
         CcuRep::Variable inputVar, tokenVar;
         CHK_RET(CreateVariable(channels_[channelIdx], INPUT_XN_ID, &inputVar));

@@ -48,7 +48,7 @@ HcclResult CcuKernelReduceScatterMesh1DMem2Mem::InitResource()
 {
     uint16_t channelIdx = 0;
     if (channels_.size() == 0) {
-        HCCL_ERROR("[CcuKernelReduceScatterMesh1DMem2Mem] channels is empty!");
+        HCCL_ERROR("[CcuKernelReduceScatterMesh1DMem2Mem] channels are empty");
         return HcclResult::HCCL_E_INTERNAL;
     }
 

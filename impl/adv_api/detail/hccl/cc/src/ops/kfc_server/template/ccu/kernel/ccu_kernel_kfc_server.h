@@ -64,9 +64,10 @@ public:
           token_(token)
     {
         HCCL_DEBUG(
-            "[CcuTaskArgKfcServer] xnAddr: %lu, ckeAddr: %lu, dieNum: %lu, "
-            "missionNum: %lu, missionIndex: %lu, token: %lu",
-            xnAddr_, ckeAddr_, dieNum_, missionNum_, missionIndex_, token_);
+            "[CcuTaskArgKfcServer] xnAddr: 0x%llx, ckeAddr: 0x%llx, dieNum: %lu, "
+            "missionNum: %lu, missionIndex: %lu",
+            static_cast<unsigned long long>(xnAddr_), static_cast<unsigned long long>(ckeAddr_), dieNum_, missionNum_,
+            missionIndex_);
     }
 
     uint64_t xnAddr_;       // HBM上的算子执行参数首地址

@@ -98,7 +98,7 @@ HcclResult CcuTempReduceScatterMesh2Die::PartitionChannels(
                 "valid range [0, %u).",
                 mySubCommRank_, remoteRank, dieId, DIE_NUM),
             HCCL_E_INTERNAL);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CcuTempReduceScatterMesh2Die][CalcRes] Rank[%d] channel to remoteRank[%d], insert to "
             "channels(dieId[%u]).",
             mySubCommRank_, channel.remoteRank, dieId);
@@ -112,9 +112,10 @@ HcclResult CcuTempReduceScatterMesh2Die::PartitionChannels(
     CHK_PRT_RET(
         minChannels + 1 != maxChannels,
         HCCL_ERROR(
-            "[CcuTempReduceScatterMesh2Die][CalcRes] Rank[%d], Unexpected channels size, "
-            "die0 channels[%zu], die1 channels[%zu].",
-            mySubCommRank_, channels_[0].size(), channels_[1].size()),
+            "[CcuTempReduceScatterMesh2Die][CalcRes] Rank[%d], unexpected channels size between dies, "
+            "die0Channels[%zu], die1Channels[%zu], minChannels[%u], maxChannels[%u] (expect maxChannels == "
+            "minChannels + 1)",
+            mySubCommRank_, channels_[0].size(), channels_[1].size(), minChannels, maxChannels),
         HcclResult::HCCL_E_PARA);
     return HcclResult::HCCL_SUCCESS;
 }
@@ -135,7 +136,7 @@ HcclResult CcuTempReduceScatterMesh2Die::KernelRun(
     uint64_t offsetSliceSize = templateDataParams.sliceSize;
     HCCL_INFO(
         "[CcuTempReduceScatterMesh2Die] inputAddr[%llu], outputAddr[%llu], scratchAddr0[%llu], "
-        "sliceSize[%llu], inputSliceStride[%llu]",
+        "sliceSize[%llu](B), inputSliceStride[%llu](B)",
         inputAddr, outputAddr, scratchAddr, sliceSize, inputSliceStride);
 
     // 前流同步

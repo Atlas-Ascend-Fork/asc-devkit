@@ -68,7 +68,9 @@ std::vector<uint64_t> CalGoSize(uint64_t size, const LoopGroupConfig& config, Cc
         p = config.memSlice;
     }
 
-    HCCL_INFO("Ccu Slice Split: m = %lu, n = %lu, p = %lu", m, n, p);
+    HCCL_DEBUG(
+        "[CcuKernelAlgBase][CalGoSize] slice split, m[%llu], n[%llu], p[%llu]", static_cast<unsigned long long>(m),
+        static_cast<unsigned long long>(n), static_cast<unsigned long long>(p));
 
     uint64_t offset = config.memSlice * config.loopCount * m;
     uint64_t loopIterNum = m;
@@ -90,9 +92,9 @@ std::vector<uint64_t> CalGoSize(uint64_t size, const LoopGroupConfig& config, Cc
         tailSize = p;
     }
 
-    HCCL_INFO(
-        "[CalGoSize] offset = %lu, loopIterNum = %lu, loopExtendNum = %lu, tailSize = %lu", offset, loopIterNum,
-        loopExtendNum, tailSize);
+    HCCL_DEBUG(
+        "[CcuKernelAlgBase][CalGoSize] offset[%lu], loopIterNum[%lu], loopExtendNum[%lu], tailSize[%lu]", offset,
+        loopIterNum, loopExtendNum, tailSize);
 
     return {offset, loopIterNum, loopExtendNum, tailSize};
 }

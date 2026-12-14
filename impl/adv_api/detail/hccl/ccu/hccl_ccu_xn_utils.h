@@ -94,7 +94,7 @@ __aicore__ inline void AssembleHcclMsgExtForCCU(
     for (uint32_t i = 0U; i < ccuParam.rankNum; ++i) {
         uint64_t sendSize = allToAllVParam->sendCounts[i] * dataSize;
         KERNEL_LOG(
-            KERNEL_INFO,
+            KERNEL_DEBUG,
             "ApiClient A2AV rank:%u, sendCounts:%llu, sdispls:%llu, recvCounts:%llu, rdispls:%llu, sendSizeBytes:%llu",
             i, (unsigned long long)allToAllVParam->sendCounts[i], (unsigned long long)allToAllVParam->sdispls[i],
             (unsigned long long)allToAllVParam->recvCounts[i], (unsigned long long)allToAllVParam->rdispls[i],
@@ -106,7 +106,7 @@ __aicore__ inline void AssembleHcclMsgExtForCCU(
         ccuMsgExt[i].recvOffset =
             allToAllVParam->rdispls[i] * dataSize + (allToAllVParam->recvCounts[i] * dataSize) * ccuParam.repeatIndex;
         KERNEL_LOG(
-            KERNEL_INFO,
+            KERNEL_DEBUG,
             "ApiClient ccuMsgExt rankIndex:%u, tailSize:%llu, loopNum:%llu, sendOffset:%llu, "
             "recvOffset:%llu",
             i, (unsigned long long)ccuMsgExt[i].tailSize, (unsigned long long)ccuMsgExt[i].loopNum,
@@ -139,8 +139,10 @@ __aicore__ inline uint64_t GetParallelParameters(
                ((totalLoopNum & V2_TOTAL_LOOP_NUM_MASK) << V2_TOTAL_LOOP_NUM_SHIFT);
     }
     KERNEL_LOG(
-        KERNEL_ERROR, "ApiClient GetParallelParameters invalid CCU protocol version:%d",
-        static_cast<uint32_t>(ccuVersion));
+        KERNEL_ERROR,
+        "ApiClient GetParallelParameters invalid CCU protocol version[%u], expected CCU_V1[%u] or CCU_V2[%u]",
+        static_cast<uint32_t>(ccuVersion), static_cast<uint32_t>(CcuProtocolVersion::CCU_V1),
+        static_cast<uint32_t>(CcuProtocolVersion::CCU_V2));
     return 0U;
 }
 

@@ -63,7 +63,7 @@ static CcuResult InitResource(AllToAllVMesh1DMultiJettyContext& ctx)
     uint32_t channelIdx = 0;
 
     if (ctx.channelCount == 0) {
-        HCCL_ERROR("[CcuAllToAllVMesh1DMultiJetty] channels is empty!");
+        HCCL_ERROR("[CcuAllToAllVMesh1DMultiJetty] channels are empty");
         return CcuResult::CCU_E_INTERNAL;
     }
     HCCL_INFO("[CcuAllToAllVMesh1DMultiJetty] channels.size: [%u]", ctx.channelCount);

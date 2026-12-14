@@ -58,7 +58,11 @@ HcclResult InheritKfcServerKernelArg(
         kfcArg->algArg = baseArg->algArg;
         CHK_PRT_RET(
             kfcArg->algSubType != KFC_PARALLEL_ALL_GATHER_SUB_TYPE || !kfcArg->algArg,
-            HCCL_ERROR("[ParallelAllGather] missing algorithm arguments"), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[ParallelAllGather] missing algorithm arguments, algSubType[%u] (expect %u), algArg[%s]",
+                static_cast<uint32_t>(kfcArg->algSubType), static_cast<uint32_t>(KFC_PARALLEL_ALL_GATHER_SUB_TYPE),
+                kfcArg->algArg != nullptr ? "non-null" : "null"),
+            HCCL_E_PARA);
     }
 
     const bool isAllGather =
@@ -262,8 +266,9 @@ HcclResult CcuTempKfcServer::CalcRes(
         CHK_PRT_RET(
             trailingCount == 0U,
             HCCL_ERROR(
-                "[CcuTempKfcServer::CalcRes] SoleNHR dyn-mission expects at least one source kernel, got [%zu]",
-                resourceRequest.ccuKernelInfos.size()),
+                "[CcuTempKfcServer::CalcRes] SoleNHR dyn-mission expects at least one source kernel, "
+                "kernelFuncName[%s], trailingKernelNum[%u] (expect >= 1), totalKernelNum[%zu]",
+                dynMissionKernelName, trailingCount, resourceRequest.ccuKernelInfos.size()),
             HCCL_E_PARA);
         soleNhr2DieMissionNum = std::min(trailingCount, KFC_MAX_MISSION_NUM);
     }
@@ -337,7 +342,7 @@ HcclResult CcuTempKfcServer::CalcRes(
                 resourceRequest.ccuKernelInfos[kernelIndex].kernelFuncName, missionIndex);
             return HCCL_E_NOT_SUPPORT;
         }
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CcuTempKfcServer::CalcRes] mission[%u] inheriting kernelargs from[%s]", missionIndex,
             resourceRequest.ccuKernelInfos[kernelIndex].kernelFuncName);
         CHK_RET(InheritKfcServerKernelArg(
@@ -360,7 +365,12 @@ HcclResult BuildKfcServer(
     CHK_PRT_RET(
         param.isMultiTiling &&
             (resRequest.ccuKernelInfos.empty() || resCtxHost->kfcServerArgs.size() < KFC_SERVER_ARG_NUM),
-        HCCL_ERROR("Invalid multi-tiling KFC resource request."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "Invalid multi-tiling KFC resource request, isMultiTiling[%u], ccuKernelInfoNum[%zu], "
+            "kfcServerArgNum[%zu], requiredKfcServerArgNum[%u]",
+            static_cast<uint32_t>(param.isMultiTiling), resRequest.ccuKernelInfos.size(),
+            resCtxHost->kfcServerArgs.size(), KFC_SERVER_ARG_NUM),
+        HCCL_E_PARA);
     CcuKernelInfo server{};
     CHK_SAFETY_FUNC_RET(strcpy_s(server.kernelFuncName, sizeof(server.kernelFuncName), "CcuKernelKfcServer"));
     if (GetCcuVersion() == CcuVersion::CCU_V1) {
@@ -374,10 +384,17 @@ HcclResult BuildKfcServer(
     for (const auto& source : resRequest.ccuKernelInfos) {
         CHK_PRT_RET(
             source.kernelArg == nullptr || std::strcmp(source.kernelFuncName, "CcuKernelKfcServer") != 0,
-            HCCL_ERROR("Invalid multi-tiling KFC source kernel."), HCCL_E_PARA);
+            HCCL_ERROR(
+                "Invalid multi-tiling KFC source kernel, isKernelArgNull[%u], kernelFuncName[%s], expected[%s]",
+                static_cast<uint32_t>(source.kernelArg == nullptr), source.kernelFuncName, "CcuKernelKfcServer"),
+            HCCL_E_PARA);
         CHK_PRT_RET(
             param.isMultiTiling && source.dieId != server.dieId,
-            HCCL_ERROR("Multi-tiling KFC requires all tilings on the same die."), HCCL_E_NOT_SUPPORT);
+            HCCL_ERROR(
+                "Multi-tiling KFC requires all tilings on the same die, sourceDieId[%u], serverDieId[%u] "
+                "(expect equal)",
+                source.dieId, server.dieId),
+            HCCL_E_NOT_SUPPORT);
         auto* sourceArg = static_cast<CcuKernelArgKfcServer*>(source.kernelArg);
         auto& tilingArgs = param.isMultiTiling ? arg->tilingArgs : sourceArg->tilingArgs;
         tilingArgs.push_back(std::make_shared<CcuKernelArgKfcServer>(*sourceArg));

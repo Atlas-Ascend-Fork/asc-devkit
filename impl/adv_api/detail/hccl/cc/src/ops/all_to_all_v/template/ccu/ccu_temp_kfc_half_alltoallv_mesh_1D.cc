@@ -93,7 +93,7 @@ HcclResult CcuTempKfcHalfAlltoAllVMesh1D::CalcRes(
     resourceRequest.ccuKernelInfos.push_back(kernelInfo1);
 
     HCCL_RUN_INFO(
-        "[CcuTempKfcHalfAlltoAllVMesh1D::CalcRes] localWinAddr[0x%llx], cclBufferSize[%llu]",
+        "[CcuTempKfcHalfAlltoAllVMesh1D::CalcRes] localWinAddr[0x%llx], cclBufferSize[%llu](B)",
         static_cast<unsigned long long>(kernelInfo.localWinAddr), static_cast<unsigned long long>(cclBufferSize));
     HCCL_DEBUG(
         "[CcuTempKfcHalfAlltoAllVMesh1D::CalcRes] channelDescs.size()=%llu, dimsize=%llu, ccuKernelInfos.size()=%llu",

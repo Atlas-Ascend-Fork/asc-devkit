@@ -92,7 +92,7 @@ HcclResult CcuTempReduceScatterMeshMem2Mem1D2Die::CalcRes(
             templateRankSize_, subRankGroup[dieId].size(), isReduceToOuput, myRank_, param, subRankGroup[dieId],
             subCommRanks_);
         HCCL_INFO(
-            "[CcuTempReduceScatterMeshMem2Mem1D2Die]gRankSize[%d], rankSize[%d], myRank[%d], isReduceToOuput[%d]",
+            "[CcuTempReduceScatterMeshMem2Mem1D2Die] gRankSize[%d], rankSize[%zu], myRank[%d], isReduceToOuput[%d]",
             templateRankSize_, subRankGroup[dieId].size(), myRank_, isReduceToOuput);
         kernelInfo.channels = channelDescsVec[dieId];
         resourceRequest.ccuKernelInfos.push_back(kernelInfo);

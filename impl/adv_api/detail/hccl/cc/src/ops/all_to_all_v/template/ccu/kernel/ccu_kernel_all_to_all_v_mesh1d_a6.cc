@@ -282,7 +282,7 @@ static CcuResult InitResource(AlltoAllVMesh1DContext& ctx)
     HCCL_INFO("[CcuKernelAlltoAllVMesh1D] InitResource enter.");
     uint32_t channelIdx = 0;
     if (ctx.channelCount == 0) {
-        HCCL_ERROR("[CcuKernelAlltoAllVMesh1D] channels is empty!");
+        HCCL_ERROR("[CcuKernelAlltoAllVMesh1D] channels are empty");
         return CcuResult::CCU_E_INTERNAL;
     }
 

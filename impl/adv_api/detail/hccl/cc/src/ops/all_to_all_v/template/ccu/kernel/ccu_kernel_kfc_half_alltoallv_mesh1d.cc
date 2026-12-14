@@ -63,7 +63,8 @@ static CcuResult InitResource(KfcHalfAlltoAllVMesh1DContext& ctx)
 {
     if (ctx.rankSize == 0 || ctx.rankId >= ctx.rankSize || ctx.channelCount + 1 != ctx.rankSize) {
         HCCL_ERROR(
-            "[CcuKfcHalfAlltoAllVMesh1D] invalid rank/channel, rankSize[%u], rankId[%u], channelCount[%u]",
+            "[CcuKfcHalfAlltoAllVMesh1D] invalid rank/channel, rankSize[%u], rankId[%u], channelCount[%u] "
+            "(expect rankId < rankSize and channelCount == rankSize - 1)",
             ctx.rankSize, ctx.rankId, ctx.channelCount);
         return CcuResult::CCU_E_INTERNAL;
     }

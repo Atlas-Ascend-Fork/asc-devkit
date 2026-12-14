@@ -53,7 +53,7 @@ aclError aclrtFreeHost(void* hostPtr)
 aclError aclrtMallocHost(void** hostPtr, size_t size)
 {
     if (hostPtr == nullptr || size == 0) {
-        HCCL_ERROR("[aclrtMallocHost] invalid input hostPtr or size");
+        HCCL_ERROR("[aclrtMallocHost] invalid input hostPtr[%p], size[%zu]", hostPtr, size);
         return ACL_ERROR_INVALID_PARAM;
     }
 
@@ -80,7 +80,7 @@ aclError aclrtMalloc(void** devPtr, size_t size, aclrtMemMallocPolicy policy)
 
 aclError aclrtStreamGetId(aclrtStream stream, int32_t* streamId_)
 {
-    HCCL_WARNING("[%s] not support.", __func__);
+    HCCL_WARNING("[%s] is not supported", __func__);
     return ACL_SUCCESS;
 }
 
@@ -94,12 +94,14 @@ aclError aclrtMemcpy(void* dst, size_t destMax, const void* src, size_t count, a
         return ACL_ERROR_INTERNAL_ERROR;
     }
     if (dst == nullptr || src == nullptr) {
-        HCCL_ERROR("[aclrtMemcpy] invalid input dst or src");
+        HCCL_ERROR("[aclrtMemcpy] invalid input dst[%p], src[%p]", dst, src);
         return ACL_ERROR_INVALID_PARAM;
     }
 
     if (count == 0 || destMax < count) {
-        HCCL_ERROR("[aclrtMemcpy] invalid input count[%llu] or destMax[%llu]", count, destMax);
+        HCCL_ERROR(
+            "[aclrtMemcpy] invalid input count[%zu] or destMax[%zu] (expect count > 0 and destMax >= count)", count,
+            destMax);
         return ACL_ERROR_INVALID_PARAM;
     }
 
@@ -110,7 +112,9 @@ aclError aclrtMemcpy(void* dst, size_t destMax, const void* src, size_t count, a
 aclError aclrtMemset(void* devPtr, size_t maxCount, int32_t value, size_t count)
 {
     if (devPtr == nullptr || count > maxCount) {
-        HCCL_ERROR("[aclrtMemset] invalid input param.");
+        HCCL_ERROR(
+            "[aclrtMemset] invalid input param, devPtr[%p], count[%zu], maxCount[%zu], value[%d]", devPtr, count,
+            maxCount, value);
         return ACL_ERROR_INVALID_PARAM;
     }
 
@@ -149,13 +153,13 @@ aclError aclrtGetDevice(int32_t* device)
 
 rtError_t rtStreamGetCaptureInfo(rtStream_t stm, rtStreamCaptureStatus* status, rtModel_t* captureMdl)
 {
-    HCCL_WARNING("[%s] not support.", __func__);
+    HCCL_WARNING("[%s] is not supported", __func__);
     return RT_ERROR_NONE;
 }
 
 aclError aclrtGetDevicesTopo(uint32_t devId, uint32_t otherDevId, uint64_t* value)
 {
-    HCCL_WARNING("[%s] not support.", __func__);
+    HCCL_WARNING("[%s] is not supported", __func__);
     return ACL_SUCCESS;
 }
 
@@ -187,14 +191,14 @@ aclError aclrtSetDevice(int32_t deviceId)
 
 aclError aclrtBinaryUnLoad(aclrtBinHandle binHandle)
 {
-    HCCL_WARNING("[%s] not support.", __func__);
+    HCCL_WARNING("[%s] is not supported", __func__);
     return ACL_SUCCESS;
 }
 
 aclError aclrtBinaryGetFunction(const aclrtBinHandle binHandle, const char* kernelName, aclrtFuncHandle* funcHandle)
 {
     // AICPU模式直掉kernel函数, 不使用funcHandle, 桩函数直接返回成功
-    HCCL_WARNING("[%s] not support.", __func__);
+    HCCL_WARNING("[%s] is not supported", __func__);
     return ACL_SUCCESS;
 }
 
@@ -228,7 +232,9 @@ aclError aclrtKernelArgsInit(aclrtFuncHandle funcHandle, aclrtArgsHandle* argsHa
 aclError aclrtKernelArgsAppend(aclrtArgsHandle argsHandle, void* param, size_t paramSize, aclrtParamHandle* paramHandle)
 {
     if (argsHandle == nullptr || param == nullptr || paramSize == 0) {
-        HCCL_ERROR("[aclrtKernelArgsAppend] invalid input param");
+        HCCL_ERROR(
+            "[aclrtKernelArgsAppend] invalid input param, argsHandle[%p], param[%p], paramSize[%zu]", argsHandle, param,
+            paramSize);
         return ACL_ERROR_INVALID_PARAM;
     }
 

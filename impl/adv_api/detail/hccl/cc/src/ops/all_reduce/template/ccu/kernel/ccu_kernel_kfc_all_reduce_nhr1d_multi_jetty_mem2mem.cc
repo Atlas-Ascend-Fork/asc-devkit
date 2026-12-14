@@ -64,9 +64,12 @@ CcuResult InitResource(KfcAllReduceNhrMultiLinkContext& ctx)
     if (ctx.channelCount == 0U || ctx.rankSize == 0U || ctx.rankId >= ctx.rankSize || ctx.rank2ChannelIdx == nullptr ||
         ctx.stepInfoVector == nullptr || ctx.jettyNum == 0U || ctx.jettyNum > AR_ML_EVENT_BIT_BUDGET) {
         HCCL_ERROR(
-            "[CcuKernelKfcAllReduceNHR1DMultiJettyMem2Mem] invalid resource, rankSize[%u], rankId[%u], channels[%u], "
-            "jetty[%u]",
-            ctx.rankSize, ctx.rankId, ctx.channelCount, ctx.jettyNum);
+            "[CcuKernelKfcAllReduceNHR1DMultiJettyMem2Mem] invalid resource, rankSize[%u], rankId[%u], "
+            "channelCount[%u], rank2ChannelIdx[%s], rank2ChannelIdxSize[%zu], stepInfoVector[%s], "
+            "jettyNum[%u] (valid range [1, %u])",
+            ctx.rankSize, ctx.rankId, ctx.channelCount, ctx.rank2ChannelIdx == nullptr ? "null" : "valid",
+            ctx.rank2ChannelIdx == nullptr ? static_cast<size_t>(0) : ctx.rank2ChannelIdx->size(),
+            ctx.stepInfoVector == nullptr ? "null" : "valid", ctx.jettyNum, AR_ML_EVENT_BIT_BUDGET);
         return CCU_E_INTERNAL;
     }
     // 本 rank 的 output/token 占用 [rankId] 槽（dispatch 传参/ctx.token），

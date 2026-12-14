@@ -67,7 +67,7 @@ HcclResult SimCommunicator::GetDefaultCommConfig(HcclCommConfig& commConfig, con
     commConfig.hcclDeterministic = 1024; // GetExternalInputHcclDeterministicV2();
     auto ret = strncpy_s(commConfig.hcclCommName, ROOTINFO_INDENTIFIER_MAX_LENGTH, commName.c_str(), commName.size());
     if (ret != EOK) {
-        HCCL_ERROR("[%s] str copy fail. return %d", __func__, ret);
+        HCCL_ERROR("[%s] string copy failed, ret[%d]", __func__, ret);
         return HCCL_E_INTERNAL;
     }
     commConfig.hcclOpExpansionMode = 0;

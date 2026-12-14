@@ -91,24 +91,42 @@ HcclResult SimChannel::ResExchange(std::shared_ptr<SimChannel> reverseChannel)
     CHK_PTR_NULL(reverseChannel);
 
     CHK_PRT_RET(
-        this->GetCommId() != reverseChannel->GetCommId(), HCCL_ERROR("[SimChannel::%s] commId not match", __func__),
+        this->GetCommId() != reverseChannel->GetCommId(),
+        HCCL_ERROR(
+            "[SimChannel::%s] commId not match, local[%s], remote[%s]", __func__, this->GetCommId().c_str(),
+            reverseChannel->GetCommId().c_str()),
         HCCL_E_PARA);
     CHK_PRT_RET(
-        this->GetTag() != reverseChannel->GetTag(), HCCL_ERROR("[SimChannel::%s] tag not match", __func__),
+        this->GetTag() != reverseChannel->GetTag(),
+        HCCL_ERROR(
+            "[SimChannel::%s] tag not match, local[%s], remote[%s]", __func__, this->GetTag().c_str(),
+            reverseChannel->GetTag().c_str()),
         HCCL_E_PARA);
     CHK_PRT_RET(
-        this->GetEngine() != reverseChannel->GetEngine(), HCCL_ERROR("[SimChannel::%s] engine not match", __func__),
+        this->GetEngine() != reverseChannel->GetEngine(),
+        HCCL_ERROR(
+            "[SimChannel::%s] engine not match, local[%d], remote[%d]", __func__, this->GetEngine(),
+            reverseChannel->GetEngine()),
         HCCL_E_PARA);
     CHK_PRT_RET(
         this->GetProtocol() != reverseChannel->GetProtocol(),
-        HCCL_ERROR("[SimChannel::%s] protocol not match", __func__), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[SimChannel::%s] protocol not match, local[%d], remote[%d]", __func__, this->GetProtocol(),
+            reverseChannel->GetProtocol()),
+        HCCL_E_PARA);
 
     CHK_PRT_RET(
         this->GetLocRankId() != reverseChannel->GetRmtRankId(),
-        HCCL_ERROR("[SimChannel::%s] rankId not match", __func__), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[SimChannel::%s] rankId not match, localRankId[%u], remoteRankId[%u]", __func__, this->GetLocRankId(),
+            reverseChannel->GetRmtRankId()),
+        HCCL_E_PARA);
     CHK_PRT_RET(
         this->GetRmtRankId() != reverseChannel->GetLocRankId(),
-        HCCL_ERROR("[SimChannel::%s] rankId not match", __func__), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[SimChannel::%s] rankId not match, localRmtRankId[%u], remoteLocRankId[%u]", __func__,
+            this->GetRmtRankId(), reverseChannel->GetLocRankId()),
+        HCCL_E_PARA);
 
     rmtMem_ = reverseChannel->GetLocMem();
 

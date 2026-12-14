@@ -121,7 +121,8 @@ HcclResult CcuAlgTemplateBase::ReverseChannelPerDieIfNeed(
 {
     if (channelsPerDie.size() <= 1) {
         HCCL_ERROR(
-            "[ReverseChannelPerDieIfNeed] channelsPerDie.size() = [%u], there's no channel on both dies",
+            "[CcuAlgTemplateBase][ReverseChannelPerDieIfNeed] channelsPerDieNum[%zu] is not greater than 1, "
+            "there's no channel on both dies",
             channelsPerDie.size());
         return HCCL_E_PTR;
     }
@@ -138,7 +139,7 @@ HcclResult CcuAlgTemplateBase::ReverseChannelPerDieIfNeed(
         // 2个die出框端口数不同，将端口数多的channel放在前面
         std::swap(channelsPerDie[0], channelsPerDie[1]);
     }
-    HCCL_INFO("portNum0 = %lld,portNum1 = %lld", portNum0, portNum1);
+    HCCL_INFO("[CcuAlgTemplateBase][ReverseChannelPerDieIfNeed] portNum0[%u], portNum1[%u]", portNum0, portNum1);
     return HCCL_SUCCESS;
 }
 
@@ -178,9 +179,9 @@ HcclResult CcuAlgTemplateBase::GetDieInfoFromChannelDescs(
             }
         } else {
             HCCL_ERROR(
-                "[CcuAlgTemplateBase::GetDieNumFromChannelDescs] get channelDescs failed: there are [%u] links to rank "
-                "[%u]",
-                channels.size(), rmtRankId);
+                "[CcuAlgTemplateBase::GetDieInfoFromChannelDescs] failed to get channelDescs, links to rank[%u] is "
+                "[%zu] (expect 1 or 2)",
+                rmtRankId, channels.size());
             return HcclResult::HCCL_E_INTERNAL;
         }
     }
@@ -250,7 +251,11 @@ HcclResult CcuAlgTemplateBase::GetToken(const BuffInfo& buffinfo, uint64_t& toke
             PointerToAddr(buffinfo.hcclBuff.addr), static_cast<uint64_t>(buffinfo.hcclBuff.size));
         return HCCL_SUCCESS;
     }
-    HCCL_WARNING("[GetToken] inputMem, outputMem and hcclBuff are all null");
+    HCCL_ERROR(
+        "[CcuAlgTemplateBase::GetToken] inputPtr, outputPtr and hcclBuff.addr are all null, "
+        "inputSize[%llu](B), outputSize[%llu](B), hcclBuffSize[%llu](B)",
+        static_cast<unsigned long long>(buffinfo.inputSize), static_cast<unsigned long long>(buffinfo.outputSize),
+        static_cast<unsigned long long>(buffinfo.hcclBuff.size));
     return HCCL_E_PTR;
 }
 

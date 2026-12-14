@@ -34,7 +34,7 @@ void CommDomain::Init(const TopoMeta& topoMeta)
         SerId serId = 0;
         for (const auto& server : superPod) {
             for (const auto& phyId : server) {
-                HCCL_INFO("[CommDomain::Init] rankId[%u] -> npuPos[%u, %u, %u]", rankId, podId, serId, phyId);
+                HCCL_DEBUG("[CommDomain::Init] rankId[%u] -> npuPos[%u, %u, %u]", rankId, podId, serId, phyId);
                 rankId2Pos_[rankId] = NpuPos{podId, serId, phyId};
                 rankId++;
             }

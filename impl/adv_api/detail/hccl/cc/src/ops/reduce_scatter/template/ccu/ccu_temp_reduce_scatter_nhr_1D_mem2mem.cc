@@ -227,12 +227,16 @@ HcclResult CcuTempReduceScatterNHR1DMem2Mem::KernelRun(
     uint64_t outputRepeatStride = templateDataParams.outputRepeatStride;
     uint64_t repeatNumVar = UINT64_MAX - repeatNum;
     HCCL_INFO(
-        "[CcuTempReduceScatterNHR1DMem2Mem] dimSize[%llu], die0Size[%llu] bytes, die1Size[%llu] bytes, "
-        "die0LastSliceSize[%llu] bytes, die1LastSliceSize[%llu] bytes, inputAddr[%llu], outputAddr[%llu], "
-        "repeatNum[%llu], inputSliceStride[%llu] bytes, outputSliceStride[%llu] bytes, "
-        "inputRepeatStride[%llu] bytes, outputRepeatStride[%llu] bytes",
-        static_cast<unsigned long long>(templateRankSize_), die0Size, die1Size, die0LastSliceSize, die1LastSliceSize,
-        inputAddr, outputAddr, repeatNum, inputSliceStride, outputSliceStride, inputRepeatStride, outputRepeatStride);
+        "[CcuTempReduceScatterNHR1DMem2Mem] dimSize[%llu](B), die0Size[%llu](B), die1Size[%llu](B), "
+        "die0LastSliceSize[%llu](B), die1LastSliceSize[%llu](B), inputAddr[%llu], outputAddr[%llu], "
+        "repeatNum[%llu], inputSliceStride[%llu](B), outputSliceStride[%llu](B), "
+        "inputRepeatStride[%llu](B), outputRepeatStride[%llu](B)",
+        static_cast<unsigned long long>(templateRankSize_), static_cast<unsigned long long>(die0Size),
+        static_cast<unsigned long long>(die1Size), static_cast<unsigned long long>(die0LastSliceSize),
+        static_cast<unsigned long long>(die1LastSliceSize), static_cast<unsigned long long>(inputAddr),
+        static_cast<unsigned long long>(outputAddr), static_cast<unsigned long long>(repeatNum),
+        static_cast<unsigned long long>(inputSliceStride), static_cast<unsigned long long>(outputSliceStride),
+        static_cast<unsigned long long>(inputRepeatStride), static_cast<unsigned long long>(outputRepeatStride));
 
     // 前流同步
     if (kernelNum > 1) {
@@ -305,7 +309,7 @@ HcclResult CcuTempReduceScatterNHR1DMem2Mem::GetStepInfo(u32 step, NHRStepInfo& 
     for (u32 i = 0; i < nSlices; i++) {
         stepInfo.txSliceIdxs.push_back(txSliceIdx);
         stepInfo.rxSliceIdxs.push_back(rxSliceIdx);
-        HCCL_INFO("[ReduceScatterNHR1D][GetStepInfo] i[%u] txSliceIdx[%u] rxSliceIdx[%u]", i, txSliceIdx, rxSliceIdx);
+        HCCL_DEBUG("[ReduceScatterNHR1D][GetStepInfo] i[%u] txSliceIdx[%u] rxSliceIdx[%u]", i, txSliceIdx, rxSliceIdx);
         txSliceIdx = (txSliceIdx + templateRankSize_ - deltaSliceIndex) % templateRankSize_;
         rxSliceIdx = (rxSliceIdx + templateRankSize_ - deltaSliceIndex) % templateRankSize_;
     }

@@ -26,7 +26,8 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, conf
 {
     ASCENDC_HCCL_API_ASSERT(
         op >= HCCL_REDUCE_SUM && op < HCCL_REDUCE_RESERVED, { return INVALID_HANDLE_ID; },
-        "Call AllReduce failed, param HcclReduceOp is %d, invalid.", static_cast<int32_t>(op));
+        "Call AllReduce failed, invalid reduceOp[%d], valid range [%d, %d]", static_cast<int32_t>(op),
+        static_cast<int32_t>(HCCL_REDUCE_SUM), static_cast<int32_t>(HCCL_REDUCE_RESERVED) - 1);
 
     return CommonPrepareImpl<commit>(
         {HcclCMDType::HCCL_CMD_ALLREDUCE, sendBuf, recvBuf, count, dataType, dataType, op, 0, repeat});
@@ -50,7 +51,8 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, conf
 {
     ASCENDC_HCCL_API_ASSERT(
         op >= HCCL_REDUCE_SUM && op < HCCL_REDUCE_RESERVED, { return INVALID_HANDLE_ID; },
-        "Call ReduceScatter failed, param HcclReduceOp is %d, invalid.", static_cast<int32_t>(op));
+        "Call ReduceScatter failed, invalid reduceOp[%d], valid range [%d, %d]", static_cast<int32_t>(op),
+        static_cast<int32_t>(HCCL_REDUCE_SUM), static_cast<int32_t>(HCCL_REDUCE_RESERVED) - 1);
     return CommonPrepareImpl<commit>(
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, sendBuf, recvBuf, recvCount, dataType, dataType, op, strideCount,
          repeat});
@@ -155,14 +157,16 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::I
     }
     const uint64_t msgAddr = workspaceAddr + alignPadding;
     KERNEL_LOG(
-        KERNEL_INFO, "ApiClient InitInner msgAddr:0x%llx, workSpaceSize:0x%llx",
+        KERNEL_INFO, "ApiClient InitInner msgAddr[0x%llx], workSpaceSize[%llu](B)",
         static_cast<unsigned long long>(msgAddr), static_cast<unsigned long long>(workspaceSize));
 
     uint64_t xnAddr = newCcuFlag_ ? hcclNewContext_->xnAddr : reinterpret_cast<uint64_t>(hcclContext_->xnOffset);
     uint64_t ckeAddr = newCcuFlag_ ? hcclNewContext_->ckeAddr : reinterpret_cast<uint64_t>(hcclContext_->ckeOffset);
 #ifndef ASCENDC_CPU_DEBUG
     ASCENDC_ASSERT((reinterpret_cast<uintptr_t>(xnAddr) % ALIGN_64_BYTE == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "xnAddr is not 64-byte aligned!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "ApiClient InitInner xnAddr[0x%llx] is not 64-byte aligned",
+            static_cast<unsigned long long>(xnAddr));
     });
 #endif
 
@@ -229,7 +233,11 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::I
                 ccuProtocolVersion_ = CcuProtocolVersion::CCU_V2;
             } else {
                 ccuProtocolVersion_ = CcuProtocolVersion::INVALID;
-                KERNEL_LOG(KERNEL_ERROR, "ApiClient InitV2 invalid CCU devType:%d", tilingInner->devType);
+                KERNEL_LOG(
+                    KERNEL_ERROR,
+                    "ApiClient InitV2 invalid CCU devType[%d], expected HCCL_CCU_DEV_TYPE_A5[%d] or "
+                    "HCCL_CCU_DEV_TYPE_A6[%d]",
+                    static_cast<int>(tilingInner->devType), HCCL_CCU_DEV_TYPE_A5, HCCL_CCU_DEV_TYPE_A6);
             }
         }
     } else if (context != nullptr) {
@@ -377,7 +385,7 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         if (msgQueueIsAvailable_[globalCurResId_] == false) {
             break;
         }
-        KERNEL_LOG(KERNEL_INFO, "ApiClient do ccu prepare repeatIdx = %d, globalCurResId_ = %d.", i, globalCurResId_);
+        KERNEL_LOG(KERNEL_DEBUG, "ApiClient do ccu prepare repeatIdx[%u], globalCurResId[%u]", i, globalCurResId_);
 
         ccuParam_.repeatIndex = i;
         ccuParam_.alltoallvCnt = globalCurResId_;
@@ -475,12 +483,15 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, conf
     const bool invalidPrepareParam =
         (dataTypeSize == 0U) || (commonPrepareParam.count > CCU_MAX_COMM_DATA / dataTypeSize);
     ascendc_assert(
-        !invalidPrepareParam, "Call Prepare failed, param dataType is %d or data size exceeds %llu.",
-        static_cast<int32_t>(commonPrepareParam.dataType), static_cast<unsigned long long>(CCU_MAX_COMM_DATA));
+        !invalidPrepareParam, "Call Prepare failed, dataType[%d], dataTypeSize[%llu](B), count[%llu], maxCount[%llu]",
+        static_cast<int32_t>(commonPrepareParam.dataType), static_cast<unsigned long long>(dataTypeSize),
+        static_cast<unsigned long long>(commonPrepareParam.count),
+        static_cast<unsigned long long>(dataTypeSize == 0U ? 0U : CCU_MAX_COMM_DATA / dataTypeSize));
 
     const bool invalidHandleId = (handleId >= HCCL_MAX_HANDLE_ID);
     ascendc_assert(
-        !invalidHandleId, "Call Prepare failed, Prepare interface call num is expected less than HCCL_MAX_HANDLE_ID.");
+        !invalidHandleId, "Call Prepare failed, handleId[%u] is out of range, maxHandleNum[%u]", handleId,
+        HCCL_MAX_HANDLE_ID);
 
     // Return early for invalid type, oversized payload, or handle overflow.
     if (unlikely(invalidPrepareParam || invalidHandleId)) {
@@ -537,8 +548,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     uint8_t resourceId, HcclHandle handleId)
 {
     ASCENDC_HCCL_API_ASSERT(
-        resourceId >= 0 && resourceId < CCU_MAX_MSG_NUM, { return; }, "ApiClient CcuSendMsg resourceId %d is invalid.",
-        resourceId);
+        resourceId >= 0 && resourceId < CCU_MAX_MSG_NUM, { return; },
+        "ApiClient CcuSendMsg resourceId[%d] is invalid, valid range [0, %d]", resourceId, CCU_MAX_MSG_NUM - 1);
     GM_ADDR xnAddr = newCcuFlag_ ? reinterpret_cast<GM_ADDR>(hcclNewContext_->xnAddr) : hcclContext_->xnOffset;
     ccuMsg_.xnAddr = xnAddr + static_cast<uint64_t>(resourceId) * CCU_MSG_XN_NUM * CCU_XN_DATA_SIZE;
     for (int i = 0; i < ccuUsedXnNum_; i++) {
@@ -673,7 +684,9 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         "Call Commit failed, please ensure Hccl::Init func has been called successfully already!");
 
     if (unlikely(handleId >= HCCL_MAX_HANDLE_ID || handleId <= INVALID_HANDLE_ID)) {
-        KERNEL_LOG(KERNEL_ERROR, "Call Commit failed, handleId[%u] is invalid.", handleId);
+        KERNEL_LOG(
+            KERNEL_ERROR, "ApiClient Commit failed, handleId[%u] is invalid, valid range [0, %u]", handleId,
+            HCCL_MAX_HANDLE_ID - 1U);
         return;
     }
 
@@ -695,20 +708,25 @@ __aicore__ inline int32_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>
         isInited_, { return HCCL_FAILED; },
         "Call Wait failed, please ensure Hccl::Init func has been called successfully already!");
     if (unlikely(handleId >= HCCL_MAX_HANDLE_ID || handleId <= INVALID_HANDLE_ID)) {
-        KERNEL_LOG(KERNEL_ERROR, "Call Wait failed, handleId[%u] is invalid.", handleId);
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Call Wait failed, handleId[%u] is invalid, valid range [0, %u], must be less than curHandleId[%u]",
+            handleId, HCCL_MAX_HANDLE_ID - 1U, curHandleId_);
         return HCCL_FAILED;
     }
     ASCENDC_HCCL_API_ASSERT(
         handleId < curHandleId_, { return HCCL_FAILED; },
-        "Call Wait failed,  handleId = %u is invalid please call Prepare Interface before Wait.", handleId);
+        "Call Wait failed, handleId[%u] is invalid, curHandleId[%u], please call Prepare Interface before Wait",
+        handleId, curHandleId_);
     ASCENDC_HCCL_API_ASSERT(
-        handleCommitCnt_[handleId] > 0, { return HCCL_FAILED; }, "Call Wait failed,  commitCnt [%u] is invalid.",
+        handleCommitCnt_[handleId] > 0, { return HCCL_FAILED; },
+        "Call Wait failed, handleId[%u], commitCnt[%u] is invalid, expected greater than 0", handleId,
         handleCommitCnt_[handleId]);
 
     if (unlikely(handleNeedCommitCnt_[handleId] <= 0)) {
         KERNEL_LOG(
-            KERNEL_ERROR, "Call Wait failed, handleNeedCommitCnt_[%u] = %u is invalid.", handleId,
-            handleNeedCommitCnt_[handleId]);
+            KERNEL_ERROR, "Call Wait failed, handleId[%u], handleNeedCommitCnt[%u] is invalid, expected greater than 0",
+            handleId, handleNeedCommitCnt_[handleId]);
         return HCCL_FAILED;
     }
     uint8_t reqId = handleReqId_[handleId] + handleFinishCnt_[handleId];

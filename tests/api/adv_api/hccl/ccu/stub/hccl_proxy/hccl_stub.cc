@@ -159,7 +159,7 @@ HcclResult HcclGetCommName(HcclComm commHandle, char* commName)
     s32 ret = strncpy_s(
         commName, ROOTINFO_INDENTIFIER_MAX_LENGTH, simComm->GetIdentifier().c_str(), simComm->GetIdentifier().size());
     if (ret != EOK) {
-        HCCL_ERROR("[%s] str copy fail. return %d", __func__, ret);
+        HCCL_ERROR("[%s] string copy failed, ret[%d]", __func__, ret);
         return HCCL_E_INTERNAL;
     }
     return HCCL_SUCCESS;

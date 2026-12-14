@@ -40,8 +40,8 @@ static CcuResult InitPeerOnlyResource(KfcReduceScatterMesh1DMem2MemPeerOnlyConte
 {
     if (ctx.rankSize != 2U || ctx.rankId >= ctx.rankSize || ctx.channelCount != 1U) {
         HCCL_ERROR(
-            "[CcuSchedReduceScatterSoleMeshPeerOnly] requires TP2 and one peer channel, rankSize[%u], "
-            "rankId[%u], channelCount[%u].",
+            "[CcuSchedReduceScatterSoleMeshPeerOnly] requires TP2 and one peer channel, rankSize[%u] (expect 2), "
+            "rankId[%u] (expect < rankSize), channelCount[%u] (expect 1)",
             ctx.rankSize, ctx.rankId, ctx.channelCount);
         return CcuResult::CCU_E_INTERNAL;
     }

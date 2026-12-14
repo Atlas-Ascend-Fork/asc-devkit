@@ -54,7 +54,7 @@ CcuKernelReduceScatterNhrMutilJettyMem2Mem1D::CcuKernelReduceScatterNhrMutilJett
 HcclResult CcuKernelReduceScatterNhrMutilJettyMem2Mem1D::InitResource()
 {
     if (channels_.size() == 0) {
-        HCCL_ERROR("[CcuKernelReduceScatterNhrMutilJettyMem2Mem1D] channels is empty!");
+        HCCL_ERROR("[CcuKernelReduceScatterNhrMutilJettyMem2Mem1D] channels are empty");
         return HcclResult::HCCL_E_INTERNAL;
     }
     output_ = CreateVariable();             // 0
@@ -238,7 +238,7 @@ HcclResult CcuKernelReduceScatterNhrMutilJettyMem2Mem1D::DoRepeatReduceScatterNH
         localSrc_.addr = input_[myRankIdx_];
         localSrc_.addr += inputSliceOffset[sendSliceIdx];
         CHK_RET(DoRepeatSendRecvSlices(nhrStepInfo.toRank, localSrc_, remoteDst_));
-        HCCL_INFO("[CcuKernelReduceScatterNhrMutilJettyMem2Mem1D] DoRepeatSendRecvSlices success");
+        HCCL_DEBUG("[CcuKernelReduceScatterNhrMutilJettyMem2Mem1D] DoRepeatSendRecvSlices success");
     }
     // 写完后告知对端，做尾同步
     // 告诉toRank数据写完了

@@ -53,10 +53,14 @@ struct KfcAllGatherNhrContext : CcuKernelCtxBase {
 CcuResult InitResource(KfcAllGatherNhrContext& ctx)
 {
     if (ctx.rankSize == 0U || ctx.rankId >= ctx.rankSize || ctx.channelCount == 0U || ctx.rank2ChannelIdx == nullptr ||
-        ctx.rank2ChannelIdx->size() != ctx.channelCount || ctx.jettyNum == 0U || ctx.jettyNum > 16U) {
+        ctx.rank2ChannelIdx->size() != ctx.channelCount || ctx.jettyNum == 0U ||
+        ctx.jettyNum > NHR_MJ_EVENT_BIT_BUDGET) {
         HCCL_ERROR(
-            "[CcuKfcAllGatherNHR] invalid resource, rankSize[%u], rankId[%u], channels[%u], jetty[%u]", ctx.rankSize,
-            ctx.rankId, ctx.channelCount, ctx.jettyNum);
+            "[CcuKfcAllGatherNHR] invalid resource, rankSize[%u], rankId[%u], channelCount[%u], "
+            "rank2ChannelIdx[%s], rank2ChannelIdxSize[%zu], jettyNum[%u] (valid range [1, %u])",
+            ctx.rankSize, ctx.rankId, ctx.channelCount, ctx.rank2ChannelIdx == nullptr ? "null" : "valid",
+            ctx.rank2ChannelIdx == nullptr ? static_cast<size_t>(0) : ctx.rank2ChannelIdx->size(), ctx.jettyNum,
+            NHR_MJ_EVENT_BIT_BUDGET);
         return CCU_E_INTERNAL;
     }
     ctx.output.resize(ctx.channelCount + 1U);

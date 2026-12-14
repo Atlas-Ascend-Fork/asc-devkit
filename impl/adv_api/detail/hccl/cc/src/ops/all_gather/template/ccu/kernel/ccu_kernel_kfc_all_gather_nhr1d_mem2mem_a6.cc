@@ -58,8 +58,11 @@ CcuResult InitResource(KfcAllGatherNhr1DContext& ctx)
     if (ctx.rankSize == 0U || ctx.rankId >= ctx.rankSize || ctx.channelCount == 0U || ctx.rank2ChannelIdx == nullptr ||
         ctx.rank2ChannelIdx->size() != ctx.channelCount || ctx.stepInfoVector == nullptr) {
         HCCL_ERROR(
-            "[CcuKernelKfcAllGatherNHR1DMem2Mem] invalid resource, rankSize[%u], rankId[%u], channels[%u]",
-            ctx.rankSize, ctx.rankId, ctx.channelCount);
+            "[CcuKernelKfcAllGatherNHR1DMem2MemA6] invalid resource, rankSize[%u], rankId[%u], channelCount[%u], "
+            "rank2ChannelIdx[%s], rank2ChannelIdxSize[%zu], stepInfoVector[%s] (expect rankId < rankSize)",
+            ctx.rankSize, ctx.rankId, ctx.channelCount, ctx.rank2ChannelIdx == nullptr ? "null" : "valid",
+            ctx.rank2ChannelIdx == nullptr ? static_cast<size_t>(0) : ctx.rank2ChannelIdx->size(),
+            ctx.stepInfoVector == nullptr ? "null" : "valid");
         return CCU_E_INTERNAL;
     }
     for (uint32_t channelIdx = 0; channelIdx < ctx.channelCount; ++channelIdx) {

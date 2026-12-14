@@ -396,8 +396,10 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     CalcGoSize(chunkSize, loopCount, CCU_MEMSLICE_SIZE, &xnData_[18], ccuProtocolVersion_);
     CalcGoSize(tailSize, loopCount, CCU_MEMSLICE_SIZE, &xnData_[22], ccuProtocolVersion_);
     KERNEL_LOG(
-        KERNEL_INFO, "AR chunk debug: mySlice=0x%llx, chunk=0x%llx, full=0x%llx, tail=0x%llx, loop=0x%llx\n",
-        mySliceSize, chunkSize, fullChunkCount, tailSize, xnData_[17]);
+        KERNEL_DEBUG,
+        "AR chunk debug: mySliceSize:%llu(B), chunkSize:%llu(B), fullChunkCount:%llu, tailSize:%llu(B), loopNum:%llu",
+        (unsigned long long)mySliceSize, (unsigned long long)chunkSize, (unsigned long long)fullChunkCount,
+        (unsigned long long)tailSize, (unsigned long long)xnData_[17]);
 }
 
 // SoleNHR（CcuSchedAllReduceSoleNHR）的 AIV prepare：
@@ -459,10 +461,11 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     xnData_[KFC_AR_SOLE_NHR_IS_INPUT_OUTPUT_EQUAL] = isInputOutputEqual;
     KERNEL_LOG(
         KERNEL_INFO,
-        "AR sole-NHR prepare: slice=0x%llx, die0=0x%llx, die1=0x%llx, d0Slice=0x%llx, d1Slice=0x%llx, "
-        "d0Last=0x%llx, d1Last=0x%llx, eq=%llu\n",
-        sliceSize, die0Size, die1Size, die0SliceSize, die1SliceSize, die0LastSliceSize, die1LastSliceSize,
-        isInputOutputEqual);
+        "AR sole-NHR prepare: sliceSize:%llu(B), die0Size:%llu(B), die1Size:%llu(B), d0SliceSize:%llu(B), "
+        "d1SliceSize:%llu(B), d0LastSize:%llu(B), d1LastSize:%llu(B), inputOutputEqual:%llu",
+        (unsigned long long)sliceSize, (unsigned long long)die0Size, (unsigned long long)die1Size,
+        (unsigned long long)die0SliceSize, (unsigned long long)die1SliceSize, (unsigned long long)die0LastSliceSize,
+        (unsigned long long)die1LastSliceSize, (unsigned long long)isInputOutputEqual);
 }
 
 // SoleNHRMultiLink（CcuSchedAllReduceSoleNHRMultiLink）的 AIV prepare：
@@ -505,10 +508,11 @@ HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::CcuPrepareForAllReduceSo
     xnData_[KFC_AR_SOLE_NHR_ML_LAST_PORT_SLICE_SIZE] = lastPortSliceCount * dataTypeSize;
     KERNEL_LOG(
         KERNEL_INFO,
-        "AR sole-NHR-multilink prepare: slice=0x%llx, perRank=0x%llx, perPort=0x%llx, lastRank=0x%llx, "
-        "lastPort=0x%llx, eq=%llu\n",
-        sliceSize, dataSizePerRank, dataSizePerPort, xnData_[KFC_AR_SOLE_NHR_ML_LAST_RANK_SLICE_SIZE],
-        xnData_[KFC_AR_SOLE_NHR_ML_LAST_PORT_SLICE_SIZE], isInputOutputEqual);
+        "AR sole-NHR-multilink prepare: sliceSize:%llu(B), perRankSize:%llu(B), perPortSize:%llu(B), "
+        "lastRankSize:%llu(B), lastPortSize:%llu(B), inputOutputEqual:%llu",
+        (unsigned long long)sliceSize, (unsigned long long)dataSizePerRank, (unsigned long long)dataSizePerPort,
+        (unsigned long long)xnData_[KFC_AR_SOLE_NHR_ML_LAST_RANK_SLICE_SIZE],
+        (unsigned long long)xnData_[KFC_AR_SOLE_NHR_ML_LAST_PORT_SLICE_SIZE], (unsigned long long)isInputOutputEqual);
 }
 
 template <const auto& config>
@@ -597,9 +601,10 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         ccuProtocolVersion_);
     KERNEL_LOG(
         KERNEL_INFO,
-        "AG sole-NHR prepare: slice=0x%llx, die0=0x%llx, die1=0x%llx, outStride=0x%llx, "
-        "copy(d0/d1)=0x%llu/0x%llu\n",
-        sliceSize, die0Size, die1Size, outputSliceStride, die0CopySize, die1CopySize);
+        "AG sole-NHR prepare: sliceSize:%llu(B), die0Size:%llu(B), die1Size:%llu(B), outStride:%llu(B), "
+        "die0CopySize:%llu(B), die1CopySize:%llu(B)",
+        (unsigned long long)sliceSize, (unsigned long long)die0Size, (unsigned long long)die1Size,
+        (unsigned long long)outputSliceStride, (unsigned long long)die0CopySize, (unsigned long long)die1CopySize);
 }
 
 template <const auto& config>

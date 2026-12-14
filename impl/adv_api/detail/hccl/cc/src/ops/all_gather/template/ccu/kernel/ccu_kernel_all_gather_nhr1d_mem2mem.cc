@@ -38,9 +38,10 @@ CcuKernelAllGatherNHR1DMem2Mem::CcuKernelAllGatherNHR1DMem2Mem(const CcuKernelAr
     myRankIdx_ = rank2ChannelIdx_.size();
 
     HCCL_INFO(
-        "[CcuKernelAllGatherNHR1DMem2Mem] Init, KernelArgs are mySubCommRankId[%u], axisId_[%u], axisSize_[%u], "
-        "stepInfoVector_.size[%u], myRankIdx_[%u] localSize[%u]",
-        mySubCommRankId_, axisId_, axisSize_, stepInfoVector_.size(), myRankIdx_, localSize_);
+        "[CcuKernelAllGatherNHR1DMem2Mem] Init, KernelArgs are mySubCommRankId[%llu], axisId_[%llu], axisSize_[%u], "
+        "stepInfoVector_.size[%zu], myRankIdx_[%u], localSize[%u]",
+        static_cast<unsigned long long>(mySubCommRankId_), static_cast<unsigned long long>(axisId_), axisSize_,
+        stepInfoVector_.size(), myRankIdx_, localSize_);
 }
 
 HcclResult CcuKernelAllGatherNHR1DMem2Mem::InitResource()
@@ -206,7 +207,9 @@ void CcuKernelAllGatherNHR1DMem2Mem::DoRepeatAllGatherNHRSingleStep(const NHRSte
     ChannelHandle sendChannel = channels_[toRankIdx];
     ChannelHandle recvChannel = channels_[fromRankIdx];
     const std::vector<u32>& sendSliceIdxList = nhrStepInfo.txSliceIdxs;
-    HCCL_INFO("sendSliceIdxList.size()[%zu]", sendSliceIdxList.size());
+    HCCL_DEBUG(
+        "[CcuKernelAllGatherNHR1DMem2Mem][DoRepeatStep] toRank[%u], fromRank[%u], sendSliceNum[%zu]",
+        nhrStepInfo.toRank, nhrStepInfo.fromRank, sendSliceIdxList.size());
     srcMem_.token = token_[myRankIdx_];
     dstMem_.token = token_[toRankIdx];
     for (u32 i = 0; i < sendSliceIdxList.size(); i++) {

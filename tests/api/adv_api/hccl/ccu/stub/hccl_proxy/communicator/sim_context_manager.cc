@@ -36,7 +36,9 @@ HcclResult SimContextMgr::CreateCommEngineCtx(const std::string& tag, CommEngine
         auto engineCtxMap = contextMap_[tag];
         CHK_PRT_RET(
             engineCtxMap.find(engine) != engineCtxMap.end(),
-            HCCL_ERROR("[%s] already exist context with same key, tag[%s], engine[%d]", __func__, tag.c_str(), engine),
+            HCCL_ERROR(
+                "[%s] context already exists with same key, tag[%s], engine[%d]", __func__, tag.c_str(),
+                static_cast<int32_t>(engine)),
             HCCL_E_PARA);
     }
 
@@ -66,12 +68,12 @@ HcclResult SimContextMgr::GetCommEngineCtx(const std::string& tag, CommEngine en
 {
     // Ctx未创建返回
     if (contextMap_.find(tag) == contextMap_.end()) {
-        HCCL_INFO("[%s] not exist a context with tag[%s]", __func__, tag.c_str());
+        HCCL_WARNING("[%s] no context found, tag[%s]", __func__, tag.c_str());
         return HCCL_E_PARA;
     } else {
         auto engineCtxMap = contextMap_[tag];
         if (engineCtxMap.find(engine) == engineCtxMap.end()) {
-            HCCL_INFO("[%s] not exist a context with tag[%s], engine[%d]", __func__, tag.c_str(), engine);
+            HCCL_WARNING("[%s] no context found, tag[%s], engine[%d]", __func__, tag.c_str(), engine);
             return HCCL_E_PARA;
         }
     }
@@ -88,7 +90,7 @@ HcclResult SimContextMgr::DestroyCommEngineCtx(const HcclMem* engineCtx)
 
     // Ctx不存在返回错误
     if (tagMap_.find(*engineCtx) == tagMap_.end()) {
-        HCCL_ERROR("[%s]The provided engineCtx does not exist.", __func__);
+        HCCL_ERROR("[%s] The provided engineCtx does not exist, addr[%p]", __func__, engineCtx->addr);
         return HCCL_E_PARA;
     }
 

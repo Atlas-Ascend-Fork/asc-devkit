@@ -66,9 +66,11 @@ CcuResult InitResource(KfcAllReduceNhr1DContext& ctx)
     if (ctx.channelCount == 0U || ctx.rankSize == 0U || ctx.rankId >= ctx.rankSize || ctx.rank2ChIdx == nullptr ||
         ctx.stepInfoVector == nullptr || ctx.axisSize == 0U || ctx.axisId >= ctx.axisSize) {
         HCCL_ERROR(
-            "[CcuKernelKfcAllReduceNHR1DMem2Mem] invalid resource, rankSize[%u], rankId[%u], channels[%u], "
-            "axisId[%u], axisSize[%u]",
-            ctx.rankSize, ctx.rankId, ctx.channelCount, ctx.axisId, ctx.axisSize);
+            "[CcuKernelKfcAllReduceNHR1DMem2Mem] invalid resource, rankSize[%u], rankId[%u], channelCount[%u], "
+            "rank2ChannelIdx[%s], stepInfoVector[%s], axisId[%u], axisSize[%u] "
+            "(expect rankId < rankSize, axisId < axisSize)",
+            ctx.rankSize, ctx.rankId, ctx.channelCount, ctx.rank2ChIdx == nullptr ? "null" : "valid",
+            ctx.stepInfoVector == nullptr ? "null" : "valid", ctx.axisId, ctx.axisSize);
         return CCU_E_INTERNAL;
     }
     // NHR 的规约是远端原地 reduce（WriteReduce 只携带单一类型），无法表达
