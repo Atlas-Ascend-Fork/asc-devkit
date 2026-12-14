@@ -206,3 +206,19 @@ add_custom_command(TARGET ${MC2_COMM_STATUS_TEST_TARGET} POST_BUILD
     COMMAND $<TARGET_FILE:${MC2_COMM_STATUS_TEST_TARGET}>
     COMMENT "Run isolated MC2 communication-status bridge tests")
 add_dependencies(${HCCL_CHECKER_TARGET} ${MC2_COMM_STATUS_TEST_TARGET})
+
+# MC2 server 异常标志契约测试（回调置位/一次性消费/快恢清零）。
+set(MC2_SERVER_EXCEPTION_TEST_TARGET ascendc_ut_adv_api_hccl_cc_mc2_server_exception)
+add_executable(${MC2_SERVER_EXCEPTION_TEST_TARGET} main.cc mc2_server_exception_test.cc
+    ${KFC_DECOUPLER_DIR}/mc2_server_exception_state.cc
+    ${HCCL_CC_SRC_DIR}/common/hcomm_dlsym/hcomm_exception_dl.cc)
+target_include_directories(${MC2_SERVER_EXCEPTION_TEST_TARGET} PRIVATE ${HCCL_CHECKER_COMMON_INCLUDE_LIST})
+target_compile_options(${MC2_SERVER_EXCEPTION_TEST_TARGET} PRIVATE -std=c++14 -Werror -O0 -g
+    -D_GLIBCXX_USE_CXX11_ABI=0)
+target_compile_definitions(${MC2_SERVER_EXCEPTION_TEST_TARGET} PRIVATE UT_TEST AICPU_COMPILE)
+get_target_property(MC2_SERVER_EXCEPTION_TEST_LIBS ${HCCL_CHECKER_TARGET} LINK_LIBRARIES)
+target_link_libraries(${MC2_SERVER_EXCEPTION_TEST_TARGET} PRIVATE ${MC2_SERVER_EXCEPTION_TEST_LIBS})
+add_custom_command(TARGET ${MC2_SERVER_EXCEPTION_TEST_TARGET} POST_BUILD
+    COMMAND $<TARGET_FILE:${MC2_SERVER_EXCEPTION_TEST_TARGET}>
+    COMMENT "Run isolated MC2 server exception-state tests")
+add_dependencies(${HCCL_CHECKER_TARGET} ${MC2_SERVER_EXCEPTION_TEST_TARGET})
