@@ -314,3 +314,23 @@ foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
         TASK_NUM 1
     )
 endforeach()
+
+# Test the dav_9201 header in an isolated executable to avoid ODR collisions
+# with dav_3510 KFC types. Reuse its CPU backend with the 9201 1:1 layout;
+# this is a host logic regression test, not a full dav_9201 simulator target.
+add_executable(ascendc_ut_basic_api_kfc_comm_9201
+    ascendc_case_kfc_comm/KfcComm9201Test.cpp
+    ${ASCENDC_TEST_COMMON_SRC_FILES}
+)
+target_compile_definitions(ascendc_ut_basic_api_kfc_comm_9201 PRIVATE
+    UT_TEST ASCENDC_OOM=1 ASCENDC_DUMP=0
+    __NPU_ARCH__=3510 __DAV_C310__ __DAV_C310_CUBE__
+    __MIX_CORE_AIC_RATION__=1
+)
+target_include_directories(ascendc_ut_basic_api_kfc_comm_9201 PRIVATE ${ASCENDC_TEST_HEADER_FILES})
+target_compile_options(ascendc_ut_basic_api_kfc_comm_9201 PRIVATE -fno-access-control -UASCENDC_DEBUG)
+target_link_libraries(ascendc_ut_basic_api_kfc_comm_9201 PRIVATE
+    intf_llt_pub_basic kernel_tiling tikicpulib::ascend950pr_9599
+    -Wl,--no-as-needed error_manager mmpa c_sec -Wl,--as-needed
+)
+run_llt_test(TARGET ascendc_ut_basic_api_kfc_comm_9201 TASK_NUM 1)
