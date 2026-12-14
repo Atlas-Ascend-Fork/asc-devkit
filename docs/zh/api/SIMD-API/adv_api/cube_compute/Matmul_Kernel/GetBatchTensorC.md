@@ -58,8 +58,8 @@ __aicore__ inline void GetBatchTensorC(const LocalTensor<DstT>& c, uint32_t batc
 
 ## 返回值说明
 
-- 未传入 `c` 时，接口以 `GlobalTensor<DstT>` 返回计算得到的矩阵分片。
-- 传入 `LocalTensor<DstT>` 的重载将矩阵分片写入 `c`，无返回值。
+- 未传入`c`时，接口以`GlobalTensor<DstT>`返回计算得到的矩阵分片。
+- 传入`LocalTensor<DstT>`的重载将矩阵分片写入`c`，无返回值。
 
 ## 约束说明
 
