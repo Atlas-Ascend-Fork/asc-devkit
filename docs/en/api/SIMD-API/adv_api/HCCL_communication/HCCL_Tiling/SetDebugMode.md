@@ -27,7 +27,9 @@ uint32_t SetDebugMode(uint8_t debugMode)
 
 ## Constraints
 
-None
+<!-- npu="950" id1 -->
+For Ascend 950PR&950DT products, currently only debugMode=4 (printing the timestamps and elapsed time of each stage) is supported when the AI CPU acts as the communication server in a single-communication-task scenario. Other debug modes are not supported.
+<!-- end id1 -->
 
 ## Examples
 
