@@ -165,7 +165,8 @@
   ```bash
   SCENARIO_NUM=0
   mkdir -p build && cd build;                                                    # 创建并进入build目录
-  cmake -DSCENARIO_NUM=${SCENARIO_NUM} -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j; # 编译工程，默认NPU模式
+  cmake -DSCENARIO_NUM=${SCENARIO_NUM} -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j; # Ascend 950PR&950DT系列产品（dav-3510）
+  cmake -DSCENARIO_NUM=${SCENARIO_NUM} -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;
   python3 ../scripts/gen_data.py ${SCENARIO_NUM};                                    # 生成场景0的测试输入数据
   ./demo;                                                                       # 执行编译生成的可执行程序，执行样例
   python3 ../scripts/verify_result.py output/output.bin output/golden.bin        # 验证输出结果是否正确，确认算法逻辑正确
@@ -186,7 +187,7 @@
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU 运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`（默认）、`dav-9201` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品 |
   | `SCENARIO_NUM` | `0`（默认）、`1`、`2`、`3` | 场景编号：0=AB不转置 half，1=AB不转置 float，2=AB转置 half，3=AB转置 float |
 
 - 执行结果

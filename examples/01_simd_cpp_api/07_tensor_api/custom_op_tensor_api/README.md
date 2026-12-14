@@ -125,7 +125,7 @@ Operation不把当前参数写死，而是从Tensor Layout推导搬运参数。�
 
 #### 底层C API调用
 
-参数推导完成后，`copy`函数将工作交给私有辅助函数`copy_gm_to_cbuf_multi_nd2nz`。该辅助函数负责数据类型分派、架构条件编译和底层指针转换：它根据数据类型将Tensor指针转换为`__gm__`和`__cbuf__`指针，当前支持`half`和`float`两种类型，并在编译期选择对应的C API重载。3510架构分支中，调用顺序固定为先设置NZ搬运参数，再执行ND2NZ搬运：
+参数推导完成后，`copy`函数将工作交给私有辅助函数`copy_gm_to_cbuf_multi_nd2nz`。该辅助函数负责数据类型分派、架构条件编译和底层指针转换：它根据数据类型将Tensor指针转换为`__gm__`和`__cbuf__`指针，当前支持`half`和`float`两种类型，并在编译期选择对应的C API重载。3510和9201架构分支中，调用顺序固定为先设置NZ搬运参数，再执行ND2NZ搬运：
 
 ```cpp
 asc_set_gm2l1_nz_para(matrix_num, dst_nz_n_stride, dst_nz_c0_stride, dst_nz_matrix_stride);
@@ -141,7 +141,7 @@ asc_copy_gm2l1_nd2nz(
 - 源、目的Tensor元素类型必须一致，且必须是当前实现支持的`half`或`float`。
 - 目的Tensor的行数必须等于`B_tile * S`，K方向大小必须等于`K_tile`。
 - 目标NZ Layout必须提供可推导的C0列Stride。
-- 当前底层实现只在`current_arch_version == arch_version::v3510`分支调用3510 C API；移植到其他架构时，需要补充对应架构的ND2NZ实现。
+- 当前底层实现在`current_arch_version == arch_version::v3510`或`arch_version::v9201`分支调用对应架构的ND2NZ C API；移植到其他架构时，需要补充对应架构的ND2NZ实现。
 
 ## 编译运行
 
@@ -163,7 +163,8 @@ asc_copy_gm2l1_nd2nz(
 
   ```bash
   mkdir -p build && cd build;                                                     # 创建并进入build目录
-  cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;                            # 编译工程，默认NPU模式
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;                            # Ascend 950PR&950DT系列产品（dav-3510）
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;
   python3 ../scripts/gen_data.py                                                  # 生成测试输入数据和真值
   ./demo                                                                          # 执行样例
   python3 ../scripts/verify_result.py output/output.bin output/golden.bin         # 验证输出结果是否正确，确认算法逻辑正确
@@ -174,7 +175,7 @@ asc_copy_gm2l1_nd2nz(
   示例如下：
 
   ```bash
-  cmake -DCMAKE_ASC_RUN_MODE=sim -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;   # NPU仿真模式
+  cmake -DCMAKE_ASC_RUN_MODE=sim -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j; # NPU仿真模式
   ```
 
   > **注意：** 切换编译模式前需清理cmake缓存，可在build目录下执行`rm CMakeCache.txt`后重新cmake。
@@ -184,7 +185,7 @@ asc_copy_gm2l1_nd2nz(
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU 运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` |`dav-3510` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`（默认）、`dav-9201` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品 |
 
   执行结果如下，说明精度对比成功。
 

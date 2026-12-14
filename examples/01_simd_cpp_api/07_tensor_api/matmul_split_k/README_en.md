@@ -7,7 +7,7 @@ This example implements multi-core matrix multiplication based on the static Ten
 ## Supported Products and CANN Software Versions
 
 | Product | CANN Software Version |
-|---------|----------------------|
+|---------|------------------------|
 | Ascend 950PR&950DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
@@ -105,9 +105,10 @@ Run the following steps in the root directory of this example to build and run i
 - Run the example
 
   Run the following commands in the example directory.
-  ```bash
+    ```bash
   mkdir -p build && cd build;                                               # Create and enter the build directory
-  cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;                      # Build the project (default NPU mode)
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;                            # Ascend 950PR&950DT products (dav-3510)
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;
   python3 ../scripts/gen_data.py                                            # Generate test input data
   ./demo                                                                    # Run the compiled executable
   python3 ../scripts/verify_result.py output/output.bin output/golden.bin   # Verify the output result
@@ -126,9 +127,7 @@ Run the following steps in the root directory of this example to build and run i
   | Option | Available Values | Description |
   |--------|------------------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
-
-  > **Note:** This example only supports dav-3510 architecture (corresponding to Ascend 950PR&950DT products).
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
 
 - Execution result
   The following execution result indicates that the precision comparison succeeded.

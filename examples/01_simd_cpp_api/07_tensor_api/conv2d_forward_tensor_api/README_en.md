@@ -9,7 +9,7 @@ This sample supports three Global Memory input/output data formats (NC1HWC0, NCH
 ## Supported Products and CANN Software Versions
 
 | Product | CANN Software Version |
-|---------|----------------------|
+|---------|------------------------|
 | Ascend 950PR&950DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
@@ -112,10 +112,11 @@ Execute the following steps in the sample root directory to build and run the sa
 - Run the sample
 
   Execute the following commands in the sample directory.
-  ```bash
+    ```bash
   SCENARIO_NUM=0
   mkdir -p build && cd build;      # Create and enter the build directory
-  cmake -DSCENARIO_NUM=$SCENARIO_NUM -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;    # Build the project (default dav-3510 NPU mode)
+  cmake -DSCENARIO_NUM=$SCENARIO_NUM -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j; # Ascend 950PR&950DT products (dav-3510)
+  cmake -DSCENARIO_NUM=$SCENARIO_NUM -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;
   python3 ../scripts/gen_data.py --scenario=$SCENARIO_NUM   # Generate test input data
   ./demo                           # Run the compiled executable
   python3 ../scripts/verify_result.py output/output.bin output/golden.bin   # Verify output correctness
@@ -138,7 +139,7 @@ Execute the following steps in the sample root directory to build and run the sa
   | Option | Values | Description |
   |--------|--------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
   | `SCENARIO_NUM` | `0` (default), `1`, `2` | Scenario number: 0=NC1HWC0, 1=NCHW, 2=NHWC |
 
 - Execution result

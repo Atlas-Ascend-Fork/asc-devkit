@@ -18,7 +18,7 @@ output = input_flat * weight + bias
 ## Supported Products and CANN Versions
 
 | Product | CANN Version |
-|---------|--------------|
+|---------|-------------|
 | Ascend 950PR&950DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
@@ -125,7 +125,7 @@ The Operation does not hard-code the sample parameters. Instead, it derives the 
 
 #### Underlying C API Invocation
 
-After parameter derivation, the `copy` function delegates to the private helper `copy_gm_to_cbuf_multi_nd2nz`. This helper handles data-type dispatch, architecture-specific conditional compilation, and low-level pointer conversion. It converts tensor pointers to `__gm__` and `__cbuf__` pointers according to the data type, supports `half` and `float`, and selects the corresponding C API overload at compile time. In the 3510 architecture branch, it first sets the NZ transfer parameters and then performs the ND-to-NZ transfer:
+After parameter derivation, the `copy` function delegates to the private helper `copy_gm_to_cbuf_multi_nd2nz`. This helper handles data-type dispatch, architecture-specific conditional compilation, and low-level pointer conversion. It converts tensor pointers to `__gm__` and `__cbuf__` pointers according to the data type, supports `half` and `float`, and selects the corresponding C API overload at compile time. In the 3510 and 9201 architecture branches, it first sets the NZ transfer parameters and then performs the ND-to-NZ transfer:
 
 ```cpp
 asc_set_gm2l1_nz_para(matrix_num, dst_nz_n_stride, dst_nz_c0_stride, dst_nz_matrix_stride);
@@ -163,7 +163,8 @@ Run the following steps in the sample root directory.
 
   ```bash
   mkdir -p build && cd build;                                                   # Create and enter the build directory
-  cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;                          # Build the project; NPU mode by default
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;                            # Ascend 950PR&950DT products (dav-3510)
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;
   python3 ../scripts/gen_data.py                                                # Generate test input and golden data
   ./demo                                                                        # Run the sample
   python3 ../scripts/verify_result.py output/output.bin output/golden.bin       # Verify that the output matches the golden data
@@ -184,7 +185,7 @@ Run the following steps in the sample root directory.
   | Option | Values | Description |
   |--------|--------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU or NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture; `dav-3510` corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
 
   The following output indicates that the precision comparison passed:
 

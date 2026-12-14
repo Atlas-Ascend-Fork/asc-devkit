@@ -11,14 +11,14 @@
 cmake_minimum_required(VERSION 3.16)
 
 set(CMAKE_ASC_RUN_MODE "npu" CACHE STRING "Run mode: npu or sim")
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture")
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510, dav-9201")
 set(SCENARIO_NUM "1" CACHE STRING "Bank conflict scenario (1=compact stride, 2=bank-offset stride)")
 
 if(NOT CMAKE_ASC_RUN_MODE STREQUAL "npu" AND NOT CMAKE_ASC_RUN_MODE STREQUAL "sim")
     message(FATAL_ERROR "CMAKE_ASC_RUN_MODE must be 'npu' or 'sim'")
 endif()
-if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
-    message(FATAL_ERROR "bank_conflict only supports dav-3510")
+if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510" AND NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    message(FATAL_ERROR "bank_conflict only supports dav-3510 or dav-9201")
 endif()
 if(NOT SCENARIO_NUM MATCHES "^[12]$")
     message(FATAL_ERROR "SCENARIO_NUM must be 1 or 2")
