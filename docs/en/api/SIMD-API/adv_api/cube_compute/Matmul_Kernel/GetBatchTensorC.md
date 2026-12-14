@@ -60,7 +60,8 @@ __aicore__ inline void GetBatchTensorC(const LocalTensor<DstT>& c, uint32_t batc
 
 ## Return Value
 
-GlobalTensor<DstT\>, returns the computed cube tile.
+- Without `c`, the function returns the computed cube tile as a `GlobalTensor<DstT>`.
+- The overload that takes a `LocalTensor<DstT>` writes the tile to `c` and returns `void`.
 
 ## Constraints
 
@@ -71,6 +72,7 @@ GlobalTensor<DstT\>, returns the computed cube tile.
 
 ```
 // Calculate the number of multi-batch compute loop iterations.
+int g_lay = tiling.ALayoutInfoG > tiling.BLayoutInfoG ? tiling.ALayoutInfoG : tiling.BLayoutInfoG;
 int for_extent = tiling.ALayoutInfoB * tiling.ALayoutInfoN * g_lay / tiling.BatchNum;
 mm1.SetTensorA(gm_a[0], isTransposeAIn);
 mm1.SetTensorB(gm_b[0], isTransposeBIn);
@@ -79,9 +81,9 @@ if (tiling.isBias) {
 }
 // Perform multi-batch Matmul computation.
 mm1.template IterateNBatch<false>(for_extent, batchA, batchB, false);
-...other compute
+// ...other compute
 for (int i = 0; i < for_extent; ++i) {
-    mm1.template GetBatchTensorC<false>(ubCmatrix);
-    ...other compute
+    mm1.template GetBatchTensorC<false>(ubCmatrix, batchA, batchB);
+    // ...other compute
 }
 ```
