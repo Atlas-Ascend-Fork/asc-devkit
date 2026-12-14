@@ -30,7 +30,7 @@ Data movement between GM and UB uses the Tensor API `copy` interface. Register a
 
 - Example functionality:
 
-  This example converts the input matrix `x` from ND layout to the NZ layout of the output matrix `z`.
+  This example converts the input matrix `x` from ND layout to the NZ layout of the output matrix `z`. 
 
   A C0 block contains 16 half elements, that is, one 32-byte DataBlock. Each row of a `144 x 128` tile contains eight C0 blocks. The Vector write stage writes these eight DataBlocks to the corresponding eight C0 columns in the NZ region.
 
@@ -190,7 +190,7 @@ The following data was measured on Ascend 950PR&950DT products with `144 x 128` 
 | S1 | 144 | 262.628 | 261.96 | 14112428 | **254.637** | 0.972 | 3.851 | 0.015 | 93.445 | 0.357 | 47.817 | 0.183 | 0.006 |
 | S2 | 145 | 222.964 | 222.18 | 12052109 | **214.199** | 0.964 | 3.823 | 0.017 | 111.712 | 0.503 | 41.139 | 0.185 | 0.009 |
 
-The `aiv_vec_time` of S2 decreases from 254.637 us to 214.199 us, indicating that the increased stride significantly reduces write-write bank conflicts.
+The `aiv_vec_time` of S2 decreases from 254.637 us to 214.199 us, indicating that the increased stride significantly reduces write-write bank conflicts. 
 
 ## Build and Run
 
@@ -210,11 +210,10 @@ Run the following steps in the root directory of this example to build and run t
 
   The following commands use Scenario 1 as an example. Run them in this example directory.
 
-    ```bash
+  ```bash
   SCENARIO_NUM=1
   mkdir -p build && cd build;                                                        # Create and enter the build directory
-  cmake -DSCENARIO_NUM=${SCENARIO_NUM} -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j; # Ascend 950PR&950DT products (dav-3510)
-  cmake -DSCENARIO_NUM=${SCENARIO_NUM} -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;
+  cmake -DSCENARIO_NUM=${SCENARIO_NUM} -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j; # Build the project (default NPU mode)
   python3 ../scripts/gen_data.py                                                    # Generate test input data
   ./demo                                                                               # Run the compiled executable
   python3 ../scripts/verify_result.py output/output.bin output/golden.bin            # Verify output correctness
@@ -235,8 +234,9 @@ Run the following steps in the root directory of this example to build and run t
   | Option | Available Values | Description |
   |--------|------------------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution or NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture; dav-3510 corresponds to Ascend 950PR&950DT products |
   | `SCENARIO_NUM` | 1, 2 | 1: compact placement; 2: increased stride and shifted NZ buffer base |
+
 
 - Execution result
 

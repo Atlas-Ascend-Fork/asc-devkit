@@ -148,10 +148,9 @@ Run the following steps in the root directory of this example to build and run t
 
   Run the following commands in the example directory.
 
-    ```bash
+  ```bash
   mkdir -p build && cd build;                                                     # Create and enter the build directory
-  cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;                            # Ascend 950PR&950DT products (dav-3510)
-  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;                            # Build the project, default NPU mode
   python3 ../scripts/gen_data.py                                                  # Generate test input data
   ./demo                                                                          # Run the compiled executable to execute the example
   python3 ../scripts/verify_result.py output/output.bin output/golden.bin         # Verify whether the output result is correct and confirm algorithm logic is correct
@@ -162,7 +161,7 @@ Run the following steps in the root directory of this example to build and run t
   Example:
 
   ```bash
-  cmake -DCMAKE_ASC_RUN_MODE=sim -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j; # NPU simulation mode
+  cmake -DCMAKE_ASC_RUN_MODE=sim -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;   # NPU simulation mode
   ```
 
   > **Notice:** Clear the cmake cache before switching build modes. Run `rm CMakeCache.txt` in the build directory and then re-run cmake.
@@ -172,7 +171,7 @@ Run the following steps in the root directory of this example to build and run t
   | Option | Values | Description |
   |--------|--------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` |`dav-3510` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
 
   The following execution result indicates that the accuracy comparison is successful.
 

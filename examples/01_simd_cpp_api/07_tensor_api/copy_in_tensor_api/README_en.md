@@ -1,5 +1,6 @@
 # copy API and Matmul with Bias Example Based on Tensor API
 
+
 ## Overview
 
 This example implements dynamic shape matrix multiplication with Bias based on the Tensor API programming approach, demonstrating the usage of copy (GM to L1, L1 to L0) transpose and non-transpose scenarios and mmad (matrix multiply-add) Tensor APIs. It supports selecting the transpose mode and data type through the build-time parameter SCENARIO_NUM. Shape parameters are dynamically passed at runtime through the MatmulTiling structure.
@@ -163,11 +164,10 @@ Run the following steps in the root directory of this example to build and run i
 - Run the example
   Taking scenario 0 (AB not transposed, half) as an example:
 
-    ```bash
+  ```bash
   SCENARIO_NUM=0
   mkdir -p build && cd build;                                                    # Create and enter the build directory
-  cmake -DSCENARIO_NUM=${SCENARIO_NUM} -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j; # Ascend 950PR&950DT products (dav-3510)
-  cmake -DSCENARIO_NUM=${SCENARIO_NUM} -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;
+  cmake -DSCENARIO_NUM=${SCENARIO_NUM} -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j; # Build the project, default NPU mode
   python3 ../scripts/gen_data.py ${SCENARIO_NUM};                                    # Generate test input data for scenario 0
   ./demo;                                                                       # Run the compiled executable to execute the example
   python3 ../scripts/verify_result.py output/output.bin output/golden.bin        # Verify whether the output result is correct, confirming algorithm logic correctness
@@ -188,7 +188,7 @@ Run the following steps in the root directory of this example to build and run i
   | Option | Values | Description |
   |--------|--------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
   | `SCENARIO_NUM` | `0` (default), `1`, `2`, `3` | Scenario number: 0=AB not transposed half, 1=AB not transposed float, 2=AB transposed half, 3=AB transposed float |
 
 - Execution result
