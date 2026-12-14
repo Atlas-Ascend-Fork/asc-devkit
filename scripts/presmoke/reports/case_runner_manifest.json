@@ -23416,12 +23416,12 @@
     "confidence": "high",
     "source_case": "03_simt_api/00_introduction",
     "supported_archs": [
-      "dav-2201"
+      "dav-3510"
     ],
     "supported_modes": [
       "npu"
     ],
-    "target_runnable": true,
+    "target_runnable": false,
     "skip": false,
     "skip_reason": "",
     "skip_modes": [],
@@ -23436,12 +23436,12 @@
     "confidence": "high",
     "source_case": "03_simt_api/00_introduction",
     "supported_archs": [
-      "dav-2201"
+      "dav-3510"
     ],
     "supported_modes": [
       "npu"
     ],
-    "target_runnable": true,
+    "target_runnable": false,
     "skip": false,
     "skip_reason": "",
     "skip_modes": [],

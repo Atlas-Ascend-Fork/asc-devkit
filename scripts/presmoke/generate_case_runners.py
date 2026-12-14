@@ -274,18 +274,20 @@ ARCH_OVERRIDES: dict[str, List[str]] = {}
 # 手工维护、不由本脚本生成的 case。它们在 examples/ 下没有对应样例目录（编的是
 # tests/ 下的整套测试），因此不会出现在 reports 里：remove_stale_runners 会把它们当野文件
 # unlink，write_manifest 也不会给它们留条目。而 manifest 里没有条目时 load_runner_info
-# 会把 supported_archs 回退成「当前 arch」，于是这两个只在 A2 跑的 case 会在 A5 上也被
+# 会把 supported_archs 回退成「当前 arch」，于是这两个只在 A5 跑的 case 会在 A2 上也被
 # 编排，而 runner 的 cwd examples/<source_case> 不存在，clean 阶段直接 rc=127。
 # 这里连元数据一起登记，由 hand_written_reports 写进 manifest。
+# 两者都只编译不执行（SIMT API 的签名/重载看护），因此不需要卡，但编译目标必须是
+# dav-3510：SIMT 头文件按 __NPU_ARCH__ == 3510 等分支才展开声明。
 HAND_WRITTEN_CASES: dict[str, dict[str, object]] = {
     "03_simt_api/presmoke_math__simt": {
         "source_case": "03_simt_api/00_introduction",
-        "supported_archs": ["dav-2201"],
+        "supported_archs": ["dav-3510"],
         "supported_modes": ["npu"],
     },
     "05_simd_simt_hybrid/presmoke_math__hybrid": {
         "source_case": "03_simt_api/00_introduction",
-        "supported_archs": ["dav-2201"],
+        "supported_archs": ["dav-3510"],
         "supported_modes": ["npu"],
     },
 }

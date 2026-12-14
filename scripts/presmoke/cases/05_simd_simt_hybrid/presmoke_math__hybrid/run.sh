@@ -20,6 +20,8 @@ SOURCE_DIR="$PRESMOKE_PROJECT_ROOT/tests/api/simt_api/presmoke"
 BUILD_DIR="$SOURCE_DIR/build_presmoke_hybrid"
 export BUILD_DIR
 
+# 仅编译不执行：SIMT 头文件按 __NPU_ARCH__ == 3510 才展开声明，所以固定编 dav-3510，
+# 用例也只登记在 dav-3510 的调度表里（见 generate_case_runners.py 的 HAND_WRITTEN_CASES）。
 case_build() {
     cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" -DCMAKE_ASC_ARCHITECTURES=dav-3510 \
         -DPRESMOKE_PROGRAMMING_MODE=hybrid

@@ -778,3 +778,5 @@
 02_simd_c_api/06_ops/attention
 02_simd_c_api/06_ops/normalization
 02_simd_c_api/06_ops/rms_norm_quant
+03_simt_api/presmoke_math__simt
+05_simd_simt_hybrid/presmoke_math__hybrid
