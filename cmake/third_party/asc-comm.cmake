@@ -232,7 +232,18 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
             ${C_SEC_INCLUDE}
             ${PROJECT_SOURCE_DIR}/../open_source/libc_sec/include
             ${PROJECT_SOURCE_DIR}/../../open_source/libc_sec/include)
-        target_compile_options(asccomm_aicpu_host_stub PRIVATE -fvisibility=hidden)
+        # 本占位库随 x86 run 包交付到 <arch>-linux/lib64，属对外交付件，
+        # 须按安全基线加固：BIND_NOW（含 full RELRO）、不可执行栈、栈保护、Release 去符号。
+        # 本仓的加固只挂在 intf_pub_base 的 INTERFACE 选项上（add_cann_target_options
+        # 仅定义 intf_pub 族、不做全局注入），该目标不链接 intf_pub 族，故在此显式给出。
+        target_compile_options(asccomm_aicpu_host_stub PRIVATE
+            -fvisibility=hidden
+            -fstack-protector-all)
+        target_link_options(asccomm_aicpu_host_stub PRIVATE
+            -Wl,-z,relro
+            -Wl,-z,now
+            -Wl,-z,noexecstack
+            $<$<CONFIG:Release>:-s>)
     endif()
 endif()
 
