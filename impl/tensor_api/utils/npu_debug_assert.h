@@ -87,7 +87,7 @@ namespace te {
         if constexpr (view_type::has_batch) {                                                                          \
             TENSOR_API_DETAIL_ASSERT_FAIL(                                                                             \
                 context,                                                                                               \
-                "Failed to check %s tensor %s in %s, current %sLayoutPtn=%s, %s%s=" batch_value_format                 \
+                "Failed to check %s tensor %s in %s, current %s layout pattern = %s, %s%s = " batch_value_format       \
                 "; all %s tensor %s must be %s.",                                                                      \
                 tensor_name, traits_type::value_name(), api_name, tensor_name, view_type::pattern_name(), tensor_name, \
                 traits_type::field_name(), static_cast<long long>(traits_type::batch(layout)),                         \
@@ -96,7 +96,7 @@ namespace te {
         } else {                                                                                                       \
             TENSOR_API_DETAIL_ASSERT_FAIL(                                                                             \
                 context,                                                                                               \
-                "Failed to check %s tensor %s in %s, current %sLayoutPtn=%s, %s%s=" value_format                       \
+                "Failed to check %s tensor %s in %s, current %s layout pattern = %s, %s%s = " value_format             \
                 "; all %s tensor %s must be %s.",                                                                      \
                 tensor_name, traits_type::value_name(), api_name, tensor_name, view_type::pattern_name(), tensor_name, \
                 traits_type::field_name(), static_cast<long long>(get_debug_tuple_leaf<indices>(value))...,            \
@@ -139,8 +139,9 @@ __aicore__ inline void report_tensor_layout_error_impl(
     } else if constexpr (view_type::has_batch) {
         TENSOR_API_DETAIL_ASSERT_FAIL(
             context,
-            "Failed to check %s tensor %s in %s, current %sLayoutPtn=%s, %s%s=(%lld, <unsupported tuple structure>), "
-            "%s%sLeafCount=%u; all %s tensor %s must be %s.",
+            "Failed to check %s tensor %s in %s, current %s layout pattern = %s, %s%s =(%lld, <unsupported tuple "
+            "structure>), "
+            "%s %s leaf count = %u; all %s tensor %s must be %s.",
             tensor_name, traits_type::value_name(), api_name, tensor_name, view_type::pattern_name(), tensor_name,
             traits_type::field_name(), static_cast<long long>(traits_type::batch(layout)), tensor_name,
             traits_type::field_name(), static_cast<unsigned int>(nesting_depth_v<ValueType> + 1), tensor_name,
@@ -148,8 +149,8 @@ __aicore__ inline void report_tensor_layout_error_impl(
     } else {
         TENSOR_API_DETAIL_ASSERT_FAIL(
             context,
-            "Failed to check %s tensor %s in %s, current %sLayoutPtn=%s, %s%s=<unsupported tuple structure>, "
-            "%s%sLeafCount=%u; all %s tensor %s must be %s.",
+            "Failed to check %s tensor %s in %s, current %s layout pattern = %s, %s%s =<unsupported tuple structure>, "
+            "%s %s leaf count = %u; all %s tensor %s must be %s.",
             tensor_name, traits_type::value_name(), api_name, tensor_name, view_type::pattern_name(), tensor_name,
             traits_type::field_name(), tensor_name, traits_type::field_name(),
             static_cast<unsigned int>(nesting_depth_v<ValueType>), tensor_name, traits_type::value_description(),
@@ -170,55 +171,59 @@ __aicore__ inline void report_tensor_layout_error(
         context, layout, value, tensor_name, api_name, Std::make_index_sequence<nesting_depth_v<decltype(value)>>{});
 }
 
-#define TENSOR_API_DETAIL_COPY_SIZE_FAIL(fields_format, ...)                         \
-    TENSOR_API_DETAIL_ASSERT_FAIL(                                                   \
-        context,                                                                     \
-        "Failed to check copy data size in %s, " fields_format                       \
-        "; the amount of data to copy must not exceed the destination tensor size.", \
+#define TENSOR_API_DETAIL_COPY_SIZE_FAIL(fields_format, ...)                 \
+    TENSOR_API_DETAIL_ASSERT_FAIL(                                           \
+        context,                                                             \
+        "Failed to check copy data size in %s, " fields_format               \
+        "; the amount of data to copy must not exceed the dst tensor size.", \
         api_name, __VA_ARGS__)
 
-#define TENSOR_API_DETAIL_REPORT_COPY_SIZE_WITH_FORMATS(                                                         \
-    src_shape_format, src_batch_shape_format, dst_shape_format, dst_batch_shape_format)                          \
-    do {                                                                                                         \
-        if constexpr (src_view_type::has_batch && dst_view_type::has_batch) {                                    \
-            TENSOR_API_DETAIL_COPY_SIZE_FAIL(                                                                    \
-                "srcLayoutPtn=%s, srcShape=" src_batch_shape_format                                              \
-                ", copyDataSize=%lld, dstLayoutPtn=%s, dstShape=" dst_batch_shape_format ", dstTensorSize=%lld", \
-                src_view_type::pattern_name(), static_cast<long long>(src_view_type::batch(src.layout())),       \
-                static_cast<long long>(get_debug_tuple_leaf<src_indices>(src_shape))...,                         \
-                static_cast<long long>(src.size()), dst_view_type::pattern_name(),                               \
-                static_cast<long long>(dst_view_type::batch(dst.layout())),                                      \
-                static_cast<long long>(get_debug_tuple_leaf<dst_indices>(dst_shape))...,                         \
-                static_cast<long long>(dst.size()));                                                             \
-        } else if constexpr (src_view_type::has_batch) {                                                         \
-            TENSOR_API_DETAIL_COPY_SIZE_FAIL(                                                                    \
-                "srcLayoutPtn=%s, srcShape=" src_batch_shape_format                                              \
-                ", copyDataSize=%lld, dstLayoutPtn=%s, dstShape=" dst_shape_format ", dstTensorSize=%lld",       \
-                src_view_type::pattern_name(), static_cast<long long>(src_view_type::batch(src.layout())),       \
-                static_cast<long long>(get_debug_tuple_leaf<src_indices>(src_shape))...,                         \
-                static_cast<long long>(src.size()), dst_view_type::pattern_name(),                               \
-                static_cast<long long>(get_debug_tuple_leaf<dst_indices>(dst_shape))...,                         \
-                static_cast<long long>(dst.size()));                                                             \
-        } else if constexpr (dst_view_type::has_batch) {                                                         \
-            TENSOR_API_DETAIL_COPY_SIZE_FAIL(                                                                    \
-                "srcLayoutPtn=%s, srcShape=" src_shape_format                                                    \
-                ", copyDataSize=%lld, dstLayoutPtn=%s, dstShape=" dst_batch_shape_format ", dstTensorSize=%lld", \
-                src_view_type::pattern_name(),                                                                   \
-                static_cast<long long>(get_debug_tuple_leaf<src_indices>(src_shape))...,                         \
-                static_cast<long long>(src.size()), dst_view_type::pattern_name(),                               \
-                static_cast<long long>(dst_view_type::batch(dst.layout())),                                      \
-                static_cast<long long>(get_debug_tuple_leaf<dst_indices>(dst_shape))...,                         \
-                static_cast<long long>(dst.size()));                                                             \
-        } else {                                                                                                 \
-            TENSOR_API_DETAIL_COPY_SIZE_FAIL(                                                                    \
-                "srcLayoutPtn=%s, srcShape=" src_shape_format                                                    \
-                ", copyDataSize=%lld, dstLayoutPtn=%s, dstShape=" dst_shape_format ", dstTensorSize=%lld",       \
-                src_view_type::pattern_name(),                                                                   \
-                static_cast<long long>(get_debug_tuple_leaf<src_indices>(src_shape))...,                         \
-                static_cast<long long>(src.size()), dst_view_type::pattern_name(),                               \
-                static_cast<long long>(get_debug_tuple_leaf<dst_indices>(dst_shape))...,                         \
-                static_cast<long long>(dst.size()));                                                             \
-        }                                                                                                        \
+#define TENSOR_API_DETAIL_REPORT_COPY_SIZE_WITH_FORMATS(                                                   \
+    src_shape_format, src_batch_shape_format, dst_shape_format, dst_batch_shape_format)                    \
+    do {                                                                                                   \
+        if constexpr (src_view_type::has_batch && dst_view_type::has_batch) {                              \
+            TENSOR_API_DETAIL_COPY_SIZE_FAIL(                                                              \
+                "src layout pattern = %s, src shape = " src_batch_shape_format                             \
+                ", copied data size = %lld, dst layout pattern = %s, dst shape "                           \
+                "= " dst_batch_shape_format ", dst tensor size = %lld",                                    \
+                src_view_type::pattern_name(), static_cast<long long>(src_view_type::batch(src.layout())), \
+                static_cast<long long>(get_debug_tuple_leaf<src_indices>(src_shape))...,                   \
+                static_cast<long long>(src.size()), dst_view_type::pattern_name(),                         \
+                static_cast<long long>(dst_view_type::batch(dst.layout())),                                \
+                static_cast<long long>(get_debug_tuple_leaf<dst_indices>(dst_shape))...,                   \
+                static_cast<long long>(dst.size()));                                                       \
+        } else if constexpr (src_view_type::has_batch) {                                                   \
+            TENSOR_API_DETAIL_COPY_SIZE_FAIL(                                                              \
+                "src layout pattern = %s, src shape = " src_batch_shape_format                             \
+                ", copied data size = %lld, dst layout pattern = %s, dst shape = " dst_shape_format        \
+                ", dst tensor size = %lld",                                                                \
+                src_view_type::pattern_name(), static_cast<long long>(src_view_type::batch(src.layout())), \
+                static_cast<long long>(get_debug_tuple_leaf<src_indices>(src_shape))...,                   \
+                static_cast<long long>(src.size()), dst_view_type::pattern_name(),                         \
+                static_cast<long long>(get_debug_tuple_leaf<dst_indices>(dst_shape))...,                   \
+                static_cast<long long>(dst.size()));                                                       \
+        } else if constexpr (dst_view_type::has_batch) {                                                   \
+            TENSOR_API_DETAIL_COPY_SIZE_FAIL(                                                              \
+                "src layout pattern = %s, src shape = " src_shape_format                                   \
+                ", copied data size = %lld, dst layout pattern = %s, dst shape "                           \
+                "= " dst_batch_shape_format ", dst tensor size = %lld",                                    \
+                src_view_type::pattern_name(),                                                             \
+                static_cast<long long>(get_debug_tuple_leaf<src_indices>(src_shape))...,                   \
+                static_cast<long long>(src.size()), dst_view_type::pattern_name(),                         \
+                static_cast<long long>(dst_view_type::batch(dst.layout())),                                \
+                static_cast<long long>(get_debug_tuple_leaf<dst_indices>(dst_shape))...,                   \
+                static_cast<long long>(dst.size()));                                                       \
+        } else {                                                                                           \
+            TENSOR_API_DETAIL_COPY_SIZE_FAIL(                                                              \
+                "src layout pattern = %s, src shape = " src_shape_format                                   \
+                ", copied data size = %lld, dst layout pattern = %s, dst shape = " dst_shape_format        \
+                ", dst tensor size = %lld",                                                                \
+                src_view_type::pattern_name(),                                                             \
+                static_cast<long long>(get_debug_tuple_leaf<src_indices>(src_shape))...,                   \
+                static_cast<long long>(src.size()), dst_view_type::pattern_name(),                         \
+                static_cast<long long>(get_debug_tuple_leaf<dst_indices>(dst_shape))...,                   \
+                static_cast<long long>(dst.size()));                                                       \
+        }                                                                                                  \
     } while (0)
 
 #define TENSOR_API_DETAIL_DISPATCH_COPY_DST(src_shape_format, src_batch_shape_format)                            \
@@ -273,27 +278,31 @@ __aicore__ inline void report_copy_size_unsupported(
     using dst_view_type = debug_layout_view<decltype(dst.layout())>;
     if constexpr (src_view_type::has_batch && dst_view_type::has_batch) {
         TENSOR_API_DETAIL_COPY_SIZE_FAIL(
-            "srcLayoutPtn=%s, srcShape=(%lld, <unsupported tuple structure>), copyDataSize=%lld, "
-            "dstLayoutPtn=%s, dstShape=(%lld, <unsupported tuple structure>), dstTensorSize=%lld",
+            "src layout pattern = %s, src shape =(%lld, <unsupported tuple structure>), copied data size = %lld, "
+            "dst layout pattern = %s, dst shape =(%lld, <unsupported tuple structure>), destination "
+            "tensor size = %lld",
             src_view_type::pattern_name(), static_cast<long long>(src_view_type::batch(src.layout())),
             static_cast<long long>(src.size()), dst_view_type::pattern_name(),
             static_cast<long long>(dst_view_type::batch(dst.layout())), static_cast<long long>(dst.size()));
     } else if constexpr (src_view_type::has_batch) {
         TENSOR_API_DETAIL_COPY_SIZE_FAIL(
-            "srcLayoutPtn=%s, srcShape=(%lld, <unsupported tuple structure>), copyDataSize=%lld, "
-            "dstLayoutPtn=%s, dstShape=<unsupported tuple structure>, dstTensorSize=%lld",
+            "src layout pattern = %s, src shape =(%lld, <unsupported tuple structure>), copied data size = %lld, "
+            "dst layout pattern = %s, dst shape =<unsupported tuple structure>, destination tensor "
+            "size = %lld",
             src_view_type::pattern_name(), static_cast<long long>(src_view_type::batch(src.layout())),
             static_cast<long long>(src.size()), dst_view_type::pattern_name(), static_cast<long long>(dst.size()));
     } else if constexpr (dst_view_type::has_batch) {
         TENSOR_API_DETAIL_COPY_SIZE_FAIL(
-            "srcLayoutPtn=%s, srcShape=<unsupported tuple structure>, copyDataSize=%lld, "
-            "dstLayoutPtn=%s, dstShape=(%lld, <unsupported tuple structure>), dstTensorSize=%lld",
+            "src layout pattern = %s, src shape =<unsupported tuple structure>, copied data size = %lld, "
+            "dst layout pattern = %s, dst shape =(%lld, <unsupported tuple structure>), destination "
+            "tensor size = %lld",
             src_view_type::pattern_name(), static_cast<long long>(src.size()), dst_view_type::pattern_name(),
             static_cast<long long>(dst_view_type::batch(dst.layout())), static_cast<long long>(dst.size()));
     } else {
         TENSOR_API_DETAIL_COPY_SIZE_FAIL(
-            "srcLayoutPtn=%s, srcShape=<unsupported tuple structure>, copyDataSize=%lld, "
-            "dstLayoutPtn=%s, dstShape=<unsupported tuple structure>, dstTensorSize=%lld",
+            "src layout pattern = %s, src shape =<unsupported tuple structure>, copied data size = %lld, "
+            "dst layout pattern = %s, dst shape =<unsupported tuple structure>, destination tensor "
+            "size = %lld",
             src_view_type::pattern_name(), static_cast<long long>(src.size()), dst_view_type::pattern_name(),
             static_cast<long long>(dst.size()));
     }
@@ -359,87 +368,88 @@ __aicore__ inline void report_copy_size_error(
 
 #undef TENSOR_API_DETAIL_COPY_SIZE_FAIL
 
-#define TENSOR_API_DETAIL_SLICE_FAIL(fields_format, ...)                                                       \
-    do {                                                                                                       \
-        if constexpr (kind == slice_error_kind::source_shape) {                                                \
-            TENSOR_API_DETAIL_ASSERT_FAIL(                                                                     \
-                context,                                                                                       \
-                "Failed to check source tensor shape in slice, " fields_format                                 \
-                "; sourceShape must be greater than 0.",                                                       \
-                __VA_ARGS__);                                                                                  \
-        } else if constexpr (kind == slice_error_kind::slice_shape) {                                          \
-            TENSOR_API_DETAIL_ASSERT_FAIL(                                                                     \
-                context,                                                                                       \
-                "Failed to check slice shape in slice, " fields_format "; sliceShape must be greater than 0.", \
-                __VA_ARGS__);                                                                                  \
-        } else {                                                                                               \
-            static_assert(kind == slice_error_kind::coord, "Unsupported slice error kind.");                   \
-            TENSOR_API_DETAIL_ASSERT_FAIL(                                                                     \
-                context, "Failed to check coord in slice, " fields_format "; coord must be within shape.",     \
-                __VA_ARGS__);                                                                                  \
-        }                                                                                                      \
+#define TENSOR_API_DETAIL_SLICE_FAIL(fields_format, ...)                                                            \
+    do {                                                                                                            \
+        if constexpr (kind == slice_error_kind::source_shape) {                                                     \
+            TENSOR_API_DETAIL_ASSERT_FAIL(                                                                          \
+                context,                                                                                            \
+                "Failed to check source tensor shape in slice, " fields_format                                      \
+                "; source shape must be greater than 0.",                                                           \
+                __VA_ARGS__);                                                                                       \
+        } else if constexpr (kind == slice_error_kind::slice_shape) {                                               \
+            TENSOR_API_DETAIL_ASSERT_FAIL(                                                                          \
+                context,                                                                                            \
+                "Failed to check slice shape in slice, " fields_format "; slice shape must be greater than 0.",     \
+                __VA_ARGS__);                                                                                       \
+        } else {                                                                                                    \
+            static_assert(kind == slice_error_kind::coord, "Unsupported slice error kind.");                        \
+            TENSOR_API_DETAIL_ASSERT_FAIL(                                                                          \
+                context,                                                                                            \
+                "Failed to check coordinate in slice, " fields_format "; the coordinate must be within the shape.", \
+                __VA_ARGS__);                                                                                       \
+        }                                                                                                           \
     } while (0)
 
-#define TENSOR_API_DETAIL_REPORT_SLICE_WITH_FORMATS(                                                            \
-    source_shape_format, source_batch_shape_format, coord_format, slice_shape_format, slice_batch_shape_format) \
-    do {                                                                                                        \
-        if constexpr (view_type::has_batch) {                                                                   \
-            if constexpr (slice_view_type::has_layout && slice_view_type::has_batch) {                          \
-                TENSOR_API_DETAIL_SLICE_FAIL(                                                                   \
-                    "sourceLayoutPtn=%s, sourceShape=" source_batch_shape_format ", coord=" coord_format        \
-                    ", sliceLayoutPtn=%s, sliceShape=" slice_batch_shape_format,                                \
-                    view_type::pattern_name(), static_cast<long long>(view_type::batch(layout)),                \
-                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,              \
-                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                      \
-                    slice_view_type::pattern_name(), static_cast<long long>(slice_view_type::batch(info)),      \
-                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);               \
-            } else if constexpr (slice_view_type::has_layout) {                                                 \
-                TENSOR_API_DETAIL_SLICE_FAIL(                                                                   \
-                    "sourceLayoutPtn=%s, sourceShape=" source_batch_shape_format ", coord=" coord_format        \
-                    ", sliceLayoutPtn=%s, sliceShape=" slice_shape_format,                                      \
-                    view_type::pattern_name(), static_cast<long long>(view_type::batch(layout)),                \
-                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,              \
-                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                      \
-                    slice_view_type::pattern_name(),                                                            \
-                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);               \
-            } else {                                                                                            \
-                TENSOR_API_DETAIL_SLICE_FAIL(                                                                   \
-                    "sourceLayoutPtn=%s, sourceShape=" source_batch_shape_format ", coord=" coord_format        \
-                    ", sliceShape=" slice_shape_format,                                                         \
-                    view_type::pattern_name(), static_cast<long long>(view_type::batch(layout)),                \
-                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,              \
-                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                      \
-                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);               \
-            }                                                                                                   \
-        } else {                                                                                                \
-            if constexpr (slice_view_type::has_layout && slice_view_type::has_batch) {                          \
-                TENSOR_API_DETAIL_SLICE_FAIL(                                                                   \
-                    "sourceLayoutPtn=%s, sourceShape=" source_shape_format ", coord=" coord_format              \
-                    ", sliceLayoutPtn=%s, sliceShape=" slice_batch_shape_format,                                \
-                    view_type::pattern_name(),                                                                  \
-                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,              \
-                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                      \
-                    slice_view_type::pattern_name(), static_cast<long long>(slice_view_type::batch(info)),      \
-                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);               \
-            } else if constexpr (slice_view_type::has_layout) {                                                 \
-                TENSOR_API_DETAIL_SLICE_FAIL(                                                                   \
-                    "sourceLayoutPtn=%s, sourceShape=" source_shape_format ", coord=" coord_format              \
-                    ", sliceLayoutPtn=%s, sliceShape=" slice_shape_format,                                      \
-                    view_type::pattern_name(),                                                                  \
-                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,              \
-                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                      \
-                    slice_view_type::pattern_name(),                                                            \
-                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);               \
-            } else {                                                                                            \
-                TENSOR_API_DETAIL_SLICE_FAIL(                                                                   \
-                    "sourceLayoutPtn=%s, sourceShape=" source_shape_format ", coord=" coord_format              \
-                    ", sliceShape=" slice_shape_format,                                                         \
-                    view_type::pattern_name(),                                                                  \
-                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,              \
-                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                      \
-                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);               \
-            }                                                                                                   \
-        }                                                                                                       \
+#define TENSOR_API_DETAIL_REPORT_SLICE_WITH_FORMATS(                                                                 \
+    source_shape_format, source_batch_shape_format, coord_format, slice_shape_format, slice_batch_shape_format)      \
+    do {                                                                                                             \
+        if constexpr (view_type::has_batch) {                                                                        \
+            if constexpr (slice_view_type::has_layout && slice_view_type::has_batch) {                               \
+                TENSOR_API_DETAIL_SLICE_FAIL(                                                                        \
+                    "src layout pattern = %s, src shape = " source_batch_shape_format ", coordinate = " coord_format \
+                    ", slice layout pattern = %s, slice shape = " slice_batch_shape_format,                          \
+                    view_type::pattern_name(), static_cast<long long>(view_type::batch(layout)),                     \
+                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,                   \
+                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                           \
+                    slice_view_type::pattern_name(), static_cast<long long>(slice_view_type::batch(info)),           \
+                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);                    \
+            } else if constexpr (slice_view_type::has_layout) {                                                      \
+                TENSOR_API_DETAIL_SLICE_FAIL(                                                                        \
+                    "src layout pattern = %s, src shape = " source_batch_shape_format ", coordinate = " coord_format \
+                    ", slice layout pattern = %s, slice shape = " slice_shape_format,                                \
+                    view_type::pattern_name(), static_cast<long long>(view_type::batch(layout)),                     \
+                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,                   \
+                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                           \
+                    slice_view_type::pattern_name(),                                                                 \
+                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);                    \
+            } else {                                                                                                 \
+                TENSOR_API_DETAIL_SLICE_FAIL(                                                                        \
+                    "src layout pattern = %s, src shape = " source_batch_shape_format ", coordinate = " coord_format \
+                    ", slice shape = " slice_shape_format,                                                           \
+                    view_type::pattern_name(), static_cast<long long>(view_type::batch(layout)),                     \
+                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,                   \
+                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                           \
+                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);                    \
+            }                                                                                                        \
+        } else {                                                                                                     \
+            if constexpr (slice_view_type::has_layout && slice_view_type::has_batch) {                               \
+                TENSOR_API_DETAIL_SLICE_FAIL(                                                                        \
+                    "src layout pattern = %s, src shape = " source_shape_format ", coordinate = " coord_format       \
+                    ", slice layout pattern = %s, slice shape = " slice_batch_shape_format,                          \
+                    view_type::pattern_name(),                                                                       \
+                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,                   \
+                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                           \
+                    slice_view_type::pattern_name(), static_cast<long long>(slice_view_type::batch(info)),           \
+                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);                    \
+            } else if constexpr (slice_view_type::has_layout) {                                                      \
+                TENSOR_API_DETAIL_SLICE_FAIL(                                                                        \
+                    "src layout pattern = %s, src shape = " source_shape_format ", coordinate = " coord_format       \
+                    ", slice layout pattern = %s, slice shape = " slice_shape_format,                                \
+                    view_type::pattern_name(),                                                                       \
+                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,                   \
+                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                           \
+                    slice_view_type::pattern_name(),                                                                 \
+                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);                    \
+            } else {                                                                                                 \
+                TENSOR_API_DETAIL_SLICE_FAIL(                                                                        \
+                    "src layout pattern = %s, src shape = " source_shape_format ", coordinate = " coord_format       \
+                    ", slice shape = " slice_shape_format,                                                           \
+                    view_type::pattern_name(),                                                                       \
+                    static_cast<long long>(get_debug_tuple_leaf<source_indices>(source_shape))...,                   \
+                    static_cast<long long>(get_debug_tuple_leaf<coord_indices>(coord))...,                           \
+                    static_cast<long long>(get_debug_tuple_leaf<slice_indices>(slice_shape))...);                    \
+            }                                                                                                        \
+        }                                                                                                            \
     } while (0)
 
 #define TENSOR_API_DETAIL_REPORT_SLICE_SAME_FORMAT(tuple_format, batch_tuple_format) \
@@ -457,9 +467,9 @@ __aicore__ inline void report_slice_unsupported_source_batch(
     using slice_view_type = debug_slice_info_view<InfoType>;
     if constexpr (slice_view_type::has_layout && slice_view_type::has_batch) {
         TENSOR_API_DETAIL_SLICE_FAIL(
-            "sourceLayoutPtn=%s, sourceShape=(%lld, <unsupported tuple combination>), "
-            "sourceShapeLeafCount=%u, coordLeafCount=%u, sliceLayoutPtn=%s, "
-            "sliceShape=(%lld, <unsupported tuple combination>), sliceShapeLeafCount=%u",
+            "src layout pattern = %s, src shape =(%lld, <unsupported tuple combination>), "
+            "src shape leaf count = %u, coordinate leaf count = %u, slice layout pattern = %s, "
+            "slice shape =(%lld, <unsupported tuple combination>), slice shape leaf count = %u",
             view_type::pattern_name(), static_cast<long long>(view_type::batch(layout)),
             static_cast<unsigned int>(nesting_depth_v<SourceShapeType> + 1),
             static_cast<unsigned int>(nesting_depth_v<CoordType>), slice_view_type::pattern_name(),
@@ -467,16 +477,17 @@ __aicore__ inline void report_slice_unsupported_source_batch(
             static_cast<unsigned int>(nesting_depth_v<SliceShapeType> + 1));
     } else if constexpr (slice_view_type::has_layout) {
         TENSOR_API_DETAIL_SLICE_FAIL(
-            "sourceLayoutPtn=%s, sourceShape=(%lld, <unsupported tuple combination>), "
-            "sourceShapeLeafCount=%u, coordLeafCount=%u, sliceLayoutPtn=%s, sliceShapeLeafCount=%u",
+            "src layout pattern = %s, src shape =(%lld, <unsupported tuple combination>), "
+            "src shape leaf count = %u, coordinate leaf count = %u, slice layout pattern = %s, slice shape leaf "
+            "count = %u",
             view_type::pattern_name(), static_cast<long long>(view_type::batch(layout)),
             static_cast<unsigned int>(nesting_depth_v<SourceShapeType> + 1),
             static_cast<unsigned int>(nesting_depth_v<CoordType>), slice_view_type::pattern_name(),
             static_cast<unsigned int>(nesting_depth_v<SliceShapeType>));
     } else {
         TENSOR_API_DETAIL_SLICE_FAIL(
-            "sourceLayoutPtn=%s, sourceShape=(%lld, <unsupported tuple combination>), "
-            "sourceShapeLeafCount=%u, coordLeafCount=%u, sliceShapeLeafCount=%u",
+            "src layout pattern = %s, src shape =(%lld, <unsupported tuple combination>), "
+            "src shape leaf count = %u, coordinate leaf count = %u, slice shape leaf count = %u",
             view_type::pattern_name(), static_cast<long long>(view_type::batch(layout)),
             static_cast<unsigned int>(nesting_depth_v<SourceShapeType> + 1),
             static_cast<unsigned int>(nesting_depth_v<CoordType>),
@@ -495,24 +506,25 @@ __aicore__ inline void report_slice_unsupported_no_source_batch(
     using slice_view_type = debug_slice_info_view<InfoType>;
     if constexpr (slice_view_type::has_layout && slice_view_type::has_batch) {
         TENSOR_API_DETAIL_SLICE_FAIL(
-            "sourceLayoutPtn=%s, sourceShape=<unsupported tuple combination>, sourceShapeLeafCount=%u, "
-            "coordLeafCount=%u, sliceLayoutPtn=%s, sliceShape=(%lld, <unsupported tuple combination>), "
-            "sliceShapeLeafCount=%u",
+            "src layout pattern = %s, src shape =<unsupported tuple combination>, src shape leaf count = %u, "
+            "coordinate leaf count = %u, slice layout pattern = %s, slice shape =(%lld, <unsupported tuple "
+            "combination>), "
+            "slice shape leaf count = %u",
             view_type::pattern_name(), static_cast<unsigned int>(nesting_depth_v<SourceShapeType>),
             static_cast<unsigned int>(nesting_depth_v<CoordType>), slice_view_type::pattern_name(),
             static_cast<long long>(slice_view_type::batch(info)),
             static_cast<unsigned int>(nesting_depth_v<SliceShapeType> + 1));
     } else if constexpr (slice_view_type::has_layout) {
         TENSOR_API_DETAIL_SLICE_FAIL(
-            "sourceLayoutPtn=%s, sourceShape=<unsupported tuple combination>, sourceShapeLeafCount=%u, "
-            "coordLeafCount=%u, sliceLayoutPtn=%s, sliceShapeLeafCount=%u",
+            "src layout pattern = %s, src shape =<unsupported tuple combination>, src shape leaf count = %u, "
+            "coordinate leaf count = %u, slice layout pattern = %s, slice shape leaf count = %u",
             view_type::pattern_name(), static_cast<unsigned int>(nesting_depth_v<SourceShapeType>),
             static_cast<unsigned int>(nesting_depth_v<CoordType>), slice_view_type::pattern_name(),
             static_cast<unsigned int>(nesting_depth_v<SliceShapeType>));
     } else {
         TENSOR_API_DETAIL_SLICE_FAIL(
-            "sourceLayoutPtn=%s, sourceShape=<unsupported tuple combination>, sourceShapeLeafCount=%u, "
-            "coordLeafCount=%u, sliceShapeLeafCount=%u",
+            "src layout pattern = %s, src shape =<unsupported tuple combination>, src shape leaf count = %u, "
+            "coordinate leaf count = %u, slice shape leaf count = %u",
             view_type::pattern_name(), static_cast<unsigned int>(nesting_depth_v<SourceShapeType>),
             static_cast<unsigned int>(nesting_depth_v<CoordType>),
             static_cast<unsigned int>(nesting_depth_v<SliceShapeType>));

@@ -529,7 +529,7 @@ private:
         if (IMPL::CType::format == CubeFormat::ND &&
             (tiling_.GetN() * sizeof(typename IMPL::CType::T) % ONE_BLK_SIZE != 0)) {
             ASCENDC_ASSERT((false), {
-                KERNEL_LOG(KERNEL_ERROR, "N dims need to be aligned to 32B when ND format output in v200.");
+                KERNEL_LOG(KERNEL_ERROR, "N dims need to be aligned to 32B when the ND format is output in v200.");
             });
         }
 #endif

@@ -2900,7 +2900,7 @@ bool MatmulTilingAlgorithm::CalcNBuffer33Dims(
         if (MathUtil::CeilDivision(GetSingleK(), baseBlock.baseK) > N_BUFFER_33_FACTOR) {
             TILING_LOG_WARNING(
                 "MatmulApi Tiling : SingleCoreK %d and baseK %d do not satisfy NBuffer33 requirements. "
-                "Suggest use EnableMultiCoreSplitK to turn on multi core K split.",
+                "Suggest using EnableMultiCoreSplitK to turn on multi core K split.",
                 GetSingleK(), baseBlock.baseK);
             return false;
         }
@@ -2908,7 +2908,7 @@ bool MatmulTilingAlgorithm::CalcNBuffer33Dims(
     if (coreStatus.mDim * coreStatus.kDim > numOfBlock_) {
         TILING_LOG_WARNING(
             "MatmulApi Tiling : M %d (baseM %d) or K %d (baseK %d) is too large to find a valid NBuffer33 single core "
-            "shape within %d cores. Remind to slice M or K in test code.",
+            "shape within %d cores. Remember to slice M or K in test code.",
             GetSingleM(), baseBlock.baseM, GetSingleK(), baseBlock.baseK, numOfBlock_);
     }
 

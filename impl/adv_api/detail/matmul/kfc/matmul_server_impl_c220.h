@@ -427,7 +427,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
             }
         }
     } else {
-        ASSERT(!msg->body.iterateFakeMsg && "Only Ib share mode support fake msg.");
+        ASSERT(!msg->body.iterateFakeMsg && "Only Ib share mode supports fake msg.");
     }
     SyncCubeWithVec<A_TYPE::ibShare, B_TYPE::ibShare>(static_cast<uint8_t>(this->instID));
     QuantCacheRefresh(msg);
