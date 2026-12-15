@@ -47,25 +47,24 @@ if [ "$TARGET_BRANCH" = "master" ] || [ "$TARGET_BRANCH" == "9.1.0-beta.2" ]; th
 elif [ "$TARGET_BRANCH" = "exp/kadc" ]; then
     echo "not need run ut"
     exit 0
-    ret=$?
 elif [ "$TARGET_BRANCH" = "feature/tensor_api_from_9.0.0" ]; then
-  if [ "${ut_type}" = "UT_Test_basic_test_three" ] || [ "${ut_type}" == "UT_Test_basic_test_two" ] || [ "${ut_type}" == "UT_Test_basic_test_one" ]; then
+  if [ "${ut_type}" = "basic_test_three" ] || [ "${ut_type}" == "basic_test_two" ] || [ "${ut_type}" == "basic_test_one" ]; then
     bash build.sh --${ut_type} --cann_3rd_lib_path="/home/jenkins/opensource"
+    ret=$?
     coverage_save="true"
   else
     echo "not need run ut"
     exit 0
   fi
-  ret=$?
 else
-  if [ "${ut_type}" = "UT_Test_basic_test_three" ] || [ "${ut_type}" == "UT_Test_basic_test_two" ] || [ "${ut_type}" == "UT_Test_basic_test_one" ] || [ "${ut_type}" == "UT_Test_adv_test*" ]; then
+  if [ "${ut_type}" = "basic_test_three" ] || [ "${ut_type}" == "basic_test_two" ] || [ "${ut_type}" == "basic_test_one" ] || [[ "${ut_type}" == adv_test* ]]; then
     bash build.sh --${ut_type} --cov --cann_3rd_lib_path="/home/jenkins/opensource"
+    ret=$?
     coverage_save="true"
   else
     echo "not need run ut"
     exit 0
   fi
-  ret=$?
 fi
 
 if [ $ret -ne 200 ] && [ $ret -ne 0 ]; then
