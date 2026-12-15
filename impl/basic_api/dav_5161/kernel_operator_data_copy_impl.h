@@ -177,7 +177,7 @@ __aicore__ inline void CopyCbufToGmAlignV2(
         uint64_t config = ndNum | (loop4SrcStride << 16) | (loop4DstStride << 32);
         set_fixp_nz_para(config);
 
-        constexpr uint16_t MAX_LOOP2_SIZE = 0xffff;
+        constexpr uint16_t MAX_LOOP2_SIZE = 0xffe0;
         if (likely(loop2SizeFull <= MAX_LOOP2_SIZE)) {
             fix_cbuf_to_gm(
                 dst, src, loop3Size, (uint16_t)loop2SizeFull, loop2DstStride, loop3SrcStride, loop2SrcStride,
@@ -1036,7 +1036,7 @@ __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, cons
         uint64_t config = ndNum | (loop4SrcStride << 16) | (loop4DstStride << 32);
         set_fixp_nz_para(config);
 
-        constexpr uint16_t MAX_LOOP2_SIZE = 0xffff;
+        constexpr uint16_t MAX_LOOP2_SIZE = 0xffe0;
         if (likely(loop2SizeFull <= MAX_LOOP2_SIZE)) {
             fix_cbuf_to_gm(
                 dst, src, loop3Size, (uint16_t)loop2SizeFull, loop2DstStride, loop3SrcStride, loop2SrcStride,
@@ -1103,7 +1103,7 @@ __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, cons
         uint64_t config = ndNum | (loop4SrcStride << 16) | (loop4DstStride << 32);
         set_fixp_nz_para(config);
 
-        constexpr uint16_t MAX_LOOP2_SIZE = 0xffff;
+        constexpr uint16_t MAX_LOOP2_SIZE = 0xffe0;
         if (likely(loop2SizeFull <= MAX_LOOP2_SIZE)) {
             fix_cbuf_to_gm(
                 dst, src, loop3Size, (uint16_t)loop2SizeFull, loop2DstStride, loop3SrcStride, loop2SrcStride,
