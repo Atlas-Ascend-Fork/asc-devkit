@@ -59,6 +59,64 @@ class CompressedStaticAssetTests(unittest.TestCase):
                     self.assertIsNotNone(member)
                     self.assertEqual(member.read(), payload)
 
+    def test_directory_with_nested_pages_keeps_root_relative_assets(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "docs"
+            chapter = source / "chapter"
+            assets = source / "assets"
+            output = root / "site"
+            chapter.mkdir(parents=True)
+            assets.mkdir()
+            (chapter / "start.md").write_text("![chart](../assets/chart.svg)\n")
+            (chapter / "next.md").write_text("# Next\n")
+            image = b'<svg xmlns="http://www.w3.org/2000/svg"><title>chart</title></svg>'
+            (assets / "chart.svg").write_bytes(image)
+            command = [
+                sys.executable,
+                "-c",
+                "from mdparser.cli import main; main()",
+                "-r",
+                str(source),
+                "-o",
+                str(output),
+            ]
+            subprocess.run(command, cwd=SCRIPTS, check=True, capture_output=True)
+            page = output / "chapter" / "start.html"
+            self.assertIn('src="../assets/chart.svg"', page.read_text())
+            self.assertEqual((page.parent / "../assets/chart.svg").read_bytes(), image)
+            self.assertTrue((output / "chapter" / "next.html").is_file())
+
+    def test_nested_output_is_not_rescanned(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "docs"
+            chapter = source / "chapter"
+            output = source / "site"
+            chapter.mkdir(parents=True)
+            output.mkdir()
+            (chapter / "start.md").write_text("# Start\n")
+            (chapter / "next.md").write_text("# Next\n")
+            (chapter / "chart.svg").write_text("<svg/>")
+            (output / "output-only.md").write_text("# Existing output\n")
+            cmd = [sys.executable, "-c", "from mdparser.cli import main; main()", "-r", str(source), "-o"]
+            for _ in range(3):
+                subprocess.run(cmd + [str(output)], cwd=SCRIPTS, check=True, capture_output=True)
+                self.assertEqual(list(output.rglob("*.svg")), [output / "chapter/chart.svg"])
+                self.assertFalse((output / "site").exists())
+                self.assertTrue((output / "chapter/next.html").is_file())
+
+    def test_recursive_in_place_conversion_keeps_sources(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary)
+            (source / "a.md").write_text("# A\n")
+            (source / "b.md").write_text("# B\n")
+            (source / "chart.svg").write_text("<svg/>")
+            cmd = [sys.executable, "-c", "from mdparser.cli import main; main()", "-r", str(source), "-o", str(source)]
+            subprocess.run(cmd, cwd=SCRIPTS, check=True, capture_output=True)
+            self.assertTrue((source / "a.html").is_file())
+            self.assertTrue((source / "b.html").is_file())
+            self.assertEqual((source / "chart.svg").read_text(), "<svg/>")
+
     def test_tar_gzip_attachment_is_copied(self):
         self.check_archive("sample.tar.gz")
 

@@ -60,7 +60,10 @@ def _handle_single(path, args):
 def _handle_batch(md_files, args):
     out_dir = Path(args.output) if args.output else Path.cwd()
     out_dir.mkdir(parents=True, exist_ok=True)
-    common_root = _find_common_root(md_files)
+    if len(args.input) == 1 and Path(args.input[0]).is_dir():
+        common_root = Path(args.input[0])
+    else:
+        common_root = _find_common_root(md_files)
     for src in md_files:
         html_body = parse_file(src, gfm=not args.no_gfm)
         html = _build_html(html_body, styled=args.style)
@@ -75,7 +78,7 @@ def _handle_batch(md_files, args):
 def main():
     parser = _build_parser()
     args = parser.parse_args()
-    md_files = _collect_files(args.input, args.recursive)
+    md_files = _collect_files(args.input, args.recursive, args.output or Path.cwd())
 
     if not md_files and not args.stdin:
         parser.print_help()
@@ -89,11 +92,24 @@ def main():
         _handle_batch(md_files, args)
 
 
+def _walk_files(root, recursive, output):
+    """Skip a nested output directory while traversing source documents and assets."""
+    excluded = Path(output).resolve() if output else None
+    for directory, subdirs, names in os.walk(root):
+        parent = Path(directory)
+        if recursive:
+            subdirs[:] = [name for name in subdirs if (parent / name).resolve() != excluded]
+        else:
+            subdirs.clear()
+        for name in names:
+            path = parent / name
+            if path.is_file():
+                yield path
+
+
 def _copy_static_files(common_root, out_dir, md_files):
     md_set = {Path(f).relative_to(common_root) for f in md_files}
-    for entry in sorted(common_root.rglob("*")):
-        if not entry.is_file():
-            continue
+    for entry in sorted(_walk_files(common_root, True, out_dir)):
         suffix = entry.suffix.lower()
         compound_suffix = "".join(entry.suffixes[-2:]).lower()
         if suffix not in _STATIC_EXTS and compound_suffix not in _STATIC_EXTS:
@@ -120,13 +136,12 @@ def _find_common_root(paths):
     return root
 
 
-def _collect_files(paths, recursive):
+def _collect_files(paths, recursive, output=None):
     files = []
     for p in paths:
         pp = Path(p)
         if pp.is_dir():
-            pattern = "**/*.md" if recursive else "*.md"
-            files.extend(str(f) for f in sorted(pp.glob(pattern)) if f.is_file())
+            files.extend(str(f) for f in sorted(_walk_files(pp, recursive, output)) if f.suffix == ".md")
         elif pp.is_file() and pp.suffix == ".md":
             files.append(str(p))
     return files
