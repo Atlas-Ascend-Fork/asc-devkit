@@ -12,6 +12,7 @@
 # ----------------------------------------------------------------------------------------------------------
 
 
+import os
 import sys
 import argparse
 import numpy as np
@@ -26,8 +27,17 @@ def verify_result(output, golden, scenario_num):
     else:
         output_type = np.int32
 
+    element_bytes = np.dtype(output_type).itemsize
+    for path in (output, golden):
+        file_bytes = os.path.getsize(path)
+        if file_bytes == 0 or file_bytes % element_bytes != 0:
+            print(f"invalid file size: {path}: {file_bytes} bytes (element size: {element_bytes})")
+            return False
     output = np.fromfile(output, dtype=output_type).reshape(-1)
     golden = np.fromfile(golden, dtype=output_type).reshape(-1)
+    if output.size == 0 or golden.size == 0 or output.size != golden.size:
+        print(f"size mismatch: expected {golden.size} nonzero elements, actual {output.size} elements")
+        return False
 
     different_element_indexes = np.where(output != golden)[0]
     for index in range(len(different_element_indexes)):

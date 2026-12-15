@@ -275,7 +275,7 @@ Figure 5: LeakyRelu operation and result write-back phase, mode 2 diagram
 
 #### 1.5 Split L0C-to-UB/GM Output Phase (Mode 4)
 
-Scenario 3 sets `FUSED_NUM_BLOCKS` to 1, and `AIC_K` on the AIC side equals the complete K dimension. Therefore, the matrix multiplication result produced by the single AIC is consistent with the complete matrix multiplication result obtained by multi-AIC block accumulation in scenario 2. After matrix multiplication, the AIC sends two mode 4 notifications to wake up AIV0 and AIV1 separately. AIV0 directly consumes the first half of the matrix from L0C Buffer to UB, while AIV1 loads the second half from GM. The `LeakyRelu` inputs obtained by the two AIVs together cover the complete C matrix. This demonstrates both single-AIV synchronization and the L0C Buffer-to-UB data path available on Ascend 950PR/Ascend 950DT.
+Scenario 3 sets `FUSED_NUM_BLOCKS` to 1, and `AIC_K` on the AIC side equals the complete K dimension. Therefore, the matrix multiplication result produced by the single AIC is consistent with the complete matrix multiplication result obtained by multi-AIC block accumulation in scenario 2. After matrix multiplication, the AIC separately notifies AIV0 and AIV1 within the same AI Core through mode 4. AIV0 directly consumes the first half of the matrix from L0C Buffer to UB, while AIV1 loads the second half from GM. The `LeakyRelu` inputs obtained by the two AIVs together cover the complete C matrix. This demonstrates synchronization between an AIC and a selected AIV in the same AI Core, as well as the L0C Buffer-to-UB data path available on Ascend 950PR/Ascend 950DT.
 
 ```cpp
 // AIV0/AIV1 notify the AIC that inputs are ready.
@@ -368,7 +368,9 @@ AscendC::PipeBarrier<PIPE_ALL>();
 
 (2) Mode 4 supports only Ascend 950PR/Ascend 950DT (corresponding to NPU architecture `dav-3510`) and requires a `__mix__(1, 2)` kernel.
 
-(3) The `pipe` template parameter of `CrossCoreWaitFlag` does not affect the hardware instruction on NPU architecture `dav-2201`, but takes effect on NPU architecture `dav-3510`. Because NPU architecture `dav-3510` does not support the default `PIPE_S` for modes 0, 1, and 2, the example uses architecture-specific handling: it passes `PIPE_MTE2` or `PIPE_FIX` explicitly on NPU architecture `dav-3510` and keeps the default parameter behavior on NPU architecture `dav-2201`. See [CrossCoreWaitFlag template parameter defaults and effects](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md#template-parameter-defaults) for details.
+(3) A mode 2 kernel must use the `__mix__(1, 1)` or `__mix__(1, 2)` function execution space qualifier.
+
+(4) The `pipe` template parameter of `CrossCoreWaitFlag` does not affect the hardware instruction on NPU architecture `dav-2201`, but takes effect on NPU architecture `dav-3510`. Because NPU architecture `dav-3510` does not support the default `PIPE_S` for modes 0, 1, and 2, the example uses architecture-specific handling: it passes `PIPE_MTE2` or `PIPE_FIX` explicitly on NPU architecture `dav-3510` and keeps the default parameter behavior on NPU architecture `dav-2201`. See [CrossCoreWaitFlag template parameter defaults and effects](../../../../../docs/en/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md#template-parameter-defaults) for details.
 
 To support both NPU architectures described above, this example encapsulates the `CrossCoreWaitFlagForArch` function. The function explicitly passes the `pipe` template parameter on NPU architecture `dav-3510`, while omitting it and using the default value on other NPU architectures. The implementation is as follows:
 

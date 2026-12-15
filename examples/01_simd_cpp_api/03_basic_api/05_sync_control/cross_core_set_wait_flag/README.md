@@ -276,7 +276,7 @@ AscendC::DataCopy(CVectorGM, reluCLocal, C_AIV_BLOCKS_LENGTH);
 
 #### 1.5 L0C到UB/GM分流阶段（模式4）
 
-场景3将`FUSED_NUM_BLOCKS`设置为1，AIC侧的`AIC_K`等于完整K维度，因此单个AIC完成的矩阵乘结果与场景2经过多AIC分块累加后的完整矩阵乘结果一致。AIC完成矩阵乘后，使用两个模式4通知分别唤醒AIV0和AIV1：AIV0直接消费L0C Buffer到UB的前半矩阵，AIV1从GM搬入后半矩阵，两个AIV获得的`LeakyRelu`输入共同覆盖完整C矩阵。这样既展示了模式4能够选择单个AIV同步，也体现了Ascend 950PR/Ascend 950DT支持的L0C Buffer到UB数据通路。
+场景3将`FUSED_NUM_BLOCKS`设置为1，AIC侧的`AIC_K`等于完整K维度，因此单个AIC完成的矩阵乘结果与场景2经过多AIC分块累加后的完整矩阵乘结果一致。AIC完成矩阵乘后，使用两个模式4通知分别唤醒同一AI Core内的AIV0和AIV1：AIV0直接消费L0C Buffer到UB的前半矩阵，AIV1从GM搬入后半矩阵，两个AIV获得的`LeakyRelu`输入共同覆盖完整C矩阵。这样既展示了模式4能够实现同一AI Core内AIC与指定AIV之间的同步，也体现了Ascend 950PR/Ascend 950DT支持的L0C Buffer到UB数据通路。
 
 ```cpp
 // AIV0/AIV1分别通知AIC输入已准备完成。
@@ -370,7 +370,9 @@ AscendC::PipeBarrier<PIPE_ALL>();
 
 (2)模式4仅支持Ascend 950PR/Ascend 950DT（对应NPU架构`dav-3510`），且Kernel必须配置为`__mix__(1, 2)`。
 
-(3) `CrossCoreWaitFlag`的`pipe`模板参数在NPU架构`dav-2201`上不影响硬件指令，但在NPU架构`dav-3510`上会生效。由于NPU架构`dav-3510`的模式0、模式1和模式2不支持默认的`PIPE_S`，样例代码通过架构条件分别处理：NPU架构`dav-3510`显式传入`PIPE_MTE2`或`PIPE_FIX`，NPU架构`dav-2201`保留默认参数行为。具体约束请参见[CrossCoreWaitFlag模板参数默认值及生效情况](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md#template-parameter-defaults)。
+(3) 模式2的Kernel必须使用`__mix__(1, 1)`或`__mix__(1, 2)`修饰。
+
+(4) `CrossCoreWaitFlag`的`pipe`模板参数在NPU架构`dav-2201`上不影响硬件指令，但在NPU架构`dav-3510`上会生效。由于NPU架构`dav-3510`的模式0、模式1和模式2不支持默认的`PIPE_S`，样例代码通过架构条件分别处理：NPU架构`dav-3510`显式传入`PIPE_MTE2`或`PIPE_FIX`，NPU架构`dav-2201`保留默认参数行为。具体约束请参见[CrossCoreWaitFlag模板参数默认值及生效情况](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md#template-parameter-defaults)。
 
 为兼容上述两种NPU架构，样例封装了`CrossCoreWaitFlagForArch`函数。该函数在NPU架构`dav-3510`上显式传入`pipe`模板参数，在其他NPU架构上省略该参数并使用默认值。具体实现如下：
 

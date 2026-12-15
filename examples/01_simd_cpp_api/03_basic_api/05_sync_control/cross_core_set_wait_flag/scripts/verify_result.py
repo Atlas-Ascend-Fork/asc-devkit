@@ -11,6 +11,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 
+import os
 import sys
 import argparse
 import numpy as np
@@ -23,10 +24,16 @@ error_tol = 1e-4
 
 def verify_result(output, golden):
     output_type = np.float32
+    element_bytes = np.dtype(output_type).itemsize
+    for path in (output, golden):
+        file_bytes = os.path.getsize(path)
+        if file_bytes == 0 or file_bytes % element_bytes != 0:
+            print(f"invalid file size: {path}: {file_bytes} bytes (element size: {element_bytes})")
+            return False
     output = np.fromfile(output, dtype=output_type).reshape(-1)
     golden = np.fromfile(golden, dtype=output_type).reshape(-1)
-    if output.size != golden.size:
-        print(f"size mismatch: expected {golden.size} elements, actual {output.size} elements")
+    if output.size == 0 or golden.size == 0 or output.size != golden.size:
+        print(f"size mismatch: expected {golden.size} nonzero elements, actual {output.size} elements")
         return False
     if not np.all(np.isfinite(output)):
         print("output contains NaN or Inf")

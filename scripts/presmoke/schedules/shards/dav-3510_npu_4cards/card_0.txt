@@ -212,3 +212,6 @@
 02_simd_c_api/03_c_api/03_matrix_compute/mmad_gemv
 02_simd_c_api/02_features/03_tiling_selector/00_vector_tiling_strategy__scenario_0
 02_simd_c_api/03_c_api/00_data_movement/reg_load_store_unalign__scenario_1
+02_simd_c_api/03_c_api/04_sync_control/inter_core_sync__scenario_0
+02_simd_c_api/03_c_api/04_sync_control/mutex
+02_simd_c_api/03_c_api/05_atomic/scalar_atomic_operations__scenario_1
