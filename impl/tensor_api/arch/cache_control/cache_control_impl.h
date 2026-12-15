@@ -47,9 +47,11 @@ __aicore__ inline void datacache_clean_and_invalid(clean_target target)
         case clean_target::all:
             asc_dcci_entire_all();
             break;
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
         case clean_target::ub:
             asc_dcci_entire_ub();
             break;
+#endif
         case clean_target::gm:
             asc_dcci_entire_out();
             break;

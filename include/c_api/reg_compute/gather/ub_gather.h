@@ -25,6 +25,7 @@
 #include "impl/c_api/reg_base_impl/ub_gather_intf_impl.h"
 #endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Gathers elements from the UB vector at src using the element offsets in index and returns them; because the
@@ -58,6 +59,7 @@ __simd_callee__ inline vector_int8_t asc_gather(__ubuf__ int8_t* src, vector_uin
  * mask bit is 0 are written as 0.
  */
 __simd_callee__ inline vector_uint8_t asc_gather(__ubuf__ uint8_t* src, vector_uint16_t index, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
@@ -155,6 +157,7 @@ __simd_callee__ inline vector_half asc_gather(__ubuf__ half* src, vector_uint16_
  */
 __simd_callee__ inline vector_float asc_gather(__ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Gathers one element per lane from the UB vector at src using the element offsets held in index and returns the
@@ -239,6 +242,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_gather(__ubuf__ fp8_e5m2_t* src, ve
  * mask bit is 0 are written as 0.
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_gather(__ubuf__ fp8_e8m0_t* src, vector_uint16_t index, vector_bool mask);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline vector_fp8_e6m2_t asc_gather(__ubuf__ fp8_e6m2_t* src, vector_uint16_t index, vector_bool mask);
@@ -295,6 +299,7 @@ __simd_callee__ inline vector_uint16_t asc_gather(__ubuf__ uint16_t* src, vector
  */
 __simd_callee__ inline vector_half asc_gather(__ubuf__ half* src, vector_uint32_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Gathers elements from the UB vector at src using the element offsets in index and returns them; because the
@@ -311,6 +316,7 @@ __simd_callee__ inline vector_half asc_gather(__ubuf__ half* src, vector_uint32_
  * mask bit is 0 are written as 0.
  */
 __simd_callee__ inline vector_bfloat16_t asc_gather(__ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
@@ -352,6 +358,7 @@ __simd_callee__ inline void asc_gather(
 __simd_callee__ inline void asc_gather(
     vector_uint16_t& dst, __ubuf__ uint8_t* src, vector_uint16_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Gathers elements from the UB vector at src using the element offsets in index and writes them into dst;
@@ -391,6 +398,7 @@ __simd_callee__ inline void asc_gather(
  */
 __simd_callee__ inline void asc_gather(
     vector_uint8_t& dst, __ubuf__ uint8_t* src, vector_uint16_t index, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
@@ -504,6 +512,7 @@ __simd_callee__ inline void asc_gather(vector_half& dst, __ubuf__ half* src, vec
  */
 __simd_callee__ inline void asc_gather(vector_float& dst, __ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Gathers one element per lane from the UB vector at src using the element offsets held in index and writes them
@@ -602,6 +611,7 @@ __simd_callee__ inline void asc_gather(
  */
 __simd_callee__ inline void asc_gather(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, vector_uint16_t index, vector_bool mask);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_gather(
@@ -667,6 +677,7 @@ __simd_callee__ inline void asc_gather(
  */
 __simd_callee__ inline void asc_gather(vector_half& dst, __ubuf__ half* src, vector_uint32_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Gathers elements from the UB vector at src using the element offsets in index and writes them into dst;
@@ -686,6 +697,7 @@ __simd_callee__ inline void asc_gather(vector_half& dst, __ubuf__ half* src, vec
  */
 __simd_callee__ inline void asc_gather(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
@@ -813,6 +825,7 @@ __simd_callee__ inline vector_half asc_gather_datablock(__ubuf__ half* src, vect
  */
 __simd_callee__ inline vector_float asc_gather_datablock(__ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Returns a vector register holding eight 32-byte DataBlocks of bfloat16_t elements gathered from src at the
@@ -940,6 +953,7 @@ __simd_callee__ inline vector_int4x2_t asc_gather_datablock(
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_gather_datablock(
     __ubuf__ fp8_e8m0_t* src, vector_uint32_t index, vector_bool mask);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline vector_fp8_e6m2_t asc_gather_datablock(
@@ -1050,6 +1064,7 @@ __simd_callee__ inline vector_half asc_gather_datablock(__ubuf__ half* src, vect
  */
 __simd_callee__ inline vector_float asc_gather_datablock(__ubuf__ float* src, vector_uint32_t index);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Returns a vector register holding eight 32-byte DataBlocks of bfloat16_t elements gathered from src at the
@@ -1153,6 +1168,7 @@ __simd_callee__ inline vector_int4x2_t asc_gather_datablock(__ubuf__ int4b_t* sr
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_gather_datablock(__ubuf__ fp8_e8m0_t* src, vector_uint32_t index);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline vector_fp8_e6m2_t asc_gather_datablock(__ubuf__ fp8_e6m2_t* src, vector_uint32_t index);
@@ -1285,6 +1301,7 @@ __simd_callee__ inline void asc_gather_datablock(
 __simd_callee__ inline void asc_gather_datablock(
     vector_int64_t& dst, __ubuf__ int64_t* src, vector_uint32_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90100000)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Collects eight 32-byte DataBlocks of uint64_t elements from src into dst at the byte offsets in the first
@@ -1303,6 +1320,7 @@ __simd_callee__ inline void asc_gather_datablock(
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_uint64_t& dst, __ubuf__ uint64_t* src, vector_uint32_t index, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
@@ -1340,6 +1358,7 @@ __simd_callee__ inline void asc_gather_datablock(
 __simd_callee__ inline void asc_gather_datablock(
     vector_float& dst, __ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Collects eight 32-byte DataBlocks of bfloat16_t elements from src into dst at the byte offsets in the first
@@ -1483,6 +1502,7 @@ __simd_callee__ inline void asc_gather_datablock(
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, vector_uint32_t index, vector_bool mask);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_gather_datablock(
@@ -1594,6 +1614,7 @@ __simd_callee__ inline void asc_gather_datablock(vector_uint32_t& dst, __ubuf__ 
  */
 __simd_callee__ inline void asc_gather_datablock(vector_int64_t& dst, __ubuf__ int64_t* src, vector_uint32_t index);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90100000)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Collects eight 32-byte DataBlocks of uint64_t elements from src into dst at the byte offsets in the first
@@ -1608,6 +1629,7 @@ __simd_callee__ inline void asc_gather_datablock(vector_int64_t& dst, __ubuf__ i
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  */
 __simd_callee__ inline void asc_gather_datablock(vector_uint64_t& dst, __ubuf__ uint64_t* src, vector_uint32_t index);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
@@ -1639,6 +1661,7 @@ __simd_callee__ inline void asc_gather_datablock(vector_half& dst, __ubuf__ half
  */
 __simd_callee__ inline void asc_gather_datablock(vector_float& dst, __ubuf__ float* src, vector_uint32_t index);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.ub_gather
  * @brief Collects eight 32-byte DataBlocks of bfloat16_t elements from src into dst at the byte offsets in the first
@@ -1765,6 +1788,7 @@ __simd_callee__ inline void asc_gather_datablock(vector_int4x2_t& dst, __ubuf__ 
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, vector_uint32_t index);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_gather_datablock(

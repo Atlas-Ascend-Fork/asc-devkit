@@ -488,6 +488,7 @@ __aicore__ inline void asc_prefetch_gm2l2cache(
 }
 
 // fp8_e6m2_t
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_prefetch_gm2l2cache(
     __gm__ fp8_e6m2_t* src, uint32_t burst_num, uint32_t burst_len, uint64_t burst_src_stride)
 {
@@ -500,6 +501,7 @@ __aicore__ inline void asc_prefetch_gm2l2cache(
             (__ubuf__ fp8_e6m2_t*)0, src, 0, burst_num, burst_len, 0, 0, false, false, 3, burst_src_stride, 0, false);
     }
 }
+#endif
 
 // =======asc_prefetch_gm2l2cache_dn2nz=======
 // int8_t
@@ -633,6 +635,7 @@ __aicore__ inline void asc_prefetch_gm2l2cache_dn2nz(
 }
 
 // fp8_e6m2_t
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_prefetch_gm2l2cache_dn2nz(
     __gm__ fp8_e6m2_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride)
 {
@@ -641,6 +644,7 @@ __aicore__ inline void asc_prefetch_gm2l2cache_dn2nz(
             (__cbuf__ fp8_e6m2_t*)0, src, 0, loop1_src_stride, 3, n_value, d_value, loop4_src_stride, false, false);
     }
 }
+#endif
 
 // =======asc_prefetch_gm2l2cache_nd2nz=======
 // int8_t
@@ -774,6 +778,7 @@ __aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
 }
 
 // fp8_e6m2_t
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
     __gm__ fp8_e6m2_t* src, uint64_t loop1_src_stride, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride)
 {
@@ -782,12 +787,14 @@ __aicore__ inline void asc_prefetch_gm2l2cache_nd2nz(
             (__cbuf__ fp8_e6m2_t*)0, src, 0, loop1_src_stride, 3, n_value, d_value, loop4_src_stride, false, false);
     }
 }
+#endif
 
 // =======asc_prefetch_stop=======
 __aicore__ inline void asc_prefetch_stop() { __prefetch_stop(); }
 
 // ==========asc_copy_l12l0a==========
 // hif4x2_t
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ hif4x2_t* dst, __cbuf__ hif4x2_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
     uint8_t k_step, int16_t src_stride, uint16_t dst_stride)
@@ -798,8 +805,10 @@ __aicore__ inline void asc_copy_l12l0a(
             dst_stride, 0);
     }
 }
+#endif
 
 // transpose
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ hif4x2_t* dst, __cbuf__ hif4x2_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
     uint8_t k_step, int16_t src_stride, uint16_t dst_stride)
@@ -810,9 +819,11 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
             dst_stride, 1);
     }
 }
+#endif
 
 // ==========asc_copy_l12l0b==========
 // hif4x2_t
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ hif4x2_t* dst, __cbuf__ hif4x2_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
     uint8_t k_step, int16_t src_stride, uint16_t dst_stride)
@@ -823,8 +834,10 @@ __aicore__ inline void asc_copy_l12l0b(
             dst_stride, 0);
     }
 }
+#endif
 
 // transpose
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ hif4x2_t* dst, __cbuf__ hif4x2_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
     uint8_t k_step, int16_t src_stride, uint16_t dst_stride)
@@ -835,6 +848,7 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
             dst_stride, 1);
     }
 }
+#endif
 
 // ==========asc_copy_l0c2gm==========
 // bfloat16_t  float
@@ -1677,6 +1691,7 @@ __aicore__ inline void asc_copy_gm2l1(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t m_start_position, uint32_t k_start_position,
     uint16_t dst_stride, uint16_t m_step, uint16_t k_step, bool enable_pre_load_ignore_sync,
@@ -1699,6 +1714,7 @@ __aicore__ inline void asc_copy_gm2l1(
             ASC_GM2L1_DECOMP_MODE_DEFAULT, false, static_cast<uint8_t>(l2_cache_mode));
     }
 }
+#endif
 
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ fp4x2_e1m2_t* dst, __gm__ fp4x2_e1m2_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -1746,6 +1762,7 @@ __aicore__ inline void asc_copy_gm2l1(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ hif4x2_t* dst, __gm__ hif4x2_t* src, uint32_t m_start_position, uint32_t k_start_position,
     uint16_t dst_stride, uint16_t m_step, uint16_t k_step, bool enable_pre_load_ignore_sync,
@@ -1769,6 +1786,7 @@ __aicore__ inline void asc_copy_gm2l1(
             ASC_GM2L1_SID_DEFAULT, ASC_GM2L1_DECOMP_MODE_DEFAULT, false, static_cast<uint8_t>(l2_cache_mode));
     }
 }
+#endif
 
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ void* dst, __gm__ void* src, uint32_t m_start_position, uint32_t k_start_position, uint16_t dst_stride,
@@ -2080,6 +2098,7 @@ __aicore__ inline void asc_copy_gm2l1_align(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_count, uint8_t right_padding_count, bool enable_data_select, bool enable_pre_load_ignore_sync,
@@ -2103,6 +2122,7 @@ __aicore__ inline void asc_copy_gm2l1_align(
             static_cast<uint8_t>(l2_cache_mode), src_stride, dst_stride);
     }
 }
+#endif
 
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -2426,6 +2446,7 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
     uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0,
@@ -2448,6 +2469,7 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
             enable_small_c0, false);
     }
 }
+#endif
 
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -2747,6 +2769,7 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
     uint16_t n_value, uint32_t d_value, uint64_t src_nd_matrix_stride, bool enable_small_c0,
@@ -2769,6 +2792,7 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
             enable_small_c0, false);
     }
 }
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_copy_gm2l1_nd2nz)
 __aicore__ inline void asc_copy_gm2l1_nd2nz(

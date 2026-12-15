@@ -516,6 +516,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
@@ -527,6 +528,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
             enable_pre_load_ignore_sync, static_cast<uint8_t>(l2_cache_mode), src_stride, dst_stride, enable_retry);
     }
 }
+#endif
 
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -545,6 +547,7 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e8m0_t* dst, __gm__ fp8
     asc_copy_gm2ub_align(dst, src, 1, size, 0, 0, false, static_cast<asc_load_l2_cache_mode>(0), 0, 0);
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, asc_load_l2_cache_mode l2_cache_mode,
@@ -561,6 +564,7 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e6m2_t* dst, __gm__ fp8
 {
     asc_copy_gm2ub_align(dst, src, 1, size, 0, 0, false, static_cast<asc_load_l2_cache_mode>(0), 0, 0);
 }
+#endif
 
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -838,6 +842,7 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
     uint32_t loop3_size, uint32_t loop4_size, uint8_t loop0_lp_count, uint8_t loop0_rp_count, bool padding_mode,
@@ -849,6 +854,7 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
             loop0_lp_count, loop0_rp_count, padding_mode, false, static_cast<uint8_t>(l2_cache_mode));
     }
 }
+#endif
 
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ int16_t* dst, __gm__ int16_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -1025,6 +1031,7 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
     uint32_t loop3_size, uint32_t loop4_size, uint8_t loop0_lp_count, uint8_t loop0_rp_count, bool padding_mode,
@@ -1037,6 +1044,7 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
             static_cast<uint8_t>(l2_cache_mode));
     }
 }
+#endif
 
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ int16_t* dst, __gm__ int16_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -1300,6 +1308,7 @@ __aicore__ inline void asc_remote_copy_ub2gm_align(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ fp8_e6m2_t* dst, __ubuf__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
@@ -1312,6 +1321,7 @@ __aicore__ inline void asc_remote_copy_ub2gm_align(
             enable_retry);
     }
 }
+#endif
 
 // asc_remote_copy_ub2gm data types: uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, half, float,
 // hifloat8_t, bfloat16_t, fp8_e5m2_t, fp8_e4m3fn_t, fp8_e8m0_t, fp8_e6m2_t
@@ -1575,6 +1585,7 @@ __aicore__ inline void asc_remote_copy_ub2gm(
         dst, src, 1, size, enable_rsw_ctrl, enable_rsw_packet_ctrl, rsw_buffset_size, 0, 0, enable_retry);
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ fp8_e6m2_t* dst, __ubuf__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
@@ -1594,6 +1605,7 @@ __aicore__ inline void asc_remote_copy_ub2gm(
     asc_remote_copy_ub2gm(
         dst, src, 1, size, enable_rsw_ctrl, enable_rsw_packet_ctrl, rsw_buffset_size, 0, 0, enable_retry);
 }
+#endif
 
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ fp8_e8m0_t* dst, __ubuf__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1611,6 +1623,7 @@ __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e8m0_t* dst, __ubuf__ fp8
     asc_copy_ub2gm_align(dst, src, 1, size, static_cast<asc_store_l2_cache_mode>(0), 0, 0);
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ fp8_e6m2_t* dst, __ubuf__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len,
     asc_store_l2_cache_mode l2_cache_mode, uint64_t dst_stride, uint32_t src_stride)
@@ -1626,6 +1639,7 @@ __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e6m2_t* dst, __ubuf__ fp8
 {
     asc_copy_ub2gm_align(dst, src, 1, size, static_cast<asc_store_l2_cache_mode>(0), 0, 0);
 }
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_load_l2_cache_mode)
 __aicore__ inline void asc_copy_gm2ub_align(

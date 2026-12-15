@@ -327,6 +327,7 @@ __simd_callee__ inline void asc_loadunalign(vector_int64_t& dst, vector_load_una
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_loadunalign(
     vector_bfloat16_t& dst, vector_load_unalign& src0, __ubuf__ bfloat16_t* src1)
 {
@@ -390,6 +391,7 @@ __simd_callee__ inline void asc_loadunalign(vector_int4x2_t& dst, vector_load_un
         vldus(reinterpret_cast<vector_fp4x2_e1m2_t&>(dst), src0, src1_tmp);
     }
 }
+#endif
 
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_int8_t& dst, vector_load_unalign& src0, __ubuf__ int8_t*& src1, uint32_t count)
@@ -463,6 +465,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_bfloat16_t& dst, vector_load_unalign& src0, __ubuf__ bfloat16_t*& src1, uint32_t count)
 {
@@ -530,6 +533,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
         vldus(dst, src0, src1, count, POST_UPDATE);
     }
 }
+#endif
 
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_int8_t& dst, vector_load_unalign& src0, __ubuf__ int8_t* src1, addr_reg& offset, uint32_t inc)
@@ -603,6 +607,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_bfloat16_t& dst, vector_load_unalign& src0, __ubuf__ bfloat16_t* src1, addr_reg& offset, uint32_t inc)
 {
@@ -668,6 +673,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
         vldu(dst, src0, offset, src1, inc);
     }
 }
+#endif
 
 #endif
 

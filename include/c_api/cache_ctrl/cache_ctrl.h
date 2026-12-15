@@ -66,6 +66,7 @@ __aicore__ inline void asc_dcci_single(__gm__ void* dst);
  */
 __aicore__ inline void asc_ub_dcci_single(__ubuf__ void* dst);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 /**
  * @ingroup simd_c_api.cache_ctrl
  * @brief Cleans and invalidates every valid DCache line whose address belongs to the Unified Buffer address range.
@@ -74,6 +75,7 @@ __aicore__ inline void asc_ub_dcci_single(__ubuf__ void* dst);
  * @archs 2201 3510
  */
 __aicore__ inline void asc_dcci_entire_ub();
+#endif
 
 /**
  * @ingroup simd_c_api.cache_ctrl

@@ -57,6 +57,7 @@ __simd_callee__ inline void asc_duplicate_scalar(vector_uint8_t& dst, uint8_t va
  */
 __simd_callee__ inline void asc_duplicate_scalar(vector_int8_t& dst, int8_t value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the fp8_e4m3fn_t scalar value into the mask-selected lanes of vector_fp8_e4m3fn_t dst and zeroes
@@ -104,6 +105,7 @@ __simd_callee__ inline void asc_duplicate_scalar(vector_fp8_e5m2_t& dst, fp8_e5m
  * to 0 in dst.
  */
 __simd_callee__ inline void asc_duplicate_scalar(vector_fp8_e8m0_t& dst, fp8_e8m0_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -153,6 +155,7 @@ __simd_callee__ inline void asc_duplicate_scalar(vector_int16_t& dst, int16_t va
  */
 __simd_callee__ inline void asc_duplicate_scalar(vector_half& dst, half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the bfloat16_t scalar value into the mask-selected lanes of vector_bfloat16_t dst and zeroes the
@@ -168,6 +171,7 @@ __simd_callee__ inline void asc_duplicate_scalar(vector_half& dst, half value, v
  * to 0 in dst.
  */
 __simd_callee__ inline void asc_duplicate_scalar(vector_bfloat16_t& dst, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -245,6 +249,7 @@ __simd_callee__ inline vector_uint8_t asc_duplicate_scalar(uint8_t value, vector
  */
 __simd_callee__ inline vector_int8_t asc_duplicate_scalar(int8_t value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Returns a new vector_fp8_e4m3fn_t in which every lane selected by mask holds the broadcast fp8_e4m3fn_t scalar
@@ -286,6 +291,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_duplicate_scalar(fp8_e5m2_t value, 
  * to 0 in dst.
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_duplicate_scalar(fp8_e8m0_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -329,6 +335,7 @@ __simd_callee__ inline vector_int16_t asc_duplicate_scalar(int16_t value, vector
  */
 __simd_callee__ inline vector_half asc_duplicate_scalar(half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Returns a new vector_bfloat16_t in which every lane selected by mask holds the broadcast bfloat16_t scalar
@@ -342,6 +349,7 @@ __simd_callee__ inline vector_half asc_duplicate_scalar(half value, vector_bool 
  * to 0 in dst.
  */
 __simd_callee__ inline vector_bfloat16_t asc_duplicate_scalar(bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -415,6 +423,7 @@ __simd_callee__ inline void asc_duplicate_scalar_merge(vector_uint8_t& dst, uint
  */
 __simd_callee__ inline void asc_duplicate_scalar_merge(vector_int8_t& dst, int8_t value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the 8-bit FP8 E4M3FN scalar value into the mask-selected lanes of dst and preserves the lanes whose
@@ -459,6 +468,7 @@ __simd_callee__ inline void asc_duplicate_scalar_merge(vector_fp8_e5m2_t& dst, f
  * value.
  */
 __simd_callee__ inline void asc_duplicate_scalar_merge(vector_fp8_e8m0_t& dst, fp8_e8m0_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -505,6 +515,7 @@ __simd_callee__ inline void asc_duplicate_scalar_merge(vector_int16_t& dst, int1
  */
 __simd_callee__ inline void asc_duplicate_scalar_merge(vector_half& dst, half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the 16-bit brain float (bfloat16_t) scalar value into the mask-selected lanes of dst and preserves
@@ -519,6 +530,7 @@ __simd_callee__ inline void asc_duplicate_scalar_merge(vector_half& dst, half va
  * value.
  */
 __simd_callee__ inline void asc_duplicate_scalar_merge(vector_bfloat16_t& dst, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -669,6 +681,7 @@ __simd_callee__ inline void asc_duplicate_scalar(vector_half& dst, half value);
  */
 __simd_callee__ inline void asc_duplicate_scalar(vector_float& dst, float value);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the bfloat16_t scalar value into every lane of vector_bfloat16_t dst.
@@ -720,6 +733,7 @@ __simd_callee__ inline void asc_duplicate_scalar(vector_fp8_e5m2_t& dst, fp8_e5m
  * type, so pass an explicitly typed expression such as static_cast<fp8_e8m0_t>(1).
  */
 __simd_callee__ inline void asc_duplicate_scalar(vector_fp8_e8m0_t& dst, fp8_e8m0_t value);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -809,6 +823,7 @@ __simd_callee__ inline vector_half asc_duplicate_scalar(half value);
  */
 __simd_callee__ inline vector_float asc_duplicate_scalar(float value);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Returns a new vector_bfloat16_t with all lanes set to the bfloat16_t scalar value.
@@ -852,6 +867,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_duplicate_scalar(fp8_e5m2_t value);
  * type, so pass an explicitly typed expression such as static_cast<fp8_e8m0_t>(1).
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_duplicate_scalar(fp8_e8m0_t value);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -885,6 +901,7 @@ __simd_callee__ inline void asc_duplicate(vector_uint8_t& dst, vector_uint8_t sr
  */
 __simd_callee__ inline void asc_duplicate(vector_int8_t& dst, vector_int8_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the lowest element of the fp8_e4m3fn_t source register vector_fp8_e4m3fn_t into the mask-selected
@@ -932,6 +949,7 @@ __simd_callee__ inline void asc_duplicate(vector_fp8_e5m2_t& dst, vector_fp8_e5m
  * selected are written as zero and the mask never filters the element read from src.
  */
 __simd_callee__ inline void asc_duplicate(vector_fp8_e8m0_t& dst, vector_fp8_e8m0_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -981,6 +999,7 @@ __simd_callee__ inline void asc_duplicate(vector_int16_t& dst, vector_int16_t sr
  */
 __simd_callee__ inline void asc_duplicate(vector_half& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the lowest element of the bfloat16_t source register vector_bfloat16_t into the mask-selected
@@ -996,6 +1015,7 @@ __simd_callee__ inline void asc_duplicate(vector_half& dst, vector_half src, vec
  * selected are written as zero and the mask never filters the element read from src.
  */
 __simd_callee__ inline void asc_duplicate(vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -1073,6 +1093,7 @@ __simd_callee__ inline vector_uint8_t asc_duplicate(vector_uint8_t src, vector_b
  */
 __simd_callee__ inline vector_int8_t asc_duplicate(vector_int8_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the lowest element of the fp8_e4m3fn_t source register vector_fp8_e4m3fn_t to the mask-selected
@@ -1114,6 +1135,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_duplicate(vector_fp8_e5m2_t src, ve
  * selected are written as zero and the mask never filters the element read from src.
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_duplicate(vector_fp8_e8m0_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -1157,6 +1179,7 @@ __simd_callee__ inline vector_int16_t asc_duplicate(vector_int16_t src, vector_b
  */
 __simd_callee__ inline vector_half asc_duplicate(vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the lowest element of the bfloat16_t source register vector_bfloat16_t to the mask-selected
@@ -1170,6 +1193,7 @@ __simd_callee__ inline vector_half asc_duplicate(vector_half src, vector_bool ma
  * selected are written as zero and the mask never filters the element read from src.
  */
 __simd_callee__ inline vector_bfloat16_t asc_duplicate(vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -1245,6 +1269,7 @@ __simd_callee__ inline void asc_duplicate_highest(vector_uint8_t& dst, vector_ui
  */
 __simd_callee__ inline void asc_duplicate_highest(vector_int8_t& dst, vector_int8_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the highest-index element of the 8-bit FP8 E4M3FN src into the mask-selected lanes of dst and sets
@@ -1292,6 +1317,7 @@ __simd_callee__ inline void asc_duplicate_highest(vector_fp8_e5m2_t& dst, vector
  * lane to 0.
  */
 __simd_callee__ inline void asc_duplicate_highest(vector_fp8_e8m0_t& dst, vector_fp8_e8m0_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -1341,6 +1367,7 @@ __simd_callee__ inline void asc_duplicate_highest(vector_int16_t& dst, vector_in
  */
 __simd_callee__ inline void asc_duplicate_highest(vector_half& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the highest-index element of the 16-bit brain float (bfloat16_t) src into the mask-selected lanes
@@ -1356,6 +1383,7 @@ __simd_callee__ inline void asc_duplicate_highest(vector_half& dst, vector_half 
  * lane to 0.
  */
 __simd_callee__ inline void asc_duplicate_highest(vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -1437,6 +1465,7 @@ __simd_callee__ inline void asc_duplicate_merge(vector_uint8_t& dst, vector_uint
  */
 __simd_callee__ inline void asc_duplicate_merge(vector_int8_t& dst, vector_int8_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the lowest-index element of the 8-bit FP8 E4M3FN src into the mask-selected lanes of dst and
@@ -1484,6 +1513,7 @@ __simd_callee__ inline void asc_duplicate_merge(vector_fp8_e5m2_t& dst, vector_f
  * lane's previous value.
  */
 __simd_callee__ inline void asc_duplicate_merge(vector_fp8_e8m0_t& dst, vector_fp8_e8m0_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -1533,6 +1563,7 @@ __simd_callee__ inline void asc_duplicate_merge(vector_int16_t& dst, vector_int1
  */
 __simd_callee__ inline void asc_duplicate_merge(vector_half& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the lowest-index element of the 16-bit brain float (bfloat16_t) src into the mask-selected lanes of
@@ -1548,6 +1579,7 @@ __simd_callee__ inline void asc_duplicate_merge(vector_half& dst, vector_half sr
  * lane's previous value.
  */
 __simd_callee__ inline void asc_duplicate_merge(vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -1629,6 +1661,7 @@ __simd_callee__ inline void asc_duplicate_highest_merge(vector_uint8_t& dst, vec
  */
 __simd_callee__ inline void asc_duplicate_highest_merge(vector_int8_t& dst, vector_int8_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the highest-index element of the 8-bit FP8 E4M3FN src into the mask-selected lanes of dst and
@@ -1679,6 +1712,7 @@ __simd_callee__ inline void asc_duplicate_highest_merge(
  */
 __simd_callee__ inline void asc_duplicate_highest_merge(
     vector_fp8_e8m0_t& dst, vector_fp8_e8m0_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
@@ -1728,6 +1762,7 @@ __simd_callee__ inline void asc_duplicate_highest_merge(vector_int16_t& dst, vec
  */
 __simd_callee__ inline void asc_duplicate_highest_merge(vector_half& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast
  * @brief Broadcasts the highest-index element of the 16-bit brain float (bfloat16_t) src into the mask-selected lanes
@@ -1744,6 +1779,7 @@ __simd_callee__ inline void asc_duplicate_highest_merge(vector_half& dst, vector
  */
 __simd_callee__ inline void asc_duplicate_highest_merge(
     vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_broadcast

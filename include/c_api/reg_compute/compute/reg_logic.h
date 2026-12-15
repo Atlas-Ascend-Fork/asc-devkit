@@ -1810,6 +1810,7 @@ __simd_callee__ inline vector_int32_t asc_shiftright_scalar(vector_int32_t src, 
 #endif
 #endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_and integer overload)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -1841,6 +1842,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_and integer overload)
  */
 __simd_callee__ inline void asc_and(
     vector_fp8_e5m2_t& dst, vector_fp8_e5m2_t src0, vector_fp8_e5m2_t src1, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_and integer overload)
 /**
@@ -1857,6 +1859,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_and integer overload)
  */
 __simd_callee__ inline void asc_and(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_and integer overload)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -1872,6 +1875,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_and integer overload)
  */
 __simd_callee__ inline void asc_and(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_and integer overload)
 /**

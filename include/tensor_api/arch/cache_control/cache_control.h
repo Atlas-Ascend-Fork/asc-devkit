@@ -22,6 +22,7 @@
 
 #include "tensor_api/utils/utils.h"
 #include "tensor_api/tensor/pointer.h"
+#include "version/asc_devkit_version.h"
 
 namespace asc {
 namespace te {
@@ -50,10 +51,12 @@ enum class store_l2_cache_mode : uint8_t {
  * @param atomic Refreshes valid cache lines related to scalar atomic operations.
  */
 enum class clean_target {
-    all,    //!< Refreshes all valid cache lines.
-    ub,     //!< Refreshes valid cache lines containing Unified Buffer addresses.
-    gm,     //!< Refreshes valid cache lines containing Global Memory addresses.
-    atomic, //!< Refreshes valid cache lines related to scalar atomic operations.
+    all = 0, //!< Refreshes all valid cache lines.
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+    ub = 1, //!< Refreshes valid cache lines containing Unified Buffer addresses.
+#endif
+    gm = 2,     //!< Refreshes valid cache lines containing Global Memory addresses.
+    atomic = 3, //!< Refreshes valid cache lines related to scalar atomic operations.
 };
 
 /** @brief Preload data into the DCache. */

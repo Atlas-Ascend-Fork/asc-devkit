@@ -303,6 +303,7 @@ __simd_callee__ inline void asc_madd(vector_half& dst, vector_half src0, vector_
  */
 __simd_callee__ inline void asc_madd(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_fused
  * @brief Computes dst * src0 + src1 element-wise in bfloat16_t and writes the result back into dst under mask.
@@ -317,6 +318,7 @@ __simd_callee__ inline void asc_madd(vector_float& dst, vector_float src0, vecto
  */
 __simd_callee__ inline void asc_madd(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_fused
@@ -578,6 +580,7 @@ __simd_callee__ inline void asc_mula(
  */
 __simd_callee__ inline void asc_mula(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_fused
  * @brief Accumulates the elementwise product of the bfloat16_t src0 and src1 registers into the dst register where mask
@@ -594,6 +597,7 @@ __simd_callee__ inline void asc_mula(vector_half& dst, vector_half src0, vector_
  */
 __simd_callee__ inline void asc_mula(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_fused
@@ -659,6 +663,7 @@ __simd_callee__ inline void asc_mula(vector_float& dst, vector_float src0, vecto
  */
 __simd_callee__ inline vector_half asc_fma(vector_half src0, vector_half src1, vector_half src2, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_fused
  * @brief Multiplies src0 by src1 element-wise, adds src2 and returns the bfloat16_t vector result selected by mask.
@@ -673,6 +678,7 @@ __simd_callee__ inline vector_half asc_fma(vector_half src0, vector_half src1, v
  */
 __simd_callee__ inline vector_bfloat16_t asc_fma(
     vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bfloat16_t src2, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_fused

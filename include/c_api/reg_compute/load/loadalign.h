@@ -28,6 +28,7 @@
 // ========== return-value load APIs ==========
 // ========== return vector data register APIs ==========
 // ========== asc_loadalign ==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads int4b_t data starting at the 32-byte-aligned UB address src and returns it in a vector_int4x2_t register
@@ -38,6 +39,7 @@
  * @param [in] src Source UB address of the int4b_t data to load; the effective read address must be 32-byte aligned.
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign(__ubuf__ int4b_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -61,6 +63,7 @@ __simd_callee__ inline vector_int8_t asc_loadalign(__ubuf__ int8_t* src);
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign(__ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads fp4x2_e2m1_t data starting at the 32-byte-aligned UB address src and returns it in a vector_fp4x2_e2m1_t
@@ -129,6 +132,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign(__ubuf__ fp8_e5m2_t* src)
  * aligned.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign(__ubuf__ fp8_e4m3fn_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -163,6 +167,7 @@ __simd_callee__ inline vector_uint16_t asc_loadalign(__ubuf__ uint16_t* src);
  */
 __simd_callee__ inline vector_half asc_loadalign(__ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads bfloat16_t data starting at the 32-byte-aligned UB address src and returns it in a vector_bfloat16_t
@@ -173,6 +178,7 @@ __simd_callee__ inline vector_half asc_loadalign(__ubuf__ half* src);
  * @param [in] src Source UB address of the bfloat16_t data to load; the effective read address must be 32-byte aligned.
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign(__ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -208,6 +214,7 @@ __simd_callee__ inline vector_uint32_t asc_loadalign(__ubuf__ uint32_t* src);
 __simd_callee__ inline vector_float asc_loadalign(__ubuf__ float* src);
 
 // ========== asc_loadalign_brc_datablock ==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Returns a vector register filled by broadcasting the 32-byte DataBlock of packed int4b_t element pairs read
@@ -219,6 +226,7 @@ __simd_callee__ inline vector_float asc_loadalign(__ubuf__ float* src);
  * must be 32-byte aligned.
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_brc_datablock(__ubuf__ int4b_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -244,6 +252,7 @@ __simd_callee__ inline vector_int8_t asc_loadalign_brc_datablock(__ubuf__ int8_t
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_brc_datablock(__ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Returns a vector register filled by broadcasting the 32-byte DataBlock of fp4x2_e2m1_t elements read from the
@@ -315,6 +324,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_brc_datablock(__ubuf__ fp
  * DataBlock must be 32-byte aligned.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_brc_datablock(__ubuf__ fp8_e4m3fn_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -352,6 +362,7 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_brc_datablock(__ubuf__ uint
  */
 __simd_callee__ inline vector_half asc_loadalign_brc_datablock(__ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Returns a vector register filled by broadcasting the 32-byte DataBlock of bfloat16_t elements read from the
@@ -363,6 +374,7 @@ __simd_callee__ inline vector_half asc_loadalign_brc_datablock(__ubuf__ half* sr
  * DataBlock must be 32-byte aligned.
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_brc_datablock(__ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -401,6 +413,7 @@ __simd_callee__ inline vector_uint32_t asc_loadalign_brc_datablock(__ubuf__ uint
 __simd_callee__ inline vector_float asc_loadalign_brc_datablock(__ubuf__ float* src);
 
 // ========== asc_loadalign_brc_elem ==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the int4b_t element at an address aligned to the dtype size and broadcasts it across the whole vector
@@ -412,6 +425,7 @@ __simd_callee__ inline vector_float asc_loadalign_brc_datablock(__ubuf__ float* 
  * the dtype size and stay inside UB.
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_brc_elem(__ubuf__ int4b_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -437,6 +451,7 @@ __simd_callee__ inline vector_int8_t asc_loadalign_brc_elem(__ubuf__ int8_t* src
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_brc_elem(__ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the fp4x2_e2m1_t element at an address aligned to the dtype size and broadcasts it across the whole
@@ -508,6 +523,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_brc_elem(__ubuf__ fp8_e5m
  * aligned to the dtype size and stay inside UB.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_brc_elem(__ubuf__ fp8_e4m3fn_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -545,6 +561,7 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_brc_elem(__ubuf__ uint16_t*
  */
 __simd_callee__ inline vector_half asc_loadalign_brc_elem(__ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the bfloat16_t element at an address aligned to the dtype size and broadcasts it across the whole vector
@@ -556,6 +573,7 @@ __simd_callee__ inline vector_half asc_loadalign_brc_elem(__ubuf__ half* src);
  * to the dtype size and stay inside UB.
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_brc_elem(__ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -630,6 +648,7 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_brc_elem2datablock(__ubuf__
  */
 __simd_callee__ inline vector_half asc_loadalign_brc_elem2datablock(__ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 8 consecutive bfloat16_t elements from a 16-byte aligned UB address, broadcasts each element into one
@@ -641,6 +660,7 @@ __simd_callee__ inline vector_half asc_loadalign_brc_elem2datablock(__ubuf__ hal
  * 8 consecutive elements read from it are broadcast unchanged.
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_brc_elem2datablock(__ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -679,6 +699,7 @@ __simd_callee__ inline vector_uint32_t asc_loadalign_brc_elem2datablock(__ubuf__
 __simd_callee__ inline vector_float asc_loadalign_brc_elem2datablock(__ubuf__ float* src);
 
 // ========== asc_loadalign_downsample ==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of packed 4-bit int4b_t elements from a 32-byte-aligned UB address, keeps only
@@ -690,6 +711,7 @@ __simd_callee__ inline vector_float asc_loadalign_brc_elem2datablock(__ubuf__ fl
  * 32-byte aligned.
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_downsample(__ubuf__ int4b_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -715,6 +737,7 @@ __simd_callee__ inline vector_int8_t asc_loadalign_downsample(__ubuf__ int8_t* s
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_downsample(__ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of packed 4-bit fp4x2_e2m1_t elements from a 32-byte-aligned UB address, keeps
@@ -789,6 +812,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_downsample(__ubuf__ fp8_e
  * 32-byte aligned.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_downsample(__ubuf__ fp8_e4m3fn_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -826,6 +850,7 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_downsample(__ubuf__ uint16_
  */
 __simd_callee__ inline vector_half asc_loadalign_downsample(__ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of 16-bit bfloat16_t elements from a 32-byte-aligned UB address, keeps only the
@@ -837,8 +862,10 @@ __simd_callee__ inline vector_half asc_loadalign_downsample(__ubuf__ half* src);
  * 32-byte aligned.
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_downsample(__ubuf__ bfloat16_t* src);
+#endif
 
 // ========== asc_loadalign_unpack ==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous int4b_t elements from a 32-byte aligned address with one zero element inserted after
@@ -850,6 +877,7 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign_downsample(__ubuf__ bfloa
  * and stay inside UB.
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_unpack(__ubuf__ int4b_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -875,6 +903,7 @@ __simd_callee__ inline vector_int8_t asc_loadalign_unpack(__ubuf__ int8_t* src);
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_unpack(__ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous fp4x2_e2m1_t elements from a 32-byte aligned address with one zero element inserted
@@ -946,6 +975,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_unpack(__ubuf__ fp8_e5m2_
  * aligned and stay inside UB.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_unpack(__ubuf__ fp8_e4m3fn_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -983,6 +1013,7 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_unpack(__ubuf__ uint16_t* s
  */
 __simd_callee__ inline vector_half asc_loadalign_unpack(__ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous bfloat16_t elements from a 32-byte aligned address with one zero element inserted after
@@ -994,6 +1025,7 @@ __simd_callee__ inline vector_half asc_loadalign_unpack(__ubuf__ half* src);
  * and stay inside UB.
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_unpack(__ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1032,6 +1064,7 @@ __simd_callee__ inline vector_uint32_t asc_loadalign_unpack(__ubuf__ uint32_t* s
 __simd_callee__ inline vector_float asc_loadalign_unpack(__ubuf__ float* src);
 
 // ========== asc_loadalign_unpack4 ==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/4 contiguous int4b_t elements from the 32-byte-aligned UB address src, inserts three zero elements
@@ -1043,6 +1076,7 @@ __simd_callee__ inline vector_float asc_loadalign_unpack(__ubuf__ float* src);
  * inside the UB address space.
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_unpack4(__ubuf__ int4b_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1068,6 +1102,7 @@ __simd_callee__ inline vector_int8_t asc_loadalign_unpack4(__ubuf__ int8_t* src)
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_unpack4(__ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/4 contiguous fp4x2_e2m1_t elements from the 32-byte-aligned UB address src, inserts three zero
@@ -1139,8 +1174,10 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_unpack4(__ubuf__ fp8_e5m2
  * inside the UB address space.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_unpack4(__ubuf__ fp8_e4m3fn_t* src);
+#endif
 
 // ========== asc_loadalign_upsample ==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of packed 4-bit int4b_t elements from a 32-byte-aligned UB address, duplicates
@@ -1152,6 +1189,7 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_unpack4(__ubuf__ fp8_e4
  * 32-byte aligned.
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_upsample(__ubuf__ int4b_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1177,6 +1215,7 @@ __simd_callee__ inline vector_int8_t asc_loadalign_upsample(__ubuf__ int8_t* src
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_upsample(__ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of packed 4-bit fp4x2_e2m1_t elements from a 32-byte-aligned UB address,
@@ -1250,6 +1289,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_upsample(__ubuf__ fp8_e5m
  * 32-byte aligned.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_upsample(__ubuf__ fp8_e4m3fn_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1287,6 +1327,7 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_upsample(__ubuf__ uint16_t*
  */
 __simd_callee__ inline vector_half asc_loadalign_upsample(__ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of 16-bit bfloat16_t elements from a 32-byte-aligned UB address, duplicates every
@@ -1298,8 +1339,10 @@ __simd_callee__ inline vector_half asc_loadalign_upsample(__ubuf__ half* src);
  * 32-byte aligned.
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_upsample(__ubuf__ bfloat16_t* src);
+#endif
 
 // ========== asc_loadalign_datablock_strided ==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Returns a vector_int4x2_t register holding the eight 32-byte DataBlocks gathered from the int4b_t UB source
@@ -1319,6 +1362,7 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign_upsample(__ubuf__ bfloat1
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_datablock_strided(
     __ubuf__ int4b_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1360,6 +1404,7 @@ __simd_callee__ inline vector_int8_t asc_loadalign_datablock_strided(
 __simd_callee__ inline vector_uint8_t asc_loadalign_datablock_strided(
     __ubuf__ uint8_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Returns a vector_fp4x2_e2m1_t register holding the eight 32-byte DataBlocks gathered from the fp4x2_e2m1_t UB
@@ -1479,6 +1524,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_datablock_strided(
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_datablock_strided(
     __ubuf__ fp8_e4m3fn_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1540,6 +1586,7 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_datablock_strided(
 __simd_callee__ inline vector_half asc_loadalign_datablock_strided(
     __ubuf__ half* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Returns a vector_bfloat16_t register holding the eight 32-byte DataBlocks gathered from the bfloat16_t UB
@@ -1559,6 +1606,7 @@ __simd_callee__ inline vector_half asc_loadalign_datablock_strided(
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_datablock_strided(
     __ubuf__ bfloat16_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1682,6 +1730,7 @@ __simd_callee__ inline void asc_loadalign(vector_int8_t& dst, __ubuf__ int8_t* s
  */
 __simd_callee__ inline void asc_loadalign(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL fp4x2_e2m1_t elements from the 32-byte-aligned UB address src into the destination vector data
@@ -1772,6 +1821,7 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8
  * @param [in] src Source UB address of the hifloat8_t data; the effective read address must be 32-byte aligned.
  */
 __simd_callee__ inline void asc_loadalign(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1811,6 +1861,7 @@ __simd_callee__ inline void asc_loadalign(vector_uint16_t& dst, __ubuf__ uint16_
  */
 __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL bfloat16_t elements from the 32-byte-aligned UB address src into the destination vector data register
@@ -1823,6 +1874,7 @@ __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src);
  * @param [in] src Source UB address of the bfloat16_t data; the effective read address must be 32-byte aligned.
  */
 __simd_callee__ inline void asc_loadalign(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1916,6 +1968,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int8_t& dst, __ubuf__ 
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of packed 4-bit fp4x2_e2m1_t elements from a 32-byte-aligned UB address,
@@ -2013,6 +2066,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e4m3fn_t& dst, __u
  * 32-byte aligned.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -2056,6 +2110,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint16_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of 16-bit bfloat16_t elements from a 32-byte-aligned UB address, duplicates every
@@ -2069,6 +2124,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ ha
  * 32-byte aligned.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -2098,6 +2154,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int8_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of packed 4-bit fp4x2_e2m1_t elements from a 32-byte-aligned UB address, keeps
@@ -2195,6 +2252,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e4m3fn_t& dst, _
  * 32-byte aligned.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -2238,6 +2296,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint16_t& dst, __ubu
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of 16-bit bfloat16_t elements from a 32-byte-aligned UB address, keeps only the
@@ -2251,6 +2310,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ 
  * 32-byte aligned.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -2280,6 +2340,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int8_t& dst, __ubuf__ in
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous fp4x2_e2m1_t elements from a 32-byte aligned address with one zero element inserted
@@ -2377,6 +2438,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e4m3fn_t& dst, __ubu
  * and stay inside UB.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -2420,6 +2482,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint16_t& dst, __ubuf__ 
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous bfloat16_t elements from a 32-byte aligned address with one zero element inserted after
@@ -2433,6 +2496,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half
  * and stay inside UB.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -2510,6 +2574,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_int8_t& dst0, vector_in
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_uint8_t& dst0, vector_uint8_t& dst1, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Deinterleaves a 2*VL-element window at the 32-byte aligned UB address src into two vector data registers: the
@@ -2634,6 +2699,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_hifloat8_t& dst0, vector_hifloat8_t& dst1, __ubuf__ hifloat8_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -2686,6 +2752,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_uint16_t& dst0, vector_
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_half& dst0, vector_half& dst1, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Deinterleaves a 2*VL-element window at the 32-byte aligned UB address src into two vector data registers: the
@@ -2703,6 +2770,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_half& dst0, vector_half
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, __ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -2783,6 +2851,7 @@ __simd_callee__ inline void asc_loadalign(vector_int8_t& dst, __ubuf__ int8_t* s
  */
 __simd_callee__ inline void asc_loadalign(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL fp4x2_e2m1_t elements from src advanced by offset elements into dst, leaving src itself unmodified.
@@ -2880,6 +2949,7 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8
  * must remain 32-byte aligned and inside UB.
  */
 __simd_callee__ inline void asc_loadalign(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -2923,6 +2993,7 @@ __simd_callee__ inline void asc_loadalign(vector_uint16_t& dst, __ubuf__ uint16_
  */
 __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL bfloat16_t elements from src advanced by offset elements into dst, leaving src itself unmodified.
@@ -2936,6 +3007,7 @@ __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src, 
  * must remain 32-byte aligned and inside UB.
  */
 __simd_callee__ inline void asc_loadalign(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -3039,6 +3111,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int8_t& dst, __ubuf__ 
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of packed 4-bit fp4x2_e2m1_t elements starting at the 32-byte-aligned UB address
@@ -3157,6 +3230,7 @@ __simd_callee__ inline void asc_loadalign_upsample(
  * 32-byte aligned and inside UB.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -3206,6 +3280,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint16_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of 16-bit bfloat16_t elements starting at the 32-byte-aligned UB address src plus
@@ -3221,6 +3296,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ ha
  * 32-byte aligned and inside UB.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -3256,6 +3332,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int8_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of packed 4-bit fp4x2_e2m1_t elements starting at the 32-byte-aligned UB
@@ -3377,6 +3454,7 @@ __simd_callee__ inline void asc_loadalign_downsample(
  * 32-byte aligned and inside UB.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -3429,6 +3507,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint16_t& dst, __ubu
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of 16-bit bfloat16_t elements starting at the 32-byte-aligned UB address src
@@ -3445,6 +3524,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ 
  * 32-byte aligned and inside UB.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -3478,6 +3558,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int8_t& dst, __ubuf__ in
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous fp4x2_e2m1_t elements starting offset elements past a 32-byte aligned address with one
@@ -3589,6 +3670,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e4m3fn_t& dst, __ubu
  * src for the next call.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -3638,6 +3720,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint16_t& dst, __ubuf__ 
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous bfloat16_t elements starting offset elements past a 32-byte aligned address with one
@@ -3653,6 +3736,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half
  * src for the next call.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -3742,6 +3826,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_uint8_t& dst0, vector_uint8_t& dst1, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Deinterleaves a 2*VL-element fp4x2_e2m1_t window read at src plus an element-count offset into two vector data
@@ -3881,6 +3966,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_hifloat8_t& dst0, vector_hifloat8_t& dst1, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -3942,6 +4028,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_half& dst0, vector_half& dst1, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Deinterleaves a 2*VL-element bfloat16_t window read at src plus an element-count offset into two vector data
@@ -3961,6 +4048,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -4054,6 +4142,7 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_int8_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL elements of fp4x2_e2m1_t from the 32-byte-aligned UB address src into dst and then advances src by
@@ -4168,6 +4257,7 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * increases by offset x sizeof(hifloat8_t) bytes.
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -4217,6 +4307,7 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_uint16_t& dst, __ubu
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL elements of bfloat16_t from the 32-byte-aligned UB address src into dst and then advances src by
@@ -4232,6 +4323,7 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_half& dst, __ubuf__ 
  * increases by offset x sizeof(bfloat16_t) bytes.
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -4347,6 +4439,7 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads fp4x2_e2m1_t data from a 32-byte aligned UB address into vector_fp4x2_e2m1_t, duplicating each source
@@ -4471,6 +4564,7 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -4523,6 +4617,7 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads bfloat16_t data from a 32-byte aligned UB address into vector_bfloat16_t, duplicating each source
@@ -4540,6 +4635,7 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(vector_half& dst, 
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -4573,6 +4669,7 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads 2x-downsampled fp4x2_e2m1_t data from a 32-byte aligned UB address into vector_fp4x2_e2m1_t and
@@ -4696,6 +4793,7 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -4746,6 +4844,7 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads 2x-downsampled bfloat16_t data from a 32-byte aligned UB address into vector_bfloat16_t and post-updates
@@ -4763,6 +4862,7 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(vector_half& dst
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -4797,6 +4897,7 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(vector_int8_t& dst, 
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 consecutive fp4x2_e2m1_t elements from the 32-byte aligned UB address src, inserts one zero element
@@ -4915,6 +5016,7 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -4966,6 +5068,7 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 consecutive bfloat16_t elements from the 32-byte aligned UB address src, inserts one zero element
@@ -4982,6 +5085,7 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(vector_half& dst, __
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -5071,6 +5175,7 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_uint8_t& dst0, vector_uint8_t& dst1, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL fp4x2_e2m1_t elements from the 32-byte aligned UB address src, writes the even-index elements
@@ -5203,6 +5308,7 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_hifloat8_t& dst0, vector_hifloat8_t& dst1, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -5261,6 +5367,7 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_half& dst0, vector_half& dst1, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bfloat16_t elements from the 32-byte aligned UB address src, writes the even-index elements into
@@ -5279,6 +5386,7 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -5484,6 +5592,7 @@ __simd_callee__ inline void asc_loadalign(
 __simd_callee__ inline void asc_loadalign(
     vector_int64_t& dst, __ubuf__ int64_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads eight 32-byte DataBlocks of bfloat16_t data from src into the vector_bfloat16_t register dst, stepping
@@ -5504,7 +5613,9 @@ __simd_callee__ inline void asc_loadalign(
  */
 __simd_callee__ inline void asc_loadalign(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
+#endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads eight 32-byte DataBlocks of fp8_e4m3fn_t data from src into the vector_fp8_e4m3fn_t register dst,
@@ -5654,6 +5765,7 @@ __simd_callee__ inline void asc_loadalign(
  */
 __simd_callee__ inline void asc_loadalign(
     vector_int4x2_t& dst, __ubuf__ int4b_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -5844,6 +5956,7 @@ __simd_callee__ inline void asc_loadalign_postupdate(
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_int64_t& dst, __ubuf__ int64_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads eight 32-byte DataBlocks spaced block_stride apart from src into dst and then advances src by
@@ -5864,7 +5977,9 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
+#endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads eight 32-byte DataBlocks spaced block_stride apart from src into dst and then advances src by
@@ -6014,6 +6129,7 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_int4x2_t& dst, __ubuf__ int4b_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6057,6 +6173,7 @@ __simd_callee__ inline void asc_loadalign_postupdate(
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_float& dst, __ubuf__ float*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL fp4x2_e1m2_t elements into dst from src plus the element offset held in the addr_reg, so the offset
@@ -6101,6 +6218,7 @@ __simd_callee__ inline void asc_loadalign(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6132,6 +6250,7 @@ __simd_callee__ inline void asc_loadalign(vector_uint8_t& dst, __ubuf__ uint8_t*
  */
 __simd_callee__ inline void asc_loadalign(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL fp8_e4m3fn_t elements into dst from src plus the element offset held in the addr_reg, so the offset
@@ -6191,6 +6310,7 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6222,6 +6342,7 @@ __simd_callee__ inline void asc_loadalign(vector_uint16_t& dst, __ubuf__ uint16_
  */
 __simd_callee__ inline void asc_loadalign(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL bfloat16_t elements into dst from src plus the element offset held in the addr_reg, so the offset may
@@ -6236,6 +6357,7 @@ __simd_callee__ inline void asc_loadalign(vector_int16_t& dst, __ubuf__ int16_t*
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6331,6 +6453,7 @@ __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src, 
  */
 __simd_callee__ inline void asc_loadalign(vector_float& dst, __ubuf__ float* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of packed 4-bit fp4x2_e1m2_t elements starting at the UB address given by src
@@ -6383,6 +6506,7 @@ __simd_callee__ inline void asc_loadalign_upsample(
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6418,6 +6542,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint8_t& dst, __ubuf__
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of 8-bit fp8_e4m3fn_t elements starting at the UB address given by src plus the
@@ -6486,6 +6611,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e5m2_t& dst, __ubu
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6521,6 +6647,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint16_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/2 bytes (128 bytes) of 16-bit bfloat16_t elements starting at the UB address given by src plus the
@@ -6537,6 +6664,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int16_t& dst, __ubuf__
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6555,6 +6683,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubu
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of packed 4-bit fp4x2_e1m2_t elements starting at the UB address given by src
@@ -6607,6 +6736,7 @@ __simd_callee__ inline void asc_loadalign_downsample(
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6642,6 +6772,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint8_t& dst, __ubuf
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of 8-bit fp8_e4m3fn_t elements starting at the UB address given by src plus the
@@ -6710,6 +6841,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e5m2_t& dst, __u
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6745,6 +6877,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint16_t& dst, __ubu
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads 2 x VL bytes (512 bytes) of 16-bit bfloat16_t elements starting at the UB address given by src plus the
@@ -6761,6 +6894,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int16_t& dst, __ubuf
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6779,6 +6913,7 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __u
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Deinterleaves a 2*VL-element fp4x2_e1m2_t window read at src plus an addr_reg element offset into two vector
@@ -6838,6 +6973,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int4x2_t& dst0, vector_int4x2_t& dst1, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6879,6 +7015,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int8_t& dst0, vector_int8_t& dst1, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Deinterleaves a 2*VL-element fp8_e4m3fn_t window read at src plus an addr_reg element offset into two vector
@@ -6958,6 +7095,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e8m0_t& dst0, vector_fp8_e8m0_t& dst1, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -6999,6 +7137,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int16_t& dst0, vector_int16_t& dst1, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Deinterleaves a 2*VL-element bfloat16_t window read at src plus an addr_reg element offset into two vector
@@ -7018,6 +7157,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -7099,6 +7239,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_float& dst0, vector_float& dst1, __ubuf__ float* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous fp4x2_e1m2_t elements starting at the element offset held in an addr_reg past a 32-byte
@@ -7146,6 +7287,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e2m1_t& dst, __ubu
  * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -7179,6 +7321,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint8_t& dst, __ubuf__ u
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous fp8_e4m3fn_t elements starting at the element offset held in an addr_reg past a 32-byte
@@ -7242,6 +7385,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e5m2_t& dst, __ubuf_
  * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -7291,6 +7435,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int16_t& dst, __ubuf__ i
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/2 contiguous bfloat16_t elements starting at the element offset held in an addr_reg past a 32-byte
@@ -7306,6 +7451,7 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half
  * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -7563,6 +7709,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst, __ubuf__ 
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the fp4x2_e2m1_t element at an address aligned to the dtype size and broadcasts it across the whole
@@ -7660,6 +7807,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e4m3fn_t& dst, __u
  * to the dtype size and stay inside UB.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -7703,6 +7851,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint16_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the bfloat16_t element at an address aligned to the dtype size and broadcasts it across the whole vector
@@ -7716,6 +7865,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ ha
  * to the dtype size and stay inside UB.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -7791,6 +7941,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst, __ubuf__ 
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the fp4x2_e2m1_t element at offset elements past an address aligned to the dtype size and broadcasts it
@@ -7905,6 +8056,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(
  * call.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -7954,6 +8106,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint16_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the bfloat16_t element at offset elements past an address aligned to the dtype size and broadcasts it
@@ -7969,6 +8122,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ ha
  * call.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -8018,6 +8172,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint32_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the fp4x2_e1m2_t element at the element offset held in an addr_reg past an address aligned to the dtype
@@ -8067,6 +8222,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -8100,6 +8256,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint8_t& dst, __ubuf__
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the fp8_e4m3fn_t element at the element offset held in an addr_reg past an address aligned to the dtype
@@ -8164,6 +8321,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e5m2_t& dst, __ubu
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -8197,6 +8355,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint16_t& dst, __ubuf_
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the bfloat16_t element at the element offset held in an addr_reg past an address aligned to the dtype
@@ -8212,6 +8371,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int16_t& dst, __ubuf__
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -8305,6 +8465,7 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_int8_t& dst, __ubuf__ i
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/4 contiguous fp4x2_e2m1_t elements from the 32-byte-aligned UB address src, inserts three zero
@@ -8402,6 +8563,7 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e4m3fn_t& dst, __ub
  * inside the UB address space.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -8437,6 +8599,7 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_int8_t& dst, __ubuf__ i
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/4 contiguous fp4x2_e2m1_t elements from the 32-byte-aligned UB address src, inserts three zero
@@ -8608,6 +8771,7 @@ __simd_callee__ inline void asc_loadalign_unpack4(
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -8643,6 +8807,7 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_uint8_t& dst, __ubuf__ 
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL/4 contiguous fp8_e4m3fn_t elements from the 32-byte-aligned UB address src, inserts three zero
@@ -8711,6 +8876,7 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e5m2_t& dst, __ubuf
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -8740,6 +8906,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int8_t& dst, __ub
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads one 32-byte DataBlock of fp4x2_e2m1_t elements from the 32-byte-aligned src address and broadcasts it
@@ -8837,6 +9004,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp8_e4m3fn_t& dst
  * DataBlock must be 32-byte aligned.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -8880,6 +9048,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint16_t& dst, __
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads one 32-byte DataBlock of bfloat16_t elements from the 32-byte-aligned src address and broadcasts it
@@ -8893,6 +9062,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf
  * DataBlock must be 32-byte aligned.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -8968,6 +9138,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int8_t& dst, __ub
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads one 32-byte DataBlock of fp4x2_e2m1_t elements from src plus offset elements and broadcasts it across
@@ -9085,6 +9256,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -9134,6 +9306,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint16_t& dst, __
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads one 32-byte DataBlock of bfloat16_t elements from src plus offset elements and broadcasts it across the
@@ -9150,6 +9323,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -9199,6 +9373,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint32_t& dst, __
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads one 32-byte DataBlock of fp4x2_e1m2_t elements from src plus the element offset held in the addr_reg and
@@ -9248,6 +9423,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -9281,6 +9457,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint8_t& dst, __u
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads one 32-byte DataBlock of fp8_e4m3fn_t elements from src plus the element offset held in the addr_reg and
@@ -9348,6 +9525,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -9381,6 +9559,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint16_t& dst, __
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads one 32-byte DataBlock of bfloat16_t elements from src plus the element offset held in the addr_reg and
@@ -9397,6 +9576,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int16_t& dst, __u
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -9504,6 +9684,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_uint16_t& ds
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Broadcasts 8 consecutive bfloat16_t elements read from a 16-byte aligned UB address into one 32-byte DataBlock
@@ -9517,6 +9698,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, _
  * 8 consecutive elements read from it are broadcast unchanged.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -9610,6 +9792,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Broadcasts 8 consecutive bfloat16_t elements read from a UB address plus a constant element offset into one
@@ -9626,6 +9809,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, _
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -9713,6 +9897,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Broadcasts 8 consecutive bfloat16_t elements read from a UB address plus an addr_reg element offset into one
@@ -9730,6 +9915,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -9835,6 +10021,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads a single fp4x2_e2m1_t element from the dtype aligned UB address src, broadcasts it across every lane of
@@ -9953,6 +10140,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -10004,6 +10192,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads a single bfloat16_t element from the dtype aligned UB address src, broadcasts it across every lane of
@@ -10020,6 +10209,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(vector_half& dst, 
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -10106,6 +10296,7 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(vector_int8_t& dst,
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads VL/4 consecutive fp4x2_e2m1_t elements from a 32-byte-aligned UB address, expands each source element
@@ -10231,6 +10422,7 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -10266,6 +10458,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads one 32-byte DataBlock from the 32-byte aligned UB address src, broadcasts it across every lane of the
@@ -10384,6 +10577,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -10436,6 +10630,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads one 32-byte DataBlock from the 32-byte aligned UB address src, broadcasts it across every lane of the
@@ -10452,6 +10647,7 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -10555,6 +10751,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
     vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads 8 consecutive bfloat16_t elements from the aligned source address src, broadcasts each into one 32-byte
@@ -10571,6 +10768,7 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -10728,6 +10926,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
  */
 __simd_callee__ inline void asc_loadalign_unpack_v2(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -10839,6 +11038,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
  * passes no offset the caller must advance it between consecutive calls.
  */
 __simd_callee__ inline void asc_loadalign_unpack_v2(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
@@ -10872,6 +11072,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -10983,6 +11184,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  * passes no offset the caller must advance it between consecutive calls.
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
@@ -11032,6 +11234,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -11047,6 +11250,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  * passes no offset the caller must advance it between consecutive calls.
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
@@ -11144,6 +11348,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
  */
 __simd_callee__ inline void asc_loadalign_brc_v3(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -11159,6 +11364,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
  * passes no offset the caller must advance it between consecutive calls.
  */
 __simd_callee__ inline void asc_loadalign_brc_v3(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
 /**
@@ -11242,6 +11448,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
  */
 __simd_callee__ inline void asc_loadalign_unpack_v2(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -11369,6 +11576,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
  * whether to advance this offset or the source pointer.
  */
 __simd_callee__ inline void asc_loadalign_unpack_v2(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
@@ -11404,6 +11612,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -11528,6 +11737,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  * whether to advance this offset or the source pointer.
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
@@ -11580,6 +11790,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -11597,6 +11808,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  * whether to advance this offset or the source pointer.
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
@@ -11700,6 +11912,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
  */
 __simd_callee__ inline void asc_loadalign_brc_v3(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -11717,6 +11930,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
  * whether to advance this offset or the source pointer.
  */
 __simd_callee__ inline void asc_loadalign_brc_v3(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
 /**
@@ -11805,6 +12019,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4_postupdate)
 __simd_callee__ inline void asc_loadalign_unpack_postupdate_v2(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4_postupdate)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -11930,6 +12145,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4_postupdate)
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate_v2(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock_postupdate)
 /**
@@ -11966,6 +12182,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock_postupdate)
 __simd_callee__ inline void asc_loadalign_brc_postupdate_v2(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock_postupdate)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -12091,6 +12308,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock_postupdate)
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate_v2(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock_postupdate)
 /**
@@ -12145,6 +12363,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock_postupdate)
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate_v2(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock_postupdate)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -12162,6 +12381,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock_postupdate)
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate_v2(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock_postupdate)
 /**
@@ -12269,6 +12489,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock_postupdate)
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate_v3(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock_postupdate)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -12286,6 +12507,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock_postupdate)
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate_v3(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock_postupdate)
 /**
@@ -12340,6 +12562,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock_postupdate)
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate_v3(vector_float& dst, __ubuf__ float*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -12395,6 +12618,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
  * with asc_update_addr_reg and is consumed without being written back.
  */
 __simd_callee__ inline void asc_loadalign_unpack_v2(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
 /**
@@ -12432,6 +12656,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
  */
 __simd_callee__ inline void asc_loadalign_unpack_v2(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_unpack4)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -12558,6 +12783,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  * with asc_update_addr_reg and is consumed without being written back.
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
@@ -12595,6 +12821,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -12666,6 +12893,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  * with asc_update_addr_reg and is consumed without being written back.
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
@@ -12703,6 +12931,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -12720,6 +12949,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
  * with asc_update_addr_reg and is consumed without being written back.
  */
 __simd_callee__ inline void asc_loadalign_brc_v2(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_datablock)
 /**
@@ -12829,6 +13059,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
  */
 __simd_callee__ inline void asc_loadalign_brc_v3(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -12846,6 +13077,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
  * with asc_update_addr_reg and is consumed without being written back.
  */
 __simd_callee__ inline void asc_loadalign_brc_v3(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_loadalign_brc_elem2datablock)
 /**
@@ -12949,6 +13181,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the fp4x2_e2m1_t element at an address aligned to the dtype size and broadcasts it across the whole
@@ -13046,6 +13279,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__
  * to the dtype size and stay inside UB.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -13089,6 +13323,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uin
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the bfloat16_t element at an address aligned to the dtype size and broadcasts it across the whole
@@ -13102,6 +13337,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* s
  * to the dtype size and stay inside UB.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -13177,6 +13413,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the fp4x2_e2m1_t element at offset elements past an address aligned to the dtype size and broadcasts
@@ -13288,6 +13525,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__
  * call.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -13337,6 +13575,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uin
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the bfloat16_t element at offset elements past an address aligned to the dtype size and broadcasts it
@@ -13352,6 +13591,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* s
  * call.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -13401,6 +13641,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uin
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the fp4x2_e1m2_t element at the element offset held in an addr_reg past an address aligned to the
@@ -13448,6 +13689,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -13481,6 +13723,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the fp8_e4m3fn_t element at the element offset held in an addr_reg past an address aligned to the
@@ -13544,6 +13787,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ f
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -13577,6 +13821,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uin
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Loads the bfloat16_t element at the element offset held in an addr_reg past an address aligned to the dtype
@@ -13592,6 +13837,7 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int1
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -13691,6 +13937,7 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int8_t& dst, __u
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads a single fp4x2_e2m1_t element from the dtype aligned UB address src, broadcasts it across every lane
@@ -13808,6 +14055,7 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -13857,6 +14105,7 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint16_t& dst, _
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads a single bfloat16_t element from the dtype aligned UB address src, broadcasts it across every lane of
@@ -13873,6 +14122,7 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_half& dst, __ubu
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load

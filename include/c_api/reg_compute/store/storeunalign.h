@@ -194,6 +194,7 @@ __simd_callee__ inline void asc_storeunalign(
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ float* dst, vector_store_unalign& src0, vector_float src1, uint32_t count);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores the first count bfloat16_t elements of the vector_bfloat16_t source register to a non-32-byte-aligned
@@ -345,6 +346,7 @@ __simd_callee__ inline void asc_storeunalign(
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ int4b_t* dst, vector_store_unalign& src0, vector_int4x2_t src1, uint32_t count);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -517,6 +519,7 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ float*& dst, vector_store_unalign& src0, vector_float src1, uint32_t count);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores count bfloat16_t elements of the vector register src1 to the unaligned UB address dst, splicing the
@@ -668,6 +671,7 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int4b_t*& dst, vector_store_unalign& src0, vector_int4x2_t src1, uint32_t count);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -883,6 +887,7 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ float* dst, vector_store_unalign& src0, vector_float src1, addr_reg& count);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores a fixed VL of 256 bytes from the vector register src1 to the unaligned UB address dst, splicing the
@@ -1042,6 +1047,7 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int4b_t* dst, vector_store_unalign& src0, vector_int4x2_t src1, addr_reg& count);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -2074,6 +2080,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ float* dst, vector_store_unalign& src0, vector_float src1);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -2199,6 +2206,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int4b_t* dst, vector_store_unalign& src0, vector_int4x2_t src1);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign_finalize)
 /**

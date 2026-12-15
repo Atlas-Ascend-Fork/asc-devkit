@@ -36,6 +36,7 @@ __simd_callee__ inline asc_int8_t_int8_t_pair asc_loadalign_deintlv(__ubuf__ int
 
 __simd_callee__ inline asc_uint8_t_uint8_t_pair asc_loadalign_deintlv(__ubuf__ uint8_t* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline asc_fp4x2_e2m1_t_fp4x2_e2m1_t_pair asc_loadalign_deintlv(__ubuf__ fp4x2_e2m1_t* src);
 
 __simd_callee__ inline asc_fp4x2_e1m2_t_fp4x2_e1m2_t_pair asc_loadalign_deintlv(__ubuf__ fp4x2_e1m2_t* src);
@@ -49,6 +50,7 @@ __simd_callee__ inline asc_fp8_e5m2_t_fp8_e5m2_t_pair asc_loadalign_deintlv(__ub
 __simd_callee__ inline asc_fp8_e4m3fn_t_fp8_e4m3fn_t_pair asc_loadalign_deintlv(__ubuf__ fp8_e4m3fn_t* src);
 
 __simd_callee__ inline asc_hifloat8_t_hifloat8_t_pair asc_loadalign_deintlv(__ubuf__ hifloat8_t* src);
+#endif
 
 __simd_callee__ inline asc_int16_t_int16_t_pair asc_loadalign_deintlv(__ubuf__ int16_t* src);
 
@@ -56,7 +58,9 @@ __simd_callee__ inline asc_uint16_t_uint16_t_pair asc_loadalign_deintlv(__ubuf__
 
 __simd_callee__ inline asc_half_half_pair asc_loadalign_deintlv(__ubuf__ half* src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline asc_bfloat16_t_bfloat16_t_pair asc_loadalign_deintlv(__ubuf__ bfloat16_t* src);
+#endif
 
 __simd_callee__ inline asc_int32_t_int32_t_pair asc_loadalign_deintlv(__ubuf__ int32_t* src);
 

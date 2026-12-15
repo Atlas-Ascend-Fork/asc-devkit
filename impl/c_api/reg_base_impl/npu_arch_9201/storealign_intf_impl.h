@@ -20,6 +20,7 @@
 
 #include "impl/c_api/reg_base_impl/utils_impl.h"
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_storealign(__ubuf__ fp8_e6m2_t* dst, vector_fp8_e6m2_t src, vector_bool mask)
 {
     if ASC_IS_AIV {
@@ -124,6 +125,7 @@ __simd_callee__ inline void asc_storealign_postupdate(
         vsstb(src, dst, config.config, mask, POST_UPDATE);
     }
 }
+#endif
 
 #endif
 

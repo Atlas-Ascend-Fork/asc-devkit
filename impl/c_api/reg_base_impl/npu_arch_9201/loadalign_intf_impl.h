@@ -20,6 +20,7 @@
 
 #include "impl/c_api/reg_base_impl/utils_impl.h"
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_loadalign(vector_fp8_e6m2_t& dst, __ubuf__ fp8_e6m2_t* src)
 {
     if ASC_IS_AIV {
@@ -357,6 +358,7 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
         vlds(dst, src, offset, US_B8, POST_UPDATE);
     }
 }
+#endif
 
 #endif
 

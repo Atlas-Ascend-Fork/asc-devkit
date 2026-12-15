@@ -20,6 +20,36 @@
 
 using namespace asc::te::experimental;
 
+static_assert(AscendC::Std::is_same_v<reg_tensor<float>::reg_type, vector_float>);
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
+static_assert(AscendC::Std::is_same_v<reg_tensor<bfloat16_t>::reg_type, vector_bfloat16_t>);
+static_assert(AscendC::Std::is_same_v<reg_tensor<hifloat8_t>::reg_type, vector_hifloat8_t>);
+static_assert(AscendC::Std::is_same_v<reg_tensor<fp8_e4m3fn_t>::reg_type, vector_fp8_e4m3fn_t>);
+static_assert(AscendC::Std::is_same_v<reg_tensor<fp8_e5m2_t>::reg_type, vector_fp8_e5m2_t>);
+static_assert(AscendC::Std::is_same_v<reg_tensor<fp8_e8m0_t>::reg_type, vector_fp8_e8m0_t>);
+static_assert(AscendC::Std::is_same_v<reg_tensor<int4x2_t>::reg_type, vector_int4x2_t>);
+static_assert(AscendC::Std::is_same_v<reg_tensor<fp4x2_e2m1_t>::reg_type, vector_fp4x2_e2m1_t>);
+static_assert(AscendC::Std::is_same_v<reg_tensor<fp4x2_e1m2_t>::reg_type, vector_fp4x2_e1m2_t>);
+#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+template <typename... Types>
+using void_t = void;
+
+template <typename DataType, typename = void>
+inline constexpr bool has_register_type = false;
+
+template <typename DataType>
+inline constexpr bool has_register_type<DataType, void_t<typename detail::type_get<DataType>::type>> = true;
+
+static_assert(!has_register_type<bfloat16_t>);
+static_assert(!has_register_type<hifloat8_t>);
+static_assert(!has_register_type<fp8_e4m3fn_t>);
+static_assert(!has_register_type<fp8_e5m2_t>);
+static_assert(!has_register_type<fp8_e8m0_t>);
+static_assert(!has_register_type<int4x2_t>);
+static_assert(!has_register_type<fp4x2_e2m1_t>);
+static_assert(!has_register_type<fp4x2_e1m2_t>);
+#endif
+
 template <typename DataType>
 __simd_callee__ inline void check_reg_tensor_type()
 {
@@ -47,6 +77,8 @@ __simd_vf__ inline void check_reg_tensor()
     check_reg_tensor_type<int32_t>();
     check_reg_tensor_type<uint32_t>();
     check_reg_tensor_type<half>();
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
     check_reg_tensor_type<bfloat16_t>();
+#endif
     check_reg_tensor_type<float>();
 }

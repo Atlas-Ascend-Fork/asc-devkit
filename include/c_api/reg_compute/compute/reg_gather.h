@@ -137,6 +137,7 @@ __simd_callee__ inline vector_float asc_gather(vector_float src, vector_uint32_t
  */
 __simd_callee__ inline vector_half asc_gather(vector_half src, vector_uint16_t index);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_gather
  * @brief Returns a vector register of type bfloat16_t whose elements are collected from src at the positions held in
@@ -206,6 +207,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_gather(vector_fp8_e5m2_t src, vecto
  * equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_gather(vector_fp8_e8m0_t src, vector_uint8_t index);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_gather
@@ -327,6 +329,7 @@ __simd_callee__ inline void asc_gather(vector_float& dst, vector_float src, vect
  */
 __simd_callee__ inline void asc_gather(vector_half& dst, vector_half src, vector_uint16_t index);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_gather
  * @brief Collects bfloat16_t elements into dst by using each element of the uint16_t index register as a position in
@@ -401,6 +404,7 @@ __simd_callee__ inline void asc_gather(vector_fp8_e5m2_t& dst, vector_fp8_e5m2_t
  * equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
  */
 __simd_callee__ inline void asc_gather(vector_fp8_e8m0_t& dst, vector_fp8_e8m0_t src, vector_uint8_t index);
+#endif
 
 #endif
 

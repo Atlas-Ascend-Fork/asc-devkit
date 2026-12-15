@@ -343,6 +343,7 @@ __aicore__ inline void asc_mmad_mx(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ hif4x2_t* a_matrix, uint64_t scale_a_matrix, __cb__ hif4x2_t* b_matrix,
     uint64_t scale_b_matrix, uint16_t m, uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv,
@@ -390,6 +391,7 @@ __aicore__ inline void asc_mmad_mx(
             static_cast<uint8_t>(unit_flag_mode), disable_gemv, true, false);
     }
 }
+#endif
 
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp4x2_e2m1_t* b_matrix,
@@ -439,6 +441,7 @@ __aicore__ inline void asc_mmad_mx(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ half* a_matrix, uint64_t scale_a_matrix, __cb__ hif4x2_t* b_matrix,
     uint64_t scale_b_matrix, uint16_t m, uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv,
@@ -462,6 +465,7 @@ __aicore__ inline void asc_mmad_mx(
             static_cast<uint8_t>(unit_flag_mode), disable_gemv, true, false);
     }
 }
+#endif
 
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ bfloat16_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp4x2_e2m1_t* b_matrix,
@@ -487,6 +491,7 @@ __aicore__ inline void asc_mmad_mx(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ bfloat16_t* a_matrix, uint64_t scale_a_matrix, __cb__ hif4x2_t* b_matrix,
     uint64_t scale_b_matrix, uint16_t m, uint16_t k, uint16_t n, asc_unit_flag_mode unit_flag_mode, bool disable_gemv,
@@ -510,6 +515,7 @@ __aicore__ inline void asc_mmad_mx(
             static_cast<uint8_t>(unit_flag_mode), disable_gemv, true, false);
     }
 }
+#endif
 
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, uint64_t scale_a_matrix, __cb__ fp8_e5m2_t* b_matrix,
@@ -566,6 +572,7 @@ ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e4m3fn_t, fp8_e4m3fn_t)
 ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e4m3fn_t, fp8_e5m2_t)
 ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e5m2_t, fp8_e4m3fn_t)
 ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e5m2_t, fp8_e5m2_t)
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(hif4x2_t, hif4x2_t)
 ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e4m3fn_t, hif4x2_t)
 ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(fp8_e4m3fn_t, fp4x2_e2m1_t)
@@ -573,7 +580,7 @@ ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(half, fp4x2_e2m1_t)
 ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(half, hif4x2_t)
 ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(bfloat16_t, fp4x2_e2m1_t)
 ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE(bfloat16_t, hif4x2_t)
-
+#endif
 #undef ASC_DEFINE_9201_MMAD_MX_IMPLICIT_SCALE
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_mmad_mx)

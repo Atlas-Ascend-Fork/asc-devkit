@@ -26,6 +26,7 @@
 #endif
 
 // ==========int16_t to packed int4x2_t conversions ==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts mask-selected int16_t elements to packed signed 4-bit integers, retaining the low four bits
@@ -457,8 +458,10 @@ __simd_callee__ inline void asc_cast(
     vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
+#endif
 
 // ASC_RETURN_VALUE_VCONV_API
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Returns a vector_fp8_e4m3fn_t register holding the float-to-fp8_e4m3fn_t conversion of the mask-enabled src
@@ -626,6 +629,7 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_float2e4m3_rn_sat(
     vector_float src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         dst_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -899,6 +903,7 @@ __simd_callee__ inline vector_int32_t asc_int82int32(
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         src_quarter_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts fp4x2_e2m1 elements read from the first quarter of src to vector_bfloat16_t under mask control and
@@ -970,6 +975,7 @@ __simd_callee__ inline vector_bfloat16_t asc_e2m1x22bfloat16(
     vector_fp4x2_e2m1_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         src_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -1467,6 +1473,7 @@ __simd_callee__ inline vector_uint8_t asc_int162uint8_sat(
 __simd_callee__ inline vector_uint8_t asc_int162uint8_sat(
     vector_int16_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts fp4x2_e1m2 elements read from the first quarter of src to vector_bfloat16_t under mask control and
@@ -1538,6 +1545,7 @@ __simd_callee__ inline vector_bfloat16_t asc_e1m2x22bfloat16(
     vector_fp4x2_e1m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         src_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -1569,6 +1577,7 @@ __simd_callee__ inline vector_uint16_t asc_uint82uint16(
 __simd_callee__ inline vector_uint16_t asc_uint82uint16(
     vector_uint8_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the masked fp8_e5m2 elements of src taken at indices 0, 4, 8, ... into float values and returns the
@@ -1812,6 +1821,7 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_float2e5m2_rn_sat(
     vector_float src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         dst_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -2033,6 +2043,7 @@ __simd_callee__ inline vector_uint8_t asc_uint322uint8_sat(
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         dst_quarter_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the hifloat8_t source elements selected by the compile-time src_pos tag (even source indices of the
@@ -2067,6 +2078,7 @@ __simd_callee__ inline vector_half asc_hif82half(
  */
 __simd_callee__ inline vector_half asc_hif82half(
     vector_hifloat8_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -2132,6 +2144,7 @@ __simd_callee__ inline vector_int16_t asc_int322int16_sat(
 __simd_callee__ inline vector_int16_t asc_int322int16_sat(
     vector_int32_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts fp8_e4m3fn elements read from the first quarter of src to vector_float under mask control and returns
@@ -2563,6 +2576,7 @@ __simd_callee__ inline vector_bfloat16_t asc_float2bfloat16_rz_sat(
  */
 __simd_callee__ inline vector_bfloat16_t asc_float2bfloat16_rz_sat(
     vector_float src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -2996,6 +3010,7 @@ __simd_callee__ inline vector_half asc_float2half_ru_sat(
 __simd_callee__ inline vector_half asc_float2half_ru_sat(
     vector_float src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Returns a vector_hifloat8_t produced by converting the mask-selected float elements of src with ROUND (round
@@ -3407,6 +3422,7 @@ __simd_callee__ inline vector_float asc_hif82float(
     vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         src_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -4300,6 +4316,7 @@ __simd_callee__ inline vector_uint32_t asc_uint162uint32(
 __simd_callee__ inline vector_uint32_t asc_uint162uint32(
     vector_uint16_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Returns a fp4x2_e1m2_t vector holding the mask-enabled bfloat16 elements of src converted with RINT rounding,
@@ -5099,6 +5116,7 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_bfloat162e2m1x2_rna(
     vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         dst_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -5357,6 +5375,7 @@ __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts mask-selected int4x2_t elements to bfloat16_t with indices congruent to 0 modulo 4 source read
@@ -7160,6 +7179,7 @@ __simd_callee__ inline void asc_cast(
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -7193,6 +7213,7 @@ __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts mask-selected fp8_e4m3fn_t elements to float with indices congruent to 0 modulo 4 source read
@@ -7566,6 +7587,7 @@ __simd_callee__ inline void asc_cast(
 __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -7601,6 +7623,7 @@ __simd_callee__ inline void asc_cast(
     vector_float& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts mask-selected hifloat8_t elements to half with even-indexed source read positions; effective only on
@@ -7634,6 +7657,7 @@ __simd_callee__ inline void asc_cast(
 __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -8040,6 +8064,7 @@ __simd_callee__ inline void asc_cast(
     vector_uint32_t& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> src_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts mask-selected float elements to bfloat16_t with RN rounding, saturation disabled, even-indexed
@@ -8534,6 +8559,7 @@ __simd_callee__ inline void asc_cast(
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -8800,6 +8826,7 @@ __simd_callee__ inline void asc_cast(
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts mask-selected float elements to fp8_e4m3fn_t with saturation disabled, indices congruent to 0 modulo
@@ -9283,6 +9310,7 @@ __simd_callee__ inline void asc_cast(
     vector_half& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -9788,6 +9816,7 @@ __simd_callee__ inline void asc_cast(
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts mask-selected float elements to hifloat8_t with RNA rounding, saturation disabled, indices congruent
@@ -10291,6 +10320,7 @@ __simd_callee__ inline void asc_cast(
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RH> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -10882,6 +10912,7 @@ __simd_callee__ inline void asc_cast(
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts mask-selected bfloat16_t elements to int32_t with RN rounding, saturation disabled, even-indexed
@@ -11301,6 +11332,7 @@ __simd_callee__ inline void asc_cast(
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
     std::integral_constant<asc_cast_saturation_mode, asc_cast_saturation_mode::SAT> saturation_mode,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -13760,6 +13792,7 @@ __simd_callee__ inline void asc_cast(
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER> dst_pos);
 
 // ==========asc_bfloat162half(rd/ru/rz/rn/rna)==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the mask-selected bfloat16_t elements of src to half with FLOOR rounding and returns them as a
@@ -14049,8 +14082,10 @@ __simd_callee__ inline void asc_bfloat162half_rna(vector_half& dst, vector_bfloa
  * zero.
  */
 __simd_callee__ inline void asc_bfloat162half_rna_sat(vector_half& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 // ==========asc_half2bfloat16==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts each mask-selected half element of src to bfloat16_t with FLOOR rounding (toward minus infinity) and
@@ -14190,8 +14225,10 @@ __simd_callee__ inline void asc_half2bfloat16_ru(vector_bfloat16_t& dst, vector_
  * 0.
  */
 __simd_callee__ inline void asc_half2bfloat16_rz(vector_bfloat16_t& dst, vector_half src, vector_bool mask);
+#endif
 
 // ==========asc_int4x22int16==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.deprecated_interface
  * @brief Converts the 4-bit signed integers packed in the int4x2_t source elements read from index 0 (the first of the
@@ -14206,8 +14243,10 @@ __simd_callee__ inline void asc_half2bfloat16_rz(vector_bfloat16_t& dst, vector_
  * are converted, and when it is 0 both corresponding output elements are written as 0.
  */
 __simd_callee__ inline void asc_int4x22int16(vector_int16_t& dst, vector_int4x2_t src, vector_bool mask);
+#endif
 
 // ==========asc_int4x22bfloat16==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.deprecated_interface
  * @brief Converts the 4-bit signed integers packed in the int4x2_t source elements read from index 0 (the first of the
@@ -14222,6 +14261,7 @@ __simd_callee__ inline void asc_int4x22int16(vector_int16_t& dst, vector_int4x2_
  * are converted, and when it is 0 both corresponding output elements are written as 0.
  */
 __simd_callee__ inline void asc_int4x22bfloat16(vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask);
+#endif
 
 // ==========asc_int322float(rd/ru/rz/rn/rna)==========
 /**
@@ -14632,6 +14672,7 @@ __simd_callee__ inline void asc_half2int16_rz_sat(vector_int16_t& dst, vector_ha
 
 // ==========asc_half2int4x2==========
 // rd - sat:dis/en - v1 v2 v3 v4
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.deprecated_interface
  * @brief Converts mask-selected half elements into packed 4-bit signed integers with FLOOR rounding in non-saturating
@@ -14661,8 +14702,10 @@ __simd_callee__ inline void asc_half2int4x2_rd(vector_int4x2_t& dst, vector_half
  * bit set to 0 leaves the corresponding output element zeroed.
  */
 __simd_callee__ inline void asc_half2int4x2_rd_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask);
+#endif
 
 // ru - sat:dis/en - v1 v2 v3 v4
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.deprecated_interface
  * @brief Converts mask-selected half elements into packed 4-bit signed integers with CEIL rounding in non-saturating
@@ -14692,8 +14735,10 @@ __simd_callee__ inline void asc_half2int4x2_ru(vector_int4x2_t& dst, vector_half
  * bit set to 0 leaves the corresponding output element zeroed.
  */
 __simd_callee__ inline void asc_half2int4x2_ru_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask);
+#endif
 
 // rz - sat:dis/en - v1 v2 v3 v4
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.deprecated_interface
  * @brief Converts mask-selected half elements into packed 4-bit signed integers with TRUNC rounding in non-saturating
@@ -14723,8 +14768,10 @@ __simd_callee__ inline void asc_half2int4x2_rz(vector_int4x2_t& dst, vector_half
  * bit set to 0 leaves the corresponding output element zeroed.
  */
 __simd_callee__ inline void asc_half2int4x2_rz_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask);
+#endif
 
 // rn - sat:dis/en - v1 v2 v3 v4
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.deprecated_interface
  * @brief Converts mask-selected half elements into packed 4-bit signed integers with RINT rounding in non-saturating
@@ -14754,8 +14801,10 @@ __simd_callee__ inline void asc_half2int4x2_rn(vector_int4x2_t& dst, vector_half
  * bit set to 0 leaves the corresponding output element zeroed.
  */
 __simd_callee__ inline void asc_half2int4x2_rn_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask);
+#endif
 
 // rna - sat:dis/en - v1 v2 v3 v4
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.deprecated_interface
  * @brief Converts mask-selected half elements into packed 4-bit signed integers with ROUND rounding in non-saturating
@@ -14785,6 +14834,7 @@ __simd_callee__ inline void asc_half2int4x2_rna(vector_int4x2_t& dst, vector_hal
  * bit set to 0 leaves the corresponding output element zeroed.
  */
 __simd_callee__ inline void asc_half2int4x2_rna_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask);
+#endif
 
 //===================asc_int162half=================
 /**
@@ -14923,6 +14973,7 @@ __simd_callee__ inline void asc_int162half_ru(vector_half& dst, vector_int16_t s
 __simd_callee__ inline void asc_int162half_rz(vector_half& dst, vector_int16_t src, vector_bool mask);
 
 //================asc_int4x22half==============
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.deprecated_interface
  * @brief Converts the 4-bit signed integers packed in the int4x2_t source elements read from index 0 (the first of the
@@ -14937,6 +14988,7 @@ __simd_callee__ inline void asc_int162half_rz(vector_half& dst, vector_int16_t s
  * are converted, and when it is 0 both corresponding output elements are written as 0.
  */
 __simd_callee__ inline void asc_int4x22half(vector_half& dst, vector_int4x2_t src, vector_bool mask);
+#endif
 
 // ==========asc_float2int32_rd/ru/rz/rn/rna)==========
 /**
@@ -15223,6 +15275,7 @@ __simd_callee__ inline void asc_float2int32_rna_sat(vector_int32_t& dst, vector_
  */
 __simd_callee__ inline vector_half asc_ceil(vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Returns a vector_bfloat16_t holding the CEIL-rounded value of each element selected by mask, keeping the
@@ -15236,6 +15289,7 @@ __simd_callee__ inline vector_half asc_ceil(vector_half src, vector_bool mask);
  * it and zeroes that output element.
  */
 __simd_callee__ inline vector_bfloat16_t asc_ceil(vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15265,6 +15319,7 @@ __simd_callee__ inline vector_float asc_ceil(vector_float src, vector_bool mask)
  */
 __simd_callee__ inline void asc_ceil(vector_half& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Writes the CEIL-rounded value of each element of the bfloat16_t src register into dst, zeroing elements whose
@@ -15280,6 +15335,7 @@ __simd_callee__ inline void asc_ceil(vector_half& dst, vector_half src, vector_b
  * it and zeroes that output element.
  */
 __simd_callee__ inline void asc_ceil(vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15310,6 +15366,7 @@ __simd_callee__ inline void asc_ceil(vector_float& dst, vector_float src, vector
  */
 __simd_callee__ inline vector_half asc_floor(vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Returns a vector_bfloat16_t holding the FLOOR-rounded value of each element selected by mask, keeping the
@@ -15323,6 +15380,7 @@ __simd_callee__ inline vector_half asc_floor(vector_half src, vector_bool mask);
  * it and zeroes that output element.
  */
 __simd_callee__ inline vector_bfloat16_t asc_floor(vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15352,6 +15410,7 @@ __simd_callee__ inline vector_float asc_floor(vector_float src, vector_bool mask
  */
 __simd_callee__ inline void asc_floor(vector_half& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Writes the FLOOR-rounded value of each element of the bfloat16_t src register into dst, zeroing elements whose
@@ -15367,6 +15426,7 @@ __simd_callee__ inline void asc_floor(vector_half& dst, vector_half src, vector_
  * it and zeroes that output element.
  */
 __simd_callee__ inline void asc_floor(vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15397,6 +15457,7 @@ __simd_callee__ inline void asc_floor(vector_float& dst, vector_float src, vecto
  */
 __simd_callee__ inline vector_half asc_rint(vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Returns a vector_bfloat16_t holding the RINT-rounded value of each element selected by mask, keeping the
@@ -15410,6 +15471,7 @@ __simd_callee__ inline vector_half asc_rint(vector_half src, vector_bool mask);
  * it and zeroes that output element.
  */
 __simd_callee__ inline vector_bfloat16_t asc_rint(vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15439,6 +15501,7 @@ __simd_callee__ inline vector_float asc_rint(vector_float src, vector_bool mask)
  */
 __simd_callee__ inline void asc_rint(vector_half& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Writes the RINT-rounded value of each element of the bfloat16_t src register into dst, zeroing elements whose
@@ -15454,6 +15517,7 @@ __simd_callee__ inline void asc_rint(vector_half& dst, vector_half src, vector_b
  * it and zeroes that output element.
  */
 __simd_callee__ inline void asc_rint(vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15484,6 +15548,7 @@ __simd_callee__ inline void asc_rint(vector_float& dst, vector_float src, vector
  */
 __simd_callee__ inline vector_half asc_round(vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Returns a vector_bfloat16_t holding the ROUND-rounded value of each element selected by mask, keeping the
@@ -15497,6 +15562,7 @@ __simd_callee__ inline vector_half asc_round(vector_half src, vector_bool mask);
  * excludes it and zeroes that output element.
  */
 __simd_callee__ inline vector_bfloat16_t asc_round(vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15526,6 +15592,7 @@ __simd_callee__ inline vector_float asc_round(vector_float src, vector_bool mask
  */
 __simd_callee__ inline void asc_round(vector_half& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Writes the ROUND-rounded value of each element of the bfloat16_t src register into dst, zeroing elements whose
@@ -15541,6 +15608,7 @@ __simd_callee__ inline void asc_round(vector_half& dst, vector_half src, vector_
  * excludes it and zeroes that output element.
  */
 __simd_callee__ inline void asc_round(vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15572,6 +15640,7 @@ __simd_callee__ inline void asc_round(vector_float& dst, vector_float src, vecto
  */
 __simd_callee__ inline vector_half asc_trunc(vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Returns a vector_bfloat16_t holding the toward-zero truncated value (TRUNC) of each element selected by mask,
@@ -15585,6 +15654,7 @@ __simd_callee__ inline vector_half asc_trunc(vector_half src, vector_bool mask);
  * excludes it and zeroes that output element.
  */
 __simd_callee__ inline vector_bfloat16_t asc_trunc(vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15616,6 +15686,7 @@ __simd_callee__ inline vector_float asc_trunc(vector_float src, vector_bool mask
  */
 __simd_callee__ inline void asc_trunc(vector_half& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Writes the toward-zero truncated value (TRUNC) of each element of the bfloat16_t src register into dst,
@@ -15631,6 +15702,7 @@ __simd_callee__ inline void asc_trunc(vector_half& dst, vector_half src, vector_
  * excludes it and zeroes that output element.
  */
 __simd_callee__ inline void asc_trunc(vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -15649,6 +15721,7 @@ __simd_callee__ inline void asc_trunc(vector_bfloat16_t& dst, vector_bfloat16_t 
 __simd_callee__ inline void asc_trunc(vector_float& dst, vector_float src, vector_bool mask);
 
 // ==========Position-aware conversion overloads==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the mask-enabled float elements of src into fp8_e4m3fn_t and writes each result to the first quarter
@@ -15832,6 +15905,7 @@ __simd_callee__ inline void asc_float2e4m3_rn_sat(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         dst_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -16945,6 +17019,7 @@ __simd_callee__ inline void asc_int82int32(
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         src_quarter_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts fp4x2_e2m1 elements read from the first quarter of src to vector_bfloat16_t under mask control and
@@ -17024,6 +17099,7 @@ __simd_callee__ inline void asc_e2m1x22bfloat16(
     vector_bfloat16_t& dst, vector_fp4x2_e2m1_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         src_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -17545,6 +17621,7 @@ __simd_callee__ inline void asc_int322int64(
     vector_int64_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Returns a vector_hifloat8_t register holding the half-to-hifloat8 conversion of the mask-enabled src elements
@@ -17864,6 +17941,7 @@ __simd_callee__ inline void asc_half2hif8_rna_sat(
 __simd_callee__ inline void asc_half2hif8_rna_sat(
     vector_hifloat8_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -17905,6 +17983,7 @@ __simd_callee__ inline void asc_int162int32(
     vector_int32_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the bfloat16_t source elements selected by the compile-time src_pos tag (even source indices of the
@@ -17977,6 +18056,7 @@ __simd_callee__ inline void asc_bfloat162float(
 __simd_callee__ inline void asc_bfloat162float(
     vector_float& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -18054,6 +18134,7 @@ __simd_callee__ inline void asc_int162uint8_sat(
     vector_uint8_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts fp4x2_e1m2 elements read from the first quarter of src to vector_bfloat16_t under mask control and
@@ -18133,6 +18214,7 @@ __simd_callee__ inline void asc_e1m2x22bfloat16(
     vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         src_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -18170,6 +18252,7 @@ __simd_callee__ inline void asc_uint82uint16(
     vector_uint16_t& dst, vector_uint8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the masked fp8_e5m2 elements of src taken at indices 0, 4, 8, ... into float values written to the
@@ -18433,6 +18516,7 @@ __simd_callee__ inline void asc_float2e5m2_rn_sat(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         dst_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -18682,6 +18766,7 @@ __simd_callee__ inline void asc_uint322uint8_sat(
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         dst_quarter_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the hifloat8_t source elements selected by the compile-time src_pos tag (even source indices of the
@@ -18719,6 +18804,7 @@ __simd_callee__ inline void asc_hif82half(
 __simd_callee__ inline void asc_hif82half(
     vector_half& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -18796,6 +18882,7 @@ __simd_callee__ inline void asc_int322int16_sat(
     vector_int16_t& dst, vector_int32_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts fp8_e4m3fn elements read from the first quarter of src to vector_float under mask control and writes
@@ -19291,6 +19378,7 @@ __simd_callee__ inline void asc_float2bfloat16_rz_sat(
 __simd_callee__ inline void asc_float2bfloat16_rz_sat(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -20160,6 +20248,7 @@ __simd_callee__ inline void asc_float2half_ru_sat(
     vector_half& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the mask-selected float elements of src to hifloat8 with ROUND (round half away from zero) and
@@ -21379,6 +21468,7 @@ __simd_callee__ inline void asc_hif82float(
     vector_float& dst, vector_hifloat8_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         src_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -22416,6 +22506,7 @@ __simd_callee__ inline void asc_uint162uint32(
     vector_uint32_t& dst, vector_uint16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the mask-enabled bfloat16 elements of src into fp4x2_e1m2_t values using RINT rounding, writing them
@@ -23295,6 +23386,7 @@ __simd_callee__ inline void asc_bfloat162e2m1x2_rna(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         dst_quarter_pos);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
@@ -24309,6 +24401,7 @@ __simd_callee__ inline void asc_half2uint8_rz_sat(
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> dst_pos);
 
 // ==========vector_int4x2 position-aware conversion overloads==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_convert
  * @brief Converts the masked packed int4x2 elements of src taken at indices 0, 4, 8, ... into two consecutive int16_t
@@ -26404,6 +26497,7 @@ __simd_callee__ inline void asc_half2int4x2_rz_sat(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
         dst_quarter_pos);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 // ==========asc_int162int4x2 merge mode conversion==========
@@ -29159,6 +29253,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_uint322int16_sat(vector_int16_t& dst, vector_uint32_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
     asc_e4m32float(vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask, ASC_DISPERSE_FIRST_QUARTER))
@@ -29176,6 +29271,7 @@ ASC_DEPRECATED(
  * and a bit of 0 leaves the corresponding output element at 0.
  */
 __simd_callee__ inline void asc_e4m32float(vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_int162float(vector_float& dst, vector_int16_t src, vector_bool mask, ASC_POSITION_EVEN))
@@ -29447,6 +29543,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_half2int8_rna_sat(vector_int8_t& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_half2hif8_rh(vector_hifloat8_t& dst, vector_half src, vector_bool mask, ASC_POSITION_EVEN))
 /**
@@ -29541,6 +29638,7 @@ ASC_DEPRECATED(
  * corresponding source position. Elements not selected are set to 0 in the destination.
  */
 __simd_callee__ inline void asc_bfloat162float(vector_float& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
@@ -29598,6 +29696,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_uint162uint8_sat(vector_uint8_t& dst, vector_uint16_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
     asc_bfloat162int32_rn(vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask, ASC_POSITION_EVEN))
@@ -29797,6 +29896,7 @@ ASC_DEPRECATED(
  * element and bit 0 leaves the corresponding dst element zeroed.
  */
 __simd_callee__ inline void asc_bfloat162int32_rz_sat(vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_int642float_rn(vector_float& dst, vector_int64_t src, vector_bool mask, ASC_POSITION_EVEN))
@@ -29957,6 +30057,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_uint322uint8_sat(vector_uint8_t& dst, vector_uint32_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_hif82half(vector_half& dst, vector_hifloat8_t src, vector_bool mask, ASC_POSITION_EVEN))
 /**
@@ -29973,6 +30074,7 @@ ASC_DEPRECATED(
  * not selected are set to 0 in the destination.
  */
 __simd_callee__ inline void asc_hif82half(vector_half& dst, vector_hifloat8_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_uint82half(vector_half& dst, vector_uint8_t src, vector_bool mask, ASC_POSITION_EVEN))
@@ -30009,6 +30111,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_uint162uint32(vector_uint32_t& dst, vector_uint16_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
     asc_hif82float(vector_float& dst, vector_hifloat8_t src, vector_bool mask, ASC_DISPERSE_FIRST_QUARTER))
@@ -30026,6 +30129,7 @@ ASC_DEPRECATED(
  * and a bit of 0 leaves the corresponding output element at 0.
  */
 __simd_callee__ inline void asc_hif82float(vector_float& dst, vector_hifloat8_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_half2uint8_rd(vector_uint8_t& dst, vector_half src, vector_bool mask, ASC_POSITION_EVEN))
@@ -30265,6 +30369,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_int162uint8_sat(vector_uint8_t& dst, vector_int16_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
     asc_float2bfloat16_rd(vector_bfloat16_t& dst, vector_float src, vector_bool mask, ASC_POSITION_EVEN))
@@ -30454,6 +30559,7 @@ ASC_DEPRECATED(
  * the destination element zeroed.
  */
 __simd_callee__ inline void asc_float2bfloat16_rz_sat(vector_bfloat16_t& dst, vector_float src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_half2int32_rd(vector_int32_t& dst, vector_half src, vector_bool mask, ASC_POSITION_EVEN))
@@ -30545,6 +30651,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_half2int32_rz(vector_int32_t& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
     asc_e5m22float(vector_float& dst, vector_fp8_e5m2_t src, vector_bool mask, ASC_DISPERSE_FIRST_QUARTER))
@@ -30562,6 +30669,7 @@ ASC_DEPRECATED(
  * and a bit of 0 leaves the corresponding output element at 0.
  */
 __simd_callee__ inline void asc_e5m22float(vector_float& dst, vector_fp8_e5m2_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_int322int64(vector_int64_t& dst, vector_int32_t src, vector_bool mask, ASC_POSITION_EVEN))
@@ -30854,6 +30962,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_float2int64_rz_sat(vector_int64_t& dst, vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
     asc_float2e4m3_rn_sat(vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask, ASC_DISPERSE_FIRST_QUARTER))
@@ -30891,6 +31000,7 @@ ASC_DEPRECATED(
  * converted, bits equal to 0 are not, and elements not selected by the mask are zeroed in the output.
  */
 __simd_callee__ inline void asc_float2e4m3_rn(vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_float2int16_rd(vector_int16_t& dst, vector_float src, vector_bool mask, ASC_POSITION_EVEN))
@@ -31078,6 +31188,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_float2int16_rz_sat(vector_int16_t& dst, vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
     asc_bfloat162e2m1x2_rd(
@@ -31253,6 +31364,7 @@ ASC_DEPRECATED(
  * element, 0 skips it, and masked-out elements are zeroed in the output.
  */
 __simd_callee__ inline void asc_float2hif8_rna(vector_hifloat8_t& dst, vector_float src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
@@ -31308,6 +31420,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_uint322uint16(vector_uint16_t& dst, vector_uint32_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
     asc_e2m1x22bfloat16(vector_bfloat16_t& dst, vector_fp4x2_e2m1_t src, vector_bool mask, ASC_DISPERSE_FIRST_QUARTER))
@@ -31447,6 +31560,7 @@ ASC_DEPRECATED(
  * output.
  */
 __simd_callee__ inline void asc_e1m2x22bfloat16(vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
@@ -31466,6 +31580,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_int82int32(vector_int32_t& dst, vector_int8_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.2.0, "2027/09/07",
     asc_float2e5m2_rn(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask, ASC_DISPERSE_FIRST_QUARTER))
@@ -31503,6 +31618,7 @@ ASC_DEPRECATED(
  * converted, bits equal to 0 are not, and elements not selected by the mask are zeroed in the output.
  */
 __simd_callee__ inline void asc_float2e5m2_rn_sat(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.2.0, "2027/09/07", asc_half2float(vector_float& dst, vector_half src, vector_bool mask, ASC_POSITION_EVEN))
@@ -31756,6 +31872,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_uint322int16_sat)
  */
 __simd_callee__ inline void asc_uint322int16_sat_v2(vector_int16_t& dst, vector_uint32_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_e4m32float)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -31803,6 +31920,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_e4m32float)
  * and a bit of 0 leaves the corresponding output element at 0.
  */
 __simd_callee__ inline void asc_e4m32float_v4(vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int162float)
 /**
@@ -31821,6 +31939,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int162float)
  */
 __simd_callee__ inline void asc_int162float_v2(vector_float& dst, vector_int16_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int4x22int16)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -31868,6 +31987,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int4x22int16)
  * are converted, and when it is 0 both corresponding output elements are written as 0.
  */
 __simd_callee__ inline void asc_int4x22int16_v4(vector_int16_t& dst, vector_int4x2_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int322int16)
 /**
@@ -32167,6 +32287,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_half2int8_rna_sat)
  */
 __simd_callee__ inline void asc_half2int8_rna_sat_v2(vector_int8_t& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_half2hif8_rh)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -32300,6 +32421,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int4x22bfloat16)
  * are converted, and when it is 0 both corresponding output elements are written as 0.
  */
 __simd_callee__ inline void asc_int4x22bfloat16_v4(vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int162uint32)
 /**
@@ -32351,6 +32473,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_uint162uint8_sat)
  */
 __simd_callee__ inline void asc_uint162uint8_sat_v2(vector_uint8_t& dst, vector_uint16_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_bfloat162int32_rn)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -32530,6 +32653,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_bfloat162int32_rz_sat)
  * element and bit 0 leaves the corresponding dst element zeroed.
  */
 __simd_callee__ inline void asc_bfloat162int32_rz_sat_v2(vector_int32_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int642float_rn)
 /**
@@ -32742,6 +32866,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_uint322uint8_sat)
  */
 __simd_callee__ inline void asc_uint322uint8_sat_v4(vector_uint8_t& dst, vector_uint32_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_hif82half)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -33237,6 +33362,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_half2int4x2_rna_sat)
  * bit set to 0 leaves the corresponding output element zeroed.
  */
 __simd_callee__ inline void asc_half2int4x2_rna_sat_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_uint82half)
 /**
@@ -33270,6 +33396,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_uint162uint32)
  */
 __simd_callee__ inline void asc_uint162uint32_v2(vector_uint32_t& dst, vector_uint16_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_hif82float)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -33317,6 +33444,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_hif82float)
  * and a bit of 0 leaves the corresponding output element at 0.
  */
 __simd_callee__ inline void asc_hif82float_v4(vector_float& dst, vector_hifloat8_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_half2uint8_rd)
 /**
@@ -33488,6 +33616,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_half2uint8_rz_sat)
  */
 __simd_callee__ inline void asc_half2uint8_rz_sat_v2(vector_uint8_t& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int4x22half)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -33535,6 +33664,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int4x22half)
  * are converted, and when it is 0 both corresponding output elements are written as 0.
  */
 __simd_callee__ inline void asc_int4x22half_v4(vector_half& dst, vector_int4x2_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int82int16)
 /**
@@ -33585,6 +33715,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int162uint8_sat)
  */
 __simd_callee__ inline void asc_int162uint8_sat_v2(vector_uint8_t& dst, vector_int16_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2bfloat16_rd)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -33754,6 +33885,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2bfloat16_rz_sat)
  * the destination element zeroed.
  */
 __simd_callee__ inline void asc_float2bfloat16_rz_sat_v2(vector_bfloat16_t& dst, vector_float src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_half2int32_rd)
 /**
@@ -33840,6 +33972,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_half2int32_rz)
  */
 __simd_callee__ inline void asc_half2int32_rz_v2(vector_int32_t& dst, vector_half src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_e5m22float)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -33887,6 +34020,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_e5m22float)
  * and a bit of 0 leaves the corresponding output element at 0.
  */
 __simd_callee__ inline void asc_e5m22float_v4(vector_float& dst, vector_fp8_e5m2_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int322int64)
 /**
@@ -34152,6 +34286,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2int64_rz_sat)
  */
 __simd_callee__ inline void asc_float2int64_rz_sat_v2(vector_int64_t& dst, vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2e4m3_rn_sat)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -34253,6 +34388,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2e4m3_rn)
  * converted, bits equal to 0 are not, and elements not selected by the mask are zeroed in the output.
  */
 __simd_callee__ inline void asc_float2e4m3_rn_v4(vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2int16_rd)
 /**
@@ -34424,6 +34560,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2int16_rz_sat)
  */
 __simd_callee__ inline void asc_float2int16_rz_sat_v2(vector_int16_t& dst, vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_bfloat162e2m1x2_rd)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -34897,6 +35034,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2hif8_rna)
  * element, 0 skips it, and masked-out elements are zeroed in the output.
  */
 __simd_callee__ inline void asc_float2hif8_rna_v4(vector_hifloat8_t& dst, vector_float src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_uint82uint32)
 /**
@@ -34978,6 +35116,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_uint322uint16)
  */
 __simd_callee__ inline void asc_uint322uint16_v2(vector_uint16_t& dst, vector_uint32_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_e2m1x22bfloat16)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -35355,6 +35494,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_e1m2x22bfloat16)
  * output.
  */
 __simd_callee__ inline void asc_e1m2x22bfloat16_v4(vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int82int32)
 /**
@@ -35404,6 +35544,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_int82int32)
  */
 __simd_callee__ inline void asc_int82int32_v4(vector_int32_t& dst, vector_int8_t src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2e5m2_rn)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -35505,6 +35646,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2e5m2_rn_sat)
  * converted, bits equal to 0 are not, and elements not selected by the mask are zeroed in the output.
  */
 __simd_callee__ inline void asc_float2e5m2_rn_sat_v4(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_half2float)
 /**

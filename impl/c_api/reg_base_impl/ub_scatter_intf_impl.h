@@ -74,6 +74,7 @@ __simd_callee__ inline void asc_scatter(
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_scatter(
     __ubuf__ bfloat16_t* dst, vector_bfloat16_t src, vector_uint16_t index, vector_bool mask)
 {
@@ -81,6 +82,7 @@ __simd_callee__ inline void asc_scatter(
         vscatter(src, dst, index, mask);
     }
 }
+#endif
 
 __simd_callee__ inline void asc_scatter(__ubuf__ half* dst, vector_half src, vector_uint16_t index, vector_bool mask)
 {
@@ -96,6 +98,7 @@ __simd_callee__ inline void asc_scatter(__ubuf__ float* dst, vector_float src, v
     }
 }
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_scatter(
     __ubuf__ fp8_e8m0_t* dst, vector_fp8_e8m0_t src, vector_uint16_t index, vector_bool mask)
 {
@@ -103,6 +106,7 @@ __simd_callee__ inline void asc_scatter(
         vscatter(src, dst, index, mask);
     }
 }
+#endif
 
 #endif
 

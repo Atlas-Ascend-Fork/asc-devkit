@@ -139,6 +139,7 @@ __simd_callee__ inline void asc_scatter(
 __simd_callee__ inline void asc_scatter(
     __ubuf__ uint32_t* dst, vector_uint32_t src, vector_uint32_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.scatter
  * @brief Scatters each masked bfloat16_t element of a vector data register to the UB position given by the index
@@ -157,6 +158,7 @@ __simd_callee__ inline void asc_scatter(
  */
 __simd_callee__ inline void asc_scatter(
     __ubuf__ bfloat16_t* dst, vector_bfloat16_t src, vector_uint16_t index, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.scatter
@@ -191,8 +193,10 @@ __simd_callee__ inline void asc_scatter(__ubuf__ half* dst, vector_half src, vec
  * leaves the destination data unchanged.
  */
 __simd_callee__ inline void asc_scatter(__ubuf__ float* dst, vector_float src, vector_uint32_t index, vector_bool mask);
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_scatter(
     __ubuf__ fp8_e8m0_t* dst, vector_fp8_e8m0_t src, vector_uint16_t index, vector_bool mask);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_scatter(
@@ -318,6 +322,7 @@ ASC_DEPRECATED(
 __simd_callee__ inline void asc_scatter(
     vector_uint32_t& src, __ubuf__ uint32_t* dst, vector_uint32_t index, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(
     9.1.0, "2027/09/07",
     asc_scatter(__ubuf__ bfloat16_t* dst, vector_bfloat16_t src, vector_uint16_t index, vector_bool mask))
@@ -338,6 +343,7 @@ ASC_DEPRECATED(
  */
 __simd_callee__ inline void asc_scatter(
     vector_bfloat16_t& src, __ubuf__ bfloat16_t* dst, vector_uint16_t index, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(
     9.1.0, "2027/09/07", asc_scatter(__ubuf__ half* dst, vector_half src, vector_uint16_t index, vector_bool mask))

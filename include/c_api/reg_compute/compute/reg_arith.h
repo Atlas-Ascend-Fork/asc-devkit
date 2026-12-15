@@ -95,6 +95,7 @@ __simd_callee__ inline vector_int16_t asc_sub(vector_int16_t src0, vector_int16_
  */
 __simd_callee__ inline vector_half asc_sub(vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Subtracts the mask-selected bfloat16_t elements src1 from src0 and returns the element-wise differences as a
@@ -108,6 +109,7 @@ __simd_callee__ inline vector_half asc_sub(vector_half src0, vector_half src1, v
  * element zero.
  */
 __simd_callee__ inline vector_bfloat16_t asc_sub(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -231,6 +233,7 @@ __simd_callee__ inline void asc_sub(vector_int16_t& dst, vector_int16_t src0, ve
  */
 __simd_callee__ inline void asc_sub(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Subtracts the mask-selected bfloat16_t elements src1 from src0 and stores each difference in dst, writing zero
@@ -247,6 +250,7 @@ __simd_callee__ inline void asc_sub(vector_half& dst, vector_half src0, vector_h
  */
 __simd_callee__ inline void asc_sub(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -470,6 +474,7 @@ __simd_callee__ inline vector_uint32_t asc_min(vector_uint32_t src0, vector_uint
  */
 __simd_callee__ inline vector_half asc_min(vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Computes the elementwise minimum of the bfloat16_t vectors src0 and src1 under mask and returns the resulting
@@ -483,6 +488,7 @@ __simd_callee__ inline vector_half asc_min(vector_half src0, vector_half src1, v
  * makes the corresponding vector_bfloat16_t result element zero.
  */
 __simd_callee__ inline vector_bfloat16_t asc_min(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -610,6 +616,7 @@ __simd_callee__ inline void asc_min(vector_uint32_t& dst, vector_uint32_t src0, 
  */
 __simd_callee__ inline void asc_min(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Computes the elementwise minimum of the bfloat16_t vectors src0 and src1 under mask and writes the resulting
@@ -626,6 +633,7 @@ __simd_callee__ inline void asc_min(vector_half& dst, vector_half src0, vector_h
  */
 __simd_callee__ inline void asc_min(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -1039,6 +1047,7 @@ __simd_callee__ inline vector_uint16_t asc_mul(vector_uint16_t src0, vector_uint
  */
 __simd_callee__ inline vector_half asc_mul(vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Returns a vector_bfloat16_t vector holding the lane-wise product of src0 and src1, with mask-selected lanes
@@ -1052,6 +1061,7 @@ __simd_callee__ inline vector_half asc_mul(vector_half src0, vector_half src1, v
  * out as zero.
  */
 __simd_callee__ inline vector_bfloat16_t asc_mul(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -1143,6 +1153,7 @@ __simd_callee__ inline void asc_mul(vector_uint16_t& dst, vector_uint16_t src0, 
  */
 __simd_callee__ inline void asc_mul(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Multiplies 16-bit elements of the two source vector registers lane by lane under mask control and writes the
@@ -1159,6 +1170,7 @@ __simd_callee__ inline void asc_mul(vector_half& dst, vector_half src0, vector_h
  */
 __simd_callee__ inline void asc_mul(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -1410,6 +1422,7 @@ __simd_callee__ inline vector_int32_t asc_add(vector_int32_t src0, vector_int32_
  */
 __simd_callee__ inline vector_uint32_t asc_add(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Adds the mask-selected bfloat16_t elements of src0 and src1 and returns the element-wise sums as a
@@ -1423,6 +1436,7 @@ __simd_callee__ inline vector_uint32_t asc_add(vector_uint32_t src0, vector_uint
  * element zero.
  */
 __simd_callee__ inline vector_bfloat16_t asc_add(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -1630,6 +1644,7 @@ __simd_callee__ inline void asc_add(vector_int32_t& dst, vector_int32_t src0, ve
  */
 __simd_callee__ inline void asc_add(vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Adds the mask-selected bfloat16_t elements of src0 and src1 and stores each sum in dst, writing zero where the
@@ -1646,6 +1661,7 @@ __simd_callee__ inline void asc_add(vector_uint32_t& dst, vector_uint32_t src0, 
  */
 __simd_callee__ inline void asc_add(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -1851,6 +1867,7 @@ __simd_callee__ inline vector_float asc_max(vector_float src0, vector_float src1
  */
 __simd_callee__ inline vector_half asc_max(vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Returns the element-wise maximum of the 128 bfloat16_t elements of src0 and src1 that mask selects as a
@@ -1866,6 +1883,7 @@ __simd_callee__ inline vector_half asc_max(vector_half src0, vector_half src1, v
  * participate while a bit of 0 leaves the corresponding output element at 0.
  */
 __simd_callee__ inline vector_bfloat16_t asc_max(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -2011,6 +2029,7 @@ __simd_callee__ inline void asc_max(vector_float& dst, vector_float src0, vector
  */
 __simd_callee__ inline void asc_max(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Computes the element-wise maximum of the 128 bfloat16_t elements of src0 and src1 that mask selects and writes
@@ -2029,6 +2048,7 @@ __simd_callee__ inline void asc_max(vector_half& dst, vector_half src0, vector_h
  */
 __simd_callee__ inline void asc_max(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -2164,6 +2184,7 @@ __simd_callee__ inline void asc_min_scalar(vector_float& dst, vector_float src, 
  */
 __simd_callee__ inline void asc_min_scalar(vector_half& dst, vector_half src, half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Computes the elementwise minimum of the bfloat16_t vector src and the bfloat16_t scalar value under mask and
@@ -2181,6 +2202,7 @@ __simd_callee__ inline void asc_min_scalar(vector_half& dst, vector_half src, ha
  */
 __simd_callee__ inline void asc_min_scalar(
     vector_bfloat16_t& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -2324,6 +2346,7 @@ __simd_callee__ inline vector_float asc_min_scalar(vector_float src, float value
  */
 __simd_callee__ inline vector_half asc_min_scalar(vector_half src, half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Computes the elementwise minimum of the bfloat16_t vector src and the bfloat16_t scalar value under mask and
@@ -2338,6 +2361,7 @@ __simd_callee__ inline vector_half asc_min_scalar(vector_half src, half value, v
  * makes the corresponding vector_bfloat16_t result element zero.
  */
 __simd_callee__ inline vector_bfloat16_t asc_min_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -2532,6 +2556,7 @@ __simd_callee__ inline void asc_add_scalar(vector_uint16_t& dst, vector_uint16_t
  */
 __simd_callee__ inline void asc_add_scalar(vector_half& dst, vector_half src, half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Adds the scalar value to each of the 128 bfloat16_t elements of src that mask selects and writes the
@@ -2550,6 +2575,7 @@ __simd_callee__ inline void asc_add_scalar(vector_half& dst, vector_half src, ha
  */
 __simd_callee__ inline void asc_add_scalar(
     vector_bfloat16_t& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -2685,6 +2711,7 @@ __simd_callee__ inline vector_uint16_t asc_add_scalar(vector_uint16_t src, uint1
  */
 __simd_callee__ inline vector_half asc_add_scalar(vector_half src, half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Adds the scalar value to each of the 128 bfloat16_t elements of src that mask selects and returns the
@@ -2700,6 +2727,7 @@ __simd_callee__ inline vector_half asc_add_scalar(vector_half src, half value, v
  * otherwise the corresponding result element is set to 0.
  */
 __simd_callee__ inline vector_bfloat16_t asc_add_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -3115,6 +3143,7 @@ __simd_callee__ inline void asc_max_scalar(vector_half& dst, vector_half src, ha
  */
 __simd_callee__ inline void asc_max_scalar(vector_float& dst, vector_float src, float value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Computes the elementwise maximum of the bfloat16_t vector src and the bfloat16_t scalar value under mask and
@@ -3132,6 +3161,7 @@ __simd_callee__ inline void asc_max_scalar(vector_float& dst, vector_float src, 
  */
 __simd_callee__ inline void asc_max_scalar(
     vector_bfloat16_t& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
@@ -3251,6 +3281,7 @@ __simd_callee__ inline vector_half asc_max_scalar(vector_half src, half value, v
  */
 __simd_callee__ inline vector_float asc_max_scalar(vector_float src, float value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_arith
  * @brief Computes the elementwise maximum of the bfloat16_t vector src and the bfloat16_t scalar value under mask and
@@ -3265,6 +3296,7 @@ __simd_callee__ inline vector_float asc_max_scalar(vector_float src, float value
  * makes the corresponding vector_bfloat16_t result element zero.
  */
 __simd_callee__ inline vector_bfloat16_t asc_max_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_max_merge(

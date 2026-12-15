@@ -153,6 +153,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ half* dst, vector_half src, 
  */
 __simd_callee__ inline void asc_storealign(__ubuf__ float* dst, vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores one VL (256 bytes) of the vector_bfloat16_t register src to the 32-byte-aligned UB address dst, writing
@@ -280,6 +281,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ fp4x2_e1m2_t* dst, vector_fp
  * element and a cleared bit keeps the destination data at that position.
  */
 __simd_callee__ inline void asc_storealign(__ubuf__ int4b_t* dst, vector_int4x2_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -393,6 +395,7 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ half* dst, vector_half s
  */
 __simd_callee__ inline void asc_storealign_1st(__ubuf__ float* dst, vector_float src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores the leading bfloat16_t element of a bfloat16_t vector data register to the dtype-aligned UB address
@@ -504,6 +507,7 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ fp4x2_e1m2_t* dst, vecto
  * elements) participates in the store and the remaining elements are ignored.
  */
 __simd_callee__ inline void asc_storealign_1st(__ubuf__ int4b_t* dst, vector_int4x2_t src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -625,6 +629,7 @@ __simd_callee__ inline void asc_storealign_pack(__ubuf__ half* dst, vector_half 
  */
 __simd_callee__ inline void asc_storealign_pack(__ubuf__ float* dst, vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Packs the mask-selected low half of each bfloat16_t element of the vector register src into consecutive
@@ -639,6 +644,7 @@ __simd_callee__ inline void asc_storealign_pack(__ubuf__ float* dst, vector_floa
  * to the packed destination position and a cleared bit leaves that destination position unchanged.
  */
 __simd_callee__ inline void asc_storealign_pack(__ubuf__ bfloat16_t* dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -768,6 +774,7 @@ __simd_callee__ inline void asc_storealign_intlv(__ubuf__ uint32_t* dst, vector_
  */
 __simd_callee__ inline void asc_storealign_intlv(__ubuf__ half* dst, vector_half src0, vector_half src1);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Interleaves the elements of two bfloat16_t vector data registers and stores the 512-byte result at the 32-byte
@@ -902,6 +909,7 @@ __simd_callee__ inline void asc_storealign_intlv(
  * the interleaved result; its dtype must match dst.
  */
 __simd_callee__ inline void asc_storealign_intlv(__ubuf__ int4b_t* dst, vector_int4x2_t src0, vector_int4x2_t src1);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -1049,6 +1057,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ half* dst, vector_half src, 
  */
 __simd_callee__ inline void asc_storealign(__ubuf__ float* dst, vector_float src, int32_t offset, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores one VL (256 bytes) of the vector_bfloat16_t register src to UB at dst plus offset elements, writing
@@ -1200,6 +1209,7 @@ __simd_callee__ inline void asc_storealign(
  */
 __simd_callee__ inline void asc_storealign(
     __ubuf__ int4b_t* dst, vector_int4x2_t src, int32_t offset, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -1329,6 +1339,7 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ half* dst, vector_half s
  */
 __simd_callee__ inline void asc_storealign_1st(__ubuf__ float* dst, vector_float src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores the leading bfloat16_t element of a bfloat16_t vector data register to the UB address dst shifted by an
@@ -1458,6 +1469,7 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ fp4x2_e1m2_t* dst, vecto
  * between calls.
  */
 __simd_callee__ inline void asc_storealign_1st(__ubuf__ int4b_t* dst, vector_int4x2_t src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -1610,6 +1622,7 @@ __simd_callee__ inline void asc_storealign_pack(__ubuf__ half* dst, vector_half 
 __simd_callee__ inline void asc_storealign_pack(
     __ubuf__ float* dst, vector_float src, int32_t offset, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Packs the mask-selected low half of each bfloat16_t element of the vector register src into consecutive
@@ -1628,6 +1641,7 @@ __simd_callee__ inline void asc_storealign_pack(
  */
 __simd_callee__ inline void asc_storealign_pack(
     __ubuf__ bfloat16_t* dst, vector_bfloat16_t src, int32_t offset, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -1781,6 +1795,7 @@ __simd_callee__ inline void asc_storealign_intlv(
 __simd_callee__ inline void asc_storealign_intlv(
     __ubuf__ half* dst, vector_half src0, vector_half src1, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Interleaves the elements of two bfloat16_t vector data registers and stores the 512-byte result at dst plus an
@@ -1932,6 +1947,7 @@ __simd_callee__ inline void asc_storealign_intlv(
  */
 __simd_callee__ inline void asc_storealign_intlv(
     __ubuf__ int4b_t* dst, vector_int4x2_t src0, vector_int4x2_t src1, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -2093,6 +2109,7 @@ __simd_callee__ inline void asc_storealign_postupdate(
 __simd_callee__ inline void asc_storealign_postupdate(
     __ubuf__ float*& dst, vector_float src, int32_t offset, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores one 256-byte vector_bfloat16_t register to Unified Buffer at dst, overwriting only the mask-selected
@@ -2112,6 +2129,7 @@ __simd_callee__ inline void asc_storealign_postupdate(
  */
 __simd_callee__ inline void asc_storealign_postupdate(
     __ubuf__ bfloat16_t*& dst, vector_bfloat16_t src, int32_t offset, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -2233,6 +2251,7 @@ __simd_callee__ inline void asc_storealign_1st_postupdate(__ubuf__ half*& dst, v
  */
 __simd_callee__ inline void asc_storealign_1st_postupdate(__ubuf__ float*& dst, vector_float src, int32_t offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores the first bfloat16_t element of a source vector data register to the UB address held in dst and then
@@ -2248,6 +2267,7 @@ __simd_callee__ inline void asc_storealign_1st_postupdate(__ubuf__ float*& dst, 
  */
 __simd_callee__ inline void asc_storealign_1st_postupdate(
     __ubuf__ bfloat16_t*& dst, vector_bfloat16_t src, int32_t offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -2395,6 +2415,7 @@ __simd_callee__ inline void asc_storealign_pack_postupdate(
 __simd_callee__ inline void asc_storealign_pack_postupdate(
     __ubuf__ float*& dst, vector_float src, int32_t offset, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Packs the mask-selected bfloat16_t elements of a vector register into consecutive UB locations keeping only
@@ -2412,6 +2433,7 @@ __simd_callee__ inline void asc_storealign_pack_postupdate(
  */
 __simd_callee__ inline void asc_storealign_pack_postupdate(
     __ubuf__ bfloat16_t*& dst, vector_bfloat16_t src, int32_t offset, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -2578,6 +2600,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ half* dst, vector_half src, 
  */
 __simd_callee__ inline void asc_storealign(__ubuf__ float* dst, vector_float src, addr_reg offset, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores one VL (256 bytes) of the vector_bfloat16_t register src to UB at dst plus the offset carried by the
@@ -2745,6 +2768,7 @@ __simd_callee__ inline void asc_storealign(
  */
 __simd_callee__ inline void asc_storealign(
     __ubuf__ int4b_t* dst, vector_int4x2_t src, addr_reg offset, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -2874,6 +2898,7 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ half* dst, vector_half s
  */
 __simd_callee__ inline void asc_storealign_1st(__ubuf__ float* dst, vector_float src, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores the leading bfloat16_t element of a bfloat16_t vector data register to the UB address dst shifted by an
@@ -3001,6 +3026,7 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ fp4x2_e1m2_t* dst, vecto
  * (asc_update_addr_reg), applied relative to dst.
  */
 __simd_callee__ inline void asc_storealign_1st(__ubuf__ int4b_t* dst, vector_int4x2_t src, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -3153,6 +3179,7 @@ __simd_callee__ inline void asc_storealign_pack(__ubuf__ half* dst, vector_half 
 __simd_callee__ inline void asc_storealign_pack(
     __ubuf__ float* dst, vector_float src, addr_reg offset, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Packs the mask-selected low half of each bfloat16_t element of the vector register src into consecutive
@@ -3171,6 +3198,7 @@ __simd_callee__ inline void asc_storealign_pack(
  */
 __simd_callee__ inline void asc_storealign_pack(
     __ubuf__ bfloat16_t* dst, vector_bfloat16_t src, addr_reg offset, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -3324,6 +3352,7 @@ __simd_callee__ inline void asc_storealign_intlv(
 __simd_callee__ inline void asc_storealign_intlv(
     __ubuf__ half* dst, vector_half src0, vector_half src1, addr_reg offset);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Interleaves the elements of two bfloat16_t vector data registers and stores the 512-byte result at dst plus an
@@ -3475,6 +3504,7 @@ __simd_callee__ inline void asc_storealign_intlv(
  */
 __simd_callee__ inline void asc_storealign_intlv(
     __ubuf__ int4b_t* dst, vector_int4x2_t src0, vector_int4x2_t src1, addr_reg offset);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -3608,6 +3638,7 @@ __simd_callee__ inline void asc_storealign(
 __simd_callee__ inline void asc_storealign(
     __ubuf__ uint32_t* dst, vector_uint32_t src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores the eight 32-byte DataBlocks of the vector_bfloat16_t register src to UB starting at the
@@ -3723,6 +3754,7 @@ __simd_callee__ inline void asc_storealign(
  */
 __simd_callee__ inline void asc_storealign(
     __ubuf__ fp8_e8m0_t* dst, vector_fp8_e8m0_t src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -3894,6 +3926,7 @@ __simd_callee__ inline void asc_storealign_postupdate(
 __simd_callee__ inline void asc_storealign_postupdate(
     __ubuf__ uint32_t*& dst, vector_uint32_t src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores one 256-byte vector_bfloat16_t register to Unified Buffer as 8 DataBlocks of 32 bytes spaced by
@@ -3999,6 +4032,7 @@ __simd_callee__ inline void asc_storealign_postupdate(
  */
 __simd_callee__ inline void asc_storealign_postupdate(
     __ubuf__ fp8_e8m0_t*& dst, vector_fp8_e8m0_t src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store

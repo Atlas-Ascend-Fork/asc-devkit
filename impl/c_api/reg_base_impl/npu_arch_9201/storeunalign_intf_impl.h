@@ -20,6 +20,7 @@
 
 #include "impl/c_api/reg_base_impl/utils_impl.h"
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ fp8_e6m2_t* dst, vector_store_unalign& src0, vector_fp8_e6m2_t src1, uint32_t count)
 {
@@ -65,6 +66,7 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
         vstu(src0, count, src1, dst, POST_UPDATE);
     }
 }
+#endif
 
 #endif
 

@@ -263,6 +263,7 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_half src0, vector_ha
  */
 __simd_callee__ inline vector_bool asc_ge(vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares the bfloat16_t vectors src0 and src1 elementwise for greater-than-or-equal under mask and writes a
@@ -296,6 +297,7 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_bfloat16_t src0, vec
  * bit makes the corresponding result bit zero.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -443,6 +445,7 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_uint32_t src,
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_half src, half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares the bfloat16_t vector src elementwise with the bfloat16_t scalar value for greater-than-or-equal
@@ -458,6 +461,7 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_half src, hal
  * bit makes the corresponding result bit zero.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -573,6 +577,7 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_uint32_t src, uint32_t v
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_half src, half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares the bfloat16_t vector src elementwise with the bfloat16_t scalar value for greater-than-or-equal
@@ -586,6 +591,7 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_half src, half value, ve
  * bit makes the corresponding result bit zero.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -889,6 +895,7 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_float src0, vector_f
  */
 __simd_callee__ inline vector_bool asc_le(vector_float src0, vector_float src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares the bfloat16 elements of src0 and src1 element by element under mask and writes the src0_i <= src1_i
@@ -924,6 +931,7 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_bfloat16_t src0, vec
  * 2 mask bits per element, of which only the LSB is valid.
  */
 __simd_callee__ inline vector_bool asc_le(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -1213,6 +1221,7 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_float src, fl
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_float src, float value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares each bfloat16 element of src against the scalar value under mask and writes the src_i <= value
@@ -1248,6 +1257,7 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_bfloat16_t sr
  * 2 mask bits per element, of which only the LSB is valid.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -1399,6 +1409,7 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_half src0, vector_ha
  */
 __simd_callee__ inline vector_bool asc_eq(vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares the bfloat16_t vectors src0 and src1 elementwise for equality under mask and writes a vector_bool
@@ -1428,6 +1439,7 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_bfloat16_t src0, vec
  * bit makes the corresponding result bit zero.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -1669,6 +1681,7 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_half src, hal
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_half src, half value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares the bfloat16_t vector src elementwise with the bfloat16_t scalar value for equality under mask and
@@ -1698,6 +1711,7 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_bfloat16_t sr
  * bit makes the corresponding result bit zero.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -2077,6 +2091,7 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_int32_t src0, vector
  */
 __simd_callee__ inline vector_bool asc_lt(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares the bfloat16 elements of src0 and src1 element by element under mask and writes the src0_i < src1_i
@@ -2112,6 +2127,7 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_bfloat16_t src0, vec
  * 2 mask bits per element, of which only the LSB is valid.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -2185,6 +2201,7 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_int8_t src, i
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares each bfloat16 element of src against the scalar value under mask and writes the src_i < value
@@ -2220,6 +2237,7 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_bfloat16_t sr
  * 2 mask bits per element, of which only the LSB is valid.
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -2677,6 +2695,7 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_int32_t src0, vector
  */
 __simd_callee__ inline vector_bool asc_gt(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares the bfloat16_t vectors src0 and src1 elementwise for greater-than under mask and writes a vector_bool
@@ -2708,6 +2727,7 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_bfloat16_t src0, vec
  * bit makes the corresponding result bit zero.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -2747,6 +2767,7 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_uint8_t src, 
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares each bfloat16 element of src against the scalar value under mask and writes the src_i > value
@@ -2765,6 +2786,7 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_int8_t src, i
  * 2 mask bits per element, of which only the LSB is valid.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -2914,6 +2936,7 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_uint8_t src, uint8_t val
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares each bfloat16 element of src against the scalar value under mask and returns a mask register holding
@@ -2930,6 +2953,7 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_int8_t src, int8_t value
  * 2 mask bits per element, of which only the LSB is valid.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -3285,6 +3309,7 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_half src0, vector_ha
  */
 __simd_callee__ inline vector_bool asc_ne(vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares the bfloat16 elements of src0 and src1 element by element under mask and writes the src0_i != src1_i
@@ -3320,6 +3345,7 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_bfloat16_t src0, vec
  * 2 mask bits per element, of which only the LSB is valid.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -3509,6 +3535,7 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_half src, hal
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_float src, float value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares each bfloat16 element of src against the scalar value under mask and writes the src_i != value
@@ -3527,6 +3554,7 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_float src, fl
  * 2 mask bits per element, of which only the LSB is valid.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
@@ -3664,6 +3692,7 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_half src, half value, ve
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_float src, float value, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_compare
  * @brief Compares each bfloat16 element of src against the scalar value under mask and returns a mask register holding
@@ -3680,6 +3709,7 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_float src, float value, 
  * 2 mask bits per element, of which only the LSB is valid.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
+#endif
 
 #endif
 

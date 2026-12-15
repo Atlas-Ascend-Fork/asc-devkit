@@ -695,6 +695,7 @@ __simd_callee__ inline void asc_loadunalign(vector_float& dst, vector_load_unali
  */
 __simd_callee__ inline void asc_loadunalign(vector_int64_t& dst, vector_load_unalign& src0, __ubuf__ int64_t* src1);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Reads VL bytes of bfloat16_t data from a dtype-aligned Unified Buffer address and joins them with the 32-byte
@@ -829,6 +830,7 @@ __simd_callee__ inline void asc_loadunalign(
  * pointer is not advanced by this call.
  */
 __simd_callee__ inline void asc_loadunalign(vector_int4x2_t& dst, vector_load_unalign& src0, __ubuf__ int4b_t* src1);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1010,6 +1012,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_int64_t& dst, vector_load_unalign& src0, __ubuf__ int64_t*& src1, uint32_t count);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Splices the 32-byte front cache held in the unaligned register src0 with VL bytes of bfloat16_t data read from
@@ -1169,6 +1172,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
  */
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_fp8_e8m0_t& dst, vector_load_unalign& src0, __ubuf__ fp8_e8m0_t*& src1, uint32_t count);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.load
@@ -1359,6 +1363,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_int64_t& dst, vector_load_unalign& src0, __ubuf__ int64_t* src1, addr_reg& offset, uint32_t inc);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.load
  * @brief Splices the 32-byte front cache in src0 with VL bytes of bfloat16_t data at the dtype-aligned address formed
@@ -1526,6 +1531,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(
  */
 __simd_callee__ inline void asc_loadunalign_postupdate(
     vector_fp8_e8m0_t& dst, vector_load_unalign& src0, __ubuf__ fp8_e8m0_t* src1, addr_reg& offset, uint32_t inc);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_loadunalign_pre(vector_load_unalign& dst, __ubuf__ fp8_e6m2_t* src);

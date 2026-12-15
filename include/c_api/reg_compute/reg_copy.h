@@ -161,6 +161,7 @@ __simd_callee__ inline void asc_copy(vector_uint32_t& dst, vector_uint32_t src, 
  */
 __simd_callee__ inline void asc_copy(vector_float& dst, vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_copy
  * @brief Copies the bfloat16_t elements of a vector data register that mask selects into another vector data register,
@@ -177,6 +178,7 @@ __simd_callee__ inline void asc_copy(vector_float& dst, vector_float src, vector
  * element of src and a 0 bit leaves the corresponding element of dst unchanged.
  */
 __simd_callee__ inline void asc_copy(vector_bfloat16_t& dst, vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_copy
@@ -334,6 +336,7 @@ __simd_callee__ inline vector_uint32_t asc_mask(vector_uint32_t src, vector_bool
  */
 __simd_callee__ inline vector_float asc_mask(vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_copy
  * @brief Copies the mask-selected bfloat16_t vector data elements of src into a returned vector_bfloat16_t register.
@@ -345,6 +348,7 @@ __simd_callee__ inline vector_float asc_mask(vector_float src, vector_bool mask)
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
  */
 __simd_callee__ inline vector_bfloat16_t asc_mask(vector_bfloat16_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_copy

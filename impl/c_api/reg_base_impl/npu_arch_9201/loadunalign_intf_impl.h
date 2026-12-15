@@ -20,6 +20,7 @@
 
 #include "impl/c_api/reg_base_impl/utils_impl.h"
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_loadunalign(
     vector_fp8_e6m2_t& dst, vector_load_unalign& src0, __ubuf__ fp8_e6m2_t* src1)
 {
@@ -57,6 +58,7 @@ __simd_callee__ inline void asc_loadunalign_pre(vector_load_unalign& dst, __ubuf
         vlda(dst, src, offset);
     }
 }
+#endif
 
 #endif
 

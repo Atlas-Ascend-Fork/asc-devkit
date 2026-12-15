@@ -21,6 +21,7 @@
 #include "impl/c_api/reg_base_impl/utils_impl.h"
 
 // ==========asc_int162int4x2 merge mode conversion==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_int162int4x2_merge(
     vector_int4x2_t& dst, vector_int16_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -164,8 +165,10 @@ __simd_callee__ inline void asc_cast_merge(
 {
     asc_int162int4x2_sat_merge(dst, src, mask, dst_pos);
 }
+#endif
 
 // ==========asc_half2int4x2 merge mode conversion==========
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_half2int4x2_rd_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -238,8 +241,10 @@ __simd_callee__ inline void asc_half2int4x2_rd_sat_merge(
         vcvt_f162s4(dst, src, mask, ROUND_F, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // rn - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_half2int4x2_rn_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -312,8 +317,10 @@ __simd_callee__ inline void asc_half2int4x2_rn_sat_merge(
         vcvt_f162s4(dst, src, mask, ROUND_R, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // rna - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_half2int4x2_rna_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -386,8 +393,10 @@ __simd_callee__ inline void asc_half2int4x2_rna_sat_merge(
         vcvt_f162s4(dst, src, mask, ROUND_A, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // ru - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_half2int4x2_ru_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -460,8 +469,10 @@ __simd_callee__ inline void asc_half2int4x2_ru_sat_merge(
         vcvt_f162s4(dst, src, mask, ROUND_C, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // rz - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_half2int4x2_rz_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -534,6 +545,7 @@ __simd_callee__ inline void asc_half2int4x2_rz_sat_merge(
         vcvt_f162s4(dst, src, mask, ROUND_Z, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // ==========asc_half2int8 merge mode conversion==========
 
@@ -710,6 +722,7 @@ __simd_callee__ inline void asc_half2int8_rz_sat_merge(
 // ==========asc_bfloat162e4m3 conversion==========
 
 // rn - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_bfloat162e4m3_rn(
     vector_fp8_e4m3fn_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
@@ -774,8 +787,10 @@ __simd_callee__ inline void asc_bfloat162e4m3_rn_sat_merge(
         vcvt(dst, src, mask, ROUND_R, RS_ENABLE, PART_ODD, MODE_MERGING);
     }
 }
+#endif
 
 // rn - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_bfloat162e4m3_rn(
     vector_bfloat16_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
 {
@@ -804,9 +819,11 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_bfloat162e4m3_rn_sat(
     asc_bfloat162e4m3_rn_sat(dst, src, mask, dst_pos);
     return dst;
 }
+#endif
 // ==========asc_bfloat162e5m2 conversion==========
 
 // rn - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_bfloat162e5m2_rn(
     vector_fp8_e5m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
@@ -871,8 +888,10 @@ __simd_callee__ inline void asc_bfloat162e5m2_rn_sat_merge(
         vcvt(dst, src, mask, ROUND_R, RS_ENABLE, PART_ODD, MODE_MERGING);
     }
 }
+#endif
 
 // rn - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline vector_fp8_e5m2_t asc_bfloat162e5m2_rn(
     vector_bfloat16_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
 {
@@ -901,9 +920,11 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_bfloat162e5m2_rn_sat(
     asc_bfloat162e5m2_rn_sat(dst, src, mask, dst_pos);
     return dst;
 }
+#endif
 // ==========asc_bfloat162e6m2 conversion==========
 
 // rn - sat:dis
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_bfloat162e6m2_rn(
     vector_fp8_e6m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
@@ -920,8 +941,10 @@ __simd_callee__ inline void asc_bfloat162e6m2_rn(
         vcvt_bf162e6m2(dst, src, mask, ROUND_R, PART_ODD, MODE_ZEROING);
     }
 }
+#endif
 
 // rn - sat:dis
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline vector_fp8_e6m2_t asc_bfloat162e6m2_rn(
     vector_bfloat16_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
 {
@@ -936,10 +959,12 @@ __simd_callee__ inline vector_fp8_e6m2_t asc_bfloat162e6m2_rn(
     asc_bfloat162e6m2_rn(dst, src, mask, dst_pos);
     return dst;
 }
+#endif
 
 // ==========asc_bfloat162e8m0 conversion==========
 
 // ru - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_bfloat162e8m0_ru(
     vector_fp8_e8m0_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
@@ -972,8 +997,10 @@ __simd_callee__ inline void asc_bfloat162e8m0_ru_sat(
         vcvt_bf162e8m0(dst, src, mask, ROUND_C, RS_ENABLE, PART_ODD, MODE_ZEROING);
     }
 }
+#endif
 
 // rz - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_bfloat162e8m0_rz(
     vector_fp8_e8m0_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
@@ -1006,8 +1033,10 @@ __simd_callee__ inline void asc_bfloat162e8m0_rz_sat(
         vcvt_bf162e8m0(dst, src, mask, ROUND_Z, RS_ENABLE, PART_ODD, MODE_ZEROING);
     }
 }
+#endif
 
 // ru - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline vector_fp8_e8m0_t asc_bfloat162e8m0_ru(
     vector_bfloat16_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
 {
@@ -1036,8 +1065,10 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_bfloat162e8m0_ru_sat(
     asc_bfloat162e8m0_ru_sat(dst, src, mask, dst_pos);
     return dst;
 }
+#endif
 
 // rz - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline vector_fp8_e8m0_t asc_bfloat162e8m0_rz(
     vector_bfloat16_t src, vector_bool mask, std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
 {
@@ -1066,10 +1097,12 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_bfloat162e8m0_rz_sat(
     asc_bfloat162e8m0_rz_sat(dst, src, mask, dst_pos);
     return dst;
 }
+#endif
 
 // ==========asc_cast_merge half to int4x2==========
 
 // rd - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RD> round_mode,
@@ -1157,8 +1190,10 @@ __simd_callee__ inline void asc_cast_merge(
         vcvt_f162s4(dst, src, mask, ROUND_F, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // rn - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
@@ -1246,8 +1281,10 @@ __simd_callee__ inline void asc_cast_merge(
         vcvt_f162s4(dst, src, mask, ROUND_R, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // rna - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RNA> round_mode,
@@ -1335,8 +1372,10 @@ __simd_callee__ inline void asc_cast_merge(
         vcvt_f162s4(dst, src, mask, ROUND_A, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // ru - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
@@ -1424,8 +1463,10 @@ __simd_callee__ inline void asc_cast_merge(
         vcvt_f162s4(dst, src, mask, ROUND_C, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // rz - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast_merge(
     vector_int4x2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
@@ -1513,6 +1554,7 @@ __simd_callee__ inline void asc_cast_merge(
         vcvt_f162s4(dst, src, mask, ROUND_Z, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // ==========asc_cast_merge half to int8==========
 
@@ -1744,6 +1786,7 @@ __simd_callee__ inline void asc_cast_merge(
 // ==========asc_cast/asc_cast_merge bfloat16 to e4m3==========
 
 // rn - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
@@ -1831,10 +1874,12 @@ __simd_callee__ inline void asc_cast_merge(
         vcvt(dst, src, mask, ROUND_R, RS_ENABLE, PART_ODD, MODE_MERGING);
     }
 }
+#endif
 
 // ==========asc_cast/asc_cast_merge bfloat16 to e5m2==========
 
 // rn - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
@@ -1922,10 +1967,12 @@ __simd_callee__ inline void asc_cast_merge(
         vcvt(dst, src, mask, ROUND_R, RS_ENABLE, PART_ODD, MODE_MERGING);
     }
 }
+#endif
 
 // ==========asc_cast bfloat16 to e6m2==========
 
 // rn - sat:dis
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_cast(
     vector_fp8_e6m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
@@ -1945,10 +1992,12 @@ __simd_callee__ inline void asc_cast(
         vcvt_bf162e6m2(dst, src, mask, ROUND_R, PART_ODD, MODE_ZEROING);
     }
 }
+#endif
 
 // ==========asc_cast bfloat16 to e8m0==========
 
 // ru - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast(
     vector_fp8_e8m0_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RU> round_mode,
@@ -1992,8 +2041,10 @@ __simd_callee__ inline void asc_cast(
         vcvt_bf162e8m0(dst, src, mask, ROUND_C, RS_ENABLE, PART_ODD, MODE_ZEROING);
     }
 }
+#endif
 
 // rz - sat:dis/en
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast(
     vector_fp8_e8m0_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RZ> round_mode,
@@ -2037,6 +2088,7 @@ __simd_callee__ inline void asc_cast(
         vcvt_bf162e8m0(dst, src, mask, ROUND_Z, RS_ENABLE, PART_ODD, MODE_ZEROING);
     }
 }
+#endif
 
 // ================asc_float2half_*_merge================
 __simd_callee__ inline void asc_float2half_rd_merge(
@@ -2521,6 +2573,7 @@ __simd_callee__ inline void asc_cast_merge(
 }
 
 // ================asc_rcpe6m22bfloat16================
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_rcpe6m22bfloat16(
     vector_bfloat16_t& dst, vector_fp8_e6m2_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
@@ -2554,9 +2607,11 @@ __simd_callee__ inline vector_bfloat16_t asc_rcpe6m22bfloat16(
     asc_rcpe6m22bfloat16(dst, src, mask, dst_pos);
     return dst;
 }
+#endif
 
 // ==========9201 PR merging conversion (A6 float/bf16/fp4/hif8)==========
 // ---------- asc_bfloat162e1m2x2 *_merge ----------
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_bfloat162e1m2x2_rd_merge(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -2756,8 +2811,10 @@ __simd_callee__ inline void asc_bfloat162e1m2x2_rz_merge(
         vcvt(dst, src, mask, ROUND_Z, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // ---------- asc_bfloat162e2m1x2 *_merge ----------
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_bfloat162e2m1x2_rd_merge(
     vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -2957,8 +3014,10 @@ __simd_callee__ inline void asc_bfloat162e2m1x2_rz_merge(
         vcvt(dst, src, mask, ROUND_Z, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // ---------- asc_float2bfloat16 *_merge ----------
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_float2bfloat16_rd_merge(
     vector_bfloat16_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> dst_pos)
@@ -3138,8 +3197,10 @@ __simd_callee__ inline void asc_float2bfloat16_rz_sat_merge(
         vcvt(dst, src, mask, ROUND_Z, RS_ENABLE, PART_ODD, MODE_MERGING);
     }
 }
+#endif
 
 // ---------- asc_float2e4m3 *_merge ----------
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_float2e4m3_rn_merge(
     vector_fp8_e4m3fn_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -3219,8 +3280,10 @@ __simd_callee__ inline void asc_float2e4m3_rn_sat_merge(
         vcvt(dst, src, mask, ROUND_R, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // ---------- asc_float2e5m2 *_merge ----------
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_float2e5m2_rn_merge(
     vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -3300,8 +3363,10 @@ __simd_callee__ inline void asc_float2e5m2_rn_sat_merge(
         vcvt(dst, src, mask, ROUND_R, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // ---------- asc_float2hif8 *_merge ----------
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_float2hif8_rh_merge(
     vector_hifloat8_t& dst, vector_float src, vector_bool mask,
     std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER>
@@ -3461,10 +3526,12 @@ __simd_callee__ inline void asc_float2hif8_rna_sat_merge(
         vcvt(dst, src, mask, ROUND_A, RS_ENABLE, PART_P3, MODE_MERGING);
     }
 }
+#endif
 
 // ========== asc_cast_merge (9201 merging, void only) ==========
 
 // ---------- asc_cast_merge PR-only overloads ----------
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast_merge(
     vector_fp4x2_e1m2_t& dst, vector_bfloat16_t src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN> round_mode,
@@ -4615,7 +4682,9 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_half2e5m2_rn_sat(
     asc_half2e5m2_rn_sat(dst, src, mask, dst_pos);
     return dst;
 }
+#endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_e6m22bfloat16(
     vector_bfloat16_t& dst, vector_fp8_e6m2_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN>)
@@ -4646,6 +4715,8 @@ __simd_callee__ inline vector_bfloat16_t asc_e6m22bfloat16(
     asc_e6m22bfloat16(dst, src, mask, src_pos);
     return dst;
 }
+#endif
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_e8m02bfloat16(
     vector_bfloat16_t& dst, vector_fp8_e8m0_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN>)
@@ -4676,8 +4747,10 @@ __simd_callee__ inline vector_bfloat16_t asc_e8m02bfloat16(
     asc_e8m02bfloat16(dst, src, mask, src_pos);
     return dst;
 }
+#endif
 // ==========asc_cast/asc_cast_merge half to e4m3==========
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast(
     vector_fp8_e4m3fn_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN>,
@@ -4765,9 +4838,11 @@ __simd_callee__ inline void asc_cast_merge(
         vcvt(dst, src, mask, ROUND_R, RS_ENABLE, PART_ODD, MODE_MERGING);
     }
 }
+#endif
 
 // ==========asc_cast/asc_cast_merge half to e5m2==========
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast(
     vector_fp8_e5m2_t& dst, vector_half src, vector_bool mask,
     std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN>,
@@ -4855,9 +4930,11 @@ __simd_callee__ inline void asc_cast_merge(
         vcvt(dst, src, mask, ROUND_R, RS_ENABLE, PART_ODD, MODE_MERGING);
     }
 }
+#endif
 
 // ==========asc_cast e6m2/e8m0 to bfloat16==========
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp8_e6m2_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN>)
@@ -4875,7 +4952,9 @@ __simd_callee__ inline void asc_cast(
         vcvt_e6m22bf16(dst, src, mask, PART_ODD);
     }
 }
+#endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 __simd_callee__ inline void asc_cast(
     vector_bfloat16_t& dst, vector_fp8_e8m0_t src, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN>)
@@ -4893,6 +4972,7 @@ __simd_callee__ inline void asc_cast(
         vcvt_e8m02bf16(dst, src, mask, PART_ODD);
     }
 }
+#endif
 
 #endif
 

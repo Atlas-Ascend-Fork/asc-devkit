@@ -51,6 +51,7 @@ __simd_callee__ inline void asc_store(__ubuf__ int8_t* dst, vector_int8_t src);
  */
 __simd_callee__ inline void asc_store(__ubuf__ uint8_t* dst, vector_uint8_t src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores the whole VL-sized fp4x2_e2m1_t vector register src to UB at the dtype-aligned address dst through the
@@ -141,6 +142,7 @@ __simd_callee__ inline void asc_store(__ubuf__ fp8_e4m3fn_t* dst, vector_fp8_e4m
  * @param [in] src Source vector_hifloat8_t register whose complete VL content is stored to dst.
  */
 __simd_callee__ inline void asc_store(__ubuf__ hifloat8_t* dst, vector_hifloat8_t src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -181,6 +183,7 @@ __simd_callee__ inline void asc_store(__ubuf__ uint16_t* dst, vector_uint16_t sr
  */
 __simd_callee__ inline void asc_store(__ubuf__ half* dst, vector_half src);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores the whole VL-sized bfloat16_t vector register src to UB at the dtype-aligned address dst through the
@@ -193,6 +196,7 @@ __simd_callee__ inline void asc_store(__ubuf__ half* dst, vector_half src);
  * @param [in] src Source vector_bfloat16_t register whose complete VL content is stored to dst.
  */
 __simd_callee__ inline void asc_store(__ubuf__ bfloat16_t* dst, vector_bfloat16_t src);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.store
@@ -390,6 +394,7 @@ __simd_callee__ inline void asc_store(__ubuf__ float* dst, vector_float src, uin
  */
 __simd_callee__ inline void asc_store(__ubuf__ int64_t* dst, vector_int64_t src, uint32_t count);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Stores the first count bfloat16_t elements of the vector register src to UB at the dtype-aligned address dst,
@@ -517,6 +522,7 @@ __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e1m2_t* dst, vector_fp4x2_e
  * bytes and two 4-bit elements sharing each byte; values outside that range are undefined behaviour.
  */
 __simd_callee__ inline void asc_store(__ubuf__ int4b_t* dst, vector_int4x2_t src, uint32_t count);
+#endif
 
 #endif
 

@@ -70,6 +70,7 @@ __simd_callee__ inline void asc_select(vector_uint8_t& dst, vector_uint8_t src0,
  */
 __simd_callee__ inline void asc_select(vector_int8_t& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Writes into dst the fp8_e4m3fn_t elements selected for each element position from src0 when the corresponding
@@ -117,6 +118,7 @@ __simd_callee__ inline void asc_select(
  */
 __simd_callee__ inline void asc_select(
     vector_fp8_e5m2_t& dst, vector_fp8_e5m2_t src0, vector_fp8_e5m2_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
@@ -164,6 +166,7 @@ __simd_callee__ inline void asc_select(vector_int16_t& dst, vector_int16_t src0,
  */
 __simd_callee__ inline void asc_select(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Writes into dst the bfloat16_t elements selected for each element position from src0 when the corresponding
@@ -179,6 +182,7 @@ __simd_callee__ inline void asc_select(vector_half& dst, vector_half src0, vecto
  */
 __simd_callee__ inline void asc_select(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
@@ -268,6 +272,7 @@ __simd_callee__ inline vector_uint8_t asc_select(vector_uint8_t src0, vector_uin
  */
 __simd_callee__ inline vector_int8_t asc_select(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Returns the fp8_e4m3fn_t elements selected for each element position from src0 when the corresponding mask bit
@@ -310,6 +315,7 @@ __simd_callee__ inline vector_hifloat8_t asc_select(vector_hifloat8_t src0, vect
  * at position i.
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_select(vector_fp8_e5m2_t src0, vector_fp8_e5m2_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
@@ -353,6 +359,7 @@ __simd_callee__ inline vector_int16_t asc_select(vector_int16_t src0, vector_int
  */
 __simd_callee__ inline vector_half asc_select(vector_half src0, vector_half src1, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Returns the bfloat16_t elements selected for each element position from src0 when the corresponding mask bit
@@ -366,6 +373,7 @@ __simd_callee__ inline vector_half asc_select(vector_half src0, vector_half src1
  * at position i.
  */
 __simd_callee__ inline vector_bfloat16_t asc_select(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
@@ -633,6 +641,7 @@ __simd_callee__ inline void asc_squeeze(vector_float& dst, vector_float src, vec
  */
 __simd_callee__ inline vector_float asc_squeeze(vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Compacts the bfloat16_t elements of src whose mask bit is 1 into the low part of dst in their original order
@@ -772,6 +781,7 @@ __simd_callee__ inline void asc_squeeze(vector_fp8_e8m0_t& dst, vector_fp8_e8m0_
  * drops it.
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_squeeze(vector_fp8_e8m0_t src, vector_bool mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
@@ -958,6 +968,7 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ float* dst_addr, vector_float& dst, vector_store_unalign& src0, vector_float src1,
     vector_bool squeeze_mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Squeezes the bfloat16_t elements of src1 selected by squeeze_mask into dst and stores them consecutively to
@@ -1096,6 +1107,7 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ int4b_t* dst_addr, vector_int4x2_t& dst, vector_store_unalign& src0, vector_int4x2_t src1,
     vector_bool squeeze_mask);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
@@ -1513,6 +1525,7 @@ __simd_callee__ inline void asc_intlv(vector_half& dst0, vector_half& dst1, vect
  */
 __simd_callee__ inline void asc_intlv(vector_float& dst0, vector_float& dst1, vector_float src0, vector_float src1);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Interleaves the fp8_e8m0_t elements of the first halves of src0 and src1 alternately into dst0 and of their
@@ -1550,6 +1563,7 @@ __simd_callee__ inline void asc_intlv(
  */
 __simd_callee__ inline void asc_intlv(
     vector_fp8_e5m2_t& dst0, vector_fp8_e5m2_t& dst1, vector_fp8_e5m2_t src0, vector_fp8_e5m2_t src1);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 /**
@@ -1572,6 +1586,7 @@ __simd_callee__ inline void asc_intlv(
     vector_fp8_e6m2_t& dst0, vector_fp8_e6m2_t& dst1, vector_fp8_e6m2_t src0, vector_fp8_e6m2_t src1);
 #endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Interleaves the fp8_e4m3fn_t elements of the first halves of src0 and src1 alternately into dst0 and of their
@@ -1628,6 +1643,7 @@ __simd_callee__ inline void asc_intlv(
  */
 __simd_callee__ inline void asc_intlv(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, vector_bfloat16_t src0, vector_bfloat16_t src1);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
@@ -2146,6 +2162,7 @@ __simd_callee__ inline void asc_deintlv(
 __simd_callee__ inline void asc_deintlv(
     vector_uint8_t& dst0, vector_uint8_t& dst1, vector_uint8_t src0, vector_uint8_t src1);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Deinterleaves the even-index and odd-index fp8_e4m3fn_t elements of src0 and src1, writing the even elements
@@ -2202,6 +2219,7 @@ __simd_callee__ inline void asc_deintlv(
  */
 __simd_callee__ inline void asc_deintlv(
     vector_fp8_e5m2_t& dst0, vector_fp8_e5m2_t& dst1, vector_fp8_e5m2_t src0, vector_fp8_e5m2_t src1);
+#endif
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 /**
@@ -2224,6 +2242,7 @@ __simd_callee__ inline void asc_deintlv(
     vector_fp8_e6m2_t& dst0, vector_fp8_e6m2_t& dst1, vector_fp8_e6m2_t src0, vector_fp8_e6m2_t src1);
 #endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
  * @brief Deinterleaves the even-index and odd-index fp8_e8m0_t elements of src0 and src1, writing the even elements to
@@ -2261,6 +2280,7 @@ __simd_callee__ inline void asc_deintlv(
  */
 __simd_callee__ inline void asc_deintlv(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, vector_bfloat16_t src0, vector_bfloat16_t src1);
+#endif
 
 /**
  * @ingroup simd_c_api.reg_compute.reg_permute_sel
@@ -3028,6 +3048,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
  */
 __simd_callee__ inline void asc_squeeze_with_status(vector_float& dst, vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -3113,6 +3134,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
  * excludes it, and the excluded fp8_e8m0_t positions are written as zero into dst.
  */
 __simd_callee__ inline void asc_squeeze_with_status(vector_fp8_e8m0_t& dst, vector_fp8_e8m0_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
 /**
@@ -3242,6 +3264,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
  */
 __simd_callee__ inline void asc_squeeze_v2(vector_float& dst, vector_float src, vector_bool mask);
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90200000) || defined(__NPU_ARCH__)
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
 /**
  * @ingroup simd_c_api.deprecated_interface
@@ -3321,6 +3344,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_squeeze_and_storeunalign)
  * excludes it, and the fp8_e8m0_t elements excluded by mask are written as zero into dst.
  */
 __simd_callee__ inline void asc_squeeze_v2(vector_fp8_e8m0_t& dst, vector_fp8_e8m0_t src, vector_bool mask);
+#endif
 
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_pack_to_low)
 /**

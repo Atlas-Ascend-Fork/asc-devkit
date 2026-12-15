@@ -90,6 +90,7 @@ asc-devkit:
       - impl/tensor_api/arch/vector/cast/instruction.h
       - impl/tensor_api/arch/vector/cast/cast_enums.h
       - impl/tensor_api/arch/vector/cast/cast_trait_map.h
+      - impl/tensor_api/experimental/arch/vector/defs/type_get.h
       - impl/basic_api/dav_c310/kernel_operator_proposal_impl.h
       - impl/basic_api/dav_c310/kfc/kfc_comm_server.h
       - impl/adv_api/detail/reduce/**/*_3510_impl.h
