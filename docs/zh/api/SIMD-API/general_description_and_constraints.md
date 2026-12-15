@@ -93,7 +93,7 @@ AI Core中的数据搬运、矢量计算和矩阵计算由不同的硬件流水�
 | API类别 | 不同流水线之间的同步 | 同一流水线内的同步 |
 | --- | --- | --- |
 | C API | 流水事件同步：<br>&bull; [asc_sync_notify](c_api/sync/intra_core_sync/asc_sync_notify.md)/[asc_sync_wait](c_api/sync/intra_core_sync/asc_sync_wait.md)<br><!-- npu="950" id27 -->&bull; Ascend 950PR&950DT系列产品还可使用[asc_lock](c_api/sync/intra_core_sync/asc_lock.md)/[asc_unlock](c_api/sync/intra_core_sync/asc_unlock.md)<!-- end id27 --> | 使用[asc_sync_pipe](c_api/sync/intra_core_sync/asc_sync_pipe.md)等待指定流水线的前序指令完成。 |
-| Tensor API | 使用[mutex](tensor_api/sync/mutex.md)的`lock`/`unlock`成员函数管理流水间资源交接，也可通过[lock_guard](tensor_api/sync/lock_guard.md)管理锁的作用域。 | 使用[sync_pipe](tensor_api/sync/sync_pipe.md)等待指定流水或全部流水的前序指令完成。 |
+| Tensor API | 流水事件同步：<br>&bull; [mutex](tensor_api/sync/mutex.md)的`lock`/`unlock`成员函数管理流水间资源交接，也可通过[lock_guard](tensor_api/sync/lock_guard.md)管理锁的作用域。<br>数据访问屏障：<br>&bull; [sync_data_barrier](tensor_api/sync/data_barrier.md)等待前序GM和UB内存访问指令完成。 | [sync_pipe](tensor_api/sync/sync_pipe.md)等待指定流水或全部流水的前序指令完成。 |
 | 基础API | 流水事件同步：<br>&bull; [SetFlag/WaitFlag](basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md)<br>&bull; [TQueSync](basic_api/sync_control/intra_core_sync/TQueSync.md)类的同名成员函数<br><!-- npu="950" id28 -->&bull; Ascend 950PR&950DT系列产品还可使用[Mutex](basic_api/sync_control/intra_core_sync/Mutex_ISASI.md)的[Lock](basic_api/sync_control/intra_core_sync/Lock.md)/[Unlock](basic_api/sync_control/intra_core_sync/Unlock.md)<!-- end id28 --> | 使用[PipeBarrier](basic_api/sync_control/intra_core_sync/PipeBarrier_ISASI.md)等待指定流水线的前序指令完成。 |
 | 高阶API | 高阶API的部分接口会提供明确的同步模式或配套等待接口：<br>&bull; Matmul接口通过`sync`参数区分同步、异步模式，异步模式需要调用配套的等待接口。<br>&bull; [Fill](adv_api/tensor_transform/Fill.md)文档明确要求调用者在特定流水依赖场景下插入同步。 | 使用[PipeBarrier](basic_api/sync_control/intra_core_sync/PipeBarrier_ISASI.md)等待指定流水线的前序指令完成。 |
 
@@ -119,7 +119,7 @@ AI Core中的数据搬运、矢量计算和矩阵计算由不同的硬件流水�
 | API类别 | 常用入口头文件 | 说明 |
 | --- | --- | --- |
 | C API | `${INSTALL_DIR}/asc/include/c_api/asc_simd.h` | 除试验接口外，可通过该入口包含接口。最细粒度公共头文件见[C API列表](c_api/c_api.md)。 |
-| Tensor API | `${INSTALL_DIR}/asc/include/tensor_api/tensor.h` | 统一入口及与C API的配合方式见[Tensor API概述](tensor_api/tensor_api.md)。 |
+| Tensor API | `${INSTALL_DIR}/asc/include/tensor_api/tensor.h` | 可通过该入口包含Tensor、Layout、数据搬运、矩阵计算、同步和原子操作等接口；Reg矢量计算接口需单独包含`tensor_api/experimental/vector_ops.h`。接口分层与能力范围见[Tensor API概述](tensor_api/tensor_api.md)。 |
 | 基础API | `${INSTALL_DIR}/asc/include/kernel_operator.h` | 接口头文件位于`${INSTALL_DIR}/asc/include/basic_api`目录。 |
 | 高阶API | `${INSTALL_DIR}/asc/include/kernel_operator.h` | 接口头文件位于`${INSTALL_DIR}/asc/include/adv_api`和`${INSTALL_DIR}/asc/include/tiling`目录。<br>使用配套Host Tiling接口时，需要链接`libtiling_api.a`。 |
 
@@ -153,7 +153,7 @@ C API通常直接使用带地址空间限定符的指针表达操作数所在的
 
 #### Tensor API：location
 
-如表8所示，Tensor API通过`location`枚举标记Tensor或指针的物理存储位置。
+Tensor API通过`location`标记Tensor的物理存储位置。
 
 **表8** Tensor API物理存储位置
 
@@ -164,6 +164,8 @@ C API通常直接使用带地址空间限定符的指针表达操作数所在的
 | `location::l1` | L1 Buffer | AI Core内部物理存储单元，空间相对较大，通常用于缓存矩阵计算的输入数据。矩阵计算的输入一般需要从GM搬运到L1 Buffer，然后分别搬运到L0A Buffer和L0B Buffer。 |
 | `location::l0a` | L0A Buffer | AI Core内部物理存储单元，通常用于存储矩阵计算的左矩阵。 |
 | `location::l0b` | L0B Buffer | AI Core内部物理存储单元，通常用于存储矩阵计算的右矩阵。 |
+| `location::l0scalea` | L0ScaleA Buffer | AI Core内部物理存储单元，用于存储MX矩阵计算所需的ScaleA（左矩阵缩放）数据。 |
+| `location::l0scaleb` | L0ScaleB Buffer | AI Core内部物理存储单元，用于存储MX矩阵计算所需的ScaleB（右矩阵缩放）数据。 |
 | `location::l0c` | L0C Buffer | AI Core内部物理存储单元，通常用于存储矩阵计算的结果。 |
 | `location::bias` | BiasTable Buffer | 偏置存储，AI Core内部物理存储单元，通常用于存储矩阵计算所需的Bias（偏置）数据。 |
 | `location::fixbuf` | Fixpipe Buffer | AI Core内部物理存储单元，通常用于存储Fixpipe搬运过程中所需的量化参数等数据。 |

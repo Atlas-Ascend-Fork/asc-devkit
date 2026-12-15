@@ -144,4 +144,4 @@ private:
 > [!NOTE]说明
 > CopyIn、DataLoad、Compute和CopyOut四个阶段的操作分别在不同的硬件流水线上执行。为保证数据依赖正确——即每个阶段读取的数据必须由前一阶段写入完毕，需要在各阶段之间设置同步屏障。这里使用全局流水同步[sync_pipe](../../../api/SIMD-API/tensor_api/sync/sync_pipe.md)。
 
-本节示例使用NPU架构版本3510的Tensor API完成数据搬运、矩阵计算、初始化和同步控制。Tensor API未覆盖的能力（如部分系统变量查询）可配合C API使用，接口分层与能力范围参见[Tensor API总览](../../../api/SIMD-API/tensor_api/tensor_api.md)。
+本节示例使用NPU架构版本3510的Tensor API完成数据搬运、矩阵计算、初始化和同步控制。接口分层与能力范围参见[Tensor API总览](../../../api/SIMD-API/tensor_api/tensor_api.md)。
