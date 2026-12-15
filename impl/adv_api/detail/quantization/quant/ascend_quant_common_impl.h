@@ -158,8 +158,8 @@ __aicore__ inline void IsQuantParamValid(
     });
     ASCENDC_ASSERT((calCount % scaleCount == 0 && calCount > 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "calCount is %u, which should be integral multiple of scaleCount %u and not zero.", calCount,
-            scaleCount);
+            KERNEL_ERROR, "calCount is %u, which should be an integral multiple of scaleCount %u and not zero.",
+            calCount, scaleCount);
     });
 }
 template <typename T>
@@ -181,8 +181,8 @@ __aicore__ inline void IsQuantParamValid(
         (scaleCount > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount is %u, which should not be zero.", scaleCount); });
     ASCENDC_ASSERT((calCount % scaleCount == 0 && calCount > 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "calCount is %u, which should be integral multiple of scaleCount %u and not zero.", calCount,
-            scaleCount);
+            KERNEL_ERROR, "calCount is %u, which should be an integral multiple of scaleCount %u and not zero.",
+            calCount, scaleCount);
     });
 }
 #endif
@@ -249,8 +249,8 @@ __aicore__ inline void IsQuantParamValid(
     });
     ASCENDC_ASSERT((calCount % scaleCount == 0 && calCount > 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "calCount is %u, which should be integral multiple of scaleCount %u and not zero.", calCount,
-            scaleCount);
+            KERNEL_ERROR, "calCount is %u, which should be an integral multiple of scaleCount %u and not zero.",
+            calCount, scaleCount);
     });
 }
 template <typename T>
@@ -272,8 +272,8 @@ __aicore__ inline void IsQuantParamValid(
         (scaleCount > 0), { KERNEL_LOG(KERNEL_ERROR, "scaleCount is %u, which should not be zero.", scaleCount); });
     ASCENDC_ASSERT((calCount % scaleCount == 0 && calCount > 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "calCount is %u, which should be integral multiple of scaleCount %u and not zero.", calCount,
-            scaleCount);
+            KERNEL_ERROR, "calCount is %u, which should be an integral multiple of scaleCount %u and not zero.",
+            calCount, scaleCount);
     });
 }
 #endif

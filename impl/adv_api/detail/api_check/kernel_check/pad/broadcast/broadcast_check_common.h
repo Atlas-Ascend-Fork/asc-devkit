@@ -59,8 +59,8 @@ private:
             ASCENDC_ASSERT((srcShape[0] * sizeof(T) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
                 KERNEL_LOG(
                     KERNEL_ERROR,
-                    "[Broadcast] The result of srcShape[0] * sizeof(T) is %lu, "
-                    "should be an integer multiple of 32 when dim = 2 and axis = 1.",
+                    "[Broadcast] The result of srcShape[0] * sizeof(T) is %zu bytes, "
+                    "should be an integer multiple of 32 bytes when dim = 2 and axis = 1.",
                     srcShape[0] * sizeof(T));
             });
         }
@@ -69,8 +69,8 @@ private:
             ASCENDC_ASSERT((srcShape[1] * sizeof(T) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
                 KERNEL_LOG(
                     KERNEL_ERROR,
-                    "[Broadcast] The result of srcShape[1] * sizeof(T) is %lu, "
-                    "should be an integer multiple of 32 when dim = 2 and axis = 0.",
+                    "[Broadcast] The result of srcShape[1] * sizeof(T) is %zu bytes, "
+                    "should be an integer multiple of 32 bytes when dim = 2 and axis = 0.",
                     srcShape[1] * sizeof(T));
             });
         }

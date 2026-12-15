@@ -143,7 +143,7 @@ bool GetDeepNormMaxMinTmpSize(
     CheckDeepNormHostCommon("DeepNorm", "GetDeepNormMaxMinTmpSize", srcShape, typeSize, isBasicBlock);
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     ASCENDC_HOST_ASSERT(
-        shapeDims.size() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape dims is %zu, must be at least 3.",
+        shapeDims.size() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape dims are %zu, must be at least 3.",
         static_cast<size_t>(shapeDims.size()));
     const uint32_t bLength = static_cast<uint32_t>(shapeDims[0]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[1]);
@@ -167,11 +167,11 @@ bool GetDeepNormTilingInfo(
 {
     CheckDeepNormHostCommon("DeepNorm", "GetDeepNormTilingInfo", srcShape, typeSize, isBasicBlock);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape dims is %zu, must be at least 3.",
+        srcShape.GetDimNum() >= DEEPNORM_SRC_DIM_NUM, return false, "srcShape dims are %zu, must be at least 3.",
         static_cast<size_t>(srcShape.GetDimNum()));
     ASCENDC_HOST_ASSERT(
         originSrcShape.GetDimNum() >= DEEPNORM_SRC_DIM_NUM, return false,
-        "originSrcShape dims is %zu, must be at least 3.", static_cast<size_t>(originSrcShape.GetDimNum()));
+        "originSrcShape dims are %zu, must be at least 3.", static_cast<size_t>(originSrcShape.GetDimNum()));
     CheckDeepNormTilingInfo("DeepNorm", "GetDeepNormTilingInfo", srcShape, originSrcShape, isBasicBlock);
     uint32_t maxSize = 0;
     uint32_t minSize = 0;

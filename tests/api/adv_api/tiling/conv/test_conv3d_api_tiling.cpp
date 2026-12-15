@@ -114,6 +114,17 @@ static void SetUnitL1Shape(Conv3dTilingApi::Conv3dTiling& tiling)
     tiling.attrInfo.dilationH = 1;
 }
 
+TEST_F(TestConv3dTiling, GetTilingRejectsUnsupportedSoc)
+{
+    Conv3dTilingApi::Conv3dTiling tiling(*ascendcPlatform);
+    tiling.platformInfo.socVersion = platform_ascendc::SocVersion::ASCEND310P;
+    optiling::TConv3DApiTiling hostData;
+    AscendC::tiling::TConv3DApiTiling kernelData{};
+
+    EXPECT_EQ(tiling.GetTiling(hostData), -1);
+    EXPECT_EQ(tiling.GetTiling(kernelData), -1);
+}
+
 TEST_F(TestConv3dTiling, InitCalcL1ParamsRejectsInputSizeOverflow)
 {
     Conv3dTilingApi::Conv3dTiling tiling(*ascendcPlatform);

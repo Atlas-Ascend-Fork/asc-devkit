@@ -65,7 +65,9 @@ __aicore__ inline __inout_pipe__(V) void SelectWithBytesMaskImpl(
             const uint32_t tmpMaskRequiredBuffer = ComputeMaskExtraBufSize(srcSize, sizeof(U));
             ASCENDC_ASSERT((bufferSize >= MIN_REQUIRED_BUFFER + tmpMaskRequiredBuffer), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "bufferSize is %u, unaligned axis and do not reuse source must provide %d buffer",
+                    KERNEL_ERROR,
+                    "bufferSize is %u bytes. When the last axes differ and the mask is not reused, "
+                    "at least %u bytes are required.",
                     bufferSize, MIN_REQUIRED_BUFFER + tmpMaskRequiredBuffer);
             });
             tmpMask = sharedTmpBuffer.template ReinterpretCast<U>();

@@ -61,8 +61,8 @@ public:
             AscendC::DataCopy<typename Intf::WeightT>(self_->ctx.bl1, self_->ctx.bgm[bL1GmOffset], dataCopyParams);
         }
         KERNEL_LOG(
-            KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] bL1GmOffset %d self_->ctx.orgCo %d.\n", bL1GmOffset,
-            self_->ctx.orgCo);
+            KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] bL1GmOffset %llu self_->ctx.orgCo %llu.\n",
+            static_cast<unsigned long long>(bL1GmOffset), static_cast<unsigned long long>(self_->ctx.orgCo));
     }
 
 private:
@@ -83,7 +83,8 @@ private:
         currentNBL1 = IsNTail() ? self_->ctx.nBL1TailAlign : currentNBL1;
         currentKBL1 = IsKBL1Tail() ? self_->ctx.groupKBL1Tail : self_->ctx.groupKBL1;
         KERNEL_LOG(
-            KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] currentNBL1 %d currentKBL1 %d.\n", currentNBL1, currentKBL1);
+            KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] currentNBL1 %llu currentKBL1 %llu.\n",
+            static_cast<unsigned long long>(currentNBL1), static_cast<unsigned long long>(currentKBL1));
         loadData2dParams.srcStride = 1;
     }
 
@@ -105,7 +106,9 @@ private:
             AscendC::LoadData<typename Intf::WeightT>(
                 self_->ctx.bl1[bL1Offset], self_->ctx.bgm[bL1GmOffsetTmp], loadData2dParams);
         }
-        KERNEL_LOG(KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] bL1GmOffsetTmp %d.\n", bL1GmOffsetTmp);
+        KERNEL_LOG(
+            KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] bL1GmOffsetTmp %llu.\n",
+            static_cast<unsigned long long>(bL1GmOffsetTmp));
     }
 
     __aicore__ inline bool specialGroupDimTail()
@@ -138,15 +141,17 @@ private:
                               self_->ctx.orgCi * self_->ctx.orgCoAlignN0 +
                           self_->ctx.nBL1Iter * self_->ctx.conv3dTiling->nBL1 * self_->ctx.cin0;
         }
-        KERNEL_LOG(KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] currentKd %d cin1xKhxKw %d\n", currentKd, cin1xKhxKw);
+        KERNEL_LOG(
+            KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] currentKd %llu cin1xKhxKw %llu\n",
+            static_cast<unsigned long long>(currentKd), static_cast<unsigned long long>(cin1xKhxKw));
         for (uint64_t i = 0; i < currentKd; i++) {
             bL1GmOffsetTmp = bL1GmOffset + i * ConvApi::AlignB(self_->ctx.orgCi, self_->ctx.cin0) *
                                                ConvApi::AlignB(self_->ctx.orgCo, self_->ctx.cin0) *
                                                self_->ctx.kernelHxkernelW;
             for (uint64_t j = 0; j < cin1xKhxKw; j++) {
                 KERNEL_LOG(
-                    KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] bL1GmOffsetTmp, bl1Offset %d %d \n", bL1GmOffsetTmp,
-                    bl1Offset);
+                    KERNEL_DEBUG, "[LoadBL1WithGroupOptTools] bL1GmOffsetTmp, bl1Offset %llu %llu \n",
+                    static_cast<unsigned long long>(bL1GmOffsetTmp), static_cast<unsigned long long>(bl1Offset));
                 if (repeatTimes > Conv3dApi::LOAD2D_MAX_REPEAT_TIMES) {
                     LoadData2dWithBeyond255(bl1Offset, bL1GmOffsetTmp, repeatTimes);
                 } else {
@@ -208,7 +213,8 @@ public:
         // set LoadData2DParamsV2
         load2dSrcOffset = self_->ctx.kBL0Iter * self_->ctx.singleCoreKL0 * currentSrcN_ +
                           self_->ctx.nBL0Iter * self_->ctx.conv3dTiling->nL0 * k0_;
-        KERNEL_LOG(KERNEL_DEBUG, "[LoadBL0WithGroupOptTools] currentKL0: %u\n", currentKL0);
+        KERNEL_LOG(
+            KERNEL_DEBUG, "[LoadBL0WithGroupOptTools] currentKL0: %llu\n", static_cast<unsigned long long>(currentKL0));
         if constexpr (!Intf::bl1bypass) {
             if (currentSrcN_ == currentNL0_) {
                 SetLoadData2DParams(loadData2dParams, numNL0Block_ * (currentKL0 / k0_));
@@ -290,7 +296,9 @@ private:
                                   self_->ctx.orgCi * currentSrcN_ +
                               self_->ctx.nBL0Iter * self_->ctx.conv3dTiling->nL0 * k0_;
         }
-        KERNEL_LOG(KERNEL_DEBUG, "[LoadBL0WithGroupOptTools] currentKd %d cin1xKhxKw %d\n", currentKd, cin1xKhxKw);
+        KERNEL_LOG(
+            KERNEL_DEBUG, "[LoadBL0WithGroupOptTools] currentKd %llu cin1xKhxKw %llu\n",
+            static_cast<unsigned long long>(currentKd), static_cast<unsigned long long>(cin1xKhxKw));
         for (uint32_t copy_part = 0; copy_part < currentKd; copy_part++) {
             bgmOffset = load2dSrcOffset + copy_part * ConvApi::AlignB(self_->ctx.orgCi, self_->ctx.cin0) *
                                               ConvApi::AlignB(self_->ctx.orgCo, self_->ctx.cin0) *
@@ -299,7 +307,8 @@ private:
                 AscendC::LoadData<typename Intf::WeightT>(
                     self_->ctx.bl0[bl0Offset], self_->ctx.bgm[bgmOffset], loadData2dParams);
                 KERNEL_LOG(
-                    KERNEL_DEBUG, "[LoadBL0WithGroupOptTools] bgmOffset, bl0Offset %d %d \n", bgmOffset, bl0Offset);
+                    KERNEL_DEBUG, "[LoadBL0WithGroupOptTools] bgmOffset, bl0Offset %llu %llu \n",
+                    static_cast<unsigned long long>(bgmOffset), static_cast<unsigned long long>(bl0Offset));
                 bgmOffset += tmp2;
                 bl0Offset += tmp1;
             }

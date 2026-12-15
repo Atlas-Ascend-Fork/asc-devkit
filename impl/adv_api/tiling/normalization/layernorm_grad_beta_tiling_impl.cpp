@@ -31,11 +31,11 @@ void CheckLayerNormGradBetaHostCommon(
         typeSize == LAYERNORM_GRAD_BETA_HALF_SIZE || typeSize == LAYERNORM_GRAD_BETA_FLOAT_SIZE, return,
         "[%s][%s] Type size %u is unsupported, must be 2 or 4!", apiName, hostFuncName, typeSize);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size must be greater than 0.", apiName,
-        hostFuncName);
+        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size is %lld, must be greater than 0.", apiName,
+        hostFuncName, static_cast<long long>(srcShape.GetShapeSize()));
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() == LAYERNORM_GRAD_BETA_SRC_DIM_NUM, return,
-        "[%s][%s] The dims of srcShape is %zu, should be 4 (e.g. [B, S, storageHLength, originHLength])!", apiName,
+        "[%s][%s] The dims of srcShape are %zu, should be 4 (e.g. [B, S, storageHLength, originHLength])!", apiName,
         hostFuncName, srcShape.GetDimNum());
     return;
 }
@@ -47,7 +47,7 @@ uint32_t GetLayerNormGradBetaMaxTmpSize(
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     constexpr uint32_t LAYERNORM_GRAD_BETA_SHAPE_SIZE = 4;
     ASCENDC_HOST_ASSERT(
-        shapeDims.size() >= LAYERNORM_GRAD_BETA_SHAPE_SIZE, return 0, "srcShape dims is %zu, must not be less than 4.",
+        shapeDims.size() >= LAYERNORM_GRAD_BETA_SHAPE_SIZE, return 0, "srcShape dims are %zu, must not be less than 4.",
         shapeDims.size());
     const uint32_t bLength = static_cast<uint32_t>(shapeDims[LAYERNORM_GRAD_BETA_INDEX_BLENGTH]);
     const uint32_t sLength = static_cast<uint32_t>(shapeDims[LAYERNORM_GRAD_BETA_INDEX_SLENGTH]);

@@ -63,7 +63,7 @@ void GetReGluMaxMinTmpSize(
         return;
     }
     HighLevelApiCheck::IsReuseSourceVerifyingParameters<RE_GELU_GET_MAX_MIN>(isReuseSource);
-    ASCENDC_HOST_ASSERT(isReuseSource == false, return, "multiplexing of input memory is not supported.");
+    ASCENDC_HOST_ASSERT(isReuseSource == false, return, "isReuseSource is %d, must be false.", isReuseSource);
     uint32_t max = GetReGluMaxTmpSize(srcShape, typeSize);
     minValue = GetReGluMinTmpSize(typeSize);
     maxValue = std::max(max, minValue);

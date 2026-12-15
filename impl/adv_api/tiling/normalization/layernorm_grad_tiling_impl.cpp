@@ -48,7 +48,7 @@ void CheckLayerNormGradHostCommon(
         hostFuncName, static_cast<size_t>(srcShape.GetShapeSize()));
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() == LAYERNORM_GRAD_SRC_DIM_NUM, return,
-        "[%s][%s] The dims of srcShape is %zu, should be 4 (e.g. [B, S, storageHLength, originHLength])!", apiName,
+        "[%s][%s] The dims of srcShape are %zu, should be 4 (e.g. [B, S, storageHLength, originHLength])!", apiName,
         hostFuncName, srcShape.GetDimNum());
     return;
 }

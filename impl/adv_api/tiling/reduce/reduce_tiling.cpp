@@ -58,7 +58,7 @@ inline void CheckParams(
     const auto npuArch = platform->GetCurNpuArch();
 
     ASCENDC_HOST_ASSERT(
-        shapeDims.size() == ALLOWED_SHAPE_DIM, return, "[%s][%s] srcShape dims is %zu, must be 2.", apiName.c_str(),
+        shapeDims.size() == ALLOWED_SHAPE_DIM, return, "[%s][%s] srcShape dims are %zu, must be 2.", apiName.c_str(),
         funcName.c_str(), shapeDims.size());
     if (!((apiName == "ReduceMin" || apiName == "ReduceMax" || apiName == "ReduceSum") &&
           (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201))) {
@@ -68,7 +68,7 @@ inline void CheckParams(
     }
     ASCENDC_HOST_ASSERT(
         pattern == ReducePattern::AR || pattern == ReducePattern::RA, return,
-        "[%s][%s] Current pattern is %d, only AR and RA pattern are supported.", apiName.c_str(), funcName.c_str(),
+        "[%s][%s] Current pattern is %d, only AR and RA patterns are supported.", apiName.c_str(), funcName.c_str(),
         static_cast<int>(pattern));
     if (!(npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201)) {
         ASCENDC_HOST_ASSERT(

@@ -362,15 +362,15 @@ bool Conv3dBpFilterTilingBase::CheckLoad3DLimits()
     if (static_cast<uint32_t>(this->attrInfo.strideH) > LOAD3D_MAX_STRIDE_H_W ||
         static_cast<uint32_t>(this->attrInfo.strideW) > LOAD3D_MAX_STRIDE_H_W) {
         TILING_LOG_ERROR(
-            "Attrs not satisfying load3d's limits: strideH=%ld, strideW=%ld, which must <= %u.", this->attrInfo.strideH,
-            this->attrInfo.strideW, LOAD3D_MAX_STRIDE_H_W);
+            "Attrs not satisfying load3d's limits: strideH=%ld, strideW=%ld, which must be <= %u.",
+            this->attrInfo.strideH, this->attrInfo.strideW, LOAD3D_MAX_STRIDE_H_W);
         return false;
     }
 
     if (static_cast<uint32_t>(this->attrInfo.dilationH) > LOAD3D_MAX_DILATION_H_W ||
         static_cast<uint32_t>(this->attrInfo.dilationW) > LOAD3D_MAX_DILATION_H_W) {
         TILING_LOG_ERROR(
-            "Attrs not satisfying load3d's limits: dilationH=%ld, dilationW=%ld, which must <= %u.",
+            "Attrs not satisfying load3d's limits: dilationH=%ld, dilationW=%ld, which must be <= %u.",
             this->attrInfo.dilationH, this->attrInfo.dilationW, LOAD3D_MAX_DILATION_H_W);
         return false;
     }

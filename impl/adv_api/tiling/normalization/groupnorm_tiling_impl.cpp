@@ -43,15 +43,15 @@ uint32_t GetGroupNormTmpSize(
     const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t groupNum,
     const bool isMaxValue)
 {
-    ASCENDC_HOST_ASSERT(typeSize > 0, return 0, "typeSize must be greater than 0.");
-    ASCENDC_HOST_ASSERT(groupNum > 0, return 0, "groupNum must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return 0, "typeSize is %u, must be greater than 0.", typeSize);
+    ASCENDC_HOST_ASSERT(groupNum > 0, return 0, "groupNum is %u, must be greater than 0.", groupNum);
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     const uint32_t n = static_cast<uint32_t>(shapeDims[0]);
     const uint32_t c = static_cast<uint32_t>(shapeDims[1]);
     const uint32_t h = static_cast<uint32_t>(shapeDims[2]);
     const uint32_t w = static_cast<uint32_t>(shapeDims[3]);
-    ASCENDC_HOST_ASSERT(c != 0, return 0, "the value of c should not be zero!");
+    ASCENDC_HOST_ASSERT(c != 0, return 0, "c is %u, must be greater than 0.", c);
     uint32_t mvTmpLen = n * groupNum * sizeof(float);
     uint32_t hwLen = h * w * typeSize;
     uint32_t dhwLen = {0};
@@ -79,11 +79,11 @@ void CheckGroupNormHostCommon(
     const char* apiName, const char* hostFuncName, const AscendC::TensorShape& srcShape, const uint32_t typeSize)
 {
     ASCENDC_HOST_ASSERT(
-        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size must be greater than 0.", apiName,
-        hostFuncName);
+        srcShape.GetShapeSize() > 0, return, "[%s][%s] Input Shape size is %lld, must be greater than 0.", apiName,
+        hostFuncName, static_cast<long long>(srcShape.GetShapeSize()));
     ASCENDC_HOST_ASSERT(
         srcShape.GetDimNum() == GROUPNORM_SRC_DIM_NUM, return,
-        "[%s][%s] The dims of srcShape is %zu, should be 4 (e.g. [N, C, H, W])!", apiName, hostFuncName,
+        "[%s][%s] The dims of srcShape are %zu, should be 4 (e.g. [N, C, H, W])!", apiName, hostFuncName,
         srcShape.GetDimNum());
     ASCENDC_HOST_ASSERT(
         typeSize == GROUPNORM_SIZEOF_HALF || typeSize == GROUPNORM_SIZEOF_FLOAT, return,
@@ -98,7 +98,7 @@ void GetGroupNormMaxMinTmpSize(
 {
     CheckGroupNormHostCommon("GroupNorm", "GetGroupNormMaxMinTmpSize", srcShape, typeSize);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() >= GROUPNORM_SRC_DIM_NUM, return, "srcShape dims is %zu, must be at least 4.",
+        srcShape.GetDimNum() >= GROUPNORM_SRC_DIM_NUM, return, "srcShape dims are %zu, must be at least 4.",
         static_cast<size_t>(srcShape.GetDimNum()));
     maxValue = GetGroupNormTmpSize(srcShape, typeSize, isReuseSource, groupNum, true);
     minValue = GetGroupNormTmpSize(srcShape, typeSize, isReuseSource, groupNum, false);
@@ -110,10 +110,10 @@ void GetGroupNormNDTilingInfo(
 {
     CheckGroupNormHostCommon("GroupNorm", "GetGroupNormNDTilingInfo", srcShape, typeSize);
     ASCENDC_HOST_ASSERT(
-        srcShape.GetDimNum() >= GROUPNORM_SRC_DIM_NUM, return, "srcShape dims is %zu, must be at least 4.",
+        srcShape.GetDimNum() >= GROUPNORM_SRC_DIM_NUM, return, "srcShape dims are %zu, must be at least 4.",
         static_cast<size_t>(srcShape.GetDimNum()));
-    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize must be greater than 0.");
-    ASCENDC_HOST_ASSERT(groupNum > 0, return, "groupNum must be greater than 0.");
+    ASCENDC_HOST_ASSERT(typeSize > 0, return, "typeSize is %u, must be greater than 0.", typeSize);
+    ASCENDC_HOST_ASSERT(groupNum > 0, return, "groupNum is %u, must be greater than 0.", groupNum);
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     const uint32_t n = static_cast<uint32_t>(shapeDims[0]);
@@ -122,7 +122,7 @@ void GetGroupNormNDTilingInfo(
     const uint32_t w = static_cast<uint32_t>(shapeDims[3]);
     const uint32_t g = groupNum;
     const uint32_t d = c / groupNum;
-    ASCENDC_HOST_ASSERT(c != 0, return, "the value of c should not be zero!");
+    ASCENDC_HOST_ASSERT(c != 0, return, "c is %u, must be greater than 0.", c);
     // HW 32-byte aligned
     const uint32_t hwAlignSize = (typeSize * h * w + GROUPNORM_ONE_BLK_SIZE - GROUPNORM_ONE_NUMBER) /
                                  GROUPNORM_ONE_BLK_SIZE * GROUPNORM_ONE_BLK_SIZE / typeSize;
@@ -150,7 +150,7 @@ void GetGroupNormNDTilingInfo(
     uint32_t oneTmpSize = (tmpBufSize - meanVarTotalSize) / numberOfTmpBuf;
 
     // The length of a group is one unit.
-    ASCENDC_HOST_ASSERT(dhwAlignSize != 0, return, "the value of dhwAlignSize should not be zero!");
+    ASCENDC_HOST_ASSERT(dhwAlignSize != 0, return, "dhwAlignSize is %u, must be greater than 0.", dhwAlignSize);
     uint32_t bsCurLength = oneTmpSize / dhwAlignSize;
 
     // determine whether the smallShape calculation is satisfied
@@ -173,7 +173,7 @@ void GetGroupNormNDTilingInfo(
         } else {
             mask1 = dhwAlignSize;
         }
-        ASCENDC_HOST_ASSERT(mask1 > 0, return, "mask1 must be greater than 0.");
+        ASCENDC_HOST_ASSERT(mask1 > 0, return, "mask1 is %u, must be greater than 0.", mask1);
         const uint32_t maxBsCurLength =
             (GROUPNORM_MAX_REPEAT_VAL / (dhwAlignSize / mask1) / GROUPNORM_MIN_BSCURLENGTH_IN_ITERATION) *
             GROUPNORM_MIN_BSCURLENGTH_IN_ITERATION;
@@ -193,7 +193,8 @@ void GetGroupNormNDTilingInfo(
         oneTmpSize = inputXSize;
     }
 
-    ASCENDC_HOST_ASSERT((oneTmpSize != GROUPNORM_ZERO_NUMBER), return, "the oneTmpSize should not be zero!");
+    ASCENDC_HOST_ASSERT(
+        (oneTmpSize != GROUPNORM_ZERO_NUMBER), return, "oneTmpSize is %u, must be greater than 0.", oneTmpSize);
     if (oneTmpSize == GROUPNORM_ZERO_NUMBER) {
         return;
     }

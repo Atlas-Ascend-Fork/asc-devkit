@@ -65,12 +65,16 @@ bool GenerateFractalZ3DToNcdhwShapeInfo(
         static_cast<long long>(srcDims[2]), static_cast<long long>(param.w), static_cast<long long>(srcDims[3]));
     ASCENDC_HOST_ASSERT(
         srcDims[6] == c0 && srcDims[1] * c0 == AlignUp(param.c, c0), return false,
-        "[TransData][GetTransDataMaxMinTmpSize] src c0 is %lld, c1 is %lld, c is %lld, cannot be converted.",
-        static_cast<long long>(srcDims[6]), static_cast<long long>(srcDims[1]), static_cast<long long>(param.c));
+        "[TransData][GetTransDataMaxMinTmpSize] src c0=%lld (expected %d), c1=%lld, c=%lld. "
+        "c1 * %d must equal the aligned c (%lld).",
+        static_cast<long long>(srcDims[6]), c0, static_cast<long long>(srcDims[1]), static_cast<long long>(param.c), c0,
+        (static_cast<long long>(param.c) + c0 - 1) / c0 * c0);
     ASCENDC_HOST_ASSERT(
         srcDims[5] == n0 && srcDims[4] * n0 == AlignUp(param.n, n0), return false,
-        "[TransData][GetTransDataMaxMinTmpSize] src n0 is %lld, n1 is %lld, n is %lld, cannot be converted.",
-        static_cast<long long>(srcDims[5]), static_cast<long long>(srcDims[4]), static_cast<long long>(param.n));
+        "[TransData][GetTransDataMaxMinTmpSize] src n0=%lld (expected %d), n1=%lld, n=%lld. "
+        "n1 * %d must equal the aligned n (%lld).",
+        static_cast<long long>(srcDims[5]), n0, static_cast<long long>(srcDims[4]), static_cast<long long>(param.n), n0,
+        (static_cast<long long>(param.n) + n0 - 1) / n0 * n0);
     return true;
 }
 
@@ -96,12 +100,16 @@ bool GenerateNcdhwToFractalZ3DShapeInfo(
         static_cast<long long>(dstDims[2]), static_cast<long long>(param.w), static_cast<long long>(dstDims[3]));
     ASCENDC_HOST_ASSERT(
         dstDims[6] == c0 && dstDims[1] * c0 == AlignUp(param.c, c0), return false,
-        "[TransData][GetTransDataMaxMinTmpSize] dst c0 is %lld, c1 is %lld, c is %lld, cannot be converted.",
-        static_cast<long long>(dstDims[6]), static_cast<long long>(dstDims[1]), static_cast<long long>(param.c));
+        "[TransData][GetTransDataMaxMinTmpSize] dst c0=%lld (expected %d), c1=%lld, c=%lld. "
+        "c1 * %d must equal the aligned c (%lld).",
+        static_cast<long long>(dstDims[6]), c0, static_cast<long long>(dstDims[1]), static_cast<long long>(param.c), c0,
+        (static_cast<long long>(param.c) + c0 - 1) / c0 * c0);
     ASCENDC_HOST_ASSERT(
         dstDims[5] == n0 && dstDims[4] * n0 == AlignUp(param.n, n0), return false,
-        "[TransData][GetTransDataMaxMinTmpSize] dst n0 is %lld, n1 is %lld, n is %lld, cannot be converted.",
-        static_cast<long long>(dstDims[5]), static_cast<long long>(dstDims[4]), static_cast<long long>(param.n));
+        "[TransData][GetTransDataMaxMinTmpSize] dst n0=%lld (expected %d), n1=%lld, n=%lld. "
+        "n1 * %d must equal the aligned n (%lld).",
+        static_cast<long long>(dstDims[5]), n0, static_cast<long long>(dstDims[4]), static_cast<long long>(param.n), n0,
+        (static_cast<long long>(param.n) + n0 - 1) / n0 * n0);
     return true;
 }
 

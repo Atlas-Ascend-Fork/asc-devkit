@@ -50,13 +50,13 @@ private:
         ASCENDC_ASSERT((padParams.leftPad * sizeof(T) < ONE_BLK_SIZE || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[Pad] The result of padParams.leftPad * sizeof(T) cannot be %lu, should be less than 32.",
+                "[Pad] The result of padParams.leftPad * sizeof(T) is %zu bytes, should be less than 32 bytes.",
                 padParams.leftPad * sizeof(T));
         });
         ASCENDC_ASSERT((padParams.rightPad * sizeof(T) < ONE_BLK_SIZE || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[Pad] The result of padParams.rightPad * sizeof(T) cannot be %lu, should be less than 32.",
+                "[Pad] The result of padParams.rightPad * sizeof(T) is %zu bytes, should be less than 32 bytes.",
                 padParams.rightPad * sizeof(T));
         });
 
@@ -80,7 +80,7 @@ private:
                     KERNEL_ERROR,
                     "[Pad] The tiling.srcWidth is %u, padParams.leftPad is %u, padParams.rightPad is %u, the result of "
                     "(tiling.srcWidth + padParams.leftPad + padParams.rightPad) * sizeof(T) should be an integer "
-                    "multiple of 32.",
+                    "multiple of 32 bytes.",
                     tiling.srcWidth, padParams.leftPad, padParams.rightPad);
             });
         }

@@ -47,7 +47,8 @@ void GetSinCosMaxMinTmpSize(
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||
          npuArch == NpuArch::DAV_5162),
-        return, "Unsupported NpuArch of CosSin API.");
+        return, "Unsupported NpuArch %d for SinCos API, supported archs: DAV_3510, DAV_9201, DAV_5102, DAV_5162.",
+        static_cast<int>(npuArch));
 
     std::vector<int64_t> shapeDims = srcShape.GetDims();
     uint32_t inputSize = 1;
@@ -70,7 +71,8 @@ void GetSinCosTmpBufferFactorSize(
     ASCENDC_HOST_ASSERT(
         (npuArch == NpuArch::DAV_3510 || npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_5102 ||
          npuArch == NpuArch::DAV_5162),
-        return, "Unsupported NpuArch of SinCos API.");
+        return, "Unsupported NpuArch %d for SinCos API, supported archs: DAV_3510, DAV_9201, DAV_5102, DAV_5162.",
+        static_cast<int>(npuArch));
     if (typeSize == sizeof(float)) {
         extraBuf = SINCOS_EXTRA_BUF;
         maxLivedNodeCount = SINCOS_DOUBLE;

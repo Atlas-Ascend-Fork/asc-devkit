@@ -112,8 +112,9 @@ private:
             KERNEL_LOG(
                 KERNEL_WARN,
                 "[%s] The config.isCheckTiling is %d, config.oriSrcM is %u, "
-                "config.oriSrcK is %u, config.mode is %d, should remain at the default value in this device.",
-                apiName, config.isCheckTiling, config.oriSrcM, config.oriSrcK, config.mode);
+                "config.oriSrcK is %u, config.mode is %d, expected defaults: "
+                "isCheckTiling=true, oriSrcM=0, oriSrcK=0, mode=SoftmaxMode::SOFTMAX_NORMAL.",
+                apiName, config.isCheckTiling, config.oriSrcM, config.oriSrcK, static_cast<int>(config.mode));
         });
     }
 

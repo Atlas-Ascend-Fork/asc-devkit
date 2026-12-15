@@ -364,7 +364,8 @@ __aicore__ inline void AntiQuantPerchannelImpl(
                 });
                 AntiQuantUnalignedProcess<SrcType, OutputDataType>(dst, src, offset, scale, k, n);
             } else {
-                ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "not support int4b_t for AntiQuant when n < 32"); });
+                ASCENDC_ASSERT(
+                    false, { KERNEL_LOG(KERNEL_ERROR, "int4b_t is not supported for AntiQuant when n < 32"); });
             }
 
         } else {

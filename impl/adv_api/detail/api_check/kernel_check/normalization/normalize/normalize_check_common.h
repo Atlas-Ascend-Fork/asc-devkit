@@ -56,7 +56,9 @@ private:
         const NormalizePara& para)
     {
         ASCENDC_ASSERT((config.reducePattern == ReducePattern::AR || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_ERROR, "[Normalize] The config.reducePattern should be ReducePattern::AR.");
+            KERNEL_LOG(
+                KERNEL_ERROR, "[Normalize] The config.reducePattern is %d, should be ReducePattern::AR.",
+                static_cast<int>(config.reducePattern));
         });
         ASCENDC_ASSERT(((config.aLength == -1 || config.aLength == para.aLength) || HighLevelAPIParametersPrint), {
             KERNEL_LOG(

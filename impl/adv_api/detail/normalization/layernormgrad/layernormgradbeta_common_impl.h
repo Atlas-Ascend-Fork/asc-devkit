@@ -171,7 +171,7 @@ __aicore__ inline void GetLayerNormGradBetaTensorInfo(
 
         ASCENDC_ASSERT((tiling.resForGammaTmpTensorPos + tiling.oneCalSize <= tiling.stackBufferSize), {
             KERNEL_LOG(
-                KERNEL_ERROR, "resForGammaTmpTensorPos + oneCalSize is (%d) should <= stackBufferSize is (%d)",
+                KERNEL_ERROR, "resForGammaTmpTensorPos + oneCalSize (%u) must not exceed stackBufferSize (%u).",
                 tiling.resForGammaTmpTensorPos + tiling.oneCalSize, tiling.stackBufferSize);
         });
     }
@@ -184,7 +184,7 @@ __aicore__ inline void GetLayerNormGradBetaTensorInfo(
 
             ASCENDC_ASSERT((tiling.resForGammaTmpTensorPos + tiling.oneCalSize <= tiling.stackBufferSize), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "resForGammaTmpTensorPos + oneCalSize is (%d) should <= stackBufferSize is (%d)",
+                    KERNEL_ERROR, "resForGammaTmpTensorPos + oneCalSize (%u) must not exceed stackBufferSize (%u).",
                     tiling.resForGammaTmpTensorPos + tiling.oneCalSize, tiling.stackBufferSize);
             });
         }
@@ -192,8 +192,8 @@ __aicore__ inline void GetLayerNormGradBetaTensorInfo(
 
     ASCENDC_ASSERT((stackBuffer.GetSize() >= tiling.stackBufferSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "stackBuffer.GetSize is (%d) >= tiling.stackBufferSize is (%d)", stackBuffer.GetSize(),
-            tiling.stackBufferSize);
+            KERNEL_ERROR, "stackBuffer.GetSize() (%u) must be at least tiling.stackBufferSize (%u).",
+            stackBuffer.GetSize(), tiling.stackBufferSize);
     });
 }
 

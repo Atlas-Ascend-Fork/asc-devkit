@@ -52,12 +52,12 @@ private:
     {
         ASCENDC_ASSERT(((gamma.GetSize() * sizeof(T)) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[LayerNorm] The gamma length is %u, should be 32B aligned.",
+                KERNEL_ERROR, "[LayerNorm] The gamma length is %zu, should be 32B aligned.",
                 gamma.GetSize() * sizeof(T));
         });
         ASCENDC_ASSERT(((beta.GetSize() * sizeof(T)) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[LayerNorm] The beta length is %u, should be 32B aligned.", beta.GetSize() * sizeof(T));
+                KERNEL_ERROR, "[LayerNorm] The beta length is %zu, should be 32B aligned.", beta.GetSize() * sizeof(T));
         });
     }
 };

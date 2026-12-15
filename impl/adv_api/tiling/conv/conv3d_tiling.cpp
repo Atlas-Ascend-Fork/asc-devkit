@@ -24,7 +24,10 @@ int64_t Conv3dTiling::GetTiling(optiling::TConv3DApiTiling& tiling)
 {
     int64_t ret = Compute();
     if (ret == -1) {
-        TILING_LOG_ERROR("can not gen conv3d api tiling");
+        TILING_LOG_ERROR(
+            "Failed to generate Conv3D tiling: Compute returned %lld for input height %lld and width %lld.",
+            static_cast<long long>(ret), static_cast<long long>(shapeInfo.orgHi),
+            static_cast<long long>(shapeInfo.orgWi));
         return -1;
     }
 
@@ -37,7 +40,10 @@ int64_t Conv3dTiling::GetTiling(AscendC::tiling::TConv3DApiTiling& tiling)
 {
     int64_t ret1 = Compute();
     if (ret1 == -1) {
-        TILING_LOG_ERROR("can not gen conv3d api tiling");
+        TILING_LOG_ERROR(
+            "Failed to generate Conv3D tiling: Compute returned %lld for input height %lld and width %lld.",
+            static_cast<long long>(ret1), static_cast<long long>(shapeInfo.orgHi),
+            static_cast<long long>(shapeInfo.orgWi));
         return -1;
     }
 

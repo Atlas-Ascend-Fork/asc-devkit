@@ -151,8 +151,9 @@ struct IterateAll {
 
         if (self->ctx.singleCoreCinTail != 0) {
             KERNEL_LOG(
-                KERNEL_DEBUG, "[IterateAllWithGroups] singleCoreCin %d update to %d \n", self->ctx.singleCoreCin,
-                self->ctx.singleCoreCinTail);
+                KERNEL_DEBUG, "[IterateAllWithGroups] singleCoreCin %llu update to %llu \n",
+                static_cast<unsigned long long>(self->ctx.singleCoreCin),
+                static_cast<unsigned long long>(self->ctx.singleCoreCinTail));
             self->ctx.singleCoreCin = self->ctx.singleCoreCinTail;
             uint64_t updateKAL1 = 0;
             uint64_t updateKBL1 = 0;
@@ -162,13 +163,15 @@ struct IterateAll {
             self->ctx.preloadAL1DbFlag = false;
             self->ctx.preloadABL1DbFlag = false;
             KERNEL_LOG(
-                KERNEL_DEBUG, "[IterateAllWithGroups] updateKAL1 %d updateKBL1 %d updateKL0 %d \n", updateKAL1,
-                updateKBL1, updateKL0);
+                KERNEL_DEBUG, "[IterateAllWithGroups] updateKAL1 %llu updateKBL1 %llu updateKL0 %llu \n",
+                static_cast<unsigned long long>(updateKAL1), static_cast<unsigned long long>(updateKBL1),
+                static_cast<unsigned long long>(updateKL0));
         }
         if (self->ctx.singleCoreCoutTail != 0) {
             KERNEL_LOG(
-                KERNEL_DEBUG, "[IterateAllWithGroups] singleCoreCo %d update to %d \n", self->ctx.singleCoreCo,
-                self->ctx.singleCoreCoutTail);
+                KERNEL_DEBUG, "[IterateAllWithGroups] singleCoreCo %llu update to %llu \n",
+                static_cast<unsigned long long>(self->ctx.singleCoreCo),
+                static_cast<unsigned long long>(self->ctx.singleCoreCoutTail));
             self->ctx.singleCoreCo = self->ctx.singleCoreCoutTail;
             InitCoutDirectionBaseValue<Intf>(self);
         }

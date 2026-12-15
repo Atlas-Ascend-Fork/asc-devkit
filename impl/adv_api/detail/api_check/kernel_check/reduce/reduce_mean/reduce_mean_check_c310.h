@@ -41,8 +41,8 @@ public:
         ASCENDC_ASSERT((srcShape[1] * sizeof(T) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[ReduceMean] The result of srcShape[1] * sizeof(T) cannot be %u, "
-                "should be an integer multiple of 32.",
+                "[ReduceMean] The result of srcShape[1] * sizeof(T) is %zu bytes, "
+                "should be an integer multiple of 32 bytes.",
                 srcShape[1] * sizeof(T));
         });
     };

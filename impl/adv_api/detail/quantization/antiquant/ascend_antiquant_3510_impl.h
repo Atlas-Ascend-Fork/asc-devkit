@@ -85,8 +85,8 @@ __aicore__ inline void CheckApiDtypeValid()
     constexpr bool outputValid = (IsSameType<OutType, half>::value) || (IsSameType<OutType, bfloat16_t>::value);
     ASCENDC_ASSERT((inputValid && outputValid), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check dtype in AscendAntiQuant, "
-                          "current api support dtype combination is src: int8_t / int4b_t, dst: half / bfloat16_t.");
+            KERNEL_ERROR, "Failed to check dtype in AscendAntiQuant. "
+                          "Supported types are int8_t or int4b_t for src and half or bfloat16_t for dst.");
     });
 }
 

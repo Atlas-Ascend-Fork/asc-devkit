@@ -566,7 +566,8 @@ __aicore__ inline void WelfordFinalizeImpl(
         (outputMean, outputVariance, inputMean, inputVariance, counts, sharedTmpBuffer, para));
     ASCENDC_ASSERT((counts.GetSize() >= para.abLength), {
         KERNEL_LOG(
-            KERNEL_ERROR, "size is %u, which should be no less than abLength %u!", counts.GetSize(), para.abLength);
+            KERNEL_ERROR, "counts has %u elements, but at least %u elements are required (abLength).", counts.GetSize(),
+            para.abLength);
     });
     welfordFinalizeCommonCheck(inputMean, inputVariance, outputMean, outputVariance, para);
 

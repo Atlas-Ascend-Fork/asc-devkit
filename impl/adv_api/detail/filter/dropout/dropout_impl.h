@@ -102,8 +102,8 @@ __aicore__ inline void DropOutImpl(
     if constexpr (dropOutMode == 1 || dropOutMode == 4) {
         ASCENDC_ASSERT((info.maskLastAxis % 2 == 0), {
             KERNEL_LOG(
-                KERNEL_ERROR, "maskLastAxis is %u, which should be multiples of 2 when dropOutMode is 1 or 4",
-                info.maskLastAxis);
+                KERNEL_ERROR, "maskLastAxis is %u, must be even for misaligned byte or bit masks (dropOutMode=%u).",
+                info.maskLastAxis, dropOutMode);
         });
     }
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3113)
