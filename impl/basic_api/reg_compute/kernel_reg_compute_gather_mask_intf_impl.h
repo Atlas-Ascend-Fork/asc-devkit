@@ -44,6 +44,7 @@
 #include "../../basic_api/reg_compute/kernel_reg_compute_datacopy_intf_impl.h"
 #elif __NPU_ARCH__ == 9202
 #include "../../basic_api/reg_compute/dav_9202/kernel_reg_compute_gather_mask_impl.h"
+#include "../../basic_api/reg_compute/kernel_reg_compute_datacopy_intf_impl.h"
 #else
 #include "../../basic_api/reg_compute/dav_3510/kernel_reg_compute_gather_mask_impl.h"
 #include "../../basic_api/reg_compute/kernel_reg_compute_datacopy_intf_impl.h"
@@ -70,7 +71,7 @@ __aicore__ inline int64_t GetSpr()
 }
 #endif
 
-#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)) || \
+#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || __NPU_ARCH__ == 9202)) || \
     (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
 __simd_callee__ inline void SqueezeAndStoreUnalignInit() { ClearSprImpl<SpecialPurposeReg::AR>(); }
 

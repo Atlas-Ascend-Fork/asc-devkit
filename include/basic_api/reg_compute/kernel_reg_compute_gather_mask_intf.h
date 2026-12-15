@@ -33,7 +33,7 @@ namespace Reg {
 template <typename T = DefaultType, GatherMaskMode store = GatherMaskMode::NO_STORE_REG, typename U>
 __simd_callee__ inline void Squeeze(U& dstReg, U& srcReg, MaskReg& mask);
 
-#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)) || \
+#if (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || __NPU_ARCH__ == 9202)) || \
     (!defined(__NPU_ARCH__) && defined(__ASC_NPU_HOST__))
 __simd_callee__ inline void SqueezeAndStoreUnalignInit();
 
