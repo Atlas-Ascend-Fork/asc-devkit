@@ -730,7 +730,11 @@ __aicore__ inline void InitL1BufferCal(__cbuf__ T* dst, const InitConstValuePara
                 dst, repeatBit, static_cast<uint32_t>(GetScalarBitcodeValue(initConstValueParams.initValue)));
         } else {
             ASCENDC_ASSERT(false, {
-                KERNEL_LOG(KERNEL_ERROR, "InitConstValue doesn't support current data type on current device");
+                KERNEL_LOG(
+                    KERNEL_ERROR,
+                    "InitConstValue for L1 supports bfloat16_t, uint32_t, half, int16_t, uint16_t, float and int32_t. "
+                    "Unsupported template type: %s",
+                    __PRETTY_FUNCTION__);
             });
         }
     }

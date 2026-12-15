@@ -118,7 +118,7 @@ typename LocalTensor<T>::PrimType* LocalTensor<T>::GetPhyAddr(const uint32_t off
                 static_cast<uint32_t>(this->address_.dataLen * INT4_TWO)));
         ASCENDC_DEBUG_ASSERT(
             (offset % INT4_TWO == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for int4b_t GetPhyAddr should be an even num."));
+            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "GetPhyAddr offset %u must be even for 4-bit types.", offset));
         return reinterpret_cast<PrimType*>(this->address_.absAddr) + offset / INT4_TWO;
 #if (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162)
     } else if constexpr (IsSameType<PrimType, int2b_t>::value) {
@@ -129,7 +129,7 @@ typename LocalTensor<T>::PrimType* LocalTensor<T>::GetPhyAddr(const uint32_t off
                 static_cast<uint32_t>(this->address_.dataLen * INT2_FOUR)));
         ASCENDC_DEBUG_ASSERT(
             (offset % INT2_FOUR == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for int2b_t GetPhyAddr should be multiples of 4."));
+            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "GetPhyAddr offset %u must be a multiple of 4 for int2b_t.", offset));
         return reinterpret_cast<PrimType*>(this->address_.absAddr) + offset / INT2_FOUR;
     } else if constexpr (IsSameType<PrimType, uint1b_t>::value) {
         ASCENDC_DEBUG_ASSERT(
@@ -139,7 +139,7 @@ typename LocalTensor<T>::PrimType* LocalTensor<T>::GetPhyAddr(const uint32_t off
                 static_cast<uint32_t>(this->address_.dataLen * INT1_EIGHT)));
         ASCENDC_DEBUG_ASSERT(
             (offset % INT1_EIGHT == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for uint1b_t GetPhyAddr should be multiples of 8."));
+            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "GetPhyAddr offset %u must be a multiple of 8 for uint1b_t.", offset));
         return reinterpret_cast<PrimType*>(this->address_.absAddr) + offset / INT1_EIGHT;
 #endif
 #if defined(__NPU_ARCH__) &&                                                                         \
@@ -153,7 +153,7 @@ typename LocalTensor<T>::PrimType* LocalTensor<T>::GetPhyAddr(const uint32_t off
                 static_cast<uint32_t>(this->address_.dataLen * INT2_FOUR)));
         ASCENDC_DEBUG_ASSERT(
             (offset % INT2_FOUR == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for uint2b_t GetPhyAddr should be divisible by 4."));
+            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "GetPhyAddr offset %u must be a multiple of 4 for uint2b_t.", offset));
         return reinterpret_cast<uint2b_t*>(this->address_.absAddr) + offset / INT2_FOUR;
 #endif
     } else {

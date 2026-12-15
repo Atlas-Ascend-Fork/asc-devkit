@@ -81,7 +81,7 @@ __aicore__ inline void LoadData2DGM2L0ACal(__ca__ T* dst, __gm__ T* src, const L
             (!SupportType<T, int4b_t>()),
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR, "Failed to check dtype in "
-                              "LoadData with LoadData2DParams, GM -> L0A Buffer(A2) does not support int4b_t.\n"));
+                              "LoadData with LoadData2DParams, GM -> L0A Buffer(A2) does not support int4b_t."));
         using U = typename Conditional<SupportType<T, uint16_t, int16_t>(), half, T>::type;
         load_gm_to_ca(
             (__ca__ U*)dst, (__gm__ U*)src, loadDataParam.startIndex, loadDataParam.repeatTimes,

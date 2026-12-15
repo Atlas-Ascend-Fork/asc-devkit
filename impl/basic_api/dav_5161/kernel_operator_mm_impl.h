@@ -164,7 +164,11 @@ __aicore__ inline void LoadData2DGM2L0BCal(__cb__ T* dst, __gm__ T* src, const L
             (__cb__ float*)dst, (__gm__ float*)src, loadDataParams.mStartPosition, loadDataParams.kStartPosition,
             loadDataParams.dstStride, loadDataParams.mStep, loadDataParams.kStep, loadDataParams.sid, 0);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "LoadData requires 1, 2 or 4 bytes per element, got %zu bytes. Template: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 #endif
 
@@ -182,7 +186,11 @@ __aicore__ inline void LoadData2DGM2L0BCal(__cb__ T* dst, __gm__ T* src, const L
             (__cb__ float*)dst, (__gm__ float*)src, loadDataParams.mStartPosition, loadDataParams.kStartPosition,
             loadDataParams.dstStride, loadDataParams.mStep, loadDataParams.kStep, loadDataParams.sid, 0, 0);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "LoadData requires 1, 2 or 4 bytes per element, got %zu bytes. Template: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 #endif
 }
@@ -208,7 +216,11 @@ __aicore__ inline void LoadData2DGM2L1Cal(__cbuf__ T* dst, __gm__ T* src, const 
             (__cbuf__ float*)dst, (__gm__ float*)src, loadDataParams.mStartPosition, loadDataParams.kStartPosition,
             loadDataParams.dstStride, loadDataParams.mStep, loadDataParams.kStep, loadDataParams.sid, 0);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "LoadData requires 1, 2 or 4 bytes per element, got %zu bytes. Template: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 #endif
 
@@ -226,7 +238,11 @@ __aicore__ inline void LoadData2DGM2L1Cal(__cbuf__ T* dst, __gm__ T* src, const 
             (__cbuf__ float*)dst, (__gm__ float*)src, loadDataParams.mStartPosition, loadDataParams.kStartPosition,
             loadDataParams.dstStride, loadDataParams.mStep, loadDataParams.kStep, loadDataParams.sid, 0, 0);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "LoadData requires 1, 2 or 4 bytes per element, got %zu bytes. Template: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 #endif
 }
@@ -282,7 +298,11 @@ __aicore__ inline void LoadData2DL12L0BCal(
     const LoadData2DMxParams& loadMxDataParams)
 {
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current version is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "LoadData from L1 to L0B with a scale matrix is not supported on __NPU_ARCH__=%d.",
+            static_cast<int>(__NPU_ARCH__));
+    });
 #else
     static_assert(
         SupportType<T, fp8_e4m3fn_t, int4b_t>() ||
@@ -352,7 +372,11 @@ __aicore__ inline void LoadData2DGM2L0BDecompCal(
             loadDataDecompParams.kStartPosition, loadDataDecompParams.dstStride, loadDataDecompParams.mStep,
             loadDataDecompParams.kStep, loadDataDecompParams.sid, loadDataDecompParams.decomp);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "LoadData requires 1, 2 or 4 bytes per element, got %zu bytes. Template: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 #endif
 
@@ -373,7 +397,11 @@ __aicore__ inline void LoadData2DGM2L0BDecompCal(
             loadDataDecompParams.kStartPosition, loadDataDecompParams.dstStride, loadDataDecompParams.mStep,
             loadDataDecompParams.kStep, loadDataDecompParams.sid, loadDataDecompParams.decomp, 0);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "LoadData requires 1, 2 or 4 bytes per element, got %zu bytes. Template: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 #endif
 }
@@ -403,7 +431,11 @@ __aicore__ inline void LoadData2DGM2L1DecompCal(
             loadDataDecompParams.kStartPosition, loadDataDecompParams.dstStride, loadDataDecompParams.mStep,
             loadDataDecompParams.kStep, loadDataDecompParams.sid, loadDataDecompParams.decomp);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "LoadData requires 1, 2 or 4 bytes per element, got %zu bytes. Template: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 #endif
 
@@ -424,7 +456,11 @@ __aicore__ inline void LoadData2DGM2L1DecompCal(
             loadDataDecompParams.kStartPosition, loadDataDecompParams.dstStride, loadDataDecompParams.mStep,
             loadDataDecompParams.kStep, loadDataDecompParams.sid, loadDataDecompParams.decomp, 0);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "LoadData requires 1, 2 or 4 bytes per element, got %zu bytes. Template: %s", sizeof(T),
+                __PRETTY_FUNCTION__);
+        });
     }
 #endif
 }
