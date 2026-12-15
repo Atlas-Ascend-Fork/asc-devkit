@@ -159,6 +159,17 @@ HcclResult GroupServerProcess(std::vector<AscCommServerInfo>& serverList, u32 gr
         return suspendRet;
     }
 
+    // 消息边界轮询异常失败标志：命中即中止本消息
+    mc2_server_expt::Mc2ExceptionFailState exptSnapshot{};
+    if (mc2_server_expt::ConsumeExceptionFailure(exptSnapshot)) {
+        HCCL_ERROR(
+            "Group %u: STARS exception failure, thread[%#llx], taskId[%u], retCode[%u], starsErrcode[%u], "
+            "sqeType[%u], statusMerged[%u].",
+            groupIdx, static_cast<unsigned long long>(exptSnapshot.thread), exptSnapshot.taskId, exptSnapshot.retCode,
+            exptSnapshot.starsErrcode, exptSnapshot.sqeType, exptSnapshot.statusMerged);
+        return HCCL_E_INTERNAL;
+    }
+
     HcclResult ret;
     if (server.finalizeFlag) {
         bool isFinish = false;
