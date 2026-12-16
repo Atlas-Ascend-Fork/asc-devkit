@@ -252,6 +252,7 @@ asc-devkit:
       - impl/basic_api/kernel_operator_intf_impl.h
       - impl/basic_api/dav_c220/kernel_operator_vec_scatter_impl.h
       - impl/basic_api/dav_m310/kernel_operator_set_atomic_impl.h
+      - impl/basic_api/dav_l310/kernel_operator_fixpipe_impl.h
 
   llt:
     ut_check: true

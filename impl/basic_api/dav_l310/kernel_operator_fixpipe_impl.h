@@ -209,7 +209,11 @@ __aicore__ inline void SetLoop3Para(const FixpipeParamsL310<config.format>& intr
 {
     // the loop3DstStride range has increased.
     if constexpr (config.format == CO2Layout::ROW_MAJOR) {
-        ASCENDC_ASSERT((intriParams.params.ndNum > 0), { KERNEL_LOG(KERNEL_ERROR, "ndNum must larger than 0"); });
+        ASCENDC_ASSERT((intriParams.params.ndNum > 0), {
+            KERNEL_LOG(
+                KERNEL_ERROR, "ndNum must be larger than 0, current value is %u",
+                static_cast<uint32_t>(intriParams.params.ndNum));
+        });
         // Loop3_dst_stride in uint of element
         uint64_t loop3Para = static_cast<uint64_t>(intriParams.params.dstNdStride) << 32; // LOOP3_PARA[63:32]
         // original src_nd_stride in uint of fractal_size(1024B = 16 * 16 * sizeof(SrcT))
@@ -218,7 +222,11 @@ __aicore__ inline void SetLoop3Para(const FixpipeParamsL310<config.format>& intr
         loop3Para |= static_cast<uint64_t>(intriParams.params.srcNdStride) << 16; // LOOP3_PARA[31:16]
         set_loop3_para(loop3Para);
     } else if constexpr (config.format == CO2Layout::COLUMN_MAJOR) {
-        ASCENDC_ASSERT((intriParams.params.dnNum > 0), { KERNEL_LOG(KERNEL_ERROR, "dnNum must larger than 0"); });
+        ASCENDC_ASSERT((intriParams.params.dnNum > 0), {
+            KERNEL_LOG(
+                KERNEL_ERROR, "dnNum must be larger than 0, current value is %u",
+                static_cast<uint32_t>(intriParams.params.dnNum));
+        });
         // Loop3_dst_stride in uint of element
         uint64_t loop3Para = static_cast<uint64_t>(intriParams.params.dstDnMatrixStride) << 32; // LOOP3_PARA[63:32]
         // src_nd_stride in unit of C0_SIZE, Loop3_src_stride

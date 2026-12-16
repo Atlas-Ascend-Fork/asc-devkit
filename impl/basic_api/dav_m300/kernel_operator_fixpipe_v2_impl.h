@@ -218,7 +218,7 @@ __aicore__ inline void CheckFixpipeL0C2UBParam(__ubuf__ T* dst, __cc__ U* src, c
             Tuple<float, float>, Tuple<int32_t, int8_t>, Tuple<int32_t, uint8_t>, Tuple<int32_t, half>,
             Tuple<int32_t, int32_t>>()),
         "Failed to check dtype in Fixpipe, when src position is "
-        "L0C Buffer(CO1) and dst position is GM, support dtype combinations are src: float, dst: int8_t / uint8_t / "
+        "L0C Buffer(CO1) and dst position is GM, supported dtype combinations are src: float, dst: int8_t / uint8_t / "
         "half / "
         "bfloat16_t / float; src: int32_t, dst: int8_t / uint8_t / half / int32_t");
     if constexpr (IsSameType<U, float>::value && IsSameType<T, float>::value) {
@@ -272,7 +272,7 @@ __aicore__ inline void CheckFixpipeL0C2L1Param(__cbuf__ T* dst, __cc__ U* src, c
             Tuple<float, float>, Tuple<int32_t, int32_t>, Tuple<float, int4b_t>, Tuple<int32_t, int4b_t>,
             Tuple<int32_t, int8_t>, Tuple<int32_t, uint8_t>, Tuple<int32_t, half>>()),
         "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is L1 Buffer(A1), "
-        "support dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, dst: "
+        "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, dst: "
         "int8_t / uint8_t / half");
 }
 
@@ -287,7 +287,8 @@ __aicore__ inline void CheckFixpipeL0C2GMParam(__gm__ T* dst, __cc__ U* src, con
             Tuple<float, float>, Tuple<int32_t, int8_t>, Tuple<int32_t, uint8_t>, Tuple<int32_t, half>,
             Tuple<int32_t, int32_t>>()),
         "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) "
-        "and dst position is GM, support dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t "
+        "and dst position is GM, supported dtype combinations are src: float, dst: int8_t / uint8_t / half / "
+        "bfloat16_t "
         "/ float; src: int32_t, dst: int8_t / uint8_t / half / int32_t");
     if constexpr (IsSameType<U, float>::value && IsSameType<T, float>::value) {
         ASCENDC_ASSERT((params.quantPre == QuantMode_t::NoQuant), {
@@ -391,11 +392,11 @@ __aicore__ inline void FixpipeL0C2L1Impl(__cbuf__ T* dst, __cc__ T* src, const F
     ASCENDC_DEBUG_ASSERT(
         false,
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR,
-            "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is "
-            "L1 Buffer(A1), "
-            "support dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, dst: "
-            "int8_t / uint8_t / half\n"));
+            KERNEL_ERROR, "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is "
+                          "L1 Buffer(A1), "
+                          "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; "
+                          "src: int32_t, dst: "
+                          "int8_t / uint8_t / half\n"));
 }
 
 template <typename T, const FixpipeConfig& config>
@@ -405,11 +406,11 @@ __aicore__ inline void FixpipeL0C2L1Impl(
     ASCENDC_DEBUG_ASSERT(
         false,
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR,
-            "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is "
-            "L1 Buffer(A1), "
-            "support dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, dst: "
-            "int8_t / uint8_t / half\n"));
+            KERNEL_ERROR, "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is "
+                          "L1 Buffer(A1), "
+                          "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; "
+                          "src: int32_t, dst: "
+                          "int8_t / uint8_t / half\n"));
 }
 
 // contains loop info and cal n size for each loop

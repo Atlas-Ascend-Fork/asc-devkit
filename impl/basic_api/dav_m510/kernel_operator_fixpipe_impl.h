@@ -324,7 +324,9 @@ __aicore__ inline void FixpipeL0cToUB(
             KERNEL_LOG(
                 KERNEL_ERROR,
                 "Dual destination mode can be enabled only when normal DMA or NZ2ND is enabled with any other "
-                "Fixpipe functions bypassed.");
+                "Fixpipe functions bypassed, current dualDstCtl is %d, format is %d, quantPre is %d, reluEn is %d.",
+                static_cast<int32_t>(intriParams.dualDstCtl), static_cast<int32_t>(config.format),
+                static_cast<int32_t>(intriParams.quantPre), static_cast<int32_t>(intriParams.reluEn));
         });
 
     ASCENDC_ASSERT(!(intriParams.dualDstCtl == 0b01 && intriParams.mSize % 2 != 0), {
@@ -622,7 +624,9 @@ __aicore__ inline void CheckFixpipeParams(__cc__ SrcT* src, const FixpipeParamsA
     CheckFixpipeQuantParams<DstT, SrcT, config>(params);
     if (params.preClipReluMode == ClipReluMode::CLIP_RELU) {
         ASCENDC_ASSERT((params.preReluMode == ReluMode::NORMAL_RELU), {
-            KERNEL_LOG(KERNEL_ERROR, "When preClipReluMode is CLIP_RELU, preReluMode must be NORMAL_RELU");
+            KERNEL_LOG(
+                KERNEL_ERROR, "When preClipReluMode is CLIP_RELU, preReluMode must be NORMAL_RELU, current value is %d",
+                static_cast<int32_t>(params.preReluMode));
         });
     }
     if (params.preReluMode == ReluMode::SCALAR_RELU || params.preReluMode == ReluMode::VECTOR_RELU) {
@@ -664,15 +668,19 @@ __aicore__ inline void CheckFixpipeParams(__cc__ SrcT* src, const FixpipeParamsA
                 KERNEL_LOG(
                     KERNEL_ERROR,
                     "Failed to check nSize value in Fixpipe, when NZ2ND/NZ2DN, "
-                    "its valid value * sizeof(DstT) must be divisible by 32B, current value is %u",
-                    params.nSize);
+                    "its valid value * sizeof(DstT) must be divisible by 32B, current nSize is %u, "
+                    "sizeof(DstT) is %u, nSize * sizeof(DstT) is %u",
+                    static_cast<uint32_t>(params.nSize), static_cast<uint32_t>(sizeof(DstT)),
+                    static_cast<uint32_t>(params.nSize * sizeof(DstT)));
             });
             ASCENDC_ASSERT((params.mSize * sizeof(DstT) % 32 == 0), {
                 KERNEL_LOG(
                     KERNEL_ERROR,
                     "Failed to check mSize value in Fixpipe, when NZ2ND/NZ2DN, "
-                    "its valid value * sizeof(DstT) must be divisible by 32B, current value is %u",
-                    params.mSize);
+                    "its valid value * sizeof(DstT) must be divisible by 32B, current mSize is %u, "
+                    "sizeof(DstT) is %u, mSize * sizeof(DstT) is %u",
+                    static_cast<uint32_t>(params.mSize), static_cast<uint32_t>(sizeof(DstT)),
+                    static_cast<uint32_t>(params.mSize * sizeof(DstT)));
             });
         }
     } else {

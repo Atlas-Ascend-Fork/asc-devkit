@@ -278,7 +278,9 @@ __aicore__ inline void FixpipeL0cToUB(
             KERNEL_LOG(
                 KERNEL_ERROR,
                 "Dual destination mode can be enabled only when normal DMA or NZ2ND is enabled with any other "
-                "Fixpipe functions bypassed.");
+                "Fixpipe functions bypassed, current dualDstCtl is %d, format is %d, quantPre is %d, reluEn is %d.",
+                static_cast<int32_t>(intriParams.dualDstCtl), static_cast<int32_t>(config.format),
+                static_cast<int32_t>(intriParams.quantPre), static_cast<int32_t>(intriParams.reluEn));
         });
 
     ASCENDC_ASSERT(!(intriParams.dualDstCtl == 0b01 && intriParams.mSize % 2 != 0), {

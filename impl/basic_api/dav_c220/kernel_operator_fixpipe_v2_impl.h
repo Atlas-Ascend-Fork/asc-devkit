@@ -61,9 +61,10 @@ __aicore__ inline void CheckFixpipeL0C2L1Param(__cbuf__ T* dst, __cc__ U* src, c
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst "
-            "position is L1 Buffer(C1), support dtype combinations are src: float, dst: int8_t / uint8_t / half / "
+            "position is L1 Buffer(C1), supported dtype combinations are src: float, dst: int8_t / uint8_t / half / "
             "bfloat16_t; "
-            "src: int32_t, dst: int8_t / uint8_t / half."));
+            "src: int32_t, dst: int8_t / uint8_t / half, current instantiation is %s.",
+            __PRETTY_FUNCTION__));
 }
 
 template <typename T, typename U, const FixpipeConfig& config>
@@ -77,10 +78,11 @@ __aicore__ inline void CheckFixpipeL0C2GMParam(__gm__ T* dst, __cc__ U* src, con
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check "
-            "dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is GM, support dtype "
+            "dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is GM, supported dtype "
             "combinations are src: "
             "float, dst: int8_t / uint8_t / half / bfloat16_t / float; src: int32_t, dst: int8_t / uint8_t / half / "
-            "int32_t."));
+            "int32_t, current instantiation is %s.",
+            __PRETTY_FUNCTION__));
     if constexpr (IsSameType<U, float>::value && IsSameType<T, float>::value) {
         ASCENDC_DEBUG_ASSERT(
             (params.quantPre == QuantMode_t::NoQuant),
@@ -169,7 +171,8 @@ __aicore__ inline void FixpipeL0C2L1Impl(__cbuf__ T* dst, __cc__ T* src, const F
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is L1 Buffer(C1), "
-            "support dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, dst: "
+            "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, "
+            "dst: "
             "int8_t / uint8_t / half.\n"));
 }
 
@@ -182,7 +185,8 @@ __aicore__ inline void FixpipeL0C2L1Impl(
         KERNEL_LOG_INTERNAL(
             KERNEL_ERROR,
             "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is L1 Buffer(C1), "
-            "support dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, dst: "
+            "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, "
+            "dst: "
             "int8_t / uint8_t / half.\n"));
 }
 

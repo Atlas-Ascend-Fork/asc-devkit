@@ -273,4 +273,54 @@ TEST_P(FixpipeTestsuite, FixpipeTestCase)
         EXPECT_EQ(outputData[i], 0x00);
     }
 }
+
+class FixpipeInvalidQuantModeTest : public testing::Test {
+protected:
+    void SetUp() override
+    {
+        g_coreType = AscendC::AIC_TYPE;
+        KernelRaise::GetInstance().SetRaiseMode(false);
+    }
+    void TearDown() override
+    {
+        KernelRaise::GetInstance().SetRaiseMode(true);
+        g_coreType = AscendC::MIX_TYPE;
+    }
+};
+
+static FixpipeInfoParams<float> MakeInvalidQuantModeParams()
+{
+    FixpipeInfoParams<float> info;
+    info.tiling.nSize = 16;
+    info.c0 = 16;
+    info.srcStride = 1;
+    info.dstStride = 1;
+    info.nz2ndEn = false;
+    info.quantPre = static_cast<QuantMode_t>(0x7F);
+    return info;
+}
+
+TEST_F(FixpipeInvalidQuantModeTest, FixpipeL0cToL1InvalidQuantMode)
+{
+    const FixpipeInfoParams<float> info = MakeInvalidQuantModeParams();
+    const uint64_t raiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    FixpipeL0cToL1<float, float>((__cbuf__ float*)nullptr, (__cc__ float*)nullptr, info, 16);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 1);
+}
+
+TEST_F(FixpipeInvalidQuantModeTest, FixpipeL0cToOutInvalidQuantMode)
+{
+    const FixpipeInfoParams<float> info = MakeInvalidQuantModeParams();
+    const uint64_t raiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    FixpipeL0cToOut<float, float>((__gm__ float*)nullptr, (__cc__ float*)nullptr, info, 16);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 1);
+}
+
+TEST_F(FixpipeInvalidQuantModeTest, FixpipeL0cToUbInvalidQuantMode)
+{
+    const FixpipeInfoParams<float> info = MakeInvalidQuantModeParams();
+    const uint64_t raiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    FixpipeL0cToUb<float, float>((__ubuf__ float*)nullptr, (__cc__ float*)nullptr, info, 16);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 1);
+}
 } // namespace AscendC

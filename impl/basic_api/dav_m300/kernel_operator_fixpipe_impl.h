@@ -413,9 +413,8 @@ __aicore__ inline void FixpipeL0cToL1(
                 fixpipeInfo.dstStride, fixpipeInfo.srcStride, 0, fixpipeInfo.unitFlag, QuantMode_t::VREQ8,
                 static_cast<uint8_t>(fixpipeInfo.reluEn), fixpipeInfo.channelSplit, fixpipeInfo.nz2ndEn, false);
         default:
-            ASCENDC_ASSERT(false, {
-                KERNEL_LOG(KERNEL_ERROR, "Instruction fixpipe doesn't support with the input quantize mode");
-            });
+            ASCENDC_ASSERT(
+                false, { KERNEL_LOG(KERNEL_ERROR, "Instruction fixpipe does not support the input quantize mode"); });
     }
 }
 
@@ -499,9 +498,8 @@ __aicore__ inline void FixpipeL0cToOut(
                 fixpipeInfo.dstStride, fixpipeInfo.srcStride, 0, fixpipeInfo.unitFlag, QuantMode_t::VREQ8,
                 static_cast<uint8_t>(fixpipeInfo.reluEn), fixpipeInfo.channelSplit, fixpipeInfo.nz2ndEn, false);
         default:
-            ASCENDC_ASSERT(false, {
-                KERNEL_LOG(KERNEL_ERROR, "Instruction fixpipe doesn't support with the input quantize mode");
-            });
+            ASCENDC_ASSERT(
+                false, { KERNEL_LOG(KERNEL_ERROR, "Instruction fixpipe does not support the input quantize mode"); });
     }
 }
 
@@ -568,9 +566,8 @@ __aicore__ inline void FixpipeL0cToUb(
                 fixpipeInfo.dstStride, fixpipeInfo.srcStride, 0, fixpipeInfo.unitFlag, QuantMode_t::VREQ8,
                 static_cast<uint8_t>(fixpipeInfo.reluEn), fixpipeInfo.channelSplit, fixpipeInfo.nz2ndEn, false);
         default:
-            ASCENDC_ASSERT(false, {
-                KERNEL_LOG(KERNEL_ERROR, "Instruction fixpipe doesn't support with the input quantize mode");
-            });
+            ASCENDC_ASSERT(
+                false, { KERNEL_LOG(KERNEL_ERROR, "Instruction fixpipe does not support the input quantize mode"); });
     }
 }
 
