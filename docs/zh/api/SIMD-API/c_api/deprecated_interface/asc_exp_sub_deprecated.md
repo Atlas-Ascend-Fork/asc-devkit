@@ -60,9 +60,9 @@ version_changes:
 
 | 旧原型 | 新原型 |
 | ------ | ------ |
-| `asc_exp_sub(dst, vector_half src0, vector_half src1, mask)` | `asc_exp_sub_half2float(dst, src0, src1, mask, ASC_POSITION_EVEN)` |
-| `asc_exp_sub_v2(dst, vector_half src0, vector_half src1, mask)` | `asc_exp_sub_half2float(dst, src0, src1, mask, ASC_POSITION_ODD)` |
-| `asc_exp_sub_v2(dst, vector_float src0, vector_float src1, mask)` | `asc_exp_sub(dst, src0, src1, mask)` |
+| `asc_exp_sub(vector_float& dst, vector_half src0, vector_half src1, mask)` | `asc_exp_sub_half2float(vector_float& dst, src0, src1, mask, ASC_POSITION_EVEN)` |
+| `asc_exp_sub_v2(vector_float& dst, vector_half src0, vector_half src1, mask)` | `asc_exp_sub_half2float(vector_float& dst, src0, src1, mask, ASC_POSITION_ODD)` |
+| `asc_exp_sub_v2(vector_float& dst, vector_float src0, vector_float src1, mask)` | `asc_exp_sub(vector_float& dst, vector_float& src0, vector_float& src1, mask)` |
 
 ## 函数原型
 

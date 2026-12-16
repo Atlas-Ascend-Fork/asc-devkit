@@ -97,23 +97,30 @@ version_changes:
 - 处理`half`数据类型的源操作数，支持读取偶数索引或奇数索引的源数据。
 
   ```c
-  // 通过函数返回值返回结果（占位符形式）
+  // 通过函数返回值返回结果
   __simd_callee__ inline vector_float asc_exp_sub_half2float(vector_half src0,
                                                              vector_half src1,
                                                              vector_bool mask,
-                                                             std::integral_constant<asc_position_mode, <src_pos>> src_pos)
+                                                             std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos)
 
-  // 通过引用参数输出结果（占位符形式）
+  __simd_callee__ inline vector_float asc_exp_sub_half2float(vector_half src0,
+                                                             vector_half src1,
+                                                             vector_bool mask,
+                                                             std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos)
+
+  // 通过引用参数输出结果
   __simd_callee__ inline void asc_exp_sub_half2float(vector_float& dst,
                                                      vector_half src0,
                                                      vector_half src1,
                                                      vector_bool mask,
-                                                     std::integral_constant<asc_position_mode, <src_pos>> src_pos)
+                                                     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos)
+
+  __simd_callee__ inline void asc_exp_sub_half2float(vector_float& dst,
+                                                     vector_half src0,
+                                                     vector_half src1,
+                                                     vector_bool mask,
+                                                     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos)
   ```
-
-  **占位符说明如下：**
-
-  - `<src_pos>`支持`ASC_POSITION_EVEN`和`ASC_POSITION_ODD`。
 
 ## 参数说明
 
@@ -125,7 +132,7 @@ version_changes:
 | src0 | 输入 | 源操作数0（矢量数据寄存器）。 |
 | src1 | 输入 | 源操作数1（矢量数据寄存器）。 |
 | mask | 输入 | 掩码寄存器，用于控制各元素是否参与计算。`mask`中与输出元素对应的比特位为1时，该元素参与计算；为0时，该元素不参与计算。 |
-| src_pos | 输入 | 指示源操作数读取位置。取值为`ASC_POSITION_EVEN`时读取偶数索引元素，取值为`ASC_POSITION_ODD`时读取奇数索引元素。 |
+| src_pos | 输入 | 位置选择标签（编译期标签分发，通过编译期重载选择对应实现），类型为std::integral_constant<asc_position_mode, asc_position_mode::EVEN>或std::integral_constant<asc_position_mode, asc_position_mode::ODD>。取`ASC_POSITION_EVEN`时选择读取源数据索引为偶数的位置；取`ASC_POSITION_ODD`时选择读取源数据索引为奇数的位置。 |
 
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
