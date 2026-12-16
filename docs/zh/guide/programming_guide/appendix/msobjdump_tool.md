@@ -229,6 +229,7 @@
         ```
 
         执行上述命令，除基础device信息外，还会打印提取出的device文件对应的ELF详细信息，示例如下：
+
         ```
         ====== [elf header infos] ======
         ELF Header:

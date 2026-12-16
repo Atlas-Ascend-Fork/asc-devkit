@@ -265,9 +265,9 @@ Ascend C支持的MX数据类型如下，块大小k固定为32，共享缩放因�
 
 1. 计算缩放因子X。记amax为块内绝对值最大值、$2^{E_{max}}$为私有元素类型能表示的最大2的幂，则：
 
-$$X = 2^{\lfloor \log_2 amax \rfloor - E_{max}}$$
+   $$X = 2^{\lfloor \log_2 amax \rfloor - E_{max}}$$
 
-其中$\lfloor \log_2 amax \rfloor$为amax的整数指数，即不大于amax的最大2的幂的次数。e8m0的编码为"指数+127"。
+   其中$\lfloor \log_2 amax \rfloor$为amax的整数指数，即不大于amax的最大2的幂的次数。e8m0的编码为"指数+127"。
 
 2. 计算私有元素P<sub>i</sub>：将$V_i / X$量化到私有元素类型，超出最大规格数时钳位到最大规格值并保留符号，舍入采用roundTiesToEven（就近舍入到偶数）。
 
@@ -405,7 +405,6 @@ hifloat8_t数据类型计算公式如下：
 **图12** hifloat8_t数据类型二进制示意图，值为14
 
 ![](../../../api/figures/hifloat8_binary.png)
-
 
 ### HF32
 

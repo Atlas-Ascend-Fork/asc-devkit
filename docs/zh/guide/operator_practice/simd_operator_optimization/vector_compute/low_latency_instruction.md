@@ -76,7 +76,6 @@
 > [!NOTE] 说明
 > C API实现部分仅适用于Ascend 950PR&950DT系列产品。
 
-
 ### C API
 
 #### 30000个float的二分累加与分层归约
@@ -174,7 +173,6 @@ __simd_vf__ inline void ReduceRowC(__ubuf__ float* src, __ubuf__ float* dst)
     asc_storealign(dst, result, asc_create_mask_b32(PAT_VL1));
 }
 ```
-
 
 三次块内归约与“块内归约后整寄存器归约”的对照如下，分别选择 `ThreeStages=true` 和 `ThreeStages=false`。tmp为独立、32B对齐且至少64个float的UB临时区，前32个元素存放第一层部分和，其余空间保障完整寄存器读取合法。
 

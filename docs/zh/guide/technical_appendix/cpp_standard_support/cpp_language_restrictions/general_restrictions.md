@@ -68,6 +68,7 @@
         output[threadIdx.x] = fp(1.f);
     }
     ```
+
 - Device代码在编译期随核函数静态链接，不支持运行时使用`dlopen`动态加载Device函数的机制。
 
 ### 核函数的地址
@@ -166,6 +167,7 @@ __global__  void static_life(float* output, uint32_t count)
     output[threadIdx.x] = static_cast<float>(counter); // output结果不确定
 }
 ```
+
 另外，static局部变量不允许动态初始化，初始化表达式须为编译期常量：
 
 ```cpp
@@ -406,6 +408,7 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
         }
     }
     ```
+
 -   不允许将栈数组作为参数传入SIMT VF函数；SIMT VF函数的指针形参必须显式使用`__gm__`或`__ubuf__`地址空间限定符。以下错误示例会在编译期报错。
 
     ```cpp
@@ -443,10 +446,9 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     }
     ```
 
--   \_\_simt\_vf\_\_函数本身不支持通过函数指针间接调用，经`asc_vf_call()`调用时模板实参在编译期确定。VF内部的\_\_simt\_callee\_\_辅助函数可使用携带callee标识的函数指针，见[取Device函数的地址](#取Device函数的地址)。
+-   \_\_simt\_vf\_\_函数本身不支持通过函数指针间接调用，经`asc_vf_call()`调用时模板实参在编译期确定。VF内部的\_\_simt\_callee\_\_辅助函数可使用携带callee标识的函数指针，见[取Device函数的地址](#取device函数的地址)。
 -   函数的inline行为由编译器决定，添加的always\_inline或noinline将被忽略。
 -   只支持POD类型的结构体作为参数，非POD结构体不支持。
-
 
 <!-- npu="950" id1 -->
 ### constexpr函数的调用约束

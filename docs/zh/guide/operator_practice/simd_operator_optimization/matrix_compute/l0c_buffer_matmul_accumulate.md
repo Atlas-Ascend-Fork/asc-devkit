@@ -41,7 +41,6 @@
 > [!NOTE] 说明
 > C API实现部分仅适用于Ascend 950PR&950DT系列产品。
 
-
 ### C API
 
 使用[asc_mmad](../../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)的c_matrix_init_val控制是否清零；第二次计算选择L0C Buffer为初始值来源。

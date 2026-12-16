@@ -7,8 +7,7 @@
 > <!-- npu="950" id1 -->
 > - Ascend 950PR&950DT系列产品
 > <!-- end id1 -->
-
-> [!NOTE] 说明
+>
 > 本文介绍的优化建议不依赖具体API。为便于理解，“优化原理”小节沿用Basic API的接口及术语进行说明；不同API下的具体实现请参见[不同API下的实现](#different_api_implementations)。
 
 ## 优化原理
@@ -60,7 +59,6 @@
 
 > [!NOTE] 说明
 > C API实现部分仅适用于Ascend 950PR&950DT系列产品。
-
 
 ### C API
 

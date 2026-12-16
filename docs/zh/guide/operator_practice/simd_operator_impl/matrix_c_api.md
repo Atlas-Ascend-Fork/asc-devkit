@@ -4,6 +4,7 @@
 > 本文针对NPU架构版本3510的分离模式，使用C API进行矩阵乘法编程；示例包含头文件`"c_api/asc_simd.h"`。
 
 针对[分离模式](../../programming_guide/advanced_programming/hardware_implementation/basic_architecture.md#section1574769433)，由于硬件架构差异，在使用C API进行矩阵乘法算子的实现上存在差异：
+
 - 分离模式中，Cube计算单元与Vector计算单元分离部署，每个核有自己的Scalar单元，能独立加载自己的代码段。在核函数（Kernel）编写时，可通过函数类型限定符\_\_cube\_\_标识该核函数（Kernel）在设备端aicore上的Cube计算单元执行。
 - 分离模式中支持Fixpipe硬件加速，支持从L0C Buffer直接搬出数据到L1 Buffer/Global Memory/Unified Buffer（UB）的同时，完成量化、反量化、数据排布格式转换等功能。
 

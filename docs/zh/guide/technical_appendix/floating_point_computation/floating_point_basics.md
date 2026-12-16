@@ -16,7 +16,6 @@
 
 ![](../../figures/floating_point_format.png)
 
-
 IEEE-754标准定义了以下二进制格式的编码与属性：
 
 - 16位，即半精度（binary16），对应Ascend C中的数据类型`half`；
@@ -231,6 +230,7 @@ SIMD与SIMT两种编程范式中，乘加融合的获取方式与控制粒度存
 - 以下是分步计算API：分开调用[Mul](../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Mul.md)与[Add](../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.md)，经过两次舍入，且可获取中间结果。
 
 **SIMT范式**：标量表达式`x * y + z`会被编译器优化为乘加指令，即默认获得融合乘加。也可以显式调用函数：
+
 - [fmaf](../../../api/SIMT-API/math_functions/float_math_functions/fmaf.md)(x, y, z)：float的融合乘加。
 - `__hfma(x, y, z)`：[bfloat16数据类型](../../../api/SIMT-API/math_functions/bfloat16_type/bfloat16_arithmetic_functions/__hfma.md)、[half数据类型](../../../api/SIMT-API/math_functions/half_type/half_arithmetic_functions/__hfma.md)的融合乘加，遵循CAST_RINT模式对结果舍入，另有[bfloat16数据类型__hfma_relu](../../../api/SIMT-API/math_functions/bfloat16_type/bfloat16_arithmetic_functions/__hfma_relu.md)、[half数据类型__hfma_relu](../../../api/SIMT-API/math_functions/half_type/half_arithmetic_functions/__hfma_relu.md)变体。
 
@@ -267,10 +267,12 @@ SIMD与SIMT两种编程范式中，乘加融合的获取方式与控制粒度存
 #### SIMD场景
 
 **寄存器方式**：
+
 - 通过[SetSaturationFlag](../../../api/SIMD-API/basic_api/special_register_access/SetSaturationFlag_ISASI.md)按模式设置全局饱和开关，本质是对CTRL寄存器饱和相关比特位的封装；
 - 通过基础API [SetCtrlSpr](../../../api/SIMD-API/basic_api/special_register_access/SetCtrlSpr_ISASI.md)或C API [asc_set_ctrl](../../../api/SIMD-API/c_api/spr/asc_set_ctrl.md)直接读写相应比特位设置饱和模式。
 
 **单指令方式**：饱和模式在编译期作为指令操作数编码进指令，仅用于数据类型转换的饱和模式设置。
+
 - [Reg矢量计算Cast](../../../api/SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md)通过模板参数`CastTrait::satMode`设置：`SatMode::SAT`为饱和模式，`SatMode::NO_SAT`为非饱和模式；
 - [Memory矢量计算Cast](../../../api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast.md)不提供单接口饱和模式参数，其单接口配置固定为饱和模式。
 
