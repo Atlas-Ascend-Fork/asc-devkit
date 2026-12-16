@@ -15,15 +15,29 @@
 
 namespace AscendC {
 namespace Simt {
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use isfinite instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", isfinite)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline bool IsFinite(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use isnan instead.
+ */
 template <typename T>
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline bool IsNan(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use isinf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", isinf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline bool IsInf(T x);
 } // namespace Simt
 } // namespace AscendC

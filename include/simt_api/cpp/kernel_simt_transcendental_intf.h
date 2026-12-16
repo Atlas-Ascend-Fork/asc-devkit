@@ -21,12 +21,21 @@ namespace Simt {
  * @param x an angle, in radians.
  * @return the tangent of the x.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use tanf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", tanf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Tan(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use tanhf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", tanhf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Tanh(T x);
 
 /**
@@ -34,20 +43,37 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Tanh(T x);
  * @param x an angle, in radians.
  * @return the tangent of the x*PI.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use tanpif instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", tanpif)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Tanpi(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use atanf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", atanf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Atan(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use atan2f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", atan2f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Atan2(T y, T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use atanhf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", atanhf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Atanh(T x);
 
 /**
@@ -55,11 +81,21 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Atanh(T x);
  * @param x an angle, in radians.
  * @return the cosine of the x.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use cosf instead.
+ */
 template <typename T>
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Cos(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use coshf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", coshf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Cosh(T x);
 
 /**
@@ -67,20 +103,37 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Cosh(T x);
  * @param x an angle, in radians.
  * @return the cosine of the x*pi.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use cospif instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", cospif)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Cospi(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use asinf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", asinf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Asin(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use acosf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", acosf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Acos(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use acoshf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", acoshf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Acosh(T x);
 
 /**
@@ -88,11 +141,21 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Acosh(T x);
  * @param x an angle, in radians.
  * @return the sine of the x.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use sinf instead.
+ */
 template <typename T>
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Sin(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use sinhf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", sinhf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Sinh(T x);
 
 /**
@@ -100,12 +163,21 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Sinh(T x);
  * @param x an angle, in radians.
  * @return the sine of the x.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use sinpif instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", sinpif)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Sinpi(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use asinhf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", asinhf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Asinh(T x);
 
 /**
@@ -114,8 +186,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Asinh(T x);
  * @return s the sine of the x.
  *         c the cosine of the x.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use sincosf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", sincosf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline void Sincos(T x, T& s, T& c);
 
 /**
@@ -124,24 +201,45 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline void Sincos(T x, T& s, T& c);
  * @return s the sine of the x*pi.
  *         c the cosine of the x*pi.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use sincospif instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", sincospif)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline void Sincospi(T x, T& s, T& c);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use expf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", expf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Exp(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use exp2f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", exp2f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Exp2(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use exp10f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", exp10f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Exp10(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use expm1f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", expm1f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Expm1(T x);
 
 /**
@@ -150,8 +248,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Expm1(T x);
  * @return  the square root of x
  *          if x<0 return Nan
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use sqrtf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", sqrtf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Sqrt(T x);
 
 /**
@@ -160,8 +263,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Sqrt(T x);
  * @return  the square root of x
  *          if x<0 return Nan
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use rsqrtf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", rsqrtf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rsqrt(T x);
 
 /**
@@ -170,8 +278,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rsqrt(T x);
  * @return   the mantissa of the x
  *         exp: the exponent of the x
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use frexpf instead.
+ */
 template <typename T, typename U>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", frexpf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Frexp(T x, U& exp);
 
 /**
@@ -180,8 +293,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Frexp(T x, U& exp);
  *        exp a int value.
  * @return  x * 2^exp
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use ldexpf instead.
+ */
 template <typename T, typename U>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", ldexpf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Ldexp(T x, U exp);
 
 /**
@@ -190,8 +308,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Ldexp(T x, U exp);
  *          y  a float value.
  * @return square root of (x^2+y^2)
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use hypotf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", hypotf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Hypot(T x, T y);
 
 /**
@@ -200,8 +323,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Hypot(T x, T y);
  *          y  a float value.
  * @return The reciprocal of square root of (x^2+y^2)
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use rhypotf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", rhypotf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rhypot(T x, T y);
 
 /**
@@ -216,8 +344,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rhypot(T x, T y);
  *      If all of a,b,c is 0, return 0.
  *      If sqrt(a^2 + b^2 + c^2) overflows, return INF.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use norm3df instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", norm3df)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Norm3d(T a, T b, T c);
 
 /**
@@ -232,8 +365,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Norm3d(T a, T b, T c);
  *      If all of a,b,c is 0, return INF.
  *      If sqrt(a^2 + b^2 + c^2) overflows, return INF.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use rnorm3df instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", rnorm3df)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rnorm3d(T a, T b, T c);
 
 /**
@@ -249,8 +387,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rnorm3d(T a, T b, T c);
  *      If all of a,b,c,d is 0, return 0.
  *      If sqrt(a^2 + b^2 + c^2+ d^2) overflows, return INF.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use norm4df instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", norm4df)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Norm4d(T a, T b, T c, T d);
 
 /**
@@ -266,8 +409,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Norm4d(T a, T b, T c, T d);
  *      If all of a,b,c,d is 0, return INF.
  *      If sqrt(a^2 + b^2 + c^2 + d^2) overflows,return 0.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use rnorm4df instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", rnorm4df)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rnorm4d(T a, T b, T c, T d);
 
 /**
@@ -282,8 +430,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rnorm4d(T a, T b, T c, T d);
  *      If sqrt(a[0]^2 +... + a[n-1]^2) overflows, return INF.
  *      If n is less than 1, return |a[0]|.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use normf instead.
+ */
 template <typename T, typename U>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", normf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline U Norm(T n, U* a);
 
 /**
@@ -298,35 +451,69 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline U Norm(T n, U* a);
  *      If sqrt(a[0]^2 +... + a[n-1]^2) overflows, return 0.
  *      If n is less than 1, return 1/|a[0]|.
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use rnormf instead.
+ */
 template <typename T, typename U>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", rnormf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline U Rnorm(T n, U* a);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use logf instead.
+ */
 template <typename T>
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Log(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use powf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", powf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Pow(T x, T y);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use log2f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", log2f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Log2(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use log10f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", log10f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Log10(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use log1pf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", log1pf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Log1p(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use logbf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", logbf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Logb(T x);
 
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use ilogbf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", ilogbf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline int Ilogb(T x);
 
 /**
@@ -339,8 +526,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline int Ilogb(T x);
  *      if x is Inf, return Inf;
  *      if x is -Inf, return -Inf;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use cbrtf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", cbrtf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Cbrt(T x);
 
 /**
@@ -353,8 +545,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Cbrt(T x);
  *      if x is Inf, return 0;
  *      if x is -Inf, return 0;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use rcbrtf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", rcbrtf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rcbrt(T x);
 
 /**
@@ -367,8 +564,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Rcbrt(T x);
  *      if x is -Inf, return -1;
  *      if x is Nan, return Nan;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use erff instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", erff)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erf(T x);
 
 /**
@@ -380,8 +582,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erf(T x);
  *      if x is -Inf, return +0;
  *      if x is Nan, return Nan;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use erfcf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", erfcf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erfc(T x);
 
 /**
@@ -395,8 +602,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erfc(T x);
  *      if x outside [-1, 1], return Nan;
  *      if x is Nan, return Nan;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use erfinvf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", erfinvf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erfinv(T x);
 
 /**
@@ -409,8 +621,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erfinv(T x);
  *      if x outside [0, 2], return Nan;
  *      if x is Nan, return Nan;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use erfcinvf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", erfcinvf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erfcinv(T x);
 
 /**
@@ -422,8 +639,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erfcinv(T x);
  *      if x is Inf, return +0;
  *      if x is Nan, return Nan;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use erfcxf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", erfcxf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erfcx(T x);
 
 /**
@@ -436,8 +658,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Erfcx(T x);
  *      if x is Inf, return Inf;
  *      if x is -Inf, return Nan;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use tgammaf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", tgammaf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Tgamma(T x);
 
 /**
@@ -450,8 +677,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Tgamma(T x);
  *      if x is Inf, return Inf;
  *      if x is -Inf, return Inf;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use lgammaf instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", lgammaf)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Lgamma(T x);
 
 /**
@@ -464,8 +696,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Lgamma(T x);
  *      if x is Inf, return Inf;
  *      if x is -Inf, return Inf;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use cyl_bessel_i0f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", cyl_bessel_i0f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T CylBesselI0(T x);
 
 /**
@@ -478,8 +715,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T CylBesselI0(T x);
  *      if x is Inf, return Inf;
  *      if x is -Inf, return -Inf;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use cyl_bessel_i1f instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", cyl_bessel_i1f)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T CylBesselI1(T x);
 
 /**
@@ -491,8 +733,13 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline T CylBesselI1(T x);
  *      if x is Inf, return 1;
  *      if x is -Inf, return 0;
  */
+
+/*
+ * This is an experimental interface.
+ * It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
+ * Please use normcdff instead.
+ */
 template <typename T>
-ASC_SIMT_CPP_DEPRECATED(9.3.0, "2027/11/20", normcdff)
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline T Normcdf(T x);
 
 } // namespace Simt
