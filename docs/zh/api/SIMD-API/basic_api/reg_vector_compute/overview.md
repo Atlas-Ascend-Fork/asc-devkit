@@ -52,4 +52,5 @@ __aicore__ inline void Compute()
 >[!NOTE]说明 
 >
 >- GM与UB间的数据搬运需通过[GM与UB数据搬运](../memory_vector_compute/data_move/data_move.md)完成；
->- Vector Function的流水类型为PIPE_V，Vector Function内部的同步依赖通过[LocalMemBar](./sync_control/LocalMemBar.md)接口插入。
+>- Vector Function的流水类型为PIPE_V，Vector Function内部的同步依赖通过[LocalMemBar](./sync_control/LocalMemBar.md)接口插入；
+>- 在Reg矢量计算过程中，若未合理设置`mask`导致访问无效的内存位置，会导致未定义行为。
