@@ -269,7 +269,7 @@ REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherParallelMeshNHR, AlgEngine::AICPU, "parallel[mesh,nhr]", COND_NONE,
     kTestPatterns, 0);
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshMesh, AlgEngine::AICPU, "concur[mesh,nhr]", COND_NONE,
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshMesh, AlgEngine::AICPU, "concur[mesh,mesh]", COND_NONE,
     kTestPatterns, 0);
 static const HcclResult g_queryTagAgSoleNhrMultiLink = CollAlgExecRegistryV2::Instance().Register(
     HcclCMDType::HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleNHRMultiLink", QueryTagOnlyCreator);
@@ -2453,7 +2453,7 @@ TEST_F(CcuMc2TestSuite, Mc2GetSupportAlgList_AgMaskAllZeroInvariance)
     // 默认 (FP16,SUM)：AG AICPU 侧全部可用名（含既有 AicpuAllGatherSoleMesh 镜面行共 4 外部名）
     std::vector<std::string> list = QueryAndParseAlgList(comm_, agType, ccArgs);
     const std::set<std::string> expected{
-        "sole[mesh]", "sole[nhr.multi_channel]", "parallel[mesh,nhr]", "concur[mesh,nhr]"};
+        "sole[mesh]", "sole[nhr.multi_channel]", "parallel[mesh,nhr]", "concur[mesh,mesh]"};
     EXPECT_EQ(std::set<std::string>(list.begin(), list.end()), expected);
 
     // (FP64,PROD)：名单不变（掩码全 0 → 类型/规约不收窄）

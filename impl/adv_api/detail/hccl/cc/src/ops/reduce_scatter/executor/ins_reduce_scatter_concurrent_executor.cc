@@ -8,10 +8,14 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <cmath>
+#include <string>
 #include "alg_data_trans_wrapper.h"
+#include "template_utils.h"
 #include "ins_reduce_scatter_concurrent_executor.h"
 #include "ins_temp_reduce_scatter_nhr.h"
 #include "ins_temp_reduce_scatter_mesh_1D.h"
+#include "ins_temp_reduce_scatter_mesh_1D_on_clos.h"
+#include "topo_match_one_level_detour.h"
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
 #include "ccu_temp_kfc_reduce_scatter_mesh_1D_mem2mem.h"
 #include "ccu_temp_kfc_reduce_scatter_nhr_1D_multi_jetty_mem2mem.h"
@@ -24,6 +28,12 @@ namespace mc2_ops_hccl {
 namespace {
 constexpr u32 MESH_BW_AICPU = 21;
 constexpr u32 CLOS_BW_AICPU = 20;
+// Z 轴绕行的 CLOS 轴由 InsTempReduceScatterMesh1DOnClos 承载，其通道来源与两轴权重均与 concur[mesh,nhr] 不同，
+// 执行器内按算法名区分，其余算法的路径保持不变。
+bool IsSoleMeshZAxisDetour(const OpParam& param)
+{
+    return std::string(param.algName) == "AicpuReduceScatterSoleMeshZAxisDetour";
+}
 } // namespace
 
 template <typename AlgTopoMatch, typename InsAlgTemplate0, typename InsAlgTemplate1>
@@ -112,11 +122,18 @@ HcclResult InsReduceScatterConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, Ins
         std::vector<HcclChannelDesc> channelDescs1;
         std::vector<HcclChannelDesc> channelDescsTemp1;
 
-        CHK_RET(CalcChannelRequestNhrMultiJetty(comm, param, topoInfo, temp1HierarchyInfo, channelDescsTemp1));
+        if (IsSoleMeshZAxisDetour(param)) {
+            // Z 轴绕行：CLOS 轴通道已由 InsTempReduceScatterMesh1DOnClos::CalcRes 在 netLayer1 上申请，直接合并。
+            if (!temp1ResReq.channels.empty()) {
+                channelDescs1 = temp1ResReq.channels[0];
+            }
+        } else {
+            CHK_RET(CalcChannelRequestNhrMultiJetty(comm, param, topoInfo, temp1HierarchyInfo, channelDescsTemp1));
 
-        for (auto channel : channelDescsTemp1) {
-            if (channel.channelProtocol == COMM_PROTOCOL_UBC_CTP) {
-                channelDescs1.push_back(channel);
+            for (auto channel : channelDescsTemp1) {
+                if (channel.channelProtocol == COMM_PROTOCOL_UBC_CTP) {
+                    channelDescs1.push_back(channel);
+                }
             }
         }
 
@@ -240,6 +257,17 @@ HcclResult InsReduceScatterConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, Ins
     if (param.opExecuteConfig == OpExecuteConfig::AICPU_TS) {
         portNum0 = MESH_BW_AICPU;
         portNum = CLOS_BW_AICPU;
+    }
+    if (IsSoleMeshZAxisDetour(param)) {
+        // Z 轴绕行的两轴权重由拓扑推导，与源仓单模板实现一致：Mesh 取直连链路数（rankSize - 1），
+        // CLOS 取单 peer 的 port group 带宽系数之和；无 CLOS 通道时数据全部走 Mesh 轴。
+        portNum0 = rankSize_ - 1;
+        uint64_t closWeight = 0;
+        if (!GetPortGroupSize(templateAlgResforTemp1.channels, closWeight)) {
+            HCCL_WARNING(
+                "[InsReduceScatterConcurrentExecutor][OrchestrateLoop] no clos channel, all data go through mesh.");
+        }
+        portNum = closWeight;
     }
     const u64 sliceAlignCount = HCCL_MIN_SLICE_ALIGN / dataTypeSize_;
     // 划分cclbuffer
@@ -422,6 +450,15 @@ REGISTER_EXECUTOR_BY_TWO_TEMPS(
 REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterConcurMeshNHR, AlgEngine::AICPU, "concur[mesh,nhr]",
     COND_NONE, kAicpuReduceScatterConcurMeshNHRPatterns, 0);
+
+// Z 轴绕行：level0 复用 Mesh1D 模板，level1 由在 CLOS 链路上跑 Mesh 算法的模板承载；
+// TopoMatchOneLevelDetour 使两条轴覆盖同一组 rank。
+REGISTER_EXECUTOR_BY_TWO_TEMPS(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleMeshZAxisDetour, InsReduceScatterConcurrentExecutor,
+    TopoMatchOneLevelDetour, InsTempReduceScatterMesh1D, InsTempReduceScatterMesh1DOnClos);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AicpuReduceScatterSoleMeshZAxisDetour, AlgEngine::AICPU, "concur[mesh,mesh]",
+    COND_NONE, kAicpuReduceScatterSoleMeshZAxisDetourPatterns, 0);
 
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
 // KFC 并发 RS：mission0 = Mesh Mem2Mem 流，mission1 = NHR MultiJetty 流（kernelInfo 顺序须与 role 匹配）。

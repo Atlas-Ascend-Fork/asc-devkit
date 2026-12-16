@@ -27,6 +27,8 @@ constexpr u32 AG_CCU_MAX_RANK_SIZE = 64;
 constexpr u32 AG_CCU_RANK_SIZE = 32;
 constexpr u64 AG_AICPU_SMALL_DATA_SIZE = 1 * 1024 * 1024;
 constexpr u64 AG_AICPU_SEQUENCE_DATA_SIZE = 4ULL * 1024 * 1024 * 1024;
+constexpr u64 AG_AICPU_1D_TWO_LEVEL_DATA_SIZE_THRESHOLD = 1ULL * 1024 * 1024 * 1024;
+constexpr u64 AG_2P_DETOUR_DATA_SIZE = 4 * 1024 * 1024;
 
 SelectorStatus AllGatherAutoSelector::SelectCcuMsAlgo(
     const TopoInfoWithNetLayerDetails* topoInfo, const OpParam& opParam,
@@ -304,7 +306,17 @@ SelectorStatus AllGatherAutoSelector::SelectAicpuAlgo(
         }
     } else {
         if (topoInfo->level0Topo == Level0Shape::MESH_1D) {
-            selectAlgName = "AicpuAllGatherSoleMesh";
+            if (IsTwoLevelNetLayer(topoInfo) &&
+                (dataSize * topoInfo->userRankSize > AG_AICPU_1D_TWO_LEVEL_DATA_SIZE_THRESHOLD ||
+                 (topoInfo->userRankSize == 2 && dataSize >= AG_2P_DETOUR_DATA_SIZE))) {
+                selectAlgName = "AicpuAllGatherSoleMeshZAxisDetour";
+                HCCL_INFO(
+                    "[AllGatherAutoSelector][SelectAicpuAlgo] two level net layer matched, userRankSize[%u], "
+                    "dataSize[%llu], select [%s].",
+                    topoInfo->userRankSize, static_cast<unsigned long long>(dataSize), selectAlgName.c_str());
+            } else {
+                selectAlgName = "AicpuAllGatherSoleMesh";
+            }
         } else if (topoInfo->level0Topo == Level0Shape::MESH_1D_CLOS) {
             // PCIE-SW定制机型，Mesh无法链接全卡时，需要跨pcie链路，选择适配算法
             if (topoInfo->level0PcieMix) {

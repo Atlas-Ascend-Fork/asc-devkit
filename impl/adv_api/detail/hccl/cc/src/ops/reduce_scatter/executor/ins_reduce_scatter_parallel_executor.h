@@ -11,6 +11,7 @@
 #define HCCLV2_INS_V2_REDUCE_SCATTER_PARALLEL_EXECUTOR_H
 
 #include "executor_common_ops.h"
+#include "alg_param.h"
 #include "topo_match_base.h"
 #include "topo_match_multilevel.h"
 #include "topo_match_ubx.h"
@@ -78,6 +79,9 @@ private:
     std::map<u32, std::vector<ChannelInfo>> interChannelMap_;
     std::vector<ThreadHandle> threads_;
     std::vector<std::map<u32, std::vector<ChannelInfo>>> remoteRankToChannelInfo_;
+    double multipleDimensionSplitRatio_{0.5};
+    MultipleDimensionSplitRatioSource multipleDimensionSplitRatioSource_ =
+        MultipleDimensionSplitRatioSource::BUILTIN_FORMULA;
 };
 
 } // namespace mc2_ops_hccl

@@ -2294,6 +2294,36 @@ static_assert(
         PATTERN_NUM_INS_REDUCE_SCATTER_MESH1_DZ_AXIS_DETOUR,
     "RS ZAxisDetour count drift");
 
+// 迁移自 hccl AicpuReduceScatterSoleMeshConcur 的 REGISTER_ALG_ATTRS：selector 无自动分支，仅外部名
+// "concur[mesh,mesh]" 强制可达。level0∈{MESH_1D, MESH_1D_CLOS}、单层、全 mesh 互联、不支持 PROD 与
+// 64bit dtype；MESH_1D_CLOS 入口要求 level0PcieMix（源 topoPrecondCheck）。源 attrs 无数据量约束。
+// 重构后 CLOS 轴在 netLayer1 上建链，因此要求两层网（twoLevelNet，与 AG 的 Z 轴绕行 pattern 一致）；
+// 并发执行器要求两条轴各至少 1 条对端通道，rankSize 限定 >= 2（单 rank 交由自动选路承接）。
+static const TopoPattern kAicpuReduceScatterSoleMeshZAxisDetourPatterns[] = {
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetTwoLevelNet(Tri::Yes)
+        .SetMeshFullConnect(Tri::Yes)
+        .SetRankSize({2, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D_CLOS)
+        .SetLevel0PcieMix(Tri::Yes)
+        .SetTwoLevelNet(Tri::Yes)
+        .SetMeshFullConnect(Tri::Yes)
+        .SetRankSize({2, kMaxU32})
+        .SetDtypeMask(kDtypeMaskExcept64Bit)
+        .SetOpMask(kOpMaskExceptProd),
+};
+constexpr size_t PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_MESH_Z_AXIS_DETOUR = 2;
+static_assert(
+    sizeof(kAicpuReduceScatterSoleMeshZAxisDetourPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_MESH_Z_AXIS_DETOUR,
+    "RS SoleMeshZAxisDetour count drift");
+
 // 手写变体（仅外部名强制可达；COND_PEER_ONLY 承载谓词）：实测可用域 1~2 层，3 层+ 保守不进。
 static const TopoPattern kCcuSchedReduceScatterSoleMeshPeerOnlyPatterns[] = {
     TopoPattern()

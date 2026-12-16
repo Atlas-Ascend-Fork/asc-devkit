@@ -21,7 +21,7 @@ namespace mc2_ops_hccl {
 //   executor := sole | sequence | parallel | concur | pipeline
 //   layer    := atom ('.' attr)*
 //   atom     := mesh | nhr
-//   attr     := chunk | one_shot | two_shot | multi_channel | single_channel
+//   attr     := chunk | one_shot | two_shot | multi_channel | single_channel | pairwise
 //   （multi_channel：原始需求文档误写为 muti_channel；hccl/devkit 注册名从来都是 Multi 拼写）
 // 约束:
 //   - 空格/制表符全部忽略

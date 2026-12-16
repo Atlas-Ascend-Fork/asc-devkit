@@ -44,13 +44,18 @@
 using namespace mc2_ops_hccl;
 
 namespace {
-// 手写三变体排除名单（spec §7.2）：ZAxisDetour / PeerOnly / SingleChannel 的拓扑面为
+// 手写四变体排除名单（spec §7.2）：ZAxisDetour / PeerOnly / SingleChannel 的拓扑面为
 // 人工登记，devkit selector 永不自动选中——无差分 oracle，模式侧跳过（ZAxisDetour 原
-// COND_Z_AXIS 已删、判据迁 pattern len 子句，spec D22；排除事实不变——无 selector oracle）
+// COND_Z_AXIS 已删、判据迁 pattern len 子句，spec D22；排除事实不变——无 selector oracle）。
+// AicpuReduceScatterSoleMeshZAxisDetour（迁移自 hccl AicpuReduceScatterSoleMeshConcur）同属此类：
+// 仅外部名 concur[mesh,mesh] 强制可达，devkit selector 2P 分支保留 AlgoNotMigrated 未接线。
+// AicpuAllGatherConcurMeshNHR（AG concur[mesh,nhr]，Mesh+NHR 并发的性能优化前实现）同属此类：
+// 仅外部名强制可达，devkit selector 同形态（UBX mesh == clos，rank <= 4，单卡 > 512KB）仍选
+// AicpuAllGatherConcurMeshMesh——无 selector oracle，模式侧跳过。
 const std::set<std::string> kHandwrittenVariants = {
-    "InsReduceScatterMesh1DZAxisDetour",
-    "CcuSchedReduceScatterSoleMeshPeerOnly",
-    "AicpuAllToAllSoleMeshSingleChannel",
+    "InsReduceScatterMesh1DZAxisDetour",     "AicpuReduceScatterSoleMeshZAxisDetour",
+    "CcuSchedReduceScatterSoleMeshPeerOnly", "AicpuAllToAllSoleMeshSingleChannel",
+    "AicpuAllGatherConcurMeshNHR",
 };
 
 // 引擎→selector 函数分派表（六个 selector 头的 Select* 方法 grep 实证）。派生类的引擎
@@ -956,7 +961,7 @@ TEST(PatternDifferential, MultiLevelClosExcludeEFPaths)
 // selector 的链实读（文件:行号见各断言器注释），非运行期推断——矩阵向量只证"被路过的路径
 // 不漂移"，本测试证"条目结构与 selector 链序一致"这一更强命题，漏写类错误无须向量恰好路过
 // 即被捕获。族的取舍（不确定不立）：
-//   立断言 level0Nhr+level1Nhr 双 No：RS AICPU 7 数组、AG AICPU 10 数组（两族 AICPU 多层链
+//   立断言 level0Nhr+level1Nhr 双 No：RS AICPU 7 数组、AG AICPU 11 数组（两族 AICPU 多层链
 //     在实例数读点前依次设 Level1Nhr/Level0Nhr 两道门）；
 //   立断言 level1Nhr 单 No：RS CCU 5 数组、AG CCU 4 数组、AR 全 10 数组（三链无 Level0Nhr
 //     读点，实例数读点只由 Level1Nhr 把守）；
@@ -991,6 +996,7 @@ TEST(PatternDifferential, ChainOrderInvariants)
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherSoleNHRMultiLinkPatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherSoleMeshPatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherConcurMeshMeshPatterns);
+    INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherConcurMeshNHRPatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherParallelMeshNHRMultiJettyPatterns);
     INST_BELOW_BOTH_NHR_GATES(kAicpuAllGatherPipeLineMeshNHRPatterns);
     INST_BELOW_BOTH_NHR_GATES(kInsAllGatherParallelMesh1DNHRPciePatterns);
@@ -1039,20 +1045,21 @@ TEST(PatternDifferential, ChainOrderInvariants)
     NO_INST_CONSTRAINT(kDpuReduceScatterSequenceMeshMeshPatterns);
 }
 
-// 计数锚运行时复述：四族 56 数组（AG 15 / AR 10 / RS 18 / A2A 13，include 后实际清单
+// 计数锚运行时复述：四族 57 数组（AG 16 / AR 10 / RS 18 / A2A 13，include 后实际清单
 // 全列），N 与各 *alg_patterns.h 的 static_assert 一字不差。static_assert 已在本 TU 编译期
 // 把关，运行期复述的增量价值：①单一清单面——新增数组漏挂 static_assert 时本清单可见缺口；
 // ②条数与本文件模式遍历（PatternMatches 走注册表 patternCount）数值同源，防注册表侧
 // patternCount 与数组实体漂移时静默越界/漏读
 TEST(PatternDifferential, PatternArrayCountAnchors)
 {
-    // AG（15 数组）
+    // AG（16 数组）
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleNHRPatterns, 9);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherParallelMeshNHRPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSequenceMeshConcurNHRPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleNHRMultiLinkPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleMeshPatterns, 3);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherConcurMeshMeshPatterns, 1);
+    EXPECT_PATTERN_COUNT(kAicpuAllGatherConcurMeshNHRPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherParallelMeshNHRMultiJettyPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherPipeLineMeshNHRPatterns, 1);
     EXPECT_PATTERN_COUNT(kInsAllGatherParallelMesh1DNHRPciePatterns, 1);

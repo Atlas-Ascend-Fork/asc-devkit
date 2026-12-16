@@ -139,6 +139,7 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, local_registry_contains_all_gather_algorithms)
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleNHR"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleNHRMultiLink"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherConcurMeshMesh"), nullptr);
+    EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherConcurMeshNHR"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSequenceMeshConcurNHR"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherParallelMeshNHRMultiJetty"), nullptr);
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
@@ -214,6 +215,31 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, concurrent_executor_calculates_resources_with_h
         std::vector<u32>({1U, 1U, 1U, 13U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U}));
     ASSERT_EQ(request.channels.size(), 1U);
     EXPECT_EQ(request.channels[0].size(), 15U);
+}
+
+TEST_F(ST_ALL_GATHER_AICPU_TEST, concur_mesh_nhr_executor_calculates_resources_with_host_all_gather_param)
+{
+    constexpr u32 rankSize = 4U;
+    OpParam param = MakeAicpuParam();
+    param.DataDes.count = 513U;
+    param.algName[0] = '\0';
+    ASSERT_GT(std::snprintf(param.algName, sizeof(param.algName), "%s", "AicpuAllGatherConcurMeshNHR"), 0);
+
+    TopoInfoWithNetLayerDetails topo = MakeConcurrentTopo(rankSize);
+    AlgHierarchyInfoForAllLevel hierarchy;
+    hierarchy.infos = {{{0U, 1U, 2U, 3U}, {0U, 1U, 2U, 3U}}};
+    std::unique_ptr<InsCollAlgBase> executor =
+        CollAlgExecRegistryV2::Instance().GetAlgExec(HCCL_CMD_ALLGATHER, param.algName);
+    ASSERT_NE(executor, nullptr);
+
+    AlgResourceRequest request;
+    ASSERT_EQ(executor->CalcRes(nullptr, param, &topo, hierarchy, request), HCCL_SUCCESS);
+    // Mesh 轴与 NHR 轴均为每个 peer 一条通道，且两轴通道数相等。
+    EXPECT_EQ(request.slaveThreadNum, 4U);
+    EXPECT_EQ(request.notifyNumOnMainThread, 3U);
+    EXPECT_EQ(request.notifyNumPerThread, std::vector<u32>({1U, 1U, 2U, 2U}));
+    ASSERT_EQ(request.channels.size(), 1U);
+    EXPECT_EQ(request.channels[0].size(), 6U);
 }
 
 TEST_F(ST_ALL_GATHER_AICPU_TEST, multijetty_selector_uses_algorithm_for_uneven_mesh_clos_topology)

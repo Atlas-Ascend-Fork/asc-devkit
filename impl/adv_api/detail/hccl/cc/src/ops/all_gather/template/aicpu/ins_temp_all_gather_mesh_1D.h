@@ -40,7 +40,12 @@ public:
     HcclResult GetRes(AlgResourceRequest& resourceRequest) const override;
 
     // 设置Concurrent模板的物理通信轴，决定建链方式与对端读取接口。
-    void SetConcurrentTopo(CommTopo topo) { concurrentTopo_ = topo; }
+    // 由并发执行器调用即视为启用Concurrent模式，不再依赖algName判定。
+    void SetConcurrentTopo(CommTopo topo)
+    {
+        concurrentTopo_ = topo;
+        isConcurrent_ = true;
+    }
 
     u64 CalcScratchMultiple(BufferType inBuffType, BufferType outBuffType) override;
     u64 GetThreadNum() const override;
