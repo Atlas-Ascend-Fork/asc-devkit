@@ -40,7 +40,7 @@
 
 <img src="../../../../figures/vec_queue.png" alt="" width="920px" height="339px">
 
-```
+```cpp
 AscendC::TPipe pipe;                                // 创建全局资源管理器
 AscendC::TQue<AscendC::TPosition::VecIn, 1> queIn;  // 创建CopyIn阶段队列
 AscendC::TQue<AscendC::TPosition::VecOut, 1> queOut;// 创建CopyOut阶段队列
@@ -116,7 +116,7 @@ Cube计算流程本质上也可归纳为CopyIn、Compute、CopyOut三个阶段�
 
 如图所示：CopyIn阶段对应[SetTensorA](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorA.md)、[SetTensorB](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorB.md)、[SetBias](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetBias.md)接口；Compute阶段对应[Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md)接口；CopyOut阶段对应[GetTensorC](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md)接口。示例如下：
 
-```
+```cpp
 // 创建Matmul对象，需传入A、B、C、Bias的参数类型信息
 // 类型信息通过MatmulType定义，包括：内存逻辑位置、数据格式、数据类型
 typedef MatmulType<TPosition::GM, CubeFormat::ND, half> aType;
@@ -163,7 +163,7 @@ mm.End();
 
 示例代码如下（伪代码）：
 
-```
+```cpp
 template<typename aType, typename bType, typename cType, typename biasType>
 __aicore__ inline void MatmulLeakyKernel<aType, bType, cType, biasType>::Process()
 {

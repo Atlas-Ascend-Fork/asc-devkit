@@ -47,7 +47,7 @@
 
 实际开发时通过固定的datatype、shape及符号推导原型实现推导函数，然后再通过SetInferShape、SetInferDataType、SetInferSymbol等接口来关联对应的推导函数，样例如下。
 
-```
+```cpp
 namespace ge {
 static graphStatus InferShape(gert::InferShapeContext *context)
 {
@@ -105,7 +105,7 @@ OP_ADD(AddCustom);
 
 以AddCustom算子为例，InferDataType的实现如下所示。该样例中输出tensor的数据类型与输入tensor的数据类型相同，所以直接将任意一个输入tensor的数据类型赋给输出tensor即可。
 
-```
+```cpp
 namespace ge {
 static graphStatus InferDataType(gert::InferDataTypeContext* context)
 {
@@ -118,7 +118,7 @@ static graphStatus InferDataType(gert::InferDataTypeContext* context)
 
 如下示例则给出了更灵活的datatype推导样例，当输入的数据类型为DT\_INT4时，其输出的数据类型为DT\_INT32。
 
-```
+```cpp
 ge::graphStatus InferDataTypeForFoo(gert::InferDataTypeContext* context) {
 
     if (context->GetInputDataType(0) == DT_INT4) {
@@ -131,7 +131,7 @@ ge::graphStatus InferDataTypeForFoo(gert::InferDataTypeContext* context) {
 
 简单的shape推导逻辑可以使用Follow接口来表达，比如输出shape和输入shape相同的情况。示例如下：输出“y1”Follow输入“x1”场景，指定Follow模式为SHAPE，此时“y1”的shape将会和“x1”保持一致。
 
-```
+```cpp
 this->Input("x1")
     .ParamType(REQUIRED)
     .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
@@ -151,7 +151,7 @@ this->Output("y1")
 
 以ReShape算子为例，InferShape的实现如下所示。根据第1个输入（shape输入）的值，Reshape算子将第0个输入（x输入）的shape做变换，并输出到其第0个输出（y输出）上。Reshape的InferShape实现为：
 
-```
+```cpp
 ge::graphStatus InferShapeForReshape(InferShapeContext *context) {
 const gert::Shape *x_shape = context->GetInputShape(0);        // 获取第0个输入的shape
 const gert::Tensor *shape_tensor = context->GetInputTensor(1); // 获取第1个输入的tensor
@@ -191,7 +191,7 @@ InferShapeContext public继承自ExtendedKernelContext，因此ExtendedKernelCon
 
 给定一维Tensor x，找到其中不重复的元素，返回去重后的Tensor y，输出idx与输入x大小相同，保存x每个元素在y中的索引。
 
-```
+```text
 # tensor 'x' is [1, 1, 2, 4, 4, 4, 7, 8, 8]               x shape[9]
 y, idx = unique(x)
 y ==> [1, 2, 4, 7, 8]                                      y shape[5] 
@@ -204,7 +204,7 @@ idx ==> [0, 0, 1, 2, 2, 2, 3, 4, 4]                        idx shape[9]
 
 这种场景下，开发者需要自行实现InferShapeRange函数，来推导输出Shape的范围。下面以unique算子为例子，介绍InferShapeRange函数的实现方法。
 
-```
+```cpp
 ge::graphStatus UniqueInferShapeRangeFunc(gert::InferShapeRangeContext *context) {
   // 取输入的shape range
   auto x_shape_range = context->GetInputShapeRange(0U);
@@ -302,7 +302,7 @@ static graphStatus InferSymbolForConcatAxis1(gert::InferSymbolContext *context)
 
 在InferShape、Tiling时，可以通过context实例获取算子IR属性值，所谓IR属性，是指在IR注册时定义的属性，以TransData算子为例：
 
-```
+```cpp
 namespace ops {
 class TransData : public OpDef {
 public:
@@ -330,7 +330,7 @@ OP_ADD(TransData);
 
 其原型定义中声明了src\_format、dst\_format、group三个属性，可以通过如下方式获取算子属性：
 
-```
+```cpp
 ge::graphStatus ExampleGetTransDataAttr(TilingContext *context) {
   // 获取所有属性
   const RuntimeAttrs *attrs = context->GetAttrs();
@@ -347,7 +347,7 @@ ge::graphStatus ExampleGetTransDataAttr(TilingContext *context) {
 
 通过index而不是字符串name来索引输入输出，对于带有OPTIONAL、DYNAMIC类型输入的算子，可能出现实例化后，单纯通过index无法索引到具体输入的问题，以DynamicRNNV3算子为例：
 
-```
+```cpp
 namespace ops {
 class DynamicRNNV3 : public OpDef {
 public:
@@ -396,7 +396,7 @@ OP_ADD(DynamicRNNV3);
 
 由于DynamicRNNV3算子有连续的多个optional输入，这导致init\_h及其后面的输入的实例化后index都是不确定的，对于这种类型的算子，可以通过GetOptionalInputShape传入原型对应的index来获取对应的输入shape等数据，以InferShape为例：
 
-```
+```cpp
 ge::graphStatus InferShapeForDynamicRNNV3(InferShapeContext *context) {
   // 对于前两个输入，不受到optional或dynamic的影响，可以按照常规方法获取输入shape
   auto x_shape = context->GetInputShape(0);
@@ -425,7 +425,7 @@ ge::graphStatus InferShapeForDynamicRNNV3(InferShapeContext *context) {
 
 对于dynamic类型的输入，实例化后的输入可能是一到多个，对于此类输入，获取方式为：
 
-```
+```cpp
 // ir_index：此输入在原型定义中的index，从0开始计数
 // relative_index：该输入实例化后的相对index，从0开始计数，例如某个DYNAMIC_INPUT实例化了3个，要取第二个，那么relative_index = 1
 auto shape = context->GetDynamicInputShape(ir_index, relative_index);
@@ -437,7 +437,7 @@ auto shape = context->GetDynamicInputShape(ir_index, relative_index);
 
 一般来说，具备输入shape后，算子可以通过InferShape推导出输出shape。然而部分算子在InferShape时，需要依赖某个输入的具体值才可以进行，这类算子被称为“数据依赖算子”，对应的输入被称为“数据依赖输入”。以Reshape算子为例，其依据shape输入的描述，对输入的shape做调整，因此Reshape算子依赖shape输入的值。这类算子需要在原型定义时通过ValueDepend接口声明对应的输入为数据依赖输入。
 
-```
+```cpp
 namespace ops {
 class Reshape : public OpDef {
 public:
@@ -457,7 +457,7 @@ OP_ADD(Reshape);
 
 根据第1个输入（shape输入）的值，Reshape算子将第0个输入（x输入）的shape做变换，并输出到其第0个输出（y输出）上。Reshape的InferShape实现为：
 
-```
+```cpp
 // shape变换具体实现
 template<typename T>
 ge::graphStatus ReshapeInferShapeImpl(const T *reshape_dims, const gert::Shape &x_shape, gert::Shape &output_shape, int32_t reshape_rank) {

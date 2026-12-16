@@ -15,7 +15,7 @@
 
     以默认安装场景为例，单算子调用的头文件和动态库所在的目录结构如下所示：
 
-    ```
+    ```text
     ├── opp    //算子库目录
     │   ├── vendors     //自定义算子所在目录
     │       ├── config.ini
@@ -175,7 +175,7 @@ aclnnFinalize();
 
 -   在头文件的搜索路径include\_directories中增加单算子调用的头文件目录。以下样例仅为参考，请根据头文件的实际目录位置进行设置。
 
-    ```
+    ```cmake
     target_include_directories(execute_add_op PRIVATE
         $ENV{ASCEND_HOME_PATH}/include
         $ENV{ASCEND_OPP_PATH}/vendors/$ENV{VENDOR_NAME}/op_api/include
@@ -184,7 +184,7 @@ aclnnFinalize();
 
 -   链接cust\_opapi库。
 
-    ```
+    ```cmake
     target_link_libraries(execute_add_op PRIVATE
         cust_opapi
         nnopbase
@@ -194,7 +194,7 @@ aclnnFinalize();
 
 -   在库文件的搜索路径link\_directories中增加libcust\_opapi.so所在目录。以下样例仅为参考，请根据库文件的实际目录位置进行设置。
 
-    ```
+    ```cmake
     target_link_directories(execute_add_op PRIVATE
         $ENV{ASCEND_HOME_PATH}/lib64
         $ENV{ASCEND_OPP_PATH}/vendors/$ENV{VENDOR_NAME}/op_api/lib
@@ -219,7 +219,7 @@ aclnnFinalize();
 2.  编译样例工程，生成单算子验证可执行文件。
     1.  切换到样例工程根目录，然后在样例工程根目录下执行如下命令创建目录用于存放编译文件，例如`build`。
 
-        ```
+        ```bash
         mkdir -p build
         ```
 
@@ -227,14 +227,14 @@ aclnnFinalize();
 
         命令示例如下所示：
 
-        ```
+        ```bash
         cd build
         cmake ../ -DCMAKE_SKIP_RPATH=TRUE
         ```
 
     3.  执行如下命令，生成可执行文件。
 
-        ```
+        ```bash
         make
         ```
 
@@ -242,7 +242,7 @@ aclnnFinalize();
 
 3.  在运行环境中配置运行依赖，并执行`execute_add_op`文件：
 
-        ```
+        ```bash
         # 以下路径仅为示例，请替换为实际生成的可执行文件路径
         ./build/execute_add_op
         ```
@@ -277,19 +277,19 @@ export LD_LIBRARY_PATH=${ASCEND_OPP_PATH}/vendors/${VENDOR_NAME}/op_api/lib/:${L
 
 -   可选输入的命名增加Optional后缀。如下样例中，x是可选输入。
 
-    ```
+    ```cpp
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *xOptional, ..., aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
 -   输入输出同名、使用同一个Tensor承载的情况下，生成的aclnn接口中只保留input参数，同时去掉input的const修饰，并以Ref作为后缀。如下样例中，原型定义input、output都定义为x，xRef既作为输入，又作为输出。
 
-    ```
+    ```cpp
     aclnnStatus aclnnXxxGetWorkspaceSize(aclTensor *xRef, ..., uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
 -   如果仅有一个输出，输出参数命名为out；如果存在多个输出，每个输出后面都以Out作为后缀。
 
-    ```
+    ```cpp
     // 仅有一个输出
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *src, ..., aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
     // 存在多个输出
@@ -298,19 +298,19 @@ export LD_LIBRARY_PATH=${ASCEND_OPP_PATH}/vendors/${VENDOR_NAME}/op_api/lib/:${L
 
 -   如果算子包含属性，则属性参数的位置介于输入和输出之间。如下示例中，x是算子输入，negativeSlope是算子属性，out是算子输出。
 
-    ```
+    ```cpp
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *x, double negativeSlope, aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
 当算子原型注册时使用ValueDepend接口标识输入为数据依赖输入时，会额外生成一个API，该API支持值依赖场景输入数据为空的一阶段计算。
 
-```
+```cpp
 aclnnStatus aclnnXxxTensorGetWorkspaceSize(const aclTensor *src, ..., aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
 ```
 
 **在aclnn_Xxx_TensorGetWorkspaceSize**中，**aclnn_Xxx_GetWorkspaceSize**参数的数据类型（aclIntArray、aclFloatArray和aclBoolArray）将被转换为aclTensor数据类型，其他输入输出参数生成规则与**aclnn_Xxx_GetWorkspaceSize**一致。如下示例中，x0、x1、x2是算子声明为数据依赖的输入，数据类型分别为DT\_INT64、DT\_BOOL、DT\_FLOAT，out是算子输出。
 
-```
+```cpp
 aclnnStatus aclnnXxxGetWorkspaceSize(const aclIntArray *x0, const aclBoolArray *x1, const aclFloatArray *x2, aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
 aclnnStatus aclnnXxxTensorGetWorkspaceSize(const aclTensor *x0, const aclTensor *x1, const aclTensor *x2, aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
 ```

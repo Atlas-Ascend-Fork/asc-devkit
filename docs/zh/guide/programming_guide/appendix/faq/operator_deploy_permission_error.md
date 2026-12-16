@@ -4,7 +4,7 @@
 
 部署自定义算子包时，出现如下报错信息：
 
-```
+```text
 [WARNING] The directory /usr/local/Ascend/cann/opp does not have sufficient permissions. Please check and modify the folder permissions (e.g., using chmod), or use the --install-path option to specify an installation path and source the generated set_env.bash.
 ...
 [ERROR] create /usr/local/Ascend/cann/opp/vendors/customize/framework failed
@@ -22,7 +22,7 @@
 
 -   方法一（推荐）：使用--install-path参数指定用户自有且权限受控的安装目录（参考[指定目录安装](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#custom-install-path)）。部署用户需要对指定的安装路径有读、写和执行权限。安装后执行生成的`set_env.bash`脚本，由该脚本配置算子运行时查找路径。
 
-    ```
+    ```bash
     ./custom_opp_<target os>_<target architecture>.run --install-path=<path>
     source <path>/vendors/<vendor_name>/bin/set_env.bash
     ```

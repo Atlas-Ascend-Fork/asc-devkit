@@ -9,7 +9,7 @@
 
     示例：安装3.16.0版本的CMake（x86\_64架构）。
 
-    ```
+    ```bash
     mkdir -p cmake-3.16 && wget -qO- "https://cmake.org/files/v3.16/cmake-3.16.0-Linux-x86_64.tar.gz" | tar --strip-components=1 -xz -C cmake-3.16
     export PATH=`pwd`/cmake-3.16/bin:$PATH
     ```

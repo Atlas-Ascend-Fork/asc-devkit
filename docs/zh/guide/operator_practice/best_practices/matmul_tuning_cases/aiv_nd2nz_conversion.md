@@ -67,7 +67,7 @@
 
 1.  创建Matmul对象时，定义内轴非256字节对齐的B矩阵的Format为NZ格式。
 
-    ```
+    ```cpp
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, ATYPE, true>;
     // 使用CubeFormat::NZ定义矩阵B的类型信息
     using B_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, AscendC::TPosition::GM, CubeFormat::NZ, BType, true>;
@@ -78,7 +78,7 @@
 
 2.  利用Vector计算单元实现ND2NZ格式转换。如下代码中MatrixBtoNZ为将B矩阵的ND格式转换为NZ格式的函数，该函数的具体实现请参考完整样例代码。
 
-    ```
+    ```cpp
     // Vector ND2NZ
     if ASCEND_IS_AIV {
         pipe->InitBuffer(ubBuf, TOTAL_UB_SIZE);
@@ -96,7 +96,7 @@
 
 3.  设置左矩阵A、右矩阵B、Bias，完成矩阵乘操作。
 
-    ```
+    ```cpp
     matmulObj.SetTail(tailM, tailN, shapes.k);
     matmulObj.SetTensorA(aGlobal, false);
     matmulObj.SetTensorB(bGlobal, false);

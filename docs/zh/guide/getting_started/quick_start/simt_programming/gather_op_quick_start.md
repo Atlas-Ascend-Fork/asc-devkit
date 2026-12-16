@@ -8,7 +8,7 @@
 
     Gather算子的数学表达式为：
 
-    ```
+    ```text
     output[i] = input[index[i]]
     ```
 

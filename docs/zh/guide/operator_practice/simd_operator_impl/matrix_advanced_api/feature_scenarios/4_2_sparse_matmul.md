@@ -19,7 +19,7 @@
 
     在Host侧，[获取Tiling](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/GetTiling.md)前需要通过[SetSparse](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetSparse.md)接口设置Sparse Matmul场景。
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform); 
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_INT8); 
@@ -37,7 +37,7 @@
 
     在核函数（Kernel）侧创建Matmul对象时，通过[MatmulType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md)定义A、C、Bias的参数类型信息，包括：内存逻辑位置、数据格式、数据类型。通过[SparseMatmulType](#zh-cn_topic_0000002298767897_table3658657131020)类型定义B矩阵的参数类型，包括：B矩阵的内存逻辑位置、索引矩阵的内存逻辑位置、数据格式、数据类型等。
 
-    ```
+    ```cpp
     #include "lib/matmul_intf.h"
     
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, ATYPE, false>;
@@ -52,7 +52,7 @@
 
     通过[SetSparseIndex](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetSparseIndex.md)接口传入稠密化过程中生成的索引矩阵。
 
-    ```
+    ```cpp
     mm.SetTensorA(gm_a);    // 设置左矩阵A
     mm.SetTensorB(gm_b);    // 设置右矩阵B
     mm.SetSparseIndex(gm_index); // 传入稠密化过程中生成的索引矩阵
@@ -63,7 +63,7 @@
 
     在核函数（Kernel）侧，基于[步骤4](#zh-cn_topic_0000002298767897_li52321325141410)加载的索引矩阵，完成矩阵乘操作。Matmul API内部完成对A矩阵的稠密化，即根据索引矩阵从A矩阵的每4个元素中，选择2个对应位置元素参与计算。
 
-    ```
+    ```cpp
     // 调用Iterate和GetTensorC或IterateAll接口完成矩阵乘计算
     while (mm.Iterate()) {   
         mm.GetTensorC(gm_c); 

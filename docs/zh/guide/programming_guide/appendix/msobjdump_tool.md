@@ -45,13 +45,13 @@
 2.  设置环境变量。
     -   root用户安装Ascend-cann-toolkit包时
 
-        ```
+        ```bash
         source /usr/local/Ascend/cann/set_env.sh
         ```
 
     -   非root用户安装Ascend-cann-toolkit包时
 
-        ```
+        ```bash
         source ${HOME}/Ascend/cann/set_env.sh
         ```
 
@@ -59,7 +59,7 @@
 
     执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
 
-    ```
+    ```bash
     msobjdump -h
     ```
 
@@ -67,7 +67,7 @@
 
 -   **解析ELF文件的命令**
 
-    ```
+    ```bash
     msobjdump --dump-elf <elf_file> [--verbose]
     ```
 
@@ -80,7 +80,7 @@
 
 -   **解压ELF文件的命令**
 
-    ```
+    ```bash
     msobjdump --extract-elf <elf_file> [--out-dir <out_path>]
     ```
 
@@ -93,7 +93,7 @@
 
 -   **获取ELF文件列表的命令**
 
-    ```
+    ```bash
     msobjdump --list-elf <elf_file>
     ```
 
@@ -105,7 +105,7 @@
 
 -   **反汇编AI Core指令的命令**
 
-    ```
+    ```bash
     msobjdump --sass <input_file> [--lineinfo] [--source]
     ```
 
@@ -200,13 +200,13 @@
 
     -   简单打印
 
-        ```
+        ```bash
         msobjdump --dump-elf ${build_dir}/demo
         ```
 
         执行上述命令，终端打印基础device信息，输出节选如下：
 
-        ```
+        ```text
         .ascend.meta META INFO
         RUNTIME_IMPLICIT_INFO: L2Cache Hint Flag (3)
         RUNTIME_IMPLICIT_INFO: Hardware Sync Flag (2)
@@ -224,13 +224,13 @@
 
     -   全量打印
 
-        ```
+        ```bash
         msobjdump --dump-elf ${build_dir}/demo --verbose
         ```
 
         执行上述命令，除基础device信息外，还会打印提取出的device文件对应的ELF详细信息，示例如下：
 
-        ```
+        ```text
         ====== [elf header infos] ======
         ELF Header:
           Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
@@ -278,19 +278,19 @@
 
 -   **获取核函数（Kernel）直调工程产物中的device文件列表**
 
-    ```
+    ```bash
     msobjdump --list-elf ${build_dir}/demo
     ```
 
     执行上述命令，终端会打印可提取的device文件名，屏显信息形如：
 
-    ```
+    ```text
     ELF file    0: demo.aicore.o
     ```
 
 -   **解压核函数（Kernel）直调工程产物中的device文件并落盘**
 
-    ```
+    ```bash
     msobjdump --extract-elf ${build_dir}/demo
     ```
 

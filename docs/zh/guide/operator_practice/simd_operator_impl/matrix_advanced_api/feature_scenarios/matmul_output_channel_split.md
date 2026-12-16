@@ -26,7 +26,7 @@
 
 完整的算子样例请参考[matmul\_channelsplit算子样例](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_channelsplit_output)。
 
-```
+```cpp
 // 指定获取和修改的MatmulConfig模板
 constexpr static MatmulConfigMode configMode = MatmulConfigMode::CONFIG_NORM;
 // 修改模板参数isEnableChannelSplit=true，开启该MatmulConfig模板的ChannelSplit功能

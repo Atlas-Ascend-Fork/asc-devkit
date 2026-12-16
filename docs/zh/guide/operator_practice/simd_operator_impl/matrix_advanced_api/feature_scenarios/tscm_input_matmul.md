@@ -16,7 +16,7 @@ TSCM表示L1 Buffer空间对应的逻辑内存，L1 Buffer相关内容见[存储
 
 完整的算子样例请参考[自定义数据来源为GM的TSCM输入的Matmul算子样例](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_tscm)。
 
-```
+```cpp
 TQue<TPosition::A1, 1> scm; // 队列逻辑位置A1，队列深度为1
 pipe->InitBuffer(scm, 1, tiling.M * tiling.Ka * sizeof(A_T)); 
 // A_TYPE的TPosition为TSCM， B_TYPE的TPosition为GM

@@ -24,7 +24,7 @@
 
 相比于正确示例增加了L0C Buffer（CO1）-\>workspace、workspace-\>UB的搬运过程和量化的vector计算。
 
-```
+```cpp
 ...
 // 该样例仅做示例说明，非完整代码，省略了部分同步控制代码
 public:
@@ -188,7 +188,7 @@ private:
 
 该算子对矩阵乘的结果进行量化计算时，可将量化参数搬运到FB\(Fixpipe Buffer\)上，调用一次Fixpipe接口实现矩阵乘结果的量化计算。
 
-```
+```cpp
 ...
 public:
     __aicore__ inline KernelSample()

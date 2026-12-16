@@ -4,7 +4,7 @@
 
 - 异构编译场景，开发者使用命令行或者编写Cmake文件进行编译的情况，需要手动修改NPU架构版本号或者AI处理器型号。以修改NPU架构版本号为例，更改编译命令行或编译工程CMakeLists.txt文件中的--npu-arch配置，示例如下：
 
-    ```
+    ```cmake
     ...
     
     target_compile_options(demo PRIVATE
@@ -19,7 +19,7 @@
 
     通过该接口注册AI处理器型号的样例如下，ascendxxx应填写构建目标标识，可参考[产品形态说明](https://www.hiascend.com/document/detail/zh/AscendFAQ/ProduTech/productform/hardwaredesc_0001.html)中的soc_series。
 
-    ```
+    ```cpp
     ...
     
     namespace ops {

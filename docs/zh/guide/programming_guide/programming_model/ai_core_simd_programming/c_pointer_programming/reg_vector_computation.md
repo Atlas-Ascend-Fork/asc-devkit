@@ -247,7 +247,7 @@ for(uint16_t i = 0;i < extent1; i++){
 
 `vector_load_unalign`用于实现从UB非对齐地址连续搬入到矢量数据寄存器的临时缓存，首先通过`asc_loadunalign_pre`初始化，将包含非对齐的数据载入`vector_load_unalign`，然后调用`asc_loadunalign`搬运数据。具体的使用流程可以参考后续[特性描述](#section_part4)章节中对非对齐搬运的描述。
 
-```
+```cpp
 // Allocate load unalign register
 vector_load_unalign ureg0;
 

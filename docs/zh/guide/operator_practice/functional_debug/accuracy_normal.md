@@ -22,7 +22,7 @@
 
     【反例】
 
-    ```
+    ```cpp
     // 存在多核同步逻辑的代码中NumBlocks大于CoreNum
     // 比如在Tiling计算中没有做该校验
     FlashAttentionScoreApiTiling(tilingData);
@@ -33,7 +33,7 @@
 
     【正例】
 
-    ```
+    ```cpp
     FlashAttentionScoreApiTiling(tilingData);
     FlashAttentionScoreGetTensorSize(tilingData);
     // 在核函数（Kernel）中有使用多核同步指令时，Host设置NumBlocks需要保证不大于CoreNum
@@ -47,7 +47,7 @@
 
 比如如下样例的分配方案：数据整体长度TOTAL\_LENGTH为8 \* 2048个元素，平均分配到8个核上运行，每个核上处理的数据大小BLOCK\_LENGTH为2048。x + BLOCK\_LENGTH \* GetBlockIdx\(\)即为单核处理程序中输入x在Global Memory上的内存偏移地址，获取偏移地址后，使用GlobalTensor类的SetGlobalBuffer接口设定该核上Global Memory的起始地址以及长度。具体示意图请参考[图1](#fig398721711313)。
 
-```
+```cpp
 xGm.SetGlobalBuffer((__gm__ half*)x + BLOCK_LENGTH * GetBlockIdx(), BLOCK_LENGTH);
 ```
 
@@ -61,7 +61,7 @@ xGm.SetGlobalBuffer((__gm__ half*)x + BLOCK_LENGTH * GetBlockIdx(), BLOCK_LENGTH
 
     **【正确示例】**
 
-    ```
+    ```cpp
     // dst = src0 + src1，src0、src1、dst均为bfloat16类型，tmp0、tmp1、tmp2均为float类型
     ...
     Cast(tmp0Tensor, src0Tensor, RoundMode::CAST_NONE, computeSize);
@@ -77,7 +77,7 @@ xGm.SetGlobalBuffer((__gm__ half*)x + BLOCK_LENGTH * GetBlockIdx(), BLOCK_LENGTH
 
 禁止修改核函数（Kernel）参数，不能对函数参数重新进行赋值和修改。例如：**FlashAttentionKernel**函数定义如下，其参数query、key、tilingData等为指针类型，该指针本身禁止修改。对于算子输入参数，指针指向的内容不可以修改；作为一个例外，算子输出参数，指针指向的内容可以进行修改。特别要强调一下，为了实现静态编译，无论是对tilingData指针本身，还是对tilingData指针指向的内容均禁止修改。
 
-```
+```cpp
 __aicore__ __global__ void FlashAttentionKernel(__gm__ uint8_t* query, __gm__ uint8_t* key, ..., __gm__ uint8_t* attention,..., __gm__ uint8_t* tilingData) {
     ......
 }
@@ -85,7 +85,7 @@ __aicore__ __global__ void FlashAttentionKernel(__gm__ uint8_t* query, __gm__ ui
 
 【反例】
 
-```
+```cpp
 // 对核函数（Kernel）参数重新赋值、对TilingData内容进行修改是不允许的，以下是错误示例
 query = tmpQueryPtr;
 key = tmpKeyPtr;
@@ -95,7 +95,7 @@ tilingData[0] = 2;
 
 【正例】
 
-```
+```cpp
 // 输入参数仅进行读操作
 inputQueryGMTensor.SetGlobalBuffer(query);
 

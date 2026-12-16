@@ -26,7 +26,7 @@
 
 完整的算子样例请参考[开启Partial Output功能的算子样例](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_partial_output)。
 
-```
+```cpp
 // 配置MDL模板，开启Partial Output
 constexpr static MatmulConfigMode configMode = MatmulConfigMode::CONFIG_MDL;
 constexpr static MatmulFuncParams funcParams = {

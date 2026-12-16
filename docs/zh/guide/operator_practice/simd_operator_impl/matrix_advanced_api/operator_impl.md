@@ -11,7 +11,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 
 1.  **创建Tiling对象**。
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
     matmul_tiling::MultiCoreMatmulTiling tilingApi(*ascendcPlatform);
     ```
@@ -20,7 +20,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 
 2.  **设置参与Matmul运算的核数，A、B的内存逻辑位置、格式和数据类型。**
 
-    ```
+    ```cpp
     tilingApi.SetDim(ascendcPlatform->GetCoreNumAic());  
     tilingApi.SetAType(AscendC::TPosition::GM, CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16, false);
     tilingApi.SetBType(AscendC::TPosition::GM, CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16, false);
@@ -29,7 +29,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 
 3.  **设置矩阵shape信息。**
 
-    ```
+    ```cpp
     tilingApi.SetOrgShape(M, N, K); // 设置原始完整的形状M、N、K
     tilingApi.SetShape(M, N, K);
     ```
@@ -38,13 +38,13 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 
     设置Matmul计算时可用的L1 Buffer/L0C Buffer/Unified Buffer（UB）空间大小，-1表示AI处理器对应Buffer的大小。
 
-    ```
+    ```cpp
     tilingApi.SetBufferSpace(-1, -1, -1);
     ```
 
 5.  **获取Tiling参数。**
 
-    ```
+    ```cpp
     int64_t res = tilingApi.GetTiling(tilingData);
     if (res == -1) {
         std::cout << "gen tiling failed" << std::endl;
@@ -53,7 +53,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 
 6.  Tiling参数的序列化保存等其他操作。
 
-    ```
+    ```cpp
     uint32_t tcubeTilingSize = tilingData.GetDataSize();
     tilingData.SaveToBuffer(tilingBuf, tcubeTilingSize);
     ```
@@ -67,7 +67,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
     -   纯Cube模式（只有矩阵计算）场景下，建议在代码中定义ASCENDC\_CUBE\_ONLY宏，避免额外的性能开销。本节内容以纯Cube模式举例。
     -   默认为MIX模式（包含矩阵计算和矢量计算），该场景下通常不定义ASCENDC\_CUBE\_ONLY宏，如果在程序中使用了ASCENDC\_CUBE\_ONLY宏，则必须使用ASCEND\_IS\_AIC宏和ASCEND\_IS\_AIV宏将Cube计算和Vector计算隔离开，更多内容请参考[融合算子编程](../fusion_operator_programming/fusion_operator_programming.md)。
 
-    ```
+    ```cpp
     typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType; 
     typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType; 
     typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> cType; 
@@ -78,7 +78,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 
 2.  **初始化操作。**
 
-    ```
+    ```cpp
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // 初始化
     ```
 
@@ -87,7 +87,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
     >
     > 在host侧Tiling实现时，设置总的workspace的数值大小（包含用户workspace和系统workspace），workspace空间由框架来申请并管理。系统workspace的空间大小通过[GetLibApiWorkSpaceSize](../../../../api/Utils-API/platform_info/PlatformAscendC/GetLibApiWorkSpaceSize.md)获取。
     >
-    > ```
+    > ```cpp
     > size_t userWorkspaceSize = 0;
     > size_t systemWorkspaceSize = static_cast<size_t>(ascendcPlatform.GetLibApiWorkSpaceSize());
     > size_t workspaceSize = userWorkspaceSize + systemWorkspaceSize;
@@ -98,7 +98,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 
     多核场景下，需要根据数据切分方向为每个核设置对应的矩阵起始地址。本样例中沿M轴切分A矩阵和C矩阵：每个核读取A矩阵中`singleCoreM`行数据，B矩阵不切分，由所有核共同读取完整B矩阵。`SetOrgShape`需要在`SetTensorA`、`SetTensorB`之前调用。
 
-    ```
+    ```cpp
     mm.SetOrgShape(tiling.M, tiling.N, tiling.Ka, tiling.Kb);
     mm.SetTensorA(aGlobal[GetBlockIdx() * tiling.singleCoreM * tiling.Ka], false);
     mm.SetTensorB(bGlobal[0], false);
@@ -109,7 +109,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 4.  **完成矩阵乘操作。**
     -   调用Iterate完成单次迭代计算，叠加while循环完成当前核负责的数据计算。C矩阵按`[M, N]`连续存放，当前核的写回起始偏移为`GetBlockIdx() * tiling.singleCoreM * tiling.N`。Iterate方式可以自行控制迭代次数，使用方式比较灵活。
 
-        ```
+        ```cpp
         while (mm.Iterate()) {
             mm.GetTensorC(cGlobal[GetBlockIdx() * tiling.singleCoreM * tiling.N]);
         }
@@ -117,13 +117,13 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 
     -   调用IterateAll完成当前核负责的全部数据计算并写回C矩阵。IterateAll方式无需循环迭代，使用比较简单。本节样例代码中调用IterateAll实现矩阵乘。
 
-        ```
+        ```cpp
         mm.IterateAll(cGlobal[GetBlockIdx() * tiling.singleCoreM * tiling.N]);
         ```
 
 5.  **结束矩阵乘操作。**
 
-    ```
+    ```cpp
     mm.End();
     ```
 
@@ -165,7 +165,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 
 创建Matmul对象时需要传入A、B、C的参数类型信息，类型信息通过MatmulType来定义，包括：内存逻辑位置、数据格式、数据类型。示例如下：
 
-```
+```cpp
 typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType; 
 typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType; 
 typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> cType; 

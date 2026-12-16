@@ -40,7 +40,7 @@
 
     调用SetAType接口，设置A矩阵的数据格式为CubeFormat::VECTOR，其它Tiling实现与[基础场景](../operator_impl.md)相同。
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
     // 设置A矩阵的格式为CubeFormat::VECTOR
@@ -57,7 +57,7 @@
 
     相较于[基础场景](../operator_impl.md#zh-cn_topic_0000001622514006_li1032116474330)，GEMV场景在创建Matmul对象时，设置模板参数A\_TYPE的数据格式为CubeFormat::VECTOR。
 
-    ```
+    ```cpp
     #include "lib/matmul_intf.h"
     
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::VECTOR, half>; 

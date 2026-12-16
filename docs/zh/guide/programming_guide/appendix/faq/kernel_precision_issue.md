@@ -18,7 +18,7 @@ Ascend C提供孪生调试的功能，通过CPU域的功能验证、gdb单步调
 
     观察打屏日志中是否有报错信息，可搜索关键词"failed"。比如，下图的报错示例指示，错误出现在代码中调用LeakyRelu接口的地方。
 
-    ```
+    ```cpp
     leakyrelu_custom_cpu: /usr/local/Ascend/cann/x86_64-linux/asc/include/basic_api/kernel_operator_vec_binary_scalar_intf.h:447: void AscendC::LeakyRelu(const AscendC::LocalTensor<T>&, const AscendC::LocalTensor<T>&, const T&, const int32_t&) [with T = float16::Fp16T; int32_t = int]: Assertion `false && "check vlrelu instr failed"' failed
     ```
 
@@ -27,31 +27,31 @@ Ascend C提供孪生调试的功能，通过CPU域的功能验证、gdb单步调
 2.  gdb调试。下面的样例展示了拉起leakyrelu算子CPU侧运行程序的样例，该样例程序会直接抛出异常，直接gdb运行，查看调用栈信息分析定位即可。其他场景下您可以使用gdb打断点等基本操作进行调试。使用gdb调试Ascend C程序的详细内容请参考[CPU域孪生调试](../../debug_and_tuning/functional_debug/cpu_twin_debug.md)。
     1.  使用gdb拉起待调试程序，进入gdb界面进行debug。
 
-        ```
+        ```bash
         gdb leakyrelu_custom_cpu
         ```
 
     2.  单独调试一个子进程。
 
-        ```
+        ```text
         (gdb) set follow-fork-mode child
         ```
 
     3.  运行程序。
 
-        ```
+        ```text
         (gdb) r
         ```
 
     4.  通过bt查看程序调用栈。
 
-        ```
+        ```text
         (gdb) bt
         ```
 
     5.  查看具体层的堆栈信息，打印具体变量的值。本示例中，打印了tileLength为1024，该程序中表示需要处理1024个half类型的数，大小为1024\*sizeof\(half\)=2048字节；输入Tensor xLocal的值，其中dataLen表示LocalTensor的size大小为1024字节，只能计算1024字节的数据。可以看出两者的长度不匹配，由此可以定位问题。
 
-        ```
+        ```text
         (gdb) f 5
         #5  0x000055555555d364 in KernelLeakyRelu::Compute (this=0x7fffffffd7d0, progress=0) at /root/AscendC_DemoCode-master/precision-error/vector/leakyrelu_custom.cpp:59
         59              LeakyRelu(yLocal, xLocal, scalar, tileLength);
@@ -63,14 +63,14 @@ Ascend C提供孪生调试的功能，通过CPU域的功能验证、gdb单步调
 
 3.  printf打印。在合适的位置增加变量打印。样例代码如下：
 
-    ```
+    ```cpp
     printf("xLocal size: %d\n", xLocal.GetSize());
     printf("tileLength: %d\n", tileLength);
     ```
 
     可以看到有如下打屏日志输出，打印了tileLength为1024，该程序中表示需要处理1024个half类型的数；输入Tensor xLocal的size大小，为512，表示只能计算512个half类型的数。可以看出两者的长度不匹配，由此可以定位问题。
 
-    ```
+    ```text
     xLocal size: 512
     tileLength: 1024
     ```

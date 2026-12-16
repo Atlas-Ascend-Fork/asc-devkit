@@ -51,7 +51,7 @@ Cube编程范式把算子的实现流程分为5个基本任务：CopyIn，Split�
 
 下文将以Matmul算子为例对上述步骤进行详细介绍，Matmul算子的代码框架如下。
 
-```
+```cpp
 #include "kernel_operator.h"
 
 // 根据编程范式实现算子类
@@ -126,7 +126,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 
     Matmul算子完成矩阵乘操作，其数学表达式如下，形状为\[m, k\]的矩阵a和形状为\[k, n\]的矩阵b相乘，得到形状为\[m, n\]的矩阵c。为了方便，令m=k=n=32。
 
-    ```
+    ```text
     c = a * b
     ```
 
@@ -247,7 +247,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 
     本样例中，函数名为matmul\_custom（核函数（Kernel）名称可自定义）；根据[算子分析](#zh-cn_topic_0000002135641293_section11569817102912)中对算子输入输出的分析，确定有3个参数a，b，c，其中a，b都为输入内存，c为输出内存。根据[核函数（Kernel）](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md)中核函数（Kernel）的规则介绍，函数原型定义如下所示：使用\_\_global\_\_函数类型限定符来标识它是一个核函数（Kernel），可以被<<<\>\>\>调用；使用\_\_aicore\_\_函数类型限定符来标识该核函数（Kernel）在设备端aicore上执行。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
     {
     }
@@ -257,7 +257,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 
     算子类的Init函数，完成内存初始化相关工作，Process函数完成算子实现的核心逻辑，具体介绍参见[算子类实现](#zh-cn_topic_0000002135641293_section1882915463510)。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
     {
         KernelMatmul op;
@@ -268,7 +268,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 
 3.  对核函数（Kernel）进行封装，得到matmul\_custom\_do函数，便于主程序调用。\#ifndef ASCENDC\_CPU\_DEBUG表示该封装函数仅在编译运行NPU侧的算子时会用到，编译运行CPU侧的算子时，可以直接调用matmul\_custom函数。根据[核函数（Kernel）定义和调用](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220)章节，调用核函数（Kernel）时，除了需要传入参数a，b，c，还需要传入numBlocks（核函数（Kernel）执行的核数）、动态Unified Buffer（UB）大小（无动态UB需求时设置为0）、stream（应用程序中维护异步操作执行顺序的stream）来规定核函数（Kernel）的执行配置。
 
-    ```
+    ```cpp
     #ifndef ASCENDC_CPU_DEBUG
     // call of kernel function
     void matmul_custom_do(uint32_t numBlocks, uint32_t dynUBufSize, void* stream, uint8_t* a, uint8_t* b, uint8_t* c)
@@ -284,7 +284,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 
 算子类中主要包含对外开放的初始化Init函数和核心处理函数Process以及一些实现中会用到的私有成员。KernelMatmul算子类的定义如下：
 
-```
+```cpp
 class KernelMatmul {
 public:
     __aicore__ inline KernelMatmul(){}
@@ -332,7 +332,7 @@ private:
 
 构造函数中对私有成员变量进行初始化，具体代码如下：
 
-```
+```cpp
 __aicore__ inline KernelMatmul()
 {
     aSize = m * k;
@@ -364,7 +364,7 @@ Init函数主要完成以下内容：
 
     以设置输入a在Global Memory上的内存偏移地址为例：
 
-    ```
+    ```cpp
     aGM.SetGlobalBuffer((__gm__ half*)a);
     ```
 
@@ -374,7 +374,7 @@ Init函数主要完成以下内容：
 
     比如，为输入数据队列inQueueB2分配内存，可以通过如下代码段实现：
 
-    ```
+    ```cpp
     pipe.InitBuffer(inQueueB2, 2, bSize * sizeof(half) / 2);
     ```
 
@@ -382,7 +382,7 @@ Init函数主要完成以下内容：
 
 具体的初始化函数代码如下：
 
-```
+```cpp
 __aicore__ inline void Init(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
 {
     aGM.SetGlobalBuffer((__gm__ half*)a);
@@ -401,7 +401,7 @@ __aicore__ inline void Init(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t
 
 基于矩阵编程范式，将核函数（Kernel）的实现分为5个基本阶段：CopyIn，Split，Compute，Aggregate，CopyOut。Split，Compute，Aggregate阶段需要区分a、b矩阵。Process函数中通过如下方式调用这几个函数。
 
-```
+```cpp
 __aicore__ inline void Process()
 {
     CopyIn();
@@ -456,7 +456,7 @@ __aicore__ inline void Process()
 
     具体代码如下：
 
-    ```
+    ```cpp
     __aicore__ inline void CopyND2NZ(const LocalTensor<half>& dst, const GlobalTensor<half>& src, const uint16_t height, const uint16_t width)
     {
         for (int i = 0; i < width / 16; ++i) {
@@ -498,7 +498,7 @@ __aicore__ inline void Process()
 
         具体代码如下：
 
-        ```
+        ```cpp
             __aicore__ inline void SplitA()
             {
                 int srcOffset = 0;
@@ -547,7 +547,7 @@ __aicore__ inline void Process()
 
     具体代码如下：
 
-    ```
+    ```cpp
         __aicore__ inline void SplitB(const AscendC::LocalTensor<half>& b1Local, const int bSplitIdx)
         {
             AscendC::LocalTensor<half> b2Local = inQueueB2.AllocTensor<half>();
@@ -574,7 +574,7 @@ __aicore__ inline void Process()
 
     具体代码如下：
 
-    ```
+    ```cpp
         __aicore__ inline void Compute(const AscendC::LocalTensor<half>& a2Local)
         {
             AscendC::LocalTensor<half> b2Local = inQueueB2.DeQue<half>();
@@ -605,7 +605,7 @@ __aicore__ inline void Process()
 
     具体代码如下：
 
-    ```
+    ```cpp
         __aicore__ inline void Aggregate(const AscendC::LocalTensor<float>& c2Local, const int bSplitIdx)
         {
             AscendC::LocalTensor<float> c1Local = outQueueCO1.DeQue<float>();
@@ -641,7 +641,7 @@ __aicore__ inline void Process()
 
     具体代码如下：
 
-    ```
+    ```cpp
         __aicore__ inline void CopyOut()
         {
             AscendC::LocalTensor<float> c2Local = outQueueCO2.DeQue<float>();

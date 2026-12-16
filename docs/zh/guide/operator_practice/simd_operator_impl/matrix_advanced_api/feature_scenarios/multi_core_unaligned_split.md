@@ -20,7 +20,7 @@
 
 Matmul多核非对齐场景的完整样例请参考[Matmul多核非对齐切分算子样例](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_multi_core_unaligned)。该场景的关键代码示例如下。
 
-```
+```cpp
 // 处理尾块
 int tailM = tiling.M - mCoreIndex * tiling.singleCoreM;
 tailM = tailM < tiling.singleCoreM ? tailM : tiling.singleCoreM;

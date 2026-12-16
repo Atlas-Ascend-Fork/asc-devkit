@@ -20,7 +20,7 @@ workspace是设备侧Global Memory上的一块内存。workspace内存分为两�
 
     在tiling函数中先通过GetWorkspaceSizes接口获取workspace大小的存放位置，再设置workspace的大小，框架侧会为其申请对应大小的设备侧Global Memory，在对应的算子核函数（Kernel）侧实现时可以使用这块workspace内存。在使用[Matmul核函数（Kernel）侧接口](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md)等需要系统workspace的高阶API时，设置的workspace空间大小为系统workspace和用户workspace之和。
 
-    ```
+    ```cpp
     // 用户自定义的tiling函数
     static ge::graphStatus TilingFunc(gert::TilingContext* context)
     {
@@ -41,7 +41,7 @@ workspace是设备侧Global Memory上的一块内存。workspace内存分为两�
 
     在device侧核函数（Kernel）入口处的workspace为用户的workspace指针：
 
-    ```
+    ```cpp
     // 用户写的核函数（Kernel），核函数（Kernel）必须包括GM_ADDR workspace入参，位置需要放在tiling之前
     extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {

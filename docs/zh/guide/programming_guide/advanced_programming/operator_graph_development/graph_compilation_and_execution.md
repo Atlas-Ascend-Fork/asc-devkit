@@ -14,7 +14,7 @@
 
 代码工程目录结构如下，您可以参考[单算子模型调用样例](../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/01_acl_invocation/aclop_invocation)，获取完整的样例工程：
 
-```
+```text
 ├── aclop_invocation
 │   ├── add_custom.json                   // 算子描述文件，用于构造单算子模型文件
 │   ├── CMakeLists.txt
@@ -29,7 +29,7 @@
 
     AddCustom静态shape算子的描述文件示例如下：
 
-    ```
+    ```json
     [
         {
             "op": "AddCustom",
@@ -64,7 +64,7 @@
 
 2.  使用ATC工具，将该算子描述文件编译成单算子模型文件（\*.om文件）。在样例工程根目录执行以下命令，进入build目录后生成数据和om文件，使其与后续编译出的可执行文件位于同一目录。`scripts/gen_data.py`依赖NumPy，执行前请确认Python环境中已安装该依赖。
 
-    ```
+    ```bash
     mkdir -p build && cd build
     python3 ../scripts/gen_data.py
     atc --singleop=../add_custom.json --output=. --soc_version=<soc_version>
@@ -86,7 +86,7 @@
 
 以下是关键步骤的代码示例，不可以直接拷贝编译运行，仅供参考，调用接口后，需增加异常处理的分支，并记录报错日志、提示日志，此处不一一列举。
 
-```
+```cpp
 // 1.初始化
 CHECK_ACL(aclInit(nullptr));
 
@@ -139,7 +139,7 @@ aclRet = aclFinalize();
 
 1.  开发环境上，设置环境变量，配置单算子验证程序编译依赖的头文件与库文件路径，如下为设置环境变量的示例。`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。{arch-os}为运行环境的架构和操作系统，arch表示操作系统架构，os表示操作系统，例如x86\_64-linux。
 
-    ```
+    ```bash
     export DDK_PATH=${INSTALL_DIR}
     export NPU_HOST_LIB=${INSTALL_DIR}/{arch-os}/devlib
     ```

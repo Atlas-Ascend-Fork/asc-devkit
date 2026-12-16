@@ -32,7 +32,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
 
     需要注意的是，本样例的输入x，y的内存是在外层的Python调用脚本中分配的。
 
-    ```
+    ```cpp
     namespace ascendc_ops {
     at::Tensor ascendc_add(const at::Tensor& x, const at::Tensor& y)
     {
@@ -57,7 +57,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
 
     PyTorch提供TORCH\_LIBRARY宏作为自定义算子注册的核心接口，用于创建并初始化自定义算子库，注册后在Python侧可以通过torch.ops.namespace.op\_name方式进行调用。TORCH\_LIBRARY\_IMPL用于将算子逻辑绑定到特定的DispatchKey（PyTorch设备调度标识），针对NPU设备，需要将算子实现注册到PrivateUse1这一专属的DispatchKey上。
 
-    ```
+    ```cpp
     // 注册算子到torch.library
     TORCH_LIBRARY(ascendc_ops, m)
     {
@@ -88,7 +88,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
 
     -   安装pybind11
 
-        ```
+        ```bash
         pip3 install pybind11 expecttest
         ```
 
@@ -98,7 +98,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
 
     需要注意的是，本样例的输入x，y的内存是在Python调用脚本中分配的。
 
-    ```
+    ```cpp
     // Pybind和PyTorch调用所需的头文件
     #include <pybind11/pybind11.h>
     #include <torch/extension.h>
@@ -129,7 +129,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
 
 3.  定义Pybind模块，将C++函数封装成Python函数。PYBIND11\_MODULE是Pybind11库中的一个宏，用于定义一个Python模块。它接受两个参数，第一个参数是封装后的模块名，第二个参数是一个Pybind11模块对象，用于定义模块中的函数、类、常量等。通过调用m.def\(\)方法，可以将上一步骤中函数ascendc\_ops::ascendc\_add转成Python函数ascendc\_add，使其可以在Python代码中被调用。
 
-    ```
+    ```cpp
     PYBIND11_MODULE(ascendc_ops, m)// 模块名ascendc_ops，模块对象m
     {
         m.doc() = "add_custom pybind11 interfaces";// optional module docstring

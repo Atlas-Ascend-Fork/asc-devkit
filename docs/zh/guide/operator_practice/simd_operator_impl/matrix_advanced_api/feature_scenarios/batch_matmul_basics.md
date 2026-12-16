@@ -38,7 +38,7 @@ Matmul计算需要计算出多个singleCoreM \* singleCoreN大小的C矩阵，�
 
     使用[SetBatchInfoForNormal](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetBatchInfoForNormal.md)设置A/B/C的M/N/K轴信息和A/B矩阵的BatchNum。
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);   
     int32_t M = 32;
@@ -67,7 +67,7 @@ Matmul计算需要计算出多个singleCoreM \* singleCoreN大小的C矩阵，�
 
         通过MatmulType设置输入输出的Layout格式为NORMAL。
 
-        ```
+        ```cpp
         #include "lib/matmul_intf.h"
         
         typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NORMAL> aType;
@@ -80,13 +80,13 @@ Matmul计算需要计算出多个singleCoreM \* singleCoreN大小的C矩阵，�
 
     -   初始化操作。
 
-        ```
+        ```cpp
         REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // 初始化matmul对象
         ```
 
     -   设置左矩阵A、右矩阵B、Bias。
 
-        ```
+        ```cpp
         mm.SetTensorA(gm_a);    // 设置左矩阵A
         mm.SetTensorB(gm_b);    // 设置右矩阵B
         mm.SetBias(gm_bias);    // 设置Bias
@@ -94,12 +94,12 @@ Matmul计算需要计算出多个singleCoreM \* singleCoreN大小的C矩阵，�
 
     -   完成矩阵乘操作。左矩阵每次计算batchA个MK数据，右矩阵每次计算batchB个KN数据。
 
-        ```
+        ```cpp
         mm.IterateBatch(gm_c, batchA, batchB, false);
         ```
 
     -   结束矩阵乘操作。
 
-        ```
+        ```cpp
         mm.End();
         ```

@@ -34,7 +34,7 @@
 
   在上述实现中，由于未配置`__launch_bounds__`，最大线程数取默认值1024，编译器据此为每个线程仅分配32个寄存器，而`sincosf`计算所需的寄存器超出该上限，超出部分溢出到栈空间。使用`--cce-res-usage`编译选项可查看寄存器使用情况：
 
-  ```
+  ```text
   [BISHENG] Function properties for _Z18sincos_thread_1024PfS_S_m_simt_entry: Stack size: 32 bytes, Used register number: 32
   ```
 
@@ -66,7 +66,7 @@
 
   配置`__launch_bounds__(512)`后，编译器为每个线程分配64个寄存器，`sincosf`计算所需的寄存器在限制范围内，无溢出。编译信息如下：
 
-  ```
+  ```text
   [BISHENG] Function properties for _Z17sincos_thread_512PfS_S_m_simt_entry: Stack size: 0 bytes, Used register number: 48
   ```
 

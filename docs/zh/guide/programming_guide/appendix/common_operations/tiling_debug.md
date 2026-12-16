@@ -14,7 +14,7 @@
     -   通过OpTilingRegistry的[LoadTilingLibrary](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/LoadTilingLibrary.md)接口加载Tiling动态库；使用[GetTilingFunc](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/GetTilingFunc.md)接口获取Tiling函数指针。
     -   执行Tiling函数，验证其正确性。
 
-    ```
+    ```cpp
     // test.cpp
     #include <iostream>
     #include "exe_graph/runtime/storage_shape.h"
@@ -64,7 +64,7 @@
 
 3.  编译测试代码。
 
-    ```
+    ```bash
     g++ test.cpp -I${INSTALL_DIR}/asc/include/tiling -I${INSTALL_DIR}/include -L${INSTALL_DIR}/lib64 -Wl,-rpath,${INSTALL_DIR}/lib64 -ltiling_api -lc_sec -lgraph_base -lregister -lunified_dlog -lplatform -o test
     ```
 
@@ -79,6 +79,6 @@
 
 4.  执行可执行文件。
 
-    ```
+    ```bash
     ./test
     ```

@@ -71,7 +71,7 @@ cd AddCustom
 
 此时`op_host`和`op_kernel`均为空目录，下文将逐一创建并编写以下文件，完成后工程结构如下：
 
-```
+```text
 AddCustom
 ├── CMakeLists.txt            // [待创建] 工程CMakeLists.txt
 ├── op_host                   // Host侧实现文件
@@ -375,7 +375,7 @@ cmake --build build --target binary package --parallel 8
 
 安装完成后，算子库和头文件会被部署到`$ASCEND_OPP_PATH/vendors/customize/`下：
 
-```
+```text
 customize
 ├── op_api        // 单算子API头文件和动态库（aclnn_*.h、libcust_opapi.so）
 ├── op_impl       // 核函数（Kernel）二进制（.o）和Tiling动态库
@@ -402,7 +402,7 @@ cd ../AddCustomTest
 
 在该目录保存后续的`main.cpp`和`CMakeLists.txt`，目录结构如下：
 
-```
+```text
 AddCustomTest
 ├── CMakeLists.txt          // 编译配置
 └── main.cpp                // 调用验证代码
@@ -609,7 +609,7 @@ cd ..
 
 程序输出以下信息，表示端到端流程跑通成功：
 
-```
+```text
 test pass
 ```
 

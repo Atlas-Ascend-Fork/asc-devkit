@@ -87,7 +87,7 @@ Matmul API开启L2 Cache切分的完整样例请参考[L2 Cache切分的算子�
 
 1.  判断是否需要进行L2 Cache切分。如果数据总量超过设定的L2 Cache大小，则计算L2 Cache切分数目。
 
-    ```
+    ```cpp
     bool smallDim = mTileNum_ < L1_MIN_UST_DIM && nTileNum_ < L1_MIN_UST_DIM; 
     if (smallDim || (!EnableL2Tile())) { // 判断计算数据总量是否小于L2Cache阈值     
         mL2TileNum_ = mTileNum_;
@@ -101,7 +101,7 @@ Matmul API开启L2 Cache切分的完整样例请参考[L2 Cache切分的算子�
 
 2.  基于负载均衡原则，计算L2 Cache切分的份数，m方向L2 Cache切分数：mL2TileNum\_，n方向L2 Cache切分数：nL2TileNum\_。
 
-    ```
+    ```cpp
     int64_t mConflict = INT64_MAX; 
     int64_t nConflict = INT64_MAX; 
     constexpr bool isNMajor = l1N > l1M; // 根据shape大小，判断主维度 
@@ -123,7 +123,7 @@ Matmul API开启L2 Cache切分的完整样例请参考[L2 Cache切分的算子�
 
 3.  错位分核。输入当前数据块的下标，获取按对角线分配的核的下标。
 
-    ```
+    ```cpp
     __aicore__ inline BlockCoord GetBlockCoord(int64_t tileIdx)    {  
         GetCommonTileIndex(tileIdx); 
         int64_t mTileIdx = newBlockIdx_ % mL2TileNumTmp_;
@@ -140,7 +140,7 @@ Matmul API开启L2 Cache切分的完整样例请参考[L2 Cache切分的算子�
 
 4.  设置左右矩阵，根据前序步骤计算的L2 Cache切分数和执行核的下标，循环多次计算Matmul。
 
-    ```
+    ```cpp
     L2CacheOpt l2Opt(shapes, blockNum); 
     matmulObj.SetOrgShape(shapes.m, shapes.n, shapes.k);
     for (int64_t tileIdx = curBlockIdx; tileIdx < l2Opt.GetTileNum(); tileIdx += blockNum) { 

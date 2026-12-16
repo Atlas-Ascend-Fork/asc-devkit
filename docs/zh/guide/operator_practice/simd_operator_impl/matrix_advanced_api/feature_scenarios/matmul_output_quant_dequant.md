@@ -61,7 +61,7 @@ Matmul量化/反量化包含两种模式：同一系数的量化/反量化模式
 
     调用[SetDequantType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetDequantType.md)接口设置量化或反量化模式，其他实现内容与基础场景相同。
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_INT8);
@@ -82,7 +82,7 @@ Matmul量化/反量化包含两种模式：同一系数的量化/反量化模式
 
     -   同一系数的量化/反量化模式
 
-        ```
+        ```cpp
         REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
         float tmp = 0.1;  // 输出gm时会乘以0.1
         uint64_t ans = static_cast<uint64_t>(*reinterpret_cast<int32_t*>(&tmp)); // 浮点值量化系数转换为uint64_t类型进行设置
@@ -95,7 +95,7 @@ Matmul量化/反量化包含两种模式：同一系数的量化/反量化模式
 
     -   向量的量化/反量化模式
 
-        ```
+        ```cpp
         GlobalTensor gmQuant;
         ...
         REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);

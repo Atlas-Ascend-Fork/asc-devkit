@@ -24,7 +24,7 @@ $$
 
 Cube侧：
 
-```
+```text
 GM(A:ND,half) -> L1(A:Nz,half) -> L0A(A:Nz,half) -
             │                  │                 │
           DataCopy            LoadData            │
@@ -42,7 +42,7 @@ GM(B:ND,half) -> L1(B:Nz,half) -> L0B(B:Zn,half) -
 
 核间同步与Vector侧：
 
-```
+```text
 Cube核:  Fixpipe -> GM(C:ND,half)
                     │
                     │ CrossCoreSetFlag / CrossCoreWaitFlag

@@ -31,7 +31,7 @@ Mask操作的使用方式如下：
 
 -   场景1：Normal模式 + 外部API配置 + 高维切分计算API
 
-    ```
+    ```cpp
     AscendC::LocalTensor<half> dstLocal;
     AscendC::LocalTensor<half> src0Local;
     AscendC::LocalTensor<half> src1Local;
@@ -55,7 +55,7 @@ Mask操作的使用方式如下：
 
 -   场景2：Counter模式 + 外部API配置 + 高维切分计算API
 
-    ```
+    ```cpp
     AscendC::LocalTensor<half> dstLocal;
     AscendC::LocalTensor<half> src0Local;
     AscendC::LocalTensor<half> src1Local;
@@ -77,7 +77,7 @@ Mask操作的使用方式如下：
 
 -   场景3：Counter模式 + 外部API配置 + 前n个数据计算接口配合使用
 
-    ```
+    ```cpp
     AscendC::LocalTensor<half> dstLocal;
     AscendC::LocalTensor<half> src0Local;
     half num = 2; 

@@ -10,7 +10,7 @@ Counter模式下，用户不需要计算迭代次数以及判断是否存在尾�
 
 以下反例和正例中的代码均以[AddCustom](../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/custom_op)算子为例，修改其中Add接口的调用代码，以说明Counter模式的优势。
 
-```
+```cpp
 AscendC::Add(zLocal, xLocal, yLocal, this->tileLength);
 ```
 
@@ -18,7 +18,7 @@ AscendC::Add(zLocal, xLocal, yLocal, this->tileLength);
 
 输入数据类型为half的xLocal, yLocal，数据量均为15000。Normal模式下，每个迭代内参与计算的元素个数最多为256B/sizeof\(half\)=128个，所以15000次Add计算会被分为：主块计算15000/128=117次迭代，每次迭代128个元素参与计算；尾块计算1次迭代，该迭代15000-117\*128=24个元素参与计算。从代码角度，需要计算主块的repeatTimes、尾块元素个数；主块计算时，设置mask值为128，尾块计算时，需要设置mask值为尾块元素个数24；这些过程均涉及Scalar计算。
 
-```
+```cpp
 uint32_t ELE_SIZE = 15000;
 AscendC::BinaryRepeatParams binaryParams;
 
@@ -44,7 +44,7 @@ AscendC::ResetMask();  // 还原mask值
 
 当要处理多达15000个元素的矢量计算时，Counter模式的优势更明显，不需要反复修改主块和尾块不同的mask值，减少了指令条数以及Scalar计算量，并充分利用了指令单次执行的并发能力。
 
-```
+```cpp
 uint32_t ELE_SIZE = 15000;
 AscendC::BinaryRepeatParams binaryParams;
 AscendC::SetMaskCount();

@@ -8,13 +8,13 @@ LeakyRelu算子实现的完整样例请参考[LINK](../../../../../../../example
 
 1.  通过如下命令获取ONNX框架网络模型。作为示例，该模型中仅包含一个LeakyRelu算子。
 
-    ```
+    ```bash
     wget https://obs-9be7.obs.cn-east-2.myhuaweicloud.com/AscendC/leaky_relu.onnx
     ```
 
 2.  执行如下命令生成离线模型。（如下命令中使用的目录以及文件均为样例，请以实际为准）
 
-    ```
+    ```bash
     atc --model=$HOME/module/leaky_relu.onnx --framework=5 --soc_version=<soc_version> --output=$HOME/module/out/leaky_relu --input_shape="X:8,16,128" --input_format=ND
     ```
 
@@ -30,7 +30,7 @@ LeakyRelu算子实现的完整样例请参考[LINK](../../../../../../../example
 
 3.  使用export ASCEND\_GLOBAL\_LOG\_LEVEL=1改变日志级别为INFO，若出现如下提示信息，则说明进入了Ascend C自定义算子编译流程且模型转换成功。
 
-    ```
+    ```text
     ...
     start compile Ascend C operator LeakyReluCustom. kernel name is leaky_relu_custom
     compile Ascend C operator: LeakyReluCustom success!

@@ -10,7 +10,7 @@
 
 1.  明确算子的数学表达式及计算逻辑。该算子的计算逻辑为，先进行一个矩阵乘操作，然后将矩阵乘的结果与一个alpha参数进行LeakyRelu操作。数学表达式如下：
 
-    ```
+    ```cpp
     c = LeakyRelu(a * b + bias, alpha);
     ```
 
@@ -132,7 +132,7 @@ Tiling策略的设计主要包括多核切分和核内切分策略。
 
 核函数（Kernel）侧实现的代码框架如下，在完成Matmul对象的初始化、左矩阵A、右矩阵B、Bias的设置后，通过单次Iterate叠加while循环的方式完成后续的Matmul计算、LeakyRelu计算、CopyOut流程。
 
-```
+```cpp
 // 核函数（Kernel）入口函数，mix场景，AIC:AIV=1:2
 __global__ __mix__(1, 2) void matmul_leakyrelu_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* bias,
     __gm__ uint8_t* c, __kfc_workspace__ __gm__ uint8_t* workspace, AscendC::tiling::TCubeTiling tiling)
@@ -165,7 +165,7 @@ Matmul计算、LeakyRelu计算、CopyOut的具体实现代码如下：
     1.  在Cube核上，进行Matmul内部的计算。
     2.  将Matmul的计算结果搬运到Vector核。
 
-        ```
+        ```cpp
         // ...
         // 调用matmul iterate获取一块[baseM, baseN]的计算结果
         while (matmulObj.template Iterate<true>())
@@ -183,7 +183,7 @@ Matmul计算、LeakyRelu计算、CopyOut的具体实现代码如下：
 
 2.  LeakyRelu计算。
 
-    ```
+    ```cpp
     // 调用DeQue从VECIN队列取出Matmul中间结果，供LeakyRelu读取
     mmOutLocal = mmOutQueue.DeQue<float>();
     // 调用LeakyRelu接口进行计算
@@ -194,7 +194,7 @@ Matmul计算、LeakyRelu计算、CopyOut的具体实现代码如下：
 
 3.  CopyOut，将输出结果搬运到Global Memory。
 
-    ```
+    ```cpp
     // 将结果搬出到GM
     reluOutLocal = reluOutQueue.DeQue<float>();
     // LeakyRelu已完成对mmOutLocal的读取，释放VECIN队列中的Matmul中间结果缓存。
@@ -213,7 +213,7 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
 
 1.  **创建Tiling对象**。
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
     matmul_tiling::MultiCoreMatmulTiling tilingApi(ascendcPlatform);
     ```
@@ -224,7 +224,7 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
 
     设置示例如下，关于TPosition的详细内容请参考[TPosition](../../../../../api/SIMD-API/basic_api/aux_data_structures/TPosition.md)。
 
-    ```
+    ```cpp
     tilingApi.SetAType(TPosition::GM, CubeFormat::ND, DataType::DT_FLOAT16, false);
     tilingApi.SetBType(TPosition::GM, CubeFormat::ND, DataType::DT_FLOAT16, false);
     tilingApi.SetCType(TPosition::VECIN, CubeFormat::ND, DataType::DT_FLOAT);
@@ -233,7 +233,7 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
 
 3.  **设置矩阵shape信息。**
 
-    ```
+    ```cpp
     tilingApi.SetOrgShape(M, N, K);
     tilingApi.SetShape(M, N, K);
     ```
@@ -242,7 +242,7 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
 
     设置Matmul计算时可用的L1 Buffer/L0C Buffer/UB空间大小，-1表示AI处理器对应Buffer的大小。融合场景下LeakyRelu需要使用一块`baseM * baseN * sizeof(float)`大小的UB缓存，因此可以根据Vector侧缓存需求扣除一部分UB空间。
 
-    ```
+    ```cpp
     uint64_t ubSize = 0;
     ascendcPlatform->GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSize);
     uint64_t usedUb = static_cast<uint64_t>(baseM) * baseN * sizeof(float);
@@ -251,14 +251,14 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
 
 5.  **按需设置其他参数，比如设置bias参与计算，设置Matmul计算方向为M轴优先。**
 
-    ```
+    ```cpp
     tilingApi.SetBias(true);
     tilingApi.SetTraverse(matmul_tiling::MatrixTraverse::FIRSTM);
     ```
 
 6.  **获取Tiling参数。**
 
-    ```
+    ```cpp
     AscendC::tiling::TCubeTiling tilingData;
     int64_t res = tilingApi.GetTiling(tilingData);
     if (res == -1) {
@@ -277,7 +277,7 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
 >- Matmul高阶API内部实现时需要使用系统workspace，开发者需要：
 >    - 在host侧Tiling实现时，设置总的workspace的数值大小（包含用户workspace和系统workspace），workspace空间由框架来申请并管理。系统workspace的空间大小通过[GetLibApiWorkSpaceSize](../../../../../api/Utils-API/platform_info/PlatformAscendC/GetLibApiWorkSpaceSize.md)获取。
 >
->        ```
+>        ```cpp
 >        size_t userWorkspaceSize = 0;
 >        size_t systemWorkspaceSize = ascendcPlatform.GetLibApiWorkSpaceSize();
 >        size_t workspaceSize = userWorkspaceSize + systemWorkspaceSize;
@@ -291,7 +291,7 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
 >
 >    完整样例请参考[matmul_fused_manual样例](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_fused_manual)。
 >
->    ```
+>    ```cpp
 >    #define ASCENDC_CUBE_ONLY // 指定Matmul运行在AIC上
 >    if ASCEND_IS_AIC {
 >        ...

@@ -8,7 +8,7 @@
 
 hello\_world.aicpu文件内容如下：
 
-```
+```cpp
 #include "aicpu_api.h"
 
 __global__ __aicpu__ uint32_t hello_world(void *args)
@@ -20,7 +20,7 @@ __global__ __aicpu__ uint32_t hello_world(void *args)
 
 Host侧使用内核调用符<<<...\>\>\>进行AI CPU算子的调用， main.asc示例代码如下：
 
-```
+```cpp
 #include "acl/acl.h"
 
 struct KernelArgs {
@@ -58,7 +58,7 @@ int32_t main(int argc, char const *argv[])
 
 各产品型号对应的架构版本号请通过[对应关系表](../../language_extension/simd_builtin_keywords.md#npu-arch)进行查询。
 
-```
+```bash
 bisheng -O2 hello_world.aicpu --cce-aicpu-L${INSTALL_DIR}/lib64/device/lib64 --cce-aicpu-laicpu_api --cce-aicpu-toolkit-path=${INSTALL_DIR}/toolkit/toolchain/hcc/bin --cce-aicpu-sysroot=${INSTALL_DIR}/toolkit/toolchain/hcc/sysroot -I${INSTALL_DIR}/asc/include/aicpu_api -c -o hello_world.aicpu.o
 bisheng --npu-arch=dav-2201 main.asc -c -o main.asc.o
 bisheng hello_world.aicpu.o main.asc.o -o demo
@@ -68,7 +68,7 @@ bisheng hello_world.aicpu.o main.asc.o -o demo
 
 -   编译生成算子动态库
 
-    ```
+    ```bash
     # 编译test_aicpu.cpp生成算子动态库
     # -lxxx表示默认链接库
     # bisheng -shared -x aicpu test_aicpu.cpp -o libtest_aicpu.so -lxxx ...
@@ -76,7 +76,7 @@ bisheng hello_world.aicpu.o main.asc.o -o demo
 
 -   编译生成算子静态库
 
-    ```
+    ```bash
     # 编译test_aicpu.cpp生成算子静态库
     # -lxxx表示默认链接库
     # bisheng -lib -x aicpu test_aicpu.cpp -o libtest_aicpu.a -lxxx ...
@@ -181,7 +181,7 @@ AI CPU算子常用的编译选项说明如下：<a name="table9126181131320"></a
 
 仍以[通过bisheng命令行编译](#section153291123460)中介绍的Hello World打印样例为例，除了代码实现文件，还需要在工程目录下准备一个CMakeLists.txt。
 
-```
+```text
 ├── hello_world.aicpu // AI CPU算子核函数（Kernel）定义
 ├── main.asc // AI CPU算子核函数（Kernel）调用
 └── CMakeLists.txt
@@ -189,7 +189,7 @@ AI CPU算子常用的编译选项说明如下：<a name="table9126181131320"></a
 
 CMakeLists.txt内容如下：
 
-```
+```cmake
 cmake_minimum_required(VERSION 3.16)
 # 1、find_package()是CMake中用于查找和配置Ascend C编译工具链的命令
 find_package(ASC REQUIRED) 
@@ -220,7 +220,7 @@ target_compile_options(demo PRIVATE
 
 -   编译.cpp文件生成动态库
 
-    ```
+    ```cmake
     # 将.cpp文件置为ASC属性，启用Ascend C语言进行编译
     set_source_files_properties(
         add_custom_base.cpp 
@@ -267,7 +267,7 @@ target_compile_options(demo PRIVATE
 
 -   编译.asc文件与.aicpu文件生成静态库
 
-    ```
+    ```cmake
     # .asc文件会默认启用Ascend C语言进行编译，.aicpu文件会默认启用AICPU语言进行编译，不需要通过set_source_files_properties进行设置
     add_library(kernel_lib STATIC
         add_custom_base.asc 

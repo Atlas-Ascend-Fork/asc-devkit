@@ -84,7 +84,7 @@ Matmul API开启IBShare模板共享B矩阵的完整样例请参考[仅B矩阵开
 
 1.  创建Matmul对象。
 
-    ```
+    ```cpp
     #define ASCENDC_CUBE_ONLY
     #include "lib/matmul_intf.h"
     

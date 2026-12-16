@@ -16,7 +16,7 @@
 -   如下的示例中存在TilingData结构变量冗余的情况：NumBlocks信息已经通过SetSimdNumBlocks接口进行设置，可以在核函数（Kernel）侧调用GetBlockNum接口获取，无需通过TilingData结构传递。
 -   此外，变量的数据类型也不合理：formerNum和tailNum分别为计算整块数据的核数和计算尾块数据的核数，不会超过NUM\_BLOCKS的值，使用uint8\_t类型即可；formerLength等变量根据其计算逻辑，不会超出uint32\_t的范围，使用uint32\_t类型即可。
 
-```
+```cpp
 // Tiling结构体定义
 BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint64_t, numBlocks);
@@ -28,7 +28,7 @@ BEGIN_TILING_DATA_DEF(TilingDataUnalign)
 END_TILING_DATA_DEF;
 ```
 
-```
+```cpp
 // Host侧Tiling函数计算Tiling结构信息
 constexpr uint32_t NUM_BLOCKS = 8;
 constexpr uint32_t SIZE_OF_HALF = 2;
@@ -55,7 +55,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext *context)
 
 Tiling变量无冗余，变量数据类型最小化。
 
-```
+```cpp
 BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint8_t, formerNum);
   TILING_DATA_FIELD_DEF(uint8_t, tailNum); 
@@ -69,7 +69,7 @@ END_TILING_DATA_DEF;
 
 如下的示例中TilingData结构不合理：由于AI处理器访存需要8字节对齐，在用户定义TilingData结构后，Ascend C工程框架会按照8字节对齐的方式对字节进行补齐，并保证整体TilingData结构满足8字节对齐要求。如下TilingData结构formerNum和tailNum变量都会补充3个字节，整体TilingData结构会因为8字节对齐再补充4个字节，该TilingData结构共计补充**10**个字节。
 
-```
+```cpp
 BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint8_t, formerNum); // 需补充3个字节，使得formerLength变量访问无误
   TILING_DATA_FIELD_DEF(uint32_t, formerLength);
@@ -83,7 +83,7 @@ END_TILING_DATA_DEF;
 
 如下的示例中，对Tiling参数的排布进行了调整，字节排布合理，只需要补充**2**个字节，达到了减小TilingData结构的目的。
 
-```
+```cpp
 BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint8_t, formerNum);
   TILING_DATA_FIELD_DEF(uint8_t, tailNum); // 需补充2个字节，使得formerLength变量访问无误

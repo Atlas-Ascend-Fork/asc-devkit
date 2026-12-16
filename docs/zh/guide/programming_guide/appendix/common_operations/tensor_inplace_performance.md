@@ -30,7 +30,7 @@ Tensor原地操作（inplace接口）是一种优化技术，全局申请、保�
 
 ## 示例代码<a name="section729517189461"></a>
 
-```
+```cpp
 // ...
 namespace AscendC {
 class MyKernel {

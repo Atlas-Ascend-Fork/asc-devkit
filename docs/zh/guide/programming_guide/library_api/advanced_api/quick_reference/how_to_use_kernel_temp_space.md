@@ -12,7 +12,7 @@
 
 以下以Asin接口为例，示例使用[AscendC::TensorShape](../../../../../api/SIMD-API/adv_api/data_structures/TensorShape.md)描述输入数据的Tensor形状：
 
-```
+```cpp
 // 算子输入的数据类型T为half，isReuseSource传入默认值false
 auto shape_input = context->GetInputTensor(0)->GetOriginShape();    
 std::vector<int64_t> srcDims = {shape_input.GetDim(0), shape_input.GetDim(1)};
@@ -56,7 +56,7 @@ tiling.set_tmpBufferSize(tmpSize); // 将临时空间大小设置为Tiling参数
 
 以算子中需要同时调用Asin、Acos接口为例：
 
-```
+```cpp
 // 算子输入的数据类型T为half
 auto shape_input = context->GetInputTensor(0)->GetOriginShape();
 std::vector<int64_t> srcDims = { shape_input.GetDim(0), shape_input.GetDim(1) };

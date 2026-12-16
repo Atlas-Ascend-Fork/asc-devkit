@@ -31,7 +31,7 @@ Matmul计算中N方向非32字节对齐，输出C矩阵的N方向要求32字节�
 
     调用SetCType接口，设置C矩阵的数据格式为CubeFormat::ND\_ALIGN，其它Tiling实现与[基础场景](../operator_impl.md)相同。
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform); 
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16); 
@@ -48,7 +48,7 @@ Matmul计算中N方向非32字节对齐，输出C矩阵的N方向要求32字节�
 
     相较于[基础场景](../operator_impl.md#zh-cn_topic_0000001622514006_li1032116474330)，ND\_ALIGN输出功能要求在创建Matmul对象时，设置模板参数cType的数据格式为CubeFormat::ND\_ALIGN。
 
-    ```
+    ```cpp
     #include "lib/matmul_intf.h"
     
     typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType; 

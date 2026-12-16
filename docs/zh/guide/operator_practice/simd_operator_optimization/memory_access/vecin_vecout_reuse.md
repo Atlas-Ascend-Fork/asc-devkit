@@ -8,7 +8,7 @@
 
 此段代码为了保证数据搬入和数据搬出之间的流水同步，存在LocalTensor -\> LocalTensor的DataCopy指令。
 
-```
+```cpp
 template <typename ComputeT> class KernelExample {
  public:
      ...
@@ -52,7 +52,7 @@ template <typename ComputeT> class KernelExample {
 
 将LocalTensor -\> LocalTensor的DataCopy指令替换为TQueBind接口，减少将UB（VECIN）拷贝到UB（VECOUT）的步骤，从而避免了冗余拷贝。
 
-```
+```cpp
 template <typename ComputeT> class KernelExample {
  public:
      ...

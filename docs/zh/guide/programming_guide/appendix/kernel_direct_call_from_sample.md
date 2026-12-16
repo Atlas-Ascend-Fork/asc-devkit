@@ -10,7 +10,7 @@
 -   使用Kernel Launch算子工程之前，需要参考[环境准备](../../getting_started/environment_setup.md)章节安装驱动固件和CANN软件包，完成开发环境和运行环境的准备。
 -   使用该算子工程要求cmake版本为3.16及以上版本，如不符合要求，请参考如下的命令示例更新cmake版本，如下示例以更新到3.16.0版本为例。
 
-    ```
+    ```bash
     wget https://cmake.org/files/v3.16/cmake-3.16.0.tar.gz 
     tar -zxvf cmake-3.16.0.tar.gz 
     cd cmake-3.16.0
@@ -23,7 +23,7 @@
 
 样例目录结构如下所示：
 
-```
+```text
 AddKernelInvocationNeo
 |-- cmake                                                 // CMake编译文件
 |-- scripts
@@ -58,7 +58,7 @@ AddKernelInvocationNeo
 
 1.  按需包含头文件，通过ASCENDC\_CPU\_DEBUG宏区分CPU/NPU侧需要包含的头文件。需要注意的是，NPU侧需要包含对应的核函数（Kernel）调用接口声明所在的头文件aclrtlaunch\_\{kernel\_name\}.h（该头文件为工程框架自动生成），kernel\_name为算子核函数（Kernel）的名称。
 
-    ```
+    ```cpp
     #include "data_utils.h"
     #ifndef ASCENDC_CPU_DEBUG
     #include "acl/acl.h"
@@ -71,7 +71,7 @@ AddKernelInvocationNeo
 
 2.  应用程序框架编写。该应用程序通过ASCENDC\_CPU\_DEBUG宏区分代码逻辑运行于CPU侧还是NPU侧。
 
-    ```
+    ```cpp
     int32_t main(int32_t argc, char* argv[])
     {
         uint32_t numBlocks = 8;
@@ -92,7 +92,7 @@ AddKernelInvocationNeo
     **图1**  CPU侧运行验证步骤<a name="fig13576112114442"></a>  
     ![](../../figures/cpu_verify.png "CPU侧运行验证步骤")
 
-    ```
+    ```cpp
         // 使用GmAlloc分配共享内存，并进行数据初始化
         uint8_t* x = (uint8_t*)AscendC::GmAlloc(inputByteSize);
         uint8_t* y = (uint8_t*)AscendC::GmAlloc(inputByteSize);
@@ -117,7 +117,7 @@ AddKernelInvocationNeo
     **图2**  NPU侧运行验证步骤<a name="fig558132018817"></a>  
     <img src="../../figures/npu_verify.png" alt="NPU侧运行验证步骤" width="300px" height="675px">
 
-    ```
+    ```cpp
         // 初始化
         CHECK_ACL(aclInit(nullptr));
         // 运行管理资源申请
@@ -166,7 +166,7 @@ AddKernelInvocationNeo
     >[!NOTE]说明 
     >针对<<<\>\>\>调用方式在[核函数（Kernel）](../programming_model/ai_core_simd_programming/kernel_function.md)章节已有说明，这里仅对ACLRT\_LAUNCH\_KERNEL调用接口的使用方法介绍如下：
     >
-    >```
+    >```cpp
     >ACLRT_LAUNCH_KERNEL(kernel_name)(numBlocks, stream, argument list);
     >```
     >
@@ -299,7 +299,7 @@ AddKernelInvocationNeo
 
 编译安装结束后在CMAKE\_INSTALL\_PREFIX目录下生成的编译产物示例如下；最终的可执行文件会生成在cmake命令的执行目录下。
 
-```
+```text
 out
 ├── lib 
 │   ├── libkernels1.a
@@ -319,7 +319,7 @@ out
 
 以固定shape的add\_custom算子为例，输入数据和真值数据生成的脚本样例如下：根据算子的输入输出编写脚本，生成输入数据和真值数据。
 
-```
+```python
 #!/usr/bin/python3
 # -*- coding:utf-8 -*-
 import numpy as np
@@ -339,7 +339,7 @@ if __name__ == "__main__":
 
 验证输出数据和真值数据是否一致的验证脚本样例如下：当前使用numpy接口计算了输出数据和真值数据的绝对误差和相对误差，误差在容忍偏差范围内，视为精度符合要求，输出"test pass"字样。
 
-```
+```python
 import os
 import sys
 import numpy as np
@@ -381,7 +381,7 @@ if __name__ == '__main__':
 
 脚本执行方式和脚本参数介绍如下：
 
-```
+```bash
 bash run.sh --run-mode=npu  --soc-version=<soc_version> --install-path=<install_path>  --build-type=Debug  --install-prefix=<install-prefix>
 
 bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-prefix>
@@ -464,7 +464,7 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 
 1.  按需包含头文件。
 
-    ```
+    ```cpp
     #include "data_utils.h"
     #include "acl/acl.h"
     #include "aclrtlaunch_add_custom.h"
@@ -472,7 +472,7 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 
 2.  应用程序框架编写。
 
-    ```
+    ```cpp
     int32_t main(int32_t argc, char* argv[])
     {
         uint32_t numBlocks = 8;
@@ -485,7 +485,7 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 
 3.  运行验证。
 
-    ```
+    ```cpp
         // 初始化
         CHECK_ACL(aclInit(nullptr));
         // 运行管理资源申请

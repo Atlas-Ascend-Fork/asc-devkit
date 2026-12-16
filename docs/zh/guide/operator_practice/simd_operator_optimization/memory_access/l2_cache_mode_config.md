@@ -117,7 +117,7 @@ yGm.SetL2CacheHint(AscendC::CacheMode::CACHE_MODE_DISABLE);
 > [!NOTE] 说明
 > 你可以通过执行如下命令行，通过msOpProf工具获取上述示例的性能数据并进行对比。
 >
-> ```
+> ```bash
 > msopprof --launch-count=2 --output=./prof ./execute_add_op
 > ```
 >

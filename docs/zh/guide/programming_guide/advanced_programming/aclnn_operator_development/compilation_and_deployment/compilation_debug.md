@@ -10,7 +10,7 @@
 
 以AddCustom工程为例，配置完成后`build/autogen/`下会生成aclnn调用代码、算子原型定义代码和若干编译配置文件。下方仅列出排查代码生成问题时常用的关键产物；多算子工程会为每个算子生成对应的`aclnn_<op>.cpp`和`aclnn_<op>.h`。
 
-```
+```text
 build/autogen/
 ├── aclnn_add_custom.cpp      // aclnn调用代码实现
 ├── aclnn_add_custom.h        // aclnn调用代码头文件
@@ -54,7 +54,7 @@ cmake --build build --target binary package --verbose -j$(nproc)
 
 输出示例：
 
-```
+```bash
 [ 30%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o
 cd /data/asc-devkit/AddCustom/build/op_host && /usr/bin/c++ -D_FORTIFY_SOURCE=2 -D_GLIBCXX_USE_CXX11_ABI=0 -I/usr/local/Ascend/cann-9.1.0/include -fvisibility=hidden -fPIC -fvisibility-inlines-hidden -O2 -fstack-protector-strong -MD -MT op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o -MF CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o.d -o CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o -c /data/asc-devkit/AddCustom/build/autogen/aclnn_add_custom.cpp
 ```
@@ -110,7 +110,7 @@ npu_op_kernel_options(ascendc_kernels ALL OPTIONS --save-temp-files -g)
 
 开启后，编译框架会在构建目录下保留每个核函数（Kernel）编译过程的中间文件。例如本文在ascendxxyy上验证的AddCustom工程中，临时文件位于：
 
-```
+```text
 build/op_kernel/AddCustom_ascendxxyy/kernel_*/kernel_meta_<kernel_name>/kernel_meta/
 ```
 
@@ -166,7 +166,7 @@ cmake --build build --target package --verbose -j$(nproc)
 
 输出示例：
 
-```
+```text
 Run CPack packaging tool...
 /opt/buildtools/cmake-3.20.5-linux-aarch64/bin/cpack --config ./CPackConfig.cmake
 ```
@@ -179,7 +179,7 @@ Run CPack packaging tool...
 
 `TYPE RUN`模式下，原始构建目录中主要检查中间产物：
 
-```
+```text
 build/
 ├── autogen/
 │   ├── aclnn_add_custom.h
@@ -200,7 +200,7 @@ build/
 
 执行`package`目标后，CPack staging目录中会出现接近安装后形态的`vendors/<vendor_name>/`目录，可重点检查`op_api/`、`op_impl/`、`op_proto/`：
 
-```
+```text
 build/_CPack_Packages/Linux/External/custom_opp_*.run/packages/vendors/<vendor_name>/
 ├── op_api/
 │   ├── include/aclnn_<op>.h
@@ -262,7 +262,7 @@ export ASCENDC_BUILD_LOG_DIR=/home/build_log/
 
 编译框架会在其下按芯片型号创建子目录。例如编译`ascendxxyy`和`ascendxxyy_2`两个芯片时，日志目录结构为：
 
-```
+```text
 /home/build_log/
 ├── ascendxxyy/
 └── ascendxxyy_2/

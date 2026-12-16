@@ -67,7 +67,7 @@ npu_op_package_add(${vendor_name}
 
 下文主要讲解ONNX框架适配插件实现文件（leaky\_relu\_custom\_plugin.cc ）的开发流程。
 
-```
+```cpp
 #include "register/register.h"
 #include "graph/operator.h"
 #include <nlohmann/json.hpp>
@@ -97,7 +97,7 @@ namespace domi {
 
 3.  <a name="li213610403113"></a>实现回调函数ParseParamByOpFunc。其函数声明如下所示：
 
-    ```
+    ```cpp
     Status ParseParamByOpFunc(const ge::Operator& op_src, ge::Operator& op_dest)
     ```
 
@@ -111,7 +111,7 @@ namespace domi {
 
     实现如下所示：
 
-    ```
+    ```cpp
     Status ParseOnnxParamsLeakyReluCustom(const ge::Operator& op_src, ge::Operator& op_dest) {
       // trans op_src to op_dest
       // if op_src get required attr failed, need to return Failed

@@ -6,7 +6,7 @@
 
 -   file name is too long \(cannot be split\); not dumped
 
-    ```
+    ```text
     ERROR: failed to create temporary archive: /tmp/mkself336430.tar
     CMake Error at /addcustom/cmake/makeself.cmake:12 (message):
       CPack Command error: 1
@@ -22,7 +22,7 @@
 
 -   file name is too long \(max 256\); not dumped
 
-    ```
+    ```text
     ERROR: failed to create temporary archive: /tmp/mkself133003.tar
     CMake Error at /addcustom/cmake/makeself.cmake:12 (message):
       CPack Command error: 1

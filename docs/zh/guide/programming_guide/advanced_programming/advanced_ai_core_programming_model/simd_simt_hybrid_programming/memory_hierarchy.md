@@ -39,7 +39,7 @@ UB内存空间总大小为256KB。除了用户申请的动静态内存，UB还�
 3.  预留空间：编译器和Ascend C的预留空间，大小为8KB，其中6KB作为SIMD与SIMT各类寄存器溢出栈空间，2KB为Ascend C接口内部预留空间。
 4.  Data Cache：SIMT专有的Data Cache空间，用于SIMT线程访问全局内存时的数据缓存，Data Cache的空间可配置范围为**最小32KB、最大128KB**，实际内存大小受用户配置的静态和动态内存大小影响，具体计算公式如下：
 
-    ```
+    ```text
     Data Cache空间大小 = min(UB总大小（256KB） - 静态内存 - 动态内存 - 预留空间（默认8KB）, 128KB)
     ```
 

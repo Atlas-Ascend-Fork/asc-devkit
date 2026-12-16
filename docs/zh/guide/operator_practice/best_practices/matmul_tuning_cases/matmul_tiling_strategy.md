@@ -32,7 +32,7 @@
 
     由Profiling数据看出分核数为4，启动更多的核同时计算，可以提高计算并行度。当前案例使用的AI处理器共20个核，每个核中包含1个Cube Core和2个Vector Core。NPU调用程序中设置numBlocks为实际使用的核数20。
 
-    ```
+    ```cpp
     // 代码片段
     uint32_t numBlocks = 20; // 优化前numBlocks为4
     CHECK_ACL(aclInit(nullptr));
@@ -91,7 +91,7 @@
 
     由于Matmul API都是从Vector侧发起的，当前案例使用的AI处理器中Cube Core和Vector Core的配比为1 : 2，所以在Matmul tiling计算中需要按照2倍的numBlocks数切分，即Vector Core数。NPU调用程序中设置的实际运行核数是20核，所以Tiling代码中设置Tiling API按照40个核进行数据切分，如下代码所示。
 
-    ```
+    ```cpp
     int usedCoreNum = 40; // 优化前usedCoreNum是8
     int runMode = 1;
     int32_t baseM = 64; // 64
@@ -114,7 +114,7 @@
 
     修改Tiling代码，通过SetFixSplit\(\)接口设置baseM和baseN，tiling函数会自动计算出最优baseK，这里得到64。
 
-    ```
+    ```cpp
     int32_t baseM = 128; // 优化前baseM是64
     int32_t baseN = 256; // 优化前baseN是64
     
@@ -140,7 +140,7 @@
 
     当前带宽利用率为：totalSize / mte2Time = totalCnt \* dtype / mte2Time，代入数据计算为2491GB/s。未开启大包搬运的情况下，矩阵从GM搬运到L1一次只搬运1个基本块。通过模板参数开启大包搬运，一次搬运多个基本块，提高MTE2带宽利用率。
 
-    ```
+    ```cpp
      // 原始matmul对象定义:
       Matmul<AscendC::MatmulType<TPosition::GM, CubeFormat::ND, A_T>,
              AscendC::MatmulType<TPosition::GM, CubeFormat::ND, B_T>,

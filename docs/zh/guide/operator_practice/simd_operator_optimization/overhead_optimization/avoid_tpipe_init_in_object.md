@@ -10,7 +10,7 @@
 
 代码中TPipe对象由KernelExample类内部创建并初始化，影响编译器Scalar折叠优化，在NPU侧导致Scalar不必要的增加。
 
-```
+```cpp
 template <typename ComputeT> class KernelExample {
  public:
      __aicore__ inline KernelExample() {}
@@ -41,7 +41,7 @@ template <typename ComputeT> class KernelExample {
 
 改为由核函数（Kernel）入口函数创建TPipe对象，在KernelExample类中保存TPipe指针使用。
 
-```
+```cpp
 template <typename ComputeT> class KernelExample {
  public:
      __aicore__ inline KernelExample() {}

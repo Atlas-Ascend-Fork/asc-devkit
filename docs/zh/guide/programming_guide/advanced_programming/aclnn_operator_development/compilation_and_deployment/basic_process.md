@@ -171,7 +171,7 @@ cmake --build build --target binary package --parallel 8
 
 用户如果需要编译过程日志存盘，可以使用环境变量ASCENDC\_BUILD\_LOG\_DIR来控制存储路径。用户设置该选项之后，如果编译过程中无错误产生，则对应的log文件后缀会添加"\_success"，若编译过程有错误产生，则会在屏幕打印对应的报错信息，以及指示用户log文件的具体路径与文件名，同时，对应log文件后缀会添加“\_error”。
 
-```
+```bash
 # 如希望编译日志存储在/home/build_log/，则可以按照如下设置，默认不打开日志存储
 export ASCENDC_BUILD_LOG_DIR=/home/build_log/
 ```
@@ -217,7 +217,7 @@ source /usr/local/Ascend/cann/set_env.sh
 
 以默认安装场景为例，下列目录结构包含了单算子调用、入图、框架适配三类场景分别对应的产物；`framework`（框架适配场景）、`op_proto`（入图场景）是否存在取决于工程是否编译并打包了对应的库，参考前文"执行编译"中各场景产物的说明。
 
-```
+```text
 ├── opp    //算子库目录
 │   ├── vendors     //自定义算子所在目录
 │       ├── config.ini
@@ -284,7 +284,7 @@ source <path>/vendors/vendor_name2/bin/set_env.bash  #后执行，优先级较�
 
 执行后`ASCEND_CUSTOM_OPP_PATH`示例：
 
-```
+```bash
 ASCEND_CUSTOM_OPP_PATH=<path>/vendors/vendor_name2:<path>/vendors/vendor_name1:
 ```
 
@@ -677,7 +677,7 @@ Ascend C框架提供的编译选项介绍如下：
 
 -   `--tiling_key`，设置该选项后，只编译指定的[TilingKey](../design_and_implementation/multi_branch_strategy.md#compile-selected-tiling-keys)相关的核函数（Kernel）代码，用于加速编译过程。若不指定TilingKey编译，则默认编译所有的TilingKey。配置多个TilingKey时，TilingKey之间不能有空格。示例如下，其中1、2为TilingKey取值。
 
-    ```
+    ```text
     --tiling_key=1,2
     ```
 
@@ -686,7 +686,7 @@ Ascend C框架提供的编译选项介绍如下：
 -   `--kernel-template-input`，编译指定的模板参数组合相关的核函数（Kernel）代码，用于加速编译过程。更多信息参考[编译加速 — 选择性编译](./compilation_acceleration.md#选择性编译)。
 -   `-DFORCE_TILING_CONST_PROPAGATION`，该选项用于静态shape场景Tiling数据的常量化优化。对于复杂算子，该编译选项可以提升算子静态shape执行性能。该编译选项仅支持自定义算子工程，且仅在算子使用`BEGIN_TILING_DATA_DEF`注册Tiling结构体的情形下生效，对于算子使用标准C++语法定义Tiling结构体的情形下不生效。使用示例如下：
 
-    ```
+    ```text
     -DFORCE_TILING_CONST_PROPAGATION
     ```
 

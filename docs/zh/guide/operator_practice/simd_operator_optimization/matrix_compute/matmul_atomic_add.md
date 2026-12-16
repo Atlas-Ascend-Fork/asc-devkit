@@ -8,7 +8,7 @@
 
 将Matmul的结果矩阵C和GM上的矩阵D分别搬到Unified Buffer（UB）上，做完Add操作后，结果再搬出到GM。这样至少要多分配一块UB内存给矩阵D，假设在分离架构的处理器上执行，将多做三次搬运操作（矩阵C从GM搬到UB、矩阵D从GM搬到UB、Add结果从UB搬出到GM）。
 
-```
+```cpp
  template <class A_TYPE, class B_TYPE, class C_TYPE, class BIAS_TYPE>
  __aicore__ inline void MatMulKernel(...)
  {
@@ -48,7 +48,7 @@
 
 计算Matmul结果时，调用IterateAll接口或者GetTensorC接口搬运到矩阵D的GM地址上，同时将接口中enAtomic参数设为1，搬出到GM时，Matmul结果矩阵C会累加到矩阵D上，从而得到两个矩阵Add后的结果。
 
-```
+```cpp
  template <class A_TYPE, class B_TYPE, class C_TYPE, class BIAS_TYPE>
  __aicore__ inline void MatMulKernel(...)
  {

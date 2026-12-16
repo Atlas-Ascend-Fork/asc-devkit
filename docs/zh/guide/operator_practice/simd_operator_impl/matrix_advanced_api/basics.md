@@ -53,7 +53,7 @@ Matmul的计算公式为：C = A \* B + bias，其示意图如下。
 
     ND –\> NZ的变换过程为：
 
-    ```
+    ```text
     (..., N, H, W )->pad->(..., N, H1*H0, W1*W0)->reshape->(..., N, H1, H0, W1, W0)->transpose->(..., N, W1, H1, H0, W0)
     ```
 

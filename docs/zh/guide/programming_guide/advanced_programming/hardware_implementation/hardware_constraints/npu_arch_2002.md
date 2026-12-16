@@ -10,7 +10,7 @@
 
         在O0下支持constexpr全局变量小规模类型（整型、浮点型）数据的引用，支持数组取元素。
 
-        ```
+        ```cpp
         constexpr int a=1；
         int *pa=&a; 
         // 数组
@@ -27,7 +27,7 @@
 
         对于使用constexpr之外的全局参数将报错。
 
-        ```
+        ```cpp
         const float aa = 3.141592653589; // 不支持const应修改为constexpr
         template<typename T>
         __global__ __aicore__ void hello_world3()

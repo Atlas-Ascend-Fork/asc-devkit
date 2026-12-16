@@ -14,7 +14,7 @@
 
 MIX场景使用Iterate接口的同步方式。
 
-```
+```cpp
 TQueBind<TPosition::CO2, TPosition::VECIN>  qVecIn;
 TQueBind<TPosition::VECIN, TPosition::VECOUT>  qVecOut;
 mm.SetTensorA(gmA);
@@ -37,7 +37,7 @@ while(mm.template Iterate()){
 
 MIX场景使用Iterate接口的异步方式。
 
-```
+```cpp
 TQueBind<TPosition::CO2, TPosition::VECIN>  qVecIn;
 TQueBind<TPosition::VECIN, TPosition::VECOUT>  qVecOut;
 mm.SetTensorA(gmA);

@@ -21,7 +21,7 @@
 
         以下为matmul算子核函数（Kernel）的代码片段。该段代码实现了根据Global Memory上的A、B矩阵和Tiling信息，计算每个核要使用数据的地址偏移、创建Matmul对象，计算得到Matmul结果。
 
-        ```
+        ```cpp
         extern "C" __global__ __aicore__ void matmul_custom(GM_ADDR a, GM_ADDR b, GM_ADDR c, GM_ADDR workspace, GM_ADDR tilingGm)
         {
             using A_T = half;
@@ -68,7 +68,7 @@
 
         以下为上述代码在CPU域调试时输出的执行结果。以下示例中的路径和行号请以实际情况为准。
 
-        ```
+        ```text
         [ASSERT] $HOME/Ascend/xxxxx/asc/include/adv_api/matmul/matmul_client.h:268: Assertion `isTransposeB <= B_TYPE::isTrans && "It is not allowed to do B transpose when matmul B transpose is not defined."'
         [ASSERT] $HOME/Ascend/xxxxx/asc/include/adv_api/matmul/matmul_client.h:268: Assertion `isTransposeB <= B_TYPE::isTrans && "It is not allowed to do B transpose when matmul B transpose is not defined."'
         ```
@@ -81,14 +81,14 @@
 
     为获取所有Tiling参数值，需要打印Tiling参数相关的日志。设置日志环境变量，获取MatmulTiling参数值。设置环境变量的命令如下：
 
-    ```
+    ```bash
     export ASCEND_GLOBAL_LOG_LEVEL=1
     export ASCEND_SLOG_PRINT_TO_STDOUT=1
     ```
 
     在日志中搜索“MatmulTiling”关键字，参照[TCubeTiling约束条件](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/TCubeTiling_struct.md)，检查Tiling取值是否合法。若不满足某条约束条件，需要修改对应的相关参数，使该组TCubeTiling参数值均合法。
 
-    ```
+    ```text
     cat test_tiling.log |grep MatmulTiling // test_tiling.log为示例日志文件名
     [INFO] ASCENDCKERNEL(1202803,ascendc_kernels_bbit):2024-10-12-08:53:59.636.864 [matmul_tiling_base.cpp:697][PrintTilingDataInfo] MatmulTiling: M             = 1024
     [INFO] ASCENDCKERNEL(1202803,ascendc_kernels_bbit):2024-10-12-08:53:59.636.870 [matmul_tiling_base.cpp:698][PrintTilingDataInfo] MatmulTiling: N             = 640
@@ -131,7 +131,7 @@
 
         以融合算子matmul\_leakyrelu为例，执行算子后，出现如下图所示的精度问题。
 
-        ```
+        ```text
         data index: 000195, expected: -0.693000019, actual: -69.300003052, rdiff: -99.000000
         data index: 000196, expected: -0.209000006, actual: -20.899999619, rdiff: -99.000000
         data index: 000197, expected: -0.517000020, actual: -51.700000763, rdiff: -99.000000
@@ -147,7 +147,7 @@
 
         以下代码为算子核函数（Kernel）的代码片段。
 
-        ```
+        ```cpp
         template <typename aType, typename bType, typename cType, typename biasType>
         __aicore__ inline void MatmulLeakyKernel<aType, bType, cType, biasType>::Process(AscendC::TPipe *pipe)
         {
@@ -196,7 +196,7 @@
 
         以下代码为golden生成脚本的代码片段。
 
-        ```
+        ```python
         def gen_golden_data():
             M = 1024
             N = 640
@@ -218,7 +218,7 @@
 
         删除LeakyRelu计算后，执行用例，算子结果比对正确，如下所示。
 
-        ```
+        ```text
         -- Installing: $HOME/samples/Precision_Check_Guide/samples-master/operator/MatmulLeakyReluCustomSample/KernelLaunch/MatmulLeakyReluInvocation_cube_vec/out/bin/ascendc_kernels_bbit
         8901941eee314bcd64d24ff5f8d21247  output/golden.bin
         8901941eee314bcd64d24ff5f8d21247  output/output.bin
@@ -240,7 +240,7 @@
 
         以下为算子Tiling计算的代码片段。
 
-        ```
+        ```cpp
         uint8_t *GenerateTiling(const char *socVersion)
         {
             int M = 512;
@@ -292,7 +292,7 @@
 
         以下为算子核函数（Kernel）的代码片段。
 
-        ```
+        ```cpp
         __aicore__ inline void CalcGMOffset(int blockIdx, const TCubeTiling &tiling, int &offsetA, int &offsetB, int &offsetC,
                                             int &tailM, int &tailN, bool isTransA, bool isTransB)
         {
@@ -364,7 +364,7 @@
 
         执行算子，精度校验失败：
 
-        ```
+        ```text
         data index: 000609, expected: 12979.000000000, actual: 0.000000000, rdiff: 1.000000
         data index: 000610, expected: 12931.000000000, actual: 0.000000000, rdiff: 1.000000
         data index: 000611, expected: 13120.000000000, actual: 0.000000000, rdiff: 1.000000
@@ -379,21 +379,21 @@
 
         以下为调测脚本的代码片段。
 
-        ```
+        ```cpp
         uint32_t numBlocks = 1;
         ICPU_RUN_KF(matmul_custom, numBlocks, a, b, c, workspace, tiling);
         ```
 
         以下为算子Tiling计算的代码片段。
 
-        ```
+        ```cpp
         int usedCoreNum = 2;
         tilingApi.SetDim(usedCoreNum);
         ```
 
         修改为单核场景后，执行算子：
 
-        ```
+        ```text
         -- Installing: $HOME/samples/Precision_Check_Guide/samples-master/operator/MatmulCustomSample/KernelLaunch/MatmulInvocationNeo-muticore/out/bin/ascendc_kernels_bbit
         efaf4dc1e484bc3778cac65f56244e59  output/golden.bin
         efaf4dc1e484bc3778cac65f56244e59  output/output.bin
@@ -411,7 +411,7 @@
 
             以下为算子核函数（Kernel）的代码片段。
 
-            ```
+            ```cpp
             extern "C" __global__ __aicore__ void matmul_custom(GM_ADDR a, GM_ADDR b, GM_ADDR c, GM_ADDR workspace,
                                                                 GM_ADDR tilingGm)
             {
@@ -464,14 +464,14 @@
 
             以下为算子调测代码片段。
 
-            ```
+            ```cpp
             uint32_t numBlocks = 1;
             ICPU_RUN_KF(matmul_custom, numBlocks, a, b, c, workspace, tiling);
             ```
 
             以下为算子Tiling计算的代码片段。
 
-            ```
+            ```cpp
             int usedCoreNum = 1;
             tilingApi.SetDim(usedCoreNum);
             ```
@@ -480,7 +480,7 @@
 
         多核场景下，当最后一个核的singleCoreM/singleCoreN/singleCoreK值与前面的核取值不同时，需要在最后一个核上，即尾核，调用SetTail接口，调整singleCoreM/singleCoreN/singleCoreK为实际尾核上的对应取值；若尾核未设置这些参数值，或者设置的参数值大小不正确，也会导致多核精度错误，单核精度正确。
 
-        ```
+        ```text
         data index: 100254, expected: 13605.000000000, actual: 13137.000000000, rdiff: 0.034399
         data index: 101277, expected: 13268.000000000, actual: 13419.000000000, rdiff: 0.011381
         data index: 102300, expected: 13509.000000000, actual: 13114.000000000, rdiff: 0.029240
@@ -491,7 +491,7 @@
 
         以下为算子核函数（Kernel）的代码片段。
 
-        ```
+        ```cpp
         __aicore__ inline void CalcGMOffset(int blockIdx, const TCubeTiling &tiling, int &offsetA, int &offsetB, int &offsetC,
                                             int &tailM, int &tailN, bool isTransA, bool isTransB)
         {

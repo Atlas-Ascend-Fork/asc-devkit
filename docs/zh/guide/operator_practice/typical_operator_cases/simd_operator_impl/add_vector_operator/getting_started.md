@@ -134,7 +134,7 @@ msOpProf工具是单算子性能分析工具。包含msopprof和msopprof simulat
 
     基于可执行文件demo通过msopprof执行算子调优：
 
-    ```
+    ```bash
     msopprof ./demo
     ```
 

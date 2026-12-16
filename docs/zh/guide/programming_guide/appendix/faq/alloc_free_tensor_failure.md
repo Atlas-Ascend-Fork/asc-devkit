@@ -4,7 +4,7 @@
 
 通过NPU进行核函数（Kernel）的运行验证时，出现挂死现象；通过CPU进行核函数（Kernel）的运行验证时，出现AllocTensor/FreeTensor失败的报错，日志报错和调用栈打印如下：
 
-```
+```text
 [ERROR][Core_0][/usr/local/Ascend/cann/x86_64-linux/asc/include/basic_api/kernel_tpipe.h:730][AllocEventID][321678] current size is 4, max buffer number in same queue position is 4
 [ERROR][CORE_0][pid 321674] error happened! =========
 SIGABRT Signal (Abort Signal from abort) catched, backtrace info:
@@ -47,7 +47,7 @@ Atlas 200I/500 A2推理产品不超过8个。
 
 不满足该约束，在后续使用AllocTensor/FreeTensor可能会出现分配资源失败。比如：
 
-```
+```cpp
 AscendC::TQue<AscendC::TPosition::VECIN, 1> que0;
 AscendC::TQue<AscendC::TPosition::VECIN, 1> que1;
 AscendC::TQue<AscendC::TPosition::VECIN, 1> que2;
@@ -77,7 +77,7 @@ AscendC::LocalTensor<T> local5 = que4.AllocTensor<T>();
 
 如果确实有多块buffer使用，可以将多个buffer合并到一块buffer，通过偏移使用。样例如下：
 
-```
+```cpp
 // 此时建议通过以下方法解决：
 // 如果确实有多块buffer使用,可以将多个buffer合并到一块buffer,通过偏移使用
 pipe.InitBuffer(que0, 1, len * 3);

@@ -76,7 +76,7 @@ A矩阵和B矩阵均未开启IBShare时，数据需要根据K轴、M轴或N轴�
 
 通过设置A和B矩阵MatmulType的IBShare均为true，开启该优化，具体代码如下：
 
-```
+```cpp
 constexpr bool isABshare = true;
 template <typename aType, typename bType, typename cType> class MatmulABshareKernel {
 public:

@@ -26,7 +26,7 @@
 
 -   代码示例如下：
 
-    ```
+    ```cpp
     // Use the __global__ and __vector__ qualifiers to define kernel functions.
     __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ float* z)
     {
@@ -55,7 +55,7 @@
 
 Host侧通过内核调用符<<<...>>>的语法形式调用核函数（Kernel），如下所示：
 
-```
+```text
 kernel_name<<<numBlocks, dynUBufSize, stream>>>(argument list);
 ```
 
@@ -67,7 +67,7 @@ kernel_name<<<numBlocks, dynUBufSize, stream>>>(argument list);
 
 如下名为add\_custom的核函数（Kernel），实现两个矢量的相加，调用示例如下：
 
-```
+```cpp
 // numBlocks is set to 8: Indicates that the add_kernel function is invoked on 8 cores. Each core will execute the kernel independently and in parallel.
 // dynUBufSize is set to 0: Indicates that no dynamic memory space is allocated for the UB. The argument list for the kernel is x, y, z.
 add_kernel<<<8, 0, stream>>>(x, y, z);
@@ -81,7 +81,7 @@ add_kernel<int32_t><<<8, 0, stream>>>(x_int, y_int, z_int);
 
 核函数（Kernel）的调用是异步的，核函数（Kernel）的调用结束后，控制权立刻返回给主机端，可以调用以下**aclrtSynchronizeStream**函数来强制主机端程序等待所有核函数（Kernel）执行完毕。
 
-```
+```cpp
 aclError aclrtSynchronizeStream(aclrtStream stream);
 ```
 
@@ -105,7 +105,7 @@ Ascend C提供了内置变量block_idx和block_num，帮助每个核精准定位
 
 以下示例展示了如何利用block_idx和block_num，将总长度为TOTAL_LENGTH的一维数据均匀分配给多个核进行处理：
 
-```
+```cpp
 // Assume the total amount of data to be processed is predefined in a macro.
 constexpr uint32_t TOTAL_LENGTH = 8192;
 

@@ -29,7 +29,7 @@
 
     以下为通过\_\_NPU\_ARCH\_\_控制在不同AI处理器上算子输出值舍入模式的示例。
 
-    ```
+    ```cpp
     __aicore__ static inline void CopyOut(uint64_t mulLen)
     {
     #if __NPU_ARCH__ == 2002
@@ -55,7 +55,7 @@
 
     示例伪码如下：
 
-    ```
+    ```cpp
     template <typename AType, typename BType, typename CType, typename BiasType>
     __aicore__ inline void MatmulKernel<AType, BType, CType, BiasType>::Process(AscendC::TPipe *pipe)
     {
@@ -105,7 +105,7 @@
 
     示例伪码如下：
 
-    ```
+    ```cpp
     #define ASCENDC_CUBE_ONLY
     #include "lib/matmul_intf.h"
 
@@ -138,7 +138,7 @@
     -   在Device侧，只能被\_\_global\_\_修饰的函数或其他\_\_aicore\_\_修饰的函数调用。
     -   Host侧函数调用\_\_global\_\_ \_\_aicore\_\_修饰的函数时，必须使用<<<\>\>\>异构调用语法。
 
-    ```
+    ```cpp
     // 仅可由具有相同执行空间类型的Device函数调用
     __aicore__ void bar() {}
 
@@ -157,7 +157,7 @@
     -   \_\_global\_\_ 和\_\_host\_\_不能一起使用。
     -   \_\_host\_\_限定符是可选项，未使用任何函数执行空间限定符修饰的函数默认为Host函数。 
 
-    ```
+    ```cpp
     __aicore__ int f() {}
 
     // 定义Host侧函数
@@ -183,7 +183,7 @@
     -   Host侧调用\_\_global\_\_ \_\_aicpu\_\_修饰的函数时，必须使用<<<\>\>\>异构调用语法。调用时，除传入参数指针外，还需要指定从该指针读取的数据大小。
     -   调用\_\_global\_\_修饰的函数是异步操作，即调用会在函数于Device侧执行完成前返回。如果需要同步，可调用Runtime同步接口显式同步，如**aclrtSynchronizeStream**接口。
 
-    ```
+    ```cpp
     // 在AI CPU Device文件中定义AI CPU核函数（Kernel）。
     __aicpu__ void foo() {} // 错误，仅使用__aicpu__标识符，缺少__global__标识符
     __global__ void foo() {} // 错误，仅使用__global__标识符，缺少__aicpu__标识符
@@ -193,7 +193,7 @@
     __global__ __aicpu__  int foo(void *a, void *b) {} // 错误，入参数量不为1
     ```
 
-    ```
+    ```cpp
     // 在.asc文件中声明AI CPU核函数（Kernel）。
     extern __global__ __aicpu__ uint32_t hello_world(void *args); // 正确
     ```
@@ -206,7 +206,7 @@
     -   在Device侧执行且只能被Host侧函数调用，因此必须与\_\_global\_\_同时声明。
     -   Host侧调用\_\_global\_\_ \_\_cube\_\_修饰的函数时，必须使用<<<\>\>\>异构调用语法。
 
-    ```
+    ```cpp
     __global__ __cube__ void mmad_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* bias, __gm__ uint8_t* c){...}
     ```
 
@@ -218,7 +218,7 @@
     -   在Device侧执行且只能被Host侧函数调用，因此必须与\_\_global\_\_同时声明。
     -   Host侧调用\_\_global\_\_ \_\_vector\_\_修饰的函数时，必须使用<<<\>\>\>异构调用语法。
 
-    ```
+    ```cpp
     __global__ __vector__ void kernel(__gm__ float* x, __gm__ float* y){...}
     ```
 
@@ -232,7 +232,7 @@
     -   在Device侧执行且只能被Host侧函数调用，因此必须与\_\_global\_\_同时声明。
     -   Host侧调用\_\_global\_\_ \_\_mix\_\_\(cube, vec\)修饰的函数时，必须使用<<<\>\>\>异构调用语法。
 
-    ```
+    ```cpp
     __global__ __mix__(1,2) void kernel(__gm__ float* x, __gm__ float* y){...}
     ```
 
@@ -242,7 +242,7 @@
 
     函数标记宏，用于标记SIMD VF入口函数，函数无返回值。使用[asc\_vf\_call](../../../api/SIMD-API/basic_api/reg_vector_compute/vf_call/asc_vf_call.md)调用SIMD VF入口函数，启动VF子任务。
 
-    ```
+    ```cpp
     __simd_vf__ inline void KernelAdd(__ubuf__ float* x, __ubuf__ float* y, __ubuf__ float* z)
     ```
 
@@ -254,7 +254,7 @@
 
         \_\_simd\_vf\_\_使用的示例如下：
 
-        ```
+        ```cpp
         __simd_vf__ inline void simd_adds(__ubuf__ float *output, __ubuf__ float *input,
             uint32_t count, uint16_t oneRepeatSize, uint16_t repeatTimes)
         {
@@ -278,7 +278,7 @@
 
     函数标记宏，函数可以有返回值，允许被SIMD VF入口函数或其他非入口函数调用。
 
-    ```
+    ```cpp
     __simd_callee__ inline float add(float x, float y)
     ```
 
@@ -294,7 +294,7 @@
 
     在多流并发场景，多算子并行执行时，若执行总核数超过最大物理核数，且多个算子逻辑使用SyncALL等核间同步接口时，建议设置mode为1，防止多个算子之间互相等待空闲核调度，导致死锁。默认值mode为0。
 
-    ```
+    ```cpp
      __schedmode__(1) __global__ __mix__(1, 2) void OP1() // OP1使用了SyncAll接口，且存在多流并发的可能，需要设置batch mode（mode 1）
     {
         AscendC::SyncAll();
@@ -352,7 +352,7 @@ AI Core具备多级独立片上存储，各个地址空间独立编址，具备�
 
 地址空间限定符可以在变量声明中使用，用于指定对象分配的区域。如果对象的类型被地址空间名称限定，那么该对象将被分配在指定的地址空间中。同样地，对于指针，指向的类型可以通过地址空间进行限定，以指示所指向的对象所在的地址空间。
 
-```
+```cpp
 // declares a pointer p in the __gm__ address space that
 // points to an object(has int type) in the __gm__ address space
 __gm__ int *p;
@@ -366,7 +366,7 @@ __global__ __aicore__ void foo(...)
 
 地址空间限定符不能用于非指针返回类型，非指针函数参数，函数类型，同一个类型上不允许使用多个地址空间限定符。
 
-```
+```cpp
 // OK.
 __aicore__ int f() {...}
 
@@ -391,7 +391,7 @@ __ubuf__ int * __gm__ ptr;
 
     private地址空间是大多数变量的默认地址空间，特别是局部变量。
 
-    ```
+    ```cpp
     // m is in a specific kernel parameter address space,
     // it's physical location is implementation determined.
     __global__ __vector__ void foo(int m) {
@@ -409,7 +409,7 @@ __ubuf__ int * __gm__ ptr;
 
     \_\_gm\_\_地址空间限定符用来表示分配于设备侧全局内存的对象，全局内存对象可以声明为标量、用户自定义结构体的指针。
 
-    ```
+    ```cpp
     __gm__ int *var; // var point to an array of int elements
 
     typedef struct {
@@ -424,7 +424,7 @@ __ubuf__ int * __gm__ ptr;
 
     \_\_ubuf\_\_地址空间用来描述存储于AI Core核内UB存储空间的变量。
 
-    ```
+    ```cpp
     __global__ __aicore__ void foo() {
       // ptr is in private address space, point to __ubuf__
       __ubuf__ int *ptr;
@@ -435,7 +435,7 @@ __ubuf__ int * __gm__ ptr;
 
     上述几个地址空间主要用于特定的DMA指令访问，不具备标量直接访问能力。
 
-    ```
+    ```cpp
     class ObjTy{
       ObjTy(){...}
       void print(){...}
@@ -556,7 +556,7 @@ $$
 
 在调用\_\_global\_\_限定符修饰的函数时必须指定执行配置。执行配置通过在函数名和带括号的参数列表之间插入如下形式的表达式来指定：
 
-```
+```text
 <<<numBlocks, dynUBufSize, stream>>>
 ```
 
@@ -580,7 +580,7 @@ $$
 
 以下示例展示了核函数（Kernel）的声明与调用方式。
 
-```
+```cpp
 // 声明
 __global__ __vector__ void add_custom(float* x, float* y, float* z);
 // 调用

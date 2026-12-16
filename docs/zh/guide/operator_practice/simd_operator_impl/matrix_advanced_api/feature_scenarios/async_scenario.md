@@ -13,7 +13,7 @@ Matmul的[Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kerne
 
         Iterate&GetTensorC同步模式的关键代码示例如下：
 
-        ```
+        ```cpp
         while (mm.Iterate()) {
             mm.GetTensorC(gm_c);
         }
@@ -23,7 +23,7 @@ Matmul的[Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kerne
 
         Iterate&GetTensorC异步模式的关键代码示例如下：
 
-        ```
+        ```cpp
         mm.SetWorkspace(workspace, size); // 其中，workspace为临时空间的物理地址，size为singleCoreM * singleCoreN的矩阵C大小
         // 异步模式
         mm.template Iterate<false>();
@@ -40,7 +40,7 @@ Matmul的[Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kerne
 
         IterateAll同步模式的关键代码示例如下：
 
-        ```
+        ```cpp
         mm.SetTensorA(gm_a);    // 设置左矩阵A
         mm.SetTensorB(gm_b);    // 设置右矩阵B
         mm.SetBias(gm_bias);    // 设置Bias
@@ -53,7 +53,7 @@ Matmul的[Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kerne
 
         IterateAll异步模式的关键代码示例如下：
 
-        ```
+        ```cpp
         AscendC::Matmul<aType, bType, cType, biasType> mm;
         mm.SetTensorA(queryGm[tensorACoreOffset]);
         mm.SetTensorB(keyGm[tensorBCoreOffset + sInnerStart * singleProcessSInnerSize *

@@ -79,7 +79,7 @@ npu_op_package_add(${vendor_name}
 
 当TensorFlow算子与CANN算子原型定义一致时，TensorFlow框架适配插件实现代码如下：
 
-```
+```cpp
 #include "register/register.h"
 namespace domi {
 REGISTER_CUSTOM_OP("AddCustom")
@@ -91,7 +91,7 @@ REGISTER_CUSTOM_OP("AddCustom")
 
 当TensorFlow算子与CANN算子原型定义不一致时，TensorFlow框架适配插件实现代码如下：
 
-```
+```cpp
 #include "register/register.h"
 REGISTER_CUSTOM_OP("FlashAttentionScore")
     .FrameworkType(TENSORFLOW)
@@ -114,7 +114,7 @@ REGISTER_CUSTOM_OP("FlashAttentionScore")
 
 以自定义算子AddCustom为例，将该算子映射到TensorFlow内置算子Add上，需要先修改AddCustom自定义算子目录framework/tf\_plugin下插件代码，完成算子名映射：
 
-```
+```cpp
 #include "register/register.h"
 namespace domi {
 REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
@@ -129,7 +129,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 1.  编写测试用例_“tf\_add_.py”。
 2.  导入python库。
 
-    ```
+    ```python
     import logging            # Python标准库日志模块
     import tensorflow as tf   # 导入TensorFlow开源库
     from npu_bridge.estimator import npu_ops   # 导入TensorFlow开源库中的npu_ops模块
@@ -142,7 +142,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 
     当“execute\_type“为“cpu“时，代表在Host侧的CPU运行单算子网络，调用的是TensorFlow算子。
 
-    ```
+    ```python
     def config(execute_type):
         if execute_type == 'ai_core':
             session_config = tf.ConfigProto(
@@ -167,7 +167,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
     -   算子输入请根据算子实际输入个数及shape进行构造。
     -   算子输出的计算，请根据算子逻辑调用TensorFlow相关接口进行实现。
 
-    ```
+    ```python
     #设置np.allclose比较函数的公差参数。
     #np.allclose比较函数的相对公差参数
     atol = 0.001
@@ -204,7 +204,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 
 5.  运行单算子网络。
 
-    ```
+    ```python
     if __name__ == "__main__":
         tf.app.run()
     ```
@@ -213,7 +213,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 
 1.  适配插件代码开发。以自定义算子AddCustom为例，将该算子映射到TensorFlow自定义算子AddCustom上，需要先修改CANN AddCustom自定义算子工程目录framework/tf\_plugin下插件代码，完成算子名映射：
 
-    ```
+    ```cpp
     REGISTER_CUSTOM_OP("AddCustom")
       .FrameworkType(TENSORFLOW)      
       .OriginOpType("AddCustom") 
@@ -224,7 +224,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 
     创建TensorFlow原型注册文件custom\_assign\_add\_custom.cc，内容如下：
 
-    ```
+    ```cpp
     #include "tensorflow/core/framework/op.h"
     #include "tensorflow/core/framework/shape_inference.h"
     #include "tensorflow/core/framework/op_kernel.h"
@@ -254,7 +254,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 
     使用如下命令对上述代码进行编译，产物为libcustom\_ops.so，后续的算子调用脚本中可通过load\_op\_library接口加载该so为python模块，从而调用自定义算子。
 
-    ```
+    ```bash
     TF_CFLAGS=( $(python3 -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_compile_flags()))') )     // 获取TensorFlow编译选项
     TF_LFLAGS=( $(python3 -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_link_flags()))') )        // 获取TensorFlow链接选项
     SOURCE_FILES=custom_assign_add_custom.cc                                                                     // 包含TensorFlow算子注册和CPU内核实现的cc文件
@@ -264,7 +264,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 3.  测试脚本中加载上一步骤编译好的动态库，实现自定义算子的调用。
     -   TensorFlow 1.15.0调用代码示例
 
-        ```
+        ```python
         import os
         import tensorflow as tf
         import numpy as np
@@ -309,7 +309,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 
     -   TensorFlow 2.6.5调用代码
 
-        ```
+        ```python
         import os
         import tensorflow as tf
         import numpy as np
@@ -368,7 +368,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
 
     需要**注意**：在ParseParamsByOperatorFn的回调函数中，需要将TensorFlow算子名称设置到中间算子的original\_type属性中，用于后续ParseOpToGraphFn回调函数的触发。示例代码如下：
 
-    ```
+    ```cpp
     #include <string>
     #include <vector>
     #include "register/register.h"
@@ -553,7 +553,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
 
 2.  在TensorFlow开源框架里注册FlashAttentionScore算子的原型定义，由于TensorFlow不支持可选输入，需要将其可选输入在TensorFlow原型中表示为动态输入，并通过属性来标记动态输入的个数，**这些可选输入需要放置在原型定义的最后**。示例代码（FlashAttentionScore.cc）如下：
 
-    ```
+    ```cpp
     #include <algorithm>
     #include <atomic>
     #include <map> 
@@ -637,7 +637,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
 
     使用如下命令对上述代码进行编译，产物为libcustom\_ops.so，后续的算子调用脚本中可通过load\_op\_library接口加载该so为python模块，从而调用自定义算子。
 
-    ```
+    ```bash
     TF_CFLAGS=( $(python3 -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_compile_flags()))') )     // 获取TensorFlow编译选项
     TF_LFLAGS=( $(python3 -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_link_flags()))') )        // 获取TensorFlow链接选项
     SOURCE_FILES=FlashAttentionScore.cc                                                                          // 包含TensorFlow算子注册和CPU内核实现的cc文件
@@ -646,7 +646,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
 
 3.  <a name="li17250141634510"></a>封装一个TensorFlow的算子调用接口，在此接口中处理可选输入。在该脚本需要加载上一步骤编译好的动态库。
 
-    ```
+    ```python
     from tensorflow.python.framework import ops
     import tensorflow as tf
     tfOpLib = tf.load_op_library("../build/tf_ops/libflashattention.so")
@@ -680,7 +680,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
 
 4.  测试脚本中实现自定义算子的调用。假设[上一步骤](#li17250141634510)中代码文件保存为ops.py，从ops中导入npu\_flash\_attention函数并使用。TensorFlow 2.6.5调用代码如下：
 
-    ```
+    ```python
     import sys
     from ops import npu_flash_attention
     
@@ -727,7 +727,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
 
 以ParseSingleExample算子为例，插件适配代码如下：
 
-```
+```cpp
 #include "register/register.h"
 namespace domi {
 Status ParseSingleExampleMapping(const ge::Operator& op_src, ge::Operator& op) {

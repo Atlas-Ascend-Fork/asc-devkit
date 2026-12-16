@@ -21,19 +21,19 @@
 
     dav-后为NPU架构版本号，请根据实际情况进行替换，各产品型号对应的架构版本号请通过[对应关系表](../language_extension/simd_builtin_keywords.md#npu-arch)进行查询。
 
-    ```
+    ```bash
     bisheng add_custom.asc -o add_custom --npu-arch=dav-2201   
     ```
 
 2.  使用msopprof调用算子可执行文件进行性能采集。
 
-    ```
+    ```bash
     msopprof ./add_custom
     ```
 
 3.  查看性能数据，了解当前算子性能瓶颈。
 
-    ```
+    ```text
     性能数据文件夹结构示例：
     OPPROF_{timestamp}_XXX
     ├──dump                       # 原始的性能数据，用户无需关注
@@ -73,7 +73,7 @@
 -   **通过CMake方式仿真编译算子**
     -   灵活控制不同的target是否开启仿真编译。修改CMakeLists.txt，使用target\_link\_libraries与target\_link\_directories手动配置链接库与路径：
 
-        ```
+        ```cmake
         find_package(ASC REQUIRED)
         project(kernel_samples LANGUAGES ASC)
         
@@ -115,7 +115,7 @@
 
         sim表示开启仿真编译，dav-后为NPU架构版本号，请根据实际情况进行填写。
 
-        ```
+        ```bash
         cmake -B build -DCMAKE_ASC_RUN_MODE=sim -DCMAKE_ASC_ARCHITECTURES=dav-2201
         ```
 
@@ -124,7 +124,7 @@
 
 -   **通过命令行方式仿真编译算子可执行程序**
 
-    ```
+    ```bash
     # 编译算子: bisheng  [算子源文件] -o [输出产物名称] --npu-arch=[NPU架构版本号]，--run-mode=sim
     bisheng add_custom.asc -o add_custom --npu-arch=dav-2201 --run-mode=sim   
 
@@ -134,13 +134,13 @@
 
     使用msopprof simulator并获取仿真数据。
 
-    ```
+    ```bash
     msopprof simulator --soc-version=Ascendxxxyy ./add_custom
     ```
     
     仿真数据说明
 
-    ```
+    ```text
     OPPROF_{timestamp}_XXX
     ├──dump                    # 原始的性能数据，用户无需关注
     └──simulator               # 算子基础信息

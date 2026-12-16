@@ -72,14 +72,14 @@
 
 1.  配置MDL模板参数，将其中的doMTE2Preload参数设置为2，开启N方向Preload功能。
 
-    ```
+    ```cpp
      // preloadMode = 2
     static constexpr MatmulConfig MM_CFG = GetMDLConfig(false, false, preloadMode); 
     ```
 
 2.  基于自定义MatmulConfig模板参数，创建Matmul对象。
 
-    ```
+    ```cpp
     AscendC::Matmul<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, aType>,
         AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, bType>,
         AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, cType>,

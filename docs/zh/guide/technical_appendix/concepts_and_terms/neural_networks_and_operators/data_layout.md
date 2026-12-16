@@ -51,7 +51,7 @@
 
     通过公式表达为：
 
-    ```
+    ```text
     (…, B, M, N)->pad->(…, B, M1 * M0, N1 * N0)->reshape->(…, B, M1, M0, N1, N0)->transpose->(…, B, N1, M1, M0, N0)
     ```
 
@@ -65,7 +65,7 @@
 
     原始Tensor的Shape为\(20, 28\)：
 
-    ```
+    ```python
     data = [x for x in range(20 * 28)]
     data_a = data * np.ones((20 * 28), dtype="float16")
     tensor_a = data_a.reshape((20, 28))
@@ -74,7 +74,7 @@
 
     原始Tensor数据打印如下：
 
-    ```
+    ```text
     [[  0.   1.   2.   3.   4.   5.   6.   7.   8.   9.  10.  11.  12.  13.
        14.  15.  16.  17.  18.  19.  20.  21.  22.  23.  24.  25.  26.  27.]
      [ 28.  29.  30.  31.  32.  33.  34.  35.  36.  37.  38.  39.  40.  41.
@@ -119,7 +119,7 @@
 
     转换过程通过伪代码表达如下：
 
-    ```
+    ```python
     N0 = 16
     N1 = (28 + N0 - 1) // N0
     pad_n = N1 * N0 - 28
@@ -138,7 +138,7 @@
 
     转换后Tensor打印如下：
 
-    ```
+    ```text
     [[[[  0.   1.   2. ...  13.  14.  15.]
        [ 28.  29.  30. ...  41.  42.  43.]
        [ 56.  57.  58. ...  69.  70.  71.]
@@ -183,7 +183,7 @@
 
     通过公式表达转换过程如下：
 
-    ```
+    ```text
     (…, B, M, K)->pad->(…, B, M1 * M0, K1 * K0)->reshape->(…, B, M1, M0, K1, K0)->transpose->(…, B, M1, K1, M0, K0)
     ```
 
@@ -204,7 +204,7 @@
 
     通过公式表达转换过程如下：
 
-    ```
+    ```text
     (…, B, K, N)->pad->(…, B, K1 * K0, N1 * N0)->reshape->(…, B, K1, K0, N1, N0)->transpose->(…, B, K1, N1, N0, K0)
     ```
 
@@ -229,13 +229,13 @@
 
     -   NHWC -\> NC1HWC0的转换公式如下：
 
-        ```
+        ```text
         Tensor.reshape( [N, H, W, C1, C0]).transpose( [0, 3, 1, 2, 4] )
         ```
 
     -   NCHW -\> NC1HWC0的转换公式如下：
 
-        ```
+        ```text
         Tensor.reshape( [N, C1, C0, H, W]).transpose( [0, 1, 3, 4, 2] )
         ```
 
@@ -253,13 +253,13 @@
 
     HWCN变换FRACTAL\_Z的过程为：
 
-    ```
+    ```text
     Tensor.padding([ [0,0], [0,0], [0,(C0-C%C0)%C0], [0,(N0-N%N0)%N0] ]).reshape( [H, W, C1, C0, N1, N0]).transpose( [2, 0, 1, 4, 5, 3] ).reshape( [C1*H*W, N1, N0, C0])
     ```
 
     NCHW变换FRACTAL\_Z的过程为：
 
-    ```
+    ```text
     Tensor.padding([ [0,(N0-N%N0)%N0], [0,(C0-C%C0)%C0], [0,0], [0,0] ]).reshape( [N1, N0, C1, C0, H, W,]).transpose( [2, 4, 5, 0, 1, 3] ).reshape( [C1*H*W, N1, N0, C0])
     ```
 
@@ -279,7 +279,7 @@
 
     NDHWC –\> FRACTAL\_Z\_3D的变换过程通过公式表达如下：
 
-    ```
+    ```text
     (…, N, D, H, W, C)->pad->(…, N1 * N0, D, H, W, C1 * C0)->reshape->(…, N1, N0, D, H, W, C1, C0)->transpose->(D, C1, H, W, N1, N0, C0)->reshape->(…, D * C1 * H * W, N1, N0, C0)
     ```
 

@@ -6,7 +6,7 @@
 
 如下命令行是一个算子上板性能数据采集的示例，可以根据自身的需要灵活组合配置参数。示例中--output为可选参数，用于指定收集到的性能数据的存放路径；$HOME/projects/MyApp/out/main为算子可执行文件。
 
-```
+```bash
 msopprof --output=$HOME/projects/output $HOME/projects/MyApp/out/main
 ```
 

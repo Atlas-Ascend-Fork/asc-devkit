@@ -21,7 +21,7 @@
 
 Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件需单独放在一个cpp文件中，示例中为add\_custom\_tiling\_sink\_tiling.cpp；TilingData结构体（如TilingSinkTilingData）定义在op\_kernel侧的头文件中，供Host侧Tiling实现和核函数（Kernel）侧共同引用。
 
-```
+```text
 ├── op_host
 │   ├── add_custom_tiling_sink
 │   │   ├── add_custom_tiling_sink.cpp // 算子原型定义、InferShape、InferDataType实现
@@ -38,7 +38,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
 
 -   在add\_custom\_tiling\_sink\_tiling.h中进行Tiling实现函数的声明
 
-    ```
+    ```cpp
     #ifndef ADD_CUSTOM_TILING_SINK_TILING_H
     #define ADD_CUSTOM_TILING_SINK_TILING_H
     #include "register/op_def_registry.h"
@@ -52,7 +52,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
 
     Tiling下沉仅适用于存在Tiling值依赖（即当InferShape不依赖输入值，仅Tiling计算需要输入值）且算子输入为非Const类型的场景，本示例中的输入y通过ValueDepend配置了非Const类型的Tiling值依赖。
 
-    ```
+    ```cpp
     #include "add_custom_tiling_sink_tiling.h" // 包含头文件
     
     // ...
@@ -93,7 +93,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
     -   Tiling函数中通过判断值依赖InputTensor即输入y的数据指针是否为空指针来确认当前是否处于编译期。Tiling下沉场景，编译期需要为算子分配内存，包括其所需的workspace。为了保证运行时的高效性，编译期应根据算子的执行需求，合理设置所需的workspace最大值，以避免内存不足或浪费。AddCustomTilingSink样例不需要用户workspace，不涉及设置，此处设置为固定值仅作为示例。
     -   完成下沉Tiling函数注册：包含device\_op\_impl\_registry.h头文件，使用宏DEVICE\_IMPL\_OP\_OPTILING进行注册。
 
-    ```
+    ```cpp
     #include "../../op_kernel/add_custom_tiling_sink/add_custom_tiling_sink_tiling_struct.h"
     #include "add_custom_tiling_sink_tiling.h"
     #include "register/device_op_impl_registry.h"
@@ -129,7 +129,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
 
     通过[KERNEL\_TASK\_TYPE\_DEFAULT](../../../../api/SIMD-API/basic_api/tool_interface/execution_mode/set_Kernel_type.md)接口指定核函数（Kernel）的执行类型。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void add_custom_tiling_sink(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         constexpr uint32_t STATIC_TILE_LENGTH = 8;
@@ -146,7 +146,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
 
 -   修改op\_host目录下的编译脚本CMakeLists.txt，添加Tiling下沉编译命令。具体代码如下所示：
 
-    ```
+    ```cmake
     npu_op_device_tiling_library(cust_opmaster SHARED  # 任务名称，固定为cust_opmaster
         add_custom_tiling_sink/add_custom_tiling_sink_tiling.cpp  # Tiling函数实现代码源文件
     )

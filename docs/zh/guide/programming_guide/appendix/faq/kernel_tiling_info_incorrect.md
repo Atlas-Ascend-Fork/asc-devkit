@@ -6,13 +6,13 @@
 
 比如下文样例，增加的打印代码如下：
 
-```
+```cpp
 PRINTF("tiling_data.totalLength: %d tiling_data.tileNum: %d.\n", tiling_data.totalLength, tiling_data.tileNum);
 ```
 
 打印的Tiling数据如下，全为0：
 
-```
+```text
 tiling_data.totalLength: 0 tiling_data.tileNum: 0.
 ```
 
@@ -27,7 +27,7 @@ tiling_data.totalLength: 0 tiling_data.tileNum: 0.
 
 1.  参考如下示例，打印TilingData的数据，确认host侧序列化保存的TilingData是否正确。如果此时打印值有误，说明Tiling的计算逻辑可能不正确，需要进一步检查host侧Tiling实现代码，排查计算逻辑是否有误。
 
-    ```
+    ```cpp
     std::cout<<*reinterpret_cast<uint32_t *>(context->GetRawTilingData()->GetData())<<std::endl; //按照实际数据类型打印TilingData第一个参数值，如需确认其他值，取值指针向后偏移即可
     ```
 
@@ -35,7 +35,7 @@ tiling_data.totalLength: 0 tiling_data.tileNum: 0.
 
     核函数（Kernel）的入口参数需要按照“输入、输出、workspace、tiling”的顺序排布，样例如下所示。请检查是否调整过参数顺序导致和正确顺序不一致。
 
-    ```
+    ```cpp
     #include "kernel_operator.h"
     extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling) {
         GET_TILING_DATA(tiling_data, tiling);// 获取Tiling参数
