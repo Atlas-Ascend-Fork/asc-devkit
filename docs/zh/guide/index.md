@@ -269,11 +269,6 @@
                 -   [算子实现](operator_practice/simd_operator_impl/fusion_operator_programming/cv_fusion/operator_impl.md)
                 -   [基于SSBuffer的核间通信特性](operator_practice/simd_operator_impl/fusion_operator_programming/cv_fusion/ssbuffer_feature_scenarios.md)
 
-            -   [通算融合](operator_practice/simd_operator_impl/fusion_operator_programming/general_fusion/general_fusion.md)
-                -   [基础知识](operator_practice/simd_operator_impl/fusion_operator_programming/general_fusion/basics.md)
-                -   [算子实现](operator_practice/simd_operator_impl/fusion_operator_programming/general_fusion/operator_impl.md)
-                -   [特性场景](operator_practice/simd_operator_impl/fusion_operator_programming/general_fusion/feature_scenarios.md)
-
     -   [SIMT算子实现](operator_practice/simt_operator_impl/simt_operator_impl.md)
         -   [基础知识](operator_practice/simt_operator_impl/basics.md)
         -   [算子实现](operator_practice/simt_operator_impl/operator_impl.md)
@@ -378,7 +373,6 @@
     -   [优秀实践](operator_practice/best_practices/best_practices.md)
         -   [FlashAttention算子性能调优案例](operator_practice/best_practices/flash_attention_tuning.md)
         -   [GroupedMatmul算子性能调优案例](operator_practice/best_practices/grouped_matmul_tuning.md)
-        -   [MC²算子性能调优案例](operator_practice/best_practices/mc_operator_tuning.md)
         -   [Matmul性能调优案例](operator_practice/best_practices/matmul_tuning_cases/matmul_tuning_cases.md)
             -   [Matmul性能优化策略总览](operator_practice/best_practices/matmul_tuning_cases/matmul_optimization_overview.md)
             -   [Matmul算子优化Tiling策略](operator_practice/best_practices/matmul_tuning_cases/matmul_tiling_strategy.md)

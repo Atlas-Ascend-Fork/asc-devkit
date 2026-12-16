@@ -2,7 +2,6 @@
 
 - [FlashAttention算子性能调优案例](./flash_attention_tuning.md)
 - [GroupedMatmul算子性能调优案例](./grouped_matmul_tuning.md)
-- [MC²算子性能调优案例](./mc_operator_tuning.md)
 - [Matmul性能调优案例](./matmul_tuning_cases/matmul_tuning_cases.md)
   - [Matmul性能优化策略总览](./matmul_tuning_cases/matmul_optimization_overview.md)
   - [Matmul算子优化Tiling策略](./matmul_tuning_cases/matmul_tiling_strategy.md)

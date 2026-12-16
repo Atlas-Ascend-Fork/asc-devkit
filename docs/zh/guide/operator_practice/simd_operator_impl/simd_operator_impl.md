@@ -55,7 +55,3 @@
     - [基础知识](./fusion_operator_programming/cv_fusion/basics.md)
     - [算子实现](./fusion_operator_programming/cv_fusion/operator_impl.md)
     - [基于SSBuffer的核间通信特性](./fusion_operator_programming/cv_fusion/ssbuffer_feature_scenarios.md)
-  - [通算融合](./fusion_operator_programming/general_fusion/general_fusion.md)
-    - [基础知识](./fusion_operator_programming/general_fusion/basics.md)
-    - [算子实现](./fusion_operator_programming/general_fusion/operator_impl.md)
-    - [特性场景](./fusion_operator_programming/general_fusion/feature_scenarios.md)
