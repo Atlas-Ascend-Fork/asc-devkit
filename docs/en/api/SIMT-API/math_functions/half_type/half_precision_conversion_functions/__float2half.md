@@ -31,6 +31,8 @@ The header file path is: `"simt_api/asc_fp16.h"`.
 
 Converts a floating-point number to a half-precision floating-point number following the CAST\_RINT mode, and returns the converted value.
 
+This API has the same conversion behavior as \_\_float2half\_rn.
+
 ## Prototype
 
 ```cpp
@@ -47,16 +49,16 @@ inline half __float2half(const float x)
 
 ## Return Value
 
-Returns half data converted from float data following the CAST\_RINT mode. This API is affected by the global saturation register. The special values are as follows:
+Returns half data converted from the input following the CAST\_RINT mode. This API is affected by the global saturation register. The special values are as follows:
 
 | x Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
 | --- | --- | --- |
 | ±0 | ±0 | ±0 |
-| nan | nan | ±0 |
+| nan | nan | 0 |
 | inf | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 | -inf | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
-| x<-ASCRT\_MAX\_NORMAL\_FP16 | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
+| x exceeds ASCRT\_MAX\_NORMAL\_FP16 after CAST\_RINT rounding | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| x exceeds -ASCRT\_MAX\_NORMAL\_FP16 after CAST\_RINT rounding | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## Constraints
 

@@ -29,6 +29,8 @@
 
 遵循CAST\_RINT模式，将浮点数转换为bfloat16精度，返回转换后的值。
 
+本接口与\_\_float2bfloat16\_rn的转换行为一致。
+
 ## 函数原型
 
 ```cpp
@@ -54,8 +56,8 @@ inline bfloat16_t __float2bfloat16(const float x)
 | nan | nan | 0 |
 | inf | inf | ASCRT_MAX_NORMAL_BF16 |
 | -inf | -inf | -ASCRT_MAX_NORMAL_BF16 |
-| ＞ASCRT_MAX_NORMAL_BF16 | inf | ASCRT_MAX_NORMAL_BF16 |
-| ＜-ASCRT_MAX_NORMAL_BF16 | -inf | -ASCRT_MAX_NORMAL_BF16 |
+| x按CAST\_RINT舍入后超出ASCRT_MAX_NORMAL_BF16 | inf | ASCRT_MAX_NORMAL_BF16 |
+| x按CAST\_RINT舍入后超出-ASCRT_MAX_NORMAL_BF16 | -inf | -ASCRT_MAX_NORMAL_BF16 |
 
 ## 约束说明
 

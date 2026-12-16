@@ -50,15 +50,15 @@ inline half2 __floats2half2_rn(const float x, const float y)
 
 Returns the result of converting the input float data to the half type following the CAST\_RINT mode and filling them into the first and second halves of half2. This API is affected by the global saturation register. The special values are as follows:
 
-| x Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
+| Input | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
 | --- | --- | --- |
 | 0 | 0 | 0 |
 | -0 | -0 | -0 |
 | nan | nan | 0 |
 | inf | inf | ASCRT\_MAX\_NORMAL\_FP16 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 | -inf | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
-| x<-ASCRT\_MAX\_NORMAL\_FP16 | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
+| input exceeds ASCRT\_MAX\_NORMAL\_FP16 after CAST\_RINT rounding | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| input exceeds -ASCRT\_MAX\_NORMAL\_FP16 after CAST\_RINT rounding | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## Constraints
 

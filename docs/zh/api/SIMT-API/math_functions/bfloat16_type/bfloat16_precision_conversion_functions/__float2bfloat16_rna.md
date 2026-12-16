@@ -54,8 +54,8 @@ inline bfloat16_t __float2bfloat16_rna(const float x)
 | nan | nan | 0 |
 | inf | inf | ASCRT_MAX_NORMAL_BF16 |
 | -inf | -inf | -ASCRT_MAX_NORMAL_BF16 |
-| ＞ASCRT_MAX_NORMAL_BF16 | inf | ASCRT_MAX_NORMAL_BF16 |
-| ＜-ASCRT_MAX_NORMAL_BF16 | -inf | -ASCRT_MAX_NORMAL_BF16 |
+| x按CAST\_ROUND舍入后超出ASCRT_MAX_NORMAL_BF16 | inf | ASCRT_MAX_NORMAL_BF16 |
+| x按CAST\_ROUND舍入后超出-ASCRT_MAX_NORMAL_BF16 | -inf | -ASCRT_MAX_NORMAL_BF16 |
 
 ## 约束说明
 

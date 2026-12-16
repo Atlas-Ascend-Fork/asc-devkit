@@ -56,8 +56,8 @@ Converts the input into bfloat16 data following the CAST\_RINT mode, fills the r
 | nan | (nan, nan) | (0, 0) |
 | inf | (inf, inf) | (ASCRT_MAX_NORMAL_BF16, ASCRT_MAX_NORMAL_BF16) |
 | -inf | (-inf, -inf) | (-ASCRT_MAX_NORMAL_BF16, -ASCRT_MAX_NORMAL_BF16) |
-| >ASCRT_MAX_NORMAL_BF16 | (inf, inf) | (ASCRT_MAX_NORMAL_BF16, ASCRT_MAX_NORMAL_BF16) |
-| <-ASCRT_MAX_NORMAL_BF16 | (-inf, -inf) | (-ASCRT_MAX_NORMAL_BF16, -ASCRT_MAX_NORMAL_BF16) |
+| x exceeds ASCRT_MAX_NORMAL_BF16 after CAST\_RINT rounding | (inf, inf) | (ASCRT_MAX_NORMAL_BF16, ASCRT_MAX_NORMAL_BF16) |
+| x exceeds -ASCRT_MAX_NORMAL_BF16 after CAST\_RINT rounding | (-inf, -inf) | (-ASCRT_MAX_NORMAL_BF16, -ASCRT_MAX_NORMAL_BF16) |
 
 ## Constraints
 

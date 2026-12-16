@@ -52,7 +52,7 @@ Returns the integer obtained by truncating the input floating-point number. Spec
 | x Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
 | --- | --- | --- |
 | ±0 | ±0 | ±0 |
-| nan | nan | ±0 |
+| nan | nan | 0 |
 | inf | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 | -inf | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
 

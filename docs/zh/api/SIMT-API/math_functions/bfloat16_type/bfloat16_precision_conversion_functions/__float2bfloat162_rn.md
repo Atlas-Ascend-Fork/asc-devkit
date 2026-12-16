@@ -54,8 +54,8 @@ inline bfloat16x2_t __float2bfloat162_rn(const float x)
 | nan | (nan, nan) | (0, 0) |
 | inf | (inf, inf) | (ASCRT_MAX_NORMAL_BF16, ASCRT_MAX_NORMAL_BF16) |
 | -inf | (-inf, -inf) | (-ASCRT_MAX_NORMAL_BF16, -ASCRT_MAX_NORMAL_BF16) |
-| ＞ASCRT_MAX_NORMAL_BF16 | (inf, inf) | (ASCRT_MAX_NORMAL_BF16, ASCRT_MAX_NORMAL_BF16) |
-| ＜-ASCRT_MAX_NORMAL_BF16 | (-inf, -inf) | (-ASCRT_MAX_NORMAL_BF16, -ASCRT_MAX_NORMAL_BF16) |
+| x按CAST\_RINT舍入后超出ASCRT_MAX_NORMAL_BF16 | (inf, inf) | (ASCRT_MAX_NORMAL_BF16, ASCRT_MAX_NORMAL_BF16) |
+| x按CAST\_RINT舍入后超出-ASCRT_MAX_NORMAL_BF16 | (-inf, -inf) | (-ASCRT_MAX_NORMAL_BF16, -ASCRT_MAX_NORMAL_BF16) |
 
 ## 约束说明
 

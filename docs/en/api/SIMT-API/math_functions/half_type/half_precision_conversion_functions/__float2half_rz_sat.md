@@ -56,8 +56,8 @@ Returns the half-precision floating-point number obtained by converting the inpu
 | nan | nan | 0 |
 | inf | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 | -inf | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
-| x<-ASCRT\_MAX\_NORMAL\_FP16 | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
+| x exceeds ASCRT\_MAX\_NORMAL\_FP16 after CAST\_TRUNC rounding | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| x exceeds -ASCRT\_MAX\_NORMAL\_FP16 after CAST\_TRUNC rounding | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## Constraints
 

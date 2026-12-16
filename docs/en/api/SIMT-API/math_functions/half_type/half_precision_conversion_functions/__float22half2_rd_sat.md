@@ -49,14 +49,14 @@ inline half2 __float22half2_rd_sat(const float2 x)
 
 Returns the half2 type data obtained by converting the two input components following the CAST\_FLOOR mode. This API is affected by the global saturation register. The special values are as follows:
 
-| x Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
+| x Component Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
 | --- | --- | --- |
 | ±0 | ±0 | ±0 |
 | nan | nan | 0 |
 | inf | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 | -inf | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
-| x<-ASCRT\_MAX\_NORMAL\_FP16 | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
+| x Component exceeds ASCRT\_MAX\_NORMAL\_FP16 after CAST\_FLOOR rounding | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| x Component<-ASCRT\_MAX\_NORMAL\_FP16 | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## Constraints
 

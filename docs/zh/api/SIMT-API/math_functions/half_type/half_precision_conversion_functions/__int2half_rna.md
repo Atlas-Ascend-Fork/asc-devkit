@@ -51,8 +51,8 @@ inline half __int2half_rna(const int x)
 | --- | --- |
 | 0 | 0 |
 | ±2049 | ±2050 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf |
-| x<-ASCRT\_MAX\_NORMAL\_FP16 | -inf |
+| x按CAST\_ROUND舍入后超出ASCRT\_MAX\_NORMAL\_FP16 | inf |
+| x按CAST\_ROUND舍入后超出-ASCRT\_MAX\_NORMAL\_FP16 | -inf |
 
 ## 约束说明
 

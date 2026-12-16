@@ -57,8 +57,8 @@ Converts the input float type data to the bfloat16 type following the CAST\_RINT
 | nan | nan | 0 |
 | inf | inf | ASCRT_MAX_NORMAL_BF16 |
 | -inf | -inf | -ASCRT_MAX_NORMAL_BF16 |
-| >ASCRT_MAX_NORMAL_BF16 | inf | ASCRT_MAX_NORMAL_BF16 |
-| <-ASCRT_MAX_NORMAL_BF16 | -inf | -ASCRT_MAX_NORMAL_BF16 |
+| input exceeds ASCRT_MAX_NORMAL_BF16 after CAST\_RINT rounding | inf | ASCRT_MAX_NORMAL_BF16 |
+| input exceeds -ASCRT_MAX_NORMAL_BF16 after CAST\_RINT rounding | -inf | -ASCRT_MAX_NORMAL_BF16 |
 
 ## Constraints
 

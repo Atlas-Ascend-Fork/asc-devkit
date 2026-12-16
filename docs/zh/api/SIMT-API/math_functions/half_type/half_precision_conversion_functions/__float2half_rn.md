@@ -29,6 +29,8 @@
 
 遵循CAST\_RINT模式，将浮点数转换为半精度浮点数，返回转换后的值。
 
+本接口与\_\_float2half的转换行为一致。
+
 ## 函数原型
 
 ```cpp
@@ -53,8 +55,8 @@ inline half __float2half_rn(const float x)
 | nan | nan | 0 |
 | inf | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 | -inf | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
-| x<-ASCRT\_MAX\_NORMAL\_FP16 | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
+| x按CAST\_RINT舍入后超出ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| x按CAST\_RINT舍入后超出-ASCRT\_MAX\_NORMAL\_FP16 | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## 约束说明
 

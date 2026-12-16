@@ -52,7 +52,7 @@ Returns half type data converted from the input following the CAST\_RINT mode. T
 | x Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
 | --- | --- | --- |
 | 0 | 0 | 0 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| x exceeds ASCRT\_MAX\_NORMAL\_FP16 after CAST\_RINT rounding | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## Constraints
 

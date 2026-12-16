@@ -53,7 +53,7 @@ Returns half type data converted from the input following the CAST\_ROUND mode. 
 | --- | --- | --- |
 | 0 | 0 | 0 |
 | ASCRT\_MAX\_NORMAL\_FP16 | ASCRT\_MAX\_NORMAL\_FP16 | ASCRT\_MAX\_NORMAL\_FP16 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| x exceeds ASCRT\_MAX\_NORMAL\_FP16 after CAST\_ROUND rounding | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## Constraints
 

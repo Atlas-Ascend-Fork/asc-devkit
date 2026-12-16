@@ -31,6 +31,8 @@ The header file path is: `"simt_api/asc_bf16.h"`.
 
 Follows the CAST\_RINT mode to convert a floating-point number to bfloat16 precision and returns the converted value.
 
+This API has the same conversion behavior as \_\_float2bfloat16\_rn.
+
 ## Prototype
 
 ```cpp
@@ -56,8 +58,8 @@ Returns bfloat16 data converted from the input following the CAST\_RINT mode. Th
 | nan | nan | 0 |
 | inf | inf | ASCRT_MAX_NORMAL_BF16 |
 | -inf | -inf | -ASCRT_MAX_NORMAL_BF16 |
-| >ASCRT_MAX_NORMAL_BF16 | inf | ASCRT_MAX_NORMAL_BF16 |
-| <-ASCRT_MAX_NORMAL_BF16 | -inf | -ASCRT_MAX_NORMAL_BF16 |
+| x exceeds ASCRT_MAX_NORMAL_BF16 after CAST\_RINT rounding | inf | ASCRT_MAX_NORMAL_BF16 |
+| x exceeds -ASCRT_MAX_NORMAL_BF16 after CAST\_RINT rounding | -inf | -ASCRT_MAX_NORMAL_BF16 |
 
 ## Constraints
 

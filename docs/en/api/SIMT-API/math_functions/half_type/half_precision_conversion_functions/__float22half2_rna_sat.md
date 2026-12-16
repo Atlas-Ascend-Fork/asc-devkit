@@ -49,15 +49,15 @@ inline half2 __float22half2_rna_sat(const float2 x)
 
 In saturation mode, converts the two input components to half2 data following the CAST\_ROUND mode. This API is affected by the global saturation register. The special values are as follows:
 
-| x Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
+| x Component Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
 | --- | --- | --- |
 | 0 | 0 | 0 |
 | -0 | -0 | -0 |
 | nan | nan | 0 |
 | inf | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 | -inf | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
-| x<-ASCRT\_MAX\_NORMAL\_FP16 | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
+| x Component exceeds ASCRT\_MAX\_NORMAL\_FP16 after CAST\_ROUND rounding | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| x Component exceeds -ASCRT\_MAX\_NORMAL\_FP16 after CAST\_ROUND rounding | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## Constraints
 

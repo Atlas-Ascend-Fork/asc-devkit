@@ -49,14 +49,14 @@ inline half2 __float22half2_rz(const float2 x)
 
 The half2 type data obtained by converting the two input components following the CAST_TRUNC mode. This API is affected by the global saturation register. The special values are as follows:
 
-| x Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
+| x Component Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
 | --- | --- | --- |
 | ±0 | ±0 | ±0 |
-| nan | nan | ±0 |
+| nan | nan | 0 |
 | inf | inf | ASCRT\_MAX\_NORMAL\_FP16 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 | -inf | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
-| x<-ASCRT\_MAX\_NORMAL\_FP16 | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
+| x Component exceeds ASCRT\_MAX\_NORMAL\_FP16 after CAST\_TRUNC rounding | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| x Component exceeds -ASCRT\_MAX\_NORMAL\_FP16 after CAST\_TRUNC rounding | -inf | -ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## Constraints
 

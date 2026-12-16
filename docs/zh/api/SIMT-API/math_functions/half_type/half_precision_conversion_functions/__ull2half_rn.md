@@ -50,7 +50,7 @@ inline half __ull2half_rn(const unsigned long long int x)
 | x值 | 非饱和模式返回值 | 饱和模式返回值 |
 | --- | --- | --- |
 | 0 | 0 | 0 |
-| x>ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
+| x按CAST\_RINT舍入后超出ASCRT\_MAX\_NORMAL\_FP16 | inf | ASCRT\_MAX\_NORMAL\_FP16 |
 
 ## 约束说明
 

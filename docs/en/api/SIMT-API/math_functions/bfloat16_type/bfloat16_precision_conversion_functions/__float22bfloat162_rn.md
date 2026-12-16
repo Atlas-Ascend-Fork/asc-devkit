@@ -56,8 +56,8 @@ Returns the bfloat16x2 data converted from the two input components following th
 | nan | nan | 0 |
 | inf | inf | ASCRT_MAX_NORMAL_BF16 |
 | -inf | -inf | -ASCRT_MAX_NORMAL_BF16 |
-| >ASCRT_MAX_NORMAL_BF16 | inf | ASCRT_MAX_NORMAL_BF16 |
-| <-ASCRT_MAX_NORMAL_BF16 | -inf | -ASCRT_MAX_NORMAL_BF16 |
+| x Component exceeds ASCRT_MAX_NORMAL_BF16 after CAST\_RINT rounding | inf | ASCRT_MAX_NORMAL_BF16 |
+| x Component exceeds -ASCRT_MAX_NORMAL_BF16 after CAST\_RINT rounding | -inf | -ASCRT_MAX_NORMAL_BF16 |
 
 ## Constraints
 
