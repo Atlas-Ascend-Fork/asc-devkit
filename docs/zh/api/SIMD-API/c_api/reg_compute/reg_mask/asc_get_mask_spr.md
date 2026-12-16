@@ -74,6 +74,7 @@ vector_bool，掩码寄存器。
 ## 约束说明
 
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
+- 在Reg矢量计算过程中，若未合理设置`mask`导致访问无效的内存位置，会导致未定义行为。
 - 本接口需在Vector Function（`__simd_vf__`标记的函数）内调用。
 - [asc_set_vector_mask](../../vector_compute/vector_mask_config/asc_set_vector_mask.md)用于在VF场景外设置掩码寄存器，在Reg矢量计算配置时，通过`asc_get_mask_spr_b16`或`asc_get_mask_spr_b32`配合获取掩码寄存器的值。更推荐用户使用VF场景内的接口（[asc_create_mask](./asc_create_mask.md)和[asc_update_mask.md](./asc_update_mask.md)）完成Reg矢量计算掩码配置。
 
