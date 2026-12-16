@@ -103,7 +103,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
         if constexpr ((ToMatmulConfig(MM_CFG).iterateMode & IterateMode::ITERATE_MODE_NORMAL) != 0) {
             if (cntIterator < INC_PROCESS_CHECK && funID == KFC_Enum::MMFUN_ITERATE) {
                 uint16_t eventID = static_cast<uint16_t>(this->devEvtID * 2 + mul.GetSubBlockIdx());
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
                 uint16_t intraFlagId =
                     GetIntraFlagId(static_cast<uint8_t>(this->instID), WAIT_FIXP_FOR_AIV, mul.GetSubBlockIdx());
                 CrossCoreSetFlag<INTRA_MODE, PIPE_FIX>(intraFlagId);
@@ -212,7 +212,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
     }
     if (msg->body.sync == 1) { // Synchronize
         uint16_t eventID = static_cast<uint16_t>(this->devEvtID * 2 + mul.GetSubBlockIdx());
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
         uint16_t intraFlagId =
             GetIntraFlagId(static_cast<uint8_t>(this->instID), WAIT_FIXP_FOR_AIV, mul.GetSubBlockIdx());
         CrossCoreSetFlag<INTRA_MODE, PIPE_FIX>(intraFlagId);
@@ -266,7 +266,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
     }
     if (body->sync || body->waitIterateBatch) {
         uint16_t eventID = static_cast<uint16_t>(this->devEvtID * 2 + mul.GetSubBlockIdx());
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
         uint16_t intraFlagId =
             GetIntraFlagId(static_cast<uint8_t>(this->instID), WAIT_FIXP_FOR_AIV, mul.GetSubBlockIdx());
         CrossCoreSetFlag<INTRA_MODE, PIPE_FIX>(intraFlagId);
@@ -324,7 +324,7 @@ MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, MM_CB, MATMUL_POLICY>::
         cntIterator++;
         if (cntIterator < INC_PROCESS_CHECK && (!body->sync && !body->waitIterateBatch)) {
             uint16_t eventID = static_cast<uint16_t>(this->devEvtID * 2 + mul.GetSubBlockIdx());
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             uint16_t intraFlagId =
                 GetIntraFlagId(static_cast<uint8_t>(this->instID), WAIT_FIXP_FOR_AIV, mul.GetSubBlockIdx());
             CrossCoreSetFlag<INTRA_MODE, PIPE_FIX>(intraFlagId);
@@ -369,7 +369,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
     }
     uint16_t eventID = static_cast<uint16_t>(this->devEvtID * 2 + mul.GetSubBlockIdx());
     if (msg->body.sync || msg->body.waitIterateBatch) {
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
         uint16_t intraFlagId =
             GetIntraFlagId(static_cast<uint8_t>(this->instID), WAIT_FIXP_FOR_AIV, mul.GetSubBlockIdx());
         CrossCoreSetFlag<INTRA_MODE, PIPE_FIX>(intraFlagId);
@@ -381,7 +381,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
         NotifyEvent<PIPE_FIX>(eventID);
 #endif
     } else if (cntIterator >= INC_PROCESS_CHECK) {
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
         uint16_t intraFlagId =
             GetIntraFlagId(static_cast<uint8_t>(this->instID), WAIT_FIXP_FOR_AIV, mul.GetSubBlockIdx());
         CrossCoreSetFlag<INTRA_MODE, PIPE_FIX>(intraFlagId);
@@ -409,7 +409,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
         if (msg->body.iterateFakeMsg) {
             if (funID == KFC_Enum::MMFUN_ITERATE_ALL) { // fake msg
                 uint16_t eventID = static_cast<uint16_t>(this->devEvtID * 2 + kfcCommSrv->subBlockID);
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
                 uint16_t intraFlagId =
                     GetIntraFlagId(static_cast<uint8_t>(this->instID), WAIT_FIXP_FOR_AIV, kfcCommSrv->subBlockID);
                 CrossCoreSetFlag<INTRA_MODE, PIPE_FIX>(intraFlagId);
@@ -448,7 +448,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
     uint16_t eventID = static_cast<uint16_t>(this->devEvtID * 2 + mul.GetSubBlockIdx());
     if (sync || msg->body.waitIterateAll) {
         ASSERT(funID == KFC_Enum::MMFUN_ITERATE_ALL);
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
         uint16_t intraFlagId =
             GetIntraFlagId(static_cast<uint8_t>(this->instID), WAIT_FIXP_FOR_AIV, mul.GetSubBlockIdx());
         CrossCoreSetFlag<INTRA_MODE, PIPE_FIX>(intraFlagId);
@@ -463,7 +463,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
         SuperKernelEventCount(eventID);
 #endif
     } else if (cntIterator >= INC_PROCESS_CHECK && funID == KFC_Enum::MMFUN_ITERATE) {
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
         uint16_t intraFlagId =
             GetIntraFlagId(static_cast<uint8_t>(this->instID), WAIT_FIXP_FOR_AIV, mul.GetSubBlockIdx());
         CrossCoreSetFlag<INTRA_MODE, PIPE_FIX>(intraFlagId);
