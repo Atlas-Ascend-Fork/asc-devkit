@@ -36,13 +36,13 @@ __aicore__ inline void GetAlignLoopNumbers200(
     tmpBufferSize -= oneBlockElementNum;
     ASCENDC_ASSERT((tmpBufferSize > 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "tmpBufferSize %u should be bigger than oneBlockElementNum %u!",
+            KERNEL_ERROR, "tmpBufferSize (%u) must exceed the size reserved for one block (%u).",
             tmpBufferSize + oneBlockElementNum, oneBlockElementNum);
     });
     const uint32_t minTmpBufferSize = oneBlockElementNum * ((numBlocks + ONE_VOR_BLOCK_DIM - 1) / ONE_VOR_BLOCK_DIM);
     ASCENDC_ASSERT((tmpBufferSize > minTmpBufferSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "tmpBufferSize %u should bigger than minTmpBufferSize %u!", tmpBufferSize, minTmpBufferSize);
+            KERNEL_ERROR, "tmpBufferSize (%u) must exceed minTmpBufferSize (%u).", tmpBufferSize, minTmpBufferSize);
     });
     oneRepeatSize = tmpBufferSize / minTmpBufferSize * oneBlockElementNum;
     rangeM = firstDim / oneRepeatSize;

@@ -282,7 +282,7 @@ public:
         AscendC::FixpipeParamsV220 intriParams;
         SetFixpipeIntriParams(intriParams);
         uint64_t offset = CalcFixpipeOffset();
-        KERNEL_LOG(KERNEL_DEBUG, "[CopyOutWithPointWise] offset %d.\n", offset);
+        KERNEL_LOG(KERNEL_DEBUG, "[CopyOutWithPointWise] offset %lu.\n", offset);
         AscendC::Fixpipe<typename Intf::OutputT, typename Intf::L0cT, AscendC::CFG_ROW_MAJOR>(
             output[offset], self_->ctx.cl0, intriParams);
     }

@@ -59,13 +59,18 @@ private:
             KERNEL_LOG(KERNEL_ERROR, "[DropOut] The keepProb parameter cannot be %f, should be in (0, 1).", keepProb);
         });
         ASCENDC_ASSERT((info.firstAxis > 0 || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_ERROR, "[DropOut] The info.firstAxis parameter (%u) must > 0.", info.firstAxis);
+            KERNEL_LOG(
+                KERNEL_ERROR, "[DropOut] The info.firstAxis parameter (%u) must be greater than 0.", info.firstAxis);
         });
         ASCENDC_ASSERT((info.srcLastAxis > 0 || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_ERROR, "[DropOut] The info.srcLastAxis parameter (%u) must > 0.", info.srcLastAxis);
+            KERNEL_LOG(
+                KERNEL_ERROR, "[DropOut] The info.srcLastAxis parameter (%u) must be greater than 0.",
+                info.srcLastAxis);
         });
         ASCENDC_ASSERT((info.maskLastAxis > 0 || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_ERROR, "[DropOut] The info.maskLastAxis parameter (%u) must > 0.", info.maskLastAxis);
+            KERNEL_LOG(
+                KERNEL_ERROR, "[DropOut] The info.maskLastAxis parameter (%u) must be greater than 0.",
+                info.maskLastAxis);
         });
         if constexpr (dropOutMode == 1 || dropOutMode == 4) {
             ASCENDC_ASSERT((info.maskLastAxis % 2 == 0 || HighLevelAPIParametersPrint), {

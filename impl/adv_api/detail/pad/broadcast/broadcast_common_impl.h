@@ -59,7 +59,7 @@ __aicore__ inline void GetBroadcastTilingInfoImpl(
     ASCENDC_ASSERT(
         (rank <= 9 && rank > 0), { KERNEL_LOG(KERNEL_ERROR, "rank should be in range [1, 9], but got %u", rank); });
     ASCENDC_ASSERT((constRank == -1) || (constRank == rank), {
-        KERNEL_LOG(KERNEL_ERROR, "constRank should be equal to rank when constRank != -1");
+        KERNEL_LOG(KERNEL_ERROR, "constRank %d should equal rank %u when constRank != -1.", constRank, rank);
     });
     constexpr uint32_t maxDim = 9;
 
@@ -295,7 +295,7 @@ __aicore__ inline void BroadcastImpl(
     ASCENDC_ASSERT((tiling != nullptr), { KERNEL_LOG(KERNEL_ERROR, "BroadcastTiling could not be empty!"); });
     if constexpr (constRank != -1) {
         ASCENDC_ASSERT((tiling->oriRank == constRank), {
-            KERNEL_LOG(KERNEL_ERROR, "Tilling original rank and constRank should be equal!");
+            KERNEL_LOG(KERNEL_ERROR, "oriRank %u should equal constRank %d.", tiling->oriRank, constRank);
         });
     }
     BroadcastInternal::ShapeCheck(tiling->oriDstShape, dstShape, tiling->oriRank);
@@ -401,9 +401,8 @@ __aicore__ inline void BroadCastCommon(
     ASCENDC_ASSERT((dim <= 2 && dim > 0), {
         KERNEL_LOG(KERNEL_ERROR, "Now only support dim = 1 or dim = 2, but we get dim= %d", dim);
     });
-    ASCENDC_ASSERT((axis == 1 || axis == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "Now only support axis = 0 or axis = 1, but we get axis= %d", dim);
-    });
+    ASCENDC_ASSERT(
+        (axis == 1 || axis == 0), { KERNEL_LOG(KERNEL_ERROR, "Only axes 0 and 1 are supported; got axis %d.", axis); });
 
     uint32_t srcSize = 1;
     uint32_t dstSize = 1;

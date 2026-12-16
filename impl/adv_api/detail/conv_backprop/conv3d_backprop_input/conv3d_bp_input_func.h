@@ -74,7 +74,8 @@ __aicore__ inline void CheckTiling(Intf* self)
         KERNEL_LOG(KERNEL_ERROR, "original wk is %d , which should be larger than 0", self->ctx.tiling_->wk);
     });
     ASCENDC_ASSERT((self->ctx.tiling_->stepM == 1 && self->ctx.tiling_->stepN == 1), {
-        KERNEL_LOG(KERNEL_ERROR, "stepM or stepN is invalid.");
+        KERNEL_LOG(
+            KERNEL_ERROR, "stepM=%u and stepN=%u must both be 1.", self->ctx.tiling_->stepM, self->ctx.tiling_->stepN);
     });
     ASCENDC_ASSERT((self->ctx.tiling_->singleCoreBatch > 0), {
         KERNEL_LOG(

@@ -136,9 +136,8 @@ __aicore__ inline void GetAlignLoopNumbers(
     constexpr uint32_t minTmpBufferSize = minBrcbTempBufferSize;
     ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "tmpBufferSize can't smaller than minTmpBufferSize, tmpBufferSize is %u, minTmpBufferSize is %u!",
-            tmpBufferSize, minTmpBufferSize);
+            KERNEL_ERROR, "tmpBufferSize (%u) must be at least minTmpBufferSize (%u).", tmpBufferSize,
+            minTmpBufferSize);
     });
     oneRepeatSize = tmpBufferSize / minTmpBufferSize * oneBlockElementNum;
     rangeM = firstDim / oneRepeatSize;
@@ -158,9 +157,8 @@ __aicore__ inline void GetNotAlignLoopNumbers(
     const uint32_t minTmpBufferSize = minBrcbTempBufferSize + minCopyTempBufferSize;
     ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "tmpBufferSize can't smaller than minTmpBufferSize, tmpBufferSize is %u, minTmpBufferSize is %u!",
-            tmpBufferSize, minTmpBufferSize);
+            KERNEL_ERROR, "tmpBufferSize (%u) must be at least minTmpBufferSize (%u).", tmpBufferSize,
+            minTmpBufferSize);
     });
     oneRepeatSize = tmpBufferSize / minTmpBufferSize * oneBlockElementNum;
     rangeM = firstDim / oneRepeatSize;

@@ -218,7 +218,7 @@ public:
 
         uint64_t bL1GmOffset = self_->ctx.nBL1Iter * self_->ctx.conv3dTiling->nBL1 * self_->ctx.orgCi +
                                self_->ctx.kBL1Iter * self_->ctx.conv3dTiling->kBL1;
-        KERNEL_LOG(KERNEL_DEBUG, "[LoadBL1WithPointWise] bL1GmOffset %u\n", bL1GmOffset);
+        KERNEL_LOG(KERNEL_DEBUG, "[LoadBL1WithPointWise] bL1GmOffset %lu\n", bL1GmOffset);
         SetNd2NzParams();
         if (self_->ctx.orgCi > ConvApi::MAX_UINT16) {
             nd2NzParams.srcDValue = currentKBL1;

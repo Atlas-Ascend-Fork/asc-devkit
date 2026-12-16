@@ -147,7 +147,7 @@ __aicore__ inline void IsFiniteImpl(const LocalTensor<U>& dst, const LocalTensor
         return;
     }
     ASCENDC_ASSERT(calCount <= src.GetSize(), {
-        KERNEL_LOG(KERNEL_ERROR, "CalCount %u exceeds src size %u.", calCount, src.GetSize());
+        KERNEL_LOG(KERNEL_ERROR, "calCount (%u) exceeds the size of src (%u).", calCount, src.GetSize());
         return;
     });
 

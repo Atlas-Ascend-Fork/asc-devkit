@@ -80,7 +80,7 @@ void CheckSelectParams(
         funcName, src0Shape.GetDimNum(), src1Shape.GetDimNum());
     ASCENDC_HOST_ASSERT(
         maskShape.GetDimNum() == SELECTWITHMASK_DIM_TWO, continue,
-        "[Select][%s] The dims of maskShape is %zu, should be 2.", funcName, maskShape.GetDimNum());
+        "[Select][%s] maskShape has %zu dimensions; expected 2.", funcName, maskShape.GetDimNum());
 }
 } // namespace
 

@@ -113,8 +113,8 @@ private:
             {
                 KERNEL_LOG(
                     KERNEL_ERROR,
-                    "[%s] The parameter config srcFormat/dstFormat is (%s, %s), expect "
-                    "is (NCDHW, FRACTAL_Z_3D)/(FRACTAL_Z_3D, NCDHW)/(NCDHW, NDC1HWC0)/(NDC1HWC0, NCDHW)!",
+                    "[%s] The format pair (srcFormat, dstFormat) is (%s, %s); supported pairs: (NCDHW, "
+                    "FRACTAL_Z_3D)/(FRACTAL_Z_3D, NCDHW)/(NCDHW, NDC1HWC0)/(NDC1HWC0, NCDHW)!",
                     this->apiName, DataFormatToString(config.srcFormat), DataFormatToString(config.dstFormat));
             });
         if constexpr (HighLevelAPIParametersPrint) {

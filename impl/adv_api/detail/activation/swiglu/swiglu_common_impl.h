@@ -106,10 +106,14 @@ __aicore__ inline void SwiGLUImpl(
         SwiGLU, (T, isReuseSource), (dstTensor, srcTensor0, srcTensor1, scalarValue, sharedTmpBuffer, calCount));
 
     ASCENDC_ASSERT((srcTensor0.GetSize() == srcTensor1.GetSize()), {
-        KERNEL_LOG(KERNEL_ERROR, "Input params.GetSize must be equal with each other!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "[SwiGLU] srcTensor0 size %u must equal srcTensor1 size %u.", srcTensor0.GetSize(),
+            srcTensor1.GetSize());
     });
     ASCENDC_ASSERT((srcTensor0.GetSize() >= calCount && dstTensor.GetSize() >= calCount), {
-        KERNEL_LOG(KERNEL_ERROR, "Size of calCount should be less than or equal to size of Input and Output!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "[SwiGLU] calCount %u should not exceed srcTensor0 size %u or dstTensor size %u.", calCount,
+            srcTensor0.GetSize(), dstTensor.GetSize());
     });
 
     LocalTensor<float> tmpBuffer = sharedTmpBuffer.ReinterpretCast<float>();

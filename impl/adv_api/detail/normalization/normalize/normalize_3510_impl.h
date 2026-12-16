@@ -310,7 +310,9 @@ __aicore__ inline void NormalizeImpl(
         SupportEnum<config.reducePattern, ReducePattern::AR>(),
         "current api only supported pattern AR on current device!");
     if constexpr (config.aLength != -1) {
-        ASCENDC_ASSERT((config.aLength == para.aLength), { KERNEL_LOG(KERNEL_ERROR, "current aLength not match!"); });
+        ASCENDC_ASSERT((config.aLength == para.aLength), {
+            KERNEL_LOG(KERNEL_ERROR, "config.aLength (%d) must equal para.aLength (%u).", config.aLength, para.aLength);
+        });
     }
     uint16_t aLength = static_cast<uint16_t>(para.aLength);
     uint16_t tailARepeatTimes = aLength % 2;

@@ -420,7 +420,9 @@ __aicore__ inline void FmodImpl(
     CheckCalCount(calCount, "calCount", dstTensor, "dstTensor", "Fmod");
 
     ASCENDC_ASSERT((src0Tensor.GetSize() == src1Tensor.GetSize()), {
-        KERNEL_LOG(KERNEL_ERROR, "Input params.GetSize must be equal with each other!");
+        KERNEL_LOG(
+            KERNEL_ERROR, "src0Tensor size %u must equal src1Tensor size %u.", src0Tensor.GetSize(),
+            src1Tensor.GetSize());
     });
 
     if constexpr (config.algo == FmodAlgo::ITERATION_COMPENSATION) {

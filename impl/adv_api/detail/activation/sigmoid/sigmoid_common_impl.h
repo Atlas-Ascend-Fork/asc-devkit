@@ -61,10 +61,8 @@ __aicore__ inline void SigmoidImpl(
          (TPosition)dstTensor.GetPosition() == TPosition::VECCALC));
     ASCENDC_ASSERT((calCount <= srcTensor.GetSize()), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "calCount is %u, which should not "
-            "larger than srcTensor size %u",
-            calCount, srcTensor.GetSize());
+            KERNEL_ERROR, "calCount is %u, which should not be larger than srcTensor size %u", calCount,
+            srcTensor.GetSize());
     });
 
     uint32_t splitSize = sharedTmpBuffer.GetSize() / sizeof(T);

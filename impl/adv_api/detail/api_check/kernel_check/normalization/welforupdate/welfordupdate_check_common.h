@@ -75,36 +75,36 @@ private:
         ASCENDC_ASSERT((para.rnLength * para.abLength <= outputMean.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[WelfordUpdate] The para.rnLength is %u, para.abLength is %u, "
-                "the product of para.rnLength and para.abLength should not larger than outputMean size %u.",
+                "[WelfordUpdate] para.rnLength=%u, para.abLength=%u; the product should not exceed the "
+                "size of outputMean (%u).",
                 para.rnLength, para.abLength, outputMean.GetSize());
         });
         ASCENDC_ASSERT((para.rnLength * para.abLength <= outputVariance.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[WelfordUpdate] The para.rnLength is %u, para.abLength is %u, "
-                "the product of para.rnLength and para.abLength should not larger than outputVariance size %u.",
+                "[WelfordUpdate] para.rnLength=%u, para.abLength=%u; the product should not exceed the "
+                "size of outputVariance (%u).",
                 para.rnLength, para.abLength, outputVariance.GetSize());
         });
         ASCENDC_ASSERT((para.rnLength * para.abLength <= inputMean.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[WelfordUpdate] The para.rnLength is %u, para.abLength is %u, "
-                "the product of para.rnLength and para.abLength should not larger than inputMean size %u.",
+                "[WelfordUpdate] para.rnLength=%u, para.abLength=%u; the product should not exceed the "
+                "size of inputMean (%u).",
                 para.rnLength, para.abLength, inputMean.GetSize());
         });
         ASCENDC_ASSERT((para.rnLength * para.abLength <= inputVariance.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[WelfordUpdate] The para.rnLength is %u, para.abLength is %u, "
-                "the product of para.rnLength and para.abLength should not larger than inputVariance size %u.",
+                "[WelfordUpdate] para.rnLength=%u, para.abLength=%u; the product should not exceed the "
+                "size of inputVariance (%u).",
                 para.rnLength, para.abLength, inputVariance.GetSize());
         });
         ASCENDC_ASSERT((para.rnLength * para.abLength <= inputX.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[WelfordUpdate] The para.rnLength is %u, para.abLength is %u, "
-                "the product of para.rnLength and para.abLength should not larger than inputX size %u.",
+                "[WelfordUpdate] para.rnLength=%u, para.abLength=%u; the product should not exceed the "
+                "size of inputX (%u).",
                 para.rnLength, para.abLength, inputX.GetSize());
         });
     }

@@ -311,8 +311,8 @@ __aicore__ inline void BatchNormImpl(
         ASCENDC_ASSERT((featureLength % 64 == 0 && featureLength <= 2048), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "BatchNorm buffer size error: current sLength * hLength is %u not a multiple of 64"
-                "AND <= 2048.",
+                "BatchNorm buffer size error: sLength * hLength is %u; it must be a multiple of 64 and "
+                "must not exceed 2048.",
                 featureLength);
         });
     }

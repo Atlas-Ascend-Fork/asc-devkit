@@ -61,7 +61,7 @@ __aicore__ inline bool CheckParams(const NormalizePara& para)
     static_assert(config.aLength != 1, "aLength in config must not be 1.");
     if constexpr (config.aLength != -1) {
         ASCENDC_ASSERT((config.aLength == para.aLength), {
-            KERNEL_LOG(KERNEL_ERROR, "config.aLength must equal to para.aLength.");
+            KERNEL_LOG(KERNEL_ERROR, "config.aLength (%d) must equal para.aLength (%u).", config.aLength, para.aLength);
         });
     }
     return true;

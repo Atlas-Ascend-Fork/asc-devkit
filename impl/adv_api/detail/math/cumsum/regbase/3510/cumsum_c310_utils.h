@@ -221,7 +221,11 @@ __aicore__ inline void TransposeCommonGather(
     __ubuf__ D* dstAddr, __ubuf__ T* srcAddr, uint32_t forLoop1, uint32_t forLoop2, uint32_t srcStride1,
     uint32_t srcStride2)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "[CumSum] Unsupported (dst, src) types; supported pairs: "
+                          "(float, float), (float, half), (half, float).");
+    });
 }
 
 // VF for TransposeCommonGather (float, float)

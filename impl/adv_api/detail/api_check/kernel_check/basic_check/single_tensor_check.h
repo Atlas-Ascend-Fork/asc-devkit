@@ -184,7 +184,8 @@ private:
     __aicore__ inline void PrintTensorPhyAddr(const LocalTensor<T>& checkTensor, __gm__ const char* tensorInfo)
     {
         KERNEL_LOG(
-            KERNEL_INFO, "[%s] The physical address of %s is %u.", apiName, tensorInfo, checkTensor.GetPhyAddr());
+            KERNEL_INFO, "[%s] The physical address of %s is %lu.", apiName, tensorInfo,
+            static_cast<unsigned long>(reinterpret_cast<uintptr_t>(checkTensor.GetPhyAddr())));
     }
 
     __aicore__ inline uint64_t GetBaseAddr(int8_t logicPos)

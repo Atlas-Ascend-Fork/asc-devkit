@@ -260,8 +260,8 @@ __aicore__ inline void ReduceSumCommon(
     if constexpr (IsSameType<pattern, Pattern::Reduce::AR>::value) {
         ASCENDC_ASSERT((dstTensor.GetSize() >= first), {
             KERNEL_LOG(
-                KERNEL_ERROR, "dstTensor must be greater than or equal to %u, current size if %u", first,
-                dstTensor.GetSize());
+                KERNEL_ERROR, "The size of dstTensor must be greater than or equal to %u; its current size is %u",
+                first, dstTensor.GetSize());
         });
         uint32_t splitK = 1 << FindClosestPowerOfTwo(last);
         if (last <= elePerBlk) {
@@ -278,7 +278,7 @@ __aicore__ inline void ReduceSumCommon(
     } else {
         ASCENDC_ASSERT((dstTensor.GetSize() >= last), {
             KERNEL_LOG(
-                KERNEL_ERROR, "dstTensor must be greater than or equal to %u, current size if %u", last,
+                KERNEL_ERROR, "The size of dstTensor must be greater than or equal to %u; its current size is %u", last,
                 dstTensor.GetSize());
         });
         BinaryReduceByFirstAxis<T, isReuseSource, Add<T, false>>(dstTensor, srcTensor, tmpBuf, first, last, padLast);

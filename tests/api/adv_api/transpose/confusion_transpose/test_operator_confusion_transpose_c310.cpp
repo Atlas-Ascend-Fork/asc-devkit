@@ -15,6 +15,21 @@
 using namespace std;
 using namespace AscendC;
 
+TEST(ConfusionTransposeTest, RejectUnsupportedTransposeType)
+{
+    constexpr uint32_t elements = ONE_BLK_SIZE / sizeof(half);
+    LocalTensor<half> src(TPosition::VECIN, 0, elements);
+    LocalTensor<half> dst(TPosition::VECOUT, ONE_BLK_SIZE, elements);
+    LocalTensor<uint8_t> tmp(TPosition::VECCALC, 2 * ONE_BLK_SIZE, ONE_BLK_SIZE);
+    ConfusionTransposeTiling tiling{};
+    auto& kernelRaise = AscendC::KernelRaise::GetInstance();
+    const auto before = kernelRaise.GetRaiseCount();
+    kernelRaise.SetRaiseMode(false);
+    AscendC::ConfusionTranspose(dst, src, tmp, TransposeType::TRANSPOSE_TYPE_NONE, tiling);
+    kernelRaise.SetRaiseMode(true);
+    EXPECT_EQ(kernelRaise.GetRaiseCount() - before, 1);
+}
+
 namespace testCase {
 // 场景13
 __aicore__ inline void GetConfusionTranspose021TilingInfo(

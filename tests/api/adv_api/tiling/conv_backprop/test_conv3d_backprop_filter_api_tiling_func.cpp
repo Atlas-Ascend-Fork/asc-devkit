@@ -40,6 +40,17 @@ void SetType(Conv3dBpFilterTiling& testTiling)
         TPosition::CO1, ConvCommonApi::ConvFormat::NDC1HWC0, ConvCommonApi::ConvDtype::FLOAT16);
 }
 
+TEST_F(TestConv3dFilterTiling, GetTilingRejectsUnsupportedGroupsForBothOutputs)
+{
+    Conv3dBpFilterTiling tiling;
+    constexpr int64_t unsupportedGroups = 2;
+    tiling.SetGroup(unsupportedGroups);
+    optiling::Conv3DBackpropFilterTilingData hostData;
+    AscendC::tiling::Conv3DBackpropFilterTilingData kernelData{};
+    EXPECT_EQ(-1, tiling.GetTiling(hostData));
+    EXPECT_EQ(-1, tiling.GetTiling(kernelData));
+}
+
 TEST_F(TestConv3dFilterTiling, Check_Init_001)
 {
     optiling::Conv3DBackpropFilterTilingData tilingData;

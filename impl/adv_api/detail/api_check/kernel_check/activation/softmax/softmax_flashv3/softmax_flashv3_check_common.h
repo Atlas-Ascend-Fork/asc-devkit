@@ -116,7 +116,10 @@ private:
         bool ans = config.isCheckTiling == true && config.oriSrcM == 0 && config.oriSrcK == 0 &&
                    config.mode == SoftmaxMode::SOFTMAX_NORMAL;
         ASCENDC_LOG_IF_CHECK((ans || HighLevelAPIParametersPrint), {
-            KERNEL_LOG(KERNEL_WARN, "[SoftMaxFlashV3] The config must be the default value SOFTMAX_DEFAULT_CFG.");
+            KERNEL_LOG(
+                KERNEL_WARN,
+                "[SoftMaxFlashV3] isCheckTiling=%d, oriSrcM=%u, oriSrcK=%u, mode=%d; expected SOFTMAX_DEFAULT_CFG.",
+                config.isCheckTiling, config.oriSrcM, config.oriSrcK, static_cast<int>(config.mode));
         });
     }
 

@@ -200,8 +200,8 @@ void Conv3DBpInputTilingBase::SetStride(int64_t strideD, int64_t strideH, int64_
 bool Conv3DBpInputTilingBase::SetOutputPadding(int64_t outputPadD, int64_t outputPadH, int64_t outputPadW)
 {
     if (this->opType_ == OpType::kConv3DBackpropInput) {
-        TILING_LOG_ERROR("The interface SetOutputPadding conflicts with SetInputShape, To implement Conv3dTranspose, "
-                         "not call SetInputShape please.");
+        TILING_LOG_ERROR("SetOutputPadding conflicts with SetInputShape. To implement Conv3dTranspose, "
+                         "do not call SetInputShape.");
         return false;
     }
     this->attrInfo.outputPadH = outputPadH;
@@ -246,7 +246,7 @@ bool Conv3DBpInputTilingBase::CheckInputParam()
 bool Conv3DBpInputTilingBase::CheckInputAttr()
 {
     if (this->attrInfo.groups != 1) {
-        TILING_LOG_ERROR("Illegal attrs have set: groups=%ld.", this->attrInfo.groups);
+        TILING_LOG_ERROR("Invalid attributes: groups=%ld; expected 1.", this->attrInfo.groups);
         return false;
     }
 
@@ -255,8 +255,8 @@ bool Conv3DBpInputTilingBase::CheckInputAttr()
          this->attrInfo.padDown < 0 || this->attrInfo.padFront < 0 || this->attrInfo.padBack < 0);
     if (padInvalidFlag) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: padUp=%ld, padDown=%ld, padLeft=%ld, padRight=%ld, padFront=%ld, padBack=%ld,\
-            which must >= 0.",
+            "Invalid attributes: padUp=%ld, padDown=%ld, padLeft=%ld, padRight=%ld, padFront=%ld, padBack=%ld,\
+            which must be >= 0.",
             this->attrInfo.padUp, this->attrInfo.padDown, this->attrInfo.padLeft, this->attrInfo.padRight,
             this->attrInfo.padFront, this->attrInfo.padBack);
         return false;
@@ -267,8 +267,8 @@ bool Conv3DBpInputTilingBase::CheckInputAttr()
          this->attrInfo.backpropPadUp < 0 || this->attrInfo.backpropPadDown < 0);
     if (outBackpropPadInvalidFlag) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: backpropPadLeft=%ld, backpropPadDown=%ld, backpropPadLeft=%ld, backpropPadRight=%ld,\
-            which must >= 0.",
+            "Invalid attributes: backpropPadUp=%ld, backpropPadDown=%ld, backpropPadLeft=%ld, backpropPadRight=%ld,\
+            which must be >= 0.",
             this->attrInfo.backpropPadUp, this->attrInfo.backpropPadDown, this->attrInfo.backpropPadLeft,
             this->attrInfo.backpropPadRight);
         return false;
@@ -276,14 +276,14 @@ bool Conv3DBpInputTilingBase::CheckInputAttr()
 
     if (this->attrInfo.strideH <= 0 || this->attrInfo.strideW <= 0 || this->attrInfo.strideD <= 0) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: strideH=%ld, strideW=%ld, strideD=%ld, which must > 0.", this->attrInfo.strideH,
+            "Invalid attributes: strideH=%ld, strideW=%ld, strideD=%ld, which must be > 0.", this->attrInfo.strideH,
             this->attrInfo.strideW, this->attrInfo.strideD);
         return false;
     }
 
     if (this->attrInfo.dilationH <= 0 || this->attrInfo.dilationW <= 0 || this->attrInfo.dilationD <= 0) {
         TILING_LOG_ERROR(
-            "Illegal attrs have set: dilationH=%ld, dilationW=%ld, dilationD=%ld, which must > 0.",
+            "Invalid attributes: dilationH=%ld, dilationW=%ld, dilationD=%ld, which must be > 0.",
             this->attrInfo.dilationH, this->attrInfo.dilationW, this->attrInfo.dilationD);
         return false;
     }
@@ -295,7 +295,7 @@ bool Conv3DBpInputTilingBase::CheckInputShape()
 {
     if (this->shapeInfo.orgkH <= 0 || this->shapeInfo.orgkW <= 0 || this->shapeInfo.orgkD <= 0) {
         TILING_LOG_ERROR(
-            "Illegal org weight shapes have set: kH=%ld, kW=%ld, kD=%ld, which must > 0.", this->shapeInfo.orgkH,
+            "Invalid original weight dimensions: kH=%ld, kW=%ld, kD=%ld, which must be > 0.", this->shapeInfo.orgkH,
             this->shapeInfo.orgkW, this->shapeInfo.orgkD);
         return false;
     }
@@ -308,7 +308,7 @@ bool Conv3DBpInputTilingBase::CheckInputShape()
     if (this->shapeInfo.orgN <= 0 || this->shapeInfo.orgCo <= 0 || this->shapeInfo.orgHo <= 0 ||
         this->shapeInfo.orgWo <= 0 || this->shapeInfo.orgDo <= 0) {
         TILING_LOG_ERROR(
-            "Illegal org outBackprop shapes have set: N=%ld Co=%ld, Ho=%ld, Wo=%ld, Do=%ld, which must > 0.",
+            "Invalid original outBackprop dimensions: N=%ld, Co=%ld, Ho=%ld, Wo=%ld, Do=%ld, which must be > 0.",
             this->shapeInfo.orgN, this->shapeInfo.orgCo, this->shapeInfo.orgHo, this->shapeInfo.orgWo,
             this->shapeInfo.orgDo);
         return false;

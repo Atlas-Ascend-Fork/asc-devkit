@@ -167,7 +167,7 @@ public:
         uint64_t load2dSrcOffset = self_->ctx.kBL0Iter * self_->ctx.conv3dTiling->kL0 * currentNBL1 +
                                    self_->ctx.nBL0Iter * self_->ctx.conv3dTiling->nL0 * k0_;
         KERNEL_LOG(
-            KERNEL_DEBUG, "[LoadBL0WithPointWise] load2dSrcOffset: %u currentNBL1: %u currentKL0: %u\n",
+            KERNEL_DEBUG, "[LoadBL0WithPointWise] load2dSrcOffset: %lu currentNBL1: %lu currentKL0: %lu\n",
             load2dSrcOffset, currentNBL1, currentKL0);
         numKL0Block = currentKL0 / k0_;
         uint64_t numNL0Block = currentNL0_ / ConvApi::BLOCK_L0_M;

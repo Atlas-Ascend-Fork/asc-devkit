@@ -61,7 +61,8 @@ __aicore__ inline void CumSumLastDim(
     const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, LocalTensor<T> tempBuffer,
     const CumSumInfo& cumSumInfo)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(
+        false, { KERNEL_LOG(KERNEL_ERROR, "[CumSum] Unsupported input type; supported types: half and float."); });
 }
 
 template <typename T = float, const CumSumConfig& config>
@@ -113,7 +114,8 @@ __aicore__ inline void CumSumFirstDim(
     const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, LocalTensor<uint8_t>& sharedTmpBuffer,
     const CumSumInfo& cumSumInfo)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "current data type is not supported!"); });
+    ASCENDC_ASSERT(
+        false, { KERNEL_LOG(KERNEL_ERROR, "[CumSum] Unsupported input type; supported types: half and float."); });
 }
 
 template <typename T = float, const CumSumConfig& config>
@@ -140,7 +142,7 @@ __aicore__ inline void CumSumFirstDim(
 #if ASCENDC_CPU_DEBUG
     ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
         KERNEL_LOG(
-            KERNEL_ERROR, "tmpBufferSize (%u bytes) must be at least minTmpBufferSize (%u bytes).", tmpBufferSize,
+            KERNEL_ERROR, "tmpBufferSize (%u) must be at least minTmpBufferSize (%u).", tmpBufferSize,
             minTmpBufferSize);
     });
 #endif
@@ -179,7 +181,7 @@ __aicore__ inline void CumSumImpl(
 #if ASCENDC_CPU_DEBUG
         ASCENDC_ASSERT((tmpBufferSize >= minTmpBufferSize), {
             KERNEL_LOG(
-                KERNEL_ERROR, "tmpBufferSize (%u bytes) must be at least minTmpBufferSize (%u bytes).", tmpBufferSize,
+                KERNEL_ERROR, "tmpBufferSize (%u) must be at least minTmpBufferSize (%u).", tmpBufferSize,
                 minTmpBufferSize);
         });
 #endif

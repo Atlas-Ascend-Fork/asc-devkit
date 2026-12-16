@@ -639,9 +639,13 @@ __aicore__ inline void PhiloxRandomImpl(
             KERNEL_ERROR, "params.column %u must be a multiple of %u.", params.column,
             PhiloxInternal::PHILOX_ONCE_COUNTER_NUM);
     });
-    ASCENDC_ASSERT((params.stride >= params.column), { KERNEL_LOG(KERNEL_ERROR, "params.stride >= params.column!"); });
-    ASCENDC_ASSERT(
-        (params.row > 0 && params.column > 0), { KERNEL_LOG(KERNEL_ERROR, "params.row > 0 && params.column > 0!"); });
+    ASCENDC_ASSERT((params.stride >= params.column), {
+        KERNEL_LOG(KERNEL_ERROR, "params.stride %u must be >= params.column %u.", params.stride, params.column);
+    });
+    ASCENDC_ASSERT((params.row > 0 && params.column > 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "params.row %u and params.column %u must both be greater than 0.", params.row, params.column);
+    });
 
     __ubuf__ uint32_t* dstUbStart = (__ubuf__ uint32_t*)dstLocal.GetPhyAddr();
     philoxStruct philox;

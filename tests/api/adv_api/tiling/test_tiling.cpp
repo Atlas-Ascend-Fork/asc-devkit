@@ -316,6 +316,28 @@ TEST_F(TestTiling, testTransDataTilingAlignedHw)
     EXPECT_EQ(minSize, n1 * n0 * c1 * c0 * d * hw0 * hw1 * 2 * 2);
 }
 
+TEST_F(TestTiling, testTransDataTilingInvalidParameters)
+{
+    uint32_t maxSize = 0;
+    uint32_t minSize = 0;
+    auto srcShape = ge::Shape({1, 16, 1, 16, 16});
+    auto dstShape = ge::Shape({1, 1, 1, 16, 16, 16});
+    fe::PlatFormInfos platformInfo;
+    auto platform = platform_ascendc::PlatformAscendC(&platformInfo);
+
+    TransDataConfig invalidFormat = {DataFormat::NCDHW, DataFormat::NCDHW};
+    EXPECT_FALSE(GetTransDataMaxMinTmpSize(
+        platform, srcShape, dstShape, ge::DataType::DT_FLOAT16, invalidFormat, maxSize, minSize));
+
+    TransDataConfig validFormat = {DataFormat::NCDHW, DataFormat::NDC1HWC0};
+    EXPECT_FALSE(
+        GetTransDataMaxMinTmpSize(platform, srcShape, dstShape, ge::DataType::DT_FLOAT, validFormat, maxSize, minSize));
+
+    auto invalidDstShape = ge::Shape({1, 1, 1, 16, 16});
+    EXPECT_FALSE(GetTransDataMaxMinTmpSize(
+        platform, srcShape, invalidDstShape, ge::DataType::DT_FLOAT16, validFormat, maxSize, minSize));
+}
+
 TEST_F(TestTiling, TestLgammaTiling)
 {
     std::vector<int64_t> shapeDims = {128, 128};
@@ -9077,6 +9099,39 @@ TEST_F(TestTiling, TestDropOutTiling)
     GetDropOutMaxMinTmpSize(shape_1d, dtypesize, isReuseSource, maxsize, minsize);
     EXPECT_EQ(minsize, 512);
     EXPECT_EQ(maxsize, 512);
+}
+
+TEST_F(TestTiling, NormalizeInvalidArgumentsLeaveTmpSizesUnchanged)
+{
+    auto shape = ge::Shape(std::vector<int64_t>{1, 1});
+    constexpr uint32_t originalMax = 128;
+    constexpr uint32_t originalMin = 64;
+    auto checkRejected = [&](uint32_t sizeU, uint32_t sizeT, bool computeRstd, bool onlyOutput) {
+        uint32_t maxSize = originalMax;
+        uint32_t minSize = originalMin;
+        GetNormalizeMaxMinTmpSize(shape, sizeU, sizeT, false, computeRstd, onlyOutput, maxSize, minSize);
+        EXPECT_EQ(originalMax, maxSize);
+        EXPECT_EQ(originalMin, minSize);
+    };
+    checkRejected(sizeof(float), sizeof(float), false, false);
+    checkRejected(sizeof(float), sizeof(float), true, true);
+    checkRejected(0, sizeof(float), true, false);
+    checkRejected(sizeof(float), 0, true, false);
+}
+
+TEST_F(TestTiling, LayerNormInvalidArgumentsLeaveTmpSizesUnchanged)
+{
+    auto shape = ge::Shape(std::vector<int64_t>{1, 1});
+    constexpr uint32_t originalMax = 128;
+    constexpr uint32_t originalMin = 64;
+    uint32_t maxSize = originalMax;
+    uint32_t minSize = originalMin;
+    GetLayerNormMaxMinTmpSize(shape, 0, false, true, false, maxSize, minSize);
+    ASSERT_EQ(originalMax, maxSize);
+    ASSERT_EQ(originalMin, minSize);
+    GetLayerNormMaxMinTmpSize(shape, sizeof(float), false, true, true, maxSize, minSize);
+    EXPECT_EQ(originalMax, maxSize);
+    EXPECT_EQ(originalMin, minSize);
 }
 
 TEST_F(TestTiling, TestNormalizeTiling)

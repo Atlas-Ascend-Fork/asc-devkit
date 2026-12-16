@@ -57,7 +57,11 @@ __aicore__ inline void Hypot(
 {
 #if defined(ASCENDC_CPU_DEBUG) && (ASCENDC_CPU_DEBUG == 1)
     bool result = (src0Tensor.GetSize() == src1Tensor.GetSize());
-    ASCENDC_ASSERT(result, { KERNEL_LOG(KERNEL_ERROR, "operands must be equal in size"); });
+    ASCENDC_ASSERT(result, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Operands must be equal in size: src0 size %u, src1 size %u.", src0Tensor.GetSize(),
+            src1Tensor.GetSize());
+    });
 #endif
     Hypot<T, isReuseSource>(dstTensor, src0Tensor, src1Tensor, sharedTmpBuffer, src0Tensor.GetSize());
 }
@@ -107,7 +111,11 @@ __aicore__ inline void Hypot(
 {
 #if defined(ASCENDC_CPU_DEBUG) && (ASCENDC_CPU_DEBUG == 1)
     bool result = (src0Tensor.GetSize() == src1Tensor.GetSize());
-    ASCENDC_ASSERT(result, { KERNEL_LOG(KERNEL_ERROR, "operands must be equal in size"); });
+    ASCENDC_ASSERT(result, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Operands must be equal in size: src0 size %u, src1 size %u.", src0Tensor.GetSize(),
+            src1Tensor.GetSize());
+    });
 #endif
     Hypot<T, isReuseSource>(dstTensor, src0Tensor, src1Tensor, src0Tensor.GetSize());
 }

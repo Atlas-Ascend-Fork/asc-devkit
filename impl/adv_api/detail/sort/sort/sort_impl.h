@@ -803,19 +803,19 @@ __aicore__ inline void SortImpl(
         });
     ASCENDC_ASSERT((count > 0 && count <= srcLocal.GetSize() && count <= dstLocal.GetSize()), {
         KERNEL_LOG(
-            KERNEL_ERROR, "count (%u) must be in range [1, %u] (srcLocal size) and [1, %u] (dstLocal size)", count,
-            srcLocal.GetSize(), dstLocal.GetSize());
+            KERNEL_ERROR, "count (%u) must be positive and must not exceed srcLocal size (%u) or dstLocal size (%u).",
+            count, srcLocal.GetSize(), dstLocal.GetSize());
     });
     if constexpr (sortType == SortType::MERGE_SORT) {
         static_assert(
             SupportType<T, half, float>(),
             "Advanced Sort API MERGE_MODE only supports data value with half/float types.");
         ASCENDC_ASSERT((count % singleSortElementCount == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "calCount is %u, should be aligned to 32 in MERGE_MODE", count);
+            KERNEL_LOG(KERNEL_ERROR, "count (%u) must be a multiple of 32 in MERGE_MODE.", count);
         });
         ASCENDC_ASSERT((dstLocal.GetSize() * sizeof(T) >= count * 8), {
             KERNEL_LOG(
-                KERNEL_ERROR, "dstLocal size is %zu, should be greater than or equal to 8 * count (%u)",
+                KERNEL_ERROR, "dstLocal has %zu bytes; at least 8 * count (%u bytes) are required.",
                 dstLocal.GetSize() * sizeof(T), count * 8);
         });
         const int32_t repeatTime = static_cast<int32_t>(count / singleSortElementCount);
@@ -977,19 +977,21 @@ __aicore__ inline void SortImpl(
     ASCENDC_ASSERT(
         (count > 0 && count <= srcLocal.GetSize() && count <= dstLocal.GetSize() && count <= dstIndexLocal.GetSize()), {
             KERNEL_LOG(
-                KERNEL_ERROR, "count (%u) must be in (0, min(src=%u, dst=%u, dstIndex=%u)].", count, srcLocal.GetSize(),
-                dstLocal.GetSize(), dstIndexLocal.GetSize());
+                KERNEL_ERROR,
+                "count (%u) must be positive and must not exceed srcLocal size (%u), dstLocal size (%u) or "
+                "dstIndexLocal size (%u).",
+                count, srcLocal.GetSize(), dstLocal.GetSize(), dstIndexLocal.GetSize());
         });
     if constexpr (sortType == SortType::MERGE_SORT) {
         static_assert(
             SupportType<T, half, float>(),
             "Advanced Sort API MERGE_MODE only supports data value with half/float types.");
         ASCENDC_ASSERT((count % singleSortElementCount == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "calCount is %u, should be aligned to 32 in MERGE_MODE", count);
+            KERNEL_LOG(KERNEL_ERROR, "count (%u) must be a multiple of 32 in MERGE_MODE.", count);
         });
         ASCENDC_ASSERT((dstLocal.GetSize() * sizeof(T) >= count * 8), {
             KERNEL_LOG(
-                KERNEL_ERROR, "dstLocal size is %zu, should be greater than or equal to 8 * count (%u)",
+                KERNEL_ERROR, "dstLocal has %zu bytes; at least 8 * count (%u bytes) are required.",
                 dstLocal.GetSize() * sizeof(T), count * 8);
         });
         const int32_t repeatTime = static_cast<int32_t>(count / singleSortElementCount);
@@ -1173,11 +1175,11 @@ __aicore__ inline void SortImpl(
         static_assert(
             SupportType<U, uint32_t>(), "Advanced Sort API MERGE_MODE only supports src index with uint32_t types.");
         ASCENDC_ASSERT((count % singleSortElementCount == 0), {
-            KERNEL_LOG(KERNEL_ERROR, "calCount is %u, should be aligned to 32 in MERGE_MODE", count);
+            KERNEL_LOG(KERNEL_ERROR, "count (%u) must be a multiple of 32 in MERGE_MODE.", count);
         });
         ASCENDC_ASSERT((dstLocal.GetSize() * sizeof(T) >= count * 8), {
             KERNEL_LOG(
-                KERNEL_ERROR, "dstLocal size is %zu, should be greater than or equal to 8 * count (%u)",
+                KERNEL_ERROR, "dstLocal has %zu bytes; at least 8 * count (%u bytes) are required.",
                 dstLocal.GetSize() * sizeof(T), count * 8);
         });
         const int32_t repeatTime = static_cast<int32_t>(count / singleSortElementCount);

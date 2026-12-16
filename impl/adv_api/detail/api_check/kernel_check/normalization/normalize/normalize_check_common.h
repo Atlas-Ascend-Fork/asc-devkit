@@ -71,7 +71,8 @@ private:
         ASCENDC_ASSERT((para.aLength * para.rLength <= inputX.GetSize() || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
                 KERNEL_ERROR,
-                "[Normalize] The result of para.aLength * para.rLength is %u, should not be greater inputX size %u.",
+                "[Normalize] The result of para.aLength * para.rLength is %u and should not exceed the "
+                "inputX size %u.",
                 para.aLength * para.rLength, inputX.GetSize());
         });
         ASCENDC_ASSERT((para.rLengthWithPadding * sizeof(T) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
