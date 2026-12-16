@@ -18,6 +18,7 @@ set(ASCENDC_UT_PRODUCT_TYPE_LIST
 )
 
 file(GLOB ASCENDC_UT_ascend910B1_CASE_SRC
+    ../../adv_api/math/power/test_power.cpp
     sequence/test_sequence.cpp
     tuple/test_operator_tuple.cpp
     type_traits/*.cpp
