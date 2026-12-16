@@ -20,6 +20,20 @@
 
 #include "impl/c_api/reg_base_impl/utils_impl.h"
 
+__simd_callee__ inline void asc_exp_sub(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask)
+{
+    if ASC_IS_AIV {
+        vexpdif(dst, src0, src1, mask, PART_EVEN);
+    }
+}
+
+__simd_callee__ inline vector_half asc_exp_sub(vector_half src0, vector_half src1, vector_bool mask)
+{
+    vector_half dst;
+    asc_exp_sub(dst, src0, src1, mask);
+    return dst;
+}
+
 __simd_callee__ inline vector_half asc_fma(vector_half src0, vector_half src1, vector_half src2, vector_bool mask)
 {
     if ASC_IS_AIV {

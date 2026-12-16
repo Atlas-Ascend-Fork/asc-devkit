@@ -476,6 +476,61 @@ inline void vpackv2(vector_s64& dst, vector_s64 src) {}
 void vcgadd(vector_u32& dst, vector_u16 src, vector_bool pg, int32_t mode);
 void vcgadd(vector_s32& dst, vector_s16 src, vector_bool pg, int32_t mode);
 
+// Host overloads for cube datamove signatures not supplied by stub_fun.h.
+inline void load_gm_to_cbuf_2dv2(
+    __cbuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t m_start_position, uint32_t k_start_position,
+    uint16_t dst_stride, uint16_t m_step, uint16_t k_step, uint8_t sid, uint8_t decomp_mode,
+    bool enable_pre_load_ignore_sync, uint8_t l2_cache_ctl)
+{}
+
+inline void copy_gm_to_cbuf_align_v2(
+    __cbuf__ fp8_e6m2_t* dst_addr, __gm__ fp8_e6m2_t* src_addr, uint8_t sid, uint32_t burst_num, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool constant_padding_ctl,
+    bool enable_pre_load_ignore_sync, uint8_t l2_cache_ctl, uint64_t burst_src_stride, uint32_t burst_dst_stride)
+{}
+
+inline void copy_gm_to_cbuf_multi_dn2nz(
+    __cbuf__ fp8_e6m2_t* dst_addr, __gm__ fp8_e6m2_t* src_addr, uint8_t sid, uint64_t loop1_src_stride,
+    uint8_t l2_cache_ctl, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride, bool smallc0_en,
+    bool enable_pre_load_ignore_sync)
+{}
+
+inline void copy_gm_to_cbuf_multi_nd2nz(
+    __cbuf__ fp8_e6m2_t* dst_addr, __gm__ fp8_e6m2_t* src_addr, uint8_t sid, uint64_t loop1_src_stride,
+    uint8_t l2_cache_ctl, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride, bool smallc0_en,
+    bool enable_pre_load_ignore_sync)
+{}
+
+#define CUBE_DATAMOVE_CBUF_ROUND_STUB(DstT, SrcT)                                                                   \
+    inline void copy_matrix_cc_to_cbuf(                                                                             \
+        __cbuf__ DstT* dst_addr, __cc__ SrcT* src_addr, uint16_t n_size, uint16_t m_size, uint32_t loop_dst_stride, \
+        uint16_t loop_src_stride, bool quant_pre_rnd, uint8_t clip_relu_pre, uint8_t unit_flag_ctl,                 \
+        QuantMode_t quant_pre, uint8_t relu_pre, bool split_en, bool nz2nd_en, QuantMode_post quant_post,           \
+        uint8_t relu_post, bool clip_relu_post, bool loop_enhance_en, bool eltwise_op, bool eltwise_antq_en,        \
+        bool loop_enhance_merge_en, bool c0_pad_en, bool wino_post_en, bool broadcast_en, bool nz2dn_en)            \
+    {}
+
+CUBE_DATAMOVE_CBUF_ROUND_STUB(bfloat16_t, int32_t)
+CUBE_DATAMOVE_CBUF_ROUND_STUB(hifloat8_t, float)
+CUBE_DATAMOVE_CBUF_ROUND_STUB(fp8_e4m3fn_t, float)
+#undef CUBE_DATAMOVE_CBUF_ROUND_STUB
+
+inline void copy_gm_to_cbuf_align_v2(
+    __cbuf__ fp8_e8m0_t* dst_addr, __gm__ fp8_e8m0_t* src_addr, uint8_t sid, uint32_t burst_num, uint32_t burst_len,
+    uint8_t left_padding_count, uint8_t right_padding_count, bool constant_padding_ctl, uint8_t l2_cache_ctl,
+    uint64_t burst_src_stride, uint32_t burst_dst_stride)
+{}
+
+inline void copy_gm_to_cbuf_multi_dn2nz(
+    __cbuf__ fp8_e8m0_t* dst_addr, __gm__ fp8_e8m0_t* src_addr, uint8_t sid, uint64_t loop1_src_stride,
+    uint8_t l2_cache_ctl, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride, bool smallc0_en)
+{}
+
+inline void copy_gm_to_cbuf_multi_nd2nz(
+    __cbuf__ fp8_e8m0_t* dst_addr, __gm__ fp8_e8m0_t* src_addr, uint8_t sid, uint64_t loop1_src_stride,
+    uint8_t l2_cache_ctl, uint16_t n_value, uint32_t d_value, uint64_t loop4_src_stride, bool smallc0_en)
+{}
+
 // ==========copy_matrix_cc_to_cbuf (25 params)===========
 inline void copy_matrix_cc_to_cbuf(
     __cbuf__ half* dst_addr, __cc__ float* src_addr, uint8_t sid, uint16_t n_size, uint16_t m_size,

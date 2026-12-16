@@ -29,3 +29,101 @@ TEST_VECTOR_COMPUTE_TERNARY_RET_INSTR(AscFnma, asc_fnma, vfms, vector_float);
 TEST_VECTOR_COMPUTE_TERNARY_RET_INSTR(AscFnms, asc_fnms, vfnma, vector_half);
 TEST_VECTOR_COMPUTE_TERNARY_RET_INSTR(AscFnms, asc_fnms, vfnma, vector_bfloat16_t);
 TEST_VECTOR_COMPUTE_TERNARY_RET_INSTR(AscFnms, asc_fnms, vfnma, vector_float);
+
+namespace {
+void vexpdif_half_Stub(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask, int32_t part)
+{
+    EXPECT_FLOAT_EQ(static_cast<float>(src0[0]), 11.0F);
+    EXPECT_FLOAT_EQ(static_cast<float>(src1[0]), 7.0F);
+    EXPECT_EQ(mask, 3);
+    EXPECT_EQ(part, PART_EVEN);
+    dst.fill(4);
+}
+} // namespace
+
+TEST(AscExpSub9201, RefAivCallsVexpdifWithPartEvenAndWritesDestination)
+{
+    vector_half dst{};
+    vector_half src0{};
+    vector_half src1{};
+    vector_bool mask{};
+    dst.fill(0);
+    src0.fill(11);
+    src1.fill(7);
+    mask = 3;
+
+    MOCKER_CPP(vexpdif, void(vector_half&, vector_half, vector_half, vector_bool, int32_t))
+        .times(1)
+        .will(invoke(vexpdif_half_Stub));
+
+    const auto priorCoreType = g_coreType;
+    g_coreType = C_API_AIV_TYPE;
+    asc_exp_sub(dst, src0, src1, mask);
+    g_coreType = priorCoreType;
+
+    EXPECT_FLOAT_EQ(static_cast<float>(dst[0]), 4.0F);
+    GlobalMockObject::verify();
+}
+
+TEST(AscExpSub9201, ReturnAivCallsVexpdifWithPartEvenAndReturnsDestination)
+{
+    vector_half src0{};
+    vector_half src1{};
+    vector_bool mask{};
+    src0.fill(11);
+    src1.fill(7);
+    mask = 3;
+
+    MOCKER_CPP(vexpdif, void(vector_half&, vector_half, vector_half, vector_bool, int32_t))
+        .times(1)
+        .will(invoke(vexpdif_half_Stub));
+
+    const auto priorCoreType = g_coreType;
+    g_coreType = C_API_AIV_TYPE;
+    vector_half result = asc_exp_sub(src0, src1, mask);
+    g_coreType = priorCoreType;
+
+    EXPECT_FLOAT_EQ(static_cast<float>(result[0]), 4.0F);
+    GlobalMockObject::verify();
+}
+
+TEST(AscExpSub9201, RefAicDoesNotCallVexpdif)
+{
+    vector_half dst{};
+    vector_half src0{};
+    vector_half src1{};
+    vector_bool mask{};
+    dst.fill(9);
+    src0.fill(11);
+    src1.fill(7);
+    mask = 3;
+
+    MOCKER_CPP(vexpdif, void(vector_half&, vector_half, vector_half, vector_bool, int32_t)).times(0);
+
+    const auto priorCoreType = g_coreType;
+    g_coreType = C_API_AIC_TYPE;
+    asc_exp_sub(dst, src0, src1, mask);
+    g_coreType = priorCoreType;
+
+    EXPECT_FLOAT_EQ(static_cast<float>(dst[0]), 9.0F);
+    GlobalMockObject::verify();
+}
+
+TEST(AscExpSub9201, ReturnAicDoesNotCallVexpdif)
+{
+    vector_half src0{};
+    vector_half src1{};
+    vector_bool mask{};
+    src0.fill(11);
+    src1.fill(7);
+    mask = 3;
+
+    MOCKER_CPP(vexpdif, void(vector_half&, vector_half, vector_half, vector_bool, int32_t)).times(0);
+
+    const auto priorCoreType = g_coreType;
+    g_coreType = C_API_AIC_TYPE;
+    (void)asc_exp_sub(src0, src1, mask);
+    g_coreType = priorCoreType;
+
+    GlobalMockObject::verify();
+}

@@ -25,6 +25,8 @@ TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIC(PrefetchL2, asc_prefetch_gm2l2cache, 
 TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIC(PrefetchL2, asc_prefetch_gm2l2cache, int32_t, 10);
 TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIC(PrefetchL2, asc_prefetch_gm2l2cache, uint32_t, 11);
 TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIC(PrefetchL2, asc_prefetch_gm2l2cache, float, 12);
+TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIC(PrefetchL2, asc_prefetch_gm2l2cache, fp8_e8m0_t, 13);
+TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIC(PrefetchL2, asc_prefetch_gm2l2cache, fp8_e6m2_t, 14);
 
 //================asc_prefetch_gm2l2cache AIV================
 TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIV(PrefetchL2, asc_prefetch_gm2l2cache, int8_t, 101);
@@ -39,6 +41,8 @@ TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIV(PrefetchL2, asc_prefetch_gm2l2cache, 
 TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIV(PrefetchL2, asc_prefetch_gm2l2cache, int32_t, 110);
 TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIV(PrefetchL2, asc_prefetch_gm2l2cache, uint32_t, 111);
 TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIV(PrefetchL2, asc_prefetch_gm2l2cache, float, 112);
+TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIV(PrefetchL2, asc_prefetch_gm2l2cache, fp8_e8m0_t, 113);
+TEST_CUBE_DATAMOVE_PREFETCH_GM2L2CACHE_AIV(PrefetchL2, asc_prefetch_gm2l2cache, fp8_e6m2_t, 114);
 
 //================asc_prefetch_gm2l2cache_dn2nz================
 TEST_CUBE_DATAMOVE_PREFETCH_DN2NZ(PrefetchL2, asc_prefetch_gm2l2cache_dn2nz, int8_t, 201);
@@ -53,6 +57,8 @@ TEST_CUBE_DATAMOVE_PREFETCH_DN2NZ(PrefetchL2, asc_prefetch_gm2l2cache_dn2nz, bfl
 TEST_CUBE_DATAMOVE_PREFETCH_DN2NZ(PrefetchL2, asc_prefetch_gm2l2cache_dn2nz, int32_t, 210);
 TEST_CUBE_DATAMOVE_PREFETCH_DN2NZ(PrefetchL2, asc_prefetch_gm2l2cache_dn2nz, uint32_t, 211);
 TEST_CUBE_DATAMOVE_PREFETCH_DN2NZ(PrefetchL2, asc_prefetch_gm2l2cache_dn2nz, float, 212);
+TEST_CUBE_DATAMOVE_PREFETCH_DN2NZ(PrefetchL2, asc_prefetch_gm2l2cache_dn2nz, fp8_e8m0_t, 213);
+TEST_CUBE_DATAMOVE_PREFETCH_DN2NZ(PrefetchL2, asc_prefetch_gm2l2cache_dn2nz, fp8_e6m2_t, 214);
 
 //================asc_prefetch_gm2l2cache_nd2nz================
 TEST_CUBE_DATAMOVE_PREFETCH_ND2NZ(PrefetchL2, asc_prefetch_gm2l2cache_nd2nz, int8_t, 301);
@@ -67,6 +73,8 @@ TEST_CUBE_DATAMOVE_PREFETCH_ND2NZ(PrefetchL2, asc_prefetch_gm2l2cache_nd2nz, bfl
 TEST_CUBE_DATAMOVE_PREFETCH_ND2NZ(PrefetchL2, asc_prefetch_gm2l2cache_nd2nz, int32_t, 310);
 TEST_CUBE_DATAMOVE_PREFETCH_ND2NZ(PrefetchL2, asc_prefetch_gm2l2cache_nd2nz, uint32_t, 311);
 TEST_CUBE_DATAMOVE_PREFETCH_ND2NZ(PrefetchL2, asc_prefetch_gm2l2cache_nd2nz, float, 312);
+TEST_CUBE_DATAMOVE_PREFETCH_ND2NZ(PrefetchL2, asc_prefetch_gm2l2cache_nd2nz, fp8_e8m0_t, 313);
+TEST_CUBE_DATAMOVE_PREFETCH_ND2NZ(PrefetchL2, asc_prefetch_gm2l2cache_nd2nz, fp8_e6m2_t, 314);
 
 //================asc_prefetch_stop================
 TEST_CUBE_DATAMOVE_PREFETCH_STOP(PrefetchL2, asc_prefetch_stop, 401);
