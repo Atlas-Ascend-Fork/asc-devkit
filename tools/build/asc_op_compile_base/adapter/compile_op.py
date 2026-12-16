@@ -526,8 +526,17 @@ def gen_kernel_fun(
         check_custom_dcci_end_false(compile_option_tuple)
 
     source += "}\n\n"
-    source += kernel_func_dec
-    source += called_func_params_type + ") {\n"
+    if global_var_storage.get_variable("ascendc_op_compatibility_mode") is True and "[aicore]" in kernel_func_dec:
+        source += "#if ASCEND_OP_COMPATIBILITY_MODE == 1\n"
+        source += kernel_func_dec.replace("[aicore]", "__mix__(1,2)")
+        source += called_func_params_type + ") {\n"
+        source += "#else\n"
+        source += kernel_func_dec
+        source += called_func_params_type + ") {\n"
+        source += "#endif\n"
+    else:
+        source += kernel_func_dec
+        source += called_func_params_type + ") {\n"
     source += "    " + source_declare_pub_fun + "\n"
     source += "}\n\n"
     source += generate_param_metadata(auto_gen_kernel_func, param_metadata)
@@ -581,12 +590,20 @@ def gen_kernel_fun_with_tiling_key_slave(
                 else:
                     kernel_type = compile_info.tiling_key_kernel_type[tiling_key]
                     if kernel_type in [KernelMetaType.KERNEL_TYPE_MIX_AIC_1_1, KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2]:
+                        # 兼容模式下仅 mix(1,2) 的 tiling key 入口替换标记，mix(1,1) 等保持 [aicore]
+                        is_compat_mix_1_2 = (
+                            global_var_storage.get_variable("ascendc_op_compatibility_mode") is True
+                            and kernel_type == KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2
+                        )
                         source += f"\n#if {TILING_KEY_MACRO} == {tiling_key}UL && defined({cube_core_type})\n"
                         kernel_name_of_tk = get_kernel_fun_name_with_tiling_key_and_kernel_type(
                             compile_info, tiling_key_slave
                         )
                         kernel_func_dec = f'extern "C" {gen_func_attributes} void {kernel_name_of_tk}('
-                        source += kernel_func_dec
+                        if is_compat_mix_1_2:
+                            source += kernel_func_dec.replace("[aicore]", "__mix__(1,2)")
+                        else:
+                            source += kernel_func_dec
                         if global_var_storage.get_variable("ascendc_enable_super_kernel") is True:
                             source += "uint64_t args_offset) {\n"
                         else:
@@ -601,7 +618,10 @@ def gen_kernel_fun_with_tiling_key_slave(
                         )
                         kernel_name_of_tk = kernel_name_of_tk[:-1] + "v"
                         kernel_func_dec = f'extern "C" {gen_func_attributes} void {kernel_name_of_tk}('
-                        source += kernel_func_dec
+                        if is_compat_mix_1_2:
+                            source += kernel_func_dec.replace("[aicore]", "__mix__(1,2)")
+                        else:
+                            source += kernel_func_dec
                         if global_var_storage.get_variable("ascendc_enable_super_kernel") is True:
                             source += "uint64_t args_offset) {\n"
                         else:
