@@ -8,6 +8,11 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <gtest/gtest.h>
+#include <mockcpp/mockcpp.hpp>
+#include <utility>
+#include <vector>
+
+#include "k3_pvwrap.h"
 #include "kernel_operator.h"
 #include "securec.h"
 
@@ -413,4 +418,318 @@ TEST_F(TEST_FIXPIPE_SPR, FIXPIPE_SPR)
     SetFixpipeNz2ndFlag(0, 0, 0);
     SetFixpipePreQuantFlag(0);
 }
+namespace {
+constexpr uint32_t PV_L1 = 1;
+constexpr uint32_t PV_L0C = 4;
+constexpr uint32_t DST_ADDR = 1024;
+constexpr uint32_t WORKSPACE_ADDR = 256 * 1024;
+
+template <typename T>
+LocalTensor<T> MakeTensor(TPosition position, uint32_t offset, uint32_t size)
+{
+    LocalTensor<T> tensor;
+    TBuffAddr address{};
+    address.logicPos = static_cast<uint8_t>(position);
+    tensor.SetAddr(address);
+    tensor.InitBuffer(offset, size);
+    return tensor;
+}
+
+class FixpipeL0C2L1ChannelSplitTest : public testing::Test {
+protected:
+    void SetUp() override
+    {
+        SetGCoreType(1);
+        KernelRaise::GetInstance().SetRaiseMode(false);
+        sourceAddresses.clear();
+        destinationAddresses.clear();
+        scaleCopies.clear();
+        MOCKER(pv_mem_write).stubs().will(invoke(RecordSource));
+        MOCKER(pv_mem_read).stubs().will(invoke(RecordDestination));
+        MOCKER(copy_cbuf_to_fbuf, decltype(&RecordScaleCopy)).stubs().will(invoke(RecordScaleCopy));
+        src = MakeTensor<float>(TPosition::CO1, 0, 32 * 1056);
+        dst = MakeTensor<float>(TPosition::C1, DST_ADDR, 48 * 1056);
+        workspace = MakeTensor<uint64_t>(TPosition::C1, WORKSPACE_ADDR, 1056);
+        params = FixpipeParamsArch3510<CO2Layout::NZ>(24, 17, 32, 384);
+        params.isChannelSplit = true;
+    }
+
+    void TearDown() override
+    {
+        GlobalMockObject::reset();
+        KernelRaise::GetInstance().SetRaiseMode(true);
+        SetGCoreType(0);
+    }
+
+    void ExpectRejected(uint64_t raisesBefore)
+    {
+        EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount(), raisesBefore + 1);
+        EXPECT_TRUE(sourceAddresses.empty());
+        EXPECT_TRUE(destinationAddresses.empty());
+        EXPECT_TRUE(scaleCopies.empty());
+    }
+
+    LocalTensor<float> src;
+    LocalTensor<float> dst;
+    LocalTensor<uint64_t> workspace;
+    FixpipeParamsArch3510<CO2Layout::NZ> params;
+    static inline std::vector<const void*> sourceAddresses;
+    static inline std::vector<const void*> destinationAddresses;
+    static inline std::vector<std::pair<void*, uint16_t>> scaleCopies;
+
+private:
+    static bool RecordSource(uint32_t scope, uint64_t, uint64_t, svOpenArrayHandle address, uint32_t, uint32_t)
+    {
+        if (scope == PV_L0C) {
+            sourceAddresses.push_back(address);
+        }
+        return true;
+    }
+
+    static bool RecordDestination(uint32_t scope, uint64_t, uint64_t, svOpenArrayHandle address, uint32_t, uint32_t)
+    {
+        if (scope == PV_L1) {
+            destinationAddresses.push_back(address);
+        }
+        return true;
+    }
+
+    static void RecordScaleCopy(void*, void* src, uint16_t, uint16_t burstLen, uint16_t, uint16_t)
+    {
+        scaleCopies.emplace_back(src, burstLen);
+    }
+};
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, CopiesWithoutWorkspace)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    Fixpipe<float, float, CFG_NZ>(dst, src, params);
+    params.quantPre = QuantMode_t::QF322F32_PRE;
+    params.deqScalar = 0x3f800000;
+    Fixpipe<float, float, CFG_NZ>(dst, src, params);
+
+    EXPECT_EQ(sourceAddresses, (std::vector<const void*>{src.GetPhyAddr(), src.GetPhyAddr()}));
+    EXPECT_EQ(destinationAddresses, (std::vector<const void*>{dst.GetPhyAddr(), dst.GetPhyAddr()}));
+    EXPECT_TRUE(scaleCopies.empty());
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount(), raisesBefore);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, CopiesVectorScalesInOneTile)
+{
+    TPipe pipe;
+    params.quantPre = QuantMode_t::VQF322F32_PRE;
+    Fixpipe<float, float, CFG_NZ>(dst, src, workspace, params);
+
+    EXPECT_EQ(sourceAddresses, (std::vector<const void*>{src.GetPhyAddr()}));
+    EXPECT_EQ(destinationAddresses, (std::vector<const void*>{dst.GetPhyAddr()}));
+    ASSERT_EQ(scaleCopies.size(), 1U);
+    EXPECT_EQ(scaleCopies[0].first, workspace.GetPhyAddr());
+    EXPECT_EQ(scaleCopies[0].second, 4); // 24 uint64_t scales rounded up to a 128-byte multiple.
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, CopiesFullTilesAndTailToTheirOffsets)
+{
+    TPipe pipe;
+    params.quantPre = QuantMode_t::VQF322F32_PRE;
+    params.nSize = 1032;
+    Fixpipe<float, float, CFG_NZ>(dst, src, workspace, params);
+
+    constexpr uint32_t SRC_TILE_ELEMENTS = 512 * 32;
+    constexpr uint32_t DST_TILE_ELEMENTS = 64 * 384;
+    EXPECT_EQ(
+        sourceAddresses,
+        (std::vector<const void*>{
+            src.GetPhyAddr(), src.GetPhyAddr(SRC_TILE_ELEMENTS), src.GetPhyAddr(2 * SRC_TILE_ELEMENTS)}));
+    EXPECT_EQ(
+        destinationAddresses,
+        (std::vector<const void*>{
+            dst.GetPhyAddr(), dst.GetPhyAddr(DST_TILE_ELEMENTS), dst.GetPhyAddr(2 * DST_TILE_ELEMENTS)}));
+    ASSERT_EQ(scaleCopies.size(), 3U);
+    EXPECT_EQ(scaleCopies[0].first, workspace.GetPhyAddr(0));
+    EXPECT_EQ(scaleCopies[1].first, workspace.GetPhyAddr(512));
+    EXPECT_EQ(scaleCopies[2].first, workspace.GetPhyAddr(1024));
+    EXPECT_EQ(scaleCopies[0].second, 64);
+    EXPECT_EQ(scaleCopies[1].second, 64);
+    EXPECT_EQ(scaleCopies[2].second, 2); // 8 tail scales still require 128 readable bytes.
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, KeepsBothOrdinaryNzOverloads)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    params.isChannelSplit = false;
+    params.nSize = 32;
+    Fixpipe<float, float, CFG_NZ>(dst, src, params);
+    params.quantPre = QuantMode_t::VQF322F32_PRE;
+    Fixpipe<float, float, CFG_NZ>(dst, src, workspace, params);
+
+    EXPECT_EQ(sourceAddresses, (std::vector<const void*>{src.GetPhyAddr(), src.GetPhyAddr()}));
+    EXPECT_EQ(destinationAddresses, (std::vector<const void*>{dst.GetPhyAddr(), dst.GetPhyAddr()}));
+    ASSERT_EQ(scaleCopies.size(), 1U);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount(), raisesBefore);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, CopiesVectorScalesWhenMSizeIsZero)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    params.quantPre = QuantMode_t::VQF322F32_PRE;
+    params.nSize = 520;
+    params.mSize = 0;
+    Fixpipe<float, float, CFG_NZ>(dst, src, workspace, params);
+
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount(), raisesBefore);
+    ASSERT_EQ(scaleCopies.size(), 2U);
+    EXPECT_EQ(scaleCopies[0], std::make_pair(static_cast<void*>(workspace.GetPhyAddr(0)), uint16_t{64}));
+    EXPECT_EQ(scaleCopies[1], std::make_pair(static_cast<void*>(workspace.GetPhyAddr(512)), uint16_t{2}));
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, SkipsVectorCore)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    SetGCoreType(2);
+    Fixpipe<float, float, CFG_NZ>(dst, src, params);
+
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount(), raisesBefore);
+    EXPECT_TRUE(sourceAddresses.empty());
+    EXPECT_TRUE(destinationAddresses.empty());
+    EXPECT_TRUE(scaleCopies.empty());
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, RejectsInvalidChannelSplitNSize)
+{
+    TPipe pipe;
+    auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    params.nSize = 4104;
+    EXPECT_FALSE((CheckFixpipeL0C2L1Param<float, float, CFG_NZ, true>(dst.GetPhyAddr(), src.GetPhyAddr(), params)));
+    ExpectRejected(raisesBefore);
+
+    raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    params.nSize = 100;
+    params.quantPre = QuantMode_t::VQF322F32_PRE;
+    Fixpipe<float, float, CFG_NZ>(dst, src, workspace, params);
+    ExpectRejected(raisesBefore);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, RejectsZeroDestinationStride)
+{
+    TPipe pipe;
+    params.dstStride = 0;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    Fixpipe<float, float, CFG_NZ>(dst, src, params);
+    ExpectRejected(raisesBefore);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, RejectsUnalignedSource)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    auto unalignedSrc = src[8];
+    Fixpipe<float, float, CFG_NZ>(dst, unalignedSrc, params);
+    ExpectRejected(raisesBefore);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, RejectsUnalignedDestination)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    auto unalignedDst = dst[4];
+    Fixpipe<float, float, CFG_NZ>(unalignedDst, src, params);
+    ExpectRejected(raisesBefore);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, AcceptsSourceAlignedTo64Bytes)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    auto alignedSrc = src[16];
+    Fixpipe<float, float, CFG_NZ>(dst, alignedSrc, params);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount(), raisesBefore);
+    EXPECT_EQ(sourceAddresses, (std::vector<const void*>{alignedSrc.GetPhyAddr()}));
+    EXPECT_EQ(destinationAddresses, (std::vector<const void*>{dst.GetPhyAddr()}));
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, AcceptsZeroNSize)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    params.nSize = 0;
+    EXPECT_TRUE((CheckFixpipeL0C2L1Param<float, float, CFG_NZ, true>(dst.GetPhyAddr(), src.GetPhyAddr(), params)));
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount(), raisesBefore);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, RejectsUnsupportedUnitFlagWithoutOrdinaryNzCopy)
+{
+    TPipe pipe;
+    params.nSize = 32;
+    params.unitFlag = 2;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    Fixpipe<float, float, CFG_NZ>(dst, src, params);
+    ExpectRejected(raisesBefore);
+
+    params.quantPre = QuantMode_t::VQF322F32_PRE;
+    Fixpipe<float, float, CFG_NZ>(dst, src, workspace, params);
+    ExpectRejected(raisesBefore + 1);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, RejectsNonFloatDestination)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    const auto halfDst = MakeTensor<half>(TPosition::C1, DST_ADDR, 48 * 32);
+    Fixpipe<half, float, CFG_NZ>(halfDst, src, params);
+    ExpectRejected(raisesBefore);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, RejectsNonNzLayout)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    FixpipeParamsArch3510<CO2Layout::ROW_MAJOR> rowMajorParams(32, 17, 32, 32);
+    rowMajorParams.isChannelSplit = true;
+    Fixpipe<float, float, CFG_ROW_MAJOR>(dst, src, rowMajorParams);
+    ExpectRejected(raisesBefore);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, RejectsUnsupportedQuantMode)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    params.quantPre = QuantMode_t::QF322F16_PRE;
+    Fixpipe<float, float, CFG_NZ>(dst, src, params);
+    ExpectRejected(raisesBefore);
+
+    params.quantPre = QuantMode_t::VQF322F16_PRE;
+    Fixpipe<float, float, CFG_NZ>(dst, src, workspace, params);
+    ExpectRejected(raisesBefore + 1);
+
+    params.quantPre = QuantMode_t::NoQuant;
+    Fixpipe<float, float, CFG_NZ>(dst, src, workspace, params);
+    ExpectRejected(raisesBefore + 2);
+    params.quantPre = QuantMode_t::VQF322F32_PRE;
+    Fixpipe<float, float, CFG_NZ>(dst, src, params);
+    ExpectRejected(raisesBefore + 3);
+
+    params.mSize = 0;
+    Fixpipe<float, float, CFG_NZ>(dst, src, params);
+    ExpectRejected(raisesBefore + 4);
+}
+
+TEST_F(FixpipeL0C2L1ChannelSplitTest, UsesWorkspaceWithCallerProvidedStorage)
+{
+    TPipe pipe;
+    const auto raisesBefore = KernelRaise::GetInstance().GetRaiseCount();
+    params.quantPre = QuantMode_t::VQF322F32_PRE;
+    // Physical L1 storage includes the rounded-up tail. The tensor size counts the logical scales.
+    workspace.SetSize(params.nSize);
+    Fixpipe<float, float, CFG_NZ>(dst, src, workspace, params);
+
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount(), raisesBefore);
+    ASSERT_EQ(scaleCopies.size(), 1U);
+    EXPECT_EQ(scaleCopies[0].first, workspace.GetPhyAddr());
+    EXPECT_EQ(scaleCopies[0].second, 4);
+}
+} // namespace
 } // namespace AscendC

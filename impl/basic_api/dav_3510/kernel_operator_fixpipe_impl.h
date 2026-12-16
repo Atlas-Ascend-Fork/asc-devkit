@@ -137,6 +137,22 @@ __aicore__ inline FixpipeTiling GenFixpipeTiling(uint16_t n)
     return tiling;
 }
 
+constexpr uint16_t FIXPIPE_CHANNEL_SPLIT_C0 = 8;
+
+__aicore__ inline FixpipeTiling GenFixpipeL0C2L1ChannelSplitTiling(uint16_t n, FixpipeTiling tiling)
+{
+    constexpr uint16_t fbufBytes = 4 * 1024;
+    constexpr uint16_t maxChannelsPerTile = fbufBytes / sizeof(uint64_t);
+    // Keep the original tiling when its quantization parameters fit in FBUF.
+    if (tiling.nSize > maxChannelsPerTile) {
+        tiling.isDb = true;
+        tiling.nIterNum = n / maxChannelsPerTile;
+        tiling.nSize = maxChannelsPerTile;
+        tiling.tailNSize = n % maxChannelsPerTile;
+    }
+    return tiling;
+}
+
 __aicore__ inline bool IsVectorQuantMode(QuantMode_t quantPre)
 {
     return (
@@ -209,18 +225,12 @@ __aicore__ inline void SetLoop3Para(const FixpipeParamsArch3510<config.format>& 
 template <typename DstT, typename SrcT, const FixpipeConfig& config>
 __aicore__ inline void FixpipeL0cToL1(
     __cbuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsArch3510<config.format>& intriParams,
-    const FixpipeTiling& fixpipeTiling, uint16_t calNSize, uint16_t nIterIndex = 0)
+    const FixpipeTiling& fixpipeTiling, uint16_t calNSize, bool channelSplit, uint16_t nIterIndex = 0)
 {
-    ASCENDC_DEBUG_ASSERT(
-        (!(intriParams.isChannelSplit)),
-        KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "Failed to check isChannelSplit in Fixpipe, when src position is "
-                          "L0C Buffer(CO1) and dst position is L1 Buffer(C1), isChannelSplit must be set as false\n"));
-
     uint16_t cburstNum = fixpipeTiling.nSize / BLOCK_CUBE;
     // Loop1_src_stride in unit of C0_size
     uint32_t srcOffset = cburstNum * nIterIndex * intriParams.srcStride * BLOCK_CUBE;
-    uint32_t dstOffset = 0;
+    uint64_t dstOffset = 0;
     // If NZ2ND/NZ2DN is enabled, it is the dst_D value in unit of element. Loop2_dst_stride
     // If NZ2ND/NZ2DN is disabled, it is in unit of element, Loop1_dst_stride
     bool nz2ndEn = false;
@@ -231,6 +241,10 @@ __aicore__ inline void FixpipeL0cToL1(
     } else if constexpr (config.format == CO2Layout::COLUMN_MAJOR) {
         dstOffset = nIterIndex * fixpipeTiling.nSize * intriParams.dstStride;
         nz2dnEn = true;
+    } else if (channelSplit) {
+        // A source C0 of 16 produces two destination C0s of 8.
+        dstOffset =
+            static_cast<uint64_t>(fixpipeTiling.nSize / FIXPIPE_CHANNEL_SPLIT_C0) * nIterIndex * intriParams.dstStride;
     } else {
         dstOffset = cburstNum * nIterIndex * intriParams.dstStride * DEFAULT_C0_SIZE / sizeof(DstT);
     }
@@ -238,7 +252,7 @@ __aicore__ inline void FixpipeL0cToL1(
     return copy_matrix_cc_to_cbuf(
         (__cbuf__ DstT*)(dst + dstOffset), (__cc__ SrcT*)(src + srcOffset), 0, calNSize, intriParams.mSize,
         intriParams.dstStride, intriParams.srcStride, 0, 0, intriParams.unitFlag,
-        static_cast<uint64_t>(intriParams.quantPre), static_cast<uint8_t>(intriParams.reluEn), false, nz2ndEn,
+        static_cast<uint64_t>(intriParams.quantPre), static_cast<uint8_t>(intriParams.reluEn), channelSplit, nz2ndEn,
         static_cast<uint64_t>(QuantMode_post::NoConv), 0, false, false, 0, false, false, false, false, false, nz2dnEn);
 }
 
@@ -380,13 +394,13 @@ template <typename DstT, typename SrcT, const FixpipeConfig& config>
 __aicore__ inline void FixpipeL0C2L1ImplN(
     __cbuf__ DstT* dst, __cc__ SrcT* src, __cbuf__ uint64_t* cbufWorkspace,
     const FixpipeParamsArch3510<config.format>& intriParams, const FixpipeTiling& fixpipeTiling, uint16_t calNSize,
-    uint16_t nIterIndex)
+    bool channelSplit, uint16_t nIterIndex)
 {
     // mov deq tensor from L1 to FB
     CopyDeqTensorToFbuf(cbufWorkspace, fixpipeTiling, calNSize, nIterIndex);
     PipeBarrier<PIPE_FIX>();
     // L0C->L1
-    FixpipeL0cToL1<DstT, SrcT, config>(dst, src, intriParams, fixpipeTiling, calNSize, nIterIndex);
+    FixpipeL0cToL1<DstT, SrcT, config>(dst, src, intriParams, fixpipeTiling, calNSize, channelSplit, nIterIndex);
 }
 
 template <typename DstT, typename SrcT, const FixpipeConfig& config>
@@ -507,8 +521,8 @@ __aicore__ inline void CheckFixpipeQuantParams(const FixpipeParamsArch3510<confi
     }
 }
 
-template <typename DstT, typename SrcT, const FixpipeConfig& config, bool IsGm = false>
-__aicore__ inline void CheckFixpipeParams(__cc__ SrcT* src, const FixpipeParamsArch3510<config.format>& params)
+template <typename DstT, typename SrcT, const FixpipeConfig& config, bool IsGm = false, bool IsL1 = false>
+__aicore__ inline bool CheckFixpipeParams(__cc__ SrcT* src, const FixpipeParamsArch3510<config.format>& params)
 {
     static_assert(
         SupportType<
@@ -519,23 +533,31 @@ __aicore__ inline void CheckFixpipeParams(__cc__ SrcT* src, const FixpipeParamsA
         "Failed to check dtype in Fixpipe");
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     CheckFixpipeQuantParams<DstT, SrcT, config>(params);
-    constexpr uint32_t L0C_SRC_ALIGN = 16 * sizeof(float); // src must align with 16 elements, each of them is F32 / S32
-    uint64_t srcAbsAddr = src - (SrcT*)(GetBaseAddrCpu(int8_t(TPosition::CO1)));
-    ASCENDC_ASSERT((srcAbsAddr % L0C_SRC_ALIGN == 0), {
+    const bool l1ChannelSplit = IsL1 && params.isChannelSplit;
+    // Zero dimensions are allowed for L1 ChannelSplit.
+    const uint16_t minDimension = l1ChannelSplit ? 0 : 1;
+    constexpr uint32_t L0C_SRC_ALIGN = 16 * sizeof(float);
+    const uint64_t srcAbsAddr = src - (SrcT*)(GetBaseAddrCpu(int8_t(TPosition::CO1)));
+    const uint64_t srcOffsetBytes = srcAbsAddr * sizeof(SrcT);
+    const bool srcAligned = (l1ChannelSplit ? srcOffsetBytes : srcAbsAddr) % L0C_SRC_ALIGN == 0;
+    ASCENDC_ASSERT(srcAligned, {
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check src start address alignment in Fixpipe, current offset is %llu, required alignment "
             "is %u bytes",
-            srcAbsAddr * sizeof(SrcT), L0C_SRC_ALIGN);
+            srcOffsetBytes, L0C_SRC_ALIGN);
     });
 
+    bool validNSize = true;
     if (params.isChannelSplit) {
-        ASCENDC_ASSERT((params.nSize <= UINT12_MAX && params.nSize >= 1 && params.nSize % 8 == 0), {
+        validNSize =
+            params.nSize <= UINT12_MAX && params.nSize >= minDimension && params.nSize % FIXPIPE_CHANNEL_SPLIT_C0 == 0;
+        ASCENDC_ASSERT(validNSize, {
             KERNEL_LOG(
                 KERNEL_ERROR,
                 "Failed to check nSize value in Fixpipe, when isChannelSplit is true, its valid "
-                "range is 1 ~ 4095 and must be divisible by 8, current value is %u",
-                params.nSize);
+                "range is %u ~ 4095 and must be divisible by 8, current value is %u",
+                minDimension, params.nSize);
         });
     } else if (config.format == CO2Layout::ROW_MAJOR) {
         ASCENDC_CHECK_VALUE_RANGE(
@@ -574,7 +596,7 @@ __aicore__ inline void CheckFixpipeParams(__cc__ SrcT* src, const FixpipeParamsA
                 params.nSize);
         });
     }
-    ASCENDC_CHECK_VALUE_RANGE(params.mSize, 1, UINT16_MAX, "mSize", "Fixpipe");
+    ASCENDC_CHECK_VALUE_RANGE(params.mSize, minDimension, UINT16_MAX, "mSize", "Fixpipe");
 
     ASCENDC_ASSERT((params.dstStride != 0), {
         KERNEL_LOG(
@@ -596,6 +618,9 @@ __aicore__ inline void CheckFixpipeParams(__cc__ SrcT* src, const FixpipeParamsA
                 params.params.dstDnMatrixStride, 1, UINT32_MAX, "dstNdStride", "Fixpipe when dnNum is > 1");
         }
     }
+    return !l1ChannelSplit || (srcAligned && validNSize && params.dstStride != 0);
+#else
+    return true;
 #endif
 }
 
@@ -616,21 +641,54 @@ __aicore__ inline void CheckFixpipeL0C2UBParam(
 #endif
 }
 
-template <typename DstT, typename SrcT, const FixpipeConfig& config>
-__aicore__ inline void CheckFixpipeL0C2L1Param(
+template <typename DstT, typename SrcT, const FixpipeConfig& config, bool EnableChannelSplit, bool HasWorkspace = false>
+__aicore__ inline bool CheckFixpipeL0C2L1Param(
     __cbuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsArch3510<config.format>& params)
 {
-    CheckFixpipeParams<DstT, SrcT, config>(src, params);
+#if (defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1) || defined(ASCENDC_DEBUG)
+    if (params.isChannelSplit) {
+        if constexpr (EnableChannelSplit) {
+            const bool vectorQuant = params.quantPre == QuantMode_t::VQF322F32_PRE;
+            const bool validQuantMode =
+                vectorQuant || params.quantPre == QuantMode_t::NoQuant || params.quantPre == QuantMode_t::QF322F32_PRE;
+            const bool validOverload = HasWorkspace == vectorQuant;
+            const bool supported = IsSameType<SrcT, float>::value && IsSameType<DstT, float>::value &&
+                                   config.format == CO2Layout::NZ && params.unitFlag == 0 && validQuantMode &&
+                                   validOverload;
+            ASCENDC_DEBUG_ASSERT(
+                supported,
+                KERNEL_LOG_INTERNAL(
+                    KERNEL_ERROR, "L0C to L1 ChannelSplit requires float src and dst, NZ layout, unitFlag 0 and "
+                                  "NoQuant or QF322F32_PRE without workspace, or VQF322F32_PRE with workspace."));
+            if (!supported) {
+                return false;
+            }
+        } else {
+            ASCENDC_DEBUG_ASSERT(
+                false, KERNEL_LOG_INTERNAL(
+                           KERNEL_ERROR,
+                           "Failed to check isChannelSplit in Fixpipe, when src position is "
+                           "L0C Buffer(CO1) and dst position is L1 Buffer(C1), isChannelSplit must be set as false"));
+            return false;
+        }
+    }
+#endif
+    const bool validParams = CheckFixpipeParams<DstT, SrcT, config, false, EnableChannelSplit>(src, params);
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
-    uint64_t dstAbsAddr = dst - (DstT*)(GetBaseAddrCpu(int8_t(TPosition::C1)));
-    ASCENDC_ASSERT((dstAbsAddr * sizeof(DstT) % ONE_BLK_SIZE == 0), {
+    const uint64_t dstAbsAddr = dst - (DstT*)(GetBaseAddrCpu(int8_t(TPosition::C1)));
+    const bool dstAligned = dstAbsAddr * sizeof(DstT) % ONE_BLK_SIZE == 0;
+    ASCENDC_ASSERT(dstAligned, {
         KERNEL_LOG(
             KERNEL_ERROR,
             "Failed to check dst start address alignment in Fixpipe, current offset is %llu, required alignment "
             "is %u bytes",
             dstAbsAddr * sizeof(DstT), ONE_BLK_SIZE);
     });
+    if (EnableChannelSplit && params.isChannelSplit) {
+        return validParams && dstAligned;
+    }
 #endif
+    return validParams;
 }
 
 template <typename DstT, typename SrcT, const FixpipeConfig& config>
@@ -640,12 +698,15 @@ __aicore__ inline void CheckFixpipeL0C2GMParam(
     CheckFixpipeParams<DstT, SrcT, config, true>(src, params);
 }
 
-template <typename DstT, typename SrcT, const FixpipeConfig& config>
+template <typename DstT, typename SrcT, const FixpipeConfig& config, bool EnableChannelSplit = true>
 __aicore__ inline void FixpipeL0C2L1Impl(
     __cbuf__ DstT* dst, __cc__ SrcT* src, const FixpipeParamsArch3510<config.format>& intriParams)
 {
     if ASCEND_IS_AIC {
-        CheckFixpipeL0C2L1Param<DstT, SrcT, config>(dst, src, intriParams);
+        if (!CheckFixpipeL0C2L1Param<DstT, SrcT, config, EnableChannelSplit>(dst, src, intriParams)) {
+            return;
+        }
+        const bool channelSplit = EnableChannelSplit && intriParams.isChannelSplit;
         // nz2nd/nz2dn need set LOOP3_PARA
         SetLoop3Para<config>(intriParams);
 
@@ -667,17 +728,20 @@ __aicore__ inline void FixpipeL0C2L1Impl(
         PipeBarrier<PIPE_FIX>();
         FixpipeTiling fixpipeTiling;
         // LOC -> L1
-        FixpipeL0cToL1<DstT, SrcT, config>(dst, src, intriParams, fixpipeTiling, intriParams.nSize);
+        FixpipeL0cToL1<DstT, SrcT, config>(dst, src, intriParams, fixpipeTiling, intriParams.nSize, channelSplit);
     }
 }
 
-template <typename DstT, typename SrcT, const FixpipeConfig& config>
+template <typename DstT, typename SrcT, const FixpipeConfig& config, bool EnableChannelSplit = true>
 __aicore__ inline void FixpipeL0C2L1Impl(
     __cbuf__ DstT* dst, __cc__ SrcT* src, __cbuf__ uint64_t* cbufWorkspace,
     const FixpipeParamsArch3510<config.format>& intriParams)
 {
     if ASCEND_IS_AIC {
-        CheckFixpipeL0C2L1Param<DstT, SrcT, config>(dst, src, intriParams);
+        if (!CheckFixpipeL0C2L1Param<DstT, SrcT, config, EnableChannelSplit, true>(dst, src, intriParams)) {
+            return;
+        }
+        const bool channelSplit = EnableChannelSplit && intriParams.isChannelSplit;
         // nz2nd/nz2dn need set LOOP3_PARA
         SetLoop3Para<config>(intriParams);
 
@@ -695,14 +759,17 @@ __aicore__ inline void FixpipeL0C2L1Impl(
         */
         if (IsVectorQuantMode(intriParams.quantPre)) {
             FixpipeTiling fixpipeTiling = GenFixpipeTiling(intriParams.nSize);
+            if (channelSplit) {
+                fixpipeTiling = GenFixpipeL0C2L1ChannelSplitTiling(intriParams.nSize, fixpipeTiling);
+            }
             for (uint16_t i = 0; i < fixpipeTiling.nIterNum; ++i) {
                 FixpipeL0C2L1ImplN<DstT, SrcT, config>(
-                    dst, src, cbufWorkspace, intriParams, fixpipeTiling, fixpipeTiling.nSize, i);
+                    dst, src, cbufWorkspace, intriParams, fixpipeTiling, fixpipeTiling.nSize, channelSplit, i);
             }
             // deal with the tail, it also need copy deq/relu tensor from L1 to fb1
             if (fixpipeTiling.tailNSize > 0) {
                 FixpipeL0C2L1ImplN<DstT, SrcT, config>(
-                    dst, src, cbufWorkspace, intriParams, fixpipeTiling, fixpipeTiling.tailNSize,
+                    dst, src, cbufWorkspace, intriParams, fixpipeTiling, fixpipeTiling.tailNSize, channelSplit,
                     fixpipeTiling.nIterNum);
             }
             return;
@@ -873,7 +940,7 @@ __aicore__ inline void FixpipeL0C2L1Impl(__cbuf__ DstT* dst, __cc__ SrcT* src, c
 {
     FixpipeParamsArch3510<config.format> params;
     TransFixpipeParamsV220ToFixpipeParamsArch3510(intriParams, params);
-    FixpipeL0C2L1Impl<DstT, SrcT, config>(dst, src, params);
+    FixpipeL0C2L1Impl<DstT, SrcT, config, false>(dst, src, params);
 }
 
 template <typename DstT, typename SrcT, const FixpipeConfig& config>
@@ -882,7 +949,7 @@ __aicore__ inline void FixpipeL0C2L1Impl(
 {
     FixpipeParamsArch3510<config.format> params;
     TransFixpipeParamsV220ToFixpipeParamsArch3510(intriParams, params);
-    FixpipeL0C2L1Impl<DstT, SrcT, config>(dst, src, cbufWorkspace, params);
+    FixpipeL0C2L1Impl<DstT, SrcT, config, false>(dst, src, cbufWorkspace, params);
 }
 
 template <typename DstT, typename SrcT, const FixpipeConfig& config>
