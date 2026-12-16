@@ -86,15 +86,17 @@ __simd_callee__ inline reg_tensor<bool> move_mask(const reg_tensor<T>& src)
 
 ## 调用示例
 
+调用方应根据源、目的UB空间划分数据块，在转换为`uint16_t`前确认每个数据块的循环次数`repeat_times`不超过`UINT16_MAX`。若超过该上限，应继续拆分数据块，分别调用`MoveMaskData`。
+
 ```cpp
 template <typename SrcTensor, typename DstTensor>
 __simd_vf__ inline void MoveMaskData(SrcTensor src, DstTensor dst,
-    uint32_t repeat_times, uint32_t one_repeat_size)
+    uint16_t repeat_times, uint32_t one_repeat_size)
 {
     using data_type = typename SrcTensor::data_type;
     const data_type fill_value = 1;
-    for (uint32_t i = 0; i < repeat_times; ++i) {
-        uint32_t offset = i * one_repeat_size;
+    for (uint16_t i = 0; i < repeat_times; ++i) {
+        uint32_t offset = static_cast<uint32_t>(i) * one_repeat_size;
         const auto coord = asc::te::make_coord(offset);
         auto src_reg = asc::te::experimental::load(src, coord);
         auto mask = asc::te::experimental::move_mask<0>(src_reg);

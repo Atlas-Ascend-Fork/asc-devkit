@@ -107,6 +107,8 @@ struct unalign_store {
 
 以下示例连续复制`uint8_t`数据，最后一段通过`count`控制有效搬出数量。源、目的Tensor均为一维UB Tensor，起始地址可非32字节对齐；`total_elements`大于0且不超过`int32_t`上限。源UB空间必须为最后一次完整VL读取及前置缓存预留合法空间，目的UB空间必须覆盖全部写入数据。
 
+调用方应按可用UB空间分块，确保每次调用的完整寄存器块数`total_elements / elements_per_register`不超过`UINT16_MAX`。
+
 ```cpp
 #include "tensor_api/tensor.h"
 #include "tensor_api/experimental/vector_ops.h"
@@ -119,12 +121,19 @@ __simd_vf__ inline void CopyUnaligned(
     asc::te::experimental::unalign_load loader;
     asc::te::experimental::unalign_store storer;
     loader.prepare(src);
-    for (uint32_t offset = 0; offset < total_elements; offset += elements_per_register) {
-        uint32_t remaining = total_elements - offset;
-        uint32_t count = remaining < elements_per_register ? remaining : elements_per_register;
-        auto coord = asc::te::make_coord(offset);
+    const uint16_t full = static_cast<uint16_t>(total_elements / elements_per_register);
+    const uint32_t tail = total_elements % elements_per_register;
+    const uint16_t has_tail = static_cast<uint16_t>(tail != 0);
+    for (uint16_t i = 0; i < full; ++i) {
+        auto coord = asc::te::make_coord(static_cast<uint32_t>(i) * elements_per_register);
         auto value = loader.load(src, coord);
-        storer.store(dst, coord, value, count);
+        storer.store(dst, coord, value, elements_per_register);
+    }
+    // 尾块仍读取一个完整的VL，只搬出剩余的有效元素。
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        auto coord = asc::te::make_coord(static_cast<uint32_t>(full) * elements_per_register);
+        auto value = loader.load(src, coord);
+        storer.store(dst, coord, value, tail);
     }
     storer.flush(dst, static_cast<int32_t>(total_elements));
 }
