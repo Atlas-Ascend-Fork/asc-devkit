@@ -12,10 +12,16 @@
 cmake_minimum_required(VERSION 3.16)
 
 set(CMAKE_ASC_RUN_MODE "npu" CACHE STRING "Run mode: npu, cpu, sim")
-set(CMAKE_ASC_ARCHITECTURES "dav-2201" CACHE STRING "NPU architecture: dav-2201, dav-3510")
+set(CMAKE_ASC_ARCHITECTURES "dav-2201" CACHE STRING "NPU architecture: dav-2201, dav-3510, dav-9201")
 
-if(NOT CMAKE_ASC_ARCHITECTURES MATCHES "^dav-(2201|3510)$")
-    message(FATAL_ERROR "Supported architectures: dav-2201, dav-3510")
+if(NOT CMAKE_ASC_ARCHITECTURES MATCHES "^dav-(2201|3510|9201)$")
+    message(FATAL_ERROR "Supported architectures: dav-2201, dav-3510, dav-9201")
+endif()
+
+if(CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    set(mix_aiv_count 1)
+else()
+    set(mix_aiv_count 2)
 endif()
 
 find_package(ASC REQUIRED)
@@ -29,3 +35,5 @@ add_executable(demo
 target_compile_options(demo PRIVATE
     $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES}>
 )
+
+ascendc_compile_definitions(demo PRIVATE -DMIX_AIV_COUNT=${mix_aiv_count})

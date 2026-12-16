@@ -1,5 +1,8 @@
 # Matmul and LeakyRelu Fusion Example Based on the TPipe-TQue Framework
 
+For `dav-9201`, CMake sets `MIX_AIV_COUNT=1`: one Vector core processes the entire Cube tile. The two-Vector, half-tile examples below describe `dav-2201` and `dav-3510` (`MIX_AIV_COUNT=2`).
+
+
 ## Overview
 
 This example implements fused Matmul and LeakyRelu using the [TPipe and TQue programming paradigm](../../../../../docs/en/guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md), with TPipe managing local resources and TQue managing data synchronization and buffer reuse. [Double Buffer](../../../../../docs/en/guide/technical_appendix/concepts_and_terms/performance_optimization/double_buffer.md) is enabled to demonstrate cooperative computation between the Cube and Vector units. Cube cores perform matrix multiplication, and Vector cores apply LeakyRelu.
@@ -57,11 +60,11 @@ tpipe_matmul_leakyrelu_basic_api/
   | Input | B | [128, 128] | half | ND |
   | Output | C | [512, 128] | half | ND |
 
-  Kernel name: `mmad_vec_custom`. The example launches two Cube cores and four Vector cores.
+  Kernel name: `mmad_vec_custom`. The example launches two Cube cores, each paired with `MIX_AIV_COUNT` Vector cores.
 
   **Core partitioning**
 
-  C is partitioned along M only. Each Cube core processes `singleCoreM=256` rows as two tiles with `baseM=128`. For each tile, its two paired Vector cores each process `baseM/2 × baseN = 64 × 128` elements. K and N are not partitioned: `baseK=K=128` and `baseN=N=128`.
+  C is partitioned along M only. Each Cube core processes `singleCoreM=256` rows as two tiles with `baseM=128`. Each Vector core processes 64 × 128 elements on `dav-2201` and `dav-3510` (1:2), or the full 128 × 128 tile on `dav-9201` (1:1). K and N are not partitioned: `baseK=K=128` and `baseN=N=128`.
 
   **M/N/K diagram**
 
@@ -76,15 +79,15 @@ tpipe_matmul_leakyrelu_basic_api/
 
   - M partitions: `M / singleCoreM = 512 / 256 = 2`.
   - N partitions: `N / singleCoreN = 128 / 128 = 1`.
-  - Cube cores: `2 × 1 = 2`; Vector cores: `2 × 2 = 4`.
+  - Cube cores: `2 × 1 = 2`; Vector cores: `2 × MIX_AIV_COUNT` (2 at 1:1, 4 at 1:2).
   - Tiles per Cube core: `singleCoreM / baseM = 2`.
 
-  | Cube core | mIndex | Global output rows, inclusive | First paired Vector core | Second paired Vector core |
-  |-----------|--------|-------------------------------|--------------------------|---------------------------|
-  | AIC0 | 0 | 0–127 | AIV0: 0–63 | AIV1: 64–127 |
-  | AIC0 | 1 | 128–255 | AIV0: 128–191 | AIV1: 192–255 |
-  | AIC1 | 0 | 256–383 | AIV2: 256–319 | AIV3: 320–383 |
-  | AIC1 | 1 | 384–511 | AIV2: 384–447 | AIV3: 448–511 |
+  | Cube core | mIndex | Output rows (inclusive) | 1:1 | 1:2 |
+  | --- | --- | --- | --- | --- |
+  | AIC0 | 0 | 0–127 | AIV0 | AIV0: 0–63; AIV1: 64–127 |
+  | AIC0 | 1 | 128–255 | AIV0 | AIV0: 128–191; AIV1: 192–255 |
+  | AIC1 | 0 | 256–383 | AIV1 | AIV2: 256–319; AIV3: 320–383 |
+  | AIC1 | 1 | 384–511 | AIV1 | AIV2: 384–447; AIV3: 448–511 |
 
 - **Implementation**
 
@@ -119,7 +122,7 @@ tpipe_matmul_leakyrelu_basic_api/
                                                         GM(C:ND,half)
   ```
 
-  L0A uses ZZ on 2201 and NZ on 3510. Both branches load B into ZN. The Vector path for each half tile is:
+  L0A uses ZZ on 2201 and NZ on 3510. Both branches load B into ZN. Each Vector core processes `baseM / MIX_AIV_COUNT` rows as follows:
 
   ```text
   FIX publishes READY -> AIV waits -> GM(C) -> UB(VECIN) -> UB(VECOUT) -> GM(C)
@@ -133,7 +136,7 @@ tpipe_matmul_leakyrelu_basic_api/
 
   **Cube computation: GlobalTensor and core offsets**
 
-  `GlobalTensor<half>` offsets are measured in elements, not bytes. Cube A/C base addresses advance by `GetBlockIdx()*singleCoreM*K` and `GetBlockIdx()*singleCoreM*N`. On the Vector side, `GetBlockIdx()/2` maps to the paired Cube core. Both Cube cores load the complete B matrix without an M-dependent offset.
+  `GlobalTensor<half>` offsets are measured in elements, not bytes. Cube A/C base addresses advance by `GetBlockIdx()*singleCoreM*K` and `GetBlockIdx()*singleCoreM*N`. On the Vector side, `GetBlockIdx()/MIX_AIV_COUNT` maps to the paired Cube core. Both Cube cores load the complete B matrix without an M-dependent offset.
 
   A single TPipe instance is created at the Kernel entry and passed to the operator through `Init(..., &pipe)`; the class stores only its pointer. This follows [Avoid Creating and Initializing TPipe Inside an Object](../../../../../docs/en/guide/operator_practice/simd_operator_optimization/overhead_optimization/avoid_tpipe_init_in_object.md) and the [Reduce example](../../01_memory_vector_compute/reduce/reduce.asc), allowing constant folding and propagation of Scalar variables in the operator class.
 
@@ -180,9 +183,9 @@ __aicore__ inline void Init(
         pipe->InitBuffer(b2Queue, 1, baseK * baseN * sizeof(half));
     }
     if ASCEND_IS_AIV {
-        cGM = cGM[AscendC::GetBlockIdx() / 2 * singleCoreM * N];
-        pipe->InitBuffer(vecInQueue, BUFFER_NUM, baseM / 2 * baseN * sizeof(half));
-        pipe->InitBuffer(vecOutQueue, BUFFER_NUM, baseM / 2 * baseN * sizeof(half));
+        cGM = cGM[AscendC::GetBlockIdx() / MIX_AIV_COUNT * singleCoreM * N];
+        pipe->InitBuffer(vecInQueue, BUFFER_NUM, baseM / MIX_AIV_COUNT * baseN * sizeof(half));
+        pipe->InitBuffer(vecOutQueue, BUFFER_NUM, baseM / MIX_AIV_COUNT * baseN * sizeof(half));
     }
 }
 ```
@@ -219,7 +222,7 @@ __aicore__ inline void Process()
                     a2Local[i * baseK * CUBE_BLOCK], a1Local[i * 512 / sizeof(half)],
                     AscendC::LoadData2DParams{0, baseK / CUBE_BLOCK, baseM / CUBE_BLOCK, 0, 0, false, 0});
             }
-#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
             AscendC::LoadData(
                 a2Local, a1Local,
                 AscendC::LoadData2DParamsV2{
@@ -239,7 +242,7 @@ __aicore__ inline void Process()
             cLocal = cQueue.DeQue<float>();
             uint32_t flagOffset = mIndex % BUFFER_NUM;
             if (mIndex >= BUFFER_NUM) {
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
                 AscendC::CrossCoreWaitFlag<0x2, PIPE_FIX>(FREE_FLAG + flagOffset);
 #else
                 AscendC::CrossCoreWaitFlag<0x2>(FREE_FLAG + flagOffset);
@@ -248,7 +251,7 @@ __aicore__ inline void Process()
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 2201)
             AscendC::FixpipeParamsV220 fixpipeParams{baseN, baseM, baseM, N, false, QuantMode_t::F322F16,
                                                      0,     1,     0,     0, 0};
-#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
             AscendC::FixpipeParamsArch3510<AscendC::CO2Layout::ROW_MAJOR> fixpipeParams{baseN, baseM, baseM, N};
             fixpipeParams.quantPre = QuantMode_t::F322F16;
             fixpipeParams.reluEn = false;
@@ -259,7 +262,7 @@ __aicore__ inline void Process()
             cQueue.FreeTensor(cLocal);
         }
         for (uint32_t flagOffset = 0; flagOffset < BUFFER_NUM; ++flagOffset) {
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
             AscendC::CrossCoreWaitFlag<0x2, PIPE_FIX>(FREE_FLAG + flagOffset);
 #else
             AscendC::CrossCoreWaitFlag<0x2>(FREE_FLAG + flagOffset);
@@ -292,7 +295,7 @@ __aicore__ inline void LoadB()
             b2Local[i * baseN * CUBE_BLOCK], b1Local[i * 512 / sizeof(half)],
             AscendC::LoadData2DParams{0, baseN / CUBE_BLOCK, baseK / CUBE_BLOCK, 0, 0, true, 0});
     }
-#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
     AscendC::LoadData(
         b2Local, b1Local,
         AscendC::LoadData2DParamsV2{
@@ -305,16 +308,16 @@ __aicore__ inline void LoadB()
 
   **Vector computation**
 
-  - **Cross-core synchronization:** Wait for READY for the current tile. After reading, publish FREE from MTE2; the Cube core waits for both paired AIVs before reusing that flagId.
+  - **Cross-core synchronization:** Wait for READY for the current tile. After reading, publish FREE from MTE2; the Cube core waits for all paired AIVs before reusing that flagId.
   - **LocalTensor allocation:** Separate VECIN and VECOUT queues each have two memory blocks.
-  - **GM → UB:** DataCopyPad reads `baseM/2` rows of `baseN` half elements.
+  - **GM → UB:** DataCopyPad reads `baseM / MIX_AIV_COUNT` rows of `baseN` half elements.
   - **UB computation:** LeakyRelu writes a separate output tensor and applies the FP16 negative slope.
-  - **UB → GM:** DataCopyPad writes the same half-tile region; release the output tensor and continue to the next tile.
+  - **UB → GM:** DataCopyPad writes the same row range; release the output tensor and continue to the next tile.
 
 ```cpp
 if ASCEND_IS_AIV {
     for (uint32_t mIndex = 0; mIndex < mLoops; ++mIndex) {
-        LeakyReluCompute(mIndex, 0, baseM / 2 * baseN);
+        LeakyReluCompute(mIndex, 0, baseM / MIX_AIV_COUNT * baseN);
     }
 }
 ```
@@ -324,17 +327,17 @@ __aicore__ inline void LeakyReluCompute(uint32_t mIndex, uint32_t nIndex, uint32
 {
     uint32_t blockLen = baseN * sizeof(half);
     uint32_t srcStride = (N - baseN) * sizeof(half);
-    uint32_t gmOffset = (mIndex * baseM * N + nIndex * baseN) + AscendC::GetBlockIdx() % 2 * (baseM / 2 * N);
+    uint32_t gmOffset = (mIndex * baseM * N + nIndex * baseN) + AscendC::GetBlockIdx() % MIX_AIV_COUNT * (baseM / MIX_AIV_COUNT * N);
     uint32_t flagOffset = mIndex % BUFFER_NUM;
     AscendC::LocalTensor<half> vecInLocal = vecInQueue.AllocTensor<half>();
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
     AscendC::CrossCoreWaitFlag<0x2, PIPE_MTE2>(READY_FLAG + flagOffset);
 #else
     AscendC::CrossCoreWaitFlag<0x2>(READY_FLAG + flagOffset);
 #endif
     AscendC::DataCopyPad<half>(
         vecInLocal, cGM[gmOffset],
-        AscendC::DataCopyExtParams{static_cast<uint16_t>(baseM / 2), blockLen, srcStride, 0, 0},
+        AscendC::DataCopyExtParams{static_cast<uint16_t>(baseM / MIX_AIV_COUNT), blockLen, srcStride, 0, 0},
         AscendC::DataCopyPadExtParams<half>{true, 0, 0, 0});
     AscendC::CrossCoreSetFlag<0x2, PIPE_MTE2>(FREE_FLAG + flagOffset);
     vecInQueue.EnQue(vecInLocal);
@@ -346,12 +349,12 @@ __aicore__ inline void LeakyReluCompute(uint32_t mIndex, uint32_t nIndex, uint32
     vecOutLocal = vecOutQueue.DeQue<half>();
     AscendC::DataCopyPad<half>(
         cGM[gmOffset], vecOutLocal,
-        AscendC::DataCopyExtParams{static_cast<uint16_t>(baseM / 2), blockLen, 0, srcStride, 0});
+        AscendC::DataCopyExtParams{static_cast<uint16_t>(baseM / MIX_AIV_COUNT), blockLen, 0, srcStride, 0});
     vecOutQueue.FreeTensor(vecOutLocal);
 }
 ```
 
-  `gmOffset` contains both the tile offset and the upper/lower-half offset. `nIndex` is always zero because N is not tiled. Each transfer contains 64 rows of 256 bytes, or 16 KiB. The two AIVs write disjoint rows.
+  `gmOffset` contains both the tile offset and the row offset within the tile. `nIndex` is always zero because N is not tiled. Each row is 256 bytes. A paired AIV transfers 64 rows (16 KiB) at 1:2 or 128 rows (32 KiB) at 1:1.
 
   **Constraints**
 
@@ -359,18 +362,18 @@ __aicore__ inline void LeakyReluCompute(uint32_t mIndex, uint32_t nIndex, uint32
   2. `baseM` is 32, 64 or 128, with 128 as the default. Cube tile dimensions are multiples of 16.
   3. M must be divisible by singleCoreM, and singleCoreM by baseM. There is no tail handling.
   4. `singleCoreM/baseM >= BUFFER_NUM=2` so initial prefetch does not access a nonexistent tile.
-  5. The Cube-to-Vector ratio is 1:2. Changing it requires changes to address mapping and synchronization.
+  5. The tile row count must be divisible by `MIX_AIV_COUNT`.
   6. Inputs and output are contiguous ND half matrices. The generator uses fixed M/K/N=512/128/128; the template signature does not imply arbitrary-shape support.
 
   **Kernel invocation**
 
-  `__global__` declares the device entry point. `__mix__(1, 2)` specifies one Cube core and two paired Vector cores per logical block. The Kernel entry creates the TPipe instance and passes its pointer to the operator:
+  `__global__` declares the device entry point. `__mix__(1, MIX_AIV_COUNT)` specifies one Cube core and `MIX_AIV_COUNT` paired Vector cores per logical block. The Kernel entry creates the TPipe instance and passes its pointer to the operator:
 
 ```cpp
 template <
     uint32_t M, uint32_t K, uint32_t N, uint32_t singleCoreM, uint32_t singleCoreK, uint32_t singleCoreN,
     uint32_t baseM, uint32_t baseK, uint32_t baseN>
-__global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ uint8_t* yMatrix, __gm__ uint8_t* zMatrix)
+__global__ __mix__(1, MIX_AIV_COUNT) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ uint8_t* yMatrix, __gm__ uint8_t* zMatrix)
 {
     AscendC::TPipe pipe;
     KernelMatmul<M, K, N, singleCoreM, singleCoreK, singleCoreN, baseM, baseK, baseN> op;
@@ -492,7 +495,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   | Constructor parameter | Meaning |
   |-----------------------|---------|
-  | blockCount | Number of rows; baseM/2=64 |
+  | blockCount | Number of rows: `baseM / MIX_AIV_COUNT` |
   | blockLen | Bytes per row; baseN×sizeof(half)=256 |
   | srcStride | Gap from the end of one source block to the next start |
   | dstStride | Gap from the end of one destination block to the next start |
@@ -500,7 +503,7 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   GM gaps are expressed in bytes; UB gaps in the default mode are expressed in 32-byte blocks. They must not all be interpreted as byte strides. Here both gaps are zero. The variable `srcStride=(N-baseN)*sizeof(half)` represents the GM gap; it is used as the destination stride for the reverse UB-to-GM transfer.
 
-  Input uses `{baseM/2, blockLen, srcStride, 0, 0}` with the required uint16_t cast on the first argument. Output uses `{baseM/2, blockLen, 0, srcStride, 0}`.
+  Input uses `{baseM / MIX_AIV_COUNT, blockLen, srcStride, 0, 0}` with the required uint16_t cast on the first argument. Output uses `{baseM / MIX_AIV_COUNT, blockLen, 0, srcStride, 0}`.
 
   **[DataCopyPadExtParams\<half\>](../../../../../docs/en/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)** — padding settings:
 
@@ -515,11 +518,11 @@ __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ ui
 
   **LeakyRelu and cross-core parameters**
 
-  `LeakyRelu(vecOutLocal, vecInLocal, (half)0.001, len)` receives the output tensor, input tensor, negative slope and number of elements. `len=8192`, not bytes.
+  `LeakyRelu(vecOutLocal, vecInLocal, (half)0.001, len)` receives the output tensor, input tensor, negative slope and number of elements. For the default tile, `len` is 8192 (1:2) or 16384 (1:1) elements, not bytes.
 
-  `CrossCoreSetFlag<0x2, PIPE_FIX>(READY_FLAG+flagOffset)` sends READY after FIX completes. `CrossCoreSetFlag<0x2, PIPE_MTE2>(FREE_FLAG+flagOffset)` sends FREE after the AIV finishes reading. READY_FLAG=8 and FREE_FLAG=10 are the starting flagId values defined by this example. With `flagOffset=mIndex%BUFFER_NUM`, READY uses 8/9 and FREE uses 10/11. One mode-2 wait on the AIC requires both paired AIVs to complete synchronization.
+  `CrossCoreSetFlag<0x2, PIPE_FIX>(READY_FLAG+flagOffset)` sends READY after FIX completes. `CrossCoreSetFlag<0x2, PIPE_MTE2>(FREE_FLAG+flagOffset)` sends FREE after the AIV finishes reading. READY_FLAG=8 and FREE_FLAG=10 are the starting flagId values defined by this example. With `flagOffset=mIndex%BUFFER_NUM`, READY uses 8/9 and FREE uses 10/11. One mode-2 wait on the AIC requires all paired AIVs to complete synchronization.
 
-  On Ascend 950PR&950DT Series Products, the `pipe` template argument takes effect; omitting it blocks only the default `PIPE_S`. The AIV uses `CrossCoreWaitFlag<0x2, PIPE_MTE2>` for READY so GM-to-UB reads follow Fixpipe completion. The AIC uses `CrossCoreWaitFlag<0x2, PIPE_FIX>` for FREE to wait for both AIV reads before reusing the flagId, ordering subsequent Fixpipe operations and READY events. The final FREE waits also use `PIPE_FIX`; the all-pipeline synchronization in `Destroy()`, called by the TPipe destructor on Kernel exit, ensures completion.
+  On Ascend 950PR&950DT Series Products, the `pipe` template argument takes effect; omitting it blocks only the default `PIPE_S`. The AIV uses `CrossCoreWaitFlag<0x2, PIPE_MTE2>` for READY so GM-to-UB reads follow Fixpipe completion. The AIC uses `CrossCoreWaitFlag<0x2, PIPE_FIX>` for FREE to wait for all paired AIV reads before reusing the flagId, ordering subsequent Fixpipe operations and READY events. The final FREE waits also use `PIPE_FIX`; the all-pipeline synchronization in `Destroy()`, called by the TPipe destructor on Kernel exit, ensures completion.
 
   On Atlas A2 Series Products and Atlas A3 Series Products, `pipe` does not affect the hardware instruction: the wait blocks all pipelines. This branch retains `CrossCoreWaitFlag<0x2>` as recommended by the repository API documentation. Both architecture branches use mode 2 to match the corresponding Set calls.
 
@@ -562,7 +565,7 @@ Execute the following steps in the root directory of this example to compile and
   | Option | Possible Values | Description |
   | -------| ----------------| --------------------------------------------------------------------------------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `cpu`, `sim` | Run mode: NPU execution, CPU debugging, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201` (default), `dav-3510` | NPU architecture: dav-2201 corresponds to Atlas A2 Series Products and Atlas A3 Series Products, dav-3510 corresponds to Ascend 950PR&950DT Series Products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201` (default), `dav-3510`, `dav-9201` | NPU architecture: dav-2201 corresponds to Atlas A2 Series Products and Atlas A3 Series Products, dav-3510 corresponds to Ascend 950PR&950DT Series Products; dav-9201 corresponds to Ascend 960DT Series Products |
 
 - Execution Result
 
@@ -606,9 +609,10 @@ The following tables break down the Cube and Vector operations in execution orde
 | L0A | A2: 2×32 KiB | 64 KiB/AIC |
 | L0B | B2: 1×32 KiB | 32 KiB/AIC |
 | L0C | CO1: 2×64 KiB | 128 KiB/AIC |
-| UB | VECIN: 2×16 KiB; VECOUT: 2×16 KiB | 64 KiB/AIV |
+| UB (1:2) | VECIN: 2×16 KiB; VECOUT: 2×16 KiB | 64 KiB/AIV |
+| UB (1:1) | VECIN: 2×32 KiB; VECOUT: 2×32 KiB | 128 KiB/AIV |
 
-Stages within one tile still obey their dependencies. Different buffers allow MTE1 to load while Mmad reads another tile, Mmad to write while FIX reads another result, and Vector transfers to overlap work on another half tile. FreeTensor does not immediately destroy the underlying local memory; subsequent reuse remains synchronized. Double buffering offers overlap, not a guaranteed 2× speedup.
+Stages within one tile still obey their dependencies. Different buffers allow MTE1 to load while Mmad reads another tile, Mmad to write while FIX reads another result, and Vector transfers to overlap work on another tile. FreeTensor does not immediately destroy the underlying local memory; subsequent reuse remains synchronized. Double buffering offers overlap, not a guaranteed 2× speedup.
 
 With two tiles per core, the AIC sends READY with flagId 8/9 and waits for FREE with flagId 10/11 at the end. With baseM=64 and four tiles, tile 2 reuses flagId 8 only after FREE for tile 0 (flagId 10); tile 3 similarly waits for FREE for tile 1 (flagId 11) before reusing flagId 9. The final waits complete FREE synchronization for tiles 2 and 3.
 

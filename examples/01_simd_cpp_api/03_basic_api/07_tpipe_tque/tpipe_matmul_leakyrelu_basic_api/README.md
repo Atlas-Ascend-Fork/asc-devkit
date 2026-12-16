@@ -1,5 +1,8 @@
 # 基于TPipe-TQue框架的Matmul和LeakyRelu融合计算样例
 
+对于 `dav-9201`，CMake 设置 `MIX_AIV_COUNT=1`，一个 Vector 核处理整个 Cube 分块。下文的双 Vector 核、每核半块示例对应 `dav-2201` 和 `dav-3510`（`MIX_AIV_COUNT=2`）。
+
+
 ## 算子概述
 
 本样例基于[TPipe和TQue编程范式](../../../../../docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md)（由TPipe统一管理片上资源、由TQue管理数据同步和缓冲复用的编程方式）实现Matmul和LeakyRelu融合计算并开启[Double Buffer](../../../../../docs/zh/guide/technical_appendix/concepts_and_terms/performance_optimization/double_buffer.md)，展示Cube单元和Vector单元协同计算的编程模式。Cube核完成矩阵乘计算，Vector核完成LeakyRelu激活计算。
@@ -51,7 +54,7 @@
   其中，A为左矩阵，形状为[M, K]；B为右矩阵，形状为[K, N]；C为输出矩阵，形状为[M, N]。
 
 - 样例规格：
-  本样例参数M = 512, K = 128, N = 128，调用2个Cube核和4个Vector核完成计算，输入规格如下表所示：
+  本样例参数M = 512, K = 128, N = 128，使用2个Cube核和 `2 × MIX_AIV_COUNT` 个Vector核完成计算，输入规格如下表所示：
 
   <table>
   <tr><td rowspan="1" align="center">样例类型(OpType)</td><td colspan="4" align="center">Matmul+LeakyRelu融合</td></tr>
@@ -64,7 +67,12 @@
 
   **分核逻辑**：
 
-  输出矩阵C按M方向（shape第一维，行方向）分为2个分块，N方向（shape第二维，列方向）不分块，使用2个Cube核完成Matmul计算；每个Cube核对应2个Vector核，因此使用4个Vector核完成LeakyRelu计算。每个Cube核负责singleCoreM=256行，按baseM=128拆为两个baseM×baseN结果块；每个分块由配对的2个Vector核各处理baseM/2×baseN=64×128个元素。baseK=K=128、baseN=N=128，K/N方向不分块。
+  两个 Cube 核沿 M 方向各计算 256 行，每核分成两个 `128 × 128` 的结果块。K、N 方向不分块。CMake 按目标选择每个 Cube 核配对的 Vector 核数：
+
+  | 目标架构 | Cube : Vector | 每个 Vector 核每块处理的元素 |
+  | --- | --- | --- |
+  | `dav-2201`、`dav-3510` | 1:2 | 64 × 128 |
+  | `dav-9201` | 1:1 | 128 × 128 |
 
   **M/N/K参数图解**：
 
@@ -82,15 +90,15 @@
   - M方向分块数：M / singleCoreM = 512 / 256 = 2
   - N方向分块数：N / singleCoreN = 128 / 128 = 1
   - 总Cube核数：2 × 1 = 2
-  - 总Vector核数：2 × 2 = 4
+  - 总Vector核数：`2 × MIX_AIV_COUNT`，即1:1时为2个，1:2时为4个
   - 每Cube核分块数：singleCoreM / baseM = 256 / 128 = 2
 
-  | Cube核 | mIndex | Cube输出行范围（含两端） | 配对第一个Vector核 | 配对第二个Vector核 |
-  |--------|--------|--------------------------|-------------------|-------------------|
-  | AIC0 | 0 | 0~127 | AIV0：0~63 | AIV1：64~127 |
-  | AIC0 | 1 | 128~255 | AIV0：128~191 | AIV1：192~255 |
-  | AIC1 | 0 | 256~383 | AIV2：256~319 | AIV3：320~383 |
-  | AIC1 | 1 | 384~511 | AIV2：384~447 | AIV3：448~511 |
+  | Cube核 | mIndex | 输出行范围（含两端） | 1:1 | 1:2 |
+  | --- | --- | --- | --- | --- |
+  | AIC0 | 0 | 0~127 | AIV0 | AIV0：0~63，AIV1：64~127 |
+  | AIC0 | 1 | 128~255 | AIV0 | AIV0：128~191，AIV1：192~255 |
+  | AIC1 | 0 | 256~383 | AIV1 | AIV2：256~319，AIV3：320~383 |
+  | AIC1 | 1 | 384~511 | AIV1 | AIV2：384~447，AIV3：448~511 |
 
 - 算子实现：
   - **整体计算流程**：
@@ -136,7 +144,7 @@
       > - Ascend 950PR&950DT系列产品：L0A的分形为Nz
       > - Atlas A2系列产品和Atlas A3系列产品：L0A的分形为Zz
 
-      核间同步与Vector侧数据流（1个Cube核的结果由2个Vector核处理）：
+      核间同步与Vector侧数据流（每个Vector核处理 `baseM / MIX_AIV_COUNT` 行，每行 `baseN` 个元素）：
 
       ```
       Cube核:   Fixpipe -> GM(C:ND,half)
@@ -146,7 +154,7 @@
       Vector核:     GM(C:ND,half) -> UB(VECIN,half) -> UB(VECOUT,half) -> GM(C:ND,half)
                                   │                 │                   │
                             DataCopyPad          LeakyRelu          DataCopyPad
-                      MTE2搬运（baseM/2×baseN）    Vector计算            MTE3写出
+                            MTE2搬运              Vector计算            MTE3写出
       ```
 
       **2）流程详解**：
@@ -208,16 +216,16 @@
                   pipe->InitBuffer(b2Queue, 1, baseK * baseN * sizeof(half));
               }
               if ASCEND_IS_AIV {
-                  // Vector核数是Cube核数的2倍，1个Cube核的计算结果由2个Vector核继续完成LeakyRelu。
-                  // 因此这里用GetBlockIdx() / 2映射回对应的Cube核输出块起始地址。
-                  cGM = cGM[AscendC::GetBlockIdx() / 2 * singleCoreM * N];
-                  pipe->InitBuffer(vecInQueue, BUFFER_NUM, baseM / 2 * baseN * sizeof(half));
-                  pipe->InitBuffer(vecOutQueue, BUFFER_NUM, baseM / 2 * baseN * sizeof(half));
+                  // 每个Cube核的输出由对应的MIX_AIV_COUNT个Vector核分行处理。
+                  // 因此这里用GetBlockIdx() / MIX_AIV_COUNT映射回对应的Cube核输出块起始地址。
+                  cGM = cGM[AscendC::GetBlockIdx() / MIX_AIV_COUNT * singleCoreM * N];
+                  pipe->InitBuffer(vecInQueue, BUFFER_NUM, baseM / MIX_AIV_COUNT * baseN * sizeof(half));
+                  pipe->InitBuffer(vecOutQueue, BUFFER_NUM, baseM / MIX_AIV_COUNT * baseN * sizeof(half));
               }
           }
           ```
 
-          `GlobalTensor`切片偏移以元素为单位。Cube核的A/C基址分别前移`GetBlockIdx()*singleCoreM*K`和`GetBlockIdx()*singleCoreM*N`；Vector核通过`GetBlockIdx()/2`映射到对应Cube。B不按M方向偏移，两个Cube核各加载一次完整B。
+          `GlobalTensor`切片偏移以元素为单位。Cube核的A/C基址分别前移`GetBlockIdx()*singleCoreM*K`和`GetBlockIdx()*singleCoreM*N`；Vector核通过`GetBlockIdx()/MIX_AIV_COUNT`映射到对应Cube。B不按M方向偏移，两个Cube核各加载一次完整B。
 
           **内存搬运与计算流程**：
 
@@ -257,7 +265,7 @@
                               a2Local[i * baseK * CUBE_BLOCK], a1Local[i * 512 / sizeof(half)],
                               AscendC::LoadData2DParams{0, baseK / CUBE_BLOCK, baseM / CUBE_BLOCK, 0, 0, false, 0});
                       }
-          #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+          #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
                       // Nz->Nz, L0A上的排布格式为Nz。
                       // LoadData2DParamsV2: {mStartPosition, kStartPosition, mStep, kStep, srcStride, dstStride, ifTranspose,
                       // sid}
@@ -285,8 +293,8 @@
                       cLocal = cQueue.DeQue<float>();
                       uint32_t flagOffset = mIndex % BUFFER_NUM;
                       if (mIndex >= BUFFER_NUM) {
-                          // 复用flagId前，等待两个Vector核完成上一次对应分块的读取。
-          #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+                          // 复用flagId前，等待对应Vector核完成上一次对应分块的读取。
+          #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
                           AscendC::CrossCoreWaitFlag<0x2, PIPE_FIX>(FREE_FLAG + flagOffset);
           #else
                           AscendC::CrossCoreWaitFlag<0x2>(FREE_FLAG + flagOffset);
@@ -296,7 +304,7 @@
           #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 2201)
                       AscendC::FixpipeParamsV220 fixpipeParams{baseN, baseM, baseM, N, false, QuantMode_t::F322F16,
                                                                0,     1,     0,     0, 0};
-          #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+          #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
                       AscendC::FixpipeParamsArch3510<AscendC::CO2Layout::ROW_MAJOR> fixpipeParams{baseN, baseM, baseM, N};
                       fixpipeParams.quantPre = QuantMode_t::F322F16;
                       fixpipeParams.reluEn = false;
@@ -308,7 +316,7 @@
                   }
                   // 等待最后两个分块的FREE同步完成，避免核函数结束时遗留同步事件。
                   for (uint32_t flagOffset = 0; flagOffset < BUFFER_NUM; ++flagOffset) {
-          #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+          #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
                       AscendC::CrossCoreWaitFlag<0x2, PIPE_FIX>(FREE_FLAG + flagOffset);
           #else
                       AscendC::CrossCoreWaitFlag<0x2>(FREE_FLAG + flagOffset);
@@ -343,7 +351,7 @@
                       b2Local[i * baseN * CUBE_BLOCK], b1Local[i * 512 / sizeof(half)],
                       AscendC::LoadData2DParams{0, baseN / CUBE_BLOCK, baseK / CUBE_BLOCK, 0, 0, true, 0});
               }
-          #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+          #elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
               // B矩阵L1->L0B（Nz->Zn），一次LoadData完成整块加载。
               AscendC::LoadData(
                   b2Local, b1Local,
@@ -356,19 +364,19 @@
           ```
 
       2. **Vector核计算阶段**：
-          - **核间同步**：Vector核通过[CrossCoreWaitFlag](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md)等待当前分块的READY同步事件；读取完成后通过MTE2发送FREE同步事件，AIC复用flagId前等待两个配对AIV完成同步
-          - **LocalTensor创建**：使用VECIN和VECOUT双缓冲队列分配输入、输出[LocalTensor](../../../../../docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/LocalTensor_intro.md)，用于承载当前Vector核处理的半块结果
-          - **GM → UB**：使用[DataCopyPad](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)（带Padding的GM与UB之间数据搬运）将Matmul结果搬运到UB，每个Vector核处理baseM/2×baseN的数据
+          - **核间同步**：Vector核通过[CrossCoreWaitFlag](../../../../../docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md)等待当前分块的READY同步事件；读取完成后通过MTE2发送FREE同步事件，AIC复用flagId前等待所有配对AIV完成同步
+          - **LocalTensor创建**：使用VECIN和VECOUT双缓冲队列分配输入、输出[LocalTensor](../../../../../docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/LocalTensor_intro.md)，用于承载当前Vector核处理的行数据
+          - **GM → UB**：使用[DataCopyPad](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)（带Padding的GM与UB之间数据搬运）将Matmul结果搬运到UB，每个Vector核处理 `(baseM / MIX_AIV_COUNT) × baseN` 个元素
           - **UB计算**：使用[LeakyRelu](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/LeakyRelu.md)（LeakyReLU激活函数，负值部分乘以negativeSlope）执行激活计算，负值部分乘以0.001
-          - **UB → GM**：使用[DataCopyPad](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_UBToGM.md)将结果写回对应分块的GM半块区域，释放输出Tensor，继续下一分块
+          - **UB → GM**：使用[DataCopyPad](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_UBToGM.md)将结果写回GM中对应的行区域，释放输出Tensor，继续下一分块
 
           代码实例如下：
 
           ```cpp
           if ASCEND_IS_AIV {
               for (uint32_t mIndex = 0; mIndex < mLoops; ++mIndex) {
-                  // Cube:Vector=1:2，每个Vector核处理当前分块的baseM / 2 * baseN个元素。
-                  LeakyReluCompute(mIndex, 0, baseM / 2 * baseN);
+                  // 每个Vector核处理当前分块的baseM / MIX_AIV_COUNT * baseN个元素。
+                  LeakyReluCompute(mIndex, 0, baseM / MIX_AIV_COUNT * baseN);
               }
           }
           ```
@@ -378,11 +386,11 @@
           {
               uint32_t blockLen = baseN * sizeof(half);
               uint32_t srcStride = (N - baseN) * sizeof(half);
-              // 两个Vector核分别处理当前Cube分块的上、下半块。
-              uint32_t gmOffset = (mIndex * baseM * N + nIndex * baseN) + AscendC::GetBlockIdx() % 2 * (baseM / 2 * N);
+              // 各Vector核处理当前Cube分块中的连续行。
+              uint32_t gmOffset = (mIndex * baseM * N + nIndex * baseN) + AscendC::GetBlockIdx() % MIX_AIV_COUNT * (baseM / MIX_AIV_COUNT * N);
               uint32_t flagOffset = mIndex % BUFFER_NUM;
               AscendC::LocalTensor<half> vecInLocal = vecInQueue.AllocTensor<half>();
-          #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+          #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
               AscendC::CrossCoreWaitFlag<0x2, PIPE_MTE2>(READY_FLAG + flagOffset);
           #else
               AscendC::CrossCoreWaitFlag<0x2>(READY_FLAG + flagOffset);
@@ -390,7 +398,7 @@
               // GM->UB调用DataCopyPad。
               AscendC::DataCopyPad<half>(
                   vecInLocal, cGM[gmOffset],
-                  AscendC::DataCopyExtParams{static_cast<uint16_t>(baseM / 2), blockLen, srcStride, 0, 0},
+                  AscendC::DataCopyExtParams{static_cast<uint16_t>(baseM / MIX_AIV_COUNT), blockLen, srcStride, 0, 0},
                   AscendC::DataCopyPadExtParams<half>{true, 0, 0, 0});
               // 读取完成后发送FREE同步事件；每个分块在GM中有独立区域，不会被后续Cube分块覆盖。
               AscendC::CrossCoreSetFlag<0x2, PIPE_MTE2>(FREE_FLAG + flagOffset);
@@ -406,29 +414,29 @@
               vecOutLocal = vecOutQueue.DeQue<half>();
               AscendC::DataCopyPad<half>(
                   cGM[gmOffset], vecOutLocal,
-                  AscendC::DataCopyExtParams{static_cast<uint16_t>(baseM / 2), blockLen, 0, srcStride, 0});
+                  AscendC::DataCopyExtParams{static_cast<uint16_t>(baseM / MIX_AIV_COUNT), blockLen, 0, srcStride, 0});
               vecOutQueue.FreeTensor(vecOutLocal);
           }
           ```
 
-          `gmOffset`包含分块偏移和上下半块偏移，不能沿用单分块实现中仅按`GetBlockIdx()%2`偏移的写法。当前nIndex始终为0；两个AIV写入互不重叠的行区域。默认每次搬运64行、每行256B，共16 KiB。
+          `gmOffset` 由分块起始偏移和配对 Vector 核的行偏移组成。默认分块下，每行 256 B；1:2 时每核搬 64 行（16 KiB），1:1 时单核搬 128 行（32 KiB）。
 
   - **约束条件**：
     1. K=singleCoreK=baseK=128，N=singleCoreN=baseN=128，仅沿M方向分核和分块。
     2. baseM可取32、64或128，默认128；baseM/baseK/baseN满足16对齐。
     3. M能被singleCoreM整除，singleCoreM能被baseM整除，不支持尾块。
     4. singleCoreM/baseM至少为BUFFER_NUM=2，保证初始双分块预取有效。
-    5. Vector核数是Cube核数的2倍；更改配比需同时修改半块划分和核间同步逻辑。
+    5. 分块行数必须能被 `MIX_AIV_COUNT` 整除，保证所有行都参与 LeakyRelu。
     6. 输入输出为连续ND的half矩阵，生成脚本固定M/K/N=512/128/128；模板形式不代表任意形状均支持。
 
   - **调用实现**：
-    函数执行空间限定符`__mix__(1, 2)`实现Cube和Vector核的协同调用，其中参数`(1, 2)`表示每个逻辑核由1个AIC（Cube核）和2个AIV（Vector核）组成，Cube:Vector核数比例为1:2。
+    函数执行空间限定符`__mix__(1, MIX_AIV_COUNT)`实现Cube和Vector核的协同调用，每个逻辑块由一个 AIC 和 `MIX_AIV_COUNT` 个 AIV 组成。
 
     ```cpp
     template <
         uint32_t M, uint32_t K, uint32_t N, uint32_t singleCoreM, uint32_t singleCoreK, uint32_t singleCoreN,
         uint32_t baseM, uint32_t baseK, uint32_t baseN>
-    __global__ __mix__(1, 2) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ uint8_t* yMatrix, __gm__ uint8_t* zMatrix)
+    __global__ __mix__(1, MIX_AIV_COUNT) void mmad_vec_custom(__gm__ uint8_t* xMatrix, __gm__ uint8_t* yMatrix, __gm__ uint8_t* zMatrix)
     {
         AscendC::TPipe pipe;
         KernelMatmul<M, K, N, singleCoreM, singleCoreK, singleCoreN, baseM, baseK, baseN> op;
@@ -557,7 +565,7 @@
   | `dstStride` | 目的端前一块结束至下一块起点的间隔：GM端单位为字节，UB端单位为32B数据块 |
   | `rsv` | 预留字段，配置为0 |
 
-  例如GM搬运到UB时`{static_cast<uint16_t>(baseM / 2), blockLen, srcStride, 0, 0}`，每个Vector核读取baseM/2=64行，每行blockLen=128×2=256B。`srcStride=(N-baseN)*sizeof(half)=0`，UB间隔也为0；写回时该GM间隔作为目的端dstStride使用。
+  例如GM搬运到UB时`{static_cast<uint16_t>(baseM / MIX_AIV_COUNT), blockLen, srcStride, 0, 0}`，每个Vector核读取 `baseM / MIX_AIV_COUNT` 行，每行blockLen=128×2=256B。`srcStride=(N-baseN)*sizeof(half)=0`，UB间隔也为0；写回时该GM间隔作为目的端dstStride使用。
 
   **[AscendC::DataCopyPadExtParams\<half\>](../../../../../docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)** — `DataCopyPad`接口使用，描述尾块补齐参数：
 
@@ -572,10 +580,10 @@
 
   **LeakyRelu和核间同步参数**：
 
-  - `LeakyRelu(vecOutLocal, vecInLocal, (half)0.001, len)`依次传入输出、输入、负半轴斜率及元素数；len=8192，不是字节数。
-  - `CrossCoreSetFlag<0x2, PIPE_FIX>(READY_FLAG + flagOffset)`在FIX完成后通知两个配对AIV；`CrossCoreSetFlag<0x2, PIPE_MTE2>(FREE_FLAG + flagOffset)`在AIV读取完成后确认。
-  - READY_FLAG=8、FREE_FLAG=10是本样例定义的flagId起始值；`flagOffset=mIndex%BUFFER_NUM`，READY使用8/9，FREE使用10/11。AIC的一次模式2等待要求两个配对AIV均完成同步。
-  - Ascend 950PR&950DT系列产品的`pipe`模板参数生效，省略时仅阻塞默认的`PIPE_S`。本样例在AIV侧使用`CrossCoreWaitFlag<0x2, PIPE_MTE2>`等待READY，保证GM→UB搬运在Fixpipe完成后执行；AIC侧使用`CrossCoreWaitFlag<0x2, PIPE_FIX>`等待FREE，保证复用flagId前两个AIV均完成读取，并约束后续Fixpipe与READY发送的顺序。末尾的FREE等待同样使用`PIPE_FIX`，由Kernel退出时TPipe析构调用`Destroy()`中的全流水同步保证完成。
+  - `LeakyRelu(vecOutLocal, vecInLocal, (half)0.001, len)`依次传入输出、输入、负半轴斜率及元素数；默认分块下 len 为 8192（1:2）或 16384（1:1），单位是元素。
+  - `CrossCoreSetFlag<0x2, PIPE_FIX>(READY_FLAG + flagOffset)`在FIX完成后通知所有配对AIV；`CrossCoreSetFlag<0x2, PIPE_MTE2>(FREE_FLAG + flagOffset)`在AIV读取完成后确认。
+  - READY_FLAG=8、FREE_FLAG=10是本样例定义的flagId起始值；`flagOffset=mIndex%BUFFER_NUM`，READY使用8/9，FREE使用10/11。AIC的一次模式2等待要求所有配对AIV均完成同步。
+  - Ascend 950PR&950DT系列产品的`pipe`模板参数生效，省略时仅阻塞默认的`PIPE_S`。本样例在AIV侧使用`CrossCoreWaitFlag<0x2, PIPE_MTE2>`等待READY，保证GM→UB搬运在Fixpipe完成后执行；AIC侧使用`CrossCoreWaitFlag<0x2, PIPE_FIX>`等待FREE，保证复用flagId前所有配对AIV均完成读取，并约束后续Fixpipe与READY发送的顺序。末尾的FREE等待同样使用`PIPE_FIX`，由Kernel退出时TPipe析构调用`Destroy()`中的全流水同步保证完成。
   - Atlas A2系列产品和Atlas A3系列产品的`pipe`参数不影响硬件指令功能，等待会阻塞全部流水，按仓内接口建议保留`CrossCoreWaitFlag<0x2>`。两个架构分支均与Set端的模式2匹配。
 
 ## 编译运行
@@ -617,7 +625,7 @@
   | 选项　　　　　 | 可选值　　　　　　　　　　　| 说明　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　 |
   | ----------------| -----------------------------| --------------------------------------------------------------------------------------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`cpu`、`sim` | 运行模式：NPU 运行、CPU调试、NPU仿真　　　　　　　　　　　　　　　　　　　　　　　　 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201`（默认）、`dav-3510` | NPU 架构：dav-2201 对应 Atlas A2系列产品和 Atlas A3系列产品，dav-3510 对应 Ascend 950PR&950DT系列产品 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201`（默认）、`dav-3510`、`dav-9201` | NPU 架构：dav-2201 对应 Atlas A2系列产品和 Atlas A3系列产品，dav-3510 对应 Ascend 950PR&950DT系列产品，dav-9201 对应 Ascend 960DT系列产品 |
 
 - 执行结果
 
@@ -649,9 +657,9 @@
 |:---|:---|:---|
 | 初始化 | InitBuffer为VECIN/VECOUT分别分配双缓冲 | 输入、输出生命周期分离 |
 | 核间同步 | 申请VECIN Tensor，等待当前分块的READY | 确保Fixpipe已写回 |
-| GM → UB | DataCopyPad读64行×128元素，MTE2发布FREE，VECIN入队 | 确认读取完成，建立MTE2→V依赖 |
+| GM → UB | DataCopyPad读取 `baseM / MIX_AIV_COUNT` 行，每行 `baseN` 个元素，MTE2发布FREE，VECIN入队 | 确认读取完成，建立MTE2→V依赖 |
 | UB计算 | VECIN出队、申请VECOUT、LeakyRelu、释放VECIN、VECOUT入队 | FP16负值乘以(half)0.001 |
-| UB → GM | VECOUT出队、DataCopyPad写当前半块、释放VECOUT | 建立V→MTE3及后续复用依赖 |
+| UB → GM | VECOUT出队、DataCopyPad写回对应行、释放VECOUT | 建立V→MTE3及后续复用依赖 |
 
 ### 双缓冲资源与时序
 
@@ -661,7 +669,8 @@
 | L0A | A2：2×32 KiB | 64 KiB/AIC |
 | L0B | B2：1×32 KiB | 32 KiB/AIC |
 | L0C | CO1：2×64 KiB | 128 KiB/AIC |
-| UB | VECIN：2×16 KiB，VECOUT：2×16 KiB | 64 KiB/AIV |
+| UB（1:2） | VECIN：2×16 KiB，VECOUT：2×16 KiB | 64 KiB/AIV |
+| UB（1:1） | VECIN：2×32 KiB，VECOUT：2×32 KiB | 128 KiB/AIV |
 
 同一分块内部仍按依赖执行；不同数据分块可使用不同缓冲区使MTE1加载与Mmad、Mmad与Fixpipe、Vector搬运与计算重叠。TQue的FreeTensor并非立即销毁底层片上内存，后续复用仍受队列依赖保护。双缓冲提供重叠机会，不保证性能翻倍。
 

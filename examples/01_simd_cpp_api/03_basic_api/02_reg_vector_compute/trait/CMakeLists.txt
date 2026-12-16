@@ -32,7 +32,7 @@ add_executable(${TARGET_FILENAME}
         ${CMAKE_CURRENT_SOURCE_DIR}/trait.asc
 )
 
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510")
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510, dav-9201")
 target_compile_options(${TARGET_FILENAME} PRIVATE
         $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES}>
 )
