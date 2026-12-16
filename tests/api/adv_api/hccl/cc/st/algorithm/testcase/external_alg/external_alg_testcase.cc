@@ -735,9 +735,10 @@ TEST(ExtAlgResolver, GoldenAllEngines)
          "CcuSchedReduceScatterConcurMeshNHRMultiLink"},
         {HcclCMDType::HCCL_CMD_ALLREDUCE, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_CCU,
          "CcuSchedAllReduceSoleMesh"},
-        // AR·CCU·sole[nhr.multi_channel]：UBX 非全等形态（mesh 8 / clos 16 严格倍数，定名 (0,0)
-        // 哨兵跳过长度子句后命中 MultiLink 的矩形小数据条目）
-        {HcclCMDType::HCCL_CMD_ALLREDUCE, "sole[nhr.multi_channel]", &ubx, CommEngine::COMM_ENGINE_CCU,
+        // AR·CCU·sole[nhr]：CCU 版 MultiLink 并入本键——UBX 非全等形态（mesh 8 / clos 16 严格倍数，
+        // 定名 (0,0) 哨兵跳过长度子句）命中 MultiLink 的矩形小数据条目；CcuSchedAllReduceSoleNHR 的
+        // pattern 域（两级/纯 CLOS）不覆盖 UBX，键内按拓扑消歧
+        {HcclCMDType::HCCL_CMD_ALLREDUCE, "sole[nhr]", &ubx, CommEngine::COMM_ENGINE_CCU,
          "CcuSchedAllReduceSoleNHRMultiLink"},
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_CCU, "CcuSchedAllToAllSoleMesh"},
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh.multi_channel]", &ubx, CommEngine::COMM_ENGINE_CCU,
@@ -1023,8 +1024,9 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
         }
     }
     // 覆盖数锚（限 5 个集合通信 CMD）：59 行归并为 35 个 (op,外部名) 键。
-    // AR sole[nhr.multi_channel] 和 AllToAllV sole[mesh.multi_channel] 均由 AICPU、CCU 双引擎共享。
-    // 49 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
+    // AllToAllV sole[mesh.multi_channel] 由 AICPU、CCU 双引擎共享；AR CCU 版 MultiLink 并入既有
+    // sole[nhr] 键（CCU 引擎该键已存在，不增组合），AR sole[nhr.multi_channel] 退为 AICPU 单引擎。
+    // 48 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
     // KFC cmd 的宏验证行）影响。
     const std::set<HcclCMDType> collCmds(std::begin(COLL_CMDS), std::end(COLL_CMDS));
     size_t keyCount = 0;
@@ -1043,7 +1045,7 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
         comboCount += engines.size();
     }
     EXPECT_EQ(keyCount, 35U);
-    EXPECT_EQ(comboCount, 49U);
+    EXPECT_EQ(comboCount, 48U);
 }
 
 TEST(ExtAlgResolver, SpecificityOrdering)

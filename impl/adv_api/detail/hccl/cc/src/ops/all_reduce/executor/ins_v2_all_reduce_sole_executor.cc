@@ -307,9 +307,10 @@ REGISTER_ALG_META(
 REGISTER_EXEC_V2(
     HcclCMDType::HCCL_CMD_ALLREDUCE, CcuSchedAllReduceSoleNHRMultiLink, InsV2AllReduceSoleExecutor, TopoMatch1D,
     CcuTempKfcAllReduceNHR1DMultiJettyMem2Mem);
+
 REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLREDUCE, CcuSchedAllReduceSoleNHRMultiLink, AlgEngine::CCU, "sole[nhr.multi_channel]",
-    COND_NONE, kCcuSchedAllReduceSoleNHRMultiLinkPatterns, 0);
+    HcclCMDType::HCCL_CMD_ALLREDUCE, CcuSchedAllReduceSoleNHRMultiLink, AlgEngine::CCU, "sole[nhr]", COND_NONE,
+    kCcuSchedAllReduceSoleNHRMultiLinkPatterns, 0);
 #endif
 
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
