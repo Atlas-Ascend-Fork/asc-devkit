@@ -11,7 +11,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_ASC_ARCHITECTURES "dav-2201" CACHE STRING "NPU architecture: dav-2201, dav-3510")
+set(CMAKE_ASC_ARCHITECTURES "dav-2201" CACHE STRING "NPU architecture: dav-2201, dav-3510, dav-9201")
 
 find_package(ASC REQUIRED)
 
@@ -23,9 +23,9 @@ if(NOT SCENARIO_NUM MATCHES "^[1-4]$")
     message(FATAL_ERROR "SCENARIO_NUM must be 1, 2, 3 or 4, but got ${SCENARIO_NUM}")
 endif()
 
-if(SCENARIO_NUM STREQUAL "2" OR SCENARIO_NUM STREQUAL "3")
-    set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510" FORCE)
-    message(STATUS "Scenario ${SCENARIO_NUM} requires dav-3510 architecture")
+if((SCENARIO_NUM STREQUAL "2" OR SCENARIO_NUM STREQUAL "3") AND
+   NOT CMAKE_ASC_ARCHITECTURES MATCHES "^dav-(3510|9201)$")
+    message(FATAL_ERROR "Scenario ${SCENARIO_NUM} requires dav-3510 or dav-9201, got ${CMAKE_ASC_ARCHITECTURES}")
 endif()
 
 add_definitions(-DSCENARIO_NUM=${SCENARIO_NUM})

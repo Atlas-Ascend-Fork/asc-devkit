@@ -145,7 +145,7 @@
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`cpu`、`sim` | 运行模式：NPU 运行、CPU调试、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201`（默认）、`dav-3510` | NPU 架构：dav-2201 对应 Atlas A2系列产品和 Atlas A3系列产品，dav-3510 对应 Ascend 950PR&950DT系列产品。注意：场景2和场景3仅支持 dav-3510，编译时会自动切换 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201`（默认）、`dav-3510` | NPU 架构：dav-2201 对应 Atlas A2系列产品和 Atlas A3系列产品，dav-3510 对应 Ascend 950PR&950DT系列产品。注意：场景2和场景3仅支持 dav-3510 |
   | `SCENARIO_NUM` | `1`（默认）、`2`、`3`、`4` | 场景编号：1（And按位与）、2（Ors矢量标量或）、3（ShiftLeft左移tensor形式）、4（ShiftRight右移scalar形式） |
 
 - 执行结果

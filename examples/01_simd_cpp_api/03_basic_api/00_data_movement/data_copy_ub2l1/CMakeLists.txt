@@ -10,8 +10,19 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510")
-set(SCENARIO_NUM 1 CACHE STRING "1: UB->L1 without ND2NZ; 2: UB->L1 with ND2NZ")
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510 or dav-9201")
+set(SCENARIO_NUM 1 CACHE STRING "1: contiguous copy, 2: ND2NZ copy")
+if(NOT SCENARIO_NUM MATCHES "^[12]$")
+    message(FATAL_ERROR "SCENARIO_NUM must be 1 or 2.")
+endif()
+if(NOT CMAKE_ASC_ARCHITECTURES MATCHES "^dav-(3510|9201)$")
+    message(FATAL_ERROR "Unsupported architecture: ${CMAKE_ASC_ARCHITECTURES}")
+endif()
+if(CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    set(mix_aiv_count 1)
+else()
+    set(mix_aiv_count 2)
+endif()
 
 find_package(ASC REQUIRED)
 
@@ -29,4 +40,5 @@ target_compile_options(demo PRIVATE
 ascendc_compile_definitions(demo PRIVATE
     -DENABLE_CV_COMM_VIA_SSBUF=true
     -DSCENARIO_NUM=${SCENARIO_NUM}
+    -DMIX_AIV_COUNT=${mix_aiv_count}
 )
