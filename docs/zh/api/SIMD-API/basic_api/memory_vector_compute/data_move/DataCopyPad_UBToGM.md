@@ -88,8 +88,11 @@
     - VECIN -> GM
     - VECOUT -> GM
 
-- 如[图1](#fig_datacopypad3)所示，对于32字节对齐搬运场景，从UB读取的所有数据都会搬运至Global Memory。
-- 如[图2](#fig_datacopypad4)所示，对于非32字节对齐的场景，在读取UB数据时会填入dummy假数据，对齐到32B，搬入Global Memory时会将dummy空数据丢弃，从而实现UB到Global Memory的非对齐搬运。
+Normal模式下，如[图1](#fig_datacopypad3)所示，对于32字节对齐搬运场景，每个数据块的有效数据都会搬运至Global Memory；如[图2](#fig_datacopypad4)所示，对于非32字节对齐的场景，读取UB数据时逐块补充dummy假数据至32字节对齐，写入Global Memory时丢弃dummy。
+
+<!-- npu="950" id51 -->
+针对Ascend 950PR&950DT系列产品，还支持Compact模式。该模式支持单个数据块非32字节对齐（不会补充dummy假数据至32字节对齐），将所有数据块合并成一个连续数据块，在该数据块右侧填充数据至32字节对齐，写入Global Memory时仍只写入有效数据，详见[图3](#fig_datacopypad_ub2gm_compact)。
+<!-- end id51 -->
 
 <!-- npu="950" id50 -->
 针对Ascend 950PR&950DT系列产品，该接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
@@ -166,7 +169,7 @@
 | :--- | :--- |
 | blockCount | 指定该指令包含的连续传输数据块个数，数据类型为uint16_t，取值范围：blockCount∈[0, 65535]。 |
 | blockLen | 指定该指令每个连续传输数据块长度，数据类型为uint32_t，取值范围：blockLen∈[0, $2^{21}−1$]，单位：1B。<br>**注：blockLen必须是sizeof(T)的整数倍，需要注意不要超过UB空间大小**。 |
-| srcStride | 源操作数，相邻连续数据块的间隔（即前一个数据块**结束地址**与后一个数据块**起始地址**的差值）。<br>源操作数的逻辑位置为VECIN/VECOUT，单位为dataBlock（32字节）。<br>数据类型为int64_t，取值范围为[0, 65535]。 |
+| srcStride | 源操作数，相邻连续数据块的间隔（即前一个数据块**结束地址**与后一个数据块**起始地址**的差值）。<br>源操作数的逻辑位置为VECIN/VECOUT，单位为dataBlock（32字节）。<br>数据类型为int64_t，取值范围为[0, 65535]。<br>Compact模式下该参数不生效，数据块在UB中紧密排列，设置为0即可。 |
 | dstStride | 目的操作数，相邻连续数据块间的间隔（即前一个数据块**结束地址**与后一个数据块**起始地址**的差值）。<br>目的操作数的逻辑位置为GM，单位为字节。<br>数据类型为int64_t，取值范围为[0, $2^{40}−1$]。 |
 | rsv | 预留参数，当前需设置为0。 |
 
@@ -198,8 +201,6 @@
 
 <!-- end id26 -->
 
-下面通过两个场景介绍UB到Global Memory的非对齐搬运，分别对应32字节对齐和非32字节对齐：
-
 - 32字节对齐场景<a name="32字节对齐场景"></a>
 
     如[图1](#fig_datacopypad3)所示，blockLen为64，每个连续传输数据块包含64字节；srcStride为1，源操作数的逻辑位置为VECIN/VECOUT，srcStride的单位为dataBlock（32字节），即源操作数相邻数据块之间间隔1个dataBlock；dstStride为1，目的操作数的逻辑位置为GM，dstStride的单位为字节，即目的操作数相邻数据块之间间隔1字节。
@@ -207,7 +208,7 @@
     对于32字节对齐搬运场景，从UB读取的所有数据都会搬运至Global Memory。
 
     **图1**  blockLen为32字节对齐时UB到Global Memory的非对齐搬运示意图<a name="fig_datacopypad3"></a><br>
-    ![](../../../../figures/datacopypad3.png)
+    ![Normal模式下64字节数据块从UB搬出到GM](../../../../figures/svg/datacopypad_ub2gm_aligned_ticks.drawio.svg)
 
 - 非32字节对齐场景<a name="非32字节对齐场景"></a>
 
@@ -216,7 +217,19 @@
     对于非32字节对齐的场景，由于UB要求32字节对齐，框架在搬出时会自动补充17字节的假数据来保证对齐，搬到Global Memory时再自动将填充的假数据丢弃掉，从而实现UB到Global Memory的非对齐搬运。
 
     **图2**  blockLen不满足32字节对齐时UB到Global Memory的非对齐搬运示意图<a name="fig_datacopypad4"></a><br>
-    ![](../../../../figures/datacopypad4.png)
+    ![Normal模式下47字节数据块的对齐与GM写入范围](../../../../figures/svg/datacopypad_ub2gm_unaligned_ticks.drawio.svg)
+
+<!-- npu="950" id52 -->
+- Compact模式（仅Ascend 950PR&950DT系列产品支持）
+
+    如[图3](#fig_datacopypad_ub2gm_compact)所示，blockCount为3，blockLen为48，srcStride和dstStride均为0，共搬出144字节有效数据。两种模式要求的源UB布局不同：
+
+    - Normal模式：每个48字节数据块按32字节对齐布局，相邻数据块的起始地址间隔为64字节，在UB中的起始偏移为0、64、128字节，源UB空间需覆盖192字节。每块16字节的dummy均不写入GM。
+    - Compact模式：三个数据块在UB中紧密排列，起始偏移为0、48、96字节，源UB空间需覆盖整体向上对齐后的160字节。仅在144字节有效数据末尾处理16字节的dummy，该dummy不写入GM。此模式忽略srcStride，应将其设为0；dstStride仍以字节为单位控制GM中相邻数据块之间的间隔。
+
+    **图3**  Normal与Compact模式下UB源布局及GM搬出结果对比<a name="fig_datacopypad_ub2gm_compact"></a><br>
+    ![三块48字节数据在Normal和Compact模式下的UB布局及GM输出](../../../../figures/svg/datacopypad_ub2gm_modes_dimensions.drawio.svg)
+<!-- end id52 -->
 
 ## 数据类型<a name="section4219135304818"></a>
 
@@ -326,10 +339,25 @@
 
 ## 调用示例<a name="section177231425115410"></a>
 
+Normal模式调用示例如下：
+
 ```cpp
 AscendC::DataCopyExtParams copyParams{1, dstTotalLength * sizeof(T), 0, 0, 0};
 AscendC::DataCopyPad(dstGlobal, srcLocal, copyParams);
 ```
+
+<!-- npu="950" id54 -->
+Compact模式调用示例如下，仅适用于Ascend 950PR&950DT系列产品，对应[图3](#fig_datacopypad_ub2gm_compact)：
+
+```cpp
+// srcLocal为LocalTensor<uint8_t>，UB基地址32字节对齐，已分配至少160字节。
+// 三块48字节有效数据已连续写入偏移0、48、96处，并已完成写入到MTE3读取的同步。
+// dstGlobal为GlobalTensor<uint8_t>，GM目的空间至少为144字节。
+// 尾部16字节dummy仅用于UB读取对齐，不写入GM。
+AscendC::DataCopyExtParams copyParams{3, 48, 0, 0, 0};
+AscendC::DataCopyPad<uint8_t, AscendC::PaddingMode::Compact>(dstGlobal, srcLocal, copyParams);
+```
+<!-- end id54 -->
 
 完整样例请参考[DataCopyPad样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_pad_gm2ub_ub2gm)。
 

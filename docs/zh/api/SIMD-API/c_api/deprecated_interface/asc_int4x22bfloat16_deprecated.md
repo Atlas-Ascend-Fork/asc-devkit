@@ -48,6 +48,8 @@ version_changes:
 
 ## 功能说明
 
+头文件路径为：`"c_api/reg_compute/reg_convert.h"`。
+
 **该接口的无显式位置参数原型已废弃，请使用[asc_int4x22bfloat16](../reg_compute/reg_convert/asc_int4x22bfloat16.md)的显式位置参数重载替代。**
 
 `int4x2_t`将两个连续的4bit有符号整数打包为一个8bit存储单元。本接口根据`mask`将参与计算的4bit有符号整数转换为`bfloat16_t`类型。

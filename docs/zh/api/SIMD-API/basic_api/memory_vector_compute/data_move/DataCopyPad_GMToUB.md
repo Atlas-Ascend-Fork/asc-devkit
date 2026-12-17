@@ -213,7 +213,7 @@
 
 | 参数名 | 描述 |
 | :--- | :--- |
-| isPad | 是否通过DataCopyPadExtParams结构体中的paddingValue字段设置填充值。<br>true：使用paddingValue字段作为填充值。<br>false：不使用paddingValue字段，根据是否调用寄存器配置接口[SetPadValue](../data_move_aux_config/SetPadValue_ISASI.md)分为两种情况。<br>&bull;调用SetPadValue时，在接口外部配置需要填充的数据。<br>&bull;不调用SetPadValue时，硬件自动在**每个数据块右侧**填充dummy数据至32字节对齐。若PaddingMode为Compact模式，则只会在**最后一个数据块右侧**填充dummy数据至32字节对齐。 |
+| isPad | 是否通过DataCopyPadExtParams结构体中的paddingValue字段设置填充值。<br>true：使用paddingValue字段作为填充值。<br>false：不使用paddingValue字段，填充规则如下：<br>&bull;Normal模式下，若leftPadding和rightPadding至少一项非零，左右填充区域及尾部补齐的dummy使用当前有效的填充值，可通过寄存器配置接口`SetPadValue`配置。没有有效配置时，填充值不保证。<br>&bull;Normal模式下，若leftPadding和rightPadding均为0，需要对齐时，在**每个数据块右侧**使用该数据块的第一个元素值补齐dummy至32字节对齐，不受`SetPadValue`配置影响。<br>&bull;Compact模式下，leftPadding和rightPadding无效，需要对齐时，仅在**连续搬运数据的末尾**使用连续搬运数据的第一个元素值补齐dummy至32字节对齐，不受`SetPadValue`配置影响。 |
 | leftPadding | 连续搬运数据块左侧需要补充的数据范围，单位为元素个数。<br>若PaddingMode为Compact模式，该参数无效，只会在**最后一个数据块右侧**填充数据。<br>**leftPadding、rightPadding所占的字节数均不能超过32字节。** |
 | rightPadding | 连续搬运数据块右侧需要补充的数据范围，单位为元素个数。<br>若PaddingMode为Compact模式，该参数无效，只会在**最后一个数据块右侧**填充数据。<br>**leftPadding、rightPadding所占的字节数均不能超过32字节。** |
 | paddingValue | 左右两侧需要填充的数据值，需要保证在数据占用字节范围内。<br>数据类型和源操作数保持一致，数据类型为模板参数T。<br>**当数据类型长度为64位时，该参数只能设置为0。** |
@@ -223,28 +223,29 @@
     通过如下示例展示DataCopyPad在GM -> VECIN/VECOUT通路上的不同配置场景。示例1演示32字节对齐场景下的数据搬运，示例2演示非32字节对齐时的dummy填充机制<!-- npu="950" id39 -->，示例3（仅Ascend 950PR&950DT系列产品支持）演示负stride实现重复搬运同一数据块的场景<!-- end id39 -->。
 
     - 参数解释
-        - 当blockLen+leftPadding+rightPadding满足32字节对齐时，若isPad为false，左右两侧填充的数据值会默认为随机值；否则为paddingValue。
-        - 当blockLen+leftPadding+rightPadding不满足32字节对齐时，框架会填充一些假数据dummy，保证左右填充的数据和blockLen、假数据为32字节对齐。若leftPadding、rightPadding都为0：dummy会默认填充待搬运数据块的第一个元素值；若leftPadding/rightPadding不为0：isPad为false，左右两侧填充的数据值和dummy值均为随机值；否则为paddingValue。
+        - 当blockLen对应的字节数与左右填充的字节数之和不满足32字节对齐时，硬件在数据块右侧补齐dummy。
+        - 若leftPadding和rightPadding均为0且isPad为false，需要对齐时使用待搬运数据块的第一个元素值补齐dummy。
+        - 若leftPadding和rightPadding至少一项非零，左右填充区域和尾部dummy使用相同的填充值。isPad为true时使用paddingValue；isPad为false时使用寄存器中已配置的填充值。没有有效配置时，填充值不保证。
 
     - 示例1：32字节对齐场景
 
         blockLen为64，每个连续传输数据块包含64字节；srcStride为1，因为源操作数的逻辑位置为GM，srcStride的单位为字节，即源操作数中前一个数据块**结束地址**与后一个数据块**起始地址**的差值为1字节；dstStride为1，因为目的操作数的逻辑位置为VECIN/VECOUT，dstStride的单位为DataBlock数量（每DataBlock为32字节），即目的操作数相邻数据块之间间隔1个dataBlock。
 
-        blockLen+leftPadding+rightPadding满足32字节对齐，isPad为false，左右两侧填充的数据值会默认为随机值；否则为paddingValue。此处示例中，leftPadding、rightPadding均为0，则不填充。
+        leftPadding和rightPadding均为0且isPad为false时，64字节数据块已对齐，无需填充。
 
-        blockLen+leftPadding+rightPadding不满足32字节对齐时，框架会填充一些假数据dummy，保证左右填充的数据和blockLen、假数据为32字节对齐。leftPadding/rightPadding不为0：若isPad为false，左右两侧填充的数据值和dummy值均为随机值；否则为paddingValue。
+        若leftPadding和rightPadding至少一项非零，且加上左右填充后仍不满足32字节对齐，硬件会在右侧继续补齐dummy。左右填充区域和dummy的取值遵循上述规则。
 
-        ![](../../../../figures/datacopypad1.png)
+        ![](../../../../figures/svg/datacopypad_gm2ub_aligned_ticks.drawio.svg)
 
     - 示例2：非32字节对齐场景
 
         blockLen为47，每个连续传输数据块包含47字节；srcStride为1，表示源操作数中前一个数据块**结束地址**与后一个数据块**起始地址**的差值为1字节；dstStride为1，表示目的操作数相邻数据块之间间隔1个dataBlock。
 
-        blockLen+leftPadding+rightPadding不满足32字节对齐，leftPadding、rightPadding均为0：dummy会默认填充待搬运数据块的第一个元素值。
+        leftPadding和rightPadding均为0且isPad为false时，dummy使用待搬运数据块的第一个元素值。
 
-        blockLen+leftPadding+rightPadding不满足32字节对齐，leftPadding/rightPadding不为0：若isPad为false，左右两侧填充的数据值和dummy值均为随机值；否则为paddingValue。
+        若leftPadding和rightPadding至少一项非零，左右填充区域和尾部dummy的取值遵循上述规则。
 
-        ![](../../../../figures/datacopypad2.png)
+        ![](../../../../figures/svg/datacopypad_gm2ub_unaligned_ticks.drawio.svg)
 
     <!-- npu="950" id18 -->
 
@@ -252,11 +253,11 @@
 
         blockLen为48，每个连续传输数据块包含48字节；srcStride为-48，表示源操作数中前一个数据块**结束地址**与后一个数据块**起始地址**的差值为-48字节（一个连续数据块长度为48字节），相当于每次传输的连续数据块都是同一块；dstStride为1，表示目的操作数相邻数据块之间间隔1个dataBlock。
 
-        blockLen+leftPadding+rightPadding不满足32字节对齐，leftPadding、rightPadding均为0：dummy会默认填充待搬运数据块的第一个元素值。
+        leftPadding和rightPadding均为0且isPad为false时，dummy使用待搬运数据块的第一个元素值。
 
-        blockLen+leftPadding+rightPadding不满足32字节对齐，leftPadding/rightPadding不为0：若isPad为false，左右两侧填充的数据值和dummy值均为随机值；否则为paddingValue。
+        若leftPadding和rightPadding至少一项非零，左右填充区域和尾部dummy的取值遵循上述规则。
 
-        ![](../../../../figures/datacopypad.png)
+        ![](../../../../figures/svg/datacopypad_gm2ub_repeat_ticks.drawio.svg)
 
     <!-- end id18 -->
 
@@ -269,15 +270,15 @@
 
         blockLen为48，每个连续传输数据块包含48字节；srcStride为0，源操作数的逻辑位置为GM，srcStride的单位为字节，即源操作数相邻数据块之间紧密排列；dstStride为0，目的操作数的逻辑位置为VECIN/VECOUT，dstStride的单位为DataBlock（32字节），目的操作数相邻数据块之间无间隔，注意数据块包含leftPadding/rightPadding数据。
 
-        blockLen + leftPadding + rightPadding满足32字节对齐，isPad为false，左右两侧填充的数据值会默认为随机值，否则为paddingValue。此处示例中，leftPadding为0，rightPadding为16，每个连续传输数据块都会在右侧填充16字节。目的操作数的总长度为192字节。
+        本例按字节元素计算，leftPadding为0，rightPadding为16，每个48字节数据块的右侧填充16字节后满足32字节对齐，无需补齐dummy。目的操作数的总长度为192字节。填充值由isPad及对应的填充值配置决定。
 
     - 示例2：Compact模式
 
-        blockLen为48，每个连续传输数据块包含48字节；srcStride为0，源操作数的逻辑位置为GM，srcStride的单位为字节，即源操作数相邻数据块之间紧密排列；dstStride为0，目的操作数的逻辑位置为VECIN/VECOUT，dstStride的单位为DataBlock（32字节），目的操作数相邻数据块之间紧密排列，不会填充数据。
+        blockLen为48，每个连续传输数据块包含48字节；srcStride为0，源操作数相邻数据块之间紧密排列。Compact模式忽略dstStride、leftPadding和rightPadding，目的操作数相邻数据块之间不填充数据。
 
-        blockLen * blockCount + leftPadding + rightPadding满足32字节对齐，isPad为false，左右两侧填充的数据值会默认为随机值，否则为paddingValue。此处示例中，leftPadding为0，rightPadding为16，在最后一个数据块右侧填充16字节。目的操作数的总长度为160字节。
+        三个数据块共144字节，在连续数据的末尾补齐16字节的dummy后满足32字节对齐。目的操作数的总长度为160字节。
 
-        ![](../../../../figures/paddingMode.png)
+        ![](../../../../figures/svg/datacopypad_gm2ub_modes_dimensions.drawio.svg)
 <!-- end id19 -->
 
 ## 数据类型<a name="section4219135304818"></a>

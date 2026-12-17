@@ -113,7 +113,7 @@ __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __gm__ T* src, const DataCop
 
 **图 1**  Normal模式与Compact模式搬运配置示意图<a id="fig_paddingmode_demo"></a>
 
-![](../../../../figures/paddingMode.png "Normal模式与Compact模式搬运配置示意图")
+![](../../../../figures/svg/datacopypad_gm2l1_modes_dimensions.drawio.svg "Normal模式与Compact模式搬运配置示意图")
 
 ## 数据类型
 

@@ -56,6 +56,8 @@ version_changes:
 
 ## 功能说明
 
+头文件路径为：`"c_api/vector_datamove/vector_datamove.h"`。
+
 **以下函数原型已废弃，请使用`asc_load_l2_cache_mode`类型枚举值进行L2 Cache管理策略配置，新接口形式请参见[asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub.md)**
 
 多维数据搬运接口，将数据从Global Memory (GM)搬运到Unified Buffer（UB）。相比于基础数据搬运接口，可以更加自由配置搬入的维度信息。

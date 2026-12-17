@@ -60,6 +60,8 @@ version_changes:
 
 ## 功能说明
 
+头文件路径为：`"c_api/reg_compute/reg_convert.h"`。
+
 **该接口的无显式位置参数原型已废弃，请使用[asc_half2int4x2](../reg_compute/reg_convert/asc_half2int4x2.md)的显式位置参数重载替代。**
 
 将half类型数据转为int4x2类型，并支持多种舍入模式，饱和/非饱和模式。
