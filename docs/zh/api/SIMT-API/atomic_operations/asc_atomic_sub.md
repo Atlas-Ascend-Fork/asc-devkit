@@ -152,7 +152,7 @@ inline bfloat16x2_t asc_atomic_sub(bfloat16x2_t* address, bfloat16x2_t val)
 
 输出结果示例如下：
 
-```
+```text
 remaining before: 100
 requests: 4, 8, 3
 remaining after: 85 // 表明共享配额被3个线程原子扣减了15

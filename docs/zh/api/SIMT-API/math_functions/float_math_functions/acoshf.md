@@ -98,7 +98,7 @@ inline float acoshf(float x)
 
 输入输出示例如下：
 
-```
+```text
 x: 1, 2, 3, 4
 result: 0, 1.316958, 1.762747, 2.063437
 ```

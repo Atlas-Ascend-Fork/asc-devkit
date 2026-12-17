@@ -140,7 +140,7 @@ UB或Global Memory上的初始数据。
 
 输出结果示例如下：
 
-```
+```text
 flags before: 0xF
 clear_bits: 0x2, 0x4
 flags after: 0x9 // 表明bit1和bit2被并发清除

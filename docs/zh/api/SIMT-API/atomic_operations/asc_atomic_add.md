@@ -169,7 +169,7 @@ UB或Global Memory上的初始数据。
 
 输出结果示例如下：
 
-```
+```text
 status: 0, 2, 0, 1, 3
 error_count: 3 // 表明status中有3个数据是非0的
 ```

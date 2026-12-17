@@ -150,7 +150,7 @@ UB或Global Memory上的初始数据。
 
 输出结果示例如下：
 
-```
+```text
 worker_ids: 101, 102, 103
 owner before: 0
 owner after: 101/102/103中的一个 // 表明只有一个线程抢占成功

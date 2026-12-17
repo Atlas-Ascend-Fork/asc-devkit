@@ -89,7 +89,7 @@ UB是同一线程块内所有线程均可访问的内存空间，位于每个AIV
 3.  预留空间：系统预留空间，大小固定为8KB。
 4.  Data Cache：SIMT专有的Data Cache空间，UB内扣除静态内存、动态内存以及预留空间以后，剩余内存大小为Data Cache，Data Cache最小为32KB，剩余空间超过128KB时Data Cache大小固定为128KB，具体计算公式为：
 
-    ```
+    ```text
     DataCache = min(UB总大小（256KB） - 静态内存 - 动态内存 - 预留空间(8KB), 128KB)
     ```
 

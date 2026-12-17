@@ -138,7 +138,7 @@ UB或Global Memory上的初始数据。
 
 输出结果示例如下：
 
-```
+```text
 observed_flags: 0x1, 0x4, 0x2
 flags: 0x7 // 表明3个线程观察到的特征位被合并
 ```

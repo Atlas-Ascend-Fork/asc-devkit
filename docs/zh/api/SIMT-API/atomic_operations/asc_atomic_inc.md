@@ -127,7 +127,7 @@ UB或Global Memory上的初始数据。
 
 输出结果示例如下：
 
-```
+```text
 ticket before: 0
 capacity: 4
 n: 6

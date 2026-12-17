@@ -149,7 +149,7 @@ UB或Global Memory上的初始数据。
 
 输出结果示例如下：
 
-```
+```text
 fault_flags: 0, 1, 0, 1
 status before: 0
 status after: 1 // 表明至少有一个线程检测到故障并发布故障状态

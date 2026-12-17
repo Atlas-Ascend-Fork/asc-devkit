@@ -167,7 +167,7 @@ UB或Global Memory上的初始数据。
 
 输出结果示例如下：
 
-```
+```text
 latency: 31, 20, 45
 min_latency: 20 // 表明所有线程并发更新后得到最小值
 ```
