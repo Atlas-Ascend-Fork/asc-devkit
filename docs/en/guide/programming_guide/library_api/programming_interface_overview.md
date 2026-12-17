@@ -2,7 +2,7 @@
 
 <!-- md-trans-meta sourceCommit=05e70f75a396a9000a410ffbd40bee3d156ac8b4 translatedAt=2026-11-09T11:04:21.374Z pushedAt=2026-11-19T06:32:19.959Z nl=2 -->
 
->[!NOTE] Note 
+>[!NOTE] Note
 >This chapter provides an overview of the programming APIs. For details about specific APIs, see [Ascend C API](../../../api/api_list.md).
 
 Ascend C provides a set of library APIs. Developers use standard C++ syntax and library APIs for programming. The following figure shows the Ascend C programming library APIs, which are classified into:
@@ -15,7 +15,7 @@ Ascend C provides a set of library APIs. Developers use standard C++ syntax and 
 
 <img src="../../figures/architecture_ascendc.png" alt="Architecture diagram" width="1000px">
 
->[!NOTE] Note 
+>[!NOTE] Note
 >The header file directories of the Ascend C APIs are as follows:
 > - Language extension layer C API: `${INSTALL_DIR}/asc/include/c_api`
 > - Basic API: `${INSTALL_DIR}/asc/include/basic_api`
@@ -24,18 +24,9 @@ Ascend C provides a set of library APIs. Developers use standard C++ syntax and 
 >    - `${INSTALL_DIR}/asc/include/tiling`
 > - Utils API: `${INSTALL_DIR}/asc/include/utils`
 >Replace `${INSTALL_DIR}` with the file storage path after CANN software installation. For example, when installed as the root user, the default file storage path after installation is /usr/local/Ascend/cann.
-The preceding paths are the recommended external paths in CANN 9.2.0 and later versions, and are not NPU architecture-specific. The following table lists equivalent historical symlink paths that may be seen in earlier versions or existing projects. Use historical paths only for compatibility, and do not use them in new code.
-
-| API category | Recommended path | Equivalent historical path |
-| --- | --- | --- |
-| Basic API | `${INSTALL_DIR}/asc/include/basic_api` | `${INSTALL_DIR}/asc/include/interface`<br>`${INSTALL_DIR}/aarch64-linux/ascendc/include/basic_api/interface`<br>`${INSTALL_DIR}/compiler/tikcpp/tikcfw/interface`<br>`${INSTALL_DIR}/aarch64-linux/include/ascendc/basic_api/interface` |
-| Advanced API | `${INSTALL_DIR}/asc/include/adv_api` | `${INSTALL_DIR}/aarch64-linux/ascendc/include/highlevel_api/lib`<br>`${INSTALL_DIR}/compiler/tikcpp/tikcfw/lib`<br>`${INSTALL_DIR}/aarch64-linux/include/ascendc/highlevel_api/lib` |
-
-Most header files in `asc/include/interface` are symlinks to files with the same names in `asc/include/basic_api` for compatibility with historical include paths. For new code, prefer `asc/include/basic_api`. `adv_api` is the directory name unified from `highlevel_api/lib`; both refer to the same advanced API category.
-
->[!NOTE] Note 
+>
 > The library files that the Ascend C APIs depend on are described as follows:
-> - Language extension layer C API: not involved 
+> - Language extension layer C API: not involved
 > - Basic API: not involved
 > - Advanced API: because the Advanced API is used together with the Host Tiling interface, it needs to be linked to libtiling\_api.a.
 > - Utils API: not involved
