@@ -342,10 +342,12 @@ if(EXISTS "${ASC_COMM_CCU_CMAKE_DIR}/CMakeLists.txt")
                 ${ASC_COMM_CCU_CMAKE_DIR}/experimental/ccu_runtime.cpp
                 ${ASC_COMM_CCU_CMAKE_DIR}/experimental/ccu_runtime_backend.cpp
                 ${ASC_COMM_CCU_CMAKE_DIR}/experimental/ccu_aot_adapter.cpp
+                ${ASC_COMM_CCU_CMAKE_DIR}/experimental/ccu_launch_profiling.cc
                 ${ASC_COMM_CCU_CMAKE_DIR}/experimental/ccu_runtime_asccomm_backend.cpp)
             target_compile_features(ccu_runtime_static PRIVATE cxx_std_17)
             target_compile_options(ccu_runtime_static PRIVATE -Wall -Wextra -Werror)
             target_compile_definitions(ccu_runtime_static PRIVATE
+                ASCCOMM_CCU_EARLY_PROFILING
                 CCU_TRANSLATOR_HAS_HCOMM_BACKEND
                 ASCCOMM_CCU_LOCAL_LOGGING)
             target_include_directories(ccu_runtime_static PRIVATE
@@ -372,9 +374,11 @@ if(EXISTS "${ASC_COMM_CCU_CMAKE_DIR}/CMakeLists.txt")
             # Static archives do not link dependencies into the archive: keep the
             # dependency surface PUBLIC and deliver ccu_runtime.pc for external link lines.
             target_link_libraries(ccu_runtime_static PUBLIC
-                acl_rt runtime c_sec pthread)
+                acl_rt runtime c_sec pthread ${CMAKE_DL_LIBS})
             set_target_properties(ccu_runtime_static PROPERTIES
                 OUTPUT_NAME ccu_runtime
+                CXX_VISIBILITY_PRESET hidden
+                VISIBILITY_INLINES_HIDDEN YES
                 POSITION_INDEPENDENT_CODE ON)
             configure_file(
                 "${CMAKE_CURRENT_LIST_DIR}/ccu_runtime.pc.in"
