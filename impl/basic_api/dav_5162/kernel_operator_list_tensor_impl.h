@@ -116,7 +116,7 @@ __aicore__ inline uint64_t* TensorDescImpl<T>::GetShapeAddr()
 template <class T>
 __aicore__ inline uint64_t TensorDescImpl<T>::GetShape(uint32_t offset)
 {
-    ASSERT(offset < dim_);
+    ASCENDC_ASSERT((offset < dim_), { KERNEL_LOG(KERNEL_ERROR, "offset is %u, dim is %u.", offset, dim_); });
     return shape_[offset];
 }
 
@@ -176,13 +176,23 @@ __aicore__ inline void ListTensorDescImpl<Sequential>::ListTensorDecode(
     count_ = (offset != 0) ? offset : (*(dataPtr_ - descStructSize_) >> 32) + 1;
     // If the ListTensor only has data pointer inside, the offset between head address and data pointer address
     // should be a constant value, which is (2 + 1) * sizeof(uint64_t) = 24.
-    ASSERT(
+    ASCENDC_ASSERT(
         ((dim_ != 0) && (count_ == ((dataPtrOffset - sizeof(uint64_t)) / (descStructSize_ * sizeof(uint64_t))))) ||
-        ((dim_ == 0) && (*(shapeStart_ + 1) == 0xffffffff) && (dataPtrOffset == 24)));
+            ((dim_ == 0) && (*(shapeStart_ + 1) == 0xffffffff) && (dataPtrOffset == 24)),
+        {
+            KERNEL_LOG(
+                KERNEL_ERROR, "dim is %u, count is %u, dataPtrOffset is %lu, descStructSize is %u, shapeInfo is %lu.",
+                dim_, count_, dataPtrOffset, descStructSize_, *shapeStart_);
+        });
 
     if ((length != 0xffffffff) && (shapeSize != 0xffffffff)) {
-        ASSERT(count_ == shapeSize);
-        ASSERT(length == (dataPtrOffset + count_ * sizeof(uint64_t)));
+        ASCENDC_ASSERT(
+            (count_ == shapeSize), { KERNEL_LOG(KERNEL_ERROR, "count is %u, shapeSize is %u.", count_, shapeSize); });
+        ASCENDC_ASSERT((length == (dataPtrOffset + count_ * sizeof(uint64_t))), {
+            KERNEL_LOG(
+                KERNEL_ERROR, "length is %u, expected length is %lu, dataPtrOffset is %lu, count is %u.", length,
+                dataPtrOffset + count_ * sizeof(uint64_t), dataPtrOffset, count_);
+        });
     }
     preloadOffset_ = INIT_PRELOAD_OFFSET;
 }
@@ -191,7 +201,11 @@ template <bool Sequential>
 template <class T>
 __aicore__ inline void ListTensorDescImpl<Sequential>::GetDesc(TensorDescImpl<T>* desc, uint32_t index)
 {
-    ASSERT((index < count_) && (desc != nullptr) && (dim_ != 0));
+    ASCENDC_ASSERT((index < count_) && (desc != nullptr) && (dim_ != 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "index is %u, count is %u, desc is %p, dim is %u.", index, count_, static_cast<void*>(desc),
+            dim_);
+    });
     desc->SetDim(dim_);
     desc->SetDataPtr(reinterpret_cast<__gm__ T*>(*(dataPtr_ + index)));
     desc->SetIndex(index);
@@ -211,7 +225,7 @@ template <bool Sequential>
 template <class T>
 __aicore__ inline __gm__ T* ListTensorDescImpl<Sequential>::GetDataPtr(uint32_t index)
 {
-    ASSERT(index < count_);
+    ASCENDC_ASSERT((index < count_), { KERNEL_LOG(KERNEL_ERROR, "index is %u, count is %u.", index, count_); });
     return reinterpret_cast<__gm__ T*>(*(dataPtr_ + index));
 }
 
