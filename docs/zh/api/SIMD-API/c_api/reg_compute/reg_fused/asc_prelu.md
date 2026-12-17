@@ -141,7 +141,7 @@ __simd_callee__ inline void asc_prelu(vector_half& dst,
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
-bisheng example.asc -o main --npu-arch=dav-3510 && ./main
+bisheng example.asc -o main --npu-arch=dav-3510 -lm && ./main
 ```
 <!-- end id8 -->
 
@@ -238,7 +238,7 @@ int main()
     bool passed = true;
     for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) {
         const float expected = input[i] > 0.0f ? input[i] : input[i] * alpha[i];
-        if (std::fabs(output[i] - expected) > 1e-6f) {
+        if (!(std::fabs(output[i] - expected) <= 1e-6f)) {
             passed = false;
             break;
         }

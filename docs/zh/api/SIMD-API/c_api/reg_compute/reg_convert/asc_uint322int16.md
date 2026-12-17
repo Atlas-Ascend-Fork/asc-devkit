@@ -145,122 +145,82 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 #include <cstdint>
 #include <iostream>
 #include <vector>
-#include "c_api/asc_simd.h"
-#include "utils/std/cmath.h"
 #include "acl/acl.h"
+#include "c_api/asc_simd.h"
+
 namespace {
+constexpr uint32_t REGISTER_BYTES = 256;
 constexpr uint8_t MUTEX_ID = 0;
 
-template <typename T>
-void print_data(const char* label, const std::vector<T>& values)
+// Host按小端位表示构造输入和golden，不调用被测转换接口。
+void write_bits(std::vector<uint8_t>& bytes, size_t offset, uint64_t value, size_t width)
 {
-    std::cout << label << ":";
-    const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
-    std::cout << std::endl;
-}
-
-template <typename T>
-bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, double tolerance = 0.0)
-{
-    if (actual.size() != expected.size()) return false;
-    for (size_t i = 0; i < actual.size(); ++i) {
-        if (actual[i] == expected[i]) continue;
-        const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
-    }
-    return true;
-}
-
-constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
-constexpr uint32_t DATA_BYTES = 260;
-// 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
-constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
-__simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
-{
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = TOTAL_LENGTH / sizeof(uint32_t);
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
-        vector_bool mask = asc_update_mask_b32(remaining_length);
-        vector_int16_t dst_0;
-        vector_uint32_t src_0;
-        asc_loadalign(dst_0, reinterpret_cast<__ubuf__ int16_t*>(output + offset));
-        asc_loadalign(src_0, reinterpret_cast<__ubuf__ uint32_t*>(input + offset));
-        asc_uint322int16_sat(dst_0, src_0, mask, ASC_POSITION_EVEN);
-        asc_storealign(reinterpret_cast<__ubuf__ int16_t*>(output + offset), dst_0, mask);
-        vector_int16_t dst_1;
-        vector_uint32_t src_1;
-        // 不同目的寄存器复用同一段UB，等前一次写入完成后再读取。
-        asc_mem_bar(VST_VLD);
-        asc_loadalign(dst_1, reinterpret_cast<__ubuf__ int16_t*>(output + offset));
-        asc_loadalign(src_1, reinterpret_cast<__ubuf__ uint32_t*>(input + offset));
-        asc_uint322int16(dst_1, src_1, mask, ASC_POSITION_EVEN);
-        asc_storealign(reinterpret_cast<__ubuf__ int16_t*>(output + offset), dst_1, mask);
+    for (size_t j = 0; j < width; ++j) {
+        bytes[offset + j] = static_cast<uint8_t>(value >> (8 * j));
     }
 }
+
+__simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input)
+{
+    vector_uint32_t src;
+    vector_int16_t dst;
+    vector_bool mask = asc_create_mask_b32(PAT_ALL);
+    // 先用不同于预期结果的0xa5填充目的寄存器；若转换调用未执行，结果检查应失败。
+    asc_loadalign(dst, reinterpret_cast<__ubuf__ int16_t*>(output));
+    asc_loadalign(src, reinterpret_cast<__ubuf__ uint32_t*>(input));
+    asc_uint322int16(dst, src, mask, ASC_POSITION_EVEN);
+    // 存储完整目的寄存器，同时核对未选中位置的清零行为。
+    vector_bool store_mask = asc_create_mask_b8(PAT_ALL);
+    asc_storealign(reinterpret_cast<__ubuf__ int16_t*>(output), dst, store_mask);
+}
+
 __global__ __vector__ void asc_uint322int16_kernel(__gm__ uint8_t* output, __gm__ uint8_t* input)
 {
     asc_init();
-    __ubuf__ uint8_t output_local[PADDED_BUFFER_BYTES];
-    __ubuf__ uint8_t input_local[PADDED_BUFFER_BYTES];
+    // 按API的非饱和策略截断，避免全局CAST饱和状态影响预期结果。
+    const asc_override_strategy old_strategy = asc_get_saturation_strategy();
+    asc_set_saturation_strategy(asc_override_strategy::USE_API);
+    __ubuf__ uint8_t output_local[REGISTER_BYTES];
+    __ubuf__ uint8_t input_local[REGISTER_BYTES];
     asc_lock(PIPE_MTE2, MUTEX_ID);
-    asc_copy_gm2ub_align(input_local, input, PADDED_BUFFER_BYTES);
-    asc_copy_gm2ub_align(output_local, input, PADDED_BUFFER_BYTES);
+    asc_copy_gm2ub_align(input_local, input, REGISTER_BYTES);
+    asc_copy_gm2ub_align(output_local, output, REGISTER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
-
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<convert>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<convert>(output_local, input_local);
     asc_unlock(PIPE_V, MUTEX_ID);
-
     asc_lock(PIPE_MTE3, MUTEX_ID);
-    asc_copy_ub2gm_align(output, output_local, PADDED_BUFFER_BYTES);
+    asc_copy_ub2gm_align(output, output_local, REGISTER_BYTES);
     asc_unlock(PIPE_MTE3, MUTEX_ID);
     asc_sync();
+    asc_set_saturation_strategy(old_strategy);
 }
 } // namespace
+
 int main()
 {
-    constexpr uint8_t input_pattern[] = {0x05, 0x00, 0x00, 0x00};
-    constexpr uint8_t golden_pattern[] = {0x05, 0x00, 0x00, 0x00};
-    std::vector<uint8_t> input(PADDED_BUFFER_BYTES);
-    std::vector<uint8_t> output(PADDED_BUFFER_BYTES, 0xff);
-    std::vector<uint8_t> golden(PADDED_BUFFER_BYTES);
-    for (size_t i = 0; i < PADDED_BUFFER_BYTES; ++i) {
-        input[i] = input_pattern[i % sizeof(input_pattern)];
-        golden[i] = (i < TOTAL_LENGTH) ? golden_pattern[i % sizeof(golden_pattern)] : input[i];
+    std::vector<uint8_t> input(REGISTER_BYTES, 0);
+    std::vector<uint8_t> golden(REGISTER_BYTES, 0);
+    std::vector<uint8_t> output(REGISTER_BYTES, 0xa5);
+    for (size_t i = 0; i < REGISTER_BYTES / 4; ++i) {
+        const int64_t value = 0x11234 + i;
+        write_bits(input, 4 * i, static_cast<uint64_t>(value), 4);
+        write_bits(golden, 4 * i, static_cast<uint64_t>(value), 2);
     }
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t* input_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&input_device), PADDED_BUFFER_BYTES,
-        ACL_MEM_MALLOC_HUGE_FIRST);
     uint8_t* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), PADDED_BUFFER_BYTES,
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, input.size() * sizeof(uint8_t), input.data(), input.size() * sizeof(uint8_t),
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMalloc(reinterpret_cast<void**>(&input_device), REGISTER_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), REGISTER_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(input_device, REGISTER_BYTES, input.data(), REGISTER_BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(output_device, REGISTER_BYTES, output.data(), REGISTER_BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
     asc_uint322int16_kernel<<<1, 0>>>(output_device, input_device);
-    aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint8_t), output_device, output.size() * sizeof(uint8_t),
-        ACL_MEMCPY_DEVICE_TO_HOST);
-    output.resize(TOTAL_LENGTH);
-    golden.resize(TOTAL_LENGTH);
-    std::cout << "Conversion: vector_uint32_t -> vector_int16_t" << std::endl;
-    print_data("Input (raw bytes)", input);
-    print_data("Output (raw bytes)", output);
-    print_data("Golden (raw bytes)", golden);
-    const bool passed = compare_data(output, golden);
-    std::cout << (passed ? "[Success] asc_uint322int16/asc_uint322int16_sat/ASC_POSITION_EVEN passed."
-                          : "[Failed] asc_uint322int16/asc_uint322int16_sat/ASC_POSITION_EVEN failed.")
-              << std::endl;
+    const bool synchronized = aclrtSynchronizeDevice() == ACL_SUCCESS;
+    const bool copied = aclrtMemcpy(output.data(), REGISTER_BYTES, output_device, REGISTER_BYTES,
+        ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;
+    const bool passed = synchronized && copied && output == golden;
+    std::cout << (passed ? "[Success] asc_uint322int16 passed." : "[Failed] asc_uint322int16 failed.") << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

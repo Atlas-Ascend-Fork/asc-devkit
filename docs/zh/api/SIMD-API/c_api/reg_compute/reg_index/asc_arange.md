@@ -266,6 +266,20 @@ int main()
     aclrtFree(descending_device);
     aclrtResetDevice(0);
     aclFinalize();
-    return 0;
+    bool passed = true;
+    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) {
+        const int32_t expected_ascending = START_VALUE + static_cast<int32_t>(i);
+        // 递减顺序按每个寄存器独立生成，不是对整段137个元素反转。
+        const uint32_t block_start = (i / ELEMENTS_PER_REGISTER) * ELEMENTS_PER_REGISTER;
+        const int32_t expected_descending = START_VALUE + static_cast<int32_t>(
+            block_start + ELEMENTS_PER_REGISTER - 1 - i % ELEMENTS_PER_REGISTER);
+        if (ascending[i] != expected_ascending || descending[i] != expected_descending) {
+            std::cerr << "Mismatch at index " << i << std::endl;
+            passed = false;
+            break;
+        }
+    }
+    std::cout << (passed ? "[Success] arange passed." : "[Failed] arange failed.") << std::endl;
+    return passed ? 0 : 1;
 }
 ```

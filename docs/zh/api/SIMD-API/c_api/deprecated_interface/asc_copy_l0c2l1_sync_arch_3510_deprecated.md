@@ -168,29 +168,17 @@ PIPE_FIX
 ## 调用示例
 
 ```cpp
-// dst和src分别对应目的操作数的输出地址和源操作数的输入地址
-constexpr uint64_t total_length = 128 * 64;
-__cbuf__ int32_t dst[total_length];
-__cc__ int32_t src[total_length];
-// 其余入参均已默认数值传入
-uint16_t n_size = 64;
-uint16_t m_size = 128;
-uint32_t dst_stride = 2048;
-uint16_t src_stride = 128;
-uint8_t enable_clip_relu_pre = 0;
-uint8_t unit_flag_mode = 0;
-uint64_t quant_pre_mode = QuantMode_t::NoQuant;
-uint8_t relu_pre_mode = 0;
-bool enable_channel_split = false;
-bool enable_nz2nd = false;
-uint64_t quant_post = 0;  // 无效参数
-uint8_t relu_post = 0;  // 无效参数
-bool clip_relu_post = false;  // 无效参数
-uint8_t eltwise_op = 0;  // 无效参数
-uint8_t eltwise_antq_en = 0;  // 无效参数
-bool c0_pad_en = false;  // 无效参数
-asc_copy_l0c2l1_sync(
-    dst, src, n_size, m_size, dst_stride, src_stride, enable_clip_relu_pre, unit_flag_mode,
-    quant_pre_mode, relu_pre_mode, enable_channel_split, enable_nz2nd, quant_post, relu_post,
-    clip_relu_post, eltwise_op, eltwise_antq_en, c0_pad_en);
+__aicore__ inline void copy_quantized(__cbuf__ int4b_t* dst, __cc__ int32_t* src)
+{
+    constexpr uint16_t N_SIZE = 16;
+    constexpr uint16_t M_SIZE = 16;
+    // Scalar量化：缩放系数为1，偏移量为0；REQ4输出为有符号int4。
+    asc_set_l0c_copy_prequant(1.0f, 0, true);
+    asc_copy_l0c2l1_sync(
+        dst, src, N_SIZE, M_SIZE,
+        1024, 16, // dst_stride单位为int4元素；src_stride单位为64字节。
+        0, 0, 0, // l2_cache_mode、enable_clip_relu_pre、unit_flag_mode。
+        QuantMode_t::REQ4, 0, false, false,
+        0, 0, false, 0, false, false, false, false);
+}
 ```

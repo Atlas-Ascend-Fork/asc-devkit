@@ -140,8 +140,27 @@ PIPE_V
 ## 调用示例
 
 ```cpp
-__ubuf__ int8_t* src = (__ubuf__ int8_t*)asc_get_phy_buf_addr(0);
-addr_reg offset = asc_update_addr_reg_b8(16);
-vector_int8_t dst;
-asc_loadalign_unpack_v2(dst, src, offset);
+// 代码片段：由调用方分配UB空间，并在MTE2完成输入搬运后调用。
+__simd_vf__ inline void example_vf(__ubuf__ uint8_t* src, __ubuf__ uint8_t* output, uint16_t repeat_time)
+{
+    constexpr uint32_t INPUT_STEP_BYTES = 64;
+    constexpr uint32_t OUTPUT_STEP_BYTES = 256;
+    vector_bool mask = asc_create_mask_b8(PAT_ALL);
+    // 地址寄存器形式须在循环中使用，每轮实际读取地址均须32字节对齐。
+    for (uint16_t i = 0; i < repeat_time; ++i) {
+        addr_reg offset = asc_update_addr_reg_b8(INPUT_STEP_BYTES);
+        addr_reg output_offset = asc_update_addr_reg_b8(OUTPUT_STEP_BYTES);
+        vector_uint8_t dst;
+        asc_loadalign_unpack_v2(dst, src, offset);
+        // 每轮写入独立且32字节对齐的输出空间，避免覆盖其他轮次的结果。
+        asc_storealign(output, dst, output_offset, mask);
+    }
+}
+
+__aicore__ inline void example(__ubuf__ uint8_t* src, __ubuf__ uint8_t* output, uint16_t repeat_time)
+{
+    // UB地址在VF外准备，通过参数传入；寄存器指令只在VF内执行。
+    asc_vf_call<example_vf>(src, output, repeat_time);
+    // 调用方在MTE3搬出前须完成PIPE_V到PIPE_MTE3的同步。
+}
 ```

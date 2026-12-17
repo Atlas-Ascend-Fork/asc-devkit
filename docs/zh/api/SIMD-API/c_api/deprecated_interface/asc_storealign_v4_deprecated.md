@@ -93,9 +93,20 @@ PIPE_V
 ## 调用示例
 
 ```cpp
-__ubuf__ int32_t* dst_align32b = (__ubuf__ int32_t*)asc_get_phy_buf_addr(0);
-vector_int32_t src;
-int32_t offset = 64;
-vector_bool mask = asc_create_mask_b32(PAT_ALL);
-asc_storealign_pack_postupdate_v2(dst_align32b, src, offset, mask);
+// 代码片段：由调用方分配UB空间，并在MTE2完成输入搬运后调用。
+__simd_vf__ inline void example_vf(__ubuf__ int32_t* dst, __ubuf__ int32_t* input)
+{
+    vector_int32_t src;
+    asc_loadalign(src, input);
+    vector_bool mask = asc_create_mask_b32(PAT_ALL);
+    int32_t offset = 64; // 以int32_t元素为单位，存储后更新指针。
+    asc_storealign_pack_postupdate_v2(dst, src, offset, mask);
+}
+
+__aicore__ inline void example(__ubuf__ int32_t* dst, __ubuf__ int32_t* input)
+{
+    // UB地址在VF外准备，通过参数传入；寄存器指令只在VF内执行。
+    asc_vf_call<example_vf>(dst, input);
+    // 调用方在MTE3搬出前须完成PIPE_V到PIPE_MTE3的同步。
+}
 ```

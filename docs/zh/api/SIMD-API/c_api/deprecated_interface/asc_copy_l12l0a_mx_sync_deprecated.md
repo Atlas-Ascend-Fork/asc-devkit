@@ -148,7 +148,7 @@ PIPE_MTE1
 Ascend 950PR&950DT系列产品对应的NPU架构为`dav-3510`，编译运行命令如下：
 
 ```bash
-bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
+bisheng examples.asc -o main --npu-arch=dav-3510 -lm && ./main
 ```
 <!-- end id8 -->
 
@@ -287,7 +287,7 @@ int main()
     PrintRow("Golden row 0", golden);
     bool passed = true;
     for (uint32_t i = 0; i < output.size(); ++i) {
-        if (std::fabs(output[i] - golden[i]) > 1e-5f) {
+        if (!(std::fabs(output[i] - golden[i]) <= 1e-5f)) {
             passed = false;
             break;
         }

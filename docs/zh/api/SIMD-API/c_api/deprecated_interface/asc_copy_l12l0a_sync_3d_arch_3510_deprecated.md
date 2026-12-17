@@ -247,7 +247,7 @@ Feature Map属性描述、Pad属性描述与Repeat Mode设置寄存器，作为I
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
-bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
+bisheng examples.asc -o main --npu-arch=dav-3510 -lm && ./main
 ```
 <!-- end id8 -->
 
@@ -441,7 +441,7 @@ int main()
     for (size_t i = 0; i < output.size(); ++i) {
         const float diff = std::fabs(static_cast<float>(output[i]) - static_cast<float>(golden[i]));
         max_diff = diff > max_diff ? diff : max_diff;
-        mismatch_count += diff > 1e-3f;
+        mismatch_count += !(diff <= 1e-3f);
     }
     std::cout << "Example 1: max diff=" << max_diff
               << ", mismatches=" << mismatch_count << '/' << output.size() << std::endl;

@@ -261,7 +261,7 @@ PIPE_M
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
-bisheng example.asc -o main --npu-arch=dav-3510 && ./main
+bisheng example.asc -o main --npu-arch=dav-3510 -lm && ./main
 ```
 <!-- end id8 -->
 
@@ -404,7 +404,7 @@ int main()
     std::cout << "Scale exponent bytes: " << +scale_a[0] << ' ' << +scale_b[0] << std::endl;
     bool passed = true;
     for (uint32_t i = 0; i < output.size(); ++i) {
-        if (std::fabs(output[i] - golden[i]) >= 0.01f) {
+        if (!(std::fabs(output[i] - golden[i]) < 0.01f)) {
             passed = false;
             break;
         }

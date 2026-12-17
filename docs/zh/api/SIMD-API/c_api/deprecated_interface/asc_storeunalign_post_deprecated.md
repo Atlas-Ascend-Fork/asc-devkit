@@ -121,13 +121,32 @@ PIPE_V
 
 ## 调用示例
 
-- 不指定偏移量
-
-    ```cpp
-    // dst地址为8，非32B对齐。范围为[8:520]。
-    __ubuf__ uint32_t* dst = (__ubuf__ uint32_t*)asc_get_phy_buf_addr(8);
-    vector_store_unalign ureg;
+```cpp
+// 代码片段：由调用方分配UB空间，并在MTE2完成输入搬运后调用。
+__simd_vf__ inline void example_vf(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* input, uint16_t repeat_time)
+{
+    constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
+    constexpr uint32_t SELECTED_ELEMENTS = 63;
     vector_uint32_t src;
-    asc_storeunalign_postupdate(dst, ureg, src);
+    vector_uint32_t squeezed;
+    uint32_t remaining_elements = SELECTED_ELEMENTS;
+    // 每轮使用同一63元素掩码；生成掩码会更新remaining_elements。
+    vector_bool mask = asc_update_mask_b32(remaining_elements);
+    vector_store_unalign ureg;
+    asc_clear_ar_spr();
+    // 在运行期循环内生成筛选状态并消费该状态，目的基址保持不变。
+    for (uint16_t i = 0; i < repeat_time; ++i) {
+        asc_loadalign(src, input + i * ELEMENTS_PER_REGISTER);
+        asc_squeeze_with_status(squeezed, src, mask);
+        asc_storeunalign_postupdate(dst, ureg, squeezed);
+    }
     asc_storeunalign_post(dst, ureg);
-    ```
+}
+
+__aicore__ inline void example(__ubuf__ uint32_t* output_base, __ubuf__ uint32_t* input, uint16_t repeat_time)
+{
+    // UB地址在VF外准备，通过参数传入；寄存器指令只在VF内执行。
+    asc_vf_call<example_vf>(output_base, input, repeat_time);
+    // 调用方在MTE3搬出前须完成PIPE_V到PIPE_MTE3的同步。
+}
+```
