@@ -34,15 +34,6 @@ namespace {
     } while (0)
 } // namespace
 
-void AicpuKfcUtils::PrintKFCTask(const KFCTask& task)
-{
-    HCCL_INFO("KFCTask.inputA Addr %lu", task.inputA);
-    HCCL_INFO("KFCTask.outputC Addr %lu", task.outputC);
-    HCCL_INFO("KFCTask.commOut Addr %lu", task.commOut);
-    HCCL_INFO("KFCTask.context Addr %lu", task.context);
-    HCCL_INFO("KFCTask.workSpace Addr %lu", task.workSpace);
-}
-
 void AicpuKfcUtils::PrintTilingData(const HcclKFCTilingData& tilingData, bool errorFlag)
 {
     const s32 logLevel = (errorFlag ? DLOG_ERROR : DLOG_INFO);
@@ -256,20 +247,6 @@ void AicpuKfcUtils::PrintApiBuffer(const void* const buffer, uint64_t totalSize,
     }
 }
 
-void AicpuKfcUtils::PrintApiBufferByMsgPos(const HcclMsg& msg, uint32_t msgPos)
-{
-    u64 dataSize;
-    if (msg.addMsg.v0Msg.version != HcclTilingVersion::DEPRECATED_TILING_VERSION) {
-        dataSize = msg.dataCnt * DataUnitSize(static_cast<HcclDataType>(msg.addMsg.v1Msg.hcclDataType));
-    } else {
-        dataSize = msg.dataCnt * DataUnitSize(static_cast<HcclDataType>(msg.addMsg.v0Msg.hcclDataType));
-    }
-    AicpuKfcUtils::PrintApiBuffer(
-        reinterpret_cast<const void*>(msg.sendBuffer), dataSize, "sendBuffer after comm " + std::to_string(msgPos));
-    AicpuKfcUtils::PrintApiBuffer(
-        reinterpret_cast<const void*>(msg.recvBuffer), dataSize, "recvBuffer after comm " + std::to_string(msgPos));
-}
-
 uint64_t AicpuKfcUtils::GenXor(HcclMsgExt* msg, u32 rankSize)
 {
     if (UNLIKELY(rankSize > HCCL_MAX_RANK_NUM_V2)) {
@@ -347,36 +324,6 @@ void AicpuKfcUtils::PrintBuffer(AicpuComContext* ctx, const AivAicpuOpParam& msg
     PrintBuffer(reinterpret_cast<void*>(msgAddr.recvBuffer), msgAddr.count * ctx->unitSize, "after copy, recv buffer");
 }
 
-int AicpuKfcUtils::GetSendCnt(AicpuComContext* ctx)
-{
-    if (ctx == nullptr) {
-        return 0;
-    }
-    return static_cast<int>((reinterpret_cast<AivAicpuOpParam*>(ctx->workSpaceAddr + ctx->notifyOff))->sendCnt);
-}
-
-int AicpuKfcUtils::GetRecvCnt(AicpuComContext* ctx)
-{
-    if (ctx == nullptr) {
-        return 0;
-    }
-    return static_cast<int>(
-        (reinterpret_cast<AivAicpuOpParam*>(
-             ctx->workSpaceAddr + ctx->notifyOff + ctx->notifyBeginCnt * sizeof(uint8_t) * AC_SQE_SIZE))
-            ->rcvCnt);
-}
-
-bool AicpuKfcUtils::IsDebugModeEquals(const AicpuComContext& ctx, const uint8_t Mode) { return ctx.debugMode == Mode; }
-
-bool AicpuKfcUtils::NeedRecordTimeTaken(const AicpuComContext& ctx)
-{
-#ifdef MC2_SERVER_ONLY
-    return IsDebugModeEquals(ctx, MC2_DEBUG_TIME_TAKEN);
-#else
-    return IsDebugModeEquals(ctx, MC2_DEBUG_TIME_TAKEN) || dfx::ProfilingManager::GetProfL1State();
-#endif
-}
-
 void AicpuKfcUtils::PrintApiStats(HcclMsgArea* hcclMsgArea, const s32 logLevel)
 {
     const auto& apiStats = hcclMsgArea->apiStats;
@@ -448,43 +395,6 @@ void AicpuKfcUtils::PrintAllHcclMsgArea(HcclMsgArea* hcclMsgArea, u32 rankSize, 
     PrintApiStats(hcclMsgArea, logLevel);
 
     HCCL_LOG_BY_LEVEL(logLevel, "********* msgArea %p end print **********", hcclMsgArea);
-}
-
-void AicpuKfcUtils::PrintAllHcclMsgAreaForMulti(HcclMsgArea* hcclMsgArea, bool errorFlag)
-{
-    const s32 logLevel = (errorFlag ? DLOG_ERROR : HCCL_DLOG_DEFAULT);
-    HCCL_LOG_BY_LEVEL(logLevel, "********* msgArea %p start print **********", hcclMsgArea);
-    if (hcclMsgArea == nullptr) {
-        return;
-    }
-    const MultiQueueMsg& msg = hcclMsgArea->commMsg.multiMsg;
-    for (u32 i = 0U; i < MAX_QUE_NUM; ++i) {
-        for (u32 j = 0; j < HCCL_MSG_CNT; ++j) {
-            HcclCMDType type = static_cast<HcclCMDType>(msg.sendMsgs[i][j].commType.msgType);
-            if (type == HcclCMDType::HCCL_CMD_INVALID || type >= HcclCMDType::HCCL_CMD_MAX) {
-                continue;
-            }
-            HCCL_LOG_BY_LEVEL(
-                logLevel, "[AICPU_ORDER_DFX][Msg] SendMsg[%u/%u]: %s", i, j,
-                GetMsgSimpleStr(msg.sendMsgs[i][j]).c_str());
-        }
-    }
-    HCCL_LOG_BY_LEVEL(logLevel, "********* msgArea %p end print **********", hcclMsgArea);
-}
-
-HcclResult AicpuKfcUtils::TraceProfSubmit()
-{
-#ifdef MC2_SERVER_ONLY
-    return HCCL_SUCCESS;
-#else
-    if (dfx::ProfilingManager::GetProfL1State()) {
-        const HcclResult profRet = dfx::AicpuProfilingManager::ReportTaskInfo();
-        CHK_PRT_RET(
-            profRet != HCCL_SUCCESS, HCCL_ERROR("Report prof task info failed, ret[%d].", static_cast<int>(profRet)),
-            HCCL_E_INTERNAL);
-    }
-    return HCCL_SUCCESS;
-#endif
 }
 
 void AicpuKfcUtils::PrintHcclCommParamDesc(const CommKfcParamDesc& desc)

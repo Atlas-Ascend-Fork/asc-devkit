@@ -39,9 +39,6 @@ struct ServerExecCtx {
     std::string commName;
     std::vector<uint8_t> baseOpParam;
     ServerExecResourceType resourceType{ServerExecResourceType::LEGACY};
-    hccl::HcclCommAicpu* commAicpu{nullptr};
-    HcclDispatcher dispatcher{nullptr};
-    hccl::Stream* mainStream{nullptr};
     ThreadHandle mainThread{0};
     mc2_open::OpenResCtxHolder resCtxHolder{};
     std::shared_ptr<mc2_ops_hccl::Mc2BinaryCacheDomain> replayDomain;
@@ -98,11 +95,8 @@ private:
     bool IsTimeout() const { return GetCurCpuTimestamp() - lastMsgTimestamp_ >= timeout_ * KFC_NSEC_PER_SEC; }
     void SetMsgPosByHandle(HcclHandle handle, u32 msgPos) { handleIdToMsgPos_[handle] = msgPos; }
     void SetRepeatByHandle(HcclHandle handle, u32 repeat) { handleIdToRepeat_[handle] = repeat; }
-    // 挂起命中时落中止诊断日志，仅 server 内部使用。
-    void AbortCurrentMessage(HcclHandle handle, u32 msgPos, u32 repeatIdx, const char* stage);
 
 private:
-    std::unordered_map<uintptr_t, void*> ctxToOpHandle_{};
     std::unordered_map<HcclHandle, u32> handleIdToMsgPos_{};
     std::unordered_map<HcclHandle, u32> handleIdToRepeat_{};
     std::vector<ServerExecCtx> execCtxList_{};

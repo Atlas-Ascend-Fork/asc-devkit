@@ -80,15 +80,14 @@ set(CCU_INCLUDE_LIST
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/selector
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu
-    ${HCCL_CC_SRC_DIR}/aicpu_kfc/legacy/common/types
-    ${HCCL_CC_SRC_DIR}/aicpu_kfc/legacy/common/utils
 
     ${HCCL_ST_PROXY_DIR}
     ${HCCL_ST_PROXY_DIR}/communicator
     ${HCCL_ST_PROXY_DIR}/topo_model
     ${CMAKE_CURRENT_SOURCE_DIR}/stub/sim_world
     ${CMAKE_CURRENT_SOURCE_DIR}/stub/common/utils
-    ${HCCL_CC_SRC_DIR}/aicpu_kfc/legacy/common/exception
+    ${CMAKE_CURRENT_SOURCE_DIR}/stub/common/exception
+    ${CMAKE_CURRENT_SOURCE_DIR}/stub/common/types
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
