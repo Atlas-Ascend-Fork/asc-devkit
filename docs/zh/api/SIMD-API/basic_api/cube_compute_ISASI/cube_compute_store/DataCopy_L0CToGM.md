@@ -247,7 +247,7 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
     #endif
     #include "kernel_operator.h"
     #include "../../instrs/common_utils/register_utils.h"
-    template <typename dst_T, typename fmap_T, typename weight_T, typename dstCO1_T> class KernelCubeDataCopy{
+    template <typename DstType, typename FmapType, typename WeightType, typename DstCO1Type> class KernelCubeDataCopy{
     public:
         __aicore__ inline KernelCubeDataCopy(uint16_t CoutIn, uint8_t dilationHIn, uint8_t dilationWIn, QuantMode_t deqModeIn)
         {
@@ -255,7 +255,7 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
             Cout = CoutIn;
             dilationH = dilationHIn;
             dilationW = dilationWIn;
-            C0 = 32 / sizeof(fmap_T);
+            C0 = 32 / sizeof(FmapType);
             C1 = channelSize / C0;
             coutBlocks = (Cout + 16 - 1) / 16;
             ho = H - dilationH * (Kh - 1);
@@ -278,20 +278,20 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
         }
         __aicore__ inline void Init(__gm__ uint8_t* fmGm, __gm__ uint8_t* weGm, __gm__ uint8_t* biasGm, __gm__ uint8_t* deqGm, __gm__ uint8_t* eleWiseGm, __gm__ uint8_t* dstGm)
         {
-            fmGlobal.SetGlobalBuffer((__gm__ fmap_T*)fmGm);
-            weGlobal.SetGlobalBuffer((__gm__ weight_T*)weGm);
-            biasGlobal.SetGlobalBuffer((__gm__ dstCO1_T*)biasGm);
+            fmGlobal.SetGlobalBuffer((__gm__ FmapType*)fmGm);
+            weGlobal.SetGlobalBuffer((__gm__ WeightType*)weGm);
+            biasGlobal.SetGlobalBuffer((__gm__ DstCO1Type*)biasGm);
             deqGlobal.SetGlobalBuffer((__gm__ uint64_t*)deqGm);
-            dstGlobal.SetGlobalBuffer((__gm__ dst_T*)dstGm);
+            dstGlobal.SetGlobalBuffer((__gm__ DstType*)dstGm);
             eleWiseGlobal.SetGlobalBuffer((__gm__ half*)eleWiseGm);
-            pipe.InitBuffer(inQueueFmA1, 1, featureMapA1Size * sizeof(fmap_T));
-            pipe.InitBuffer(inQueueFmA2, 1, featureMapA2Size * sizeof(fmap_T));
-            pipe.InitBuffer(inQueueWeB1, 1, weightA1Size * sizeof(weight_T));
-            pipe.InitBuffer(inQueueWeB2, 1, weightB2Size * sizeof(weight_T));
-            pipe.InitBuffer(inQueueBiasA1, 1, biasSize * sizeof(dstCO1_T));
+            pipe.InitBuffer(inQueueFmA1, 1, featureMapA1Size * sizeof(FmapType));
+            pipe.InitBuffer(inQueueFmA2, 1, featureMapA2Size * sizeof(FmapType));
+            pipe.InitBuffer(inQueueWeB1, 1, weightA1Size * sizeof(WeightType));
+            pipe.InitBuffer(inQueueWeB2, 1, weightB2Size * sizeof(WeightType));
+            pipe.InitBuffer(inQueueBiasA1, 1, biasSize * sizeof(DstCO1Type));
             pipe.InitBuffer(inQueueDeqA1, 1, dstCO1Size * sizeof(uint64_t));
             pipe.InitBuffer(inQueueDeqFB, 1, dstCO1Size * sizeof(uint64_t));
-            pipe.InitBuffer(outQueueCO1, 1, dstCO1Size * sizeof(dstCO1_T));
+            pipe.InitBuffer(outQueueCO1, 1, dstCO1Size * sizeof(DstCO1Type));
             pipe.InitBuffer(inQueueC1, 1, dstSize * sizeof(half));
         }
         __aicore__ inline void Process()
@@ -304,48 +304,48 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
     private:
         __aicore__ inline void CopyIn()
         {
-            AscendC::LocalTensor<fmap_T> featureMapA1 = inQueueFmA1.AllocTensor<fmap_T>();
-            AscendC::LocalTensor<weight_T> weightB1 = inQueueWeB1.AllocTensor<weight_T>();
-            AscendC::LocalTensor<dstCO1_T> biasA1 = inQueueBiasA1.AllocTensor<dstCO1_T>();
-            AscendC::DataCopy(featureMapA1, fmGlobal, { 1, static_cast<uint16_t>(featureMapA1Size * sizeof(fmap_T) / 32), 0, 0 });
-            AscendC::DataCopy(weightB1, weGlobal, { 1, static_cast<uint16_t>(weightA1Size * sizeof(weight_T) / 32), 0, 0 });
-            AscendC::DataCopy(biasA1, biasGlobal, { 1, static_cast<uint16_t>(biasSize * sizeof(dstCO1_T) / 32), 0, 0 });
+            AscendC::LocalTensor<FmapType> featureMapA1 = inQueueFmA1.AllocTensor<FmapType>();
+            AscendC::LocalTensor<WeightType> weightB1 = inQueueWeB1.AllocTensor<WeightType>();
+            AscendC::LocalTensor<DstCO1Type> biasA1 = inQueueBiasA1.AllocTensor<DstCO1Type>();
+            AscendC::DataCopy(featureMapA1, fmGlobal, { 1, static_cast<uint16_t>(featureMapA1Size * sizeof(FmapType) / 32), 0, 0 });
+            AscendC::DataCopy(weightB1, weGlobal, { 1, static_cast<uint16_t>(weightA1Size * sizeof(WeightType) / 32), 0, 0 });
+            AscendC::DataCopy(biasA1, biasGlobal, { 1, static_cast<uint16_t>(biasSize * sizeof(DstCO1Type) / 32), 0, 0 });
             inQueueFmA1.EnQue(featureMapA1);
             inQueueWeB1.EnQue(weightB1);
             inQueueBiasA1.EnQue(biasA1);
         }
         __aicore__ inline void Split()
         {
-            AscendC::LocalTensor<fmap_T> featureMapA1 = inQueueFmA1.DeQue<fmap_T>();
-            AscendC::LocalTensor<weight_T> weightB1 = inQueueWeB1.DeQue<weight_T>();
-            AscendC::LocalTensor<fmap_T> featureMapA2 = inQueueFmA2.AllocTensor<fmap_T>();
-            AscendC::LocalTensor<weight_T> weightB2 = inQueueWeB2.AllocTensor<weight_T>();
+            AscendC::LocalTensor<FmapType> featureMapA1 = inQueueFmA1.DeQue<FmapType>();
+            AscendC::LocalTensor<WeightType> weightB1 = inQueueWeB1.DeQue<WeightType>();
+            AscendC::LocalTensor<FmapType> featureMapA2 = inQueueFmA2.AllocTensor<FmapType>();
+            AscendC::LocalTensor<WeightType> weightB2 = inQueueWeB2.AllocTensor<WeightType>();
             uint8_t padList[] = {0, 0, 0, 0};
             // load3dv2
             AscendC::LoadData(featureMapA2, featureMapA1, { padList, H, W, channelSize, k, howoRound, 0, 0, 1, 1, Kw, Kh, dilationW, dilationH, false, false, 0 });
             // load2d
             AscendC::LoadData(weightB2, weightB1, { 0, weRepeat, 1, 0, 0, false, 0 });
-            inQueueFmA2.EnQue<fmap_T>(featureMapA2);
-            inQueueWeB2.EnQue<weight_T>(weightB2);
+            inQueueFmA2.EnQue<FmapType>(featureMapA2);
+            inQueueWeB2.EnQue<WeightType>(weightB2);
             inQueueFmA1.FreeTensor(featureMapA1);
             inQueueWeB1.FreeTensor(weightB1);
         }
         __aicore__ inline void Compute()
         {
-            AscendC::LocalTensor<fmap_T> featureMapA2 = inQueueFmA2.DeQue<fmap_T>();
-            AscendC::LocalTensor<weight_T> weightB2 = inQueueWeB2.DeQue<weight_T>();
-            AscendC::LocalTensor<dstCO1_T> dstCO1 = outQueueCO1.AllocTensor<dstCO1_T>();
-            AscendC::LocalTensor<dstCO1_T> biasA1 = inQueueBiasA1.DeQue<dstCO1_T>();
+            AscendC::LocalTensor<FmapType> featureMapA2 = inQueueFmA2.DeQue<FmapType>();
+            AscendC::LocalTensor<WeightType> weightB2 = inQueueWeB2.DeQue<WeightType>();
+            AscendC::LocalTensor<DstCO1Type> dstCO1 = outQueueCO1.AllocTensor<DstCO1Type>();
+            AscendC::LocalTensor<DstCO1Type> biasA1 = inQueueBiasA1.DeQue<DstCO1Type>();
             // C = A * B + bias
             // m：左矩阵Height，k：左矩阵Width，n：右矩阵Width
             AscendC::Mmad(dstCO1, featureMapA2, weightB2, biasA1, { m, n, k, true, 0, false, false, false });
-            outQueueCO1.EnQue<dstCO1_T>(dstCO1);
+            outQueueCO1.EnQue<DstCO1Type>(dstCO1);
             inQueueFmA2.FreeTensor(featureMapA2);
             inQueueWeB2.FreeTensor(weightB2);
         }
         __aicore__ inline void CopyOut()
         {
-            AscendC::LocalTensor<dstCO1_T> dstCO1 = outQueueCO1.DeQue<dstCO1_T>();
+            AscendC::LocalTensor<DstCO1Type> dstCO1 = outQueueCO1.DeQue<DstCO1Type>();
             // 开启DEQF16量化，量化参数设置为0.5
             float tmp = (float)0.5;
             // 将float的tmp转换成uint64_t的deqScalar
@@ -357,7 +357,7 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
             // srcStride必须为16的倍数
             uint16_t srcStride = (m + 16 - 1) / 16 * 16;
             // nz2nd不开启时，dstStride为burst头到头的距离，且为32字节对齐
-            uint32_t dstStride = m * sizeof(dst_T) * 16 / 32;
+            uint32_t dstStride = m * sizeof(DstType) * 16 / 32;
             if (nz2ndEn) {
                 // nd矩阵的数量为1，src_nd_stride与dst_nd_stride填1
                 AscendC::SetFixpipeNz2ndFlag(1, 1, 1);
@@ -426,11 +426,11 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
         AscendC::TQue<AscendC::TPosition::CO1, 1> outQueueCO1;
         // element-wise tensor
         AscendC::TQue<AscendC::TPosition::C1, 1> inQueueC1;
-        AscendC::GlobalTensor<fmap_T> fmGlobal;
-        AscendC::GlobalTensor<weight_T> weGlobal;
-        AscendC::GlobalTensor<dst_T> dstGlobal;
+        AscendC::GlobalTensor<FmapType> fmGlobal;
+        AscendC::GlobalTensor<WeightType> weGlobal;
+        AscendC::GlobalTensor<DstType> dstGlobal;
         AscendC::GlobalTensor<uint64_t> deqGlobal;
-        AscendC::GlobalTensor<dstCO1_T> biasGlobal;
+        AscendC::GlobalTensor<DstCO1Type> biasGlobal;
         AscendC::GlobalTensor<half> eleWiseGlobal;
         uint16_t channelSize = 32;
         uint16_t H = 4, W = 4;
@@ -444,14 +444,14 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
         uint8_t fmRepeat, weRepeat;
         QuantMode_t deqMode = QuantMode_t::NoQuant;
     };
-    #define KERNEL_CUBE_DATACOPY(dst_type, fmap_type, weight_type, dstCO1_type, CoutIn, dilationHIn, dilationWIn, deqModeIn)  \
-        extern "C" __global__ __aicore__ void cube_datacopy_kernel_##fmap_type(__gm__ uint8_t* fmGm, __gm__ uint8_t* weGm,    \
+    #define KERNEL_CUBE_DATACOPY(DstTypeype, FmapTypeype, WeightTypeype, DstCO1Typeype, CoutIn, dilationHIn, dilationWIn, deqModeIn)  \
+        extern "C" __global__ __aicore__ void cube_datacopy_kernel_##FmapTypeype(__gm__ uint8_t* fmGm, __gm__ uint8_t* weGm,    \
             __gm__ uint8_t* biasGm, __gm__ uint8_t* deqGm, __gm__ uint8_t* eleWiseGm, __gm__ uint8_t* dstGm)                                             \
         {                                                                                                                     \
             if (g_coreType == AscendC::AIV) {                                                                                 \
                 return;                                                                                                       \
             }                                                                                                                 \
-            KernelCubeDataCopy<dst_type, fmap_type, weight_type, dstCO1_type> op(CoutIn, dilationHIn, dilationWIn,            \
+            KernelCubeDataCopy<DstTypeype, FmapTypeype, WeightTypeype, DstCO1Typeype> op(CoutIn, dilationHIn, dilationWIn,            \
                 deqModeIn);                                                                                                   \
             op.Init(fmGm, weGm, biasGm, deqGm, eleWiseGm, dstGm);                                                                        \
             op.Process();                                                                                                     \
