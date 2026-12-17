@@ -49,11 +49,11 @@ inline float acoshf(float x)
 
 输入数据的双曲反余弦值。
 
--   当x为inf时，返回值为inf。
--   当x为-inf时，返回值为nan。
--   当x为nan时，返回值为nan。
--   当x为1时，返回值为0。
--   当x<1时，返回值为nan。
+- 当x为inf时，返回值为inf。
+- 当x为-inf时，返回值为nan。
+- 当x为nan时，返回值为nan。
+- 当x为1时，返回值为0。
+- 当x<1时，返回值为nan。
 
 ## 约束说明
 

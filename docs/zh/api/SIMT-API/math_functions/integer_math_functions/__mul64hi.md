@@ -56,7 +56,7 @@ long long __mul64hi(long long x, long long y)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -68,7 +68,7 @@ long long __mul64hi(long long x, long long y)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"

@@ -49,9 +49,9 @@ inline float normcdff(float x)
 
 输入数据的标准正态分布的累积分布函数值。
 
--   当x为-inf，返回值为0。
--   当x为inf，返回值为1。
--   当x为nan，返回值为nan。
+- 当x为-inf，返回值为0。
+- 当x为inf，返回值为1。
+- 当x为nan，返回值为nan。
 
 ## 约束说明
 

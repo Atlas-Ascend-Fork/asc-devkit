@@ -57,7 +57,7 @@ inline int32_t asc_all(int32_t predicate)
 
 以下样例比较两组输入数据，并由Lane 0写出当前Warp负责的数据是否全部相等。
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -79,7 +79,7 @@ inline int32_t asc_all(int32_t predicate)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"

@@ -97,7 +97,7 @@ Warp内指定线程的var值。
 
 以下示例包含两类用法：示例1使用asc\_shfl\_xor获取Warp分组内当前线程Lane ID与lane\_mask异或后对应线程的输入值；示例2使用asc\_shfl\_xor在每个Warp内进行归约求和。
 
--   示例1：
+- 示例1：
 
     SIMT编程场景：
 
@@ -132,7 +132,7 @@ Warp内指定线程的var值。
     }
     ```
 
--   示例2：
+- 示例2：
 
     SIMT编程场景：
 

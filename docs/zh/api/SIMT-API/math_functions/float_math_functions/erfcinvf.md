@@ -47,10 +47,10 @@ inline float erfcinvf(float x)
 
 ## 返回值说明
 
--   当x为0时，返回值为inf。
--   当x为nan时，返回值为nan。
--   当x为2时，返回值为-inf。
--   当x∉\[0,2\]时，返回nan。
+- 当x为0时，返回值为inf。
+- 当x为nan时，返回值为nan。
+- 当x为2时，返回值为-inf。
+- 当x∉\[0,2\]时，返回nan。
 
 ## 约束说明
 

@@ -49,9 +49,9 @@ inline float tanhf(float x)
 
 输入数据的双曲正切值。
 
--   当x为inf时，返回值为1.0。
--   当x为-inf时，返回值为-1.0。
--   当x为nan时，返回值为nan。
+- 当x为inf时，返回值为1.0。
+- 当x为-inf时，返回值为-1.0。
+- 当x为nan时，返回值为nan。
 
 ## 约束说明
 

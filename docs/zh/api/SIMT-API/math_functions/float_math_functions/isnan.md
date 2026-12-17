@@ -45,8 +45,8 @@ inline bool isnan(float x)
 
 ## 返回值说明
 
--   false：输入非nan。
--   true：输入为nan。
+- false：输入非nan。
+- true：输入为nan。
 
 ## 约束说明
 

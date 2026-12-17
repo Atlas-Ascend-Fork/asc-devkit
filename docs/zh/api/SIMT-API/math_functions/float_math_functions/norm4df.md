@@ -52,9 +52,9 @@ inline float norm4df(float a, float b, float c, float d)
 
 a^2 + b^2 + c^2 + d^2的平方根。
 
--   若a^2 + b^2 + c^2 + d^2的平方根超出float最大范围，返回值为inf。
--   若a, b, c, d任意一个或多个为±inf，返回值为inf。
--   若a, b, c, d任意一个或多个为nan同时不是±inf，返回值为nan。
+- 若a^2 + b^2 + c^2 + d^2的平方根超出float最大范围，返回值为inf。
+- 若a, b, c, d任意一个或多个为±inf，返回值为inf。
+- 若a, b, c, d任意一个或多个为nan同时不是±inf，返回值为nan。
 
 ## 约束说明
 

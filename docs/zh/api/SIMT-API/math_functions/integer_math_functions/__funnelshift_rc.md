@@ -55,7 +55,7 @@ inline unsigned int __funnelshift_rc(unsigned int lo, unsigned int hi, unsigned 
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/math_functions.h"
@@ -68,7 +68,7 @@ inline unsigned int __funnelshift_rc(unsigned int lo, unsigned int hi, unsigned 
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/math_functions.h"

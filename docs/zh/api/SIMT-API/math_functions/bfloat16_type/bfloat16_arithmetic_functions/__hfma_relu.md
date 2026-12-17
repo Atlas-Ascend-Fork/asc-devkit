@@ -49,13 +49,13 @@ bfloat16_t __hfma_relu(const bfloat16_t x, const bfloat16_t y, const bfloat16_t 
 
 x \* y + z的值。本接口不受全局饱和模式影响，特殊值如下：
 
--   x为±inf，y为±0，返回nan。
--   x为±0，y为±inf，返回nan。
--   x\*y为+inf，z为-inf，返回nan。
--   x\*y为-inf，z为+inf，返回nan。
--   x\*y+z超出对应类型范围的最大值，返回+inf。
--   x\*y+z小于对应类型范围的最小值，返回0。
--   x、y、z任意一个为nan，返回nan。
+- x为±inf，y为±0，返回nan。
+- x为±0，y为±inf，返回nan。
+- x\*y为+inf，z为-inf，返回nan。
+- x\*y为-inf，z为+inf，返回nan。
+- x\*y+z超出对应类型范围的最大值，返回+inf。
+- x\*y+z小于对应类型范围的最小值，返回0。
+- x、y、z任意一个为nan，返回nan。
 
 ## 约束说明
 
@@ -63,7 +63,7 @@ x \* y + z的值。本接口不受全局饱和模式影响，特殊值如下：
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -75,7 +75,7 @@ x \* y + z的值。本接口不受全局饱和模式影响，特殊值如下：
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"

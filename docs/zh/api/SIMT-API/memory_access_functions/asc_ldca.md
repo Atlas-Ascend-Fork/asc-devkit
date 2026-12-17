@@ -215,7 +215,7 @@ inline half2 asc_ldca(half2* address)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -231,7 +231,7 @@ inline half2 asc_ldca(half2* address)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     SIMD与SIMT混合编程场景，需要显式使用地址空间限定符表示地址空间：`__gm__`表示Global Memory内存空间。
 

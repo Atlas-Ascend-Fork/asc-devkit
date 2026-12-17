@@ -61,7 +61,7 @@ inline half __half2half_ru(const half x)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -73,7 +73,7 @@ inline half __half2half_ru(const half x)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"

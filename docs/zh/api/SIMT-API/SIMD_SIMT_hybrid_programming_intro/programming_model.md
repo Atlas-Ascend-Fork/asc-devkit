@@ -20,22 +20,22 @@ SIMT编程模型采用分层的抽象线程组织结构，示意图如下所示�
 
 Thread Block是Grid的组成单元，由若干线程组成（最大2048个线程）。使用内置变量[blockDim](extended_syntax/builtin_variables.md#blockdim)来表示一个Thread Block启用的线程数量。在SIMD与SIMT混合编程场景中，Thread Block有以下特点：
 
--   使用[asc\_vf\_call](extended_syntax/kernel_function_config.md#asc_vf_call调用)调用SIMT VF时，需显式指定Thread Block的维度信息；
--   同一Thread Block内的线程可以访问共享内存，即Unified Buffer（UB），以实现数据交互；Thread Block内的线程可通过同步机制实现协作；
--   在SIMT函数定义时可使用[\_\_launch\_bounds\_\_\(\)](extended_syntax/kernel_function_config.md#__launch_bounds__n)配置最大线程数，用于编译期底层对寄存器资源进行预分配。
+- 使用[asc\_vf\_call](extended_syntax/kernel_function_config.md#asc_vf_call调用)调用SIMT VF时，需显式指定Thread Block的维度信息；
+- 同一Thread Block内的线程可以访问共享内存，即Unified Buffer（UB），以实现数据交互；Thread Block内的线程可通过同步机制实现协作；
+- 在SIMT函数定义时可使用[\_\_launch\_bounds\_\_\(\)](extended_syntax/kernel_function_config.md#__launch_bounds__n)配置最大线程数，用于编译期底层对寄存器资源进行预分配。
 
 **Grid（线程块网格）**
 
 Grid是SIMT线程层次结构的最顶层，由多个Thread Block组成。使用内置变量[gridDim](extended_syntax/builtin_variables.md#griddim)来表示Grid中启用的线程块数量。在SIMD与SIMT混合编程场景，Grid有以下特征：
 
--   Grid的维度配置由用户设置启动的AIV核数决定，核函数（Kernel）执行期间不可更改；
--   Grid中的所有线程块具有相同的尺寸和维度配置；
--   同一Grid中的线程块相互独立，按任意顺序执行；
+- Grid的维度配置由用户设置启动的AIV核数决定，核函数（Kernel）执行期间不可更改；
+- Grid中的所有线程块具有相同的尺寸和维度配置；
+- 同一Grid中的线程块相互独立，按任意顺序执行；
 
 限制说明如下：
 
--   Grid中线程块总数不能超过65535。
--   由于gridDim实际就是用户配置的启动AIV核数，当设置的核数超过物理核数时，头尾开销会增大，强烈建议启动的AIV核数小于物理核数。
+- Grid中线程块总数不能超过65535。
+- 由于gridDim实际就是用户配置的启动AIV核数，当设置的核数超过物理核数时，头尾开销会增大，强烈建议启动的AIV核数小于物理核数。
 
 **线程索引**
 
@@ -78,28 +78,28 @@ UB是同一线程块内所有线程均可访问的内存空间，位于每个AIV
 
 ### UB内存空间说明
 
-1.  静态内存：从内存的起始地址分配一段指定大小的内存空间，其大小在编译时确定，不可动态修改。
+1. 静态内存：从内存的起始地址分配一段指定大小的内存空间，其大小在编译时确定，不可动态修改。
 
     ```cpp
     // 静态内存通过数组分配，例如：
     __ubuf__ char static_buf[1024];
     ```
 
-2.  动态内存：位于静态内存之后，通过[<<<...\>\>\>](extended_syntax/kernel_function_config.md#调用)中参数dyn\_ub\_size指定大小的动态内存空间，可通过以下方式申请使用：
+2. 动态内存：位于静态内存之后，通过[<<<...\>\>\>](extended_syntax/kernel_function_config.md#调用)中参数dyn\_ub\_size指定大小的动态内存空间，可通过以下方式申请使用：
 
-    -   使用动态数组分配。
+   - 使用动态数组分配。
 
-        ```cpp
-        // 动态内存通过动态数组分配，例如：
-        extern __ubuf__ char dynamic_buf[];
-        ```
+       ```cpp
+       // 动态内存通过动态数组分配，例如：
+       extern __ubuf__ char dynamic_buf[];
+       ```
 
-    -   通过LocalMemAllocator的Alloc接口申请。
+   - 通过LocalMemAllocator的Alloc接口申请。
 
     由于申请动态内存时均从静态内存结束位置之后开始分配，如果同时使用可能会导致地址空间重叠，从而引发未定义行为，因此只能选择其中一种方法进行申请。
 
-3.  预留空间：系统预留空间，大小固定为8KB。
-4.  Data Cache：SIMT专有的Data Cache空间，UB内扣除静态内存、动态内存以及预留空间以后，剩余内存大小为Data Cache，Data Cache最小为32KB，剩余空间超过128KB时Data Cache大小固定为128KB，具体计算公式为：
+3. 预留空间：系统预留空间，大小固定为8KB。
+4. Data Cache：SIMT专有的Data Cache空间，UB内扣除静态内存、动态内存以及预留空间以后，剩余内存大小为Data Cache，Data Cache最小为32KB，剩余空间超过128KB时Data Cache大小固定为128KB，具体计算公式为：
 
     ```text
     Data Cache空间大小 = min(UB总大小（256KB） - 静态内存 - 动态内存 - 预留空间（8KB）, 128KB)

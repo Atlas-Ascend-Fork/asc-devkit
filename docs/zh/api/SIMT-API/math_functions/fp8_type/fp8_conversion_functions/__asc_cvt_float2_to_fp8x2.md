@@ -49,7 +49,7 @@ inline __asc_fp8x2_storage_t __asc_cvt_float2_to_fp8x2(const float2 x, const __a
 
 输入的两个分量遵循CAST\_RINT模式，根据指定的8位浮点数类型和指定的饱和模式，转换成的\_\_asc\_fp8x2\_storage\_t类型数据。本接口受全局饱和模式影响，特殊值如下：
 
--   fp8_interpretation参数为__ASC_E4M3时：
+- fp8_interpretation参数为__ASC_E4M3时：
 
     | 各分量输入 | 非饱和模式返回值 | 饱和模式返回值 |
     |---|---|---|
@@ -59,7 +59,7 @@ inline __asc_fp8x2_storage_t __asc_cvt_float2_to_fp8x2(const float2 x, const __a
     | 超出float8_e4m3_t范围的正值 | nan | 448 |
     | 超出float8_e4m3_t范围的负值 | nan | -448 |
 
--   fp8_interpretation的参数为__ASC_E5M2时：
+- fp8_interpretation的参数为__ASC_E5M2时：
 
     | 各分量输入 | 非饱和模式返回值 | 饱和模式返回值 |
     |---|---|---|
@@ -77,7 +77,7 @@ SIMT编程场景当前不支持使用该接口。
 
 ## 调用示例
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_fp8.h"

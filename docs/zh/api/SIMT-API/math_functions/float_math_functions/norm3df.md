@@ -51,11 +51,11 @@ inline float norm3df(float a, float b, float c)
 
 a^2 + b^2 + c^2的平方根。
 
--   当a^2 + b^2+ c^2 的平方根超出float最大范围，返回值为inf。
+- 当a^2 + b^2+ c^2 的平方根超出float最大范围，返回值为inf。
 
--   若a, b, c任意一个或多个为±inf，返回值为inf。
+- 若a, b, c任意一个或多个为±inf，返回值为inf。
 
--   若a, b, c任意一个或多个为nan同时不是±inf，返回值为nan。
+- 若a, b, c任意一个或多个为nan同时不是±inf，返回值为nan。
 
 ## 约束说明
 

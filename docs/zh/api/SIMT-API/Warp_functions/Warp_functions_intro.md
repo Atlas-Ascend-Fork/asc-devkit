@@ -59,8 +59,8 @@ float warp_max = asc_reduce_max(value);
 
 ## 使用建议
 
--   Warp函数只在当前Warp内生效，不能用于跨Warp或跨线程块的数据同步。
--   Warp函数面向活跃线程执行。若代码存在分支发散，需要确认参与计算的Lane集合符合预期。
--   Shfl类函数读取其他Lane的寄存器值时，应避免读取非活跃Lane的数据。
--   Reduce类函数适合Warp内小范围归约；跨Warp或跨线程块归约通常需要结合UB、同步机制或原子操作。
--   Warp函数不等价于内存栅栏。需要约束内存可见性或线程块内阶段同步时，请使用[同步与内存栅栏](../sync_and_memory_fence/sync_and_memory_fence.md)相关接口。
+- Warp函数只在当前Warp内生效，不能用于跨Warp或跨线程块的数据同步。
+- Warp函数面向活跃线程执行。若代码存在分支发散，需要确认参与计算的Lane集合符合预期。
+- Shfl类函数读取其他Lane的寄存器值时，应避免读取非活跃Lane的数据。
+- Reduce类函数适合Warp内小范围归约；跨Warp或跨线程块归约通常需要结合UB、同步机制或原子操作。
+- Warp函数不等价于内存栅栏。需要约束内存可见性或线程块内阶段同步时，请使用[同步与内存栅栏](../sync_and_memory_fence/sync_and_memory_fence.md)相关接口。

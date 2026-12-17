@@ -57,7 +57,7 @@ inline int32_t asc_uni(int32_t predicate)
 
 以下代码示例判断当前Warp内活跃线程的输入是否同为0或同不为0，并由Lane 0将判断结果写入GM。
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -79,7 +79,7 @@ inline int32_t asc_uni(int32_t predicate)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"

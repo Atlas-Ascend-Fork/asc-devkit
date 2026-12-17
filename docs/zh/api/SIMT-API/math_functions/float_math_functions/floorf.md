@@ -47,9 +47,9 @@ inline float floorf(float x)
 
 小于或等于输入数据的最大整数值。特别场景说明如下：
 
--   当x为nan时，返回值为nan。
--   当x为inf时，返回值为inf。
--   当x为-inf时，返回值为-inf。
+- 当x为nan时，返回值为nan。
+- 当x为inf时，返回值为inf。
+- 当x为-inf时，返回值为-inf。
 
 ## 约束说明
 

@@ -50,9 +50,9 @@ inline float hypotf(float x, float y)
 
 x^2 + y^2的平方根。
 
--   若x^2 + y^2的平方根超出float最大范围，返回值为inf。
--   若x，y任意一个为±inf，返回值为inf。
--   若x，y任意一个为nan，另外不为±inf，返回值为nan。
+- 若x^2 + y^2的平方根超出float最大范围，返回值为inf。
+- 若x，y任意一个为±inf，返回值为inf。
+- 若x，y任意一个为nan，另外不为±inf，返回值为nan。
 
 ## 约束说明
 

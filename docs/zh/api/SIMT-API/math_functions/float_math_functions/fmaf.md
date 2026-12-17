@@ -51,13 +51,13 @@ inline float fmaf(float x, float y, float z)
 
 x \* y + z的值。
 
--   x为±inf，y为±0，返回nan。
--   x为±0，y为±inf，返回nan。
--   x\*y为inf，z为-inf，返回nan。
--   x\*y为-inf，z为inf，返回nan。
--   x\*y+z超出对应类型范围的最大值，返回inf。
--   x\*y+z小于对应类型范围的最小值，返回-inf。
--   x、y、z任意一个为nan，返回nan。
+- x为±inf，y为±0，返回nan。
+- x为±0，y为±inf，返回nan。
+- x\*y为inf，z为-inf，返回nan。
+- x\*y为-inf，z为inf，返回nan。
+- x\*y+z超出对应类型范围的最大值，返回inf。
+- x\*y+z小于对应类型范围的最小值，返回-inf。
+- x、y、z任意一个为nan，返回nan。
 
 ## 约束说明
 

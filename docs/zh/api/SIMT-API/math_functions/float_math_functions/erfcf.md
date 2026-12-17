@@ -47,9 +47,9 @@ inline float erfcf(float x)
 
 ## 返回值说明
 
--   当x为nan时，返回值为nan。
--   当x为inf时，返回值为0。
--   当x为-inf时，返回值为2。
+- 当x为nan时，返回值为nan。
+- 当x为inf时，返回值为0。
+- 当x为-inf时，返回值为2。
 
 ## 约束说明
 

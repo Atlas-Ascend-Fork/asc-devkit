@@ -4,8 +4,8 @@ SIMT程序中，不同Thread的执行进度和内存访问到达顺序可能不�
 
 同步机制主要分为两类：
 
--   **同步屏障（barrier）**：要求同一作用范围内的线程都到达指定位置后，程序才能继续执行。
--   **内存栅栏（memory fence）**：约束调用线程在栅栏前后的内存访问顺序，使栅栏前的内存操作按指定范围对其他线程可见。内存栅栏不会等待其他线程到达同一位置。
+- **同步屏障（barrier）**：要求同一作用范围内的线程都到达指定位置后，程序才能继续执行。
+- **内存栅栏（memory fence）**：约束调用线程在栅栏前后的内存访问顺序，使栅栏前的内存操作按指定范围对其他线程可见。内存栅栏不会等待其他线程到达同一位置。
 
 ## API列表
 
@@ -42,9 +42,9 @@ __global__ __launch_bounds__(256) void block_reduce(float *out, const float *in)
 
 使用`asc_syncthreads`时需要注意：
 
--   同一Thread Block内的所有Thread必须都执行到该同步点，否则已经到达同步点的Thread会一直等待，导致程序无法继续执行。
--   避免在分支中调用`asc_syncthreads`，除非可以保证当前Thread Block内所有Thread都会进入该分支。
--   `asc_syncthreads`只同步当前Thread Block内的Thread，不能用于不同Thread Block之间的全局同步。
+- 同一Thread Block内的所有Thread必须都执行到该同步点，否则已经到达同步点的Thread会一直等待，导致程序无法继续执行。
+- 避免在分支中调用`asc_syncthreads`，除非可以保证当前Thread Block内所有Thread都会进入该分支。
+- `asc_syncthreads`只同步当前Thread Block内的Thread，不能用于不同Thread Block之间的全局同步。
 
 ## 内存栅栏
 
@@ -65,13 +65,13 @@ asc_atomic_exch(ready, 1U);
 
 `asc_threadfence_block`与`asc_threadfence`的区别在于作用范围不同：
 
--   `asc_threadfence_block`用于Thread Block内的数据可见性顺序约束，适合块内共享数据和UB协作场景。
--   `asc_threadfence`用于更大范围的数据可见性顺序约束，适合通过Global Memory发布数据或标志的场景。
+- `asc_threadfence_block`用于Thread Block内的数据可见性顺序约束，适合块内共享数据和UB协作场景。
+- `asc_threadfence`用于更大范围的数据可见性顺序约束，适合通过Global Memory发布数据或标志的场景。
 
 ## 使用建议
 
--   需要Thread Block内所有Thread完成某一阶段后再继续执行时，使用`asc_syncthreads`。
--   只需要保证当前Thread的内存写入顺序和可见性时，使用`asc_threadfence_block`或`asc_threadfence`。
--   不要将内存栅栏当作同步屏障使用。内存栅栏不会等待其他Thread，也不保证其他Thread已经执行到同一位置。
--   不要将`asc_syncthreads`当作跨Thread Block同步接口使用。不同Thread Block之间如需共享状态，应结合Global Memory、[原子操作](../atomic_operations/atomic_operations.md)和内存栅栏设计同步协议。
--   多个Thread并发写同一地址时，`asc_syncthreads`和内存栅栏都不能替代原子操作；需要避免写冲突，或使用原子操作保证读改写过程的原子性。
+- 需要Thread Block内所有Thread完成某一阶段后再继续执行时，使用`asc_syncthreads`。
+- 只需要保证当前Thread的内存写入顺序和可见性时，使用`asc_threadfence_block`或`asc_threadfence`。
+- 不要将内存栅栏当作同步屏障使用。内存栅栏不会等待其他Thread，也不保证其他Thread已经执行到同一位置。
+- 不要将`asc_syncthreads`当作跨Thread Block同步接口使用。不同Thread Block之间如需共享状态，应结合Global Memory、[原子操作](../atomic_operations/atomic_operations.md)和内存栅栏设计同步协议。
+- 多个Thread并发写同一地址时，`asc_syncthreads`和内存栅栏都不能替代原子操作；需要避免写冲突，或使用原子操作保证读改写过程的原子性。

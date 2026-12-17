@@ -49,13 +49,13 @@ inline float tgammaf(float x)
 
 输入数据的伽马函数值。
 
--   当x为+0.0时，返回值为inf。
--   当x为-0.0时，返回值为-inf。
--   当x为inf时，返回值为inf。
--   当x为-inf时，返回值为nan。
--   当x为nan时，返回值为nan。
--   若返回值超出float最大范围，返回值为inf。
--   若返回值超出float最小范围，返回值为-inf。
+- 当x为+0.0时，返回值为inf。
+- 当x为-0.0时，返回值为-inf。
+- 当x为inf时，返回值为inf。
+- 当x为-inf时，返回值为nan。
+- 当x为nan时，返回值为nan。
+- 若返回值超出float最大范围，返回值为inf。
+- 若返回值超出float最小范围，返回值为-inf。
 
 ## 约束说明
 

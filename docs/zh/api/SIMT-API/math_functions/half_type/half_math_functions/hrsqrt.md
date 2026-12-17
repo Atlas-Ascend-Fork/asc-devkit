@@ -60,13 +60,13 @@ inline half hrsqrt(half x)
 
 ## 约束说明
 
--   本接口支持的输入数据范围为x大于等于0，否则返回值为nan。
+- 本接口支持的输入数据范围为x大于等于0，否则返回值为nan。
 
--   本接口的饱和行为由全局饱和模式决定，SIMT编程场景暂不支持设置CTRL寄存器，本接口按非饱和模式执行；如需设置饱和模式，请在SIMD与SIMT混合编程场景下设置，设置方式参见[饱和模式设置](../../common_constraints.md#饱和模式设置)。
+- 本接口的饱和行为由全局饱和模式决定，SIMT编程场景暂不支持设置CTRL寄存器，本接口按非饱和模式执行；如需设置饱和模式，请在SIMD与SIMT混合编程场景下设置，设置方式参见[饱和模式设置](../../common_constraints.md#饱和模式设置)。
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -78,7 +78,7 @@ inline half hrsqrt(half x)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"

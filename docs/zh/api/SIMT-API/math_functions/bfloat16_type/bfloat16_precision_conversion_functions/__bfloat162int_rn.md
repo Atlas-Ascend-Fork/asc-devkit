@@ -67,7 +67,7 @@ inline int __bfloat162int_rn(const bfloat16_t x)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -79,7 +79,7 @@ inline int __bfloat162int_rn(const bfloat16_t x)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"

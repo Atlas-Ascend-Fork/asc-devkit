@@ -49,10 +49,10 @@ inline float remquof(float x, float y, int *quo)
 
 输入数据x除以y的余数。
 
--   x，y任意一个为nan时，返回值为nan。
--   y=0时，返回值为nan。
--   x=inf或-inf时，返回值为nan。
--   x为有限值，y=inf或-inf时，返回x。
+- x，y任意一个为nan时，返回值为nan。
+- y=0时，返回值为nan。
+- x=inf或-inf时，返回值为nan。
+- x为有限值，y=inf或-inf时，返回x。
 
 ## 约束说明
 

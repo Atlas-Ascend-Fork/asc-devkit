@@ -48,10 +48,10 @@ inline float remainderf(float x, float y)
 
 输入数据x除以y的余数。
 
--   y为0时，返回值为nan。
--   x为inf或-inf时，返回值为nan。
--   x为有限数，y为inf或-inf时，返回值为x。
--   x，y任意一个为nan时，返回值为nan。
+- y为0时，返回值为nan。
+- x为inf或-inf时，返回值为nan。
+- x为有限数，y为inf或-inf时，返回值为x。
+- x，y任意一个为nan时，返回值为nan。
 
 ## 约束说明
 

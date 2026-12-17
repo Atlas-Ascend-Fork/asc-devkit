@@ -10,14 +10,14 @@ __global__ __vector__ void kernel_name(__gm__ type* param1, __gm__ type* param2,
 
 关键修饰符说明如下：
 
--   `__global__`：必需修饰符，作用为标识核函数（Kernel），表明可在Host侧通过<<<...\>\>\>调用。
--   `__vector__`：必需修饰符，作用为标识函数是在Device侧AIV核上执行。
+- `__global__`：必需修饰符，作用为标识核函数（Kernel），表明可在Host侧通过<<<...\>\>\>调用。
+- `__vector__`：必需修饰符，作用为标识函数是在Device侧AIV核上执行。
 
 核函数（Kernel）定义有以下几个约束：
 
--   返回值类型必须是void；
--   入参支持指针类型（需使用`__gm__`修饰）和Ascend C内置数据类型；
--   指针参数必须是指向Global Memory上的内存地址，使用`__gm__`修饰。
+- 返回值类型必须是void；
+- 入参支持指针类型（需使用`__gm__`修饰）和Ascend C内置数据类型；
+- 指针参数必须是指向Global Memory上的内存地址，使用`__gm__`修饰。
 
 ## \_\_launch\_bounds\_\_\(N\)
 
@@ -25,8 +25,8 @@ __global__ __vector__ void kernel_name(__gm__ type* param1, __gm__ type* param2,
 
 `__launch_bounds__(N)`：函数标记宏，在SIMT VF入口函数上可选配置，用于在编译期指定SIMT VF启动的最大线程数。若未配置`__launch_bounds__`，最大线程数默认为1024。参数N需要满足：
 
--   N \>= dimx \* dimy \* dimz；dimx, dimy, dimz为表示线程的dim3结构体。
--   N的取值范围为1到2048。
+- N \>= dimx \* dimy \* dimz；dimx, dimy, dimz为表示线程的dim3结构体。
+- N的取值范围为1到2048。
 
     最大线程数决定了每个线程可分配的寄存器数量，具体对应关系请见下表，寄存器用于存储线程中的局部变量，若局部变量的个数超出寄存器个数，容易出现寄存器溢出等问题。建议最大线程数与启动VF任务的dim3线程数保持一致。
 

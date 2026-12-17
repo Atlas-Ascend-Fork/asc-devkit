@@ -49,10 +49,10 @@ inline float exp2f(float x)
 
 2的x次方。
 
--   当x为inf时，返回值为inf。
--   当x为-inf时，返回值为0。
--   当x为nan时，返回值为nan。
--   当结果超出float的最大范围时，返回值为inf。
+- 当x为inf时，返回值为inf。
+- 当x为-inf时，返回值为0。
+- 当x为nan时，返回值为nan。
+- 当结果超出float的最大范围时，返回值为inf。
 
 ## API映射关系
 

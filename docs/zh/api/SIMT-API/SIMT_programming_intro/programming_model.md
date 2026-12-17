@@ -20,16 +20,16 @@ SIMT编程模型采用分层的抽象线程组织结构，示意图如下所示�
 
 Thread Block是Grid的组成单元，由若干线程组成（最大2048个线程）。使用内置变量[blockDim](extended_syntax/builtin_variables.md#blockdim)来表示一个Thread Block启用的线程数量。在SIMT编程场景中，Thread Block有以下特点：
 
--   同一Thread Block内的线程可以访问共享内存，即Unified Buffer（UB），以实现数据交互；Thread Block内的线程可通过同步机制实现协作；
--   在SIMT函数定义时可使用[\_\_launch\_bounds\_\_\(\)](extended_syntax/kernel_function_config.md#__launch_bounds__n)配置最大线程数。
+- 同一Thread Block内的线程可以访问共享内存，即Unified Buffer（UB），以实现数据交互；Thread Block内的线程可通过同步机制实现协作；
+- 在SIMT函数定义时可使用[\_\_launch\_bounds\_\_\(\)](extended_syntax/kernel_function_config.md#__launch_bounds__n)配置最大线程数。
 
 **Grid（线程块网格）**
 
 Grid是SIMT线程层次结构的最顶层，由多个Thread Block组成。使用内置变量[gridDim](extended_syntax/builtin_variables.md#griddim)来表示Grid中启用的线程块数量。在SIMT编程场景，Grid有以下特征：
 
--   Grid的维度配置由用户设置启动的AIV核数决定，核函数（Kernel）执行期间不可更改；
--   Grid中的所有线程块具有相同的尺寸和维度配置；
--   同一Grid中的线程块相互独立，按任意顺序执行；
+- Grid的维度配置由用户设置启动的AIV核数决定，核函数（Kernel）执行期间不可更改；
+- Grid中的所有线程块具有相同的尺寸和维度配置；
+- 同一Grid中的线程块相互独立，按任意顺序执行；
 
 **线程索引**
 
@@ -72,22 +72,22 @@ UB是同一线程块内所有线程均可访问的内存空间，位于每个AIV
 
 ### UB内存空间说明
 
-1.  静态内存：从内存的起始地址分配一段指定大小的内存空间，其大小在编译时确定，不可动态修改。
+1. 静态内存：从内存的起始地址分配一段指定大小的内存空间，其大小在编译时确定，不可动态修改。
 
     ```cpp
     // 静态内存通过数组分配
     __ubuf__ char static_buf[1024];
     ```
 
-2.  动态内存：位于静态内存之后，通过[<<<...\>\>\>](extended_syntax/kernel_function_config.md#调用)中参数dyn\_ubuf\_size指定大小的动态内存空间，可通过以下方式申请使用：
+2. 动态内存：位于静态内存之后，通过[<<<...\>\>\>](extended_syntax/kernel_function_config.md#调用)中参数dyn\_ubuf\_size指定大小的动态内存空间，可通过以下方式申请使用：
 
     ```cpp
     // 通过动态数组申请使用动态内存
     extern __ubuf__ char dynamic_buf[];
     ```
 
-3.  预留空间：系统预留空间，大小固定为8KB。
-4.  Data Cache：SIMT专有的Data Cache空间，UB内扣除静态内存、动态内存以及预留空间以后，剩余内存大小为Data Cache，Data Cache最小为32KB，剩余空间超过128KB时Data Cache大小固定为128KB，具体计算公式为：
+3. 预留空间：系统预留空间，大小固定为8KB。
+4. Data Cache：SIMT专有的Data Cache空间，UB内扣除静态内存、动态内存以及预留空间以后，剩余内存大小为Data Cache，Data Cache最小为32KB，剩余空间超过128KB时Data Cache大小固定为128KB，具体计算公式为：
 
     ```text
     DataCache = min(UB总大小（256KB） - 静态内存 - 动态内存 - 预留空间(8KB), 128KB)

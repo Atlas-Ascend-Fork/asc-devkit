@@ -47,9 +47,9 @@ inline float nearbyintf(float x)
 
 最接近浮点数的整数。
 
--   若x=inf，返回值为inf。
--   若x=-inf，返回值为-inf。
--   若x=nan，返回值为nan。
+- 若x=inf，返回值为inf。
+- 若x=-inf，返回值为-inf。
+- 若x=nan，返回值为nan。
 
 ## 约束说明
 

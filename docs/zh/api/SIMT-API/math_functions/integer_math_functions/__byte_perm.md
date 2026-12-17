@@ -67,8 +67,8 @@ unsigned int __byte_perm(unsigned int x, unsigned int y, unsigned int s)
 
 通过选择器s选取出的uint32\_t类型的整数。
 
--   当x为0，y为0，s为0时，返回值为0。
--   当x为1，y为1，s为1时，返回值为16843008。
+- 当x为0，y为0，s为0时，返回值为0。
+- 当x为1，y为1，s为1时，返回值为16843008。
 
 ## 约束说明
 
@@ -76,7 +76,7 @@ unsigned int __byte_perm(unsigned int x, unsigned int y, unsigned int s)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -88,7 +88,7 @@ unsigned int __byte_perm(unsigned int x, unsigned int y, unsigned int s)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"

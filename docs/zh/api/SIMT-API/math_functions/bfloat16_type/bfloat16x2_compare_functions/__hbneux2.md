@@ -95,7 +95,7 @@ bool __hbneux2(bfloat16x2_t x, bfloat16x2_t y)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -114,7 +114,7 @@ bool __hbneux2(bfloat16x2_t x, bfloat16x2_t y)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"

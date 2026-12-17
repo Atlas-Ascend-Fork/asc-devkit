@@ -50,12 +50,12 @@ bfloat16_t __hmin_nan(const bfloat16_t x, const bfloat16_t y)
 
 两个输入数据中的最小值。本接口不受全局饱和模式影响，特殊值如下：
 
--   x为-0，y为+0时，返回x。
--   x为+0，y为-0时，返回y。
--   x，y任意一个为nan时，返回值为nan。
--   x，y任意一个为-inf时，返回值为-inf。
--   x为inf时，返回值为y。
--   y为inf时，返回值为x。
+- x为-0，y为+0时，返回x。
+- x为+0，y为-0时，返回y。
+- x，y任意一个为nan时，返回值为nan。
+- x，y任意一个为-inf时，返回值为-inf。
+- x为inf时，返回值为y。
+- y为inf时，返回值为x。
 
 ## 约束说明
 
@@ -63,7 +63,7 @@ bfloat16_t __hmin_nan(const bfloat16_t x, const bfloat16_t y)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -75,7 +75,7 @@ bfloat16_t __hmin_nan(const bfloat16_t x, const bfloat16_t y)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"

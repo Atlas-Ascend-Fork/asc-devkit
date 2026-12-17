@@ -49,10 +49,10 @@ inline float logbf(float x)
 
 以2为底的x的绝对值(|x|)的对数，并向下取整后的值。
 
--   当x为inf时，返回值为inf。
--   当x为-inf时，返回值为inf。
--   当x为nan时，返回值为nan。
--   当x为0时，返回值为-inf。
+- 当x为inf时，返回值为inf。
+- 当x为-inf时，返回值为inf。
+- 当x为nan时，返回值为nan。
+- 当x为0时，返回值为-inf。
 
 ## 约束说明
 

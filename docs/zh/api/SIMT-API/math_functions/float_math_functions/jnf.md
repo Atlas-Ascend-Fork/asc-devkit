@@ -50,17 +50,17 @@ inline float jnf(int n, float x)
 
 输入数据的n阶第一类贝塞尔函数jn的值。
 
--   当n<0时，返回值为nan。
--   当x=inf或-inf时，返回值为0。
--   当x=nan时，返回值为nan。
--   在快速计算模式（[--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#常用的编译选项)设置为`true`）下，若内部计算的expf结果为Subnormal数据，则接口返回值为0。
+- 当n<0时，返回值为nan。
+- 当x=inf或-inf时，返回值为0。
+- 当x=nan时，返回值为nan。
+- 在快速计算模式（[--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#常用的编译选项)设置为`true`）下，若内部计算的expf结果为Subnormal数据，则接口返回值为0。
 
 ## 约束说明
 
--  n的最大取值为128。
--  本接口受编译选项`--cce-use-fast-math`的影响。
-    -   --cce-use-fast-math=true：开启快速计算模式。本接口内部实现使用到了expf，由于快速计算模式下expf不支持Subnormal场景，因此本接口不支持内部计算的expf结果为Subnormal数据的场景。
-    -   --cce-use-fast-math=false：支持Subnormal场景的高精度计算。
+- n的最大取值为128。
+- 本接口受编译选项`--cce-use-fast-math`的影响。
+  - --cce-use-fast-math=true：开启快速计算模式。本接口内部实现使用到了expf，由于快速计算模式下expf不支持Subnormal场景，因此本接口不支持内部计算的expf结果为Subnormal数据的场景。
+  - --cce-use-fast-math=false：支持Subnormal场景的高精度计算。
 
 ## 调用示例
 

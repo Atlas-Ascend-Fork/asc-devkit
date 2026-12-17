@@ -53,7 +53,7 @@ inline uint32_t asc_activemask()
 
 以下样例获取当前Warp中各个线程的活跃状态，并由Lane 0将结果写入GM。
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -74,7 +74,7 @@ inline uint32_t asc_activemask()
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"

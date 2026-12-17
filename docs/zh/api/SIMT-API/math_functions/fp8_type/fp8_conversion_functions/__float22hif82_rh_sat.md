@@ -62,7 +62,7 @@ SIMT编程场景当前不支持使用该接口。
 
 ## 调用示例
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_fp8.h"

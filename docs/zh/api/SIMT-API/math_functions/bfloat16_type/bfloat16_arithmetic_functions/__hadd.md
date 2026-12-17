@@ -48,13 +48,13 @@ bfloat16_t __hadd(const bfloat16_t x, const bfloat16_t y)
 
 输入数据相加的结果。本接口不受全局饱和模式影响，特殊值如下：
 
--   \_\_hadd\(x, y\)等价于\_\_hadd\(y, x\)。
--   x为有限值，y为±inf时，返回值为±inf。
--   x为±inf，y为±inf时，返回值为±inf。
--   x为±inf，y为∓inf时，返回值为nan。
--   x为±0，y为±0时，返回值为±0。
--   对有限值x（包括±0），x=-y时，返回值为+0。
--   x，y任意一个为nan时，返回值为nan。
+- \_\_hadd\(x, y\)等价于\_\_hadd\(y, x\)。
+- x为有限值，y为±inf时，返回值为±inf。
+- x为±inf，y为±inf时，返回值为±inf。
+- x为±inf，y为∓inf时，返回值为nan。
+- x为±0，y为±0时，返回值为±0。
+- 对有限值x（包括±0），x=-y时，返回值为+0。
+- x，y任意一个为nan时，返回值为nan。
 
 ## 约束说明
 
@@ -62,7 +62,7 @@ bfloat16_t __hadd(const bfloat16_t x, const bfloat16_t y)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -74,7 +74,7 @@ bfloat16_t __hadd(const bfloat16_t x, const bfloat16_t y)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"

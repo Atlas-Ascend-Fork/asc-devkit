@@ -57,9 +57,9 @@ while (flag[0] != 1U) {
 
 ## 使用建议
 
--   优先让同一Warp内相邻Thread访问连续、对齐的Global Memory地址，以提升访存效率。
--   对连续且对齐的数据，可结合接口支持的数据类型选择`float2`、`float4`、`int2`、`int4`等向量类型，减少单线程访存指令数量。
--   根据数据复用情况选择加载和存储路径，避免不必要地占用Data Cache。
--   跨Thread Block或跨核通过Global Memory传递数据和标志时，需要结合[同步与内存栅栏](../sync_and_memory_fence/sync_and_memory_fence.md)、[原子操作](../atomic_operations/atomic_operations.md)和DCCI类接口设计同步协议。
--   DCCI类接口用于处理Cache一致性问题，不等价于线程同步接口，也不能替代原子操作。
--   `asc_nop`主要用于避免多个线程读写同地址情况下可能发生的卡死问题。
+- 优先让同一Warp内相邻Thread访问连续、对齐的Global Memory地址，以提升访存效率。
+- 对连续且对齐的数据，可结合接口支持的数据类型选择`float2`、`float4`、`int2`、`int4`等向量类型，减少单线程访存指令数量。
+- 根据数据复用情况选择加载和存储路径，避免不必要地占用Data Cache。
+- 跨Thread Block或跨核通过Global Memory传递数据和标志时，需要结合[同步与内存栅栏](../sync_and_memory_fence/sync_and_memory_fence.md)、[原子操作](../atomic_operations/atomic_operations.md)和DCCI类接口设计同步协议。
+- DCCI类接口用于处理Cache一致性问题，不等价于线程同步接口，也不能替代原子操作。
+- `asc_nop`主要用于避免多个线程读写同地址情况下可能发生的卡死问题。

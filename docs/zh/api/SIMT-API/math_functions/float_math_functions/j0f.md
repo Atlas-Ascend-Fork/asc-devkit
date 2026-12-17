@@ -49,8 +49,8 @@ inline float j0f(float x)
 
 输入数据的0阶第一类贝塞尔函数j0的值。
 
--   当x=inf或-inf时，返回值为0。
--   当x=nan时，返回值为nan。
+- 当x=inf或-inf时，返回值为0。
+- 当x=nan时，返回值为nan。
 
 ## 约束说明
 

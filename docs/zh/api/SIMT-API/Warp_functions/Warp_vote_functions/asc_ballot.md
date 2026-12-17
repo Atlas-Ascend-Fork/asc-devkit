@@ -59,7 +59,7 @@ inline uint32_t asc_ballot(int32_t predicate)
 
 完整样例请参考[Sobel边缘检测样例](../../../../../../examples/03_simt_api/02_features/01_api_features/03_warp_instruction/sobel_warp_shfl/README.md)。
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -81,7 +81,7 @@ inline uint32_t asc_ballot(int32_t predicate)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"

@@ -45,8 +45,8 @@ inline bool isinf(float x)
 
 ## 返回值说明
 
--   false：输入不是无穷。
--   true：输入为inf、-inf。
+- false：输入不是无穷。
+- true：输入为inf、-inf。
 
 ## 约束说明
 

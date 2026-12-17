@@ -65,7 +65,7 @@ Warp内所有活跃线程输入val的最小值。
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -79,7 +79,7 @@ Warp内所有活跃线程输入val的最小值。
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_warp_functions.h"

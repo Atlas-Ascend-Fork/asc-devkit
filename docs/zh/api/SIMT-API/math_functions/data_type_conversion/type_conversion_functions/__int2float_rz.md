@@ -62,7 +62,7 @@ inline float __int2float_rz(const int x)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -74,7 +74,7 @@ inline float __int2float_rz(const int x)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"

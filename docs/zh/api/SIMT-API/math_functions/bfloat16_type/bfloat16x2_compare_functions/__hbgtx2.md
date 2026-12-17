@@ -48,8 +48,8 @@ bool __hbgtx2(bfloat16x2_t x, bfloat16x2_t y)
 
 比较输入各分量是否均满足第一个数大于第二个数的结果。
 
--   true：各分量均满足第一个数大于第二个数。
--   false：任一分量不满足第一个数大于第二个数。
+- true：各分量均满足第一个数大于第二个数。
+- false：任一分量不满足第一个数大于第二个数。
 
 特殊值如下：
 
@@ -95,7 +95,7 @@ bool __hbgtx2(bfloat16x2_t x, bfloat16x2_t y)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -114,7 +114,7 @@ bool __hbgtx2(bfloat16x2_t x, bfloat16x2_t y)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"

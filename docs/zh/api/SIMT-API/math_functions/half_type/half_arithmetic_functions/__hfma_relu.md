@@ -106,7 +106,7 @@ x \* y + z的值，若结果为负数，置为0。本接口受全局饱和模式
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -118,7 +118,7 @@ x \* y + z的值，若结果为负数，置为0。本接口受全局饱和模式
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"

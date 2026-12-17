@@ -51,7 +51,7 @@ inline void asc_nop()
 
 在生产者-消费者同步场景中，消费者通过轮询标记位来判断生产者是否完成数据的写入，`asc_nop`接口可用于降低轮询GM的频率，从而减少带宽压力。
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -67,7 +67,7 @@ inline void asc_nop()
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"

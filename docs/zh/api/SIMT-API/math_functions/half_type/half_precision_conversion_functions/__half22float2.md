@@ -61,7 +61,7 @@ float2 __half22float2(const half2 x)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -83,7 +83,7 @@ float2 __half22float2(const half2 x)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"

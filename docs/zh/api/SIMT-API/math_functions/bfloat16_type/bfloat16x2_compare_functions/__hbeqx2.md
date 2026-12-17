@@ -48,8 +48,8 @@ bool __hbeqx2(bfloat16x2_t x, bfloat16x2_t y)
 
 比较输入数据各分量是否均相等的结果。
 
--   true：输入数据各分量均相等。
--   false：输入数据任一分量不相等。
+- true：输入数据各分量均相等。
+- false：输入数据任一分量不相等。
 
 特殊值如下：
 
@@ -70,7 +70,7 @@ bool __hbeqx2(bfloat16x2_t x, bfloat16x2_t y)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -89,7 +89,7 @@ bool __hbeqx2(bfloat16x2_t x, bfloat16x2_t y)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"

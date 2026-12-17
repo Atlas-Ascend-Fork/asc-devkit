@@ -93,7 +93,7 @@ half2 __hfmax2_relu(const half2 x, const half2 y, const half2 z)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -114,7 +114,7 @@ half2 __hfmax2_relu(const half2 x, const half2 y, const half2 z)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"

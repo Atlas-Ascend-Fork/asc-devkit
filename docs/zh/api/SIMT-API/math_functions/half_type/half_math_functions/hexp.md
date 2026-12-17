@@ -62,7 +62,7 @@ e的x次方。本接口受全局饱和寄存器的影响，特殊值如下：
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -74,7 +74,7 @@ e的x次方。本接口受全局饱和寄存器的影响，特殊值如下：
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"

@@ -48,8 +48,8 @@ bool __heq(bfloat16_t x, bfloat16_t y)
 
 输入数据是否相等的结果。
 
--   true：输入数据相等。
--   false：输入数据不相等，或者任一输入为nan。
+- true：输入数据相等。
+- false：输入数据不相等，或者任一输入为nan。
 
 ## 约束说明
 
@@ -57,7 +57,7 @@ bool __heq(bfloat16_t x, bfloat16_t y)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -69,7 +69,7 @@ bool __heq(bfloat16_t x, bfloat16_t y)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"

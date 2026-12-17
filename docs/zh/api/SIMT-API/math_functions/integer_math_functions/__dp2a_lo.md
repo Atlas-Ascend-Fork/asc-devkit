@@ -79,7 +79,7 @@ src_b:  31          16 15      8 7      0
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/math_functions.h"
@@ -92,7 +92,7 @@ src_b:  31          16 15      8 7      0
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/math_functions.h"

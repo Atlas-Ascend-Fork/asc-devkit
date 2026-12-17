@@ -53,7 +53,7 @@ inline long int labs(long int x)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/math_functions.h"
@@ -65,7 +65,7 @@ inline long int labs(long int x)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/math_functions.h"

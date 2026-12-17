@@ -49,9 +49,9 @@ inline float log10f(float x)
 
 以10为底的x的对数。
 
--   当x为inf时，返回值为inf。
--   当x为-inf时，返回值为nan。
--   当x为nan时，返回值为nan。
+- 当x为inf时，返回值为inf。
+- 当x为-inf时，返回值为nan。
+- 当x为nan时，返回值为nan。
 
 ## 约束说明
 

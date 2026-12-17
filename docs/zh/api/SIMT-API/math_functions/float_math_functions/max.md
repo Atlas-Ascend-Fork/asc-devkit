@@ -48,14 +48,14 @@ float max(float x, float y)
 
 两个输入数据中的最大值。
 
--   x为+0，y为-0时，返回x。
--   x为-0，y为+0时，返回y。
--   x为nan时，返回值为y。
--   y为nan时，返回值为x。
--   x，y同时为nan时，返回值为nan。
--   x，y任意一个为inf时，返回值为inf。
--   x为-inf时，返回值为y。
--   y为-inf时，返回值为x。
+- x为+0，y为-0时，返回x。
+- x为-0，y为+0时，返回y。
+- x为nan时，返回值为y。
+- y为nan时，返回值为x。
+- x，y同时为nan时，返回值为nan。
+- x，y任意一个为inf时，返回值为inf。
+- x为-inf时，返回值为y。
+- y为-inf时，返回值为x。
 
 ## 约束说明
 

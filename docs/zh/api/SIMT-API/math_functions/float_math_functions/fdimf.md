@@ -50,10 +50,10 @@ inline float fdimf(float x, float y)
 
 输入数据的差值，差值小于0时，返回0。
 
--   x，y任意一个为nan时，返回值为nan。
--   x为inf，y为-inf，返回值为inf。
--   x为-inf，y为inf，返回值为0。
--   x为inf，y为inf，返回值为0。
+- x，y任意一个为nan时，返回值为nan。
+- x为inf，y为-inf，返回值为inf。
+- x为-inf，y为inf，返回值为0。
+- x为inf，y为inf，返回值为0。
 
 ## 约束说明
 

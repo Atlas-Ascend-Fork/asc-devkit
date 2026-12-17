@@ -49,9 +49,9 @@ inline float j1f(float x)
 
 输入数据的1阶第一类贝塞尔函数j1的值。
 
--   当x=0，返回值为0。
--   当x=inf或-inf，返回值为0。
--   当x=nan，返回值为nan。
+- 当x=0，返回值为0。
+- 当x=inf或-inf，返回值为0。
+- 当x=nan，返回值为nan。
 
 ## 约束说明
 

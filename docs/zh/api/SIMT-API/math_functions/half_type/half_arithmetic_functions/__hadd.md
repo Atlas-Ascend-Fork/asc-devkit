@@ -48,8 +48,8 @@ half __hadd(const half x, const half y)
 
 输入数据相加的结果。
 
--   \_\_hadd\(x, y\)等价于\_\_hadd\(y, x\)。
--   本接口受全局饱和模式影响，特殊值如下：
+- \_\_hadd\(x, y\)等价于\_\_hadd\(y, x\)。
+- 本接口受全局饱和模式影响，特殊值如下：
 
     <table>
       <tr>
@@ -101,7 +101,7 @@ half __hadd(const half x, const half y)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -113,7 +113,7 @@ half __hadd(const half x, const half y)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_fp16.h"

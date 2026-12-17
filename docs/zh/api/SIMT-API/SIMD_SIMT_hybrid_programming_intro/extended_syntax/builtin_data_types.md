@@ -29,7 +29,7 @@ SIMD与SIMT混合编程提供了一系列适用于Device侧的数据类型，包
 
 短向量类型是一种在SIMD与SIMT混合编程模型中提供的固定长度向量类型，用于简化向量数据的表示和操作。该类型适用于处理包含多个分量的数据，如坐标、颜色、向量运算等。
 
--   内存特点：
+- 内存特点：
 
     紧凑存储：短向量类型在内存中连续存储，无填充。
 
@@ -39,7 +39,7 @@ SIMD与SIMT混合编程提供了一系列适用于Device侧的数据类型，包
 
     直接内存访问：支持直接从Global Memory加载和存储。
 
--   应用场景：
+- 应用场景：
 
     颜色处理：RGB/RGBA颜色值的操作。
 
@@ -49,7 +49,7 @@ SIMD与SIMT混合编程提供了一系列适用于Device侧的数据类型，包
 
     内存访问优化：通过向量化提升内存带宽利用率。
 
--   短向量变量访问：
+- 短向量变量访问：
 
     变量通过.x、.y、.z、.w的方式进行访问。
 
@@ -113,169 +113,169 @@ SIMD与SIMT混合编程提供了一系列适用于Device侧的数据类型，包
 
 SIMD与SIMT混合编程提供了用于构造短向量的函数。这些构造函数可以将固定个数的同类型标量值组合成一个短向量类型，如make\_int2函数功能为将两个int类型的标量作为输入，组合成一个int2类型的短向量类型作为输出。函数列表如下：
 
--   make_int2
+- make_int2
 
     ```cpp
     inline int2 make_int2(int x, int y)
     ```
 
--   make_int4
+- make_int4
 
     ```cpp
     inline int4 make_int4(int x, int y, int z, int w)
     ```
 
--   make_uint2
+- make_uint2
 
     ```cpp
     inline uint2 make_uint2(unsigned int x, unsigned int y)
     ```
 
--   make_uint4
+- make_uint4
 
     ```cpp
     inline uint4 make_uint4(unsigned int x, unsigned int y, unsigned int z, unsigned int w)
     ```
 
--   make_ulonglong2
+- make_ulonglong2
 
     ```cpp
     inline ulonglong2 make_ulonglong2(unsigned long long int x, unsigned long long int y)
     ```
 
--   make_ulonglong4
+- make_ulonglong4
 
     ```cpp
     inline ulonglong4 make_ulonglong4(unsigned long long int x, unsigned long long int y, unsigned long long int z, unsigned long long int w)
     ```
 
--   make_longlong2
+- make_longlong2
 
     ```cpp
     inline longlong2 make_longlong2(long long int x, long long int y)
     ```
 
--   make_longlong4
+- make_longlong4
 
     ```cpp
     inline longlong4 make_longlong4(long long int x, long long int y, long long int z, long long int w)
     ```
 
--   make_ulong2
+- make_ulong2
 
     ```cpp
     inline ulong2 make_ulong2(unsigned long int x, unsigned long int y)
     ```
 
--   make_ulong4
+- make_ulong4
 
     ```cpp
     inline ulong4 make_ulong4(unsigned long int x, unsigned long int y, unsigned long int z,unsigned long int w)
     ```
 
--   make_long2
+- make_long2
 
     ```cpp
     inline long2 make_long2(long int x, long int y)
     ```
 
--   make_long4
+- make_long4
 
     ```cpp
     inline long4 make_long4(long int x, long int y, long int z, long int w)
     ```
 
--   make_long4_16a
+- make_long4_16a
 
     ```cpp
     inline long4_16a make_long4_16a(long x, long y, long z, long w)
     ```
 
--   make_ulong4_16a
+- make_ulong4_16a
 
     ```cpp
     inline ulong4_16a make_ulong4_16a(unsigned long x, unsigned long y, unsigned long z, unsigned long w)
     ```
 
--   make_long4_32a
+- make_long4_32a
 
     ```cpp
     inline long4_32a make_long4_32a(long x, long y, long z, long w)
     ```
 
--   make_ulong4_32a
+- make_ulong4_32a
 
     ```cpp
     inline ulong4_32a make_ulong4_32a(unsigned long x, unsigned long y, unsigned long z, unsigned long w)
     ```
 
--   make_float2
+- make_float2
 
     ```cpp
     inline float2 make_float2(float x, float y)
     ```
 
--   make_float4
+- make_float4
 
     ```cpp
     inline float4 make_float4(float x, float y, float z, float w)
     ```
 
--   make_short2
+- make_short2
 
     ```cpp
     inline short2 make_short2(short x, short y)
     ```
 
--   make_short4
+- make_short4
 
     ```cpp
     inline short4 make_short4(short x, short y, short z, short w)
     ```
 
--   make_ushort2
+- make_ushort2
 
     ```cpp
     inline ushort2 make_ushort2(unsigned short x, unsigned short y)
     ```
 
--   make_ushort4
+- make_ushort4
 
     ```cpp
     inline ushort4 make_ushort4(unsigned short x, unsigned short y, unsigned short z,unsigned short w)
     ```
 
--   make_uchar2
+- make_uchar2
 
     ```cpp
     inline uchar2 make_uchar2(unsigned char x, unsigned char y)
     ```
 
--   make_uchar4
+- make_uchar4
 
     ```cpp
     inline uchar4 make_uchar4(unsigned char x, unsigned char y, unsigned char z, unsigned char w)
     ```
 
--   make_char2
+- make_char2
 
     ```cpp
     inline char2 make_char2(signed char x, signed char y)
     ```
 
--   make_char4
+- make_char4
 
     ```cpp
     inline char4 make_char4(signed char x, signed char y, signed char z, signed char w)
     ```
 
--   make_half2
+- make_half2
 
     ```cpp
     inline half2 make_half2(half x, half y)
     ```
 
--   make_bfloat162
+- make_bfloat162
 
     ```cpp
     inline bfloat16x2_t make_bfloat162(bfloat16_t x, bfloat16_t y)

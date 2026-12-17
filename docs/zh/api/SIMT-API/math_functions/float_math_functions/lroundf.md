@@ -47,7 +47,7 @@ inline long int lroundf(float x)
 
 对输入四舍五入后的整数。特别场景说明如下：
 
--   当x为nan时，返回值为0。
+- 当x为nan时，返回值为0。
 
 ## 约束说明
 

@@ -49,11 +49,11 @@ inline float cyl_bessel_i0f(float x)
 
 输入数据的0阶常规修正圆柱贝塞尔函数的值。
 
--   当x为0时，返回值为1。
--   当x为inf时，返回值为inf。
--   当x为-inf时，返回值为inf。
--   当x为nan时，返回值为nan。
--   若返回值超出float最大范围，返回值为inf。
+- 当x为0时，返回值为1。
+- 当x为inf时，返回值为inf。
+- 当x为-inf时，返回值为inf。
+- 当x为nan时，返回值为nan。
+- 若返回值超出float最大范围，返回值为inf。
 
 ## 约束说明
 

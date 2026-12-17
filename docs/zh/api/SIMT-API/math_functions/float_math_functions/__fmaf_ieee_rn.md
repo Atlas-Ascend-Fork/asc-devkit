@@ -51,13 +51,13 @@ inline float __fmaf_ieee_rn(float x, float y, float z)
 
 x * y + z的单精度乘加结果。
 
--   x为±inf，y为±0，返回nan。
--   x为±0，y为±inf，返回nan。
--   x*y为inf，z为-inf，返回nan。
--   x*y为-inf，z为inf，返回nan。
--   x*y+z超出float范围的最大值，返回inf。
--   x*y+z小于float范围的最小值，返回-inf。
--   x、y、z任意一个为nan，返回nan。
+- x为±inf，y为±0，返回nan。
+- x为±0，y为±inf，返回nan。
+- x*y为inf，z为-inf，返回nan。
+- x*y为-inf，z为inf，返回nan。
+- x*y+z超出float范围的最大值，返回inf。
+- x*y+z小于float范围的最小值，返回-inf。
+- x、y、z任意一个为nan，返回nan。
 
 ## 约束说明
 
@@ -65,7 +65,7 @@ x * y + z的单精度乘加结果。
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/math_functions.h"
@@ -78,7 +78,7 @@ x * y + z的单精度乘加结果。
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/math_functions.h"

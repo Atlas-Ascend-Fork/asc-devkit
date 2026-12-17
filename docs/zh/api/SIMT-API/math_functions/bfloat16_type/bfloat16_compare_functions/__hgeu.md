@@ -48,8 +48,8 @@ bool __hgeu(bfloat16_t x, bfloat16_t y)
 
 比较输入的第一个数是否大于或等于第二个数的结果。
 
--   true：第一个数大于或等于第二个数，或者任一输入为nan。
--   false：第一个数小于第二个数。
+- true：第一个数大于或等于第二个数，或者任一输入为nan。
+- false：第一个数小于第二个数。
 
 ## 约束说明
 
@@ -57,7 +57,7 @@ bool __hgeu(bfloat16_t x, bfloat16_t y)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -69,7 +69,7 @@ bool __hgeu(bfloat16_t x, bfloat16_t y)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/asc_bf16.h"

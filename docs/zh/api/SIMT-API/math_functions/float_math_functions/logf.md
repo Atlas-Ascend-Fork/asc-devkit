@@ -49,9 +49,9 @@ inline float logf(float x)
 
 以e为底的x的对数。
 
--   当x小于0或x为nan时，返回值为nan。
--   当x为0时，返回值为-inf。
--   当x为inf时，返回值为inf。
+- 当x小于0或x为nan时，返回值为nan。
+- 当x为0时，返回值为-inf。
+- 当x为inf时，返回值为inf。
 
 ## 约束说明
 

@@ -52,8 +52,8 @@ T shfl(T var, int src_rank) const
 ## 约束说明
 
 - 在跨Warp的`thread_block_tile`场景（Size>32）下
-    - 必须保证`thread_block_tile`组内线程指定相同的`src_rank`，否则是未定义行为。
-    - 必须保证`thread_block_tile`组内线程均处于活跃状态，否则是未定义行为。
+  - 必须保证`thread_block_tile`组内线程指定相同的`src_rank`，否则是未定义行为。
+  - 必须保证`thread_block_tile`组内线程均处于活跃状态，否则是未定义行为。
 
 ## 调用示例
 

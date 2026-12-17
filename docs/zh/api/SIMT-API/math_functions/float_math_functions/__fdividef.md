@@ -48,15 +48,15 @@ float __fdividef(float x, float y)
 
 两个输入数据相除的结果。特殊值如下：
 
--   当x为正数，y为0.0时，返回值为+inf。
--   当x为负数，y为0.0时，返回值为-inf。
--   当x为0.0，y为0.0时，返回值为nan。
--   当x、y任意一个为nan时，返回值为nan。
+- 当x为正数，y为0.0时，返回值为+inf。
+- 当x为负数，y为0.0时，返回值为-inf。
+- 当x为0.0，y为0.0时，返回值为nan。
+- 当x、y任意一个为nan时，返回值为nan。
 
 ## 约束说明
 
--   本接口不支持Subnormal场景：处于Subnormal范围内的输入和输出值，都会被刷新为保留符号的0。
--   本接口不受编译选项[--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#常用的编译选项)的影响。
+- 本接口不支持Subnormal场景：处于Subnormal范围内的输入和输出值，都会被刷新为保留符号的0。
+- 本接口不受编译选项[--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#常用的编译选项)的影响。
 
 ## 调用示例
 

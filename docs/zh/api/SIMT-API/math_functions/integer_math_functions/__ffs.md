@@ -55,8 +55,8 @@ int __ffs(long x)
 
 数据二进制低位开始的第一个比特位为1的位置。
 
--   当x=0时，返回0。
--   当x=1时，返回1。
+- 当x=0时，返回0。
+- 当x=1时，返回1。
 
 ## 约束说明
 
@@ -64,7 +64,7 @@ int __ffs(long x)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -86,7 +86,7 @@ int __ffs(long x)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "simt_api/device_functions.h"
