@@ -14,17 +14,17 @@ SIMT编程模型采用分层的抽象线程组织结构，从顶层到底层依�
 
 Thread Block由若干线程组成（最大2048个线程），使用内置变量[blockDim](../../language_extension/simt_builtin_keywords.md#li076017381191)表示一个线程块在各维度上的线程数量。Thread Block有以下特征：
 
--   同一Thread Block内的线程可以访问共享内存实现数据交互；
--   Thread Block内的线程可通过同步机制实现协作；
+- 同一Thread Block内的线程可以访问共享内存实现数据交互；
+- Thread Block内的线程可通过同步机制实现协作；
 
 **Grid（线程块网格）**
 
 Grid是SIMT线程层次结构的最顶层，由多个Thread Block组成。使用内置变量[gridDim](../../language_extension/simt_builtin_keywords.md#li20760123812911)来表示Grid在各维度上的线程块数量，并有以下特征：
 
--   Grid的维度由用户的执行配置决定，核函数（Kernel）执行期间不可更改；
--   Grid中的所有线程块具有相同的尺寸和维度配置；
--   同一Grid中的线程块相互独立，按任意顺序执行；
--   基于SIMT编程模型的程序，在AIV核上执行多个结构相同的线程块，执行的总线程数等于gridDim.x\*gridDim.y\*gridDim.z\*blockDim.x\*blockDim.y\*blockDim.z。
+- Grid的维度由用户的执行配置决定，核函数（Kernel）执行期间不可更改；
+- Grid中的所有线程块具有相同的尺寸和维度配置；
+- 同一Grid中的线程块相互独立，按任意顺序执行；
+- 基于SIMT编程模型的程序，在AIV核上执行多个结构相同的线程块，执行的总线程数等于gridDim.x\*gridDim.y\*gridDim.z\*blockDim.x\*blockDim.y\*blockDim.z。
 
 **线程索引**
 

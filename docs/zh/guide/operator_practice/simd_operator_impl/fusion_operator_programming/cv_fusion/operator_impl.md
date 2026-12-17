@@ -8,26 +8,26 @@
 
 算子分析是指明确算子的数学表达式、输入、输出，核函数（Kernel）的名称等信息。
 
-1.  明确算子的数学表达式及计算逻辑。该算子的计算逻辑为，先进行一个矩阵乘操作，然后将矩阵乘的结果与一个alpha参数进行LeakyRelu操作。数学表达式如下：
+1. 明确算子的数学表达式及计算逻辑。该算子的计算逻辑为，先进行一个矩阵乘操作，然后将矩阵乘的结果与一个alpha参数进行LeakyRelu操作。数学表达式如下：
 
     ```cpp
     c = LeakyRelu(a * b + bias, alpha);
     ```
 
-2.  明确输入和输出。
-    -   Matmul+LeakyRelu算子输入为a、b、bias，输出为c。alpha作为激活函数LeakyRelu的系数，为固定值，可以在算子实现中直接使用常数值参与计算。
-    -   本样例中算子输入a、b支持的数据类型为half（float16），算子输入bias支持的数据类型为float32，算子输出c的数据类型为float32。
-    -   输入矩阵a的形状为\[M，K\]，输入矩阵b的形状为\[K, N\]，输出矩阵c的形状为\[M，N\]，输入bias的形状为\[1, N\]。
-    -   算子输入输出支持的数据格式为：ND。
+2. 明确输入和输出。
+   - Matmul+LeakyRelu算子输入为a、b、bias，输出为c。alpha作为激活函数LeakyRelu的系数，为固定值，可以在算子实现中直接使用常数值参与计算。
+   - 本样例中算子输入a、b支持的数据类型为half（float16），算子输入bias支持的数据类型为float32，算子输出c的数据类型为float32。
+   - 输入矩阵a的形状为\[M，K\]，输入矩阵b的形状为\[K, N\]，输出矩阵c的形状为\[M，N\]，输入bias的形状为\[1, N\]。
+   - 算子输入输出支持的数据格式为：ND。
 
-3.  确定核函数（Kernel）名称和参数。
-    -   您可以自定义核函数（Kernel）名称，本样例中核函数（Kernel）命名为matmul\_leakyrelu\_custom。
-    -   根据对算子输入输出的分析，确定核函数（Kernel）的参数a，b，bias，c；a，b, bias为输入在Global Memory上的内存地址，c为输出在Global Memory上的内存地址。
+3. 确定核函数（Kernel）名称和参数。
+   - 您可以自定义核函数（Kernel）名称，本样例中核函数（Kernel）命名为matmul\_leakyrelu\_custom。
+   - 根据对算子输入输出的分析，确定核函数（Kernel）的参数a，b，bias，c；a，b, bias为输入在Global Memory上的内存地址，c为输出在Global Memory上的内存地址。
 
 通过以上分析，得到Ascend C  Matmul+LeakyRelu算子的设计规格如下：
 
--   算子类型（OpType）：MATMUL\_LEAKYRELU
--   算子输入输出：
+- 算子类型（OpType）：MATMUL\_LEAKYRELU
+- 算子输入输出：
 
     **表1**  MATMUL\_LEAKYRELU算子输入输出规格<a name="table4934296305"></a>
 
@@ -80,7 +80,7 @@
     </tbody>
     </table>
 
--   核函数（Kernel）名称：matmul\_leakyrelu\_custom
+- 核函数（Kernel）名称：matmul\_leakyrelu\_custom
 
 ## 数据流分析<a name="zh-cn_topic_0000001644252364_section1611503193514"></a>
 
@@ -88,16 +88,16 @@
 
 ![](../../../../figures/add_op_47.png)
 
-1.  将输入数据从Global Memory搬运到Cube核。
-2.  进行Matmul内部的计算，计算公式和计算示意图如下：
+1. 将输入数据从Global Memory搬运到Cube核。
+2. 进行Matmul内部的计算，计算公式和计算示意图如下：
 
     注：bias的shape为\[1, N\]，对A\*B结果矩阵的每一行都采用该bias进行偏置。
 
     **图1**  Matmul矩阵乘示意图<a name="zh-cn_topic_0000001644252364_fig194600231317"></a>  
     ![](../../../../figures/mm_diag_48.png "Matmul矩阵乘示意图-48")
 
-3.  将Matmul的计算结果搬运到Vector核。
-4.  进行Vector矢量计算，该样例中进行LeakyReLU计算。
+3. 将Matmul的计算结果搬运到Vector核。
+4. 进行Vector矢量计算，该样例中进行LeakyReLU计算。
 
     Leaky ReLU（带泄露线性整流函数）激活函数，是人工神经网络中一种常用的激活函数，其数学表达式和函数图像如下所示：
 
@@ -105,7 +105,7 @@
 
     ![](../../../../figures/image_0000002501411624.png)
 
-5.  将输出结果搬运到Global Memory。
+5. 将输出结果搬运到Global Memory。
 
 前三步的内容都封装在Matmul高阶API内，本样例中可以简化为3个stage。如下图所示：
 
@@ -117,8 +117,8 @@
 
 Tiling策略的设计主要包括多核切分和核内切分策略。
 
--   多核切分: 根据当前核数，对输入shape的M, K, N进行多核切分，得到单核内shape大小singleCoreM, singleCoreK, singleCoreN。
--   核内切分: 根据Local Memory的大小约束，对单核内的shape大小进一步切分，得到A、B、C矩阵参与一次矩阵乘指令的shape大小baseM, baseN, baseK。切分时需要注意：GetTensorC的结果如果放在Unified Buffer（UB）上，baseM \* baseN的大小不能超出UB的限制。
+- 多核切分: 根据当前核数，对输入shape的M, K, N进行多核切分，得到单核内shape大小singleCoreM, singleCoreK, singleCoreN。
+- 核内切分: 根据Local Memory的大小约束，对单核内的shape大小进一步切分，得到A、B、C矩阵参与一次矩阵乘指令的shape大小baseM, baseN, baseK。切分时需要注意：GetTensorC的结果如果放在Unified Buffer（UB）上，baseM \* baseN的大小不能超出UB的限制。
 
 切分策略示意图如下，更多切分策略相关原理请参考[数据分块（Tiling）](../../matrix_advanced_api/basics.md)。
 
@@ -161,27 +161,27 @@ __global__ __mix__(1, 2) void matmul_leakyrelu_custom(__gm__ uint8_t* a, __gm__ 
 
 Matmul计算、LeakyRelu计算、CopyOut的具体实现代码如下：
 
-1.  Matmul计算：
-    1.  在Cube核上，进行Matmul内部的计算。
-    2.  将Matmul的计算结果搬运到Vector核。
+1. Matmul计算：
+   1. 在Cube核上，进行Matmul内部的计算。
+   2. 将Matmul的计算结果搬运到Vector核。
 
-        ```cpp
-        // ...
-        // 调用matmul iterate获取一块[baseM, baseN]的计算结果
-        while (matmulObj.template Iterate<true>())
-        {
-            AscendC::LocalTensor<float> mmOutLocal = mmOutQueue.AllocTensor<float>();
-            // 将Matmul结果获取到Vector侧LocalTensor中。该Tensor随后作为LeakyRelu的输入。
-            matmulObj.template GetTensorC<true>(mmOutLocal, false, true);
-            // 将Matmul中间结果入队，建立Matmul结果写入与后续LeakyRelu读取之间的数据依赖。
-            mmOutQueue.EnQue(mmOutLocal);
-            // ...
+       ```cpp
+       // ...
+       // 调用matmul iterate获取一块[baseM, baseN]的计算结果
+       while (matmulObj.template Iterate<true>())
+       {
+           AscendC::LocalTensor<float> mmOutLocal = mmOutQueue.AllocTensor<float>();
+           // 将Matmul结果获取到Vector侧LocalTensor中。该Tensor随后作为LeakyRelu的输入。
+           matmulObj.template GetTensorC<true>(mmOutLocal, false, true);
+           // 将Matmul中间结果入队，建立Matmul结果写入与后续LeakyRelu读取之间的数据依赖。
+           mmOutQueue.EnQue(mmOutLocal);
+           // ...
     
-        }
-        matmulObj.End();
-        ```
+       }
+       matmulObj.End();
+       ```
 
-2.  LeakyRelu计算。
+2. LeakyRelu计算。
 
     ```cpp
     // 调用DeQue从VECIN队列取出Matmul中间结果，供LeakyRelu读取
@@ -192,7 +192,7 @@ Matmul计算、LeakyRelu计算、CopyOut的具体实现代码如下：
     reluOutQueue.EnQue(reluOutLocal);
     ```
 
-3.  CopyOut，将输出结果搬运到Global Memory。
+3. CopyOut，将输出结果搬运到Global Memory。
 
     ```cpp
     // 将结果搬出到GM
@@ -211,7 +211,7 @@ Matmul计算、LeakyRelu计算、CopyOut的具体实现代码如下：
 
 host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，关键步骤介绍如下：
 
-1.  **创建Tiling对象**。
+1. **创建Tiling对象**。
 
     ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
@@ -220,7 +220,7 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
 
     创建对象时需要传入硬件平台信息，硬件平台信息可以通过GetInstance获取。
 
-2.  **设置A、B、Bias的数据类型和格式。**
+2. **设置A、B、Bias的数据类型和格式。**
 
     设置示例如下，关于TPosition的详细内容请参考[TPosition](../../../../../api/SIMD-API/basic_api/aux_data_structures/TPosition.md)。
 
@@ -231,14 +231,14 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
     tilingApi.SetBiasType(TPosition::GM, CubeFormat::ND, DataType::DT_FLOAT);
     ```
 
-3.  **设置矩阵shape信息。**
+3. **设置矩阵shape信息。**
 
     ```cpp
     tilingApi.SetOrgShape(M, N, K);
     tilingApi.SetShape(M, N, K);
     ```
 
-4.  **设置可用空间大小信息。**
+4. **设置可用空间大小信息。**
 
     设置Matmul计算时可用的L1 Buffer/L0C Buffer/UB空间大小，-1表示AI处理器对应Buffer的大小。融合场景下LeakyRelu需要使用一块`baseM * baseN * sizeof(float)`大小的UB缓存，因此可以根据Vector侧缓存需求扣除一部分UB空间。
 
@@ -249,14 +249,14 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
     tilingApi.SetBufferSpace(-1, -1, ubSize - usedUb);
     ```
 
-5.  **按需设置其他参数，比如设置bias参与计算，设置Matmul计算方向为M轴优先。**
+5. **按需设置其他参数，比如设置bias参与计算，设置Matmul计算方向为M轴优先。**
 
     ```cpp
     tilingApi.SetBias(true);
     tilingApi.SetTraverse(matmul_tiling::MatrixTraverse::FIRSTM);
     ```
 
-6.  **获取Tiling参数。**
+6. **获取Tiling参数。**
 
     ```cpp
     AscendC::tiling::TCubeTiling tilingData;
@@ -266,7 +266,7 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
     }
     ```
 
-7.  Tiling参数的序列化保存等其他操作。
+7. Tiling参数的序列化保存等其他操作。
 
 >[!NOTE]说明 <a name="zh-cn_topic_0000001644252364_li4790115115920"></a>
 >

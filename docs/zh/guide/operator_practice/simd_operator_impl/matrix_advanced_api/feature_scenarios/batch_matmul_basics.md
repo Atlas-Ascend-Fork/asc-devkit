@@ -19,22 +19,22 @@ Matmul计算需要计算出多个singleCoreM \* singleCoreN大小的C矩阵，�
 
 ## 约束说明<a name="zh-cn_topic_0000001726346562_section3618165412115"></a>
 
--   只支持[Norm模板](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)。
--   对于BSNGD、SBNGD、BNGS1S2 Layout格式，输入A、B矩阵按分形对齐后的多Batch数据总和应小于L1 Buffer的大小；对于NORMAL Layout格式没有这种限制，但需通过[MatmulConfig](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)配置[batchMode](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)参数，即输入A、B矩阵多Batch数据大小与L1 Buffer的大小关系；
--   对于BSNGD、SBNGD、BNGS1S2 Layout格式，称左矩阵、右矩阵的G轴分别为ALayoutInfoG、BLayoutInfoG，则ALayoutInfoG / batchA = BLayoutInfoG / batchB；对于NORMAL Layout格式，batchA 、batchB必须满足倍数关系。Bias的shape\(batch, n\)中的batch必须与C矩阵的batch相等。
--   如果接口输出到Unified Buffer（UB）上，输出C矩阵大小BaseM\*BaseN应小于分配的UB内存大小。
--   对于BSNGD、SBNGD Layout格式，输入输出只支持ND格式数据。对于BNGS1S2、NORMAL Layout格式，输入支持ND/NZ格式数据。
--   Batch Matmul不支持量化/反量化模式，即不支持[SetQuantScalar](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md)、[SetQuantVector](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector.md)接口。
--   BSNGD场景，不支持一次计算多行SD，需要算子程序中循环计算。
--   **异步模式**不支持IterateBatch搬运到UB上。
--   模板参数[enableMixDualMaster](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)（默认取值为false）设置为true，即开启MixDualMaster（双主模式）场景时，不支持Batch Matmul。
--   在batch场景，A矩阵、B矩阵支持half/float/bfloat16\_t/int8\_t数据类型，不支持int4b\_t数据类型。
+- 只支持[Norm模板](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)。
+- 对于BSNGD、SBNGD、BNGS1S2 Layout格式，输入A、B矩阵按分形对齐后的多Batch数据总和应小于L1 Buffer的大小；对于NORMAL Layout格式没有这种限制，但需通过[MatmulConfig](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)配置[batchMode](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)参数，即输入A、B矩阵多Batch数据大小与L1 Buffer的大小关系；
+- 对于BSNGD、SBNGD、BNGS1S2 Layout格式，称左矩阵、右矩阵的G轴分别为ALayoutInfoG、BLayoutInfoG，则ALayoutInfoG / batchA = BLayoutInfoG / batchB；对于NORMAL Layout格式，batchA 、batchB必须满足倍数关系。Bias的shape\(batch, n\)中的batch必须与C矩阵的batch相等。
+- 如果接口输出到Unified Buffer（UB）上，输出C矩阵大小BaseM\*BaseN应小于分配的UB内存大小。
+- 对于BSNGD、SBNGD Layout格式，输入输出只支持ND格式数据。对于BNGS1S2、NORMAL Layout格式，输入支持ND/NZ格式数据。
+- Batch Matmul不支持量化/反量化模式，即不支持[SetQuantScalar](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md)、[SetQuantVector](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector.md)接口。
+- BSNGD场景，不支持一次计算多行SD，需要算子程序中循环计算。
+- **异步模式**不支持IterateBatch搬运到UB上。
+- 模板参数[enableMixDualMaster](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)（默认取值为false）设置为true，即开启MixDualMaster（双主模式）场景时，不支持Batch Matmul。
+- 在batch场景，A矩阵、B矩阵支持half/float/bfloat16\_t/int8\_t数据类型，不支持int4b\_t数据类型。
 
 ## 调用示例<a name="zh-cn_topic_0000001726346562_section18018102212"></a>
 
 以下是NORMAL数据排布格式的Batch Matmul调用示例。BSNGD数据排布格式的Batch Matmul完整示例请参考[BatchMatmul样例](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/batch_matmul)。
 
--   Tiling实现
+- Tiling实现
 
     使用[SetBatchInfoForNormal](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetBatchInfoForNormal.md)设置A/B/C的M/N/K轴信息和A/B矩阵的BatchNum。
 
@@ -62,44 +62,44 @@ Matmul计算需要计算出多个singleCoreM \* singleCoreN大小的C矩阵，�
     int ret = tiling.GetTiling(tilingData);
     ```
 
--   核函数（Kernel）实现
-    -   创建Matmul对象。
+- 核函数（Kernel）实现
+  - 创建Matmul对象。
 
-        通过MatmulType设置输入输出的Layout格式为NORMAL。
+      通过MatmulType设置输入输出的Layout格式为NORMAL。
 
-        ```cpp
-        #include "lib/matmul_intf.h"
+      ```cpp
+      #include "lib/matmul_intf.h"
         
-        typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NORMAL> aType;
-        typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, true, LayoutMode::NORMAL> bType;
-        typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NORMAL> cType;
-        typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float> biasType;
-        constexpr MatmulConfig MM_CFG = GetNormalConfig(false, false, false, BatchMode::BATCH_LESS_THAN_L1);
-        AscendC::Matmul<aType, bType, cType, biasType, MM_CFG> mm; 
-        ```
+      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NORMAL> aType;
+      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, true, LayoutMode::NORMAL> bType;
+      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NORMAL> cType;
+      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float> biasType;
+      constexpr MatmulConfig MM_CFG = GetNormalConfig(false, false, false, BatchMode::BATCH_LESS_THAN_L1);
+      AscendC::Matmul<aType, bType, cType, biasType, MM_CFG> mm; 
+      ```
 
-    -   初始化操作。
+  - 初始化操作。
 
-        ```cpp
-        REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // 初始化matmul对象
-        ```
+      ```cpp
+      REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // 初始化matmul对象
+      ```
 
-    -   设置左矩阵A、右矩阵B、Bias。
+  - 设置左矩阵A、右矩阵B、Bias。
 
-        ```cpp
-        mm.SetTensorA(gm_a);    // 设置左矩阵A
-        mm.SetTensorB(gm_b);    // 设置右矩阵B
-        mm.SetBias(gm_bias);    // 设置Bias
-        ```
+      ```cpp
+      mm.SetTensorA(gm_a);    // 设置左矩阵A
+      mm.SetTensorB(gm_b);    // 设置右矩阵B
+      mm.SetBias(gm_bias);    // 设置Bias
+      ```
 
-    -   完成矩阵乘操作。左矩阵每次计算batchA个MK数据，右矩阵每次计算batchB个KN数据。
+  - 完成矩阵乘操作。左矩阵每次计算batchA个MK数据，右矩阵每次计算batchB个KN数据。
 
-        ```cpp
-        mm.IterateBatch(gm_c, batchA, batchB, false);
-        ```
+      ```cpp
+      mm.IterateBatch(gm_c, batchA, batchB, false);
+      ```
 
-    -   结束矩阵乘操作。
+  - 结束矩阵乘操作。
 
-        ```cpp
-        mm.End();
-        ```
+      ```cpp
+      mm.End();
+      ```

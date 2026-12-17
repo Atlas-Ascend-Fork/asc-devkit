@@ -83,27 +83,27 @@ namespace domi {
 }
 ```
 
-1.  包含所需头文件。
-    -   register.h，存储在CANN软件安装后文件存储路径的“include/register/”目录下，包含该头文件，可使用算子注册相关类，调用算子注册相关的接口。
-    -   operator.h（可选），存储在CANN软件安装后文件存储路径的“include/graph/”目录下，包含该头文件，可以使用Operator类相关接口，获取算子输入输出及属性等算子信息。
-    -   json.hpp，用于进行ONNX数据定义的解析，将String类型的算子参数定义转换为json格式。涉及json解析时，nlohmann/json的下载与包含配置请参考[样例的framework/onnx_plugin/CMakeLists.txt](../../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/custom_op/framework/onnx_plugin/CMakeLists.txt)。
+1. 包含所需头文件。
+   - register.h，存储在CANN软件安装后文件存储路径的“include/register/”目录下，包含该头文件，可使用算子注册相关类，调用算子注册相关的接口。
+   - operator.h（可选），存储在CANN软件安装后文件存储路径的“include/graph/”目录下，包含该头文件，可以使用Operator类相关接口，获取算子输入输出及属性等算子信息。
+   - json.hpp，用于进行ONNX数据定义的解析，将String类型的算子参数定义转换为json格式。涉及json解析时，nlohmann/json的下载与包含配置请参考[样例的framework/onnx_plugin/CMakeLists.txt](../../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/custom_op/framework/onnx_plugin/CMakeLists.txt)。
 
-2.  使用REGISTER\_CUSTOM\_OP宏，完成CANN算子和ONNX框架的算子映射关系注册。使用方法如下：
-    -   REGISTER\_CUSTOM\_OP：注册自定义算子，OpType为算子类型名称，需要与[算子原型注册](../../aclnn_operator_development/design_and_implementation/operator_prototype_definition.md)中的OpType保持一致。
-    -   FrameworkType：ONNX代表原始框架为ONNX。
-    -   OriginOpType：算子在原始框架中的类型。例如自定义算子_OpTypeA_，对应ONNX算子库版本opset\_version=11，应传入“ai.onnx::11::_OpTypeA_”，当前支持的ONNX版本范围为9\~15。
-    -   ParseParamsByOperatorFn\(_ParseParamByOpFunc_\)：用来注册解析算子参数实现映射关系的回调函数，需要用户自定义实现回调函数ParseParamByOpFunc。具体实现方式参考[3](#li213610403113)。
-    -   ImplyType：指定算子的实现方式。Ascend C算子实现类型设置为TVM。
+2. 使用REGISTER\_CUSTOM\_OP宏，完成CANN算子和ONNX框架的算子映射关系注册。使用方法如下：
+   - REGISTER\_CUSTOM\_OP：注册自定义算子，OpType为算子类型名称，需要与[算子原型注册](../../aclnn_operator_development/design_and_implementation/operator_prototype_definition.md)中的OpType保持一致。
+   - FrameworkType：ONNX代表原始框架为ONNX。
+   - OriginOpType：算子在原始框架中的类型。例如自定义算子_OpTypeA_，对应ONNX算子库版本opset\_version=11，应传入“ai.onnx::11::_OpTypeA_”，当前支持的ONNX版本范围为9\~15。
+   - ParseParamsByOperatorFn\(_ParseParamByOpFunc_\)：用来注册解析算子参数实现映射关系的回调函数，需要用户自定义实现回调函数ParseParamByOpFunc。具体实现方式参考[3](#li213610403113)。
+   - ImplyType：指定算子的实现方式。Ascend C算子实现类型设置为TVM。
 
-3.  <a name="li213610403113"></a>实现回调函数ParseParamByOpFunc。其函数声明如下所示：
+3. <a name="li213610403113"></a>实现回调函数ParseParamByOpFunc。其函数声明如下所示：
 
     ```cpp
     Status ParseParamByOpFunc(const ge::Operator& op_src, ge::Operator& op_dest)
     ```
 
-    -   _ParseParamByOpFunc_：函数名称，用户自定义。
-    -   op\_src：ONNX框架定义的Operator类对象，包含ONNX模型中自定义的算子属性信息，定义来源于ONNX框架的原始模型文件。
-    -   op\_dest：CANN算子数据结构，保存算子信息。
+   - _ParseParamByOpFunc_：函数名称，用户自定义。
+   - op\_src：ONNX框架定义的Operator类对象，包含ONNX模型中自定义的算子属性信息，定义来源于ONNX框架的原始模型文件。
+   - op\_dest：CANN算子数据结构，保存算子信息。
 
     开发者需要在回调函数中实现属性的解析和映射，具体实现方式如下：
 

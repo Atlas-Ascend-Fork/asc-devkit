@@ -51,8 +51,8 @@ int32_t main(int argc, char const *argv[])
 
 开发者可以使用bisheng命令行将hello\_world.aicpu与main.asc分别编译成.o，再链接成为可执行文件，编译命令如下：
 
--   编译hello\_world.aicpu时，通过-I指定依赖头文件所在路径；通过--cce-aicpu-laicpu\_api为Device链接依赖的库libaicpu\_api.a，通过--cce-aicpu-L指定libaicpu\_api.a的库路径；通过--cce-aicpu-toolkit-path指定AI CPU编译工具链路径；通过--cce-aicpu-sysroot指定AI CPU编译所使用的系统根目录。
--   编译main.asc时，通过--npu-arch编译选项指定对应的架构版本号。
+- 编译hello\_world.aicpu时，通过-I指定依赖头文件所在路径；通过--cce-aicpu-laicpu\_api为Device链接依赖的库libaicpu\_api.a，通过--cce-aicpu-L指定libaicpu\_api.a的库路径；通过--cce-aicpu-toolkit-path指定AI CPU编译工具链路径；通过--cce-aicpu-sysroot指定AI CPU编译所使用的系统根目录。
+- 编译main.asc时，通过--npu-arch编译选项指定对应的架构版本号。
 
 `${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
 
@@ -66,7 +66,7 @@ bisheng hello_world.aicpu.o main.asc.o -o demo
 
 上文我们通过一个入门示例介绍了使用bisheng命令行编译生成可执行文件的方法。除此之外，使用bisheng命令行也支持编译生成AI CPU算子的动态库与静态库，用户可在asc代码中通过内核调用符<<<...\>\>\>调用AI CPU算子的核函数（Kernel），并在编译asc代码源文件生成可执行文件的时候，链接AI CPU动态库或者静态库，注意：若单独编译AI CPU算子代码生成动态库、静态库时，需要手动链接[表格中的库文件](ai_core_operator_compilation.md#内置链接库)。
 
--   编译生成算子动态库
+- 编译生成算子动态库
 
     ```bash
     # 编译test_aicpu.cpp生成算子动态库
@@ -74,7 +74,7 @@ bisheng hello_world.aicpu.o main.asc.o -o demo
     # bisheng -shared -x aicpu test_aicpu.cpp -o libtest_aicpu.so -lxxx ...
     ```
 
--   编译生成算子静态库
+- 编译生成算子静态库
 
     ```bash
     # 编译test_aicpu.cpp生成算子静态库
@@ -218,7 +218,7 @@ target_compile_options(demo PRIVATE
 
 如果需要CMake编译生成动态库、静态库，下面提供了更详细具体的编译示例：
 
--   编译.cpp文件生成动态库
+- 编译.cpp文件生成动态库
 
     ```cmake
     # 将.cpp文件置为ASC属性，启用Ascend C语言进行编译
@@ -265,7 +265,7 @@ target_compile_options(demo PRIVATE
     )
     ```
 
--   编译.asc文件与.aicpu文件生成静态库
+- 编译.asc文件与.aicpu文件生成静态库
 
     ```cmake
     # .asc文件会默认启用Ascend C语言进行编译，.aicpu文件会默认启用AICPU语言进行编译，不需要通过set_source_files_properties进行设置

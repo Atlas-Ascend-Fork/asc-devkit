@@ -110,8 +110,8 @@ AddCustom是逐元素加法，元素之间没有依赖关系，基础实现采�
 
 ## 下一步
 
-  - [算子原型定义](./operator_prototype_definition.md)：输入、输出、属性、dtype/format。
-  - [Host侧Tiling实现](./host_tiling_implementation.md)：TilingData定义和Tiling函数编写。
-  - [核函数（Kernel）侧算子实现](./kernel_operator_implementation.md)：数据搬运、计算接口和核函数（Kernel）编程流程。
-  - [多分支策略](./multi_branch_strategy.md)：TilingKey和不同核函数（Kernel）分支的选择方法。
-  - [通过TilingData传递属性信息](./tiling_data_attributes.md)：属性读取和传递介绍。
+- [算子原型定义](./operator_prototype_definition.md)：输入、输出、属性、dtype/format。
+- [Host侧Tiling实现](./host_tiling_implementation.md)：TilingData定义和Tiling函数编写。
+- [核函数（Kernel）侧算子实现](./kernel_operator_implementation.md)：数据搬运、计算接口和核函数（Kernel）编程流程。
+- [多分支策略](./multi_branch_strategy.md)：TilingKey和不同核函数（Kernel）分支的选择方法。
+- [通过TilingData传递属性信息](./tiling_data_attributes.md)：属性读取和传递介绍。

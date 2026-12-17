@@ -3,7 +3,7 @@
 本节介绍\_\_NPU\_ARCH\_\_版本号为2002的硬件架构和其功能说明。对应的产品型号为:
 
 <!-- npu="310p" id1 -->
--   Atlas推理系列产品
+- Atlas推理系列产品
 <!-- end id1 -->
 
 ## 硬件架构图<a name="section166031113713"></a>
@@ -18,12 +18,12 @@
 
 **Vector计算单元**
 
--   Vector计算单元的数据来自于Unified Buffer（UB），要求32字节对齐。
--   数据从L0C Buffer传输至UB需要以Vector计算单元作为中转。
+- Vector计算单元的数据来自于Unified Buffer（UB），要求32字节对齐。
+- 数据从L0C Buffer传输至UB需要以Vector计算单元作为中转。
 
 **Cube计算单元**
 
--   Cube计算单元可以访问的存储单元有L0A Buffer、L0B Buffer、L0C Buffer，其中L0A Buffer存储左矩阵，L0B Buffer存储右矩阵，L0C Buffer存储矩阵乘的结果和中间结果。
+- Cube计算单元可以访问的存储单元有L0A Buffer、L0B Buffer、L0C Buffer，其中L0A Buffer存储左矩阵，L0B Buffer存储右矩阵，L0C Buffer存储矩阵乘的结果和中间结果。
 
 ## 存储单元<a name="section9689958161012"></a>
 
@@ -69,16 +69,16 @@
 
 **各存储单元推荐使用的数据排布格式**
 
--   L0A Buffer、L0B Buffer和L0C Buffer推荐分别采用以下分形格式：
+- L0A Buffer、L0B Buffer和L0C Buffer推荐分别采用以下分形格式：
 
-    -   L0A Buffer：FRACTAL\_ZZ
-    -   L0B Buffer：FRACTAL\_ZN
-    -   L0C Buffer：FRACTAL\_NZ
+  - L0A Buffer：FRACTAL\_ZZ
+  - L0B Buffer：FRACTAL\_ZN
+  - L0C Buffer：FRACTAL\_NZ
 
     这些格式针对矩阵乘法等计算密集型任务进行优化，可显著提升计算效率。
 
--   L1 Buffer缓存推荐使用FRACTAL\_NZ格式。当L1采用NZ格式时，数据搬运到L0A/L0B Buffer（需分别转换为ZZ和ZN格式）时，可降低格式转换开销。
--   UB对数据格式没有要求。
+- L1 Buffer缓存推荐使用FRACTAL\_NZ格式。当L1采用NZ格式时，数据搬运到L0A/L0B Buffer（需分别转换为ZZ和ZN格式）时，可降低格式转换开销。
+- UB对数据格式没有要求。
 
 **解决存储单元的访问冲突，提升读写性能**
 
@@ -98,13 +98,13 @@
 
 以MTE2从GM搬运数据至UB，进行Vector计算单元的Abs计算，再搬运回GM的流程为例，需满足以下同步条件：
 
-1.  数据搬运与计算顺序
-    -   GM→UB搬运完成后再启动Vector单元的Abs计算（避免计算时未完成搬运导致的数据缺失）；
-    -   Vector计算完成后再执行UB→GM的数据搬运（确保结果数据已就绪）。
+1. 数据搬运与计算顺序
+   - GM→UB搬运完成后再启动Vector单元的Abs计算（避免计算时未完成搬运导致的数据缺失）；
+   - Vector计算完成后再执行UB→GM的数据搬运（确保结果数据已就绪）。
 
-2.  循环搬运计算场景的同步规则
-    -   前序计算完成后再启动新搬运：上一次计算未完成时，不得触发新数据搬运（防止UB中旧数据被覆盖）；
-    -   前序数据搬出完成后再启动新计算：上一次数据未完全从UB搬出时，不得触发新计算任务（避免目标内存区域的覆盖冲突）。
+2. 循环搬运计算场景的同步规则
+   - 前序计算完成后再启动新搬运：上一次计算未完成时，不得触发新数据搬运（防止UB中旧数据被覆盖）；
+   - 前序数据搬出完成后再启动新计算：上一次数据未完全从UB搬出时，不得触发新计算任务（避免目标内存区域的覆盖冲突）。
 
 同步控制流程如下图所示：
 
@@ -114,13 +114,13 @@
 
 需要注意以下几点：
 
--   建议通过[AllocEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/AllocEventID.md)或者[FetchEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/FetchEventID.md)接口获取EventID，以确保其合法性和有效性。
--   EventID的数量有限，使用后应立即调用ReleaseEventID释放资源，避免EventID耗尽，影响系统正常运行。
--   SetFlag和WaitFlag必须成对使用，且SetFlag和WaitFlag的参数必须完全一致（包括模板参数和事件ID）。如果不匹配，可能导致当前核的计算异常，或影响下一个核的算子执行，引发timeout问题。
+- 建议通过[AllocEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/AllocEventID.md)或者[FetchEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/FetchEventID.md)接口获取EventID，以确保其合法性和有效性。
+- EventID的数量有限，使用后应立即调用ReleaseEventID释放资源，避免EventID耗尽，影响系统正常运行。
+- SetFlag和WaitFlag必须成对使用，且SetFlag和WaitFlag的参数必须完全一致（包括模板参数和事件ID）。如果不匹配，可能导致当前核的计算异常，或影响下一个核的算子执行，引发timeout问题。
 
     例如，`SetFlag<HardEvent::S_MTE3>(1)`和`SetFlag<HardEvent::MTE3_MTE1>(1)`设置的不是同一个EventID，因为其模板参数不同。只有当模板参数和事件ID完全一致时，才表示同一个EventID。
 
--   不允许连续设置同一个EventID，因为这可能导致事件状态混乱或未被正确处理。
+- 不允许连续设置同一个EventID，因为这可能导致事件状态混乱或未被正确处理。
 
 **核间同步**
 

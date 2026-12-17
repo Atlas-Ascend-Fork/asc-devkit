@@ -7,8 +7,8 @@
 
 ## 环境准备<a name="section33636642419"></a>
 
--   使用Kernel Launch算子工程之前，需要参考[环境准备](../../getting_started/environment_setup.md)章节安装驱动固件和CANN软件包，完成开发环境和运行环境的准备。
--   使用该算子工程要求cmake版本为3.16及以上版本，如不符合要求，请参考如下的命令示例更新cmake版本，如下示例以更新到3.16.0版本为例。
+- 使用Kernel Launch算子工程之前，需要参考[环境准备](../../getting_started/environment_setup.md)章节安装驱动固件和CANN软件包，完成开发环境和运行环境的准备。
+- 使用该算子工程要求cmake版本为3.16及以上版本，如不符合要求，请参考如下的命令示例更新cmake版本，如下示例以更新到3.16.0版本为例。
 
     ```bash
     wget https://cmake.org/files/v3.16/cmake-3.16.0.tar.gz 
@@ -38,12 +38,12 @@ AddKernelInvocationNeo
 
 基于该算子工程，开发者进行算子开发的步骤如下：
 
--   完成算子核函数（Kernel）侧实现。
--   编写算子调用应用程序main.cpp。
--   编写CMake编译配置文件CMakeLists.txt。
+- 完成算子核函数（Kernel）侧实现。
+- 编写算子调用应用程序main.cpp。
+- 编写CMake编译配置文件CMakeLists.txt。
 
--   根据实际需要修改输入数据和真值数据生成脚本文件gen\_data.py；验证输出数据和真值数据是否一致的验证脚本verify\_result.py。
--   根据实际需要修改编译运行算子的脚本run.sh并执行该脚本，完成算子的编译运行和结果验证。
+- 根据实际需要修改输入数据和真值数据生成脚本文件gen\_data.py；验证输出数据和真值数据是否一致的验证脚本verify\_result.py。
+- 根据实际需要修改编译运行算子的脚本run.sh并执行该脚本，完成算子的编译运行和结果验证。
 
 ## 算子核函数（Kernel）侧实现<a name="section186929199494"></a>
 
@@ -56,7 +56,7 @@ AddKernelInvocationNeo
 
 下面代码以固定shape的add\_custom算子为例，介绍算子核函数（Kernel）调用的应用程序main.cpp如何编写。您在实现自己的应用程序时，需要关注由于算子核函数（Kernel）不同带来的修改，包括算子核函数（Kernel）名，入参出参的不同等，合理安排相应的内存分配、内存拷贝和文件读写等，相关API的调用方式直接复用即可。
 
-1.  按需包含头文件，通过ASCENDC\_CPU\_DEBUG宏区分CPU/NPU侧需要包含的头文件。需要注意的是，NPU侧需要包含对应的核函数（Kernel）调用接口声明所在的头文件aclrtlaunch\_\{kernel\_name\}.h（该头文件为工程框架自动生成），kernel\_name为算子核函数（Kernel）的名称。
+1. 按需包含头文件，通过ASCENDC\_CPU\_DEBUG宏区分CPU/NPU侧需要包含的头文件。需要注意的是，NPU侧需要包含对应的核函数（Kernel）调用接口声明所在的头文件aclrtlaunch\_\{kernel\_name\}.h（该头文件为工程框架自动生成），kernel\_name为算子核函数（Kernel）的名称。
 
     ```cpp
     #include "data_utils.h"
@@ -69,7 +69,7 @@ AddKernelInvocationNeo
     #endif
     ```
 
-2.  应用程序框架编写。该应用程序通过ASCENDC\_CPU\_DEBUG宏区分代码逻辑运行于CPU侧还是NPU侧。
+2. 应用程序框架编写。该应用程序通过ASCENDC\_CPU\_DEBUG宏区分代码逻辑运行于CPU侧还是NPU侧。
 
     ```cpp
     int32_t main(int32_t argc, char* argv[])
@@ -87,7 +87,7 @@ AddKernelInvocationNeo
     }
     ```
 
-3.  CPU侧运行验证。完成算子核函数（Kernel）CPU侧运行验证的步骤如下：
+3. CPU侧运行验证。完成算子核函数（Kernel）CPU侧运行验证的步骤如下：
 
     **图1**  CPU侧运行验证步骤<a name="fig13576112114442"></a>  
     ![](../../figures/cpu_verify.png "CPU侧运行验证步骤")
@@ -112,7 +112,7 @@ AddKernelInvocationNeo
         AscendC::GmFree((void *)z);
     ```
 
-4.  NPU侧运行验证。完成算子核函数（Kernel）NPU侧运行验证的步骤如下：
+4. NPU侧运行验证。完成算子核函数（Kernel）NPU侧运行验证的步骤如下：
 
     **图2**  NPU侧运行验证步骤<a name="fig558132018817"></a>  
     <img src="../../figures/npu_verify.png" alt="NPU侧运行验证步骤" width="300px" height="675px">
@@ -451,18 +451,18 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 基于核函数（Kernel）直调样例工程，通过ACLRT\_LAUNCH\_KERNEL接口调用核函数（Kernel）时，可实现CPU与NPU域的代码的统一，且该方式仅支持以下型号：
 
 <!-- npu="A3" id1 -->
--   Atlas A3系列产品
+- Atlas A3系列产品
 <!-- end id1 -->
 <!-- npu="910b" id2 -->
--   Atlas A2系列产品
+- Atlas A2系列产品
 <!-- end id2 -->
 <!-- npu="310p" id3 -->
--   Atlas推理系列产品
+- Atlas推理系列产品
 <!-- end id3 -->
 
 下面代码以add\_custom算子为例，介绍算子核函数（Kernel）在CPU侧验证时，算子调用的应用程序如何编写（通过ACLRT\_LAUNCH\_KERNEL接口调用核函数（Kernel）的方式）。您在实现自己的应用程序时，需要关注由于算子核函数（Kernel）不同带来的修改，包括算子核函数（Kernel）名，入参出参的不同等，合理安排相应的内存分配、内存拷贝和文件读写等，相关API的调用方式直接复用即可。
 
-1.  按需包含头文件。
+1. 按需包含头文件。
 
     ```cpp
     #include "data_utils.h"
@@ -470,7 +470,7 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
     #include "aclrtlaunch_add_custom.h"
     ```
 
-2.  应用程序框架编写。
+2. 应用程序框架编写。
 
     ```cpp
     int32_t main(int32_t argc, char* argv[])
@@ -483,7 +483,7 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
     }
     ```
 
-3.  运行验证。
+3. 运行验证。
 
     ```cpp
         // 初始化

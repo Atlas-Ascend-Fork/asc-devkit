@@ -4,9 +4,9 @@
 
 ![](../../figures/tik2_vec.png)
 
--   算子分析与核函数（Kernel）定义：明确算子的输入和输出，分析最大线程数的设置方案。明确算子核函数（Kernel）名、输入输出参数，确定动态参数空间大小，配置最大线程数。
--   Host侧线程切分计算：根据输入数据的shape信息，计算和设置gridDim、blockDim等参数。
--   核函数（Kernel）侧算子实现：实现单线程内的计算逻辑。
+- 算子分析与核函数（Kernel）定义：明确算子的输入和输出，分析最大线程数的设置方案。明确算子核函数（Kernel）名、输入输出参数，确定动态参数空间大小，配置最大线程数。
+- Host侧线程切分计算：根据输入数据的shape信息，计算和设置gridDim、blockDim等参数。
+- 核函数（Kernel）侧算子实现：实现单线程内的计算逻辑。
 
 下文将对上述步骤进行详细介绍。完整的算子实现请参考[gather算子实现样例](../../../../../examples/03_simt_api/00_introduction/01_gather/general_gather)。
 
@@ -14,7 +14,7 @@
 
 算子分析具体步骤如下：
 
-1.  明确算子的功能和计算逻辑。
+1. 明确算子的功能和计算逻辑。
 
     gather算子的功能为从输入张量中获取指定索引行的数据，即从形状为M \* N的二维张量input中获取指定索引的m行数据，这m行的行索引由输入index指定。算子输出output第i行数据的计算公式为：
 
@@ -22,97 +22,97 @@
     output[i] = input[index[i]]
     ```
 
-2.  明确算子的输入和输出。
-    -   gather算子有两个输入：input与index；输出为output。
-    -   本样例中算子输入input的数据类型支持float、half、int32\_t，index的数据类型为uint32\_t，算子输出的数据类型与输入的数据类型相同。
-    -   每个线程处理一行数据，需要传入每行数据的长度in\_width以及需要处理的总行数index\_total\_length，以确保尾部线程不会进行无效操作。
-    -   本样例中算子无需使用大量临时变量，因此直接将核函数（Kernel）的最大线程数设置为2048。
+2. 明确算子的输入和输出。
+   - gather算子有两个输入：input与index；输出为output。
+   - 本样例中算子输入input的数据类型支持float、half、int32\_t，index的数据类型为uint32\_t，算子输出的数据类型与输入的数据类型相同。
+   - 每个线程处理一行数据，需要传入每行数据的长度in\_width以及需要处理的总行数index\_total\_length，以确保尾部线程不会进行无效操作。
+   - 本样例中算子无需使用大量临时变量，因此直接将核函数（Kernel）的最大线程数设置为2048。
 
-3.  明确函数名称和参数。
-    -   自定义核函数（Kernel）名称，本样例中核函数（Kernel）命名为gather\_custom。
-    -   通过分析算子的输入和输出，使用模板参数来支持不同的输入输出数据类型。<a name="table4135123919714"></a>
+3. 明确函数名称和参数。
+   - 自定义核函数（Kernel）名称，本样例中核函数（Kernel）命名为gather\_custom。
+   - 通过分析算子的输入和输出，使用模板参数来支持不同的输入输出数据类型。<a name="table4135123919714"></a>
 
-        <table><thead align="left"><tr id="row6135439176"><th class="cellrowborder" valign="top" width="31.619999999999997%" id="mcps1.1.4.1.1"><p id="p213510395713"><a name="p213510395713"></a><a name="p213510395713"></a>模板参数名</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="29.2%" id="mcps1.1.4.1.2"><p id="p531020292080"><a name="p531020292080"></a><a name="p531020292080"></a>模板参数类型</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="39.18%" id="mcps1.1.4.1.3"><p id="p1713553915713"><a name="p1713553915713"></a><a name="p1713553915713"></a>参数定义</p>
-        </th>
-        </tr>
-        </thead>
-        <tbody><tr id="row413593915712"><td class="cellrowborder" valign="top" width="31.619999999999997%" headers="mcps1.1.4.1.1 "><p id="p163062813811"><a name="p163062813811"></a><a name="p163062813811"></a>type_data</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="29.2%" headers="mcps1.1.4.1.2 "><p id="p1431172912819"><a name="p1431172912819"></a><a name="p1431172912819"></a>typename</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="39.18%" headers="mcps1.1.4.1.3 "><p id="p121352396712"><a name="p121352396712"></a><a name="p121352396712"></a>输入输出的数据类型</p>
-        </td>
-        </tr>
-        <tr id="row513513393711"><td class="cellrowborder" valign="top" width="31.619999999999997%" headers="mcps1.1.4.1.1 "><p id="p1233817169818"><a name="p1233817169818"></a><a name="p1233817169818"></a>type_idx</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="29.2%" headers="mcps1.1.4.1.2 "><p id="p03119291987"><a name="p03119291987"></a><a name="p03119291987"></a>typename</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="39.18%" headers="mcps1.1.4.1.3 "><p id="p013513917710"><a name="p013513917710"></a><a name="p013513917710"></a>index的数据类型</p>
-        </td>
-        </tr>
-        </tbody>
-        </table>
+       <table><thead align="left"><tr id="row6135439176"><th class="cellrowborder" valign="top" width="31.619999999999997%" id="mcps1.1.4.1.1"><p id="p213510395713"><a name="p213510395713"></a><a name="p213510395713"></a>模板参数名</p>
+       </th>
+       <th class="cellrowborder" valign="top" width="29.2%" id="mcps1.1.4.1.2"><p id="p531020292080"><a name="p531020292080"></a><a name="p531020292080"></a>模板参数类型</p>
+       </th>
+       <th class="cellrowborder" valign="top" width="39.18%" id="mcps1.1.4.1.3"><p id="p1713553915713"><a name="p1713553915713"></a><a name="p1713553915713"></a>参数定义</p>
+       </th>
+       </tr>
+       </thead>
+       <tbody><tr id="row413593915712"><td class="cellrowborder" valign="top" width="31.619999999999997%" headers="mcps1.1.4.1.1 "><p id="p163062813811"><a name="p163062813811"></a><a name="p163062813811"></a>type_data</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="29.2%" headers="mcps1.1.4.1.2 "><p id="p1431172912819"><a name="p1431172912819"></a><a name="p1431172912819"></a>typename</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="39.18%" headers="mcps1.1.4.1.3 "><p id="p121352396712"><a name="p121352396712"></a><a name="p121352396712"></a>输入输出的数据类型</p>
+       </td>
+       </tr>
+       <tr id="row513513393711"><td class="cellrowborder" valign="top" width="31.619999999999997%" headers="mcps1.1.4.1.1 "><p id="p1233817169818"><a name="p1233817169818"></a><a name="p1233817169818"></a>type_idx</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="29.2%" headers="mcps1.1.4.1.2 "><p id="p03119291987"><a name="p03119291987"></a><a name="p03119291987"></a>typename</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="39.18%" headers="mcps1.1.4.1.3 "><p id="p013513917710"><a name="p013513917710"></a><a name="p013513917710"></a>index的数据类型</p>
+       </td>
+       </tr>
+       </tbody>
+       </table>
 
-        函数入参定义如下：<a name="table1353353310716"></a>
+       函数入参定义如下：<a name="table1353353310716"></a>
 
-        <table><thead align="left"><tr id="row125311633871"><th class="cellrowborder" valign="top" width="23.362336233623363%" id="mcps1.1.4.1.1"><p id="p115315333718"><a name="p115315333718"></a><a name="p115315333718"></a>参数名</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="17.72177217721772%" id="mcps1.1.4.1.2"><p id="p135316331477"><a name="p135316331477"></a><a name="p135316331477"></a>参数类型</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="58.91589158915891%" id="mcps1.1.4.1.3"><p id="p753119332073"><a name="p753119332073"></a><a name="p753119332073"></a>参数定义</p>
-        </th>
-        </tr>
-        </thead>
-        <tbody><tr id="row2053118339712"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p153111335710"><a name="p153111335710"></a><a name="p153111335710"></a>input</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p1753117331577"><a name="p1753117331577"></a><a name="p1753117331577"></a>type_data*</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p1531173318711"><a name="p1531173318711"></a><a name="p1531173318711"></a>输入数据在<span id="ph39787110114"><a name="ph39787110114"></a><a name="ph39787110114"></a>Global Memory</span>上的内存地址</p>
-        </td>
-        </tr>
-        <tr id="row8532833771"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p1753218339717"><a name="p1753218339717"></a><a name="p1753218339717"></a>index</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p11532203318712"><a name="p11532203318712"></a><a name="p11532203318712"></a>type_idx*</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p15632163816119"><a name="p15632163816119"></a><a name="p15632163816119"></a>索引数据在<span id="ph122519152272"><a name="ph122519152272"></a><a name="ph122519152272"></a>Global Memory</span>上的内存地址</p>
-        </td>
-        </tr>
-        <tr id="row153213335719"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p75321337715"><a name="p75321337715"></a><a name="p75321337715"></a>gather_output</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p7555285100"><a name="p7555285100"></a><a name="p7555285100"></a>type_data*</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p175321633673"><a name="p175321633673"></a><a name="p175321633673"></a>输出数据在<span id="ph15278142492719"><a name="ph15278142492719"></a><a name="ph15278142492719"></a>Global Memory</span>上的内存地址</p>
-        </td>
-        </tr>
-        <tr id="row1153216339719"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p65328331978"><a name="p65328331978"></a><a name="p65328331978"></a>in_width</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p81986171107"><a name="p81986171107"></a><a name="p81986171107"></a>uint32_t</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p17532133310715"><a name="p17532133310715"></a><a name="p17532133310715"></a>输入数据第二维的长度（列宽）</p>
-        </td>
-        </tr>
-        <tr id="row1953314331071"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p1553263313718"><a name="p1553263313718"></a><a name="p1553263313718"></a>index_total_length</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p12930182111011"><a name="p12930182111011"></a><a name="p12930182111011"></a>uint32_t</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p65331033278"><a name="p65331033278"></a><a name="p65331033278"></a>index数据的总长度</p>
-        </td>
-        </tr>
-        </tbody>
-        </table>
+       <table><thead align="left"><tr id="row125311633871"><th class="cellrowborder" valign="top" width="23.362336233623363%" id="mcps1.1.4.1.1"><p id="p115315333718"><a name="p115315333718"></a><a name="p115315333718"></a>参数名</p>
+       </th>
+       <th class="cellrowborder" valign="top" width="17.72177217721772%" id="mcps1.1.4.1.2"><p id="p135316331477"><a name="p135316331477"></a><a name="p135316331477"></a>参数类型</p>
+       </th>
+       <th class="cellrowborder" valign="top" width="58.91589158915891%" id="mcps1.1.4.1.3"><p id="p753119332073"><a name="p753119332073"></a><a name="p753119332073"></a>参数定义</p>
+       </th>
+       </tr>
+       </thead>
+       <tbody><tr id="row2053118339712"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p153111335710"><a name="p153111335710"></a><a name="p153111335710"></a>input</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p1753117331577"><a name="p1753117331577"></a><a name="p1753117331577"></a>type_data*</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p1531173318711"><a name="p1531173318711"></a><a name="p1531173318711"></a>输入数据在<span id="ph39787110114"><a name="ph39787110114"></a><a name="ph39787110114"></a>Global Memory</span>上的内存地址</p>
+       </td>
+       </tr>
+       <tr id="row8532833771"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p1753218339717"><a name="p1753218339717"></a><a name="p1753218339717"></a>index</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p11532203318712"><a name="p11532203318712"></a><a name="p11532203318712"></a>type_idx*</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p15632163816119"><a name="p15632163816119"></a><a name="p15632163816119"></a>索引数据在<span id="ph122519152272"><a name="ph122519152272"></a><a name="ph122519152272"></a>Global Memory</span>上的内存地址</p>
+       </td>
+       </tr>
+       <tr id="row153213335719"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p75321337715"><a name="p75321337715"></a><a name="p75321337715"></a>gather_output</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p7555285100"><a name="p7555285100"></a><a name="p7555285100"></a>type_data*</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p175321633673"><a name="p175321633673"></a><a name="p175321633673"></a>输出数据在<span id="ph15278142492719"><a name="ph15278142492719"></a><a name="ph15278142492719"></a>Global Memory</span>上的内存地址</p>
+       </td>
+       </tr>
+       <tr id="row1153216339719"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p65328331978"><a name="p65328331978"></a><a name="p65328331978"></a>in_width</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p81986171107"><a name="p81986171107"></a><a name="p81986171107"></a>uint32_t</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p17532133310715"><a name="p17532133310715"></a><a name="p17532133310715"></a>输入数据第二维的长度（列宽）</p>
+       </td>
+       </tr>
+       <tr id="row1953314331071"><td class="cellrowborder" valign="top" width="23.362336233623363%" headers="mcps1.1.4.1.1 "><p id="p1553263313718"><a name="p1553263313718"></a><a name="p1553263313718"></a>index_total_length</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="17.72177217721772%" headers="mcps1.1.4.1.2 "><p id="p12930182111011"><a name="p12930182111011"></a><a name="p12930182111011"></a>uint32_t</p>
+       </td>
+       <td class="cellrowborder" valign="top" width="58.91589158915891%" headers="mcps1.1.4.1.3 "><p id="p65331033278"><a name="p65331033278"></a><a name="p65331033278"></a>index数据的总长度</p>
+       </td>
+       </tr>
+       </tbody>
+       </table>
 
-4.  明确SIMT核函数（Kernel）gridDim、blockDim等动态参数设置方案。
-    -   本样例采用均匀切分方案，根据可用核数和最大线程数的限制，计算和调整gridDim（启用的线程块的个数）、blockDim（一个线程块启用的线程个数），保证blockDim不超过最大线程数2048。
-    -   本算子实现逻辑中无需使用动态Unified Buffer（UB）空间。
+4. 明确SIMT核函数（Kernel）gridDim、blockDim等动态参数设置方案。
+   - 本样例采用均匀切分方案，根据可用核数和最大线程数的限制，计算和调整gridDim（启用的线程块的个数）、blockDim（一个线程块启用的线程个数），保证blockDim不超过最大线程数2048。
+   - 本算子实现逻辑中无需使用动态Unified Buffer（UB）空间。
 
 通过以上分析，得到SIMT Gather算子的设计规格如下：
 
--   算子类型（OpType）：Gather
--   算子输入输出：
+- 算子类型（OpType）：Gather
+- 算子输入输出：
 
     **表1**  Gather算子输入输出规格<a name="table4934296305"></a>
 
@@ -156,7 +156,7 @@
     </tbody>
     </table>
 
--   核函数（Kernel）名称：gather\_custom
+- 核函数（Kernel）名称：gather\_custom
 
 核函数（Kernel）定义如下：
 
@@ -179,7 +179,7 @@ __global__ __launch_bounds__(MAX_THREAD_COUNT) void gather_custom(
 
 本样例以简单的均匀切分方案介绍如何实现动态切分参数的计算。
 
-1.  设置初始gridDim。
+1. 设置初始gridDim。
 
     考虑到如果gridDim设置得比实际AIV核数少，会导致空闲核浪费，因此将初始gridDim设置为当前芯片的实际AIV核数量。AIV数量的获取方法如下所示：
 
@@ -190,7 +190,7 @@ __global__ __launch_bounds__(MAX_THREAD_COUNT) void gather_custom(
     blocks_per_grid = real_core_num; // blocks_per_grid为初始gridDim
     ```
 
-2.  计算blockDim。
+2. 计算blockDim。
 
     根据输入index的长度index\_total\_length、初始gridDim计算一个线程块启用的线程个数blockDim。
 
@@ -199,7 +199,7 @@ __global__ __launch_bounds__(MAX_THREAD_COUNT) void gather_custom(
     threads_per_block = (index_total_length + blocks_per_grid - 1) / blocks_per_grid;
     ```
 
-3.  调整blockDim。
+3. 调整blockDim。
 
     若blockDim超出最大线程数限制，调整blockDim值为最大线程数值。
 
@@ -209,7 +209,7 @@ __global__ __launch_bounds__(MAX_THREAD_COUNT) void gather_custom(
     }
     ```
 
-4.  调整gridDim。
+4. 调整gridDim。
 
     重新计算gridDim，确保gridDim \* blockDim ≥ index\_total\_length，即确保所有启用的线程能够处理完指定行数的数据。
 
@@ -242,7 +242,7 @@ bool block_split(uint32_t index_total_length, uint32_t &blocks_per_grid, uint32_
 
 ## 核函数（Kernel）侧算子实现<a name="zh-cn_topic_0000002475260740_section11287940131811"></a>
 
-1.  根据均匀切分算法，获取当前线程的位置偏移量。
+1. 根据均匀切分算法，获取当前线程的位置偏移量。
 
     在本算子中，仅使用gridDim、blockDim等线程维度的第一维，因此计算偏移量时只需考虑x维信息。如下代码所示，threadIdx表示线程在其所在线程块内的索引，blockDim表示一个线程块中设置的线程数，而blockIdx表示线程块的索引。
 
@@ -251,7 +251,7 @@ bool block_split(uint32_t index_total_length, uint32_t &blocks_per_grid, uint32_
     int32_t out_row = blockIdx.x * blockDim.x + threadIdx.x;
     ```
 
-2.  根据线程索引，获取当前线程需要处理数据的行索引，计算对应的输入、输出位置偏移量，实现整行数据的获取采集。
+2. 根据线程索引，获取当前线程需要处理数据的行索引，计算对应的输入、输出位置偏移量，实现整行数据的获取采集。
 
     ```cpp
     uint32_t in_row = index[out_row];

@@ -17,7 +17,7 @@
 
 算子程序通过毕昇编译器编译生成可执行程序后，可以通过msopprof在NPU上完成性能采集。以SIMD编程场景为例，使用msOpProf工具采集上板性能数据大致步骤如下：
 
-1.  参考[AI Core SIMD编译](../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md)，编译add算子样例，生成可执行文件。
+1. 参考[AI Core SIMD编译](../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md)，编译add算子样例，生成可执行文件。
 
     dav-后为NPU架构版本号，请根据实际情况进行替换，各产品型号对应的架构版本号请通过[对应关系表](../language_extension/simd_builtin_keywords.md#npu-arch)进行查询。
 
@@ -25,13 +25,13 @@
     bisheng add_custom.asc -o add_custom --npu-arch=dav-2201   
     ```
 
-2.  使用msopprof调用算子可执行文件进行性能采集。
+2. 使用msopprof调用算子可执行文件进行性能采集。
 
     ```bash
     msopprof ./add_custom
     ```
 
-3.  查看性能数据，了解当前算子性能瓶颈。
+3. 查看性能数据，了解当前算子性能瓶颈。
 
     ```text
     性能数据文件夹结构示例：
@@ -70,59 +70,59 @@
 
 在非昇腾设备上，通过毕昇编译器仿真编译后生成可执行程序，可以通过msopprof simulator完成性能流水仿真。当前仅支持SIMD编程场景，SIMT编程场景不支持。
 
--   **通过CMake方式仿真编译算子**
-    -   灵活控制不同的target是否开启仿真编译。修改CMakeLists.txt，使用target\_link\_libraries与target\_link\_directories手动配置链接库与路径：
+- **通过CMake方式仿真编译算子**
+  - 灵活控制不同的target是否开启仿真编译。修改CMakeLists.txt，使用target\_link\_libraries与target\_link\_directories手动配置链接库与路径：
 
-        ```cmake
-        find_package(ASC REQUIRED)
-        project(kernel_samples LANGUAGES ASC)
+      ```cmake
+      find_package(ASC REQUIRED)
+      project(kernel_samples LANGUAGES ASC)
         
-        add_executable(demo
-            add_custom.asc
-        )
+      add_executable(demo
+          add_custom.asc
+      )
         
-        set_target_properties(demo PROPERTIES 
-            LINK_FLAGS "-Wl,--disable-new-dtags"  ## 由于仿真库会依赖当前目录的其他非链接的so，需要开启RPATH传递依赖目录
-        )
+      set_target_properties(demo PROPERTIES 
+          LINK_FLAGS "-Wl,--disable-new-dtags"  ## 由于仿真库会依赖当前目录的其他非链接的so，需要开启RPATH传递依赖目录
+      )
         
-        target_link_libraries(demo PRIVATE
-            runtime_camodel npu_drv_camodel  ## 仿真编译需要链接的so
-            m
-        )
+      target_link_libraries(demo PRIVATE
+          runtime_camodel npu_drv_camodel  ## 仿真编译需要链接的so
+          m
+      )
         
-        # ${INSTALL_DIR}请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
-        target_link_directories(demo PRIVATE
-            ${INSTALL_DIR}/tools/simulator/dav_2201/lib  ##仿真库所在的目录，其中dav_2201目录名称与芯片版本相关 
-        )
+      # ${INSTALL_DIR}请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
+      target_link_directories(demo PRIVATE
+          ${INSTALL_DIR}/tools/simulator/dav_2201/lib  ##仿真库所在的目录，其中dav_2201目录名称与芯片版本相关 
+      )
         
-        target_compile_options(demo PRIVATE
-            $<$<COMPILE_LANGUAGE:ASC>: --npu-arch=dav-2201>
-        )
-        ```
+      target_compile_options(demo PRIVATE
+          $<$<COMPILE_LANGUAGE:ASC>: --npu-arch=dav-2201>
+      )
+      ```
 
-        其中仿真库所在目录与NPU架构版本号之间的关系如下，目录名使用**下划线**连接“dav”和架构版本号。
+      其中仿真库所在目录与NPU架构版本号之间的关系如下，目录名使用**下划线**连接“dav”和架构版本号。
 
-        其中仿真编译所依赖的库介绍如下，开启仿真编译时，需要优先链接，确保优先使用仿真库的符号，防止出现运行时coredump等异常情况。
+      其中仿真编译所依赖的库介绍如下，开启仿真编译时，需要优先链接，确保优先使用仿真库的符号，防止出现运行时coredump等异常情况。
 
-        **表3 仿真编译依赖库介绍**<a name="table84131311195116"></a>
+      **表3 仿真编译依赖库介绍**<a name="table84131311195116"></a>
 
-        | 名称 | 作用描述 |
-        |--|--|
-        | libruntime_camodel.so | camodel仿真运行时库，负责NPU算子仿真环境的运行时功能支持。 |
-        | libnpu_drv_camodel.so | 仿真驱动库，对真实的驱动接口打桩，模拟真实NPU驱动行为，提供硬件交付的接口仿真。 |
+      | 名称 | 作用描述 |
+      |--|--|
+      | libruntime_camodel.so | camodel仿真运行时库，负责NPU算子仿真环境的运行时功能支持。 |
+      | libnpu_drv_camodel.so | 仿真驱动库，对真实的驱动接口打桩，模拟真实NPU驱动行为，提供硬件交付的接口仿真。 |
 
-    -   通过向CMake传入变量CMAKE\_ASC\_RUN\_MODE和CMAKE\_ASC\_ARCHITECTURES来统一开启仿真编译。命令示例如下：
+  - 通过向CMake传入变量CMAKE\_ASC\_RUN\_MODE和CMAKE\_ASC\_ARCHITECTURES来统一开启仿真编译。命令示例如下：
 
-        sim表示开启仿真编译，dav-后为NPU架构版本号，请根据实际情况进行填写。
+      sim表示开启仿真编译，dav-后为NPU架构版本号，请根据实际情况进行填写。
 
-        ```bash
-        cmake -B build -DCMAKE_ASC_RUN_MODE=sim -DCMAKE_ASC_ARCHITECTURES=dav-2201
-        ```
+      ```bash
+      cmake -B build -DCMAKE_ASC_RUN_MODE=sim -DCMAKE_ASC_ARCHITECTURES=dav-2201
+      ```
 
-        >[!NOTE]说明
-        >使用命令行往CMake传入变量的方式全局生效，会对CMakeLists中所有的target开启sim模式。
+      >[!NOTE]说明
+      >使用命令行往CMake传入变量的方式全局生效，会对CMakeLists中所有的target开启sim模式。
 
--   **通过命令行方式仿真编译算子可执行程序**
+- **通过命令行方式仿真编译算子可执行程序**
 
     ```bash
     # 编译算子: bisheng  [算子源文件] -o [输出产物名称] --npu-arch=[NPU架构版本号]，--run-mode=sim
@@ -130,7 +130,7 @@
 
     ```
 
--   **性能流水仿真**
+- **性能流水仿真**
 
     使用msopprof simulator并获取仿真数据。
 

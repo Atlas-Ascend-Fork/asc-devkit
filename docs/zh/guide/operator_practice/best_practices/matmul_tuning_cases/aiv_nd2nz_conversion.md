@@ -4,7 +4,7 @@
 
 本案例展示了在矩阵乘算子场景中，使用Matmul高阶API进行计算，对内轴（内轴即矩阵的行方向）非256字节对齐的输入矩阵，在AIV核上进行ND2NZ格式转换对算子性能提升的效果。为提升Cube单元的计算效率，ND格式的输入矩阵在执行Cube计算前会先转换为NZ格式，ND格式和NZ格式的具体内容可参考[数据格式](../../simd_operator_impl/matrix_advanced_api/basics.md#zh-cn_topic_0000001622194138_section1453415011)。Matmul API内部使用随路ND2NZ指令同时进行格式转换以及数据搬运。但在数据非256字节对齐时，[随路ND2NZ指令](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ.md)存在带宽利用率低的问题。因此输入矩阵的内轴非256字节对齐时，在进行Matmul计算前，利用AIV核上Vector计算单元完成ND格式到NZ格式的转换，可以避免随路非对齐数据搬运存在的效率低的问题，从而提升算子性能。
 
--   AIV核上的ND2NZ格式转换的适用场景
+- AIV核上的ND2NZ格式转换的适用场景
 
     输入矩阵内轴非256字节对齐，且数据量较大影响随路格式转换的效率。
 
@@ -45,10 +45,10 @@
 
 当前案例使用的AI处理器共24个核，算子中开启高阶API Matmul的纯Cube模式。使用MDL模板，Tiling参数如下：
 
--   原始shape：M=1024, N= 4095, K=1024。
--   单核shape：singleCoreM=128，singleCoreN=1408，singleCoreK=1024。
--   基本块shape：baseM=128，baseN=256，baseK=64。
--   L1缓存相关Tiling参数：stepM=1，stepN=1，stepKa=4，stepKb=4。
+- 原始shape：M=1024, N= 4095, K=1024。
+- 单核shape：singleCoreM=128，singleCoreN=1408，singleCoreK=1024。
+- 基本块shape：baseM=128，baseN=256，baseK=64。
+- L1缓存相关Tiling参数：stepM=1，stepN=1，stepKa=4，stepKb=4。
 
 ## 获取性能数据<a name="section851404010469"></a>
 
@@ -56,8 +56,8 @@
 
 ## 分析主要瓶颈点<a name="section221431704714"></a>
 
--   优化前的Cube流水图如下，由于使用了随路ND2NZ指令，在MTE2数据搬运过程中进行数据格式的转换，导致MTE2整体占比较高。![](../../../figures/image_0000002409729950.png)
--   优化前的Profiling数据如下，可以看到只使用Cube单元执行计算，aic\_time最大耗时149.04us，其中aic\_mte2\_ratio占比很高。![](../../../figures/image_0000002381161446.png)
+- 优化前的Cube流水图如下，由于使用了随路ND2NZ指令，在MTE2数据搬运过程中进行数据格式的转换，导致MTE2整体占比较高。![](../../../figures/image_0000002409729950.png)
+- 优化前的Profiling数据如下，可以看到只使用Cube单元执行计算，aic\_time最大耗时149.04us，其中aic\_mte2\_ratio占比很高。![](../../../figures/image_0000002381161446.png)
 
 ## 设计优化方案<a name="section33901368431"></a>
 
@@ -65,7 +65,7 @@
 
 实现AIV核上的ND2NZ格式转换的主要步骤如下：
 
-1.  创建Matmul对象时，定义内轴非256字节对齐的B矩阵的Format为NZ格式。
+1. 创建Matmul对象时，定义内轴非256字节对齐的B矩阵的Format为NZ格式。
 
     ```cpp
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, ATYPE, true>;
@@ -76,7 +76,7 @@
     AscendC::Matmul<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, CFG_MDL> matmulObj;
     ```
 
-2.  利用Vector计算单元实现ND2NZ格式转换。如下代码中MatrixBtoNZ为将B矩阵的ND格式转换为NZ格式的函数，该函数的具体实现请参考完整样例代码。
+2. 利用Vector计算单元实现ND2NZ格式转换。如下代码中MatrixBtoNZ为将B矩阵的ND格式转换为NZ格式的函数，该函数的具体实现请参考完整样例代码。
 
     ```cpp
     // Vector ND2NZ
@@ -94,7 +94,7 @@
     }
     ```
 
-3.  设置左矩阵A、右矩阵B、Bias，完成矩阵乘操作。
+3. 设置左矩阵A、右矩阵B、Bias，完成矩阵乘操作。
 
     ```cpp
     matmulObj.SetTail(tailM, tailN, shapes.k);
@@ -108,9 +108,9 @@
 
 ## 验证优化方案性能收益<a name="section19022397498"></a>
 
--   优化后的Vector流水图如下所示，利用Vector计算单元的能力，完成B矩阵的数据格式转换。![](../../../figures/image_0000002409891270.png)
--   优化后的Cube流水图如下所示，不使用随路ND2NZ指令对B矩阵进行格式转换后，MTE2的占比明显下降。![](../../../figures/image_0000002443251985.png)
--   优化后的Profiling数据如下，可以看到同时使用Cube单元和Vector单元，aic\_time最大耗时90.95us，其中aic\_mte2\_ratio占比明显降低。![](../../../figures/image_0000002381162386.png)![](../../../figures/image_0000002414561861.png)
+- 优化后的Vector流水图如下所示，利用Vector计算单元的能力，完成B矩阵的数据格式转换。![](../../../figures/image_0000002409891270.png)
+- 优化后的Cube流水图如下所示，不使用随路ND2NZ指令对B矩阵进行格式转换后，MTE2的占比明显下降。![](../../../figures/image_0000002443251985.png)
+- 优化后的Profiling数据如下，可以看到同时使用Cube单元和Vector单元，aic\_time最大耗时90.95us，其中aic\_mte2\_ratio占比明显降低。![](../../../figures/image_0000002381162386.png)![](../../../figures/image_0000002414561861.png)
 
 **表2**  端到端性能对比<a name="table135810433437"></a>
 

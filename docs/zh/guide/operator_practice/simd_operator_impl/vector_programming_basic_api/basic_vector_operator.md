@@ -5,9 +5,9 @@
 **图1**  矢量算子核函数（Kernel）实现流程<a name="zh-cn_topic_0000002201157438_fig16061570280"></a><br>    
 ![](../../../figures/vec_op_impl.png "矢量算子核函数（Kernel）实现流程")
 
--   算子分析：分析算子的数学表达式、输入、输出以及计算逻辑的实现，明确需要调用的Ascend C接口。
--   核函数（Kernel）定义：定义Ascend C算子入口函数。
--   根据[矢量编程范式](../../../programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md#section116515238815)实现算子类：完成核函数（Kernel）的内部实现，包括3个基本任务：CopyIn，Compute，CopyOut。
+- 算子分析：分析算子的数学表达式、输入、输出以及计算逻辑的实现，明确需要调用的Ascend C接口。
+- 核函数（Kernel）定义：定义Ascend C算子入口函数。
+- 根据[矢量编程范式](../../../programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md#section116515238815)实现算子类：完成核函数（Kernel）的内部实现，包括3个基本任务：CopyIn，Compute，CopyOut。
 
 下文以输入为half数据类型且shape的最后一维为32Bytes对齐、在单核上运行的、一次完成计算的Add算子为例，对上述步骤进行详细介绍。
 
@@ -15,7 +15,7 @@
 
 算子分析具体步骤如下：
 
-1.  明确算子的数学表达式及计算逻辑。
+1. 明确算子的数学表达式及计算逻辑。
 
     Add算子的数学表达式为：
 
@@ -28,25 +28,25 @@
     **图2**  算子计算逻辑<a name="zh-cn_topic_0000002201157438_zh-cn_topic_0000001464091780_fig18937134755411"></a>    
     ![](../../../figures/op_logic.png "算子计算逻辑")
 
-2.  明确输入和输出。
-    -   Add算子有两个输入：x与y；输出为z。
-    -   本样例中算子的输入支持的数据类型为half（float16），算子输出的数据类型与输入的数据类型相同。
-    -   算子输入支持的shape为（1，2048），输出shape与输入shape相同。
-    -   算子输入支持的[format](../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md)为：ND。
+2. 明确输入和输出。
+   - Add算子有两个输入：x与y；输出为z。
+   - 本样例中算子的输入支持的数据类型为half（float16），算子输出的数据类型与输入的数据类型相同。
+   - 算子输入支持的shape为（1，2048），输出shape与输入shape相同。
+   - 算子输入支持的[format](../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md)为：ND。
 
-3.  确定核函数（Kernel）名称和参数。
-    -   您可以自定义核函数（Kernel）名称，本样例中核函数（Kernel）命名为vec\_add\_custom。
-    -   根据对算子输入输出的分析，确定核函数（Kernel）有3个参数x，y，z；x，y为输入在Global Memory上的内存地址，z为输出在Global Memory上的内存地址。
+3. 确定核函数（Kernel）名称和参数。
+   - 您可以自定义核函数（Kernel）名称，本样例中核函数（Kernel）命名为vec\_add\_custom。
+   - 根据对算子输入输出的分析，确定核函数（Kernel）有3个参数x，y，z；x，y为输入在Global Memory上的内存地址，z为输出在Global Memory上的内存地址。
 
-4.  确定算子实现所需接口。
-    -   实现涉及外部存储和内部存储间的数据搬运，查看Ascend C  API参考中的数据搬运接口，需要使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md)来实现数据搬运。
-    -   本样例只涉及矢量计算的加法操作，查看Ascend C  API参考中的[矢量计算](../../../../api/SIMD-API/basic_api/memory_vector_compute/memory_vector_compute.md)接口，初步分析可使用基础算术[Add接口](../../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.md)实现x+y。
-    -   使用[Queue队列](../../../../api/SIMD-API/basic_api/resource_management/TQue/TQue_intro.md)管理计算中使用的Tensor数据结构，具体使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)、[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)等接口。
+4. 确定算子实现所需接口。
+   - 实现涉及外部存储和内部存储间的数据搬运，查看Ascend C  API参考中的数据搬运接口，需要使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md)来实现数据搬运。
+   - 本样例只涉及矢量计算的加法操作，查看Ascend C  API参考中的[矢量计算](../../../../api/SIMD-API/basic_api/memory_vector_compute/memory_vector_compute.md)接口，初步分析可使用基础算术[Add接口](../../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.md)实现x+y。
+   - 使用[Queue队列](../../../../api/SIMD-API/basic_api/resource_management/TQue/TQue_intro.md)管理计算中使用的Tensor数据结构，具体使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)、[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)等接口。
 
 通过以上分析，得到Ascend C  Add算子的设计规格如下：
 
--   算子类型（OpType）：Add
--   算子输入输出：
+- 算子类型（OpType）：Add
+- 算子输入输出：
 
     **表1**  Add算子输入输出规格<a name="table4934296305"></a>
 
@@ -90,19 +90,19 @@
     </tbody>
     </table>
 
--   核函数（Kernel）名称：vec\_add\_custom
--   使用的主要接口：
-    -   DataCopy：数据搬移接口
-    -   Add：矢量基础算术接口
-    -   EnQue、DeQue等接口：Queue队列管理接口
+- 核函数（Kernel）名称：vec\_add\_custom
+- 使用的主要接口：
+  - DataCopy：数据搬移接口
+  - Add：矢量基础算术接口
+  - EnQue、DeQue等接口：Queue队列管理接口
 
--   算子实现文件名称：vector\_add.asc
+- 算子实现文件名称：vector\_add.asc
 
 ## 核函数（Kernel）定义<a name="zh-cn_topic_0000002201157438_section58723515714"></a>
 
 根据[核函数（Kernel）](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md)中介绍的规则进行核函数（Kernel）的定义。
 
-1.  函数原型定义
+1. 函数原型定义
 
     本样例中，函数名为vector\_add\_custom（核函数（Kernel）名称可自定义），根据[算子分析](#zh-cn_topic_0000002201157438_section4870456573)中对算子输入输出的分析，确定有3个参数x，y，z，其中x，y为输入内存，z为输出内存。根据[核函数（Kernel）](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220)的规则介绍，函数原型定义如下所示：使用\_\_global\_\_函数类型限定符标识它是一个核函数（Kernel），可以被<<<\>\>\>调用；使用\_\_vector\_\_函数类型限定符标识该核函数（Kernel）在设备端aicore的Vector Core上执行。
 
@@ -112,7 +112,7 @@
     }
     ```
 
-2.  调用算子类的Init和Process函数。
+2. 调用算子类的Init和Process函数。
 
     算子类的Init函数，完成内存初始化相关工作，Process函数完成算子实现的核心逻辑，具体介绍参见[算子类实现](#zh-cn_topic_0000002201157438_section10423482111)。
 
@@ -126,7 +126,7 @@
     }
     ```
 
-3.  根据[核函数（Kernel）定义和调用](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220)章节，调用核函数（Kernel）时，除了需要传入参数x，y，z，还需要传入numBlocks（核函数（Kernel）执行的核数）、动态UB大小（无动态UB需求时设置为0）、stream（应用程序中维护异步操作执行顺序的stream）来规定核函数（Kernel）的执行配置。
+3. 根据[核函数（Kernel）定义和调用](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220)章节，调用核函数（Kernel）时，除了需要传入参数x，y，z，还需要传入numBlocks（核函数（Kernel）执行的核数）、动态UB大小（无动态UB需求时设置为0）、stream（应用程序中维护异步操作执行顺序的stream）来规定核函数（Kernel）的执行配置。
 
     ```cpp
     vector_add_custom<<<numBlocks, 0, stream>>>(xDevice, yDevice, zDevice);
@@ -138,9 +138,9 @@
 
 根据矢量编程范式对Add算子的实现流程进行设计的思路如下，矢量编程范式请参考[矢量编程范式](../../../programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md#section116515238815)，设计完成后得到的Add算子实现流程图参见[图3 Add算子实现流程](#zh-cn_topic_0000002201157438_fig4134406304)：
 
--   Add算子的实现流程分为3个基本任务：CopyIn，Compute，CopyOut。CopyIn任务负责将Global Memory上的输入Tensor xGm和yGm搬运至Local Memory，分别存储在xLocal，yLocal，Compute任务负责对xLocal，yLocal执行加法操作，计算结果存储在zLocal中，CopyOut任务负责将输出数据从zLocal搬运至Global Memory上的输出Tensor zGm中。
--   CopyIn，Compute任务间通过UB（VECIN）队列inQueueX，inQueueY进行同步，Compute，CopyOut任务间通过UB（VECOUT）队列outQueueZ进行同步。
--   任务间交互使用到的内存、临时变量的内存统一使用[Pipe内存管理对象](../../../../api/SIMD-API/basic_api/resource_management/TPipe/TPipe.md)进行管理。
+- Add算子的实现流程分为3个基本任务：CopyIn，Compute，CopyOut。CopyIn任务负责将Global Memory上的输入Tensor xGm和yGm搬运至Local Memory，分别存储在xLocal，yLocal，Compute任务负责对xLocal，yLocal执行加法操作，计算结果存储在zLocal中，CopyOut任务负责将输出数据从zLocal搬运至Global Memory上的输出Tensor zGm中。
+- CopyIn，Compute任务间通过UB（VECIN）队列inQueueX，inQueueY进行同步，Compute，CopyOut任务间通过UB（VECOUT）队列outQueueZ进行同步。
+- 任务间交互使用到的内存、临时变量的内存统一使用[Pipe内存管理对象](../../../../api/SIMD-API/basic_api/resource_management/TPipe/TPipe.md)进行管理。
 
 **图3**  Add算子实现流程<a name="zh-cn_topic_0000002201157438_fig4134406304"></a>    
 <img src="../../../figures/add_op.png" alt="Add算子实现流程" width="920px" height="394px">
@@ -177,7 +177,7 @@ private:
 
 初始化函数主要完成以下内容：
 
--   设置输入输出GlobalTensor的Global Memory内存地址。
+- 设置输入输出GlobalTensor的Global Memory内存地址。
 
     本样例中的分配方案是：数据整体长度TOTAL\_LENGTH为1 \* 2048，使用GlobalTensor类的[SetGlobalBuffer](../../../../api/SIMD-API/basic_api/data_structures/GlobalTensor/SetGlobalBuffer.md)接口设定该核上Global Memory的起始地址以及长度。
 
@@ -185,7 +185,7 @@ private:
     xGm.SetGlobalBuffer((__gm__ half *)x, TOTAL_LENGTH);
     ```
 
--   通过[Pipe内存管理对象](../../../../api/SIMD-API/basic_api/resource_management/TPipe/TPipe.md)为输入输出Queue分配内存。
+- 通过[Pipe内存管理对象](../../../../api/SIMD-API/basic_api/resource_management/TPipe/TPipe.md)为输入输出Queue分配内存。
 
     比如，为输入x的Queue分配内存，可以通过如下代码段实现：
 
@@ -214,10 +214,10 @@ __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t
 
 基于矢量编程范式，将核函数（Kernel）的实现分为3个基本任务：CopyIn，Compute，CopyOut。再根据编程范式上面的算法分析，将整个计算拆分成三个Stage，用户单独编写每个Stage的代码，三阶段流程示意图参见[图3](#zh-cn_topic_0000002201157438_fig4134406304)，具体流程如下：
 
-1.  Stage1：CopyIn实现。<a id="copyin-implementation"></a>
+1. Stage1：CopyIn实现。<a id="copyin-implementation"></a>
 
-    1.  使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md)接口将GlobalTensor数据拷贝到LocalTensor。
-    2.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将LocalTensor放入UB（VECIN）的Queue中。
+   1. 使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md)接口将GlobalTensor数据拷贝到LocalTensor。
+   2. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将LocalTensor放入UB（VECIN）的Queue中。
 
     ```cpp
     // 从Que中为LocalTensor分配内存
@@ -231,12 +231,12 @@ __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t
     inQueueY.EnQue(yLocal);
     ```
 
-2.  Stage2：Compute实现。
+2. Stage2：Compute实现。
 
-    1.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从UB（VECIN）中取出LocalTensor。
-    2.  使用Ascend C接口[Add](../../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.md)完成矢量计算。
-    3.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果LocalTensor放入到UB（VECOUT）的Queue中。
-    4.  使用[FreeTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/FreeTensor.md)释放不再使用的LocalTensor。
+   1. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从UB（VECIN）中取出LocalTensor。
+   2. 使用Ascend C接口[Add](../../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.md)完成矢量计算。
+   3. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果LocalTensor放入到UB（VECOUT）的Queue中。
+   4. 使用[FreeTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/FreeTensor.md)释放不再使用的LocalTensor。
 
     ```cpp
     // 将Input从VECIN的Queue中取出
@@ -252,11 +252,11 @@ __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t
     inQueueY.FreeTensor(yLocal);
     ```
 
-3.  Stage3：CopyOut实现。<a id="copyout-implementation"></a>
+3. Stage3：CopyOut实现。<a id="copyout-implementation"></a>
 
-    1.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)接口从UB（VECOUT）的Queue中取出LocalTensor。
-    2.  使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md)接口将LocalTensor拷贝到GlobalTensor上。
-    3.  使用[FreeTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/FreeTensor.md)将不再使用的LocalTensor进行回收。
+   1. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)接口从UB（VECOUT）的Queue中取出LocalTensor。
+   2. 使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md)接口将LocalTensor拷贝到GlobalTensor上。
+   3. 使用[FreeTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/FreeTensor.md)将不再使用的LocalTensor进行回收。
 
     ```cpp
     // 将计算结果从VECOUT的Queue中取出

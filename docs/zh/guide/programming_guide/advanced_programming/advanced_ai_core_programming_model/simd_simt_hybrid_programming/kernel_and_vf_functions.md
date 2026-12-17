@@ -43,9 +43,9 @@ __global__ __vector__ void kernel_name(__gm__ type* param1, __gm__ type* param2,
 
 核函数（Kernel）定义有以下几个约束：
 
--   返回值类型必须是void；
--   入参支持指针类型（需使用\_\_gm\_\_修饰）和Ascend C内置数据类型；
--   指针参数必须是指向Global Memory上的内存地址，使用\_\_gm\_\_修饰。
+- 返回值类型必须是void；
+- 入参支持指针类型（需使用\_\_gm\_\_修饰）和Ascend C内置数据类型；
+- 指针参数必须是指向Global Memory上的内存地址，使用\_\_gm\_\_修饰。
 
 核函数（Kernel）的调用是通过<<<...\>\>\>核函数（Kernel）调用符在Host侧调用，语法如下：
 
@@ -94,10 +94,10 @@ asc_vf_call<function_name>(dim3(thread_num), arg1, arg2, ...);
 
 SIMT VF函数有以下约束：
 
--   入参仅支持Ascend C的[内置数据类型](../../../language_extension/simd_simt_hybrid_builtin_keywords.md#zh-cn_topic_0000002571575581_section1880403364916)（int32\_t、uint32\_t、float、half等）及其组成的指针、数组、结构体类型，且指针类型必须指向GM或者UB内存。
--   不支持将核函数（Kernel）中局部变量的地址或引用传递给VF函数。
--   函数返回类型必须是void。
--   SIMT VF内只能调用\_\_simt\_callee\_\_函数或\_\_callee\_\_函数。
+- 入参仅支持Ascend C的[内置数据类型](../../../language_extension/simd_simt_hybrid_builtin_keywords.md#zh-cn_topic_0000002571575581_section1880403364916)（int32\_t、uint32\_t、float、half等）及其组成的指针、数组、结构体类型，且指针类型必须指向GM或者UB内存。
+- 不支持将核函数（Kernel）中局部变量的地址或引用传递给VF函数。
+- 函数返回类型必须是void。
+- SIMT VF内只能调用\_\_simt\_callee\_\_函数或\_\_callee\_\_函数。
 
 ## \_\_simt\_callee\_\_子函数<a name="zh-cn_topic_0000002571578013_section4680126514"></a>
 
@@ -115,6 +115,6 @@ return_type result = function_name(arg1, arg2, ...);
 
 该函数有以下约束：
 
--   入参仅支持Ascend C的[内置数据类型](../../../language_extension/simd_simt_hybrid_builtin_keywords.md#zh-cn_topic_0000002571575581_section1880403364916)（int32\_t、uint32\_t、float、half等）和指针类型。
--   函数返回值只能是Ascend C的[内置数据类型](../../../language_extension/simd_simt_hybrid_builtin_keywords.md#zh-cn_topic_0000002571575581_section1880403364916)（int32\_t、uint32\_t、float、half等）及对应的指针类型。
--   函数内只能调用\_\_simt\_callee\_\_函数或\_\_callee\_\_函数。
+- 入参仅支持Ascend C的[内置数据类型](../../../language_extension/simd_simt_hybrid_builtin_keywords.md#zh-cn_topic_0000002571575581_section1880403364916)（int32\_t、uint32\_t、float、half等）和指针类型。
+- 函数返回值只能是Ascend C的[内置数据类型](../../../language_extension/simd_simt_hybrid_builtin_keywords.md#zh-cn_topic_0000002571575581_section1880403364916)（int32\_t、uint32\_t、float、half等）及对应的指针类型。
+- 函数内只能调用\_\_simt\_callee\_\_函数或\_\_callee\_\_函数。

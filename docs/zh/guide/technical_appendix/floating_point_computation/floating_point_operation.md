@@ -34,10 +34,10 @@ SIMT运算指SIMT编程范式下以线程为粒度执行的浮点运算，运行
 SIMT运算相关API链接如下，各函数的精度标准、Subnormal支持情况及编译选项影响请参见对应文档：
 
 - **数学函数**：[SIMT数学函数](../../../api/SIMT-API/math_functions/math_functions.md)，按数据类型组织：
-    - float类型数学库函数（`expf`、`logf`、`sinf`、`fmaf`、`floorf`、`isfinite`等，与C标准数学库对齐）；
-    - half类型函数（`__hadd`、`__hfma`等算术函数，`hexp`、`hlog`等数学库函数，`__float2half_rn`等精度转换函数，及half短向量版本）；
-    - bfloat16类型函数（组织方式与half类型一致，前缀同名但作用类型为bfloat16_t，含bfloat16x2短向量版本）；
-    - fp8类型函数（fp8数据类型简介与数据转换函数）。
+  - float类型数学库函数（`expf`、`logf`、`sinf`、`fmaf`、`floorf`、`isfinite`等，与C标准数学库对齐）；
+  - half类型函数（`__hadd`、`__hfma`等算术函数，`hexp`、`hlog`等数学库函数，`__float2half_rn`等精度转换函数，及half短向量版本）；
+  - bfloat16类型函数（组织方式与half类型一致，前缀同名但作用类型为bfloat16_t，含bfloat16x2短向量版本）；
+  - fp8类型函数（fp8数据类型简介与数据转换函数）。
 - **数据类型转换**：[SIMT数据类型转换](../../../api/SIMT-API/math_functions/data_type_conversion/overview.md)，显式转换API按"源类型2目标类型_舍入模式[_饱和后缀]"命名（如__float2half_rn_sat），隐式转换由编译器自动执行。
 - **其他SIMT API**（同步、原子操作、Warp函数、访存等）：[SIMT API总览](../../../api/SIMT-API/overview.md)。
 

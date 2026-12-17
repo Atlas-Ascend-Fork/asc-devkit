@@ -16,79 +16,79 @@
 
 - **算子设计**：
 
-    - **Device端核函数（Kernel）编程接口**
-        - 核函数（Kernel）定义：通过[\_\_global\_\_](../../../programming_guide/language_extension/simt_builtin_keywords.md#section204112391232)修饰符声明。
-        - 数据划分：使用内置变量[threadIdx](../../../programming_guide/language_extension/simt_builtin_keywords.md#li7760123814919)、[blockIdx](../../../programming_guide/language_extension/simt_builtin_keywords.md#li1676053814914)、[blockDim](../../../programming_guide/language_extension/simt_builtin_keywords.md#li076017381191)计算线程索引，并为每个线程分配需要处理的数据元素。
-        - 数据搬入：无需额外接口，直接通过指针访问即可。
-        - 数据计算：根据`index`中的索引值及操作符`[]`读取输入数据。
-        - 数据搬出：无需额外接口，直接通过指针访问即可。
-    - **Host端运行时接口**
-        - 内存分配：使用`aclrtMallocHost`分配Host Memory，`aclrtMalloc`分配Device Memory。
-        - 数据搬入：使用`aclrtMemcpy`将输入数据从Host Memory拷贝到Device Memory。
-        - 启动NPU计算任务：通过`<<<...>>>`语法糖启动核函数（Kernel）。
-        - 同步等待：调用`aclrtSynchronizeStream`等待当前Stream上的任务完成，或调用`aclrtSynchronizeDevice`等待Device上所有任务完成。
-        - 数据搬出：使用`aclrtMemcpy`将计算结果从Device Memory拷贝回Host Memory。
+  - **Device端核函数（Kernel）编程接口**
+    - 核函数（Kernel）定义：通过[\_\_global\_\_](../../../programming_guide/language_extension/simt_builtin_keywords.md#section204112391232)修饰符声明。
+    - 数据划分：使用内置变量[threadIdx](../../../programming_guide/language_extension/simt_builtin_keywords.md#li7760123814919)、[blockIdx](../../../programming_guide/language_extension/simt_builtin_keywords.md#li1676053814914)、[blockDim](../../../programming_guide/language_extension/simt_builtin_keywords.md#li076017381191)计算线程索引，并为每个线程分配需要处理的数据元素。
+    - 数据搬入：无需额外接口，直接通过指针访问即可。
+    - 数据计算：根据`index`中的索引值及操作符`[]`读取输入数据。
+    - 数据搬出：无需额外接口，直接通过指针访问即可。
+  - **Host端运行时接口**
+    - 内存分配：使用`aclrtMallocHost`分配Host Memory，`aclrtMalloc`分配Device Memory。
+    - 数据搬入：使用`aclrtMemcpy`将输入数据从Host Memory拷贝到Device Memory。
+    - 启动NPU计算任务：通过`<<<...>>>`语法糖启动核函数（Kernel）。
+    - 同步等待：调用`aclrtSynchronizeStream`等待当前Stream上的任务完成，或调用`aclrtSynchronizeDevice`等待Device上所有任务完成。
+    - 数据搬出：使用`aclrtMemcpy`将计算结果从Device Memory拷贝回Host Memory。
 
 - **算子代码实现**：
 
     后缀名为`*.asc`的代码文件包含Host端与Device端代码。
 
-    - **Device端核函数（Kernel）实现**：
+  - **Device端核函数（Kernel）实现**：
 
-        Device端部分示例如下：
+      Device端部分示例如下：
 
-        ```cpp
-        __global__ void gather_1d_custom(float* input, int32_t* index, float* output, uint64_t index_total_length)
-        {
-            // Calculate global thread ID
-            int32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
+      ```cpp
+      __global__ void gather_1d_custom(float* input, int32_t* index, float* output, uint64_t index_total_length)
+      {
+          // Calculate global thread ID
+          int32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
 
-            // Maps to the index of output tensor
-            if (idx >= index_total_length) {
-                return;
-            }
-            output[idx] = input[index[idx]];
-        }
-        ```
+          // Maps to the index of output tensor
+          if (idx >= index_total_length) {
+              return;
+          }
+          output[idx] = input[index[idx]];
+      }
+      ```
 
-    - **Host端代码实现**：
+  - **Host端代码实现**：
 
-        Host端通过<<<>>>语法糖调用Device端代码。
+      Host端通过<<<>>>语法糖调用Device端代码。
 
-        ```cpp
-        std::vector<float> gather_1d(std::vector<float>& input, std::vector<int32_t>& index)
-        {
-            ...
-            aclrtCreateStream(&stream);
-            // Allocate host and device memory, and copy input data from host to device
-            aclrtMallocHost((void **)(&output_host), output_total_byte_size);
-            aclrtMalloc((void **)&input_device, input_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
-            aclrtMalloc((void **)&index_device, index_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
-            aclrtMalloc((void **)&output_device, output_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
-            aclrtMemcpy(input_device, input_total_byte_size, input_host, input_total_byte_size, ACL_MEMCPY_HOST_TO_DEVICE);
-            aclrtMemcpy(index_device, index_total_byte_size, index_host, index_total_byte_size, ACL_MEMCPY_HOST_TO_DEVICE);
+      ```cpp
+      std::vector<float> gather_1d(std::vector<float>& input, std::vector<int32_t>& index)
+      {
+          ...
+          aclrtCreateStream(&stream);
+          // Allocate host and device memory, and copy input data from host to device
+          aclrtMallocHost((void **)(&output_host), output_total_byte_size);
+          aclrtMalloc((void **)&input_device, input_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
+          aclrtMalloc((void **)&index_device, index_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
+          aclrtMalloc((void **)&output_device, output_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
+          aclrtMemcpy(input_device, input_total_byte_size, input_host, input_total_byte_size, ACL_MEMCPY_HOST_TO_DEVICE);
+          aclrtMemcpy(index_device, index_total_byte_size, index_host, index_total_byte_size, ACL_MEMCPY_HOST_TO_DEVICE);
 
-            // Configure kernel launch parameters.
-            // In this sample, index.size() is 48 * 256, so 48 blocks and 256 threads per block
-            // cover one output element per thread. For general input lengths, use
-            // blocks_per_grid = (index.size() + threads_per_block - 1) / threads_per_block.
-            uint32_t blocks_per_grid = 48; // Number of thread blocks (Grid size)
-            uint32_t threads_per_block = 256; // Number of threads per block (Block size)
-            uint32_t dyn_ubuf_size = 0;  // No dynamic memory required in this sample
+          // Configure kernel launch parameters.
+          // In this sample, index.size() is 48 * 256, so 48 blocks and 256 threads per block
+          // cover one output element per thread. For general input lengths, use
+          // blocks_per_grid = (index.size() + threads_per_block - 1) / threads_per_block.
+          uint32_t blocks_per_grid = 48; // Number of thread blocks (Grid size)
+          uint32_t threads_per_block = 256; // Number of threads per block (Block size)
+          uint32_t dyn_ubuf_size = 0;  // No dynamic memory required in this sample
 
-            // Launch kernel <<<grid_dim, block_dim, dynamic_memory_size, stream>>>
-            gather_1d_custom<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(
-                input_device, index_device, output_device, index.size());
+          // Launch kernel <<<grid_dim, block_dim, dynamic_memory_size, stream>>>
+          gather_1d_custom<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(
+              input_device, index_device, output_device, index.size());
 
-            // Wait for the gather_1d_custom kernel to complete
-            aclrtSynchronizeStream(stream);
+          // Wait for the gather_1d_custom kernel to complete
+          aclrtSynchronizeStream(stream);
 
-            // Copy the result from device memory to host memory
-            aclrtMemcpy(output_host, output_total_byte_size, output_device, output_total_byte_size, ACL_MEMCPY_DEVICE_TO_HOST);
-            std::vector<float> output((float *)output_host, (float *)(output_host + output_total_byte_size));
-            ...
-        }
-        ```
+          // Copy the result from device memory to host memory
+          aclrtMemcpy(output_host, output_total_byte_size, output_device, output_total_byte_size, ACL_MEMCPY_DEVICE_TO_HOST);
+          std::vector<float> output((float *)output_host, (float *)(output_host + output_total_byte_size));
+          ...
+      }
+      ```
 
 - **算子编译与运行**：
 

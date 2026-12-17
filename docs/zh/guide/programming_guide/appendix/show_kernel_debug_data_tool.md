@@ -29,24 +29,24 @@
 
 ## 工具安装
 
-1.  安装工具。
+1. 安装工具。
 
     工具跟随CANN软件包发布（参考[环境准备](../../getting_started/environment_setup.md)完成CANN安装），其路径默认为`${INSTALL_DIR}/tools/show\_kernel\_debug\_data`，其中`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
 
-2.  设置环境变量。
-    -   root用户安装Ascend-cann-toolkit包时
+2. 设置环境变量。
+   - root用户安装Ascend-cann-toolkit包时
 
-        ```bash
-        source /usr/local/Ascend/cann/set_env.sh
-        ```
+       ```bash
+       source /usr/local/Ascend/cann/set_env.sh
+       ```
 
-    -   非root用户安装Ascend-cann-toolkit包时
+   - 非root用户安装Ascend-cann-toolkit包时
 
-        ```bash
-        source ${HOME}/Ascend/cann/set_env.sh
-        ```
+       ```bash
+       source ${HOME}/Ascend/cann/set_env.sh
+       ```
 
-3.  检查工具是否安装成功。
+3. 检查工具是否安装成功。
 
     执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
 
@@ -56,7 +56,7 @@
 
 ## 使用方法
 
--   **命令行方式**
+- **命令行方式**
 
     ```bash
     show_kernel_debug_data <bin_file_path> [<output_path>]
@@ -67,7 +67,7 @@
     | <bin_file_path> | 必选 | 核函数（Kernel）侧调试信息落盘的bin文件或包含bin文件的目录路径，例如“/input/dump_workspace.bin”。 |
     | <output_path> | 可选 | 解析结果的保存路径，例如“/output_dir”。默认是当前命令行执行目录下。 |
 
--   **API方式**
+- **API方式**
 
     获取核函数（Kernel）侧调试信息并解析成可读文件。函数原型如下。
 
@@ -77,8 +77,8 @@
 
     其中，输入参数说明如下。函数无输出参数和返回值。
 
-    -   bin\_file\_path：核函数（Kernel）侧调试信息落盘的bin文件或包含bin文件的目录路径，字符串类型。
-    -   output\_path：解析结果的保存路径，字符串类型，默认是当前接口调用脚本所在目录下。
+  - bin\_file\_path：核函数（Kernel）侧调试信息落盘的bin文件或包含bin文件的目录路径，字符串类型。
+  - output\_path：解析结果的保存路径，字符串类型，默认是当前接口调用脚本所在目录下。
 
     调用示例参考如下代码。
 

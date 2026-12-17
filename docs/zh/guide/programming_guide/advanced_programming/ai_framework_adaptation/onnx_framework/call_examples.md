@@ -6,13 +6,13 @@
 
 LeakyRelu算子实现的完整样例请参考[LINK](../../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/custom_op)。ONNX框架调用的完整示例请参考[LINK](../../../../../../../examples/01_simd_cpp_api/02_features/00_framework/02_onnx)。
 
-1.  通过如下命令获取ONNX框架网络模型。作为示例，该模型中仅包含一个LeakyRelu算子。
+1. 通过如下命令获取ONNX框架网络模型。作为示例，该模型中仅包含一个LeakyRelu算子。
 
     ```bash
     wget https://obs-9be7.obs.cn-east-2.myhuaweicloud.com/AscendC/leaky_relu.onnx
     ```
 
-2.  执行如下命令生成离线模型。（如下命令中使用的目录以及文件均为样例，请以实际为准）
+2. 执行如下命令生成离线模型。（如下命令中使用的目录以及文件均为样例，请以实际为准）
 
     ```bash
     atc --model=$HOME/module/leaky_relu.onnx --framework=5 --soc_version=<soc_version> --output=$HOME/module/out/leaky_relu --input_shape="X:8,16,128" --input_format=ND
@@ -20,15 +20,15 @@ LeakyRelu算子实现的完整样例请参考[LINK](../../../../../../../example
 
     关键参数的解释如下：
 
-    -   --model：ONNX框架网络模型文件（\*.onnx）的路径。
-    -   --framework：原始框架类型。5表示ONNX。
-    -   --output：转换后的离线模型的路径以及文件名。请注意，记录该om模型文件的路径，后续开发应用时需要使用。
-    -   --soc\_version：AI处理器的型号。
+   - --model：ONNX框架网络模型文件（\*.onnx）的路径。
+   - --framework：原始框架类型。5表示ONNX。
+   - --output：转换后的离线模型的路径以及文件名。请注意，记录该om模型文件的路径，后续开发应用时需要使用。
+   - --soc\_version：AI处理器的型号。
 
-    -   --input\_shape：指定模型输入数据的shape，请基于算子支持的shape范围和实际使用场景进行设置，这里设置输入X为固定shape \[8,16,128\]。
-    -   --input\_format：指定模型输入数据的格式，请基于算子支持的格式和实际使用场景进行设置，这里配置为ND。
+   - --input\_shape：指定模型输入数据的shape，请基于算子支持的shape范围和实际使用场景进行设置，这里设置输入X为固定shape \[8,16,128\]。
+   - --input\_format：指定模型输入数据的格式，请基于算子支持的格式和实际使用场景进行设置，这里配置为ND。
 
-3.  使用export ASCEND\_GLOBAL\_LOG\_LEVEL=1改变日志级别为INFO，若出现如下提示信息，则说明进入了Ascend C自定义算子编译流程且模型转换成功。
+3. 使用export ASCEND\_GLOBAL\_LOG\_LEVEL=1改变日志级别为INFO，若出现如下提示信息，则说明进入了Ascend C自定义算子编译流程且模型转换成功。
 
     ```text
     ...
@@ -40,4 +40,4 @@ LeakyRelu算子实现的完整样例请参考[LINK](../../../../../../../example
 
     成功执行命令后，在--output参数指定的路径下，可查看离线模型（如：leaky\_relu.om）。
 
-4.  通过aclmdlExecute等接口在应用中加载模型执行推理。
+4. 通过aclmdlExecute等接口在应用中加载模型执行推理。

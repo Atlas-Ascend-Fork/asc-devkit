@@ -4,15 +4,15 @@
 
 以下是具体步骤：
 
-1.  参考工程化算子开发的开发步骤，完成算子实现，并通过**算子包编译**或**算子动态库编译**获取对应的Tiling动态库文件。
-    -   算子包编译：Tiling实现对应的动态库为算子包部署目录下的liboptiling.so。具体路径可参考[算子包部署](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#operator-package-deployment)。
-    -   动态库编译：Tiling实现集成在算子动态库libcust\_opapi.so中。具体路径可参考[算子动态库和静态库编译](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md)。
+1. 参考工程化算子开发的开发步骤，完成算子实现，并通过**算子包编译**或**算子动态库编译**获取对应的Tiling动态库文件。
+   - 算子包编译：Tiling实现对应的动态库为算子包部署目录下的liboptiling.so。具体路径可参考[算子包部署](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#operator-package-deployment)。
+   - 动态库编译：Tiling实现集成在算子动态库libcust\_opapi.so中。具体路径可参考[算子动态库和静态库编译](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md)。
 
-2.  编写测试代码。
+2. 编写测试代码。
 
-    -   使用ContextBuilder配置输入输出Tensor的形状、数据类型、格式及平台信息等，构建TilingContext。
-    -   通过OpTilingRegistry的[LoadTilingLibrary](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/LoadTilingLibrary.md)接口加载Tiling动态库；使用[GetTilingFunc](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/GetTilingFunc.md)接口获取Tiling函数指针。
-    -   执行Tiling函数，验证其正确性。
+   - 使用ContextBuilder配置输入输出Tensor的形状、数据类型、格式及平台信息等，构建TilingContext。
+   - 通过OpTilingRegistry的[LoadTilingLibrary](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/LoadTilingLibrary.md)接口加载Tiling动态库；使用[GetTilingFunc](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/GetTilingFunc.md)接口获取Tiling函数指针。
+   - 执行Tiling函数，验证其正确性。
 
     ```cpp
     // test.cpp
@@ -62,22 +62,22 @@
     }
     ```
 
-3.  编译测试代码。
+3. 编译测试代码。
 
     ```bash
     g++ test.cpp -I${INSTALL_DIR}/asc/include/tiling -I${INSTALL_DIR}/include -L${INSTALL_DIR}/lib64 -Wl,-rpath,${INSTALL_DIR}/lib64 -ltiling_api -lc_sec -lgraph_base -lregister -lunified_dlog -lplatform -o test
     ```
 
-    -   `${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
-    -   开发者根据需要链接依赖的动态库，必须链接的动态库有：
-        -   libtiling\_api.so：Tiling功能相关的动态库，包含ContextBuilder类、OpTilingRegistry类等。
-        -   libc\_sec.so：安全函数库，libtiling\_api.so依赖该库。
-        -   libgraph\_base.so：基础数据结构与接口库，libtiling\_api.so依赖该库。
-        -   libregister.so：业务函数注册相关库（例如Tiling函数注册，算子原型注册等）。
-        -   libunified\_dlog.so：log库，libtiling\_api.so依赖该库。
-        -   libplatform.so：平台信息库，libtiling\_api.so依赖该库；Tiling函数中使用硬件平台信息时，需要依赖该库。
+   - `${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
+   - 开发者根据需要链接依赖的动态库，必须链接的动态库有：
+     - libtiling\_api.so：Tiling功能相关的动态库，包含ContextBuilder类、OpTilingRegistry类等。
+     - libc\_sec.so：安全函数库，libtiling\_api.so依赖该库。
+     - libgraph\_base.so：基础数据结构与接口库，libtiling\_api.so依赖该库。
+     - libregister.so：业务函数注册相关库（例如Tiling函数注册，算子原型注册等）。
+     - libunified\_dlog.so：log库，libtiling\_api.so依赖该库。
+     - libplatform.so：平台信息库，libtiling\_api.so依赖该库；Tiling函数中使用硬件平台信息时，需要依赖该库。
 
-4.  执行可执行文件。
+4. 执行可执行文件。
 
     ```bash
     ./test

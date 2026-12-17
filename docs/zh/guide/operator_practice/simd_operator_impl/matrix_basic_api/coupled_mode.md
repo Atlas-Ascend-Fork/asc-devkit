@@ -12,28 +12,28 @@ Cube编程范式把算子的实现流程分为5个基本任务：CopyIn，Split�
 
 具体任务之间的交互流程和流程图如下。
 
-1.  Stage1：CopyIn任务。
-    1.  使用[DataCopy](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)接口将GlobalTensor数据拷贝到LocalTensor。
-    2.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将LocalTensor放入L1 Buffer（A1/B1）的Queue中。
+1. Stage1：CopyIn任务。
+   1. 使用[DataCopy](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)接口将GlobalTensor数据拷贝到LocalTensor。
+   2. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将LocalTensor放入L1 Buffer（A1/B1）的Queue中。
 
-2.  Stage2：Split任务。
-    1.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L1 Buffer（A1/B1）中取出LocalTensor。
-    2.  使用[LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)接口将LocalTensor从L1 Buffer（A1/B1）搬运到L0A/L0B Buffer（A2/B2）。
-    3.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果LocalTensor放入到L0A/L0B Buffer（A2/B2）的Queue中。
+2. Stage2：Split任务。
+   1. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L1 Buffer（A1/B1）中取出LocalTensor。
+   2. 使用[LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)接口将LocalTensor从L1 Buffer（A1/B1）搬运到L0A/L0B Buffer（A2/B2）。
+   3. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果LocalTensor放入到L0A/L0B Buffer（A2/B2）的Queue中。
 
-3.  Stage3：Compute任务。
-    1.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L0A/L0B Buffer（A2/B2）中取出LocalTensor。
-    2.  使用[Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)接口完成矩阵计算。
-    3.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果LocalTensor放入到L0C Buffer（CO1）的Queue中。
+3. Stage3：Compute任务。
+   1. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L0A/L0B Buffer（A2/B2）中取出LocalTensor。
+   2. 使用[Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)接口完成矩阵计算。
+   3. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果LocalTensor放入到L0C Buffer（CO1）的Queue中。
 
-4.  Stage4：Aggregate任务。
-    1.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L0C Buffer（CO1）中取出LocalTensor。
-    2.  使用Ascend C接口拷贝结果矩阵到逻辑位置CO2。CO2的物理存储映射与产品型号相关，具体请参考[逻辑位置和物理存储的映射关系](../../../../api/SIMD-API/general_description_and_constraints.md#tposition_memory_mapping)。
-    3.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果LocalTensor放入到CO2对应的Queue中。
+4. Stage4：Aggregate任务。
+   1. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L0C Buffer（CO1）中取出LocalTensor。
+   2. 使用Ascend C接口拷贝结果矩阵到逻辑位置CO2。CO2的物理存储映射与产品型号相关，具体请参考[逻辑位置和物理存储的映射关系](../../../../api/SIMD-API/general_description_and_constraints.md#tposition_memory_mapping)。
+   3. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果LocalTensor放入到CO2对应的Queue中。
 
-5.  Stage5：CopyOut任务。
-    1.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)接口从CO2对应的Queue中取出LocalTensor。
-    2.  使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md)接口将LocalTensor拷贝到GlobalTensor上。
+5. Stage5：CopyOut任务。
+   1. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)接口从CO2对应的Queue中取出LocalTensor。
+   2. 使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md)接口将LocalTensor拷贝到GlobalTensor上。
 
 **图2**  矩阵编程Queue队列<a name="zh-cn_topic_0000002135641293_fig1561614192617"></a>  
 <img src="../../../figures/mat_queue.png" alt="矩阵编程Queue队列" width="920px" height="510px">
@@ -45,9 +45,9 @@ Cube编程范式把算子的实现流程分为5个基本任务：CopyIn，Split�
 **图3**  矩阵算子实现流程<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001463907248_fig11771195614212"></a>  
 <img src="../../../figures/mat_op_impl.png" alt="矩阵算子实现流程" width="600px" height="328px">
 
--   算子分析：分析算子的数学表达式、输入、输出以及计算逻辑的实现，明确需要调用的Ascend C接口。
--   核函数（Kernel）定义：定义Ascend C算子入口函数。
--   根据矩阵编程范式实现算子类：完成核函数（Kernel）的内部实现，调用私有成员函数CopyIn、SplitA、SplitB、Compute、Aggregate、CopyOut完成矩阵算子的五级流水操作。
+- 算子分析：分析算子的数学表达式、输入、输出以及计算逻辑的实现，明确需要调用的Ascend C接口。
+- 核函数（Kernel）定义：定义Ascend C算子入口函数。
+- 根据矩阵编程范式实现算子类：完成核函数（Kernel）的内部实现，调用私有成员函数CopyIn、SplitA、SplitB、Compute、Aggregate、CopyOut完成矩阵算子的五级流水操作。
 
 下文将以Matmul算子为例对上述步骤进行详细介绍，Matmul算子的代码框架如下。
 
@@ -122,7 +122,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 
 在开发算子代码之前需要分析算子的数学表达式、输入、输出以及计算逻辑的实现，明确需要调用的Ascend C接口。
 
-1.  明确算子的数学表达式及计算逻辑。
+1. 明确算子的数学表达式及计算逻辑。
 
     Matmul算子完成矩阵乘操作，其数学表达式如下，形状为\[m, k\]的矩阵a和形状为\[k, n\]的矩阵b相乘，得到形状为\[m, n\]的矩阵c。为了方便，令m=k=n=32。
 
@@ -134,36 +134,36 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 
     计算逻辑如下：
 
-    1.  将输入数据矩阵a、b分别搬运至L1 Buffer（A1）、L1 Buffer（B1）。
-    2.  将a矩阵从L1 Buffer（A1）搬运至L0A Buffer（A2）。为实现部分并行，将b矩阵切分为part1和part2，形状均为\[k, n / 2\]，切分后再分块搬运至L0B Buffer（B2）。
-    3.  a矩阵和b矩阵part1、part2分别做矩阵乘运算，获得矩阵c的part1和part2，形状均为\[m, n / 2\]。计算结果在L0C Buffer（CO1）存储。
-    4.  将矩阵c的part1和part2分别拷贝到逻辑位置CO2进行合并。
-    5.  将合并后的输出数据从逻辑位置CO2搬出。
+   1. 将输入数据矩阵a、b分别搬运至L1 Buffer（A1）、L1 Buffer（B1）。
+   2. 将a矩阵从L1 Buffer（A1）搬运至L0A Buffer（A2）。为实现部分并行，将b矩阵切分为part1和part2，形状均为\[k, n / 2\]，切分后再分块搬运至L0B Buffer（B2）。
+   3. a矩阵和b矩阵part1、part2分别做矩阵乘运算，获得矩阵c的part1和part2，形状均为\[m, n / 2\]。计算结果在L0C Buffer（CO1）存储。
+   4. 将矩阵c的part1和part2分别拷贝到逻辑位置CO2进行合并。
+   5. 将合并后的输出数据从逻辑位置CO2搬出。
 
-2.  明确输入和输出。
-    -   Matmul算子有两个输入：a与b，输出为c。
-    -   本样例中算子输入支持的数据类型为half（float16），算子输出的数据类型为float32。
-    -   矩阵a、b、c的形状均为\[32, 32\]。
-    -   算子输入输出支持的数据格式为：ND。
+2. 明确输入和输出。
+   - Matmul算子有两个输入：a与b，输出为c。
+   - 本样例中算子输入支持的数据类型为half（float16），算子输出的数据类型为float32。
+   - 矩阵a、b、c的形状均为\[32, 32\]。
+   - 算子输入输出支持的数据格式为：ND。
 
-3.  确定核函数（Kernel）名称和参数。
-    -   您可以自定义核函数（Kernel）名称，本样例中核函数（Kernel）命名为matmul\_custom。
-    -   根据对算子输入输出的分析，确定核函数（Kernel）有3个参数a，b，c；a，b为输入在Global Memory上的内存地址，c为输出在Global Memory上的内存地址。
+3. 确定核函数（Kernel）名称和参数。
+   - 您可以自定义核函数（Kernel）名称，本样例中核函数（Kernel）命名为matmul\_custom。
+   - 根据对算子输入输出的分析，确定核函数（Kernel）有3个参数a，b，c；a，b为输入在Global Memory上的内存地址，c为输出在Global Memory上的内存地址。
 
-4.  约束分析。
+4. 约束分析。
 
     由于硬件架构对矩阵乘计算的输入输出有格式约束，需要在算子实现中增加格式转换的流程。
 
-    -   将矩阵a、b分别搬运至L1 Buffer（A1）、L1 Buffer（B1）时，将ND格式的矩阵a、b转换为NZ格式。
-    -   从L1 Buffer（A1）搬运矩阵a至L0A Buffer（A2）时，将NZ格式的a矩阵转换为ZZ格式；从L1 Buffer（B1）搬运矩阵b到L0B Buffer（B2）时将NZ格式的b矩阵转换为ZN格式。
-    -   将计算结果从逻辑位置CO2搬出时，将NZ格式的c矩阵转换为ND格式。
-    -   数据排布格式的相关介绍详见[数据排布格式](../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md)。
+   - 将矩阵a、b分别搬运至L1 Buffer（A1）、L1 Buffer（B1）时，将ND格式的矩阵a、b转换为NZ格式。
+   - 从L1 Buffer（A1）搬运矩阵a至L0A Buffer（A2）时，将NZ格式的a矩阵转换为ZZ格式；从L1 Buffer（B1）搬运矩阵b到L0B Buffer（B2）时将NZ格式的b矩阵转换为ZN格式。
+   - 将计算结果从逻辑位置CO2搬出时，将NZ格式的c矩阵转换为ND格式。
+   - 数据排布格式的相关介绍详见[数据排布格式](../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md)。
 
-5.  确定算子实现所需接口。
-    -   实现外部存储和内部存储间的数据搬运，查看Ascend C  API参考中的数据搬移接口，具体参考[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md)。
-    -   实现矩阵数据格式转换，查看Ascend C  API参考中的数据转换接口，具体参考[LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)。
-    -   矩阵计算过程涉及矩阵乘法，查看Ascend C  API参考中的矩阵计算接口，具体参考[Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)。
-    -   计算中使用到的Tensor数据结构，使用Queue队列进行管理，会使用到[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)、[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)等接口。
+5. 确定算子实现所需接口。
+   - 实现外部存储和内部存储间的数据搬运，查看Ascend C  API参考中的数据搬移接口，具体参考[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md)。
+   - 实现矩阵数据格式转换，查看Ascend C  API参考中的数据转换接口，具体参考[LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)。
+   - 矩阵计算过程涉及矩阵乘法，查看Ascend C  API参考中的矩阵计算接口，具体参考[Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)。
+   - 计算中使用到的Tensor数据结构，使用Queue队列进行管理，会使用到[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)、[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)等接口。
 
 通过以上分析，得到Ascend C  Matmul算子的计算流程图和设计规格如下：
 
@@ -243,7 +243,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 
 根据[核函数（Kernel）](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md)中介绍的规则进行核函数（Kernel）的定义。
 
-1.  函数原型定义。
+1. 函数原型定义。
 
     本样例中，函数名为matmul\_custom（核函数（Kernel）名称可自定义）；根据[算子分析](#zh-cn_topic_0000002135641293_section11569817102912)中对算子输入输出的分析，确定有3个参数a，b，c，其中a，b都为输入内存，c为输出内存。根据[核函数（Kernel）](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md)中核函数（Kernel）的规则介绍，函数原型定义如下所示：使用\_\_global\_\_函数类型限定符来标识它是一个核函数（Kernel），可以被<<<\>\>\>调用；使用\_\_aicore\_\_函数类型限定符来标识该核函数（Kernel）在设备端aicore上执行。
 
@@ -253,7 +253,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
     }
     ```
 
-2.  调用算子类的Init和Process函数。
+2. 调用算子类的Init和Process函数。
 
     算子类的Init函数，完成内存初始化相关工作，Process函数完成算子实现的核心逻辑，具体介绍参见[算子类实现](#zh-cn_topic_0000002135641293_section1882915463510)。
 
@@ -266,7 +266,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
     }
     ```
 
-3.  对核函数（Kernel）进行封装，得到matmul\_custom\_do函数，便于主程序调用。\#ifndef ASCENDC\_CPU\_DEBUG表示该封装函数仅在编译运行NPU侧的算子时会用到，编译运行CPU侧的算子时，可以直接调用matmul\_custom函数。根据[核函数（Kernel）定义和调用](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220)章节，调用核函数（Kernel）时，除了需要传入参数a，b，c，还需要传入numBlocks（核函数（Kernel）执行的核数）、动态Unified Buffer（UB）大小（无动态UB需求时设置为0）、stream（应用程序中维护异步操作执行顺序的stream）来规定核函数（Kernel）的执行配置。
+3. 对核函数（Kernel）进行封装，得到matmul\_custom\_do函数，便于主程序调用。\#ifndef ASCENDC\_CPU\_DEBUG表示该封装函数仅在编译运行NPU侧的算子时会用到，编译运行CPU侧的算子时，可以直接调用matmul\_custom函数。根据[核函数（Kernel）定义和调用](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220)章节，调用核函数（Kernel）时，除了需要传入参数a，b，c，还需要传入numBlocks（核函数（Kernel）执行的核数）、动态Unified Buffer（UB）大小（无动态UB需求时设置为0）、stream（应用程序中维护异步操作执行顺序的stream）来规定核函数（Kernel）的执行配置。
 
     ```cpp
     #ifndef ASCENDC_CPU_DEBUG
@@ -350,9 +350,9 @@ aSize、bSize、cSize分别为矩阵a、b、c的数值个数。
 
 mBlocks、 nBlocks、 kBlocks为m、n、k所占分形数量，half类型一个分形Shape为16 \* 16，blocks计算公式为：
 
--   mBlocks = m / 16
--   nBlocks = n / 16
--   kBlocks = k / 16
+- mBlocks = m / 16
+- nBlocks = n / 16
+- kBlocks = k / 16
 
 分形具体介绍可参考[数据排布格式](../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md)。
 
@@ -360,7 +360,7 @@ mBlocks、 nBlocks、 kBlocks为m、n、k所占分形数量，half类型一个�
 
 Init函数主要完成以下内容：
 
--   设置输入输出GlobalTensor的Global Memory内存地址。
+- 设置输入输出GlobalTensor的Global Memory内存地址。
 
     以设置输入a在Global Memory上的内存偏移地址为例：
 
@@ -370,7 +370,7 @@ Init函数主要完成以下内容：
 
     注意，因为本样例中Init函数的入参统一设置为uint8\_t\*，这里需要强转成具体的数据类型\(\_\_gm\_\_ half\*\)，再进行偏移。
 
--   通过Pipe内存管理对象为输入输出Queue分配内存。
+- 通过Pipe内存管理对象为输入输出Queue分配内存。
 
     比如，为输入数据队列inQueueB2分配内存，可以通过如下代码段实现：
 
@@ -432,27 +432,27 @@ __aicore__ inline void Process()
 **图6**  并行示意图<a name="zh-cn_topic_0000002135641293_fig1620145114425"></a>  
 <img src="../../../figures/parallel.png" alt="并行示意图" width="920px" height="220px">
 
-1.  Stage1：CopyIn函数实现。
+1. Stage1：CopyIn函数实现。
 
-    1.  使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)分别从L1 Buffer（A1）、L1 Buffer（B1）的Queue中申请a1Local和b1Local。
-    2.  使用[DataCopy](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)接口将矩阵a、b搬运到Local Memory，同时将其数据格式从ND转换为NZ。
+   1. 使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)分别从L1 Buffer（A1）、L1 Buffer（B1）的Queue中申请a1Local和b1Local。
+   2. 使用[DataCopy](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)接口将矩阵a、b搬运到Local Memory，同时将其数据格式从ND转换为NZ。
 
-        一次DataCopy指令搬运height\*16个数，循环执行width/16次。DataCopy的参数设置如下：
+       一次DataCopy指令搬运height\*16个数，循环执行width/16次。DataCopy的参数设置如下：
 
-        -   blockCount设置为height，共搬运height次。
-        -   blockLen设置为1，一次搬运16个类型为half的数。
-        -   srcStride设置为width/16 - 1，源矩阵每搬运一个block需要跳跃一行。
-        -   dstStride设置为0，目的矩阵每个block在内存中连续存储。
-        -   每次循环迭代，源矩阵首地址移动16个数，目的矩阵首地址移动16\*height个数。
+      - blockCount设置为height，共搬运height次。
+      - blockLen设置为1，一次搬运16个类型为half的数。
+      - srcStride设置为width/16 - 1，源矩阵每搬运一个block需要跳跃一行。
+      - dstStride设置为0，目的矩阵每个block在内存中连续存储。
+      - 每次循环迭代，源矩阵首地址移动16个数，目的矩阵首地址移动16\*height个数。
 
-        格式转换示意图如下，第一次循环搬运蓝色部分，第二次循环搬运绿色部分；图中width为32，占两个分形，height为32，占两个分形，一共搬运4个16\*16分形。
+       格式转换示意图如下，第一次循环搬运蓝色部分，第二次循环搬运绿色部分；图中width为32，占两个分形，height为32，占两个分形，一共搬运4个16\*16分形。
 
-        **图7**  ND to NZ转换示意图<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig155702534417"></a>  
-        ![](../../../figures/nd_to_nz.png "ND-to-NZ转换示意图")
+       **图7**  ND to NZ转换示意图<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig155702534417"></a>  
+       ![](../../../figures/nd_to_nz.png "ND-to-NZ转换示意图")
 
-        注意：上述ND到NZ的格式转换仅作为举例说明，开发者可根据实际情况选择合适的转换方式。
+       注意：上述ND到NZ的格式转换仅作为举例说明，开发者可根据实际情况选择合适的转换方式。
 
-    3.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将a1Local、b1Local分别放入L1 Buffer（A1）、L1 Buffer（B1）的Queue中。
+   3. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将a1Local、b1Local分别放入L1 Buffer（A1）、L1 Buffer（B1）的Queue中。
 
     具体代码如下：
 
@@ -476,74 +476,74 @@ __aicore__ inline void Process()
     }
     ```
 
-2.  Stage2：SplitA函数实现。
-    1.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L1 Buffer（A1）的Queue中取出a1Local。
-    2.  使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)从L0A Buffer（A2）的Queue中申请a2Local。
-    3.  使用[LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)将矩阵a搬运到L0A Buffer（A2），同时将a矩阵从NZ格式转换为ZZ格式。
+2. Stage2：SplitA函数实现。
+   1. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L1 Buffer（A1）的Queue中取出a1Local。
+   2. 使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)从L0A Buffer（A2）的Queue中申请a2Local。
+   3. 使用[LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)将矩阵a搬运到L0A Buffer（A2），同时将a矩阵从NZ格式转换为ZZ格式。
 
-        搬运及格式转换示意图如下：图中k为32，占kBlocks（k/16=2）个分形，m为32，占mBlocks（m/16=2）个分形，一共搬运4个16\*16分形。本示例中，调用一次LoadData接口完成两个16\*16分形的搬运，循环调用两次LoadData。第一次循环搬运蓝色部分两个分形，第二次循环搬运绿色部分两个分形。
+       搬运及格式转换示意图如下：图中k为32，占kBlocks（k/16=2）个分形，m为32，占mBlocks（m/16=2）个分形，一共搬运4个16\*16分形。本示例中，调用一次LoadData接口完成两个16\*16分形的搬运，循环调用两次LoadData。第一次循环搬运蓝色部分两个分形，第二次循环搬运绿色部分两个分形。
 
-        单次循环中LoadData（本样例中要完成2个分形的搬运，蓝色部分或者绿色部分）的参数设置如下：
+       单次循环中LoadData（本样例中要完成2个分形的搬运，蓝色部分或者绿色部分）的参数设置如下：
 
-        -   repeatTimes表示数据处理的迭代次数，因为LoadData每个迭代处理一个分形，所以也可以理解为待搬运分形的个数。本样例中即为k轴方向的分形个数，设置为kBlocks，表示搬运kBlocks个分形。
-        -   srcStride表示，相邻迭代间源操作数分形首地址之间的间隔，以搬运蓝色部分分形为例：下图中左侧源操作数矩阵，第一个蓝色分形和第二个蓝色分形起始地址之间的间隔为mBlocks个分形，此处设置为mBlocks。
-        -   dstGap使用默认值，目的矩阵两个分形连续存储。
-        -   ifTranspose设置为false，每块分形搬运前搬运后都为Z格式，不开启转置功能。
-        -   每次循环迭代源矩阵首地址偏移16\*16，目的矩阵首地址偏移16\*k。
+      - repeatTimes表示数据处理的迭代次数，因为LoadData每个迭代处理一个分形，所以也可以理解为待搬运分形的个数。本样例中即为k轴方向的分形个数，设置为kBlocks，表示搬运kBlocks个分形。
+      - srcStride表示，相邻迭代间源操作数分形首地址之间的间隔，以搬运蓝色部分分形为例：下图中左侧源操作数矩阵，第一个蓝色分形和第二个蓝色分形起始地址之间的间隔为mBlocks个分形，此处设置为mBlocks。
+      - dstGap使用默认值，目的矩阵两个分形连续存储。
+      - ifTranspose设置为false，每块分形搬运前搬运后都为Z格式，不开启转置功能。
+      - 每次循环迭代源矩阵首地址偏移16\*16，目的矩阵首地址偏移16\*k。
 
-        **图8**  NZ to ZZ格式转换示意图<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig1046153194220"></a>  
-        ![](../../../figures/nz_to_zz.png "NZ-to-ZZ格式转换示意图")
+       **图8**  NZ to ZZ格式转换示意图<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig1046153194220"></a>  
+       ![](../../../figures/nz_to_zz.png "NZ-to-ZZ格式转换示意图")
 
-    4.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果a2Local放入到L0A Buffer（A2）的Queue中。
+   4. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果a2Local放入到L0A Buffer（A2）的Queue中。
 
-        具体代码如下：
+       具体代码如下：
 
-        ```cpp
-            __aicore__ inline void SplitA()
-            {
-                int srcOffset = 0;
-                int dstOffset = 0;
-                AscendC::LocalTensor<half> a1Local = inQueueA1.DeQue<half>();
-                AscendC::LocalTensor<half> a2Local = inQueueA2.AllocTensor<half>();
+       ```cpp
+           __aicore__ inline void SplitA()
+           {
+               int srcOffset = 0;
+               int dstOffset = 0;
+               AscendC::LocalTensor<half> a1Local = inQueueA1.DeQue<half>();
+               AscendC::LocalTensor<half> a2Local = inQueueA2.AllocTensor<half>();
         
-                // transform nz to zz
-                for (int i = 0; i < mBlocks; ++i) {
-                    AscendC::LoadData2DParams loadDataParams;
-                    loadDataParams.repeatTimes = kBlocks;
-                    loadDataParams.srcStride = mBlocks;
-                    loadDataParams.ifTranspose = false;
+               // transform nz to zz
+               for (int i = 0; i < mBlocks; ++i) {
+                   AscendC::LoadData2DParams loadDataParams;
+                   loadDataParams.repeatTimes = kBlocks;
+                   loadDataParams.srcStride = mBlocks;
+                   loadDataParams.ifTranspose = false;
         
-                    AscendC::LoadData(a2Local[dstOffset], a1Local[srcOffset], loadDataParams);
+                   AscendC::LoadData(a2Local[dstOffset], a1Local[srcOffset], loadDataParams);
         
-                    srcOffset += 16 * 16;
-                    dstOffset += k * 16;
-                }
+                   srcOffset += 16 * 16;
+                   dstOffset += k * 16;
+               }
         
-                inQueueA2.EnQue<half>(a2Local);
-                inQueueA1.FreeTensor(a1Local);
-            }
-        ```
+               inQueueA2.EnQue<half>(a2Local);
+               inQueueA1.FreeTensor(a1Local);
+           }
+       ```
 
-3.  Stage2：SplitB函数实现。
+3. Stage2：SplitB函数实现。
 
-    1.  SplitB需要传入两个参数：使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L1 Buffer（B1）的Queue中取出的b1Local和循环迭代变量index。
-    2.  使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)从L0B Buffer（B2）的Queue中申请b2Local。
-    3.  使用[LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)将b矩阵搬运到L0B Buffer（B2），同时从NZ格式转换为ZN格式。
+   1. SplitB需要传入两个参数：使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L1 Buffer（B1）的Queue中取出的b1Local和循环迭代变量index。
+   2. 使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)从L0B Buffer（B2）的Queue中申请b2Local。
+   3. 使用[LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)将b矩阵搬运到L0B Buffer（B2），同时从NZ格式转换为ZN格式。
 
-        搬运及格式转换示意图如下：图中k为32，占kBlocks（k/16=2）个分形，n为32，占nBlocks（n/16=2）个分形，一共搬运4个16\*16分形。本示例中，调用一次LoadData接口完成两个16\*16分形的搬运，循环调用两次LoadData。第一次循环搬运蓝色部分两个分形，第二次循环搬运绿色部分两个分形。
+       搬运及格式转换示意图如下：图中k为32，占kBlocks（k/16=2）个分形，n为32，占nBlocks（n/16=2）个分形，一共搬运4个16\*16分形。本示例中，调用一次LoadData接口完成两个16\*16分形的搬运，循环调用两次LoadData。第一次循环搬运蓝色部分两个分形，第二次循环搬运绿色部分两个分形。
 
-        单次循环中LoadData（本样例中要完成2个分形的搬运，蓝色部分或者绿色部分）的参数设置如下：
+       单次循环中LoadData（本样例中要完成2个分形的搬运，蓝色部分或者绿色部分）的参数设置如下：
 
-        -   repeatTimes表示数据处理的迭代次数，因为LoadData每个迭代处理一个分形，所以也可以理解为待搬运分形的个数。本样例中即为k轴方向的分形个数，设置为kBlocks，表示搬运kBlocks个分形。
-        -   srcStride相邻迭代间源操作数分形首地址之间的间隔，以搬运蓝色部分分形为例：下图中左侧源操作数矩阵，第一个蓝色分形和第二个蓝色分形起始地址之间的间隔为1个分形，此处设置为1，源矩阵两个分形连续存储。
-        -   dstGap使用默认值0，目的矩阵两个分形连续存储。
-        -   ifTranspose设置为true，每块分形搬运前为Z格式，搬运后需要为N格式，需要开启转置功能。
-        -   每次循环迭代，源矩阵首地址需要偏移k\*n/2。
+      - repeatTimes表示数据处理的迭代次数，因为LoadData每个迭代处理一个分形，所以也可以理解为待搬运分形的个数。本样例中即为k轴方向的分形个数，设置为kBlocks，表示搬运kBlocks个分形。
+      - srcStride相邻迭代间源操作数分形首地址之间的间隔，以搬运蓝色部分分形为例：下图中左侧源操作数矩阵，第一个蓝色分形和第二个蓝色分形起始地址之间的间隔为1个分形，此处设置为1，源矩阵两个分形连续存储。
+      - dstGap使用默认值0，目的矩阵两个分形连续存储。
+      - ifTranspose设置为true，每块分形搬运前为Z格式，搬运后需要为N格式，需要开启转置功能。
+      - 每次循环迭代，源矩阵首地址需要偏移k\*n/2。
 
-        **图9**  NZ to ZN格式转换示意图<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig5456545436"></a>  
-        ![](../../../figures/nz_to_zn.png "NZ-to-ZN格式转换示意图")
+       **图9**  NZ to ZN格式转换示意图<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig5456545436"></a>  
+       ![](../../../figures/nz_to_zn.png "NZ-to-ZN格式转换示意图")
 
-    4.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果b2Local放入到L0B Buffer（B2）的Queue中。
+   4. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果b2Local放入到L0B Buffer（B2）的Queue中。
 
     具体代码如下：
 
@@ -564,13 +564,13 @@ __aicore__ inline void Process()
         }
     ```
 
-4.  Stage3：Compute函数实现，完成核心的矩阵计算功能。
+4. Stage3：Compute函数实现，完成核心的矩阵计算功能。
 
-    1.  Compute函数需要传入参数a2Local，a2Local从L0A Buffer（A2）的Queue中使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)取出。
-    2.  使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)从L0C Buffer（CO1）的Queue中申请c1Local。
-    3.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L0B Buffer（B2）中取出b2Local。
-    4.  使用[Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)完成矩阵乘计算。
-    5.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果c1Local放入到L0C Buffer（CO1）的Queue中。
+   1. Compute函数需要传入参数a2Local，a2Local从L0A Buffer（A2）的Queue中使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)取出。
+   2. 使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)从L0C Buffer（CO1）的Queue中申请c1Local。
+   3. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L0B Buffer（B2）中取出b2Local。
+   4. 使用[Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)完成矩阵乘计算。
+   5. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将计算结果c1Local放入到L0C Buffer（CO1）的Queue中。
 
     具体代码如下：
 
@@ -591,17 +591,17 @@ __aicore__ inline void Process()
         }
     ```
 
-5.  Stage4：Aggregate函数实现，完成数据汇聚操作。
+5. Stage4：Aggregate函数实现，完成数据汇聚操作。
 
-    1.  Aggregate需要传入两个参数：使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)从CO2对应的Queue中申请的c2Local和循环迭代变量index。
-    2.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L0C Buffer（CO1）中取出c1Local。
-    3.  使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md)将结果矩阵从L0C Buffer（CO1）搬运到逻辑位置CO2。
+   1. Aggregate需要传入两个参数：使用[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)从CO2对应的Queue中申请的c2Local和循环迭代变量index。
+   2. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从L0C Buffer（CO1）中取出c1Local。
+   3. 使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md)将结果矩阵从L0C Buffer（CO1）搬运到逻辑位置CO2。
 
-        DataCopy参数设置如下：
+       DataCopy参数设置如下：
 
-        -   blockCount设置为1，blockLen设置为2，连续搬运两个分形，无需格式转换。
-        -   blockMode设置为BlockMode::BLOCK\_MODE\_MATRIX，表示需要按分形搬运。
-        -   c2Local首地址偏移量设置为index \* cSize / 2。
+      - blockCount设置为1，blockLen设置为2，连续搬运两个分形，无需格式转换。
+      - blockMode设置为BlockMode::BLOCK\_MODE\_MATRIX，表示需要按分形搬运。
+      - c2Local首地址偏移量设置为index \* cSize / 2。
 
     具体代码如下：
 
@@ -621,23 +621,23 @@ __aicore__ inline void Process()
         }
     ```
 
-6.  Stage5：CopyOut函数实现。
+6. Stage5：CopyOut函数实现。
 
-    1.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从CO2中取出c2Local。
-    2.  使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md)将结果矩阵从逻辑位置CO2搬运到Global Memory，同时需要将格式从NZ转换为ND。
+   1. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从CO2中取出c2Local。
+   2. 使用[DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md)将结果矩阵从逻辑位置CO2搬运到Global Memory，同时需要将格式从NZ转换为ND。
 
-        每次循环移动一个分形，搬运m\*16个数。DataCopy参数说明如下：
+       每次循环移动一个分形，搬运m\*16个数。DataCopy参数说明如下：
 
-        -   blockCount设置为m，共搬运m次。
-        -   blockLen设置为2，DataCopy指令一次搬运2个32字节的数据块，共16个数。
-        -   srcStride设置为0，每两次搬运间没有间隙。
-        -   dstStride设置为\(nBlocks - 1\) \* 2，每两次搬运间隔2个block。
-        -   每次循环迭代，目的矩阵偏移16，源矩阵偏移m\*16。
+      - blockCount设置为m，共搬运m次。
+      - blockLen设置为2，DataCopy指令一次搬运2个32字节的数据块，共16个数。
+      - srcStride设置为0，每两次搬运间没有间隙。
+      - dstStride设置为\(nBlocks - 1\) \* 2，每两次搬运间隔2个block。
+      - 每次循环迭代，目的矩阵偏移16，源矩阵偏移m\*16。
 
-        格式转换示意图如下，第一次循环搬运蓝色部分数据，第二次循环搬运绿色部分数据。
+       格式转换示意图如下，第一次循环搬运蓝色部分数据，第二次循环搬运绿色部分数据。
 
-        **图10**  NZ to ND格式转换示意图<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig58491033114314"></a>  
-        ![](../../../figures/nz_to_nd.png "NZ-to-ND格式转换示意图")
+       **图10**  NZ to ND格式转换示意图<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig58491033114314"></a>  
+       ![](../../../figures/nz_to_nd.png "NZ-to-ND格式转换示意图")
 
     具体代码如下：
 

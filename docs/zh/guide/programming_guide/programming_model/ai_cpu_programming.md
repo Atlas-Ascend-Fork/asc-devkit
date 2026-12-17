@@ -8,13 +8,13 @@ AI CPU是位于Device侧ARM64架构的处理器，其具备与AI Core相同的�
 本节介绍的AI CPU编程仅支持如下产品型号：
 
 <!-- npu="950" id1 -->
--   Ascend 950PR&950DT系列产品
+- Ascend 950PR&950DT系列产品
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
--   Atlas A3系列产品
+- Atlas A3系列产品
 <!-- end id2 -->
 <!-- npu="910b" id3 -->
--   Atlas A2系列产品
+- Atlas A2系列产品
 <!-- end id3 -->
 
 ## AI CPU核函数（Kernel）定义<a name="section4987175618443"></a>
@@ -49,9 +49,9 @@ AI CPU核函数（Kernel）的调用需要在.asc文件中进行，和AI Core的
 hello_world<<<numBlocks, nullptr, stream>>>(&args, sizeof(KernelArgs));
 ```
 
--   numBlocks：AI CPU Device侧暂不支持分核逻辑，因此Host侧调用多核无实际意义。建议设置为1。
--   l2ctrl：保留参数，当前固定为nullptr，开发者无需关注。
--   stream：类型为aclrtStream，stream用于维护一些异步操作的执行顺序，确保按照应用程序中的代码调用顺序在Device上执行。stream创建等管理接口请参考[《Runtime运行时API》](https://gitcode.com/cann/runtime/blob/master/docs/zh/api_ref/README.md)。
+- numBlocks：AI CPU Device侧暂不支持分核逻辑，因此Host侧调用多核无实际意义。建议设置为1。
+- l2ctrl：保留参数，当前固定为nullptr，开发者无需关注。
+- stream：类型为aclrtStream，stream用于维护一些异步操作的执行顺序，确保按照应用程序中的代码调用顺序在Device上执行。stream创建等管理接口请参考[《Runtime运行时API》](https://gitcode.com/cann/runtime/blob/master/docs/zh/api_ref/README.md)。
 
 >[!NOTE]说明 
 >在编写调用代码时需要遵循如下规范：

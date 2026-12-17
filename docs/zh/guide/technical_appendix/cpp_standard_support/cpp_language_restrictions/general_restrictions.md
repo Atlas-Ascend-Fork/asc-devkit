@@ -2,13 +2,13 @@
 
 ## 不支持的特性
 
--   不支持虚函数
--   不支持虚继承
--   不支持动态内存分配，即malloc、free、new、delete均不可用
--   不支持STL
--   不支持运行时typeid
--   不支持文件系统IO
--   不支持标准库下的tuple及算法类运算，相关库函数调用需要标记aicore
+- 不支持虚函数
+- 不支持虚继承
+- 不支持动态内存分配，即malloc、free、new、delete均不可用
+- 不支持STL
+- 不支持运行时typeid
+- 不支持文件系统IO
+- 不支持标准库下的tuple及算法类运算，相关库函数调用需要标记aicore
 
 ## 指针与内存地址
 
@@ -102,7 +102,7 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 
 跨地址空间的指针运算和`reinterpret_cast`字节重解释将触发编译报错：
 
--   不同地址空间指针比较大小，如`__gm__`、`__ubuf__`与栈地址不能比较大小：
+- 不同地址空间指针比较大小，如`__gm__`、`__ubuf__`与栈地址不能比较大小：
 
     ```cpp
     __simt_vf__ __launch_bounds__(128) inline void vf_func(__gm__ float* in, __ubuf__ float* out, uint32_t count)
@@ -121,7 +121,7 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     }
     ```
 
--   不同地址空间指针`reinterpret_cast`字节重解释：
+- 不同地址空间指针`reinterpret_cast`字节重解释：
 
     ```cpp
     __simt_vf__ __launch_bounds__(128) inline void vf_func(__gm__ float* in, __ubuf__ float* out, uint32_t count)
@@ -150,9 +150,9 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 
 核函数与`__aicore__`函数内允许声明static局部变量，但**不保证多核、多线程间的读写结果确定**，原因如下：
 
--   **存放位置**：static局部变量位于GM中的全局数据区，被同一核函数的全部执行实例即所有核和所有线程共享，并非线程私有；
--   **多核并发竞争**：多个核并行执行同一核函数时，对同一static变量的读改写操作如`counter += 1`交错执行，无原子性与互斥保证，最终值取决于各核的执行时序；
--   **内存一致性**：各核对static变量的修改缺乏跨核的内存可见性保证，其他核可能读到修改前的旧值。
+- **存放位置**：static局部变量位于GM中的全局数据区，被同一核函数的全部执行实例即所有核和所有线程共享，并非线程私有；
+- **多核并发竞争**：多个核并行执行同一核函数时，对同一static变量的读改写操作如`counter += 1`交错执行，无原子性与互斥保证，最终值取决于各核的执行时序；
+- **内存一致性**：各核对static变量的修改缺乏跨核的内存可见性保证，其他核可能读到修改前的旧值。
 
 如下所示，计算结果并不确定：
 
@@ -194,7 +194,7 @@ __simt_vf__ __launch_bounds__(128) inline void vf_func(__ubuf__ float* out, uint
 
 可写的全局变量包括namespace-scope的`static`变量与非常量初始化的普通全局变量，此类变量若无地址空间标识则Device侧不支持。若要在Device侧使用可写的全局变量，需为变量声明加上`__gm__`标识符，变量实际存储于Global Memory：
 
--   不加`__gm__`标识：Device侧编译报错。
+- 不加`__gm__`标识：Device侧编译报错。
 
     ```cpp
     int32_t g_counter = 10;           // 无标识：Device侧不可用
@@ -206,7 +206,7 @@ __simt_vf__ __launch_bounds__(128) inline void vf_func(__ubuf__ float* out, uint
     }
     ```
 
--   加`__gm__`标识后Device侧正常使用。
+- 加`__gm__`标识后Device侧正常使用。
 
     ```cpp
     __gm__ int32_t g_counter = 10;    // __gm__标记：Device侧可用
@@ -281,8 +281,8 @@ __simt_vf__ __launch_bounds__(128) void nanf_worker_bad(__gm__ float* out)
 
 强烈建议使用以下更通用的方法：
 
--   为全局变量加`__gm__`标识，并以`__gm__`指针接收；
--   不取全局变量地址，在SIMT VF函数内用局部联合体将整数的位模式按float类型解释。
+- 为全局变量加`__gm__`标识，并以`__gm__`指针接收；
+- 不取全局变量地址，在SIMT VF函数内用局部联合体将整数的位模式按float类型解释。
 
 如下所示：
 
@@ -374,7 +374,7 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 
 \_\_simt\_vf\_\_标记的SIMT VF函数需要遵循以下约束和限制：
 
--   标量参数不允许使用指针和引用：指针形参必须显式携带`__gm__`或`__ubuf__`地址空间限定符以标识指向GM或UB内存，引用形参一律不支持。标量数据按值传入，需要输出标量结果时经指针形参写出。以下错误示例在编译期报错：
+- 标量参数不允许使用指针和引用：指针形参必须显式携带`__gm__`或`__ubuf__`地址空间限定符以标识指向GM或UB内存，引用形参一律不支持。标量数据按值传入，需要输出标量结果时经指针形参写出。以下错误示例在编译期报错：
 
     ```cpp
     // 错误示例1：标量指针形参（无地址空间限定）
@@ -409,7 +409,7 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     }
     ```
 
--   不允许将栈数组作为参数传入SIMT VF函数；SIMT VF函数的指针形参必须显式使用`__gm__`或`__ubuf__`地址空间限定符。以下错误示例会在编译期报错。
+- 不允许将栈数组作为参数传入SIMT VF函数；SIMT VF函数的指针形参必须显式使用`__gm__`或`__ubuf__`地址空间限定符。以下错误示例会在编译期报错。
 
     ```cpp
     __simt_vf__ __launch_bounds__(1024) inline void foo(__gm__ int* a, __gm__ int* b, __gm__ int* c, int* array) {
@@ -422,7 +422,7 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     }
     ```
 
--   VF内部禁止访问MainScalar的栈空间。
+- VF内部禁止访问MainScalar的栈空间。
 
     MainScalar的栈地址如经`__ubuf__`指针携带传入VF函数后，VF内对其解引用属于无效访问：运行期读写是未定义行为，属于难以定位的静默错误。以下为错误示例：
 
@@ -446,9 +446,9 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     }
     ```
 
--   \_\_simt\_vf\_\_函数本身不支持通过函数指针间接调用，经`asc_vf_call()`调用时模板实参在编译期确定。VF内部的\_\_simt\_callee\_\_辅助函数可使用携带callee标识的函数指针，见[取Device函数的地址](#取device函数的地址)。
--   函数的inline行为由编译器决定，添加的always\_inline或noinline将被忽略。
--   只支持POD类型的结构体作为参数，非POD结构体不支持。
+- \_\_simt\_vf\_\_函数本身不支持通过函数指针间接调用，经`asc_vf_call()`调用时模板实参在编译期确定。VF内部的\_\_simt\_callee\_\_辅助函数可使用携带callee标识的函数指针，见[取Device函数的地址](#取device函数的地址)。
+- 函数的inline行为由编译器决定，添加的always\_inline或noinline将被忽略。
+- 只支持POD类型的结构体作为参数，非POD结构体不支持。
 
 <!-- npu="950" id1 -->
 ### constexpr函数的调用约束

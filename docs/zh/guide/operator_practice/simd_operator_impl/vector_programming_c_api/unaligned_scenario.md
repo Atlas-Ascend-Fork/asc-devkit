@@ -14,7 +14,7 @@
 
 下面是一些非对齐搬运和计算的例子。
 
--   **非对齐搬入**
+- **非对齐搬入**
 
     当需要从Global拷贝11个half数值到Local时，若主动按32字节补齐搬运长度，可使用asc_copy_gm2ub拷贝16个half（32B）数据到Local上，Local\[11\]\~Local\[15\]被填充为dummy数据。
 
@@ -22,7 +22,7 @@
 
     ![非对齐搬入](../../../figures/unaligned_in_c_api.svg)
 
--   **非对齐搬出**
+- **非对齐搬出**
 
     当需要从Local拷贝11个half数值到Global时，若主动按32字节补齐搬运长度，可使用asc_copy_ub2gm拷贝16个half（32B）数据到Global上，Global\[11\]\~Global\[15\]被填充为dummy数据。
 
@@ -30,7 +30,7 @@
 
     ![非对齐搬出](../../../figures/unaligned_out_c_api.svg)
 
--   **矢量计算起始地址非32字节对齐的错误示例**
+- **矢量计算起始地址非32字节对齐的错误示例**
 
     矢量计算时需要保证起始地址32字节对齐，如下的示例中，从Local1\[7\]，即UB数组的第8个数开始计算，起始地址不满足32字节对齐，是错误示例。
 
@@ -48,13 +48,13 @@
 
 搬入后，进行矢量计算时对冗余数据的处理方式有以下几种：
 
--   **冗余数据参与计算**。一般用于elewise计算场景，冗余数据即使参与计算，也不影响最终结果，如下图所示：
+- **冗余数据参与计算**。一般用于elewise计算场景，冗余数据即使参与计算，也不影响最终结果，如下图所示：
 
     **图4**  冗余数据参与计算    
 
     ![冗余数据参与计算](../../../figures/redundant_calc_c_api.svg)
 
--   **通过mask参数掩掉冗余数据**。一般用于轴归约计算等场景。如下图所示，为只对前4个half数据进行最小值归约计算，可以通过设置mask参数的方法掩掉冗余数据：
+- **通过mask参数掩掉冗余数据**。一般用于轴归约计算等场景。如下图所示，为只对前4个half数据进行最小值归约计算，可以通过设置mask参数的方法掩掉冗余数据：
 
     **图5**  使用mask掩掉脏数据    
 
@@ -77,7 +77,7 @@
     asc_vf_call<MaskMinVF>(output, input);
     ```
 
--   **通过asc_duplicate_scalar逐行清零**。计算前，针对每一行数据，调用C API [asc_duplicate_scalar](../../../../api/SIMD-API/c_api/reg_compute/reg_broadcast/asc_duplicate_scalar.md)对冗余数据位置填充0值，通过非对齐存储指定仅后5个元素位置有效，将冗余数据填充为0，如下图所示：
+- **通过asc_duplicate_scalar逐行清零**。计算前，针对每一行数据，调用C API [asc_duplicate_scalar](../../../../api/SIMD-API/c_api/reg_compute/reg_broadcast/asc_duplicate_scalar.md)对冗余数据位置填充0值，通过非对齐存储指定仅后5个元素位置有效，将冗余数据填充为0，如下图所示：
 
     **图6**  通过asc_duplicate_scalar逐行清零    
 
@@ -99,7 +99,7 @@
     asc_vf_call<ClearRowsVF>(input);
     ```
 
--   **通过asc_duplicate_scalar一次性清零**。计算前，针对多行数据，可以在一次VF调用中组合寄存器加载、asc_duplicate_scalar和非对齐存储，对多行冗余数据进行批量清零，每行保留6个有效half，并将其余10个位置填充为0。
+- **通过asc_duplicate_scalar一次性清零**。计算前，针对多行数据，可以在一次VF调用中组合寄存器加载、asc_duplicate_scalar和非对齐存储，对多行冗余数据进行批量清零，每行保留6个有效half，并将其余10个位置填充为0。
 
     **图7**  通过asc_duplicate_scalar一次性清零    
 
@@ -125,7 +125,7 @@
 
 最后，使用asc_copy_ub2gm对齐数据搬运接口进行数据搬出。若主动按32字节补齐搬出长度且满足UB起始地址要求，搬出时可以选择去除冗余数据或者带着冗余数据搬出的方式，有以下几种：
 
--   **使用寄存器加载与非对齐存储去除冗余数据后搬出**。待搬出的有效数据总长度满足32字节对齐时，可使用[asc_storeunalign](../../../../api/SIMD-API/c_api/reg_compute/store/asc_storeunalign.md)逐行提取前6个half以去除冗余数据并完整搬出。如下图所示：
+- **使用寄存器加载与非对齐存储去除冗余数据后搬出**。待搬出的有效数据总长度满足32字节对齐时，可使用[asc_storeunalign](../../../../api/SIMD-API/c_api/reg_compute/store/asc_storeunalign.md)逐行提取前6个half以去除冗余数据并完整搬出。如下图所示：
 
     **图8**  使用寄存器加载与非对齐存储去除冗余数据后搬出    
 
@@ -151,7 +151,7 @@
     asc_copy_ub2gm(dstGlobal, outputLocal, 96 * sizeof(half));
     ```
 
--   **使用寄存器加载与非对齐存储收集有效数据后搬出**。待搬出的有效数据总长度大于等于32字节时，可使用[asc_storeunalign](../../../../api/SIMD-API/c_api/reg_compute/store/asc_storeunalign.md)重新收集有效数据，保证搬出的有效数据起始地址和数据长度32字节对齐。如下图所示：
+- **使用寄存器加载与非对齐存储收集有效数据后搬出**。待搬出的有效数据总长度大于等于32字节时，可使用[asc_storeunalign](../../../../api/SIMD-API/c_api/reg_compute/store/asc_storeunalign.md)重新收集有效数据，保证搬出的有效数据起始地址和数据长度32字节对齐。如下图所示：
 
     **图9**  使用寄存器加载与非对齐存储收集有效数据后搬出。    
 

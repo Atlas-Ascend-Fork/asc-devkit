@@ -224,9 +224,9 @@ SIMD与SIMT两种编程范式中，乘加融合的获取方式与控制粒度存
 **SIMD范式**：融合与否由用户编写的API显式决定。SIMD的计算以API调用表达，每次调用独立发射指令，融合路径与分步路径清晰可分。
 
 - 以下API是融合类API：
-    - 基础API [Axpy](../../../api/SIMD-API/basic_api/memory_vector_compute/composite_compute/Axpy.md)：单条乘加指令。
-    - 基础API [MulDstAdd](../../../api/SIMD-API/basic_api/reg_vector_compute/composite_compute/MulDstAdd.md)：三操作数融合乘加。
-    - 高阶API [Fma](../../../api/SIMD-API/adv_api/math_compute/Fma_interface/Fma.md)：按元素计算两个输入相乘后与第三个输入相加。
+  - 基础API [Axpy](../../../api/SIMD-API/basic_api/memory_vector_compute/composite_compute/Axpy.md)：单条乘加指令。
+  - 基础API [MulDstAdd](../../../api/SIMD-API/basic_api/reg_vector_compute/composite_compute/MulDstAdd.md)：三操作数融合乘加。
+  - 高阶API [Fma](../../../api/SIMD-API/adv_api/math_compute/Fma_interface/Fma.md)：按元素计算两个输入相乘后与第三个输入相加。
 - 以下是分步计算API：分开调用[Mul](../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Mul.md)与[Add](../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.md)，经过两次舍入，且可获取中间结果。
 
 **SIMT范式**：标量表达式`x * y + z`会被编译器优化为乘加指令，即默认获得融合乘加。也可以显式调用函数：

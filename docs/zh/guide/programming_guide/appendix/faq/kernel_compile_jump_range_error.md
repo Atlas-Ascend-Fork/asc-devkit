@@ -14,7 +14,7 @@
 
 ## 处理步骤<a name="section166318242419"></a>
 
-1.  在核函数（Kernel）侧的CMakeLists中通过add\_ops\_compile\_options针对报错算子添加编译选项“-mllvm -cce-aicore-jump-expand=true”，示例如下：
+1. 在核函数（Kernel）侧的CMakeLists中通过add\_ops\_compile\_options针对报错算子添加编译选项“-mllvm -cce-aicore-jump-expand=true”，示例如下：
 
     ```cmake
     add_ops_compile_options(PowerCustom OPTIONS -mllvm -cce-aicore-jump-expand=true)
@@ -22,4 +22,4 @@
 
     add\_ops\_compile\_options的具体使用方法请参考[支持自定义编译选项](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#custom-compile-options)。
 
-2.  重新编译该算子。正常编译无报错。
+2. 重新编译该算子。正常编译无报错。

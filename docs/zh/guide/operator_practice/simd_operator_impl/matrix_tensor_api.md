@@ -50,16 +50,16 @@ __global__ __cube__ void mmad_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm_
 
 在分离模式中，一个Matmul矩阵乘算子的实现分为以下四步流水。
 
-1.  CopyIn任务（Global Memory --> L1 Buffer）  
+1. CopyIn任务（Global Memory --> L1 Buffer）  
     使用[copy（GM到L1）](../../../api/SIMD-API/tensor_api/matrix_compute/cube_compute_load/copy_gm_to_l1.md)接口将Global Memory中的数据搬运到L1 Buffer，将ND格式转换为NZ格式。
 
-2.  Split任务（L1 Buffer--> L0 Buffer）    
+2. Split任务（L1 Buffer--> L0 Buffer）    
     使用[copy（L1到L0A）](../../../api/SIMD-API/tensor_api/matrix_compute/cube_compute_load/copy_l1_to_l0a.md)、[copy（L1到L0B）](../../../api/SIMD-API/tensor_api/matrix_compute/cube_compute_load/copy_l1_to_l0b.md)接口将数据从L1 Buffer中搬运到L0A Buffer/L0B Buffer，同时完成NZ到NZ/ZN的格式转换。
 
-3.  Compute任务（矩阵乘计算）    
+3. Compute任务（矩阵乘计算）    
     使用[mmad](../../../api/SIMD-API/tensor_api/matrix_compute/mmad_compute/mmad.md)接口完成矩阵乘计算，结果存放在L0C Buffer。
 
-4.  CopyOut任务（L0C Buffer--> Global Memory）    
+4. CopyOut任务（L0C Buffer--> Global Memory）    
     使用[copy（L0C到GM）](../../../api/SIMD-API/tensor_api/matrix_compute/cube_compute_store/copy_l0c_to_gm.md)接口将结果从L0C Buffer直接搬运到Global Memory，同时利用Fixpipe的随路格式转换功能将NZ格式转回ND格式。
 
 一个典型的Matmul算子类的代码框架如下所示。

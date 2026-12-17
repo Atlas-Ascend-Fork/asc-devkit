@@ -2,13 +2,13 @@
 
 核函数（Kernel）侧接口的内部实现一般涉及复杂的数学计算，需要额外的临时空间来存储计算过程中的中间变量。除矩阵计算、HCCL通信类、卷积计算等，对于多数高阶API中临时空间的处理，开发者可以通过核函数（Kernel）侧接口的入参sharedTmpBuffer传入提前申请的临时空间、通过接口框架申请临时空间两种方式。
 
--   通过sharedTmpBuffer入参传入，核函数（Kernel）侧接口使用该传入的Tensor作为临时空间。该方式下，开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
--   接口框架申请临时空间，开发者无需在核函数（Kernel）侧申请临时空间，但是需要预留临时空间的大小，即在分配内存空间时，应在可用空间大小中减去需预留的临时空间大小。
+- 通过sharedTmpBuffer入参传入，核函数（Kernel）侧接口使用该传入的Tensor作为临时空间。该方式下，开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 接口框架申请临时空间，开发者无需在核函数（Kernel）侧申请临时空间，但是需要预留临时空间的大小，即在分配内存空间时，应在可用空间大小中减去需预留的临时空间大小。
 
 无论开发者采用上述哪种方式，在申请Tensor空间或预留临时空间时，都需要提前获取核函数（Kernel）侧接口所需的临时空间大小BufferSize，为此相应类别API中提供了GetxxxMaxMinTmpSize接口，用于获取所需预留空间的大小范围，其中xxx为对应的核函数（Kernel）侧接口。开发者在Host侧调用GetxxxMaxMinTmpSize接口，获取预留/申请的最大和最小临时空间的字节数，基于此范围选择合适的空间大小作为Tiling参数传递到核函数（Kernel）侧使用。
 
--   为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
--   在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
+- 为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
+- 在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
 
 以下以Asin接口为例，示例使用[AscendC::TensorShape](../../../../../api/SIMD-API/adv_api/data_structures/TensorShape.md)描述输入数据的Tensor形状：
 
@@ -40,11 +40,11 @@ tiling.set_tmpBufferSize(tmpSize); // 将临时空间大小设置为Tiling参数
 
 推算示例如下：
 
--   算子实现需要调用Mean接口，开发者为其预留currBuff大小的空间（即总可用空间），利用GetMeanTmpBufferFactorSize接口得到maxLiveNodeCnt、extraBuf输出值，可推导算子单次最大计算元素数量为：
+- 算子实现需要调用Mean接口，开发者为其预留currBuff大小的空间（即总可用空间），利用GetMeanTmpBufferFactorSize接口得到maxLiveNodeCnt、extraBuf输出值，可推导算子单次最大计算元素数量为：
 
     currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCnt / typeSize
 
--   算子实现需要调用两个核函数（Kernel）侧API KernelIntf1、KernelIntf2，利用两个GetXxxTmpBufferFactorSize（其中Xxx为需要调用的两个高阶API）接口的两组输出值\(maxLiveNodeCnt、extraBuf\)以及当前现有的临时空间currBuff，推导单次最大计算元素数量currentShapeSize为：
+- 算子实现需要调用两个核函数（Kernel）侧API KernelIntf1、KernelIntf2，利用两个GetXxxTmpBufferFactorSize（其中Xxx为需要调用的两个高阶API）接口的两组输出值\(maxLiveNodeCnt、extraBuf\)以及当前现有的临时空间currBuff，推导单次最大计算元素数量currentShapeSize为：
 
     currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCnt1 / typeSize
 

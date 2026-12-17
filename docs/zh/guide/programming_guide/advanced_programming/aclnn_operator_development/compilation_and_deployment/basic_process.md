@@ -2,14 +2,14 @@
 
 本文是基础内容，介绍算子核函数（Kernel）侧和Host侧实现开发完成后，如何对算子工程进行编译、生成自定义算子安装包\*.run。详细的编译操作包括：
 
--   编译Ascend C算子核函数（Kernel）侧代码实现文件\*.cpp，分为源码发布和二进制发布两种方式。
-    -   **源码发布**<a id="source-release"></a>：不对算子核函数（Kernel）侧实现进行编译，保留算子核函数（Kernel）源码文件\*.cpp。该方式可以支持算子的在线编译、通过ATC模型转换的方式编译算子的场景。
-    -   **二进制发布**：对算子核函数（Kernel）侧实现进行编译，生成描述算子相关信息的json文件\*.json和算子二进制文件\*.o。算子调用时，如果需要直接调用算子二进制，则使用该编译方式，比如通过[单算子API调用](../invocation/single_operator_api_call.md)的方式完成单算子的调用，PyTorch框架中单算子调用的场景，动态网络中调用算子的场景。
+- 编译Ascend C算子核函数（Kernel）侧代码实现文件\*.cpp，分为源码发布和二进制发布两种方式。
+  - **源码发布**<a id="source-release"></a>：不对算子核函数（Kernel）侧实现进行编译，保留算子核函数（Kernel）源码文件\*.cpp。该方式可以支持算子的在线编译、通过ATC模型转换的方式编译算子的场景。
+  - **二进制发布**：对算子核函数（Kernel）侧实现进行编译，生成描述算子相关信息的json文件\*.json和算子二进制文件\*.o。算子调用时，如果需要直接调用算子二进制，则使用该编译方式，比如通过[单算子API调用](../invocation/single_operator_api_call.md)的方式完成单算子的调用，PyTorch框架中单算子调用的场景，动态网络中调用算子的场景。
 
--   编译Ascend C算子Host侧代码实现文件\*.cpp、\*.h。
-    -   将原型定义和shape推导实现编译成算子原型定义动态库libcust\_opsproto\_\*.so，并生成算子原型对外接口op\_proto.h。
-    -   将Tiling实现编译成Tiling动态库liboptiling.so等。
-    -   基于算子原型定义，自动生成单算子API调用代码和头文件aclnn\_\*.h，并编译生成单算子API调用的动态库libcust\_opapi.so。
+- 编译Ascend C算子Host侧代码实现文件\*.cpp、\*.h。
+  - 将原型定义和shape推导实现编译成算子原型定义动态库libcust\_opsproto\_\*.so，并生成算子原型对外接口op\_proto.h。
+  - 将Tiling实现编译成Tiling动态库liboptiling.so等。
+  - 基于算子原型定义，自动生成单算子API调用代码和头文件aclnn\_\*.h，并编译生成单算子API调用的动态库libcust\_opapi.so。
 
 上述编译过程示意图如下：
 
@@ -360,9 +360,9 @@ source /usr/local/Ascend/cann/set_env.sh
 
 顶层CMakeLists.txt设置编译环境、定义package形态，并添加子目录：
 
-1.  使用**find\_package**找到对应的编译库。
-2.  使用**npu\_op\_package**设置算子工程的编译产物形态，支持RUN/SHARED/STATIC，分别对应算子run包形式、算子动态库形式与算子静态库形式，同时，该接口还可配置package（即编译产物）的内容和package的安装位置。
-3.  添加需要进行编译的子目录。
+1. 使用**find\_package**找到对应的编译库。
+2. 使用**npu\_op\_package**设置算子工程的编译产物形态，支持RUN/SHARED/STATIC，分别对应算子run包形式、算子动态库形式与算子静态库形式，同时，该接口还可配置package（即编译产物）的内容和package的安装位置。
+3. 添加需要进行编译的子目录。
 
 ```cmake
 cmake_minimum_required(VERSION 3.19.0)
@@ -401,11 +401,11 @@ endif()
 
 `op_host/`下的CMakeLists.txt生成aclnn调用代码，编译Host侧各类库：
 
-1.  使用 **npu\_op\_code\_gen** 生成aclnn单算子调用代码、入图所需的原型定义代码等。
-2.  单算子调用场景，使用 **npu\_op\_library** 编译aclnn单算子调用库。
-3.  算子入图场景，使用**npu\_op\_library**编译算子入图所需的算子原型库。
-4.  使用 **npu\_op\_library** 编译Tiling相关库。
-5.  使用**npu\_op\_package\_add**添加上述Host侧库至对应package中。
+1. 使用 **npu\_op\_code\_gen** 生成aclnn单算子调用代码、入图所需的原型定义代码等。
+2. 单算子调用场景，使用 **npu\_op\_library** 编译aclnn单算子调用库。
+3. 算子入图场景，使用**npu\_op\_library**编译算子入图所需的算子原型库。
+4. 使用 **npu\_op\_library** 编译Tiling相关库。
+5. 使用**npu\_op\_package\_add**添加上述Host侧库至对应package中。
 
 ```cmake
 aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR} ops_srcs)
@@ -456,13 +456,13 @@ npu_op_package_add(${package_name}
 
 `op_kernel/`下的CMakeLists.txt配置核函数（Kernel）编译选项、指定源码，并编译核函数（Kernel）库：
 
-1.  使用**npu\_op\_kernel\_options**添加[算子编译选项](#自定义编译选项进阶)。
-2.  使用**npu\_op\_kernel\_sources**指定算子特定目录与编译源文件。
-    -   若算子的源码文件没有平铺在`SRC_BASE`目录（通过`npu_op_kernel_library`设置）下，可以通过`KERNEL_DIR`指定特定目录。
-    -   若算子的核函数（Kernel）实现cpp文件需要自定义命名，需同时指定`OP_TYPE`（算子类型）和`KERNEL_FILE`（核函数（Kernel）实现cpp文件名），以配置两者之间的对应关系。不配置时，核函数（Kernel）实现cpp文件名和OpType之间需满足[转换规则](../appendix/naming_conversion_table.md)。
+1. 使用**npu\_op\_kernel\_options**添加[算子编译选项](#自定义编译选项进阶)。
+2. 使用**npu\_op\_kernel\_sources**指定算子特定目录与编译源文件。
+   - 若算子的源码文件没有平铺在`SRC_BASE`目录（通过`npu_op_kernel_library`设置）下，可以通过`KERNEL_DIR`指定特定目录。
+   - 若算子的核函数（Kernel）实现cpp文件需要自定义命名，需同时指定`OP_TYPE`（算子类型）和`KERNEL_FILE`（核函数（Kernel）实现cpp文件名），以配置两者之间的对应关系。不配置时，核函数（Kernel）实现cpp文件名和OpType之间需满足[转换规则](../appendix/naming_conversion_table.md)。
 
-3.  使用**npu\_op\_kernel\_library**编译核函数（Kernel）库。
-4.  使用**npu\_op\_package\_add**添加上述核函数（Kernel）侧库到对应package中。
+3. 使用**npu\_op\_kernel\_library**编译核函数（Kernel）库。
+4. 使用**npu\_op\_package\_add**添加上述核函数（Kernel）侧库到对应package中。
 
 ```cmake
 # 1. 设置核函数（Kernel）编译选项
@@ -675,16 +675,16 @@ npu_op_kernel_options(ascendc_kernels AddCustom SOC_SERIES Ascendxxx OPTIONS -DA
 
 Ascend C框架提供的编译选项介绍如下：
 
--   `--tiling_key`，设置该选项后，只编译指定的[TilingKey](../design_and_implementation/multi_branch_strategy.md#compile-selected-tiling-keys)相关的核函数（Kernel）代码，用于加速编译过程。若不指定TilingKey编译，则默认编译所有的TilingKey。配置多个TilingKey时，TilingKey之间不能有空格。示例如下，其中1、2为TilingKey取值。
+- `--tiling_key`，设置该选项后，只编译指定的[TilingKey](../design_and_implementation/multi_branch_strategy.md#compile-selected-tiling-keys)相关的核函数（Kernel）代码，用于加速编译过程。若不指定TilingKey编译，则默认编译所有的TilingKey。配置多个TilingKey时，TilingKey之间不能有空格。示例如下，其中1、2为TilingKey取值。
 
     ```text
     --tiling_key=1,2
     ```
 
--   编译宏开关请参考[内置编译宏开关](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md)。
--   `--op_relocatable_kernel_binary`，设置该选项为true时，会额外编译一份可被重新链接的二进制文件；不配置或设置为false时该选项均不生效。该选项用于自定义Tiling下沉算子开启SuperKernel的场景，配置该选项所生成的二进制文件，可以使算子在SuperKernel编译时直接复用二进制文件，降低编译耗时。
--   `--kernel-template-input`，编译指定的模板参数组合相关的核函数（Kernel）代码，用于加速编译过程。更多信息参考[编译加速 — 选择性编译](./compilation_acceleration.md#选择性编译)。
--   `-DFORCE_TILING_CONST_PROPAGATION`，该选项用于静态shape场景Tiling数据的常量化优化。对于复杂算子，该编译选项可以提升算子静态shape执行性能。该编译选项仅支持自定义算子工程，且仅在算子使用`BEGIN_TILING_DATA_DEF`注册Tiling结构体的情形下生效，对于算子使用标准C++语法定义Tiling结构体的情形下不生效。使用示例如下：
+- 编译宏开关请参考[内置编译宏开关](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md)。
+- `--op_relocatable_kernel_binary`，设置该选项为true时，会额外编译一份可被重新链接的二进制文件；不配置或设置为false时该选项均不生效。该选项用于自定义Tiling下沉算子开启SuperKernel的场景，配置该选项所生成的二进制文件，可以使算子在SuperKernel编译时直接复用二进制文件，降低编译耗时。
+- `--kernel-template-input`，编译指定的模板参数组合相关的核函数（Kernel）代码，用于加速编译过程。更多信息参考[编译加速 — 选择性编译](./compilation_acceleration.md#选择性编译)。
+- `-DFORCE_TILING_CONST_PROPAGATION`，该选项用于静态shape场景Tiling数据的常量化优化。对于复杂算子，该编译选项可以提升算子静态shape执行性能。该编译选项仅支持自定义算子工程，且仅在算子使用`BEGIN_TILING_DATA_DEF`注册Tiling结构体的情形下生效，对于算子使用标准C++语法定义Tiling结构体的情形下不生效。使用示例如下：
 
     ```text
     -DFORCE_TILING_CONST_PROPAGATION
@@ -694,13 +694,13 @@ Ascend C框架提供的编译选项介绍如下：
     
     该选项对算子写法有约束，以下情形不支持该选项：
 
-    1. 算子代码中不允许用Tiling结构体定义非const对象，也不允许对Tiling对象的成员进行赋值操作。否则会有编译错误。原因是静态常量无法被重新赋值。
+  1. 算子代码中不允许用Tiling结构体定义非const对象，也不允许对Tiling对象的成员进行赋值操作。否则会有编译错误。原因是静态常量无法被重新赋值。
 
-    2. 算子代码中不允许有`reinterpret_cast<OtherType*>(tiling_data)`的行为，否则会得到非预期的结果。这是因为Tiling结构体所有成员都是常量，该类型的对象没有实体，size恒为1字节，对`tiling_data`的`reinterpret_cast`会产生未定义的行为。
+  2. 算子代码中不允许有`reinterpret_cast<OtherType*>(tiling_data)`的行为，否则会得到非预期的结果。这是因为Tiling结构体所有成员都是常量，该类型的对象没有实体，size恒为1字节，对`tiling_data`的`reinterpret_cast`会产生未定义的行为。
 
     对于算子使用标准C++语法定义Tiling结构体的情形下不生效的原因是，算子定义Tiling结构体为static constexpr时，无法获得Tiling数据，无法给Tiling结构体成员在定义时初始化。
 
--   --save-temp-files，该选项用于保留核函数（Kernel）侧编译过程中生成的临时文件。在编译过程中会根据芯片类型、输入输出的dtype/format等因素排列组合触发不同的`kernel.o`编译，开启该选项，可查看每个`kernel.o`的编译过程，用于辅助定位问题。
+- --save-temp-files，该选项用于保留核函数（Kernel）侧编译过程中生成的临时文件。在编译过程中会根据芯片类型、输入输出的dtype/format等因素排列组合触发不同的`kernel.o`编译，开启该选项，可查看每个`kernel.o`的编译过程，用于辅助定位问题。
 
     添加该编译选项并执行工程编译，可在`build/op_kernel/<OpType>_<soc>/kernel_*/kernel_meta_*/kernel_meta`目录查看实际参与编译的核函数（Kernel）源码、编译命令等中间文件，其中`<OpType>`表示算子类型，`<soc>`表示编译目标芯片类型。
 

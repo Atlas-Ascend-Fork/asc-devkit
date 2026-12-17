@@ -11,9 +11,9 @@
 
 与输入shape相同的场景相比，在Tiling结构体中增加相应的成员变量，表示是否需要对输入进行Broadcast、需要对哪个维度进行Broadcast、Broadcast的轴需要扩充的倍数。因此新增四个Tiling结构体成员：
 
--   xLen和yLen：表示两个输入的数据长度。
--   axis：表示对输入的哪个维度进行Broadcast。
--   coef：表示Broadcast的输入需要扩维的倍数。例如，x shape为\(m, 1\)，y shape为\(m, n\)，则coef = n。如下图所示，图中相同颜色部分为单次计算的数据块。
+- xLen和yLen：表示两个输入的数据长度。
+- axis：表示对输入的哪个维度进行Broadcast。
+- coef：表示Broadcast的输入需要扩维的倍数。例如，x shape为\(m, 1\)，y shape为\(m, n\)，则coef = n。如下图所示，图中相同颜色部分为单次计算的数据块。
 
 **图1**  axis=1时coef示意图    
 

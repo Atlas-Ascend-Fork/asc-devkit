@@ -4,20 +4,20 @@
 
 理论性能为算子实际性能的理想目标。不同的硬件平台的硬件规格各异，理论性能可以帮助我们了解硬件的潜能，从而设定性能优化的目标。
 
--   搬运相关流水（MTE1/MTE2/MTE3等）的理论耗时 = 搬运数据量（单位：Byte） / 理论带宽。例如：假设本次计算采用的GM理论峰值带宽为1.8TB/s，想要进行一次float数据类型、4096 \* 4096大小的矩阵搬运，搬运的理论耗时是sizeof\(float\) \* 4096 \* 4096 / 1.8TB/s = 37.28us（按照1TB =10<sup>12</sup>Byte来计算）。
+- 搬运相关流水（MTE1/MTE2/MTE3等）的理论耗时 = 搬运数据量（单位：Byte） / 理论带宽。例如：假设本次计算采用的GM理论峰值带宽为1.8TB/s，想要进行一次float数据类型、4096 \* 4096大小的矩阵搬运，搬运的理论耗时是sizeof\(float\) \* 4096 \* 4096 / 1.8TB/s = 37.28us（按照1TB =10<sup>12</sup>Byte来计算）。
 
     >[!NOTE]说明 
     >- 本节的带宽取值为示例计算假设，不作为特定处理器型号的规格说明。示例一采用1.8TB/s，示例二采用0.8TB/s。实际分析时，请根据目标产品及配置的硬件规格获取带宽，并确认适用的搬运方向和带宽共享条件，不应直接将一个示例的带宽套用到另一个示例。
     >- 搬运指令同时存在时，会存在共享带宽的情况，并不能每条都以接近理论带宽的速率搬运数据。比如，当MTE2/MTE3同时进行GM读写时，搬运流水线的耗时应该是（MTE2搬运量 + MTE3搬运量）/ GM带宽。
     >- 搬运不同大小的数据块时，对带宽的利用率（有效带宽/理论带宽）不一样。针对每次搬运数据量较小的情况，实测性能达不到理论带宽。
 
--   计算相关流水（Cube/Vector/Scalar等）的理论耗时 = 计算数据量（单位：Element） / 理论算力。例如：某款AI处理器对float数据类型的Vector理论峰值算力为11.06TOPS，想要进行一次32K float类型的Element单指令计算，计算的理论耗时是32K / 11.06TOPS = 0.003us （按照1K =1000来计算）。
+- 计算相关流水（Cube/Vector/Scalar等）的理论耗时 = 计算数据量（单位：Element） / 理论算力。例如：某款AI处理器对float数据类型的Vector理论峰值算力为11.06TOPS，想要进行一次32K float类型的Element单指令计算，计算的理论耗时是32K / 11.06TOPS = 0.003us （按照1K =1000来计算）。
 
 ## 查找瓶颈<a name="section423433354011"></a>
 
 [获取性能数据](collect_performance_data.md)后，和理论数值差异较大的地方、耗时较长的流程被认为是“**瓶颈点**”。下文将介绍如何通过性能数据找到瓶颈点和对应的优化方向。
 
--   **方法一：通过上板Profiling分析流水情况**
+- **方法一：通过上板Profiling分析流水情况**
 
     查看上板Profiling解析后的op\_summary\_\*.csv文件分析流水情况。注：“\*”表示时间戳。
 
@@ -36,7 +36,7 @@
 
     上图示例二中算子输入的shape为（8192，8192），数据类型为float。本示例独立假设GM理论带宽为0.8TB/s，与示例一使用的1.8TB/s不同。由此可以计算出总共需要搬运的数据量，继而通过[理论参数](#section142521157183920)中介绍的搬运流水理论耗时计算方法计算出理论值为sizeof\(float\) \* \(8192 \* 8192\) / 0.8TB/s ≈ 335.5us （按照1TB =10<sup>12</sup>Byte来计算），与实际性能数据aiv\_mte2\_time相符，在该带宽假设下，可以判断该算子基本是一个搬运MTE2 bound（接近带宽上限）的算子。本示例中总体执行时间Duration为350us，和MTE2的实际耗时持平，说明该算子已经调优完成。如果MTE2耗时和总体执行时间有较大差距，那么下一步优化方向主要是[流水优化](../simd_operator_optimization/pipeline_scheduling/pipeline_scheduling.md)结合[Tiling优化](../simd_operator_optimization/tiling_strategy/tiling_strategy.md)，使得其他的流水尽量隐藏在MTE2的流水中，可参考[方法三、查看仿真流水图分析各条流水的情况](#li169522115204)进行进一步分析。
 
--   **方法二：通过上板Profiling分析Tiling情况**
+- **方法二：通过上板Profiling分析Tiling情况**
 
     查看上板Profiling解析后的op\_summary\_\*.csv文件分析Tiling情况。
 
@@ -45,14 +45,14 @@
 
     上图示例中为某款AI处理器上获取的数据，通过硬件平台可以查看该AI处理器有48个Vector核，Mul算子是一个纯Vector算子，但是有些场景没有用满所有Vector核（Block Dim < 48），造成算力浪费。那么下一步的主要优化方向为[Tiling优化](../simd_operator_optimization/tiling_strategy/tiling_strategy.md)。
 
--   <a name="li169522115204"></a>**方法三：通过仿真流水图分析流水情况**
+- <a name="li169522115204"></a>**方法三：通过仿真流水图分析流水情况**
 
     **图4**  仿真流水图示例<a name="fig1978415320315"></a>  
     ![](../../figures/sim_pipe_ex.png "仿真流水图示例")
 
     上图示例中为某款AI处理器上获取的数据，可以看到Vector核的相关流水（vec0的MTE2、MTE3，vec1的MTE2、MTE3等）有规律性的断流现象。可以结合算子逻辑分析，是否存在数据依赖等因素导致断流。那么下一步的主要优化方向为[流水优化](../simd_operator_optimization/pipeline_scheduling/enable_double_buffer.md)，其次结合[Tiling优化](../simd_operator_optimization/tiling_strategy/tiling_strategy.md)和[内存优化](../simd_operator_optimization/memory_access/memory_access.md)等手段进一步提升Vector流水利用率。
 
--   **方法四：通过上板Profiling查看头开销**
+- **方法四：通过上板Profiling查看头开销**
 
     头开销是算子执行计算前产生的时延，包含核启动、核取址TLB MISS、同地址访问（由于硬件限制，多核同时访问相同内存地址冲突带来额外的时延）以及变量资源初始化带来的时延。以Atlas A2系列产品为例，满核头开销约为20\~21微秒。对于推理领域等本身延迟为微秒级别的算子，头开销是一个值得优化的对象。
 

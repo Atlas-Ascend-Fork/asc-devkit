@@ -36,7 +36,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
 
 以样例中的AddCustomTilingSink算子为例，讲解关键代码文件的具体实现方法如下。
 
--   在add\_custom\_tiling\_sink\_tiling.h中进行Tiling实现函数的声明
+- 在add\_custom\_tiling\_sink\_tiling.h中进行Tiling实现函数的声明
 
     ```cpp
     #ifndef ADD_CUSTOM_TILING_SINK_TILING_H
@@ -48,7 +48,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
     #endif // ADD_CUSTOM_TILING_SINK_TILING_H
     ```
 
--   算子原型定义、InferShape、InferDataType实现文件add\_custom\_tiling\_sink.cpp，需包含add\_custom\_tiling\_sink\_tiling.h，进行Tiling函数和算子原型定义的关联。
+- 算子原型定义、InferShape、InferDataType实现文件add\_custom\_tiling\_sink.cpp，需包含add\_custom\_tiling\_sink\_tiling.h，进行Tiling函数和算子原型定义的关联。
 
     Tiling下沉仅适用于存在Tiling值依赖（即当InferShape不依赖输入值，仅Tiling计算需要输入值）且算子输入为非Const类型的场景，本示例中的输入y通过ValueDepend配置了非Const类型的Tiling值依赖。
 
@@ -88,10 +88,10 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
     } // namespace ops
     ```
 
--   Tiling函数的实现文件add\_custom\_tiling\_sink\_tiling.cpp
+- Tiling函数的实现文件add\_custom\_tiling\_sink\_tiling.cpp
 
-    -   Tiling函数中通过判断值依赖InputTensor即输入y的数据指针是否为空指针来确认当前是否处于编译期。Tiling下沉场景，编译期需要为算子分配内存，包括其所需的workspace。为了保证运行时的高效性，编译期应根据算子的执行需求，合理设置所需的workspace最大值，以避免内存不足或浪费。AddCustomTilingSink样例不需要用户workspace，不涉及设置，此处设置为固定值仅作为示例。
-    -   完成下沉Tiling函数注册：包含device\_op\_impl\_registry.h头文件，使用宏DEVICE\_IMPL\_OP\_OPTILING进行注册。
+  - Tiling函数中通过判断值依赖InputTensor即输入y的数据指针是否为空指针来确认当前是否处于编译期。Tiling下沉场景，编译期需要为算子分配内存，包括其所需的workspace。为了保证运行时的高效性，编译期应根据算子的执行需求，合理设置所需的workspace最大值，以避免内存不足或浪费。AddCustomTilingSink样例不需要用户workspace，不涉及设置，此处设置为固定值仅作为示例。
+  - 完成下沉Tiling函数注册：包含device\_op\_impl\_registry.h头文件，使用宏DEVICE\_IMPL\_OP\_OPTILING进行注册。
 
     ```cpp
     #include "../../op_kernel/add_custom_tiling_sink/add_custom_tiling_sink_tiling_struct.h"
@@ -125,7 +125,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
     } // namespace optiling
     ```
 
--   算子核函数（Kernel）实现
+- 算子核函数（Kernel）实现
 
     通过[KERNEL\_TASK\_TYPE\_DEFAULT](../../../../api/SIMD-API/basic_api/tool_interface/execution_mode/set_Kernel_type.md)接口指定核函数（Kernel）的执行类型。
 
@@ -144,7 +144,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
     }
     ```
 
--   修改op\_host目录下的编译脚本CMakeLists.txt，添加Tiling下沉编译命令。具体代码如下所示：
+- 修改op\_host目录下的编译脚本CMakeLists.txt，添加Tiling下沉编译命令。具体代码如下所示：
 
     ```cmake
     npu_op_device_tiling_library(cust_opmaster SHARED  # 任务名称，固定为cust_opmaster

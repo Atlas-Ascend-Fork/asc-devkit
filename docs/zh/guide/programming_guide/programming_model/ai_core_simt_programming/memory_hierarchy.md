@@ -9,11 +9,11 @@ SIMT线程可访问多种内存空间。下表汇总了SIMT编程中常见内存
 | 栈空间 | Thread | 核函数（Kernel） | Global Memory |
 | 寄存器 | Thread | 核函数（Kernel） | Vector Core |
 
--   全局内存是所有线程均可直接访问的内存资源，即Global Memory；
--   共享内存是线程块内所有线程共享的内存，位于Unified Buffer（UB），生命周期和线程块一致。
--   每个线程拥有独立的栈空间，主要用于存放线程私有临时数据。
--   每个线程拥有独立的寄存器，用于存储局部变量。
--   在访问性能方面，寄存器具有最高的访问速度；共享内存的访问效率优于全局内存。
+- 全局内存是所有线程均可直接访问的内存资源，即Global Memory；
+- 共享内存是线程块内所有线程共享的内存，位于Unified Buffer（UB），生命周期和线程块一致。
+- 每个线程拥有独立的栈空间，主要用于存放线程私有临时数据。
+- 每个线程拥有独立的寄存器，用于存储局部变量。
+- 在访问性能方面，寄存器具有最高的访问速度；共享内存的访问效率优于全局内存。
 
 内存层级如下图所示：  
 <img src="../../../figures/memory.png" width="50%">
@@ -43,7 +43,7 @@ __global__ void add_custom(float* x, float* y, float* z, uint64_t total_length)
 
 用户可通过动态或者静态方式申请共享内存。
 
-1.  静态申请：分配一段指定大小的内存空间，其大小在编译时确定，不可动态修改，开发者通过数组分配申请使用。
+1. 静态申请：分配一段指定大小的内存空间，其大小在编译时确定，不可动态修改，开发者通过数组分配申请使用。
 
     ```cpp
     __global__ void add_custom(...)
@@ -55,7 +55,7 @@ __global__ void add_custom(float* x, float* y, float* z, uint64_t total_length)
 
     默认情况下，申请到的静态内存首地址按照数据类型对齐，也支持用户使用`alignas(N)`手动指定对齐。
 
-2.  动态申请：用户需要通过<<<\>\>\>中参数[dyn_ubuf_size](kernel_function.md#li12421238101815)指定动态内存的空间大小，其大小在运行期确定，SIMT编程中可通过以下方式申请使用动态内存。
+2. 动态申请：用户需要通过<<<\>\>\>中参数[dyn_ubuf_size](kernel_function.md#li12421238101815)指定动态内存的空间大小，其大小在运行期确定，SIMT编程中可通过以下方式申请使用动态内存。
 
     ```cpp
     // Device侧：声明动态共享内存
@@ -83,11 +83,11 @@ __global__ void add_custom(float* x, float* y, float* z, uint64_t total_length)
 
 UB按功能划分为四个主要区域，从低地址到高地址依次为静态内存、动态内存、预留空间和Data Cache，具体结构如下：
 
-1.  静态内存和动态内存对应用户静态、动态申请方式分配的内存。用户在UB上申请的动态内存首地址固定按照32B对齐，静态内存按如下首地址对齐规则排布：
-    -   默认情况下，申请到的静态内存首地址按照数据类型大小进行对齐；
-    -   用户可以通过`alignas(N)`手动指定对齐方式，该配置的优先级高于默认对齐方式。
-2.  预留空间：编译器和Ascend C预留空间，大小为8KB，其中6KB作为SIMT传参寄存器溢出栈空间，2KB为Ascend C接口内部预留空间。
-3.  Data Cache：SIMT专有的Data Cache空间，用于SIMT线程访问全局内存时的数据缓存，Data Cache的空间可配置范围为**最小32KB、最大128KB**，实际内存大小受用户配置的静态和动态内存大小影响，具体计算公式为：
+1. 静态内存和动态内存对应用户静态、动态申请方式分配的内存。用户在UB上申请的动态内存首地址固定按照32B对齐，静态内存按如下首地址对齐规则排布：
+   - 默认情况下，申请到的静态内存首地址按照数据类型大小进行对齐；
+   - 用户可以通过`alignas(N)`手动指定对齐方式，该配置的优先级高于默认对齐方式。
+2. 预留空间：编译器和Ascend C预留空间，大小为8KB，其中6KB作为SIMT传参寄存器溢出栈空间，2KB为Ascend C接口内部预留空间。
+3. Data Cache：SIMT专有的Data Cache空间，用于SIMT线程访问全局内存时的数据缓存，Data Cache的空间可配置范围为**最小32KB、最大128KB**，实际内存大小受用户配置的静态和动态内存大小影响，具体计算公式为：
 
     ```text
     Data Cache空间大小 = min(UB总大小（256KB） - 静态内存 - 动态内存 - 预留空间（默认8KB）, 128KB)
@@ -119,8 +119,8 @@ Data Cache作为访问GM内存的缓存，其大小会影响算子的访存效�
 
 SIMT编程中的栈空间由编译器管理，生命周期与核函数（Kernel）一致，包括以下两部分：
 
--   位于Global Memory（GM）上的SIMT栈空间。
--   位于UB上用于SIMT函数调用参数传递的中转栈空间（UB上8KB预留空间的一部分）。
+- 位于Global Memory（GM）上的SIMT栈空间。
+- 位于UB上用于SIMT函数调用参数传递的中转栈空间（UB上8KB预留空间的一部分）。
 
 下文分别说明这两类栈空间。
 
@@ -128,9 +128,9 @@ SIMT编程中的栈空间由编译器管理，生命周期与核函数（Kernel�
 
 GM上的SIMT栈空间用于保存线程私有运行时状态，按用途分为SIMT通用栈空间和SIMT Divergence（分支）栈空间。
 
--   **SIMT通用栈空间**  
+- **SIMT通用栈空间**  
     用于存放线程私有临时数据，包括函数调用产生的临时数据、无法完全分配到寄存器的局部对象、[寄存器](#寄存器)溢出（register spill）产生的临时数据等。每个线程的SIMT通用栈空间默认大小为1152Byte，由于位于Global Memory，其访问延迟高于寄存器访问。局部变量较多、函数调用链较深、使用较大的线程私有数组，或最大线程数配置过大导致每个线程可用寄存器不足时，栈空间占用会相应增加，严重时可能引发栈溢出。
--   **SIMT Divergence栈空间**  
+- **SIMT Divergence栈空间**  
     用于存放SIMT分支发散场景下的程序计数器（PC，Program Counter）和活动掩码（Active Mask）。Warp内线程共享一个SIMT Divergence栈空间，每个Warp的栈空间默认大小为1024Byte。分支发散越频繁、控制流越复杂，该栈空间占用越高，严重时可能引发栈溢出。
 
 开发者可通过`--cce-res-usage`编译选项查看核函数（Kernel）的栈空间使用情况。若栈空间占用较高，应优先减少线程私有临时变量、控制调试打印的数据量、简化函数调用链并优化分支发散逻辑，以减少不必要的Global Memory访问。若业务确需调整栈空间大小，可通过`aclInit()`接口加载的配置文件进行设置：配置项`simt_stack_size`用于设置每个线程的SIMT通用栈空间大小，`simt_divergence_stack_size`用于设置SIMT Divergence栈空间大小，单位均为Byte。配置示例如下，更多说明请参考[aclInit()接口配置说明](https://gitcode.com/cann/runtime/blob/master/docs/zh/api_ref/02_initialization_and_deinitialization.md#aclinit)中的“SIMT算子栈空间大小配置示例”。

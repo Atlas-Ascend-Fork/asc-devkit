@@ -18,17 +18,17 @@ __global__ void vec_add(float* x, float* y, float* z)
 
 定义核函数（Kernel）时需要遵循以下规则：
 
--   使用函数类型限定符\_\_global\_\_，标识它是一个核函数（Kernel）。
--   核函数（Kernel）必须具有void返回类型。
--   核函数（Kernel）参数列表需遵循[函数参数列表限制](../../../technical_appendix/cpp_standard_support/cpp_language_restrictions/general_restrictions.md#section_kernel_func_param_restriction)。
+- 使用函数类型限定符\_\_global\_\_，标识它是一个核函数（Kernel）。
+- 核函数（Kernel）必须具有void返回类型。
+- 核函数（Kernel）参数列表需遵循[函数参数列表限制](../../../technical_appendix/cpp_standard_support/cpp_language_restrictions/general_restrictions.md#section_kernel_func_param_restriction)。
 
 ## 核函数（Kernel）的调用<a name="section33493239410"></a>
 
 算子程序中的函数可以分为三类：host侧执行函数、核函数（Kernel）（device侧执行）、device侧执行函数（除核函数（Kernel）之外）。下图以核函数（Kernel）直调算子开发方式为例，描述三者的调用关系：
 
--   host侧执行函数可以调用其它host执行函数，也就是通用C/C++编程中的函数调用；也可以通过<<<...\>\>\>调用核函数（Kernel）。
--   核函数（Kernel）可以调用除核函数（Kernel）之外的其它device侧执行函数。
--   device侧执行函数（除核函数（Kernel）之外）使用类型限定符\_\_aicore\_\_标识，可以调用同类的其它device侧执行函数。
+- host侧执行函数可以调用其它host执行函数，也就是通用C/C++编程中的函数调用；也可以通过<<<...\>\>\>调用核函数（Kernel）。
+- 核函数（Kernel）可以调用除核函数（Kernel）之外的其它device侧执行函数。
+- device侧执行函数（除核函数（Kernel）之外）使用类型限定符\_\_aicore\_\_标识，可以调用同类的其它device侧执行函数。
 
 **图1**  核函数（Kernel）、host侧执行函数、device侧执行函数调用关系<a name="fig14484835135913"></a><br>
 <img src="../../../figures/op_func_call.png" alt="算子程序中三种函数间的调用关系" width="300px" height="343px">
@@ -41,10 +41,10 @@ kernel_name<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(argum
 
 `<<<...>>>`内的参数为核函数（Kernel）的执行配置，由4个参数决定，详细用法请参考[核函数（Kernel）配置](../../language_extension/simt_builtin_keywords.md#section97005415463)：
 
--   blocks\_per\_grid：[dim3](../../language_extension/simt_builtin_keywords.md#内置结构体)类型，用于指定网格（grid）的维度与规模，blocks\_per\_grid.x \* blocks\_per\_grid.y \* blocks\_per\_grid.z等于启动的线程块总数。
--   threads\_per\_block：[dim3](../../language_extension/simt_builtin_keywords.md#内置结构体)类型，用于指定每个线程块（block）的维度与规模，threads\_per\_block.x \* threads\_per\_block.y \* threads\_per\_block.z等于每个线程块包含的线程数，需要小于等于\_\_launch\_bounds\_\_配置。
--   <a name="li12421238101815"></a>dyn\_ubuf\_size：size_t类型，该参数指定除静态分配的内存外，本次调用为每个线程块动态分配的共享内存字节数，单位为bytes，默认设置为0。具体用法请参考[共享内存](./memory_hierarchy.md#section66329146410)中的“动态申请”方式；
--   stream：aclrtStream类型指针，指定关联的流，用于维护异步操作的执行顺序。
+- blocks\_per\_grid：[dim3](../../language_extension/simt_builtin_keywords.md#内置结构体)类型，用于指定网格（grid）的维度与规模，blocks\_per\_grid.x \* blocks\_per\_grid.y \* blocks\_per\_grid.z等于启动的线程块总数。
+- threads\_per\_block：[dim3](../../language_extension/simt_builtin_keywords.md#内置结构体)类型，用于指定每个线程块（block）的维度与规模，threads\_per\_block.x \* threads\_per\_block.y \* threads\_per\_block.z等于每个线程块包含的线程数，需要小于等于\_\_launch\_bounds\_\_配置。
+- <a name="li12421238101815"></a>dyn\_ubuf\_size：size_t类型，该参数指定除静态分配的内存外，本次调用为每个线程块动态分配的共享内存字节数，单位为bytes，默认设置为0。具体用法请参考[共享内存](./memory_hierarchy.md#section66329146410)中的“动态申请”方式；
+- stream：aclrtStream类型指针，指定关联的流，用于维护异步操作的执行顺序。
 
 ## Grid与Thread索引内置变量
 
@@ -52,10 +52,10 @@ kernel_name<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(argum
 
 常用的内置索引变量说明如下：
 
--   threadIdx：获取当前线程在其所属线程块内的索引。threadIdx.x，threadIdx.y，threadIdx.z分别表示当前线程在3个维度的索引，threadIdx.x的范围为[0, blockDim.x)，threadIdx.y的范围为[0, blockDim.y)，threadIdx.z的范围为[0, blockDim.z)。
--   blockDim：获取线程块中配置的三维层次结构，即核函数（Kernel）启动时配置的dim3结构体实例值。blockDim.x，blockDim.y，blockDim.z分别表示线程块中三个维度的线程数。在核函数（Kernel）启动的执行配置中指定，对应核函数（Kernel）配置中的threads_per_block参数。
--   blockIdx：获取当前线程块在其所属网格中的索引，表示当前线程所在的线程块在整个网格中的位置坐标。
--   gridDim：表示整个计算任务在各个维度上分别由多少个线程块构成。在核函数（Kernel）启动的执行配置中指定，对应核函数（Kernel）配置中的blocks_per_grid参数。各个维度上线程块关系需满足`gridDim.x * gridDim.y * gridDim.z <= UINT64_MAX`。
+- threadIdx：获取当前线程在其所属线程块内的索引。threadIdx.x，threadIdx.y，threadIdx.z分别表示当前线程在3个维度的索引，threadIdx.x的范围为[0, blockDim.x)，threadIdx.y的范围为[0, blockDim.y)，threadIdx.z的范围为[0, blockDim.z)。
+- blockDim：获取线程块中配置的三维层次结构，即核函数（Kernel）启动时配置的dim3结构体实例值。blockDim.x，blockDim.y，blockDim.z分别表示线程块中三个维度的线程数。在核函数（Kernel）启动的执行配置中指定，对应核函数（Kernel）配置中的threads_per_block参数。
+- blockIdx：获取当前线程块在其所属网格中的索引，表示当前线程所在的线程块在整个网格中的位置坐标。
+- gridDim：表示整个计算任务在各个维度上分别由多少个线程块构成。在核函数（Kernel）启动的执行配置中指定，对应核函数（Kernel）配置中的blocks_per_grid参数。各个维度上线程块关系需满足`gridDim.x * gridDim.y * gridDim.z <= UINT64_MAX`。
 
 开发者可通过组合上述变量，计算出当前线程在整个庞大计算网格空间中的全局唯一数据索引（Global Index）。这使得成千上万个执行相同代码的线程能够精准地定位并处理属于自己的特定数据分片。
 

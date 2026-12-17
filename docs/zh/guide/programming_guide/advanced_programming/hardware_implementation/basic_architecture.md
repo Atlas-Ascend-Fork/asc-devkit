@@ -6,9 +6,9 @@
 
 AI Core负责执行矩阵、矢量计算密集的任务，其包括以下组成部分：
 
--   **计算单元**：包括Cube（矩阵）计算单元、Vector（矢量）计算单元和Scalar（标量）计算单元。
--   **存储单元**：包括L1 Buffer、L0A Buffer、L0B Buffer、L0C Buffer、Unified Buffer（UB）、BiasTable Buffer、Fixpipe Buffer等专为高效计算设计的存储单元。
--   **搬运单元**：包括MTE1、MTE2、MTE3和FixPipe，用于数据在不同存储单元之间的高效传输。
+- **计算单元**：包括Cube（矩阵）计算单元、Vector（矢量）计算单元和Scalar（标量）计算单元。
+- **存储单元**：包括L1 Buffer、L0A Buffer、L0B Buffer、L0C Buffer、Unified Buffer（UB）、BiasTable Buffer、Fixpipe Buffer等专为高效计算设计的存储单元。
+- **搬运单元**：包括MTE1、MTE2、MTE3和FixPipe，用于数据在不同存储单元之间的高效传输。
 
 以Atlas A2系列产品为例，硬件架构图如下：
 
@@ -18,40 +18,40 @@ AI Core负责执行矩阵、矢量计算密集的任务，其包括以下组成�
 
 ## 关键概念和术语<a name="section16011278116"></a>
 
--   Core
+- Core
 
     拥有独立Scalar计算单元的计算核。Scalar计算单元是核内的调度单元，承担了核内的指令发射等功能。
 
--   AI Core
+- AI Core
 
     AI处理器的计算核，负责执行矩阵、矢量计算密集的任务。
 
--   Cube Core
+- Cube Core
 
     矩阵计算核，专注于矩阵计算。由Scalar调度单元、矩阵计算单元、搬运单元等组成，不包括矢量计算单元。
 
--   Vector Core
+- Vector Core
 
     矢量计算核，专注于矢量计算，由Scalar调度单元、矢量计算单元、搬运单元等组成，不包括矩阵计算单元。
 
--   AIC
+- AIC
 
     在AI Core[分离模式](#li188191010204418)下，一组Cube Core和Vector Core组合中的Cube Core。
 
--   AIV
+- AIV
 
     在AI Core[分离模式](#li188191010204418)下，一组Cube Core和Vector Core组合中的Vector Core。
 
 ## AI Core的工作模式<a name="section1574769433"></a>
 
--   <a name="li188191010204418"></a>分离模式
+- <a name="li188191010204418"></a>分离模式
 
     AI Core的一种工作模式，矩阵计算单元、矢量计算单元各自对应独立的Scalar调度单元，分离部署在Cube Core和Vector Core上。将Cube Core和Vector Core按照一定比例（1：N）进行组合，这样的组合视为一个AI Core，AI Core的核数以Cube Core为准。
 
     **图1**  分离模式示意图（N的取值以硬件平台信息获取接口获取的数值为准）<a name="fig4925816477"></a>  
     ![](../../../figures/sep_mode.png "分离模式示意图（N的取值以硬件平台信息获取接口获取的数值为准）")
 
--   <a name="li1414517184416"></a>耦合模式
+- <a name="li1414517184416"></a>耦合模式
 
     AI Core的一种工作模式，矩阵计算单元、矢量计算单元对应同一个Scalar调度单元，部署在一个AI Core上。
 
@@ -84,14 +84,14 @@ AI Core负责执行矩阵、矢量计算密集的任务，其包括以下组成�
 
 计算单元是AI Core中提供强大算力的核心单元，包括三种基础**计算单元**：Cube（矩阵）计算单元、Vector（矢量）计算单元和Scalar（标量）计算单元，完成AI Core中不同类型的数据计算。
 
--   Cube
+- Cube
 
     Cube计算单元负责执行矩阵运算，以float16数据类型为例，Cube每次执行可完成两个float16类型的16x16矩阵的乘法操作。如下图所示，高亮部分为Cube计算单元及其访问的存储单元，其中L0A存储左矩阵，L0B存储右矩阵，L0C存储矩阵乘的结果和中间结果。
 
     **图3**  Cube计算单元数据访问<a name="fig643417174212"></a>  
     ![](../../../figures/cube_access.png "Cube计算单元数据访问")
 
--   Vector
+- Vector
 
     Vector负责执行向量运算。向量计算单元执行向量指令，类似于传统的单指令多数据（Single Instruction Multiple Data，SIMD）指令，每个向量指令可以完成多个操作数的同一类型运算。向量计算单元可以快速完成两个float16类型的向量相加或者相乘。向量指令支持多次迭代执行，也支持对带有间隔的向量直接进行运算。
 
@@ -100,7 +100,7 @@ AI Core负责执行矩阵、矢量计算密集的任务，其包括以下组成�
     **图4**  Vector计算单元数据访问<a name="fig172397519590"></a>  
     ![](../../../figures/vec_access.png "Vector计算单元数据访问")
 
--   Scalar
+- Scalar
 
     Scalar负责各类型的标量数据运算和程序的流程控制。功能上可以看做一个小CPU，完成整个程序的循环控制、分支判断、Cube/Vector等指令的地址和参数计算以及基本的算术运算，并且可以通过在事件同步模块中插入同步符的方式来控制AI Core中其他执行单元的流水。相对于Host CPU，AI Core中的Scalar计算能力较弱，重点用于发射指令，所以在实际应用场景中应尽量减少Scalar计算，比如性能调优时尽量减少if/else等分支判断及变量运算。
 
@@ -206,16 +206,16 @@ AI处理器中的计算资源要想发挥强劲算力，必要条件是保证输
 
 ## 典型的数据流<a name="section147001014511"></a>
 
--   Vector计算典型的数据流如下：
+- Vector计算典型的数据流如下：
 
     GM → UB → Vector → UB → GM
 
     ![](../../../figures/sep_arch_10.png)
 
--   Cube计算典型的数据流如下：
+- Cube计算典型的数据流如下：
 
-    -   GM →L1→L0A/L0B →Cube →L0C→FixPipe→GM
-    -   GM →L1→L0A/L0B →Cube →L0C→FixPipe→L1→GM
+  - GM →L1→L0A/L0B →Cube →L0C→FixPipe→GM
+  - GM →L1→L0A/L0B →Cube →L0C→FixPipe→L1→GM
 
     ![](../../../figures/sep_arch_11.png)
 
@@ -223,8 +223,8 @@ AI处理器中的计算资源要想发挥强劲算力，必要条件是保证输
 
 多条指令从系统内存通过总线接口进入到ICache\(Instruction Cache\)中，后续的指令执行过程，根据指令的类型，有两种可能：
 
--   如果指令是Scalar指令，指令会被Scalar单元直接执行。
--   其他指令会被Scalar单元顺序发射到独立的分类队列（Vector指令队列、Cube指令队列、MTE1/MTE2/MTE3指令队列等），然后再被对应的执行单元执行。
+- 如果指令是Scalar指令，指令会被Scalar单元直接执行。
+- 其他指令会被Scalar单元顺序发射到独立的分类队列（Vector指令队列、Cube指令队列、MTE1/MTE2/MTE3指令队列等），然后再被对应的执行单元执行。
 
 **图7**  指令分类处理机制<a name="fig1993349810"></a>  
 ![](../../../figures/instr_class.png "指令分类处理机制")
@@ -233,10 +233,10 @@ AI处理器中的计算资源要想发挥强劲算力，必要条件是保证输
 
 同一个指令队列中的指令是按照进入指令队列的顺序执行的，不同指令队列之间可以并行执行，通过多个指令队列的并行执行可以提升整体执行效率。对于并行执行过程中可能出现的数据依赖，通过事件同步模块插入同步指令来控制流水线的同步，提供PipeBarrier、SetFlag/WaitFlag两种API，保证队列内部以及队列之间按照逻辑关系执行。
 
--   PipeBarrier本身是一条指令，用于在队列内部约束执行顺序（虽然指令是顺序执行，但并不意味着后一条指令开始执行时前一条指令执行结束）。PipeBarrier指令可以保证前序指令中所有数据读写全部完成，后序指令才开始执行。
--   SetFlag/WaitFlag为两条指令，在SetFlag/WaitFlag的指令中，可以指定一对指令队列的关系，表示两个队列之间完成一组“锁”机制，其作用方式为：
-    -   SetFlag：当前序指令的所有读写操作都完成之后，当前指令开始执行，并将硬件中的对应标志位设置为1。
-    -   WaitFlag：当执行到该指令时，如果发现对应标志位为0，该队列的后续指令将一直被阻塞；如果发现对应标志位为1，则将对应标志位设置为0，同时后续指令开始执行。
+- PipeBarrier本身是一条指令，用于在队列内部约束执行顺序（虽然指令是顺序执行，但并不意味着后一条指令开始执行时前一条指令执行结束）。PipeBarrier指令可以保证前序指令中所有数据读写全部完成，后序指令才开始执行。
+- SetFlag/WaitFlag为两条指令，在SetFlag/WaitFlag的指令中，可以指定一对指令队列的关系，表示两个队列之间完成一组“锁”机制，其作用方式为：
+  - SetFlag：当前序指令的所有读写操作都完成之后，当前指令开始执行，并将硬件中的对应标志位设置为1。
+  - WaitFlag：当执行到该指令时，如果发现对应标志位为0，该队列的后续指令将一直被阻塞；如果发现对应标志位为1，则将对应标志位设置为0，同时后续指令开始执行。
 
 Ascend C提供同步控制API，开发者可以使用这类API来自行完成同步控制。需要注意的是，通常情况下，开发者基于[编程模型](../../programming_model/programming_model_overview.md)中介绍的编程模型和范式进行编程时不需要关注同步，编程模型帮助开发者完成了同步控制；使用编程模型和范式是我们推荐的编程方式，自行同步控制可能会带来一定的编程复杂度。
 

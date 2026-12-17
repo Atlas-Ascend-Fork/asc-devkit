@@ -6,14 +6,14 @@
 
 以M=1，K=256，N=32，左右矩阵数据类型为half的Matmul为具体示例，说明GEMV模式的Matmul API内部处理过程。
 
--   GEMV模式
+- GEMV模式
 
     将A矩阵从L1 Buffer（A1）搬运到L0A Buffer（A2）时，1\*256的向量被当作16\*16的矩阵进行处理，调用[LoadData](../../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)接口一次完成16\*16分形大小的矩阵搬运。B矩阵的搬运以及矩阵乘计算跟基础场景相同，如下图所示。
 
     **图1**  GEMV模式M=1的矩阵乘计算示意图<a name="zh-cn_topic_0000002264077892_fig18149171416184"></a>  
     ![](../../../../figures/gemv_m1.png "GEMV模式M-1的矩阵乘计算示意图")
 
--   非GEMV模式
+- 非GEMV模式
 
     将A矩阵从L1 Buffer（A1）搬运到L0A Buffer（A2）时，1\*256的向量被当作非对齐矩阵数据进行处理，将M方向对齐到32字节后进行搬运。调用[LoadData](../../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md)接口每次搬运16\*16分形大小的矩阵，一共搬运K/16=16次，导致搬运数据量增加，性能相较于GEMV模式差，如下图所示。
 
@@ -26,17 +26,17 @@
 
 ## 约束说明<a name="zh-cn_topic_0000002264077892_section14160134220363"></a>
 
--   在Matmul计算中，若要开启GEMV模式，A矩阵的原始输入形状M必须等于1。
+- 在Matmul计算中，若要开启GEMV模式，A矩阵的原始输入形状M必须等于1。
 
--   GEMV场景下，左矩阵A不支持转置。
--   GEMV场景下，Global Memory上的左矩阵数据需要保证16字节对齐。
--   [MxMatmul场景](mx_matmul_scenario.md)计算矩阵向量乘时，左矩阵A和左量化系数矩阵scaleA仅支持内存逻辑位置为TPosition::GM。
+- GEMV场景下，左矩阵A不支持转置。
+- GEMV场景下，Global Memory上的左矩阵数据需要保证16字节对齐。
+- [MxMatmul场景](mx_matmul_scenario.md)计算矩阵向量乘时，左矩阵A和左量化系数矩阵scaleA仅支持内存逻辑位置为TPosition::GM。
 
 ## 调用示例<a name="zh-cn_topic_0000002264077892_section15486294368"></a>
 
 完整的算子样例请参考[matmul\_gemv算子样例](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_format_gemv)。
 
--   Tiling实现
+- Tiling实现
 
     调用SetAType接口，设置A矩阵的数据格式为CubeFormat::VECTOR，其它Tiling实现与[基础场景](../operator_impl.md)相同。
 
@@ -53,7 +53,7 @@
     int ret = tiling.GetTiling(tilingData);
     ```
 
--   核函数（Kernel）实现
+- 核函数（Kernel）实现
 
     相较于[基础场景](../operator_impl.md#zh-cn_topic_0000001622514006_li1032116474330)，GEMV场景在创建Matmul对象时，设置模板参数A\_TYPE的数据格式为CubeFormat::VECTOR。
 

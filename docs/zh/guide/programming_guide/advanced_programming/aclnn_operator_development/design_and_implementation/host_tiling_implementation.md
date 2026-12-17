@@ -54,9 +54,9 @@ workspace是设备侧Global Memory上的临时内存，供核函数（Kernel）�
 
     算子内部需要通过额外的Device内存进行数据交换或者缓存的时候才需要分配，根据实际情况自行分配。使用场景如下：
 
-    - 需要使用Unified Buffer（UB）和L1 Buffer上的空间且空间不够用时，可以将数据暂存至workspace上。
-    - 调用[SyncAll](../../../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll.md)等API接口时，需要workspace作为入参。
-    - 其他需要使用Global Memory上内存空间的场景。
+  - 需要使用Unified Buffer（UB）和L1 Buffer上的空间且空间不够用时，可以将数据暂存至workspace上。
+  - 调用[SyncAll](../../../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll.md)等API接口时，需要workspace作为入参。
+  - 其他需要使用Global Memory上内存空间的场景。
 
 整体的workspace内存就是系统workspace和用户workspace之和，在Tiling函数中通过`GetWorkspaceSizes`接口设置。具体使用方式如下：
 

@@ -4,7 +4,7 @@
 
 工程化算子开发场景，在进行[算子工程编译](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md)时，提示以下报错信息中的一种：
 
--   file name is too long \(cannot be split\); not dumped
+- file name is too long \(cannot be split\); not dumped
 
     ```text
     ERROR: failed to create temporary archive: /tmp/mkself336430.tar
@@ -20,7 +20,7 @@
       tar: Exiting with failure status due to previous errors
     ```
 
--   file name is too long \(max 256\); not dumped
+- file name is too long \(max 256\); not dumped
 
     ```text
     ERROR: failed to create temporary archive: /tmp/mkself133003.tar
@@ -44,10 +44,10 @@
 
 下面列出了常见错误的解决方案：
 
--   文件名过长报错
-    -   位于算子工程op\_kernel目录下的核函数（Kernel）侧代码和位于op\_host目录下的host侧代码等文件，文件名是根据创建算子工程时传入的算子OpType自动生成的。如果因为此类文件名过长报错，应减少OpType的长度。
-    -   使用Comment接口设置算子分组名称后，会对应生成同名的供GE调用的原型定义代码文件。如果因为此类文件导致文件名过长报错，应减少算子分组名称的长度。
+- 文件名过长报错
+  - 位于算子工程op\_kernel目录下的核函数（Kernel）侧代码和位于op\_host目录下的host侧代码等文件，文件名是根据创建算子工程时传入的算子OpType自动生成的。如果因为此类文件名过长报错，应减少OpType的长度。
+  - 使用Comment接口设置算子分组名称后，会对应生成同名的供GE调用的原型定义代码文件。如果因为此类文件导致文件名过长报错，应减少算子分组名称的长度。
 
--   文件路径过长报错
+- 文件路径过长报错
 
     [完成工程编译相关配置](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#compile-configuration)时，如果在CMakePresets.json文件中配置vendor\_name，编译时会在vendor目录下生成以vendor\_name为名称的路径。如果因为此类文件路径过长报错，应减少配置的vendor\_name长度。

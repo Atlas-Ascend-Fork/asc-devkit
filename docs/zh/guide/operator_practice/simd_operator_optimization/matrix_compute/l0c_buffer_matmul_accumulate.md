@@ -19,9 +19,9 @@
 
 优化前，算子进行2次矩阵乘结果累加的过程如下：
 
--   将前一次矩阵乘的计算结果从L0C Buffer（CO1）搬运到workspace上，再从workspace搬运到UB上；
--   下一次矩阵乘计算重复完成上述步骤将结果搬运到UB上；
--   在UB上将2次矩阵乘的结果相加。
+- 将前一次矩阵乘的计算结果从L0C Buffer（CO1）搬运到workspace上，再从workspace搬运到UB上；
+- 下一次矩阵乘计算重复完成上述步骤将结果搬运到UB上；
+- 在UB上将2次矩阵乘的结果相加。
 
 当需要累加n次矩阵乘时，分别增加了n次L0C Buffer（CO1）-\>workspace、workspace-\>UB搬运以及n次Add运算。
 

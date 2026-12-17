@@ -16,10 +16,10 @@
 
 该算子进行带bias的矩阵乘计算时，过程如下：
 
--   将矩阵乘的计算结果从L0C Buffer（CO1）搬运到workspace上；
--   从workspace搬运到UB上；
--   在UB上进行加bias的运算；
--   最后将结果搬运到GM。
+- 将矩阵乘的计算结果从L0C Buffer（CO1）搬运到workspace上；
+- 从workspace搬运到UB上；
+- 在UB上进行加bias的运算；
+- 最后将结果搬运到GM。
 
 当循环n次该计算过程，则分别增加了n次L0C Buffer（CO1）-\>workspace、workspace-\>UB的搬运。
 

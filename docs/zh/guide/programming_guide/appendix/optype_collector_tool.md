@@ -17,23 +17,23 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
 
 ## 工具安装<a name="section_optype_collector_install"></a>
 
-1.  安装optype_collector工具。
+1. 安装optype_collector工具。
 
     工具跟随CANN软件包发布，参考[环境准备](../../getting_started/environment_setup.md)完成CANN安装后，即可使用该工具。
 
-2.  设置环境变量。
+2. 设置环境变量。
 
-    -   root用户安装Ascend-cann-toolkit包时
+   - root用户安装Ascend-cann-toolkit包时
 
-        ```bash
-        source /usr/local/Ascend/cann/set_env.sh
-        ```
+       ```bash
+       source /usr/local/Ascend/cann/set_env.sh
+       ```
 
-    -   非root用户安装Ascend-cann-toolkit包时
+   - 非root用户安装Ascend-cann-toolkit包时
 
-        ```bash
-        source ${HOME}/Ascend/cann/set_env.sh
-        ```
+       ```bash
+       source ${HOME}/Ascend/cann/set_env.sh
+       ```
 
     多个自定义算子包路径使用系统路径分隔符分隔。
 
@@ -41,7 +41,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
     export ASCEND_CUSTOM_OPP_PATH=/home/custom_opp
     ```
 
-3.  检查工具是否安装成功。
+3. 检查工具是否安装成功。
 
     执行如下命令，若能正常显示帮助信息，则表示工具环境正常，功能可正常使用。
 
@@ -53,7 +53,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
 
 本文中的`{soc_version}`表示AI处理器的型号。
 
--   配置说明如下：
+- 配置说明如下：
 
     >[!NOTE]说明 
     ><!-- npu="910b,910,310p,310b" id1 -->
@@ -81,7 +81,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
     >- 针对Ascend 950PR&950DT系列产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取Chip Name和NPU Name信息，实际配置值为`Chip Name_NPU Name`。例如Chip Name取值为Ascendxxx，NPU Name取值为1234，实际配置值为Ascendxxx_1234。<br>其中：`id`为设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。
     ><!-- end id3 -->
 
--   **输出内置算子OpType清单的命令**
+- **输出内置算子OpType清单的命令**
 
     ```bash
     optype_collector {soc_version}
@@ -95,7 +95,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
     | `{soc_version}` | 必选 | 指定待扫描的AI处理器型号，可填写CANN支持的产品AI处理器型号。 |
     | `--builtin` | 可选 | 仅输出CANN内置算子包中的OpType清单。未指定清单模式时，默认使用该模式。 |
 
--   **输出自定义算子OpType清单的命令**
+- **输出自定义算子OpType清单的命令**
 
     ```bash
     optype_collector {soc_version} --custom
@@ -108,7 +108,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
     | `{soc_version}` | 必选 | 指定待扫描的AI处理器型号，可填写CANN支持的产品AI处理器型号。 |
     | `--custom` | 必选 | 仅输出自定义算子包中的OpType清单。工具会扫描`CANN包安装目录`和`ASCEND_CUSTOM_OPP_PATH`指定路径下的自定义算子包。 |
 
--   **输出内置算子与自定义算子OpType清单的命令**
+- **输出内置算子与自定义算子OpType清单的命令**
 
     ```bash
     optype_collector {soc_version} --all
@@ -121,7 +121,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
     | `{soc_version}` | 必选 | 指定待扫描的AI处理器型号，可填写CANN支持的产品AI处理器型号。 |
     | `--all` | 必选 | 同时输出CANN内置算子包和自定义算子包中的OpType清单。 |
 
--   **检测OpType重名冲突的命令**
+- **检测OpType重名冲突的命令**
 
     ```bash
     optype_collector --detect-conflicts {soc_version}
@@ -159,7 +159,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
 
 以下样例以`{soc_version}`为例。执行命令前，请确保已完成CANN环境变量配置；如需扫描外部自定义算子包，请确保已正确设置`ASCEND_CUSTOM_OPP_PATH`。
 
--   **查看内置算子OpType清单**
+- **查看内置算子OpType清单**
 
     ```bash
     optype_collector {soc_version} --builtin
@@ -190,7 +190,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
       Relu
     ```
 
--   **查看自定义算子OpType清单**
+- **查看自定义算子OpType清单**
 
     ```bash
     optype_collector {soc_version} --custom
@@ -232,7 +232,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
         OtherCustom
     ```
 
--   **查看全部OpType清单**
+- **查看全部OpType清单**
 
     ```bash
     optype_collector {soc_version} --all
@@ -240,7 +240,7 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
 
     执行上述命令，终端同时打印内置算子包和自定义算子包中的OpType清单。该命令适用于排查某个OpType是否已经在当前CANN环境或自定义算子包中存在。
 
--   **检测OpType重名冲突**
+- **检测OpType重名冲突**
 
     ```bash
     optype_collector --detect-conflicts {soc_version}

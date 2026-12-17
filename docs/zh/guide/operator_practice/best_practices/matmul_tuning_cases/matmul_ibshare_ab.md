@@ -6,8 +6,8 @@
 
 该案例的关键优化措施包括：
 
--   分核逻辑：以Cube核视角分核，Matmul计算结果输出到GM，提供给Vector核进行后续计算。
--   开启IBShare：A矩阵和B矩阵同时开启IBShare。
+- 分核逻辑：以Cube核视角分核，Matmul计算结果输出到GM，提供给Vector核进行后续计算。
+- 开启IBShare：A矩阵和B矩阵同时开启IBShare。
 
 本案例的算子规格如下：
 

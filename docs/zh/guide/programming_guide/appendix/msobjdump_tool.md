@@ -38,24 +38,24 @@
 
 ## 工具安装<a name="section2423188195113"></a>
 
-1.  安装msobjdump工具。
+1. 安装msobjdump工具。
 
     工具跟随CANN软件包发布（参考[环境准备](../../getting_started/environment_setup.md)完成CANN安装），其路径默认为`${INSTALL_DIR}/tools/msobjdump`，其中`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。以root用户安装为例，安装后文件默认存储路径为：/usr/local/Ascend/cann。
 
-2.  设置环境变量。
-    -   root用户安装Ascend-cann-toolkit包时
+2. 设置环境变量。
+   - root用户安装Ascend-cann-toolkit包时
 
-        ```bash
-        source /usr/local/Ascend/cann/set_env.sh
-        ```
+       ```bash
+       source /usr/local/Ascend/cann/set_env.sh
+       ```
 
-    -   非root用户安装Ascend-cann-toolkit包时
+   - 非root用户安装Ascend-cann-toolkit包时
 
-        ```bash
-        source ${HOME}/Ascend/cann/set_env.sh
-        ```
+       ```bash
+       source ${HOME}/Ascend/cann/set_env.sh
+       ```
 
-3.  检查工具是否安装成功。
+3. 检查工具是否安装成功。
 
     执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
 
@@ -65,7 +65,7 @@
 
 ## 命令格式<a name="section101202511916"></a>
 
--   **解析ELF文件的命令**
+- **解析ELF文件的命令**
 
     ```bash
     msobjdump --dump-elf <elf_file> [--verbose]
@@ -78,7 +78,7 @@
     | `--dump-elf <elf_file>`，`-d` | 必选 | 解析ELF文件中包含的device信息，如文件名、文件类型、文件长度、符号表等，并终端打屏显示。<br>`<elf_file>`表示待解析ELF文件路径，如`/home/op_api/lib_api.so`。支持两种打印模式：<br>简单打印：默认仅打印部分device信息。<br>全量打印：与`--verbose`配套使用，开启全量device信息打屏显示。<br>核函数（Kernel）直调工程和自定义算子工程的打印字段分别参见<a href="#table94384560259">表4</a>和<a href="#table-aclnn-meta-fields">表5</a>。 |
     | `--verbose`，`-V` | 可选 | 必须与`--dump-elf`配套使用，用于开启ELF文件中全量打印device信息功能。 |
 
--   **解压ELF文件的命令**
+- **解压ELF文件的命令**
 
     ```bash
     msobjdump --extract-elf <elf_file> [--out-dir <out_path>]
@@ -91,7 +91,7 @@
     | `--extract-elf <elf_file>`，`-e` | 必选 | 解压ELF文件中包含的device信息，并按解析结果落盘到输出路径下。<br>`<elf_file>`表示待解压ELF文件路径，如`/home/op_api/lib_api.so`。<br>默认路径：解压结果文件默认落盘到当前执行路径下。<br>自定义路径：可与`--out-dir`配套使用，设置落盘路径。 |
     | `--out-dir <out_path>`，`-o` | 可选 | 必须与`--extract-elf`配套使用，用于设置解压文件的落盘路径。<br>`<out_path>`为落盘文件目录，如`/home/extract/`。<br>**请注意**：`msobjdump`支持多用户并发调用，但需要指定不同的`--out-dir`，否则可能出现落盘内容被覆盖的问题。 |
 
--   **获取ELF文件列表的命令**
+- **获取ELF文件列表的命令**
 
     ```bash
     msobjdump --list-elf <elf_file>
@@ -103,7 +103,7 @@
     | ---- | ---- | ---- |
     | `--list-elf <elf_file>`，`-l` | 必选 | 获取ELF文件中包含的device信息文件列表，并打印显示。<br>`<elf_file>`表示待打印的ELF文件路径，如`/home/op_api/lib_api.so`。 |
 
--   **反汇编AI Core指令的命令**
+- **反汇编AI Core指令的命令**
 
     ```bash
     msobjdump --sass <input_file> [--lineinfo] [--source]
@@ -194,89 +194,89 @@
 
 以核函数（Kernel）直调工程生成的可执行文件为例，假设`${build_dir}`为工程构建目录，编译生成的可执行文件名为`demo`。对于该类产物，工具会基于可执行文件中的device相关信息进行解析，其中`--dump-elf`用于展示binary meta与function meta信息，`--list-elf`用于查看可提取的device文件名，`--extract-elf`用于将解析出的device文件落盘。调用样例可参考[msobjdump样例](https://gitcode.com/cann/asc-tools/tree/master/examples/04_msobjdump)。
 
--   **解析核函数（Kernel）直调工程产物**
+- **解析核函数（Kernel）直调工程产物**
 
     支持两种打印方式，请按需选取，解析字段含义参见[表4](#table94384560259)。
 
-    -   简单打印
+  - 简单打印
 
-        ```bash
-        msobjdump --dump-elf ${build_dir}/demo
-        ```
+      ```bash
+      msobjdump --dump-elf ${build_dir}/demo
+      ```
 
-        执行上述命令，终端打印基础device信息，输出节选如下：
+      执行上述命令，终端打印基础device信息，输出节选如下：
 
-        ```text
-        .ascend.meta META INFO
-        RUNTIME_IMPLICIT_INFO: L2Cache Hint Flag (3)
-        RUNTIME_IMPLICIT_INFO: Hardware Sync Flag (2)
-        VERSION: 1
-        RUNTIME_IMPLICIT_INFO: SIMD Printf Flag (1)
-        .ascend.meta. [0]: _Z23matmul_leakyrelu_customPhS_S_S_S_N7AscendC6tiling11TCubeTilingE_mix_aic
-        CROSS_CORE_SYNC: USE_SYNC (1)
-        KERNEL_TYPE: MIX_AIC_MAIN (4)
-        MIX_TASK_RATION: [1:2]
-        .ascend.meta. [1]: _Z23matmul_leakyrelu_customPhS_S_S_S_N7AscendC6tiling11TCubeTilingE_mix_aiv
-        CROSS_CORE_SYNC: USE_SYNC (1)
-        KERNEL_TYPE: MIX_AIC_MAIN (4)
-        MIX_TASK_RATION: [1:2]
-        ```
+      ```text
+      .ascend.meta META INFO
+      RUNTIME_IMPLICIT_INFO: L2Cache Hint Flag (3)
+      RUNTIME_IMPLICIT_INFO: Hardware Sync Flag (2)
+      VERSION: 1
+      RUNTIME_IMPLICIT_INFO: SIMD Printf Flag (1)
+      .ascend.meta. [0]: _Z23matmul_leakyrelu_customPhS_S_S_S_N7AscendC6tiling11TCubeTilingE_mix_aic
+      CROSS_CORE_SYNC: USE_SYNC (1)
+      KERNEL_TYPE: MIX_AIC_MAIN (4)
+      MIX_TASK_RATION: [1:2]
+      .ascend.meta. [1]: _Z23matmul_leakyrelu_customPhS_S_S_S_N7AscendC6tiling11TCubeTilingE_mix_aiv
+      CROSS_CORE_SYNC: USE_SYNC (1)
+      KERNEL_TYPE: MIX_AIC_MAIN (4)
+      MIX_TASK_RATION: [1:2]
+      ```
 
-    -   全量打印
+  - 全量打印
 
-        ```bash
-        msobjdump --dump-elf ${build_dir}/demo --verbose
-        ```
+      ```bash
+      msobjdump --dump-elf ${build_dir}/demo --verbose
+      ```
 
-        执行上述命令，除基础device信息外，还会打印提取出的device文件对应的ELF详细信息，示例如下：
+      执行上述命令，除基础device信息外，还会打印提取出的device文件对应的ELF详细信息，示例如下：
 
-        ```text
-        ====== [elf header infos] ======
-        ELF Header:
-          Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
-          Class:                             ELF64
-          Data:                              2's complement, little endian
-          Version:                           1 (current)
-          OS/ABI:                            UNIX - System V
-          ABI Version:                       0
-          Type:                              EXEC (Executable file)
-          Machine:                           <unknown>: 0x1029
-          Version:                           0x1
-          Entry point address:               0x0
-          Start of program headers:          64 (bytes into file)
-          Start of section headers:          33504 (bytes into file)
-          Flags:                             0x940000
-          Size of this header:               64 (bytes)
-          Size of program headers:           56 (bytes)
-          Number of program headers:         3
-          Size of section headers:           64 (bytes)
-          Number of section headers:         16
-          Section header string table index: 14
+      ```text
+      ====== [elf header infos] ======
+      ELF Header:
+        Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+        Class:                             ELF64
+        Data:                              2's complement, little endian
+        Version:                           1 (current)
+        OS/ABI:                            UNIX - System V
+        ABI Version:                       0
+        Type:                              EXEC (Executable file)
+        Machine:                           <unknown>: 0x1029
+        Version:                           0x1
+        Entry point address:               0x0
+        Start of program headers:          64 (bytes into file)
+        Start of section headers:          33504 (bytes into file)
+        Flags:                             0x940000
+        Size of this header:               64 (bytes)
+        Size of program headers:           56 (bytes)
+        Number of program headers:         3
+        Size of section headers:           64 (bytes)
+        Number of section headers:         16
+        Section header string table index: 14
     
-        Section Headers:
-          [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
-          [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
-          [ 1] .text             PROGBITS        0000000000000000 0000e8 006c94 00  AX  0   0  4
-          ......................................................................................
-          [15] .strtab           STRTAB          0000000000000000 007ce0 0005fc 00      0   0  1
-        Key to Flags:
-          W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
-          L (link order), O (extra OS processing required), G (group), T (TLS),
-          C (compressed), x (unknown), o (OS specific), E (exclude),
-          D (mbind), p (processor specific)
+      Section Headers:
+        [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+        [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+        [ 1] .text             PROGBITS        0000000000000000 0000e8 006c94 00  AX  0   0  4
+        ......................................................................................
+        [15] .strtab           STRTAB          0000000000000000 007ce0 0005fc 00      0   0  1
+      Key to Flags:
+        W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+        L (link order), O (extra OS processing required), G (group), T (TLS),
+        C (compressed), x (unknown), o (OS specific), E (exclude),
+        D (mbind), p (processor specific)
     
-        There are no section groups in this file.
+      There are no section groups in this file.
     
-        Program Headers:
-          Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
-          LOAD           0x0000e8 0x0000000000000000 0x0000000000000000 0x006ca7 0x006ca7 R E 0x1000
-          LOAD           0x0070e8 0x0000000000007000 0x0000000000007000 0x000210 0x000210 RW  0x1000
-          GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0
+      Program Headers:
+        Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+        LOAD           0x0000e8 0x0000000000000000 0x0000000000000000 0x006ca7 0x006ca7 R E 0x1000
+        LOAD           0x0070e8 0x0000000000007000 0x0000000000007000 0x000210 0x000210 RW  0x1000
+        GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0
     
-        ......
-        ```
+      ......
+      ```
 
--   **获取核函数（Kernel）直调工程产物中的device文件列表**
+- **获取核函数（Kernel）直调工程产物中的device文件列表**
 
     ```bash
     msobjdump --list-elf ${build_dir}/demo
@@ -288,7 +288,7 @@
     ELF file    0: demo.aicore.o
     ```
 
--   **解压核函数（Kernel）直调工程产物中的device文件并落盘**
+- **解压核函数（Kernel）直调工程产物中的device文件并落盘**
 
     ```bash
     msobjdump --extract-elf ${build_dir}/demo

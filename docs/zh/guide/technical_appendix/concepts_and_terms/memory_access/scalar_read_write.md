@@ -10,8 +10,8 @@ AI Core中Scalar计算单元负责各类型的标量数据运算和程序的流�
 
 globalTensor1是位于GM上的Tensor：
 
--   执行完GetValue\(0\)后，globalTensor1的前8个元素会进入DataCache，后续GetValue\(1\)\~GetValue\(7\)不需要再访问GM，而可以直接从DataCache的Cache Line中读取数据，提高了标量连续访问的效率。
--   执行完SetValue\(8, val\)后，globalTensor1的index为8\~15的元素会进入DataCache，SetValue只会修改DataCache中的Cache Line数据，同时将Cache Line的状态设置为Dirty，表明Cache Line中的数据与GM中的数据不一致。
+- 执行完GetValue\(0\)后，globalTensor1的前8个元素会进入DataCache，后续GetValue\(1\)\~GetValue\(7\)不需要再访问GM，而可以直接从DataCache的Cache Line中读取数据，提高了标量连续访问的效率。
+- 执行完SetValue\(8, val\)后，globalTensor1的index为8\~15的元素会进入DataCache，SetValue只会修改DataCache中的Cache Line数据，同时将Cache Line的状态设置为Dirty，表明Cache Line中的数据与GM中的数据不一致。
 
 ```cpp
 AscendC::GlobalTensor<int64_t> globalTensor1;

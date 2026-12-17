@@ -15,21 +15,21 @@
 
 下面是一些非对齐搬运和计算的例子。
 
--   **非对齐搬入**
+- **非对齐搬入**
 
     当需要从Global拷贝11个half数值到Local时，为保证搬运的数据长度32字节对齐，使用DataCopy拷贝16个half（32B）数据到Local上，Local\[11\]\~Local\[15\]被写成无效数据-1。
 
     **图1**  非对齐搬入<a name="zh-cn_topic_0000001945665465_fig077582618576"></a>    
     <img src="../../../figures/unaligned_in.png" alt="非对齐搬入" width="600px" height="139px">
 
--   **非对齐搬出**
+- **非对齐搬出**
 
     当需要从Local拷贝11个half数值到Global时，为保证搬运的数据长度32字节对齐，使用DataCopy拷贝16个half（32B）数据到Global上，Global\[11\]\~Global\[15\]被写成无效数据-1。
 
     **图2**  非对齐搬出<a name="zh-cn_topic_0000001945665465_fig926205085819"></a>    
     <img src="../../../figures/unaligned_out.png" alt="非对齐搬出" width="600px" height="139px">
 
--   **矢量计算起始地址非32字节对齐的错误示例**
+- **矢量计算起始地址非32字节对齐的错误示例**
 
     矢量计算时需要保证起始地址32字节对齐，如下的示例中，从Local1\[7\]，即LocalTensor的第8个数开始计算，起始地址不满足32字节对齐，是错误示例。
 
@@ -46,12 +46,12 @@ DataCopyPad接口提供非对齐搬运的功能，如果基于该接口支持的
 
 搬入后，进行矢量计算时对冗余数据的处理方式有以下几种：
 
--   **冗余数据参与计算**。一般用于elewise计算场景，冗余数据即使参与计算，也不影响最终结果，如下图所示：
+- **冗余数据参与计算**。一般用于elewise计算场景，冗余数据即使参与计算，也不影响最终结果，如下图所示：
 
     **图4**  冗余数据参与计算<a name="zh-cn_topic_0000001945665465_fig1622416415109"></a>    
     <img src="../../../figures/redundant_calc.png" alt="冗余数据参与计算" width="600px" height="244px">
 
--   **通过mask参数掩掉冗余数据**。一般用于轴归约计算等场景。如下图所示，为只对前4个half数据进行ReduceMin计算，可以通过设置mask参数的方法掩掉冗余数据：
+- **通过mask参数掩掉冗余数据**。一般用于轴归约计算等场景。如下图所示，为只对前4个half数据进行ReduceMin计算，可以通过设置mask参数的方法掩掉冗余数据：
 
     **图5**  使用mask掩掉脏数据<a name="zh-cn_topic_0000001945665465_fig1465824716196"></a>    
     <img src="../../../figures/mask_dirty.png" alt="使用mask掩掉脏数据" width="600px" height="244px">
@@ -63,7 +63,7 @@ DataCopyPad接口提供非对齐搬运的功能，如果基于该接口支持的
     AscendC::ReduceMin<half>(output, input, workLocal, Mask, 1, 8);
     ```
 
--   **通过Duplicate逐行清零**。计算前，针对每一行数据，调用基础API [Duplicate](../../../../api/SIMD-API/basic_api/memory_vector_compute/data_padding/Duplicate.md)对冗余数据位置填充0值，通过设置mask值，控制仅后5个元素位置有效，将冗余数据填充为0，如下图所示：
+- **通过Duplicate逐行清零**。计算前，针对每一行数据，调用基础API [Duplicate](../../../../api/SIMD-API/basic_api/memory_vector_compute/data_padding/Duplicate.md)对冗余数据位置填充0值，通过设置mask值，控制仅后5个元素位置有效，将冗余数据填充为0，如下图所示：
 
     **图6**  通过Duplicate逐行清零<a name="zh-cn_topic_0000001945665465_fig698012297178"></a>    
     <img src="../../../figures/dup_clear.png" alt="通过Duplicate逐行清零" width="600px" height="244px">
@@ -77,7 +77,7 @@ DataCopyPad接口提供非对齐搬运的功能，如果基于该接口支持的
     }
     ```
 
--   **通过Pad一次性清零**。计算前，针对多行数据，可以采用高阶API [Pad](../../../../api/SIMD-API/adv_api/tensor_transform/Pad.md)接口对冗余数据一次性清零。
+- **通过Pad一次性清零**。计算前，针对多行数据，可以采用高阶API [Pad](../../../../api/SIMD-API/adv_api/tensor_transform/Pad.md)接口对冗余数据一次性清零。
 
     **图7**  通过Pad一次性清零<a name="zh-cn_topic_0000001945665465_fig181561339121716"></a>    
     <img src="../../../figures/pad_clear.png" alt="通过Pad一次性清零" width="600px" height="525px">
@@ -91,7 +91,7 @@ DataCopyPad接口提供非对齐搬运的功能，如果基于该接口支持的
 
 最后，使用DataCopy对齐数据搬运接口进行数据搬出。由于搬出时搬运的数据长度和操作数的起始地址（UB上）必须保证32字节对齐，搬出时可以选择去除冗余数据或者带着冗余数据搬出的方式，有以下几种：
 
--   **使用UnPad接口去除冗余数据后搬出**。待搬出的有效数据总长度满足32字节对齐时，可使用高阶API [UnPad](../../../../api/SIMD-API/adv_api/tensor_transform/UnPad.md)接口去除冗余数据并完整搬出。如下图所示：
+- **使用UnPad接口去除冗余数据后搬出**。待搬出的有效数据总长度满足32字节对齐时，可使用高阶API [UnPad](../../../../api/SIMD-API/adv_api/tensor_transform/UnPad.md)接口去除冗余数据并完整搬出。如下图所示：
 
     **图8**  使用UnPad接口去除冗余数据后搬出<a name="zh-cn_topic_0000001945665465_fig20692195012173"></a>    
     <img src="../../../figures/unpad_copy.png" alt="使用UnPad接口去除冗余数据后搬出" width="600px" height="522px">
@@ -105,7 +105,7 @@ DataCopyPad接口提供非对齐搬运的功能，如果基于该接口支持的
     AscendC::DataCopy(dstGlobal, outputLocal, 96);
     ```
 
--   **使用GatherMask收集有效数据后搬出**。待搬出的有效数据总长度大于等于32字节时，可使用[GatherMask](../../../../api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/GatherMask.md)重新收集有效数据，保证搬出的有效数据起始地址和数据长度32字节对齐。如下图所示：
+- **使用GatherMask收集有效数据后搬出**。待搬出的有效数据总长度大于等于32字节时，可使用[GatherMask](../../../../api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/GatherMask.md)重新收集有效数据，保证搬出的有效数据起始地址和数据长度32字节对齐。如下图所示：
 
     **图9**  使用GatherMask收集有效数据后搬出。<a name="zh-cn_topic_0000001945665465_fig1988535971719"></a>    
     <img src="../../../figures/gather_mask.png" alt="使用GatherMask收集有效数据后搬出" width="920px" height="406px">

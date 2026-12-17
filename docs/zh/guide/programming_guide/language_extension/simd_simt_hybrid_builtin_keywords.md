@@ -34,9 +34,9 @@ asc_vf_call<function_name>(dim3(blockDim), arg1, arg2, ...);
 
 SIMT VF函数有以下约束：
 
--   入参仅支持Ascend C的[内置数据类型](simt_builtin_keywords.md#section1835494915576)（int32\_t、uint32\_t、float、half等）及其组成的指针、数组、结构体类型，且指针类型必须指向GM或者UB内存。
--   函数返回类型必须是void。
--   SIMT VF内只能调用\_\_simt\_callee\_\_函数或\_\_callee\_\_函数。
+- 入参仅支持Ascend C的[内置数据类型](simt_builtin_keywords.md#section1835494915576)（int32\_t、uint32\_t、float、half等）及其组成的指针、数组、结构体类型，且指针类型必须指向GM或者UB内存。
+- 函数返回类型必须是void。
+- SIMT VF内只能调用\_\_simt\_callee\_\_函数或\_\_callee\_\_函数。
 
 ### \_\_simt\_callee\_\_
 
@@ -54,9 +54,9 @@ uint32_t result = simt_helper(arg1, arg2, ...);
 
 该函数有以下约束：
 
--   入参仅支持Ascend C的[内置数据类型](simt_builtin_keywords.md#section1835494915576)（int32\_t、uint32\_t、float、half等）及对应的指针类型。
--   函数返回值只能是Ascend C的[内置数据类型](simt_builtin_keywords.md#section1835494915576)（int32\_t、uint32\_t、float、half等）及对应的指针类型。
--   函数内只能调用\_\_simt\_callee\_\_函数或\_\_callee\_\_函数。
+- 入参仅支持Ascend C的[内置数据类型](simt_builtin_keywords.md#section1835494915576)（int32\_t、uint32\_t、float、half等）及对应的指针类型。
+- 函数返回值只能是Ascend C的[内置数据类型](simt_builtin_keywords.md#section1835494915576)（int32\_t、uint32\_t、float、half等）及对应的指针类型。
+- 函数内只能调用\_\_simt\_callee\_\_函数或\_\_callee\_\_函数。
 
 ### \_\_simd\_vf\_\_与\_\_simd\_callee\_\_
 
@@ -78,14 +78,14 @@ __global__ __vector__ void kernel_name(__gm__ type* param1, __gm__ type* param2,
 
 关键修饰符说明如下：
 
--   \_\_global\_\_：必需修饰符，作用为标识核函数（Kernel），表明可在Host侧通过<<<...\>\>\>调用。
--   \_\_vector\_\_：必需修饰符，作用为标识函数是在Device侧AIV核上执行。
+- \_\_global\_\_：必需修饰符，作用为标识核函数（Kernel），表明可在Host侧通过<<<...\>\>\>调用。
+- \_\_vector\_\_：必需修饰符，作用为标识函数是在Device侧AIV核上执行。
 
 核函数（Kernel）定义有以下几个约束：
 
--   返回值类型必须是void；
--   入参支持指针类型（需使用\_\_gm\_\_修饰）和Ascend C内置数据类型；
--   指针参数必须是指向Global Memory上的内存地址，使用\_\_gm\_\_修饰。
+- 返回值类型必须是void；
+- 入参支持指针类型（需使用\_\_gm\_\_修饰）和Ascend C内置数据类型；
+- 指针参数必须是指向Global Memory上的内存地址，使用\_\_gm\_\_修饰。
 
 ### \_\_launch\_bounds\_\_\(N\)
 
@@ -187,27 +187,27 @@ SIMT VF与SIMD VF均通过`asc_vf_call`接口在核函数（Kernel）或`__aicor
 
 当前提供了以下仅在SIMT VF内可用的内置变量：
 
--   gridDim<a name="zh-cn_topic_0000002571575581_li20760123812911"></a>
+- gridDim<a name="zh-cn_topic_0000002571575581_li20760123812911"></a>
 
     内置全局变量，只能在SIMT VF函数中使用，表示整个计算任务在各个维度上分别由多少个线程块构成。gridDim.x <= 65535；gridDim.y、gridDim.z必须为1。
 
--   blockDim<a name="zh-cn_topic_0000002571575581_li076017381191"></a>
+- blockDim<a name="zh-cn_topic_0000002571575581_li076017381191"></a>
 
     内置全局变量，在SIMT VF函数中可以直接使用，用于获取线程块中配置的线程的三维层次结构。blockDim.x，blockDim.y，blockDim.z分别表示线程块中三个维度的线程数，各个维度上线程数需满足blockDim.x \* blockDim.y \*blockDim.z  <= 2048。
 
--   blockIdx
+- blockIdx
 
     内置全局变量，只能在SIMT VF函数中使用，用于获取块索引。表示当前线程所在的线程块在整个网格中的位置坐标。blockIdx.x的范围是0到gridDim.x - 1，blockIdx.y和blockIdx.z目前只能返回0。
 
--   threadIdx
+- threadIdx
 
     内置全局变量，只能在SIMT VF函数中使用，用于获取当前线程在线程块内部的索引。threadIdx.x，threadIdx.y，threadIdx.z分别表示当前线程在3个维度的索引，threadIdx.x的范围为\[0, blockDim.x\)，threadIdx.y的范围为\[0, blockDim.y\)，threadIdx.z的范围为\[0, blockDim.z\)。线程块内线程的索引计算方式如下：
 
-    -   对于一维线程块，线程块内线程的索引为threadIdx.x。
-    -   对于二维线程块，线程块内线程的索引为\(threadIdx.x + threadIdx.y \* blockDim.x\)。
-    -   对于三维线程块，线程块内线程的索引为\(threadIdx.x + threadIdx.y \* blockDim.x + threadIdx.z \* blockDim.x \* blockDim.y\)。
+  - 对于一维线程块，线程块内线程的索引为threadIdx.x。
+  - 对于二维线程块，线程块内线程的索引为\(threadIdx.x + threadIdx.y \* blockDim.x\)。
+  - 对于三维线程块，线程块内线程的索引为\(threadIdx.x + threadIdx.y \* blockDim.x + threadIdx.z \* blockDim.x \* blockDim.y\)。
 
--   warpSize
+- warpSize
 
     运行时变量，表示一个线程束（Warp）中的线程数量，当前为固定值32。
 
@@ -228,8 +228,8 @@ Host侧<<<...\>\>\>调用配置的是外层核函数（Kernel）的逻辑核数�
 
 使用时需注意：
 
--   SIMD侧核函数（Kernel）不能使用SIMT VF线程层级相关内置变量，SIMT VF也无法感知SIMD核函数（Kernel）层级的逻辑核编号或逻辑核数量。
--   如果SIMT VF需要使用外层SIMD流程中的逻辑核编号或逻辑核数量，建议在核函数（Kernel）或`__aicore__`函数中通过`AscendC::GetBlockIdx()`、`AscendC::GetBlockNum()`获取对应值后，以普通参数传入SIMT VF。
+- SIMD侧核函数（Kernel）不能使用SIMT VF线程层级相关内置变量，SIMT VF也无法感知SIMD核函数（Kernel）层级的逻辑核编号或逻辑核数量。
+- 如果SIMT VF需要使用外层SIMD流程中的逻辑核编号或逻辑核数量，建议在核函数（Kernel）或`__aicore__`函数中通过`AscendC::GetBlockIdx()`、`AscendC::GetBlockNum()`获取对应值后，以普通参数传入SIMT VF。
 
 ## 内置数据类型<a name="zh-cn_topic_0000002571575581_section1880403364916"></a><a name="cn_topic_0000002571575581_section1880403364916"></a>
 

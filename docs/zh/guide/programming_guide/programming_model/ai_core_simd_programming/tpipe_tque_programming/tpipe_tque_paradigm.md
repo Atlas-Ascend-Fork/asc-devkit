@@ -20,9 +20,9 @@
 
 基于这套机制，Ascend C固化了矢量、矩阵、融合三类算子的标准化流水线编程范式。下文将结合硬件特性与工程实例逐一展开。
 
--   **[矢量编程范式](./tpipe_tque_paradigm.md#section116515238815)**
--   **[矩阵编程范式](./tpipe_tque_paradigm.md#section8213173433312)**
--   **[融合算子编程范式](./tpipe_tque_paradigm.md#section57815481855)**
+- **[矢量编程范式](./tpipe_tque_paradigm.md#section116515238815)**
+- **[矩阵编程范式](./tpipe_tque_paradigm.md#section8213173433312)**
+- **[融合算子编程范式](./tpipe_tque_paradigm.md#section57815481855)**
 
 ## 矢量编程范式<a name="section116515238815"></a>
 

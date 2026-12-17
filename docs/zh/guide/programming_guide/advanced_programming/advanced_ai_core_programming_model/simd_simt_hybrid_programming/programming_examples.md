@@ -51,10 +51,10 @@ __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void simt_gather(
 
 关键点如下：
 
--   `__simt_vf__`标识该函数在SIMT单元执行。
--   `__launch_bounds__(THREAD_COUNT)`声明该SIMT VF函数的最大线程数。
--   `__gm__`用于标识GM指针，`__ubuf__`用于标识UB指针。
--   `threadIdx.x`表示当前线程在线程块内的索引，用于让不同线程处理不同元素。
+- `__simt_vf__`标识该函数在SIMT单元执行。
+- `__launch_bounds__(THREAD_COUNT)`声明该SIMT VF函数的最大线程数。
+- `__gm__`用于标识GM指针，`__ubuf__`用于标识UB指针。
+- `threadIdx.x`表示当前线程在线程块内的索引，用于让不同线程处理不同元素。
 
 ## 调用VF函数<a name="zh-cn_topic_0000002563469531_section199351451451"></a>
 

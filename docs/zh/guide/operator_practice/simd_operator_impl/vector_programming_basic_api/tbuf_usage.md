@@ -6,8 +6,8 @@
 
 通过以上分析，得到Ascend C  Add算子的设计规格如下：
 
--   算子类型（OpType）：Add
--   算子输入输出：
+- 算子类型（OpType）：Add
+- 算子输入输出：
 
     **表1**  Add算子输入输出规格<a name="table4934296305"></a>
 
@@ -51,14 +51,14 @@
     </tbody>
     </table>
 
--   核函数（Kernel）名称：tmp\_buffer\_custom
--   使用的主要接口：
-    -   DataCopy：数据搬移接口
-    -   Cast：矢量精度转换接口
-    -   Add：矢量基础算术接口
-    -   EnQue、DeQue等接口：Queue队列管理接口
+- 核函数（Kernel）名称：tmp\_buffer\_custom
+- 使用的主要接口：
+  - DataCopy：数据搬移接口
+  - Cast：矢量精度转换接口
+  - Add：矢量基础算术接口
+  - EnQue、DeQue等接口：Queue队列管理接口
 
--   算子实现文件名称：tmp\_buffer.asc
+- 算子实现文件名称：tmp\_buffer.asc
 
 ## 算子类实现<a name="zh-cn_topic_0000002201317266_section824984034911"></a>
 
@@ -94,13 +94,13 @@ pipe.InitBuffer(tmpBuf1, totalLength * sizeof(float));
 
 基于矢量编程范式，核函数（Kernel）需要实现3个基本任务：CopyIn，Compute，CopyOut。与[基础矢量算子实现](basic_vector_operator.md#zh-cn_topic_0000002201157438_section10423482111)相同，核函数（Kernel）按顺序进行CopyIn，Compute，CopyOut。其中，CopyIn，CopyOut与[基础矢量算子的CopyIn](basic_vector_operator.md#copyin-implementation)、[基础矢量算子的CopyOut](basic_vector_operator.md#copyout-implementation)的实现没有差异，此处不过多赘述。Compute的实现步骤如下：
 
-1.  使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从Unified Buffer（UB，VECIN）的Queue中取出LocalTensor。
-2.  使用TBuf.[Get](../../../../api/SIMD-API/basic_api/resource_management/TBuf/Get.md)从TBuf上获取全部长度的Tensor作为临时内存。
-3.  使用[Cast](../../../../api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast.md)接口将LocalTensor转换为float类型，并存入临时内存。
-4.  使用[Add](../../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.md)接口完成矢量计算，将计算结果存入临时内存。
-5.  使用[Cast](../../../../api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast.md)接口将临时内存中的计算结果转换为bfloat16\_t类型。
-6.  使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将bfloat16\_t类型的结果LocalTensor放入UB（VECOUT）的Queue中。
-7.  使用[FreeTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/FreeTensor.md)释放不再使用的LocalTensor。
+1. 使用[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)从Unified Buffer（UB，VECIN）的Queue中取出LocalTensor。
+2. 使用TBuf.[Get](../../../../api/SIMD-API/basic_api/resource_management/TBuf/Get.md)从TBuf上获取全部长度的Tensor作为临时内存。
+3. 使用[Cast](../../../../api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast.md)接口将LocalTensor转换为float类型，并存入临时内存。
+4. 使用[Add](../../../../api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.md)接口完成矢量计算，将计算结果存入临时内存。
+5. 使用[Cast](../../../../api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast.md)接口将临时内存中的计算结果转换为bfloat16\_t类型。
+6. 使用[EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md)将bfloat16\_t类型的结果LocalTensor放入UB（VECOUT）的Queue中。
+7. 使用[FreeTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/FreeTensor.md)释放不再使用的LocalTensor。
 
 ```cpp
 // Compute阶段

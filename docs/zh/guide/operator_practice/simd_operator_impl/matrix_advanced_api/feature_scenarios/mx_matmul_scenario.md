@@ -6,9 +6,9 @@
 
 MX格式是一种块数据格式，若干个数据可以组成一个块（或者一个组），数据以块为单位。MX格式的数据由三部分构成：
 
--   共享缩放因子X，位宽为w bits；
--   私有元素P<sub>i</sub>，位宽为d bits；
--   块大小k，表示多少个低比特数据形成一个块；
+- 共享缩放因子X，位宽为w bits；
+- 私有元素P<sub>i</sub>，位宽为d bits；
+- 块大小k，表示多少个低比特数据形成一个块；
 
 所有k个元素P<sub>i</sub>有相同的位宽和数据类型，并且共享一个缩放因子X，每个包含k个元素的块可以使用（w+k\*d）位进行编码。元素的数据类型和缩放因子可以独立选择。
 
@@ -34,9 +34,9 @@ MxMatmul（全称Microscaling Matmul）为带有量化系数的矩阵乘法，�
 
 MxMatmul的计算公式为：C = \(scaleA ⊗ A\) \* \(scaleB ⊗ B\) + Bias，“⊗”表示广播乘法，左/右矩阵与左/右量化系数矩阵做乘积时，K方向上每32个元素共享一个量化因子，如[图2](#zh-cn_topic_0000002270097206_fig1942919398330)所示。
 
--   A、scaleA、B、scaleB为源操作数。A为左矩阵，形状为\[M, K\]；scaleA为左量化系数矩阵，形状为\[M, K/32\]；B为右矩阵，形状为\[K, N\]；scaleB为右量化系数矩阵，形状为\[K/32, N\]。
--   C为目的操作数，存放矩阵乘结果的矩阵，形状为\[M, N\]。
--   Bias为矩阵乘偏置，形状为\[1, N\]。对\(scaleA ⊗ A\) \* \(scaleB ⊗ B\)结果矩阵的每一行都采用该Bias进行偏置。
+- A、scaleA、B、scaleB为源操作数。A为左矩阵，形状为\[M, K\]；scaleA为左量化系数矩阵，形状为\[M, K/32\]；B为右矩阵，形状为\[K, N\]；scaleB为右量化系数矩阵，形状为\[K/32, N\]。
+- C为目的操作数，存放矩阵乘结果的矩阵，形状为\[M, N\]。
+- Bias为矩阵乘偏置，形状为\[1, N\]。对\(scaleA ⊗ A\) \* \(scaleB ⊗ B\)结果矩阵的每一行都采用该Bias进行偏置。
 
 **图2**  MxMatmul矩阵乘示意图<a name="zh-cn_topic_0000002270097206_fig1942919398330"></a>  
 ![](../../../../figures/mx_matmul.png "MxMatmul矩阵乘示意图")
@@ -72,7 +72,7 @@ MxMatmul的计算公式为：C = \(scaleA ⊗ A\) \* \(scaleB ⊗ B\) + Bias，�
 
 Host侧自动获取Tiling参数的关键步骤介绍如下：
 
-1.  **创建Tiling对象**。
+1. **创建Tiling对象**。
 
     ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
@@ -81,7 +81,7 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
 
     传入硬件平台信息创建PlatformAscendC对象，然后创建Tiling对象，硬件平台信息可以通过GetPlatformInfo获取。
 
-2.  **设置A、B、C、Bias的内存逻辑位置、格式、数据类型以及是否转置的信息，设置scaleA、scaleB的内存逻辑位置、格式以及是否转置的信息。**
+2. **设置A、B、C、Bias的内存逻辑位置、格式、数据类型以及是否转置的信息，设置scaleA、scaleB的内存逻辑位置、格式以及是否转置的信息。**
 
     调用[SetScaleAType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetScaleAType.md)、[SetScaleBType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetScaleBType.md)接口，设置scaleA、scaleB的内存逻辑位置、格式以及是否转置。
 
@@ -94,7 +94,7 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
     cubeTiling.SetBiasType(AscendC::TPosition::GM, CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT);
     ```
 
-3.  **设置MxMatmul场景**。
+3. **设置MxMatmul场景**。
 
     调用[SetMadType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetMadType.md)接口，设置Tiling计算逻辑为MxMatmul场景。
 
@@ -102,14 +102,14 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
     cubetiling.SetMadType(MatrixMadType::MXMODE);
     ```
 
-4.  **设置矩阵shape信息。**
+4. **设置矩阵shape信息。**
 
     ```cpp
     cubeTiling.SetShape(M, N, K);
     cubeTiling.SetOrgShape(M, N, K); // 设置原始完整的形状M、N、K
     ```
 
-5.  **设置可用空间大小信息。**
+5. **设置可用空间大小信息。**
 
     设置Matmul计算时可用的L1 Buffer/L0C Buffer/Unified Buffer（UB）空间大小，-1表示AI处理器对应Buffer的大小。
 
@@ -117,13 +117,13 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
     cubeTiling.SetBufferSpace(-1, -1, -1);
     ```
 
-6.  **按需设置其他参数，比如设置bias参与计算。**
+6. **按需设置其他参数，比如设置bias参与计算。**
 
     ```cpp
     cubeTiling.EnableBias(true);
     ```
 
-7.  **获取Tiling参数。**
+7. **获取Tiling参数。**
 
     ```cpp
     MatmulCustomTilingData tiling;
@@ -132,11 +132,11 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
     }
     ```
 
-8.  Tiling参数的序列化保存等其他操作。
+8. Tiling参数的序列化保存等其他操作。
 
 核函数（Kernel）侧的关键步骤介绍如下：
 
-1.  **创建Matmul对象。**
+1. **创建Matmul对象。**
 
     ```cpp
     // MxMatmul场景通过MatmulTypeWithScale定义A、scaleA、B、scaleB的参数类型信息
@@ -160,13 +160,13 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
     };
     ```
 
-2.  **初始化操作。**
+2. **初始化操作。**
 
     ```cpp
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // 初始化
     ```
 
-3.  **设置左矩阵A、右矩阵B、左量化系数矩阵scaleA、右量化系数矩阵scaleB、Bias。**
+3. **设置左矩阵A、右矩阵B、左量化系数矩阵scaleA、右量化系数矩阵scaleB、Bias。**
 
     通过[SetTensorScaleA](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorScaleA.md)、[SetTensorScaleB](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorScaleB.md)设置左量化系数矩阵scaleA、右量化系数矩阵scaleB。
 
@@ -178,22 +178,22 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
     mm.SetBias(gm_bias);    // 设置Bias
     ```
 
-4.  **完成矩阵乘操作。**
-    -   调用[Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md)完成单次迭代计算，叠加while循环完成单核全量数据的计算。Iterate方式，可以自行控制迭代次数，完成所需数据量的计算，方式比较灵活。
+4. **完成矩阵乘操作。**
+   - 调用[Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md)完成单次迭代计算，叠加while循环完成单核全量数据的计算。Iterate方式，可以自行控制迭代次数，完成所需数据量的计算，方式比较灵活。
 
-        ```cpp
-        while (mm.Iterate()) {
-            mm.GetTensorC(gm_c);
-        }
-        ```
+       ```cpp
+       while (mm.Iterate()) {
+           mm.GetTensorC(gm_c);
+       }
+       ```
 
-    -   调用[IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md)完成单核上所有数据的计算。[IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md)方式，无需循环迭代，使用比较简单。
+   - 调用[IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md)完成单核上所有数据的计算。[IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md)方式，无需循环迭代，使用比较简单。
 
-        ```cpp
-        mm.IterateAll(gm_c);
-        ```
+       ```cpp
+       mm.IterateAll(gm_c);
+       ```
 
-5.  **结束矩阵乘操作。**
+5. **结束矩阵乘操作。**
 
     ```cpp
     mm.End();
@@ -219,14 +219,14 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
 
 ## 约束说明
 
--   MxMatmul场景仅支持[Norm模板](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)和[MDL模板](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)。
+- MxMatmul场景仅支持[Norm模板](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)和[MDL模板](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)。
 
--   在MxMatmul场景中，如果A与B矩阵的位置同时为GM，对singleKIn没有特殊限制，在这种情况下，若scaleA和scaleB的K方向大小（即Ceil\(singleKIn, 32\)）为奇数，用户需自行在scaleA和scaleB的K方向补0至偶数。例如，当singleKIn为30时，Ceil\(singleKIn, 32\)为1，用户需要自行在scaleA和scaleB的K方向补0，使K方向为偶数。对于其它A、B矩阵逻辑位置的组合情况，即A与B矩阵的位置不同时为GM，singleKIn以32个元素向上对齐后的数值必须是32的偶数倍。
--   在MxMatmul场景中，当输入数据类型为fp4x2\_e2m1\_t/fp4x2\_e1m2\_t时，内轴必须为偶数。
--   在MxMatmul场景中，通过将A矩阵和scaleA矩阵的数据格式设置为VECTOR，来开启[GEMV模式](matrix_vector_multiply.md)。在此模式下，A和scaleA矩阵仅支持内存逻辑位置为GM，并且均不支持转置。
--   A矩阵、B矩阵为UB输入时，矩阵的内轴需要向上32字节对齐，例如，A矩阵的形状为\(M, K\)时，将K对齐到32字节；A矩阵的形状为\(K, M\)时，将M对齐到32字节。
--   scaleA矩阵、scaleB矩阵为UB输入时，矩阵的内轴需要向上32字节对齐，例如，scaleA矩阵的形状为\(M, K/32\)时，将K/32对齐到32字节；scaleA矩阵的形状为\(K/32, M\)时，将M对齐到32字节。
--   当scaleA和scaleB矩阵以ND格式输入时，高阶API在内部实现格式转换时，需要占用UB临时空间。开发者需使用[SetLocalWorkspace](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetLocalWorkspace.md)接口配置临时空间，临时空间大小（单位字节）的计算公式如下。
+- 在MxMatmul场景中，如果A与B矩阵的位置同时为GM，对singleKIn没有特殊限制，在这种情况下，若scaleA和scaleB的K方向大小（即Ceil\(singleKIn, 32\)）为奇数，用户需自行在scaleA和scaleB的K方向补0至偶数。例如，当singleKIn为30时，Ceil\(singleKIn, 32\)为1，用户需要自行在scaleA和scaleB的K方向补0，使K方向为偶数。对于其它A、B矩阵逻辑位置的组合情况，即A与B矩阵的位置不同时为GM，singleKIn以32个元素向上对齐后的数值必须是32的偶数倍。
+- 在MxMatmul场景中，当输入数据类型为fp4x2\_e2m1\_t/fp4x2\_e1m2\_t时，内轴必须为偶数。
+- 在MxMatmul场景中，通过将A矩阵和scaleA矩阵的数据格式设置为VECTOR，来开启[GEMV模式](matrix_vector_multiply.md)。在此模式下，A和scaleA矩阵仅支持内存逻辑位置为GM，并且均不支持转置。
+- A矩阵、B矩阵为UB输入时，矩阵的内轴需要向上32字节对齐，例如，A矩阵的形状为\(M, K\)时，将K对齐到32字节；A矩阵的形状为\(K, M\)时，将M对齐到32字节。
+- scaleA矩阵、scaleB矩阵为UB输入时，矩阵的内轴需要向上32字节对齐，例如，scaleA矩阵的形状为\(M, K/32\)时，将K/32对齐到32字节；scaleA矩阵的形状为\(K/32, M\)时，将M对齐到32字节。
+- 当scaleA和scaleB矩阵以ND格式输入时，高阶API在内部实现格式转换时，需要占用UB临时空间。开发者需使用[SetLocalWorkspace](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetLocalWorkspace.md)接口配置临时空间，临时空间大小（单位字节）的计算公式如下。
 
     ```cpp
     int32_t scaleATmpBuf = 0;

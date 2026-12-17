@@ -5,7 +5,7 @@
 > [!NOTE] 说明
 >该编程模型适用于如下型号：
      <!-- npu="950" id1 -->
->-   Ascend 950PR&950DT系列产品
+>- Ascend 950PR&950DT系列产品
      <!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/guide/programming_guide/advanced_programming/advanced_ai_core_programming_model/simd_simt_hybrid_programming/overview_res.md#id1 -->
 
@@ -18,22 +18,22 @@
 
 如上文所述，混合编程适用于算子功能既包含SIMD擅长的连续规整计算，也包含SIMT擅长的离散访问等任务的场景。以下列举部分混合编程的适用场景：
 
--   复杂分支判断的算子，适合使用SIMT完成计算任务，而输入输出的数据搬运较规整连续，适合使用SIMD搬运接口完成数据拷贝。例如[floor_mod样例](../../../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_high_performance)。
+- 复杂分支判断的算子，适合使用SIMT完成计算任务，而输入输出的数据搬运较规整连续，适合使用SIMD搬运接口完成数据拷贝。例如[floor_mod样例](../../../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_high_performance)。
 
--   离散访问场景，适合使用SIMT完成计算任务，当所需访问的数据量远小于Unified Buffer（UB）可用空间时，可以使用SIMD搬运接口完成数据拷贝，使SIMT编程能够直接从UB读取数据，提高内存访问效率。
+- 离散访问场景，适合使用SIMT完成计算任务，当所需访问的数据量远小于Unified Buffer（UB）可用空间时，可以使用SIMD搬运接口完成数据拷贝，使SIMT编程能够直接从UB读取数据，提高内存访问效率。
 
--   某些算子，在大Shape场景，使用SIMD并行计算效率更高；而在小Shape不规整场景，则适合使用SIMT完成计算。因此可以区分算子场景，分别使用两种编程方式实现算子功能，提升泛化场景整体性能。
+- 某些算子，在大Shape场景，使用SIMD并行计算效率更高；而在小Shape不规整场景，则适合使用SIMT完成计算。因此可以区分算子场景，分别使用两种编程方式实现算子功能，提升泛化场景整体性能。
 
 ## 指南概览
 
 混合编程作为高级编程方式，在阅读本章节内容前需对[SIMD编程模型](../../../programming_model/ai_core_simd_programming/ai_core_simd_programming.md)和[SIMT编程模型](../../../programming_model/ai_core_simt_programming/ai_core_simt_programming.md)有一定的了解。本章节将从以下几个方面展开介绍混合编程：
 
--   **[抽象硬件架构](abstract_hardware_architecture.md)**：介绍了SIMD与SIMT混合编程场景的硬件架构，介绍VF（Vector Function）运行机制及SIMT VF、SIMD VF等概念。
+- **[抽象硬件架构](abstract_hardware_architecture.md)**：介绍了SIMD与SIMT混合编程场景的硬件架构，介绍VF（Vector Function）运行机制及SIMT VF、SIMD VF等概念。
 
--   **[核函数（Kernel）与VF函数](kernel_and_vf_functions.md)**：详细介绍了混合编程场景的核函数（Kernel）定义、调用方式及执行配置，VF函数及各类函数的调用关系。
+- **[核函数（Kernel）与VF函数](kernel_and_vf_functions.md)**：详细介绍了混合编程场景的核函数（Kernel）定义、调用方式及执行配置，VF函数及各类函数的调用关系。
 
--   **[内存层级](memory_hierarchy.md)**：展示混合编程场景的内存层级，重点介绍了VF之间的通信方式，UB内存作为共享内存是如何分配与管理的。
+- **[内存层级](memory_hierarchy.md)**：展示混合编程场景的内存层级，重点介绍了VF之间的通信方式，UB内存作为共享内存是如何分配与管理的。
 
--   **[编程示例](programming_examples.md)**：以实际样例展示混合编程关键语法，包括`asc_vf_call`调用SIMT VF函数和`<<<>>>`核函数（Kernel）启动配置。
+- **[编程示例](programming_examples.md)**：以实际样例展示混合编程关键语法，包括`asc_vf_call`调用SIMT VF函数和`<<<>>>`核函数（Kernel）启动配置。
 
 强烈建议开发者阅读[混合编程场景的扩展语法与约束说明](../../../language_extension/simd_simt_hybrid_builtin_keywords.md)，掌握基本扩展语法及使用约束后开发自定义算子。

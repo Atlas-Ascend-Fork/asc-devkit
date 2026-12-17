@@ -35,11 +35,11 @@ VF融合优化可分为三个阶段：VF浅度融合、VF深度融合和VF内自
 
 ### VF融合编写指导
 
-1.  多个VF函数自动融合：如果多个VF函数的控制流等价，且均为[Hardware Loop循环](vf_loop_optimization.md#hardware_loop_rules)，编译器会执行VF融合优化特性。
+1. 多个VF函数自动融合：如果多个VF函数的控制流等价，且均为[Hardware Loop循环](vf_loop_optimization.md#hardware_loop_rules)，编译器会执行VF融合优化特性。
 
     【正例】VF函数DivVF和AddVF会被编译器融合成一个VF函数，并且能优化多余的Load/Store指令。
 
-2.  优先使用连续计算API。规则、连续的访存使编译器更容易分析两个计算阶段的控制流和数据依赖。
+2. 优先使用连续计算API。规则、连续的访存使编译器更容易分析两个计算阶段的控制流和数据依赖。
 
     【反例】使用Basic API的高维切分模式分别实现Add和Mul，编译器难以确认能否融合。
 

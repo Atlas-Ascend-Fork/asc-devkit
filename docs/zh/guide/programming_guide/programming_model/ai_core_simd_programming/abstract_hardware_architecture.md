@@ -30,8 +30,8 @@ AI Core中的计算单元主要包括Scalar、Vector和Cube三类。
 
 存储单元可以从使用位置上分为Local Memory和Global Memory。
 
--   **Local Memory**：AI Core片内存储，用于暂存从Global Memory搬入的数据分片，并保存计算输出和中间结果。这些数据可供Vector、Cube等计算单元高效访问，继续参与片内计算，或通过搬运单元搬出到Global Memory。Local Memory包含面向不同编程方式和计算单元的片内资源，如[图2](#fig_simd_reg_memory_hierarchy)所示。
--   **Global Memory**：Device侧全局存储，是Local Memory中数据搬入和搬出的主要来源或目的位置。
+- **Local Memory**：AI Core片内存储，用于暂存从Global Memory搬入的数据分片，并保存计算输出和中间结果。这些数据可供Vector、Cube等计算单元高效访问，继续参与片内计算，或通过搬运单元搬出到Global Memory。Local Memory包含面向不同编程方式和计算单元的片内资源，如[图2](#fig_simd_reg_memory_hierarchy)所示。
+- **Global Memory**：Device侧全局存储，是Local Memory中数据搬入和搬出的主要来源或目的位置。
 
 **图2**  SIMD-Reg矢量计算内存层级<a name="fig_simd_reg_memory_hierarchy"></a>
 
@@ -43,9 +43,9 @@ AI Core中的计算单元主要包括Scalar、Vector和Cube三类。
 
 理解抽象硬件架构时，还需要关注不同单元如何协同完成一次数据块处理。可以从**异步指令流、同步信号流、计算数据流**三个视角理解：
 
--   **异步指令流**：表示Scalar计算单元对其他执行单元的任务发射关系，而不是完整指令执行流程。Scalar计算单元根据算子指令序列，将计算、搬运等任务发射到Vector、Cube、DMA等单元的指令队列中，各执行单元再在各自流水上异步执行。该过程可以参考[图1](#fig1095152043812)所示的指令流。
--   **计算数据流**：表示各执行单元在指令控制下访问或更新存储资源的关系，而不是一次计算任务中完整的数据搬入、计算、搬出流程。例如，Vector/Cube等计算单元基于Local Memory中的数据执行计算，DMA搬运单元负责Local Memory和Global Memory之间的数据流转。该过程可以参考[图1](#fig1095152043812)所示的数据流。
--   **同步信号流**：表示Scalar计算单元通过同步信号约束不同执行单元任务先后关系的控制路径，而不是数据本身的流向。当不同单元的异步任务存在数据依赖或顺序依赖时，需要通过同步信号约束执行先后。该过程可以参考[图1](#fig1095152043812)所示的同步信号流。
+- **异步指令流**：表示Scalar计算单元对其他执行单元的任务发射关系，而不是完整指令执行流程。Scalar计算单元根据算子指令序列，将计算、搬运等任务发射到Vector、Cube、DMA等单元的指令队列中，各执行单元再在各自流水上异步执行。该过程可以参考[图1](#fig1095152043812)所示的指令流。
+- **计算数据流**：表示各执行单元在指令控制下访问或更新存储资源的关系，而不是一次计算任务中完整的数据搬入、计算、搬出流程。例如，Vector/Cube等计算单元基于Local Memory中的数据执行计算，DMA搬运单元负责Local Memory和Global Memory之间的数据流转。该过程可以参考[图1](#fig1095152043812)所示的数据流。
+- **同步信号流**：表示Scalar计算单元通过同步信号约束不同执行单元任务先后关系的控制路径，而不是数据本身的流向。当不同单元的异步任务存在数据依赖或顺序依赖时，需要通过同步信号约束执行先后。该过程可以参考[图1](#fig1095152043812)所示的同步信号流。
 
 因此，开发者不仅要关注数据如何搬入、计算和搬出，还需要理解同步机制如何保证异步任务按正确的依赖关系执行。同步控制相关接口及依赖关系在编程中的表达方式，请参考[核内同步能力概述](../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md)。
 
@@ -57,9 +57,9 @@ AI Core中的计算单元主要包括Scalar、Vector和Cube三类。
 
 与NPU架构版本2201相比，NPU架构版本3510的主要差异如下：
 
--   新增[Regbase矢量计算方式](c_pointer_programming/reg_vector_computation.md)，支持直接使用寄存器参与计算。Membase和Regbase的差异见下表。
--   计算单元、存储单元和数据类型支持范围存在差异，具体请参考[存储单元变更](../../../cross_gen_migration_guide/3510_arch_migration/2201_to_3510_arch_changes.md#section_2201_to_3510_storage_unit_changes)和[内置数据类型](../../../../api/SIMD-API/basic_api/data_structures/builtin_data_types.md)。
--   编程方式更加丰富，除SIMD编程外，还支持SIMT编程以及SIMD与SIMT混合编程。三种编程方式的选择指导请参见[AI Core编程模型](../programming_model_overview.md#section_ai_core_programming_model)。
+- 新增[Regbase矢量计算方式](c_pointer_programming/reg_vector_computation.md)，支持直接使用寄存器参与计算。Membase和Regbase的差异见下表。
+- 计算单元、存储单元和数据类型支持范围存在差异，具体请参考[存储单元变更](../../../cross_gen_migration_guide/3510_arch_migration/2201_to_3510_arch_changes.md#section_2201_to_3510_storage_unit_changes)和[内置数据类型](../../../../api/SIMD-API/basic_api/data_structures/builtin_data_types.md)。
+- 编程方式更加丰富，除SIMD编程外，还支持SIMT编程以及SIMD与SIMT混合编程。三种编程方式的选择指导请参见[AI Core编程模型](../programming_model_overview.md#section_ai_core_programming_model)。
 
 **表2**  Membase和Regbase差异
 

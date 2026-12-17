@@ -25,11 +25,11 @@ namespace cg = cooperative_groups;
 当前提供以下协作组类型：
 
 - 隐式组：
-    - [grid_group](../../../api/SIMT-API/cooperative_groups/grid_group/grid_group_intro.md)：对当前Grid中所有SIMT线程的抽象，提供Grid级别的信息查询和跨线程块同步接口。
-    - [thread_block](../../../api/SIMT-API/cooperative_groups/thread_block/thread_block_intro.md)：对线程块的抽象，提供线程块级别的线程管理和同步接口。
+  - [grid_group](../../../api/SIMT-API/cooperative_groups/grid_group/grid_group_intro.md)：对当前Grid中所有SIMT线程的抽象，提供Grid级别的信息查询和跨线程块同步接口。
+  - [thread_block](../../../api/SIMT-API/cooperative_groups/thread_block/thread_block_intro.md)：对线程块的抽象，提供线程块级别的线程管理和同步接口。
 - 显式组：
-    - [thread_block_tile](../../../api/SIMT-API/cooperative_groups/thread_block_tile/thread_block_tile_intro.md)：由父组划分得到的固定大小线程子组，支持组内同步、shfl类和vote类线程操作。
-    - [coalesced_group](../../../api/SIMT-API/cooperative_groups/coalesced_group/coalesced_group_intro.md)：当前Warp内处于同一执行路径的活跃线程集合，常用于处理分支发散后的线程协作。
+  - [thread_block_tile](../../../api/SIMT-API/cooperative_groups/thread_block_tile/thread_block_tile_intro.md)：由父组划分得到的固定大小线程子组，支持组内同步、shfl类和vote类线程操作。
+  - [coalesced_group](../../../api/SIMT-API/cooperative_groups/coalesced_group/coalesced_group_intro.md)：当前Warp内处于同一执行路径的活跃线程集合，常用于处理分支发散后的线程协作。
 
 **图1**  线程块中的协作组层次结构图
 

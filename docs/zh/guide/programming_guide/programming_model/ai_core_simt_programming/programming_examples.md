@@ -10,7 +10,7 @@ output[i] = input[index[i]]
 
 在核函数（Kernel）中完成一行数据的计算逻辑，通过配置多个线程完成不同行的数据计算操作。核函数（Kernel）的实现逻辑具体为：
 
--   通过每个线程独有的线程索引找到当前线程需要计算的数据偏移量。
+- 通过每个线程独有的线程索引找到当前线程需要计算的数据偏移量。
 
     ```cpp
     int32_t out_row = blockIdx.x * blockDim.x + threadIdx.x;
@@ -18,7 +18,7 @@ output[i] = input[index[i]]
 
     一个线程完成一次核函数（Kernel）的计算操作，核函数（Kernel）内通过计算blockIdx.x \* blockDim.x + threadIdx.x得到索引偏移，其中blockIdx是当前线程块的索引，blockDim是每个线程块启用的线程数，threadIdx是当前线程在线程块内的索引，更多详细介绍请参考[SIMT BuiltIn关键字](../../language_extension/simt_builtin_keywords.md)。
 
--   通过下标偏移将偏移位置的输入数据拷贝到输出中，从而完成获取指定数据的功能。
+- 通过下标偏移将偏移位置的输入数据拷贝到输出中，从而完成获取指定数据的功能。
 
     ```cpp
     uint32_t in_row = index[out_row];

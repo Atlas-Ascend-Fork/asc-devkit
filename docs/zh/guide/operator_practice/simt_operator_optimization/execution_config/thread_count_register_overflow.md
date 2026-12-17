@@ -80,8 +80,8 @@
 
   **优化效果分析**：
 
-  - **端到端耗时**：从102.47us降低到96.22us，下降约6.1%。
-  - **DCache Read GM**：保持256次不变，说明优化未引入额外的Global Memory读取开销。
-  - **DCache Read/Write Vector**：Read Vector从640降至512，Write Vector从768降至256。栈空间物理位于Global Memory，寄存器溢出时对栈的访问会体现在Data Cache的读写次数上；消除溢出后，这两项访问次数明显减少。
+- **端到端耗时**：从102.47us降低到96.22us，下降约6.1%。
+- **DCache Read GM**：保持256次不变，说明优化未引入额外的Global Memory读取开销。
+- **DCache Read/Write Vector**：Read Vector从640降至512，Write Vector从768降至256。栈空间物理位于Global Memory，寄存器溢出时对栈的访问会体现在Data Cache的读写次数上；消除溢出后，这两项访问次数明显减少。
 
 【总结】对于计算密集型算子，应先通过`--cce-res-usage`编译选项查看寄存器使用情况，再根据寄存器与最大线程数的对应关系选择一档能满足单线程寄存器需求的最大线程数，并通过`__launch_bounds__`配置给编译器，使其放宽寄存器配额、避免寄存器溢出到Global Memory，最后对比优化前后的`Stack size`、`Task Duration`与DCache访问次数验证优化效果。

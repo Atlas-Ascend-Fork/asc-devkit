@@ -10,15 +10,15 @@
 **图2**  缓解地址冲突示意图<a name="fig1499117817383"></a>  
 ![](../../../figures/ease_addr_conflict.png "缓解地址冲突示意图")
 
--   开启多核K轴错峰访问内存的适用场景：
+- 开启多核K轴错峰访问内存的适用场景：
 
     多核执行Matmul，且输入矩阵的K轴较大。
 
--   开启多核K轴错峰访问内存的约束条件：
-    -   输入矩阵的K轴非全载，K轴非全载即矩阵的K方向数据不能同时搬入及保持在L1 Buffer中。
-    -   仅支持MDL模板。
-    -   在多核上执行Matmul计算。
-    -   A矩阵或B矩阵的内存位置位于GM。
+- 开启多核K轴错峰访问内存的约束条件：
+  - 输入矩阵的K轴非全载，K轴非全载即矩阵的K方向数据不能同时搬入及保持在L1 Buffer中。
+  - 仅支持MDL模板。
+  - 在多核上执行Matmul计算。
+  - A矩阵或B矩阵的内存位置位于GM。
 
 本案例的算子规格如下：
 
@@ -77,7 +77,7 @@ MTE2的搬运效率还可以通过查看其带宽利用率进行验证，如下�
 
 开启K轴错峰访问内存的完整样例请参考[K轴错峰加载数据的算子样例](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_k_reorder_load)。开启该功能的主要步骤如下：
 
-1.  配置MDL模板参数，将其中的enableKdimReorderLoad参数设置为true，开启多核K轴错峰访问Device内存。
+1. 配置MDL模板参数，将其中的enableKdimReorderLoad参数设置为true，开启多核K轴错峰访问Device内存。
 
     ```cpp
     constexpr MatmulConfig GetMDLKDimReorderConfig()
@@ -89,7 +89,7 @@ MTE2的搬运效率还可以通过查看其带宽利用率进行验证，如下�
     constexpr static MatmulConfig MM_CFG = GetMDLKDimReorderConfig();
     ```
 
-2.  基于自定义的MatmulConfig模板参数，创建Matmul对象。
+2. 基于自定义的MatmulConfig模板参数，创建Matmul对象。
 
     ```cpp
     AscendC::Matmul<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, aType>,

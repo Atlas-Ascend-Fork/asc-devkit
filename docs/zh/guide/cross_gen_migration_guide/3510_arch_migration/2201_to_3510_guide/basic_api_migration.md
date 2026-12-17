@@ -97,8 +97,8 @@ CopyL0CToGm(co1Local);  // L0C -> GM via Fixpipe
 
 **兼容方案**：
 
--   [NPU架构版本2201](../../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)的接口参数boundaryValue设置为0时与3510架构版本等价。
--   如果需要在L1 Buffer上循环读取操作数，需要将对应的LoadData（卷积数据搬运）接口手动拆分成多条指令，手动绕回。
+- [NPU架构版本2201](../../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)的接口参数boundaryValue设置为0时与3510架构版本等价。
+- 如果需要在L1 Buffer上循环读取操作数，需要将对应的LoadData（卷积数据搬运）接口手动拆分成多条指令，手动绕回。
 
 **图1**  手动拆分LoadData实现L1 Buffer地址绕回
 
@@ -186,7 +186,7 @@ mm.IterateAll(gmC);
 
 **说明**：涉及的API有LoadData、Mmad和LoadDataWithTranspose。
 
--   2201架构版本，参与矩阵乘计算（A \* B = C）时，ABC矩阵的数据排布格式分别为Zz，Zn，Nz。A、B、C矩阵分别位于L0A Buffer、L0B Buffer、L0C Buffer。
+- 2201架构版本，参与矩阵乘计算（A \* B = C）时，ABC矩阵的数据排布格式分别为Zz，Zn，Nz。A、B、C矩阵分别位于L0A Buffer、L0B Buffer、L0C Buffer。
 
     矩阵A：每个分形矩阵内部是行主序，分形矩阵之间是行主序。分形Shape为`16 x (32B / sizeof(AType))`，大小为512Byte。
 
@@ -198,7 +198,7 @@ mm.IterateAll(gmC);
 
     ![](../../../figures/fig_2_zn.png)
 
--   3510架构版本，参与矩阵乘计算（A \* B = C）时，ABC矩阵的数据排布格式分别为Nz，Zn，Nz。
+- 3510架构版本，参与矩阵乘计算（A \* B = C）时，ABC矩阵的数据排布格式分别为Nz，Zn，Nz。
 
     矩阵A：每个分形矩阵内部是行主序，分形矩阵之间是列主序。其Shape为`16 x (32B / sizeof(AType))`，大小为512Byte。
 
@@ -220,8 +220,8 @@ mm.IterateAll(gmC);
 
 该场景将完整的A矩阵一次搬入L0A Buffer，并通过一次Mmad完成矩阵计算。
 
--   2201架构：L1 Buffer中的A矩阵为Nz分形，L0A Buffer要求Zz分形，需要通过LoadData（2D矩阵搬运）完成Nz到Zz的分形转换。
--   3510架构：L1 Buffer和L0A Buffer中的A矩阵均为Nz分形，无需转换分形，需按照Nz分形的数据排布调整LoadData（2D矩阵搬运）的参数。
+- 2201架构：L1 Buffer中的A矩阵为Nz分形，L0A Buffer要求Zz分形，需要通过LoadData（2D矩阵搬运）完成Nz到Zz的分形转换。
+- 3510架构：L1 Buffer和L0A Buffer中的A矩阵均为Nz分形，无需转换分形，需按照Nz分形的数据排布调整LoadData（2D矩阵搬运）的参数。
 
 **图5**  L0A Buffer不复用场景的分形适配
 
@@ -270,8 +270,8 @@ AscendC::LoadData(a2, a1, loadDataParams);
 
 该场景沿M轴将A矩阵切分为A1和A2，分别与B矩阵进行Mmad计算，得到C1和C2。
 
--   2201架构：L0A Buffer中的A矩阵为Zz分形，沿M轴切分后A1和A2在L0A Buffer中仍然连续。L1 Buffer到L0A Buffer的搬运方式与不复用场景相同，第二次Mmad计算调整A矩阵的地址偏移即可。
--   3510架构：L0A Buffer中的A矩阵为Nz分形，沿M轴切分后A1和A2不能分别作为连续的Nz子矩阵使用。需要通过两次LoadData（2D矩阵搬运）分别搬运A矩阵的上半部分和下半部分，将其重排为两个连续的Nz子矩阵，无需修改Mmad计算逻辑和流水排布。
+- 2201架构：L0A Buffer中的A矩阵为Zz分形，沿M轴切分后A1和A2在L0A Buffer中仍然连续。L1 Buffer到L0A Buffer的搬运方式与不复用场景相同，第二次Mmad计算调整A矩阵的地址偏移即可。
+- 3510架构：L0A Buffer中的A矩阵为Nz分形，沿M轴切分后A1和A2不能分别作为连续的Nz子矩阵使用。需要通过两次LoadData（2D矩阵搬运）分别搬运A矩阵的上半部分和下半部分，将其重排为两个连续的Nz子矩阵，无需修改Mmad计算逻辑和流水排布。
 
 **图6**  L0A Buffer复用场景的分形适配
 

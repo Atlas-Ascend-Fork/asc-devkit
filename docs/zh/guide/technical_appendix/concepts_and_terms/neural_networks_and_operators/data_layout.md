@@ -8,21 +8,21 @@
 
 ## 普通格式<a name="section138780167211"></a>
 
--   **ND、NHWC和NCHW**
+- **ND、NHWC和NCHW**
 
     数据排布格式最初用于表示图像在内存中的存储方式，其中常见的包括ND、NHWC和NCHW。在一般情况下，所有的Tensor都是N维的（ND），而NHWC和NCHW则是为四维Tensor中的每个轴赋予了特定的业务语义，例如高度（Height）、宽度（Width）和通道数（Channels）。
 
     NHWC和NCHW的主要区别在于通道（Channel）维度的位置：
 
-    -   NHWC格式中，通道维度位于最后一个位置。
-    -   NCHW格式中，通道维度位于高度和宽度之前。
+  - NHWC格式中，通道维度位于最后一个位置。
+  - NCHW格式中，通道维度位于高度和宽度之前。
 
     具体解释每个轴的含义：
 
-    -   **N**：Batch数量，表示图像的数目。
-    -   **H**：Height，图像的高度，即垂直方向的像素个数。
-    -   **W**：Width，图像的宽度，即水平方向的像素个数。
-    -   **C**：Channels，图像的通道数，例如彩色RGB图像的Channels为3。
+  - **N**：Batch数量，表示图像的数目。
+  - **H**：Height，图像的高度，即垂直方向的像素个数。
+  - **W**：Width，图像的宽度，即水平方向的像素个数。
+  - **C**：Channels，图像的通道数，例如彩色RGB图像的Channels为3。
 
     如[图1](#zh-cn_topic_0000001265237150_zh-cn_topic_0228422146_zh-cn_topic_0187054064_fig146585121118)所示，以一张格式为RGB的图片为例，NCHW中，C排列在外层，实际存储的是“RRRRRRGGGGGGBBBBBB”，即同一通道的所有像素值顺序存储在一起；而NHWC中C排列在最内层，实际存储的则是“RGBRGBRGBRGBRGBRGB”，即多个通道的同一位置的像素值顺序存储在一起。
 
@@ -31,7 +31,7 @@
 
     尽管存储的数据相同，但不同的存储顺序会导致数据的访问特性不一致，因此即便进行同样的运算，相应的计算性能也会不同。
 
--   **NDHWC和NCDHW**
+- **NDHWC和NCDHW**
 
     NDHWC和NCDHW是五维Tensor，较NHWC和NCHW多了一个D的维度，D代表特征深度（Depth），表示数据在深度方向上的扩展，如视频的时间步或医学图像的深度层，因此该类格式便于在时间维度上进行卷积操作。以NDHWC为例，其数据格式如下图所示：
 
@@ -43,7 +43,7 @@
 
 ![](../../../figures/zn_abc.png)
 
--   **FRACTAL\_NZ/NZ**<a name="li19960204116136"></a>
+- **FRACTAL\_NZ/NZ**<a name="li19960204116136"></a>
 
     FRACTAL\_NZ格式，简称NZ格式，是对一个Tensor最低两维（一个Tensor的所有维度，右侧为低维，左侧为高维）进行填充（pad）、拆分（reshape）和转置（transpose）操作后得到的格式。具体的转换过程如下：
 
@@ -173,7 +173,7 @@
        [  0.   0.   0. ...   0.   0.   0.]]]]
     ```
 
--   **FRACTAL\_ZZ/ZZ**
+- **FRACTAL\_ZZ/ZZ**
 
     FRACTAL\_ZZ格式，简称ZZ格式，是对一个Tensor最低两维（一个Tensor的所有维度，右侧为低维，左侧为高维）进行填充（pad）、拆分（reshape）和转置（transpose）操作后得到的格式。具体转换过程如下：
 
@@ -189,12 +189,12 @@
 
     对于不同的数据类型，M0和K0的大小不同：
 
-    -   位宽为4的数据类型：M0=16，K0=64。
-    -   位宽为8的数据类型：M0=16，K0=32。
-    -   位宽为16的数据类型：M0=16，K0=16。
-    -   位宽为32的数据类型，M0=16，K0=8。
+  - 位宽为4的数据类型：M0=16，K0=64。
+  - 位宽为8的数据类型：M0=16，K0=32。
+  - 位宽为16的数据类型：M0=16，K0=16。
+  - 位宽为32的数据类型，M0=16，K0=8。
 
--   **FRACTAL\_ZN/ZN**
+- **FRACTAL\_ZN/ZN**
 
     FRACTAL\_ZN格式，简称ZN格式，是对一个Tensor最低两维（一个Tensor的所有维度，右侧为低维，左侧为高维）进行填充（pad）、拆分（reshape）和转置（transpose）操作后得到的格式。具体转换过程如下：
 
@@ -210,14 +210,14 @@
 
     对于不同的数据类型，K0和N0的大小不同：
 
-    -   位宽为4的数据类型：K0=64，N0=16；
-    -   位宽为8的数据类型：K0=32，N0=16；
-    -   位宽为16的数据类型：K0=16，N0=16；
-    -   位宽为32的数据类型：K0=8，N0=16。
+  - 位宽为4的数据类型：K0=64，N0=16；
+  - 位宽为8的数据类型：K0=32，N0=16；
+  - 位宽为16的数据类型：K0=16，N0=16；
+  - 位宽为32的数据类型：K0=8，N0=16。
 
 ## 卷积相关特殊格式<a name="section0205348165318"></a>
 
--   **NC1HWC0**
+- **NC1HWC0**
 
     AI处理器中，为了提高通用矩阵乘法（GEMM）运算数据块的访问效率，所有张量数据统一采用NC1HWC0的五维数据格式。其中C0与微架构强相关，等于AI Core中矩阵计算单元的大小。
 
@@ -227,19 +227,19 @@
 
     <img src="../../../figures/nc1hwc0.png" alt="" width="600px" height="380px">
 
-    -   NHWC -\> NC1HWC0的转换公式如下：
+  - NHWC -\> NC1HWC0的转换公式如下：
 
-        ```text
-        Tensor.reshape( [N, H, W, C1, C0]).transpose( [0, 3, 1, 2, 4] )
-        ```
+      ```text
+      Tensor.reshape( [N, H, W, C1, C0]).transpose( [0, 3, 1, 2, 4] )
+      ```
 
-    -   NCHW -\> NC1HWC0的转换公式如下：
+  - NCHW -\> NC1HWC0的转换公式如下：
 
-        ```text
-        Tensor.reshape( [N, C1, C0, H, W]).transpose( [0, 1, 3, 4, 2] )
-        ```
+      ```text
+      Tensor.reshape( [N, C1, C0, H, W]).transpose( [0, 1, 3, 4, 2] )
+      ```
 
--   **FRACTAL\_Z**
+- **FRACTAL\_Z**
 
     FRACTAL\_Z是用于定义卷积权重的数据格式，由FT Matrix（FT：Filter，卷积核）变换得到。FRACTAL\_Z是送往Cube的最终数据格式，采用“C1HW,N1,N0,C0”的4维数据排布。
 
@@ -263,7 +263,7 @@
     Tensor.padding([ [0,(N0-N%N0)%N0], [0,(C0-C%C0)%C0], [0,0], [0,0] ]).reshape( [N1, N0, C1, C0, H, W,]).transpose( [2, 4, 5, 0, 1, 3] ).reshape( [C1*H*W, N1, N0, C0])
     ```
 
--   **NDC1HWC0**
+- **NDC1HWC0**
 
     为了提高矩阵乘法运算数据块的访问效率，将NDHWC转换为NDC1HWC0格式。其中C0与微架构强相关，等于AI Core中矩阵计算单元的大小，对于float16\_t类型为16，对于int8\_t类型则为32，这部分数据需要连续存储。
 
@@ -273,7 +273,7 @@
 
     <img src="../../../figures/NDC1HWC0.png" alt="" width="600px" height="331px">
 
--   **FRACTAL\_Z\_3D**
+- **FRACTAL\_Z\_3D**
 
     FRACTAL\_Z\_3D是3D卷积权重格式，例如Conv3D算子都会涉及到用这种格式来表达3D卷积的权重。
 
@@ -285,10 +285,10 @@
 
     对于不同的数据类型，C0和N0的大小不同：
 
-    -   位宽为4的数据类型：C0=64，N0=16；
-    -   位宽为8的数据类型：C0=32，N0=16；
-    -   位宽为16的数据类型：C0=16，N0=16；
-    -   位宽为32的数据类型：C0=8，N0=16。
+  - 位宽为4的数据类型：C0=64，N0=16；
+  - 位宽为8的数据类型：C0=32，N0=16；
+  - 位宽为16的数据类型：C0=16，N0=16；
+  - 位宽为32的数据类型：C0=8，N0=16。
 
     输入一个NDHWC格式的Tensor，Shape大小为\(48, 2, 2, 2, 32\)：
 
@@ -300,29 +300,29 @@
 
 ## Matmul高阶API相关格式<a name="section34223918570"></a>
 
--   **BSH/SBH**：B：Batch，批处理的大小； S：sequence length，序列长度；H = N \* D，其中，N为head的数量，D为head的大小，此格式通常用于Matmul矩阵乘。数据排布格式如下图所示：
+- **BSH/SBH**：B：Batch，批处理的大小； S：sequence length，序列长度；H = N \* D，其中，N为head的数量，D为head的大小，此格式通常用于Matmul矩阵乘。数据排布格式如下图所示：
 
     <img src="../../../figures/skip_write.png" alt="" width="600px" height="255px">
 
     <img src="../../../figures/skip_write_27.png" alt="" width="920px" height="220px">
 
--   **BMNK**：通用数据格式；B：Batch，批处理的大小；M、N、K为矩阵乘\[M, K\]\*\[K, N\]的矩阵维度；其数据排布格式如下：
+- **BMNK**：通用数据格式；B：Batch，批处理的大小；M、N、K为矩阵乘\[M, K\]\*\[K, N\]的矩阵维度；其数据排布格式如下：
 
     ![](../../../figures/bmnk.png)
 
--   **BSNGD**：为原始BSH shape做reshape后的shape，S和D为单Batch的矩阵乘的M轴（或N轴）和K轴，一个SD为一个batch的计算数据，此格式通常用于Matmul矩阵乘，数据排布格式如下图所示：
+- **BSNGD**：为原始BSH shape做reshape后的shape，S和D为单Batch的矩阵乘的M轴（或N轴）和K轴，一个SD为一个batch的计算数据，此格式通常用于Matmul矩阵乘，数据排布格式如下图所示：
 
     ![](../../../figures/bsngd.png)
 
--   **SBNGD**：为原始SBH shape做reshape后的shape，S和D为单Batch的矩阵乘的M轴（或N轴）和K轴，一个SD为一个Batch的计算数据，此格式通常用于Matmul矩阵乘，数据排布格式如下图所示：
+- **SBNGD**：为原始SBH shape做reshape后的shape，S和D为单Batch的矩阵乘的M轴（或N轴）和K轴，一个SD为一个Batch的计算数据，此格式通常用于Matmul矩阵乘，数据排布格式如下图所示：
 
     ![](../../../figures/sbngd.png)
 
--   **BNGS1S2**：一般为前两种数据排布进行矩阵乘的输出，S1S2数据连续存放，一个S1S2为一个Batch的计算数据，此格式通常用于Matmul矩阵乘，数据排布格式如下图所示：
+- **BNGS1S2**：一般为前两种数据排布进行矩阵乘的输出，S1S2数据连续存放，一个S1S2为一个Batch的计算数据，此格式通常用于Matmul矩阵乘，数据排布格式如下图所示：
 
     ![](../../../figures/bngs1s2.png)
 
--   **ND\_ALIGN**：ND\_ALIGN是ND数据格式
+- **ND\_ALIGN**：ND\_ALIGN是ND数据格式
 <a name="li075920427155"></a>的一种变换数据格式。输出矩阵乘的结果矩阵C时，用于配置C矩阵按照N方向32字节对齐的规则进行输出。
 
     ND-\>ND\_ALIGN变换过程如下图所示，假设矩阵乘结果矩阵C的数据类型是int32\_t，输出到Unified Buffer（UB，VECOUT），原矩阵N方向没有32字节对齐，设置ND\_ALIGN后则在其后补0，将其对齐到32字节。
@@ -331,7 +331,7 @@
 
 <a name="li51557161818"></a>
 
--   **VECTOR**：VECTOR是[GEMV](../../../operator_practice/simd_operator_impl/matrix_advanced_api/feature_scenarios/matrix_vector_multiply.md)（矩阵向量乘，General Matrix-Vector Multiply）场景使用的一种数据格式，配置矩阵为VECTOR数据排布格式即代表输入数据是一个向量。
+- **VECTOR**：VECTOR是[GEMV](../../../operator_practice/simd_operator_impl/matrix_advanced_api/feature_scenarios/matrix_vector_multiply.md)（矩阵向量乘，General Matrix-Vector Multiply）场景使用的一种数据格式，配置矩阵为VECTOR数据排布格式即代表输入数据是一个向量。
 
     **图2**  GEMV场景输入Vector格式的A矩阵示意图<a name="fig172015331814"></a>  
     <img src="../../../figures/gemv_vec_a.png" alt="GEMV场景输入Vector格式的A矩阵示意图" width="600px" height="155px">
@@ -340,8 +340,8 @@
 
 ND数据排布格式也称为ROW\_MAJOR（行优先），相应的有COLUMN\_MAJOR（列优先）。这两种数据排布格式的区别是数组或矩阵中哪个方向上的连续元素在内存连续。
 
--   ROW\_MAJOR：行方向的连续元素在内存上连续。
--   COLUMN\_MAJOR：列方向的连续元素在内存上连续。
+- ROW\_MAJOR：行方向的连续元素在内存上连续。
+- COLUMN\_MAJOR：列方向的连续元素在内存上连续。
 
 两种数据排布格式的示意图如下所示。
 

@@ -125,7 +125,7 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
 
 以下将对lambda的使用约束逐项展开说明：
 
--   **约束1：constexpr lambda需加函数标识**：VF函数内的constexpr lambda必须携带与所在空间一致的callee函数标识，否则**编译通过但运行结果错误**：
+- **约束1：constexpr lambda需加函数标识**：VF函数内的constexpr lambda必须携带与所在空间一致的callee函数标识，否则**编译通过但运行结果错误**：
 
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
@@ -153,7 +153,7 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
     }
     ```
 
--   **约束2：lambda的类型不可跨执行空间使用**：标记callee的Lambda只能在对应VF函数及其callee链内定义和使用。`__simt_callee__`函数返回的闭包只能在SIMT VF及其callee链内消费，跨到MainScalar等其他执行空间调用编译报错：
+- **约束2：lambda的类型不可跨执行空间使用**：标记callee的Lambda只能在对应VF函数及其callee链内定义和使用。`__simt_callee__`函数返回的闭包只能在SIMT VF及其callee链内消费，跨到MainScalar等其他执行空间调用编译报错：
 
     ```cpp
     __simt_callee__ auto makeAdder(float bias)
@@ -183,7 +183,7 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
     }
     ```
 
--   **约束3：无参数列表形式须写显式括号**：省略参数列表的写法，如`[v] __simt_callee__ { ... }`，是C++2b特性；当前默认按C++17编译，该写法可编译但会触发扩展告警，应写显式参数列表`()`：
+- **约束3：无参数列表形式须写显式括号**：省略参数列表的写法，如`[v] __simt_callee__ { ... }`，是C++2b特性；当前默认按C++17编译，该写法可编译但会触发扩展告警，应写显式参数列表`()`：
 
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
@@ -208,7 +208,7 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
     }
     ```
 
--   **约束4：callee标记lambda转函数指针需同标识**：callee标记lambda向**普通**函数指针转换会报`no viable conversion`；函数指针类型本身加上对应的callee标识即可正常转换与调用。
+- **约束4：callee标记lambda转函数指针需同标识**：callee标记lambda向**普通**函数指针转换会报`no viable conversion`；函数指针类型本身加上对应的callee标识即可正常转换与调用。
 
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
@@ -245,7 +245,7 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
     }
     ```
 
--   **约束5：namespace-scope lambda对象需constexpr**：非constexpr的namespace-scope闭包对象属于可写全局变量，VF函数内调用编译报错；constexpr闭包可用。
+- **约束5：namespace-scope lambda对象需constexpr**：非constexpr的namespace-scope闭包对象属于可写全局变量，VF函数内调用编译报错；constexpr闭包可用。
 
     ```cpp
     float g_arr[2] = {1.f, 2.f};

@@ -13,8 +13,8 @@
 
 根据单指令性能测试数据（开发者可以自行测试）分析，ReduceRepeat等归约指令的延迟时间约为Add指令的2-5倍。因此，对于连续数据的归约操作，可以采用Add指令和ReduceRepeat指令的组合，以优化整体性能。该方案简称为**二分累加方案**，具体方案说明如下：
 
--   二分累加：将数据一分为二，使用Add指令将两部分数据相加；将相加后的结果再次一分为二，继续使用Add指令进行累加，重复此过程。
--   当二分累加后的数据量小于等于256Byte（ReduceRepeat一条指令一个Repeat的数据操作量），使用ReduceRepeat指令，一次执行得到归约结果。
+- 二分累加：将数据一分为二，使用Add指令将两部分数据相加；将相加后的结果再次一分为二，继续使用Add指令进行累加，重复此过程。
+- 当二分累加后的数据量小于等于256Byte（ReduceRepeat一条指令一个Repeat的数据操作量），使用ReduceRepeat指令，一次执行得到归约结果。
 
 假设输入数据的数据类型为float，shape为\(5, 256\)，下图展示了一行数据的执行过程：
 
@@ -45,9 +45,9 @@
 
 例如数据类型为float，shape大小为256的数据，可以通过如下三种方式得到归约结果：
 
--   使用两次ReduceRepeat；
--   使用三次ReduceDataBlock；
--   一次ReduceDataBlock操作加一次ReduceRepeat操作。
+- 使用两次ReduceRepeat；
+- 使用三次ReduceDataBlock；
+- 一次ReduceDataBlock操作加一次ReduceRepeat操作。
 
 通过分析单指令性能数据（开发者可以自行测试）可知：一次ReduceDataBlock操作加一次ReduceRepeat操作性能优于两次ReduceRepeat，同时也优于三次ReduceDataBlock的方案。
 

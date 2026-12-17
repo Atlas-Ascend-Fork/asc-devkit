@@ -7,15 +7,15 @@ Tensor原地操作（inplace接口）是一种优化技术，全局申请、保�
 
 ## Tensor原地操作的优势<a name="section2372753133511"></a>
 
--   **减少栈变换**：相比构造新Tensor的方式，inplace接口减少了LocalTensor的栈变换，允许Tensor被反复使用。
--   **减少入队/出队操作**：在调用EnQue、DeQue的过程中，TQue对象没有存储该Tensor对应的Buffer地址，实际没有真正入队、出队，减少了反复入队、出队的Scalar指令。
+- **减少栈变换**：相比构造新Tensor的方式，inplace接口减少了LocalTensor的栈变换，允许Tensor被反复使用。
+- **减少入队/出队操作**：在调用EnQue、DeQue的过程中，TQue对象没有存储该Tensor对应的Buffer地址，实际没有真正入队、出队，减少了反复入队、出队的Scalar指令。
 
 ## 保留EnQue和DeQue的原因<a name="section478518577365"></a>
 
 既然Tensor原地操作没有执行真正的入队出队操作，为什么还需要保留EnQue和DeQue接口呢？
 
--   **编程兼容性**：为了保持编程接口的一致性，inplace接口仍然需要调用EnQue和DeQue，确保代码结构的统一性和可维护性。
--   **内存同步功能**：EnQue和DeQue操作中实现了内存读写同步功能，确保数据的一致性和正确性，即使没有实际的队列操作，这些同步机制仍然需要保留。
+- **编程兼容性**：为了保持编程接口的一致性，inplace接口仍然需要调用EnQue和DeQue，确保代码结构的统一性和可维护性。
+- **内存同步功能**：EnQue和DeQue操作中实现了内存读写同步功能，确保数据的一致性和正确性，即使没有实际的队列操作，这些同步机制仍然需要保留。
 
 ## 适用场景<a name="section25468123914"></a>
 
@@ -25,8 +25,8 @@ Tensor原地操作（inplace接口）是一种优化技术，全局申请、保�
 
 - **配置TQue对象**：在创建TQue对象时，设置深度（depth）为0，启用inplace操作模式。
 - **调用原地操作接口**：使用inplace接口直接操作LocalTensor。
-    - [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)和[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)区分non-inplace和inplace接口，详情请参考[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)、[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)。
-    - FreeTensor和EnQue不区分non-inplace和inplace接口。
+  - [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)和[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)区分non-inplace和inplace接口，详情请参考[AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md)、[DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md)。
+  - FreeTensor和EnQue不区分non-inplace和inplace接口。
 
 ## 示例代码<a name="section729517189461"></a>
 

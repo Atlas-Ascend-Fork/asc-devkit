@@ -36,9 +36,9 @@ UB_ADDR[17:0] = {BANK_DEPTH[8:0], BANK[0], BG[2:0], BANK_WIDTH[4:0]}
 
 同一个bank group单拍支持两次读操作，或者一次读操作和一次写操作；不支持同一个bank group单拍完成两次写操作。根据内存结构，bank冲突主要可以分为以下三种类型：
 
--   **读写冲突**：读操作和写操作同时尝试访问同一个bank，或者两个读操作和一个写操作同时尝试访问同一个bank group。
--   **写写冲突**：多个写操作同时尝试访问同一个bank group。
--   **读读冲突**：两个读操作同时尝试访问同一个bank，或者两个以上读操作同时尝试访问同一个bank group。
+- **读写冲突**：读操作和写操作同时尝试访问同一个bank，或者两个读操作和一个写操作同时尝试访问同一个bank group。
+- **写写冲突**：多个写操作同时尝试访问同一个bank group。
+- **读读冲突**：两个读操作同时尝试访问同一个bank，或者两个以上读操作同时尝试访问同一个bank group。
 
 **注：bank冲突的场景与UB的规格密切相关，规格的变化通常会导致bank冲突场景的变化。**
 
@@ -46,7 +46,7 @@ UB_ADDR[17:0] = {BANK_DEPTH[8:0], BANK[0], BG[2:0], BANK_WIDTH[4:0]}
 
 以下对连续访存的冲突类型进行解读：
 
--   读写冲突
+- 读写冲突
 
     同时读写到同一个bank时造成读写冲突，具体分析如下：
 
@@ -170,7 +170,7 @@ UB_ADDR[17:0] = {BANK_DEPTH[8:0], BANK[0], BG[2:0], BANK_WIDTH[4:0]}
     </tbody>
     </table>
 
--   写写冲突
+- 写写冲突
 
     同时写入一个bank group造成写写冲突，具体分析如下：
 
@@ -206,7 +206,7 @@ UB_ADDR[17:0] = {BANK_DEPTH[8:0], BANK[0], BG[2:0], BANK_WIDTH[4:0]}
     </tbody>
     </table>
 
--   读读冲突
+- 读读冲突
     
     **表4** 读读冲突示例
     <table><thead align="left"><tr id="row134631185514"><th class="cellrowborder" valign="top" width="5.9988002399520095%" id="mcps1.2.7.1.1"><p id="p16461312553"><a name="p16461312553"></a><a name="p16461312553"></a>序号</p>
@@ -243,10 +243,10 @@ UB_ADDR[17:0] = {BANK_DEPTH[8:0], BANK[0], BG[2:0], BANK_WIDTH[4:0]}
 
 以下对离散访存下的冲突进行解读：
 
--   当gather/scatter访存数据分布在不同的subbank中时，不发生冲突。
--   当gather/scatter数据存在同一subbank的同一起始地址时，不发生冲突，因此相同索引值的访存不发生冲突。
--   当gather/scatter数据存在同一subbank的不同起始地址时，发生冲突。
--   gather/scatter会与连续访存指令/MTE搬运指令冲突。
+- 当gather/scatter访存数据分布在不同的subbank中时，不发生冲突。
+- 当gather/scatter数据存在同一subbank的同一起始地址时，不发生冲突，因此相同索引值的访存不发生冲突。
+- 当gather/scatter数据存在同一subbank的不同起始地址时，发生冲突。
+- gather/scatter会与连续访存指令/MTE搬运指令冲突。
 
 ## 如何避免bank冲突<a name="section12501642143515"></a>
 

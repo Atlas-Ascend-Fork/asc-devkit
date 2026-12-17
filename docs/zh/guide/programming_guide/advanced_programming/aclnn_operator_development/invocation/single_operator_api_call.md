@@ -6,10 +6,10 @@
 
 调用单算子API前，先确认以下条件已经满足：
 
--   调用算子的运行环境有NPU设备。
--   完成自定义算子工程的创建。
--   完成算子原型定义、核函数（Kernel）侧实现和Host侧Tiling实现。
--   对于算子包编译场景，参考[算子工程编译与部署](../compilation_and_deployment/basic_process.md)完成算子包的编译部署。算子二进制编译开关`ENABLE_BINARY_PACKAGE`默认开启；如果工程中显式设置为`False`，需要改为`True`后重新编译部署。
+- 调用算子的运行环境有NPU设备。
+- 完成自定义算子工程的创建。
+- 完成算子原型定义、核函数（Kernel）侧实现和Host侧Tiling实现。
+- 对于算子包编译场景，参考[算子工程编译与部署](../compilation_and_deployment/basic_process.md)完成算子包的编译部署。算子二进制编译开关`ENABLE_BINARY_PACKAGE`默认开启；如果工程中显式设置为`False`，需要改为`True`后重新编译部署。
 
     算子编译部署后，会在算子包安装目录下的`op_api`目录生成单算子调用的头文件`aclnn_<op>.h`和动态库`libcust_opapi.so`。
 
@@ -28,10 +28,10 @@
     ...
     ```
 
--   对于算子动态库或静态库编译场景，参考[算子动态库和静态库编译](../compilation_and_deployment/dynamic_static_lib_compilation.md)完成算子的编译安装。其中`CMAKE_INSTALL_PREFIX`为开发者在CMakeLists.txt中配置的安装路径。
-    -   动态库路径：`${CMAKE_INSTALL_PREFIX}/lib/libcust_opapi.so`
-    -   静态库路径：`${CMAKE_INSTALL_PREFIX}/lib/lib${vendor_name}.a`
-    -   头文件路径：`${CMAKE_INSTALL_PREFIX}/include`
+- 对于算子动态库或静态库编译场景，参考[算子动态库和静态库编译](../compilation_and_deployment/dynamic_static_lib_compilation.md)完成算子的编译安装。其中`CMAKE_INSTALL_PREFIX`为开发者在CMakeLists.txt中配置的安装路径。
+  - 动态库路径：`${CMAKE_INSTALL_PREFIX}/lib/libcust_opapi.so`
+  - 静态库路径：`${CMAKE_INSTALL_PREFIX}/lib/lib${vendor_name}.a`
+  - 头文件路径：`${CMAKE_INSTALL_PREFIX}/include`
 
 ## 基本原理
 
@@ -173,7 +173,7 @@ aclnnFinalize();
 
 编译算子调用程序时，需要在头文件的搜索路径include\_directories中增加单算子调用的头文件目录，便于找到该头文件；同时需要链接cust\_opapi动态库并在库文件的搜索路径link\_directories中增加libcust\_opapi.so所在目录。
 
--   在头文件的搜索路径include\_directories中增加单算子调用的头文件目录。以下样例仅为参考，请根据头文件的实际目录位置进行设置。
+- 在头文件的搜索路径include\_directories中增加单算子调用的头文件目录。以下样例仅为参考，请根据头文件的实际目录位置进行设置。
 
     ```cmake
     target_include_directories(execute_add_op PRIVATE
@@ -182,7 +182,7 @@ aclnnFinalize();
     )
     ```
 
--   链接cust\_opapi库。
+- 链接cust\_opapi库。
 
     ```cmake
     target_link_libraries(execute_add_op PRIVATE
@@ -192,7 +192,7 @@ aclnnFinalize();
     )
     ```
 
--   在库文件的搜索路径link\_directories中增加libcust\_opapi.so所在目录。以下样例仅为参考，请根据库文件的实际目录位置进行设置。
+- 在库文件的搜索路径link\_directories中增加libcust\_opapi.so所在目录。以下样例仅为参考，请根据库文件的实际目录位置进行设置。
 
     ```cmake
     target_link_directories(execute_add_op PRIVATE
@@ -203,7 +203,7 @@ aclnnFinalize();
 
 ### 编译运行步骤
 
-1.  在运行环境上设置环境变量，配置单算子验证程序编译依赖的头文件与库文件路径：
+1. 在运行环境上设置环境变量，配置单算子验证程序编译依赖的头文件与库文件路径：
 
     ```bash
     source /usr/local/Ascend/cann/set_env.sh
@@ -216,31 +216,31 @@ aclnnFinalize();
     export LD_LIBRARY_PATH=${CMAKE_INSTALL_PREFIX}/lib/:${LD_LIBRARY_PATH}
     ```
 
-2.  编译样例工程，生成单算子验证可执行文件。
-    1.  切换到样例工程根目录，然后在样例工程根目录下执行如下命令创建目录用于存放编译文件，例如`build`。
+2. 编译样例工程，生成单算子验证可执行文件。
+   1. 切换到样例工程根目录，然后在样例工程根目录下执行如下命令创建目录用于存放编译文件，例如`build`。
 
-        ```bash
-        mkdir -p build
-        ```
+       ```bash
+       mkdir -p build
+       ```
 
-    2.  进入build目录，执行CMake编译命令，生成编译文件。
+   2. 进入build目录，执行CMake编译命令，生成编译文件。
 
-        命令示例如下所示：
+       命令示例如下所示：
 
-        ```bash
-        cd build
-        cmake ../ -DCMAKE_SKIP_RPATH=TRUE
-        ```
+       ```bash
+       cd build
+       cmake ../ -DCMAKE_SKIP_RPATH=TRUE
+       ```
 
-    3.  执行如下命令，生成可执行文件。
+   3. 执行如下命令，生成可执行文件。
 
-        ```bash
-        make
-        ```
+       ```bash
+       make
+       ```
 
-        可执行文件生成位置由调用工程的CMakeLists.txt决定。未设置输出目录时，通常生成在`build`目录下；如果调用工程设置了`RUNTIME_OUTPUT_DIRECTORY`，请按实际配置路径查找。
+       可执行文件生成位置由调用工程的CMakeLists.txt决定。未设置输出目录时，通常生成在`build`目录下；如果调用工程设置了`RUNTIME_OUTPUT_DIRECTORY`，请按实际配置路径查找。
 
-3.  在运行环境中配置运行依赖，并执行`execute_add_op`文件：
+3. 在运行环境中配置运行依赖，并执行`execute_add_op`文件：
 
         ```bash
         # 以下路径仅为示例，请替换为实际生成的可执行文件路径
@@ -275,19 +275,19 @@ export LD_LIBRARY_PATH=${ASCEND_OPP_PATH}/vendors/${VENDOR_NAME}/op_api/lib/:${L
 
 **aclnn_Xxx_GetWorkspaceSize**接口的输入输出参数生成规则如下：
 
--   可选输入的命名增加Optional后缀。如下样例中，x是可选输入。
+- 可选输入的命名增加Optional后缀。如下样例中，x是可选输入。
 
     ```cpp
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *xOptional, ..., aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
--   输入输出同名、使用同一个Tensor承载的情况下，生成的aclnn接口中只保留input参数，同时去掉input的const修饰，并以Ref作为后缀。如下样例中，原型定义input、output都定义为x，xRef既作为输入，又作为输出。
+- 输入输出同名、使用同一个Tensor承载的情况下，生成的aclnn接口中只保留input参数，同时去掉input的const修饰，并以Ref作为后缀。如下样例中，原型定义input、output都定义为x，xRef既作为输入，又作为输出。
 
     ```cpp
     aclnnStatus aclnnXxxGetWorkspaceSize(aclTensor *xRef, ..., uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
--   如果仅有一个输出，输出参数命名为out；如果存在多个输出，每个输出后面都以Out作为后缀。
+- 如果仅有一个输出，输出参数命名为out；如果存在多个输出，每个输出后面都以Out作为后缀。
 
     ```cpp
     // 仅有一个输出
@@ -296,7 +296,7 @@ export LD_LIBRARY_PATH=${ASCEND_OPP_PATH}/vendors/${VENDOR_NAME}/op_api/lib/:${L
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *src, ..., aclTensor *yOut, aclTensor *y1Out, ..., uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
--   如果算子包含属性，则属性参数的位置介于输入和输出之间。如下示例中，x是算子输入，negativeSlope是算子属性，out是算子输出。
+- 如果算子包含属性，则属性参数的位置介于输入和输出之间。如下示例中，x是算子输入，negativeSlope是算子属性，out是算子输出。
 
     ```cpp
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *x, double negativeSlope, aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);

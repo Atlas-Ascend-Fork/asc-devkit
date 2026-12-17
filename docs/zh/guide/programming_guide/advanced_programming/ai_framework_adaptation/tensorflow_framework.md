@@ -11,19 +11,19 @@
 
 <img src="../../../figures/copy.png" alt="" width="300px" height="474px">
 
-1.  环境准备。
-    1.  CANN软件安装请参考[环境准备](../../../getting_started/environment_setup.md)。
-    2.  安装框架插件包，请参考[TensorFlow模型迁移](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/latest/index/index.html)中《TensorFlow 1.15模型迁移》或《TensorFlow 2.6.5模型迁移》的环境准备 \> 安装框架插件包章节，获取框架插件包详细的安装步骤。
-    3.  <a name="li123241091016"></a>[创建算子工程](../aclnn_operator_development/aclnn_quick_start.md#create-project)。在手写算子工程的基础上，按[适配插件开发](#section1820291291414)创建插件目录、编写插件源码并补充CMake配置。
+1. 环境准备。
+   1. CANN软件安装请参考[环境准备](../../../getting_started/environment_setup.md)。
+   2. 安装框架插件包，请参考[TensorFlow模型迁移](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/latest/index/index.html)中《TensorFlow 1.15模型迁移》或《TensorFlow 2.6.5模型迁移》的环境准备 \> 安装框架插件包章节，获取框架插件包详细的安装步骤。
+   3. <a name="li123241091016"></a>[创建算子工程](../aclnn_operator_development/aclnn_quick_start.md#create-project)。在手写算子工程的基础上，按[适配插件开发](#section1820291291414)创建插件目录、编写插件源码并补充CMake配置。
 
-2.  算子实现。
-    -   [算子原型定义](../aclnn_operator_development/design_and_implementation/operator_prototype_definition.md)。通过原型定义来描述算子输入输出、属性等信息以及算子在AI处理器上相关实现信息，并关联tiling实现等函数。
-    -   核函数（Kernel）侧算子实现和host侧tiling实现请参考[SIMD算子实现](../../../operator_practice/simd_operator_impl/overview.md)；工程化算子开发，支持开发者调用Tiling API基于CANN提供的编程框架进行tiling开发，核函数（Kernel）侧也提供对应的接口方便开发者获取tiling参数，具体内容请参考[Kernel侧算子实现](../aclnn_operator_development/design_and_implementation/kernel_operator_implementation.md)和[Host侧Tiling实现](../aclnn_operator_development/design_and_implementation/host_tiling_implementation.md)，由此而带来的额外约束也在上述章节说明。
+2. 算子实现。
+   - [算子原型定义](../aclnn_operator_development/design_and_implementation/operator_prototype_definition.md)。通过原型定义来描述算子输入输出、属性等信息以及算子在AI处理器上相关实现信息，并关联tiling实现等函数。
+   - 核函数（Kernel）侧算子实现和host侧tiling实现请参考[SIMD算子实现](../../../operator_practice/simd_operator_impl/overview.md)；工程化算子开发，支持开发者调用Tiling API基于CANN提供的编程框架进行tiling开发，核函数（Kernel）侧也提供对应的接口方便开发者获取tiling参数，具体内容请参考[Kernel侧算子实现](../aclnn_operator_development/design_and_implementation/kernel_operator_implementation.md)和[Host侧Tiling实现](../aclnn_operator_development/design_and_implementation/host_tiling_implementation.md)，由此而带来的额外约束也在上述章节说明。
 
-3.  [算子入图（GE图）开发](../operator_graph_development/basic_development_flow.md)。算子入图场景下，需要提供shape推导等算子入图适配函数的实现。
-4.  TensorFlow框架适配插件开发。详细说明见[适配插件开发](#section1820291291414)。
-5.  编译部署。通过CMake完成算子的编译部署，分为[算子包编译](../aclnn_operator_development/compilation_and_deployment/basic_process.md)和[算子动态库编译](../aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md)两种方式。
-6.  TensorFlow框架算子调用。详细说明见[TensorFlow原生算子映射到CANN算子](#section6342138121512)和[TensorFlow自定义算子开发并映射到CANN算子](#section18276103563719)。完整样例请参考[LINK](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/01_tensorflow)。
+3. [算子入图（GE图）开发](../operator_graph_development/basic_development_flow.md)。算子入图场景下，需要提供shape推导等算子入图适配函数的实现。
+4. TensorFlow框架适配插件开发。详细说明见[适配插件开发](#section1820291291414)。
+5. 编译部署。通过CMake完成算子的编译部署，分为[算子包编译](../aclnn_operator_development/compilation_and_deployment/basic_process.md)和[算子动态库编译](../aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md)两种方式。
+6. TensorFlow框架算子调用。详细说明见[TensorFlow原生算子映射到CANN算子](#section6342138121512)和[TensorFlow自定义算子开发并映射到CANN算子](#section18276103563719)。完整样例请参考[LINK](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/01_tensorflow)。
 
 ## 适配插件开发<a name="section1820291291414"></a>
 
@@ -100,15 +100,15 @@ REGISTER_CUSTOM_OP("FlashAttentionScore")
     .ParseOpToGraphFn(AddOptionalPlaceholderForFA);
 ```
 
--   包含插件实现函数相关的头文件。
+- 包含插件实现函数相关的头文件。
 
     register.h存储在CANN软件安装后文件存储路径的“include/register/”目录下，包含该头文件，可使用算子注册相关类，调用算子注册相关的接口。
 
--   REGISTER\_CUSTOM\_OP：注册自定义算子，传入算子的_OpType_，需要与算子原型注册中的_OpType_保持一致。
-    -   FrameworkType：TENSORFLOW代表原始框架为TensorFlow。
-    -   OriginOpType：算子在原始框架中的类型。对于TensorFlow自定义算子，还需要完成[TensorFlow自定义算子的开发](#li312982016383)，这里的OriginOpType与REGISTER\_OP注册算子名相同，对于TensorFlow原生算子，即为原生算子名。
-    -   ParseParamsByOperatorFn：用来注册解析算子参数实现映射关系的回调函数，需要用户自定义实现回调函数ParseParamByOpFunc。原始TensorFlow算子中参数与CANN算子中参数一一对应时，可直接使用自动映射回调函数AutoMappingByOpFn自动实现映射。
-    -   ParseOpToGraphFn：当TensorFlow算子与CANN算子原型定义不一致（比如CANN算子原型定义中有可选输入，但TensorFlow原型定义中不支持可选输入，没有可选输入）的情况时，用来注册调整算子原型映射关系的回调函数。
+- REGISTER\_CUSTOM\_OP：注册自定义算子，传入算子的_OpType_，需要与算子原型注册中的_OpType_保持一致。
+  - FrameworkType：TENSORFLOW代表原始框架为TensorFlow。
+  - OriginOpType：算子在原始框架中的类型。对于TensorFlow自定义算子，还需要完成[TensorFlow自定义算子的开发](#li312982016383)，这里的OriginOpType与REGISTER\_OP注册算子名相同，对于TensorFlow原生算子，即为原生算子名。
+  - ParseParamsByOperatorFn：用来注册解析算子参数实现映射关系的回调函数，需要用户自定义实现回调函数ParseParamByOpFunc。原始TensorFlow算子中参数与CANN算子中参数一一对应时，可直接使用自动映射回调函数AutoMappingByOpFn自动实现映射。
+  - ParseOpToGraphFn：当TensorFlow算子与CANN算子原型定义不一致（比如CANN算子原型定义中有可选输入，但TensorFlow原型定义中不支持可选输入，没有可选输入）的情况时，用来注册调整算子原型映射关系的回调函数。
 
 ## TensorFlow原生算子映射到CANN算子<a name="section6342138121512"></a>
 
@@ -126,8 +126,8 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 
 完成算子工程的编译部署后，构造单算子的TensorFlow 1.15版本测试用例进行验证。
 
-1.  编写测试用例_“tf\_add_.py”。
-2.  导入python库。
+1. 编写测试用例_“tf\_add_.py”。
+2. 导入python库。
 
     ```python
     import logging            # Python标准库日志模块
@@ -136,7 +136,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
     import numpy as np    # 导入Python的数学基础库
     ```
 
-3.  通过config\(\)定义AI处理器和CPU上的运行参数。
+3. 通过config\(\)定义AI处理器和CPU上的运行参数。
 
     当“execute\_type“为“ai\_core“时，代表在AI处理器上运行单算子网络，最终会调用到Ascend C算子。
 
@@ -162,10 +162,10 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
         return session_config
     ```
 
-4.  单算子网络测试用例主函数。
+4. 单算子网络测试用例主函数。
 
-    -   算子输入请根据算子实际输入个数及shape进行构造。
-    -   算子输出的计算，请根据算子逻辑调用TensorFlow相关接口进行实现。
+   - 算子输入请根据算子实际输入个数及shape进行构造。
+   - 算子输出的计算，请根据算子逻辑调用TensorFlow相关接口进行实现。
 
     ```python
     #设置np.allclose比较函数的公差参数。
@@ -202,7 +202,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
         print('====================================')
     ```
 
-5.  运行单算子网络。
+5. 运行单算子网络。
 
     ```python
     if __name__ == "__main__":
@@ -211,7 +211,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 
 ## TensorFlow自定义算子开发并映射到CANN算子<a name="section18276103563719"></a>
 
-1.  适配插件代码开发。以自定义算子AddCustom为例，将该算子映射到TensorFlow自定义算子AddCustom上，需要先修改CANN AddCustom自定义算子工程目录framework/tf\_plugin下插件代码，完成算子名映射：
+1. 适配插件代码开发。以自定义算子AddCustom为例，将该算子映射到TensorFlow自定义算子AddCustom上，需要先修改CANN AddCustom自定义算子工程目录framework/tf\_plugin下插件代码，完成算子名映射：
 
     ```cpp
     REGISTER_CUSTOM_OP("AddCustom")
@@ -220,7 +220,7 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
       .ParseParamsByOperatorFn(AutoMappingByOpFn);
     ```
 
-2.  <a name="li312982016383"></a>TensorFlow自定义算子的开发。本节仅给出示例说明，详细内容请参考TensorFlow官方文档。
+2. <a name="li312982016383"></a>TensorFlow自定义算子的开发。本节仅给出示例说明，详细内容请参考TensorFlow官方文档。
 
     创建TensorFlow原型注册文件custom\_assign\_add\_custom.cc，内容如下：
 
@@ -261,110 +261,110 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
     g++ -std=c++14 -shared $SOURCE_FILES -o ${Path}/libcustom_ops.so -fPIC ${TF_CFLAGS[@]} ${TF_LFLAGS[@]} -O2   // 编译命令，产物为libcustom_ops.so，TensorFlow即可通过load_op_library加载该so为python模块，调用自定义算子
     ```
 
-3.  测试脚本中加载上一步骤编译好的动态库，实现自定义算子的调用。
-    -   TensorFlow 1.15.0调用代码示例
+3. 测试脚本中加载上一步骤编译好的动态库，实现自定义算子的调用。
+   - TensorFlow 1.15.0调用代码示例
 
-        ```python
-        import os
-        import tensorflow as tf
-        import numpy as np
-        from npu_bridge.npu_init import *
-        tf.enable_resource_variables()
-        #np.allclose比较函数的相对公差参数
-        atol = 0.001
-        #np.allclose比较函数的绝对公差参数
-        rtol = 0.001
-        def main(unused_argv):
-            custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # 加载so为python模块
-            shape_params = (8, 2048)
-            dtype_params = np.float16
-            x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
-            y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
-            x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-            y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-            tf_z = tf.math.add(x, y)                                           # 调用TensorFlow原生算子
-            ac_z = custom_op_lib.add_custom(x, y)                              # 调用AscendC AddCustom自定义算子；add_custom是将REGISTER_OP(AddCustom)中的AddCustom由大驼峰命名转为下划线格式
-            config = tf.ConfigProto()
-            custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
-            custom_op.name = "NpuOptimizer"   # 配置在AI处理器上运行单算子
-            config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
-            config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
+       ```python
+       import os
+       import tensorflow as tf
+       import numpy as np
+       from npu_bridge.npu_init import *
+       tf.enable_resource_variables()
+       #np.allclose比较函数的相对公差参数
+       atol = 0.001
+       #np.allclose比较函数的绝对公差参数
+       rtol = 0.001
+       def main(unused_argv):
+           custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # 加载so为python模块
+           shape_params = (8, 2048)
+           dtype_params = np.float16
+           x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
+           y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
+           x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
+           y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
+           tf_z = tf.math.add(x, y)                                           # 调用TensorFlow原生算子
+           ac_z = custom_op_lib.add_custom(x, y)                              # 调用AscendC AddCustom自定义算子；add_custom是将REGISTER_OP(AddCustom)中的AddCustom由大驼峰命名转为下划线格式
+           config = tf.ConfigProto()
+           custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
+           custom_op.name = "NpuOptimizer"   # 配置在AI处理器上运行单算子
+           config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
+           config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
             
-            with tf.Session(config=config) as sess:
-                sess.run(tf.global_variables_initializer())
-                tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
-            with tf.Session(config=config) as sess:
-                sess.run(tf.global_variables_initializer())
-                ascend_out = sess.run(ac_z, feed_dict={x: x_data, y: y_data})
-            np.array(tf_golden).astype(dtype_params)
-            np.array(ascend_out).astype(dtype_params)
-            print('====================================')
-            # 通过np.allclose比较AI处理器上运行的实际结果和使用TensorFlow原生算子运行的期望结果，其中atol和rtol为np.allclose比较函数的相对公差参数和绝对公差参数。
-            cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
-            print(cmp_result)
-            print('====================================')
-        if __name__ == "__main__":
-            tf.app.run()
-        ```
+           with tf.Session(config=config) as sess:
+               sess.run(tf.global_variables_initializer())
+               tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
+           with tf.Session(config=config) as sess:
+               sess.run(tf.global_variables_initializer())
+               ascend_out = sess.run(ac_z, feed_dict={x: x_data, y: y_data})
+           np.array(tf_golden).astype(dtype_params)
+           np.array(ascend_out).astype(dtype_params)
+           print('====================================')
+           # 通过np.allclose比较AI处理器上运行的实际结果和使用TensorFlow原生算子运行的期望结果，其中atol和rtol为np.allclose比较函数的相对公差参数和绝对公差参数。
+           cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
+           print(cmp_result)
+           print('====================================')
+       if __name__ == "__main__":
+           tf.app.run()
+       ```
 
-    -   TensorFlow 2.6.5调用代码
+   - TensorFlow 2.6.5调用代码
 
-        ```python
-        import os
-        import tensorflow as tf
-        import numpy as np
-        import npu_device
-        from npu_device.compat.v1.npu_init import *
-        npu_device.compat.enable_v1()
-        tf.compat.v1.enable_resource_variables()
-        #np.allclose比较函数的相对公差参数
-        atol = 0.001
-        #np.allclose比较函数的绝对公差参数
-        rtol = 0.001
-        def main(unused_argv):
-            custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # 加载so为python模块
+       ```python
+       import os
+       import tensorflow as tf
+       import numpy as np
+       import npu_device
+       from npu_device.compat.v1.npu_init import *
+       npu_device.compat.enable_v1()
+       tf.compat.v1.enable_resource_variables()
+       #np.allclose比较函数的相对公差参数
+       atol = 0.001
+       #np.allclose比较函数的绝对公差参数
+       rtol = 0.001
+       def main(unused_argv):
+           custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # 加载so为python模块
             
-            shape_params = (8, 2048)
-            dtype_params = np.float16
-            x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
-            y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
-            x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-            y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-            tf_z = tf.math.add(x, y)                                           # 调用TensorFlow原生算子
-            ac_z = custom_op_lib.add_custom(x, y)                              # 调用AscendC AddCustom自定义算子；add_custom是将REGISTER_OP(AddCustom)中的AddCustom由大驼峰命名转为下划线格式    
-            config = tf.compat.v1.ConfigProto()
-            custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
-            custom_op.name = "NpuOptimizer"
-            config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
-            config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
+           shape_params = (8, 2048)
+           dtype_params = np.float16
+           x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
+           y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
+           x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
+           y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
+           tf_z = tf.math.add(x, y)                                           # 调用TensorFlow原生算子
+           ac_z = custom_op_lib.add_custom(x, y)                              # 调用AscendC AddCustom自定义算子；add_custom是将REGISTER_OP(AddCustom)中的AddCustom由大驼峰命名转为下划线格式    
+           config = tf.compat.v1.ConfigProto()
+           custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
+           custom_op.name = "NpuOptimizer"
+           config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
+           config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
             
-            with tf.compat.v1.Session(config=config) as sess:
-                sess.run(tf.global_variables_initializer())
-                tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
-            with tf.compat.v1.Session(config=config) as sess:
-                sess.run(tf.global_variables_initializer())
-                ascend_out = sess.run(ac_z, feed_dict={x: x_data, y: y_data})
-            np.array(tf_golden).astype(dtype_params)
-            np.array(ascend_out).astype(dtype_params)
-            print('====================================')
-            # 通过np.allclose比较AI处理器上运行的实际结果和使用TensorFlow原生算子运行的期望结果，其中atol和rtol为np.allclose比较函数的相对公差参数和绝对公差参数。
-            cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
-            print(cmp_result)
-            print('====================================')
-        if __name__ == "__main__":
-            tf.app.run()
-        ```
+           with tf.compat.v1.Session(config=config) as sess:
+               sess.run(tf.global_variables_initializer())
+               tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
+           with tf.compat.v1.Session(config=config) as sess:
+               sess.run(tf.global_variables_initializer())
+               ascend_out = sess.run(ac_z, feed_dict={x: x_data, y: y_data})
+           np.array(tf_golden).astype(dtype_params)
+           np.array(ascend_out).astype(dtype_params)
+           print('====================================')
+           # 通过np.allclose比较AI处理器上运行的实际结果和使用TensorFlow原生算子运行的期望结果，其中atol和rtol为np.allclose比较函数的相对公差参数和绝对公差参数。
+           cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
+           print(cmp_result)
+           print('====================================')
+       if __name__ == "__main__":
+           tf.app.run()
+       ```
 
 ## 可选输入算子映射关系开发<a name="section41517302181"></a>
 
 TensorFlow的原型定义中不支持可选输入，对于包含可选输入的算子，其从TensorFlow到CANN的映射关系，不满足简单的一对一映射，需要在插件适配代码中，将输入转换为可选输入，调整原型的映射关系。下文以CANN算子库中的FlashAttentionScore算子为例，介绍针对此类算子的框架适配插件如何开发。
 
-1.  适配插件开发
+1. 适配插件开发
 
     和上文中介绍的简单的一对一映射不同，进行插件适配开发时，需要调用ParseOpToGraphFn注册回调函数，回调函数用于调整算子原型映射关系。此时：
 
-    -   通过ParseParamsByOperatorFn注册回调函数，回调函数中将TensorFlow原生算子映射到一个IR和TensorFlow一致的中间算子（调用AutoMappingByOpFn完成属性映射）。
-    -   通过ParseOpToGraphFn注册回调函数，调整算子原型映射关系，将中间算子最终映射到CANN算子库中的算子，这里映射到Graph图的概念是指一个算子构成的单算子图。
+   - 通过ParseParamsByOperatorFn注册回调函数，回调函数中将TensorFlow原生算子映射到一个IR和TensorFlow一致的中间算子（调用AutoMappingByOpFn完成属性映射）。
+   - 通过ParseOpToGraphFn注册回调函数，调整算子原型映射关系，将中间算子最终映射到CANN算子库中的算子，这里映射到Graph图的概念是指一个算子构成的单算子图。
 
     需要**注意**：在ParseParamsByOperatorFn的回调函数中，需要将TensorFlow算子名称设置到中间算子的original\_type属性中，用于后续ParseOpToGraphFn回调函数的触发。示例代码如下：
 
@@ -551,7 +551,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
     }  // namespace domi
     ```
 
-2.  在TensorFlow开源框架里注册FlashAttentionScore算子的原型定义，由于TensorFlow不支持可选输入，需要将其可选输入在TensorFlow原型中表示为动态输入，并通过属性来标记动态输入的个数，**这些可选输入需要放置在原型定义的最后**。示例代码（FlashAttentionScore.cc）如下：
+2. 在TensorFlow开源框架里注册FlashAttentionScore算子的原型定义，由于TensorFlow不支持可选输入，需要将其可选输入在TensorFlow原型中表示为动态输入，并通过属性来标记动态输入的个数，**这些可选输入需要放置在原型定义的最后**。示例代码（FlashAttentionScore.cc）如下：
 
     ```cpp
     #include <algorithm>
@@ -644,7 +644,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
     g++ -std=c++14 -shared $SOURCE_FILES -o ${Path}/libflashattention.so -fPIC ${TF_CFLAGS[@]} ${TF_LFLAGS[@]} -O2   // 编译命令，产物为libflashattention.so，${Path}为自定义的路径，后续TensorFlow可通过load_op_library加载该so为python模块，调用自定义算子
     ```
 
-3.  <a name="li17250141634510"></a>封装一个TensorFlow的算子调用接口，在此接口中处理可选输入。在该脚本需要加载上一步骤编译好的动态库。
+3. <a name="li17250141634510"></a>封装一个TensorFlow的算子调用接口，在此接口中处理可选输入。在该脚本需要加载上一步骤编译好的动态库。
 
     ```python
     from tensorflow.python.framework import ops
@@ -678,7 +678,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
         return output
     ```
 
-4.  测试脚本中实现自定义算子的调用。假设[上一步骤](#li17250141634510)中代码文件保存为ops.py，从ops中导入npu\_flash\_attention函数并使用。TensorFlow 2.6.5调用代码如下：
+4. 测试脚本中实现自定义算子的调用。假设[上一步骤](#li17250141634510)中代码文件保存为ops.py，从ops中导入npu\_flash\_attention函数并使用。TensorFlow 2.6.5调用代码如下：
 
     ```python
     import sys

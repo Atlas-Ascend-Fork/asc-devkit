@@ -20,18 +20,18 @@ tiling_data.totalLength: 0 tiling_data.tileNum: 0.
 
 核函数（Kernel）侧获取Tiling信息不正确的原因一般有以下两种：
 
--   host侧计算Tiling的逻辑不正确
--   核函数（Kernel）的参数未按照正确顺序填写
+- host侧计算Tiling的逻辑不正确
+- 核函数（Kernel）的参数未按照正确顺序填写
 
 ## 处理步骤<a name="section166318242419"></a>
 
-1.  参考如下示例，打印TilingData的数据，确认host侧序列化保存的TilingData是否正确。如果此时打印值有误，说明Tiling的计算逻辑可能不正确，需要进一步检查host侧Tiling实现代码，排查计算逻辑是否有误。
+1. 参考如下示例，打印TilingData的数据，确认host侧序列化保存的TilingData是否正确。如果此时打印值有误，说明Tiling的计算逻辑可能不正确，需要进一步检查host侧Tiling实现代码，排查计算逻辑是否有误。
 
     ```cpp
     std::cout<<*reinterpret_cast<uint32_t *>(context->GetRawTilingData()->GetData())<<std::endl; //按照实际数据类型打印TilingData第一个参数值，如需确认其他值，取值指针向后偏移即可
     ```
 
-2.  如果上一步骤中打印的TilingData正确，需要排查核函数（Kernel）的参数是否按照正确顺序填写。
+2. 如果上一步骤中打印的TilingData正确，需要排查核函数（Kernel）的参数是否按照正确顺序填写。
 
     核函数（Kernel）的入口参数需要按照“输入、输出、workspace、tiling”的顺序排布，样例如下所示。请检查是否调整过参数顺序导致和正确顺序不一致。
 

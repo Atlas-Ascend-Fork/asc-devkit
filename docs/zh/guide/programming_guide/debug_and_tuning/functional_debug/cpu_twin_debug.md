@@ -77,7 +77,7 @@ cpu表示开启CPU域编译，dav-后为NPU架构版本号，请根据实际情�
 
 可使用**gdb**单步调试算子计算精度。由于cpu调测已转为多进程调试，每个核都会拉起独立的子进程，故gdb需要转换成子进程调试的方式。针对耦合架构，每个AI Core会拉起1个子进程。针对分离架构，默认每个AI Core会拉起3个子进程，1个Cube，2个Vector。
 
--   调试单独一个子进程
+- 调试单独一个子进程
 
     启动gdb，示例中的add\_custom\_cpu为CPU域的算子可执行文件，参考[修改并执行一键式编译运行脚本](../../appendix/kernel_direct_call_from_sample.md#section188001652105215)，将一键式编译运行脚本中的run-mode设置成cpu，即可编译生成CPU域的算子可执行文件。
 
@@ -88,7 +88,7 @@ cpu表示开启CPU域编译，dav-后为NPU架构版本号，请根据实际情�
     (gdb) set follow-fork-mode child
     ```
 
--   调试多个子进程
+- 调试多个子进程
 
     如果涉及到核间同步，那么需要能同时调试多个子进程。
 

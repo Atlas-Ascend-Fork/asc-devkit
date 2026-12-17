@@ -3,10 +3,10 @@
 本节介绍\_\_NPU\_ARCH\_\_版本号为2201的硬件架构和其功能说明。对应的产品型号为：
 
 <!-- npu="A3" id1 -->
--   Atlas A3系列产品
+- Atlas A3系列产品
 <!-- end id1 -->
 <!-- npu="910b" id2 -->
--   Atlas A2系列产品
+- Atlas A2系列产品
 <!-- end id2 -->
 
 ## 硬件架构图<a name="section2189135013710"></a>
@@ -23,11 +23,11 @@
 
 **Vector计算单元**
 
--   Vector计算单元的数据来自于Unified Buffer（UB），要求32字节对齐。
+- Vector计算单元的数据来自于Unified Buffer（UB），要求32字节对齐。
 
 **Cube计算单元**
 
--   Cube计算单元可以访问的存储单元有L0A Buffer、L0B Buffer、L0C Buffer，其中L0A Buffer存储左矩阵，L0B Buffer存储右矩阵，L0C Buffer存储矩阵乘的结果和中间结果。
+- Cube计算单元可以访问的存储单元有L0A Buffer、L0B Buffer、L0C Buffer，其中L0A Buffer存储左矩阵，L0B Buffer存储右矩阵，L0C Buffer存储矩阵乘的结果和中间结果。
 
 ## 存储单元<a name="section6500173264510"></a>
 
@@ -67,16 +67,16 @@
 
 **各存储单元推荐使用的数据排布格式**
 
--   L0A Buffer、L0B Buffer和L0C Buffer推荐分别采用以下分形格式：
+- L0A Buffer、L0B Buffer和L0C Buffer推荐分别采用以下分形格式：
 
-    -   L0A Buffer：FRACTAL\_ZZ
-    -   L0B Buffer：FRACTAL\_ZN
-    -   L0C Buffer：FRACTAL\_NZ
+  - L0A Buffer：FRACTAL\_ZZ
+  - L0B Buffer：FRACTAL\_ZN
+  - L0C Buffer：FRACTAL\_NZ
 
     这些格式针对矩阵乘法等计算密集型任务进行优化，可显著提升计算效率。
 
--   L1 Buffer缓存推荐使用FRACTAL\_NZ格式。当L1 Buffer采用NZ格式时，数据搬运到L0A/L0B Buffer（需分别转换为ZZ和ZN格式）时，可降低格式转换开销。
--   UB对数据格式没有要求。
+- L1 Buffer缓存推荐使用FRACTAL\_NZ格式。当L1 Buffer采用NZ格式时，数据搬运到L0A/L0B Buffer（需分别转换为ZZ和ZN格式）时，可降低格式转换开销。
+- UB对数据格式没有要求。
 
 **解决存储单元的访问冲突，提升读写性能**
 
@@ -96,17 +96,17 @@
 
 Fixpipe是NPU将典型操作进行硬化的加速模块，位于AIC内部，配合Cube计算单元完成随路计算，主要功能如下：
 
--   量化反量化：包括S322FP16、S322S32、S322S4、S322S8、S322S16、FP322FP16、FP322BF16、FP322S8、FP322S4、FP322FP32。
--   Relu功能，包括ReLu、PReLu和Leaky ReLu等典型的激活函数。
--   数据格式转换，包括：
-    -   通过Channel merge、Channel split可以实现分形大小的转换，保证输出到L1 Buffer/GM的分形满足诉求。
-    -   NZ2ND数据格式转换。
+- 量化反量化：包括S322FP16、S322S32、S322S4、S322S8、S322S16、FP322FP16、FP322BF16、FP322S8、FP322S4、FP322FP32。
+- Relu功能，包括ReLu、PReLu和Leaky ReLu等典型的激活函数。
+- 数据格式转换，包括：
+  - 通过Channel merge、Channel split可以实现分形大小的转换，保证输出到L1 Buffer/GM的分形满足诉求。
+  - NZ2ND数据格式转换。
 
 <img src="../../../../figures/fixpipe.png" alt="" width="920px" height="394px">
 
 上图中，Channel merge支持S8、U8、S4和U4数据类型，而Channel split支持FP32数据类型。
 
--   Channel merge（S8和U8数据类型）
+- Channel merge（S8和U8数据类型）
 
     对于转换为S8或U8的目标数据类型，分形矩阵通过硬件从16x16转换为16x32，如果输出通道数N是16的偶数倍，则N方向上每2个相邻的16x16分形矩阵将合并为1个16x32分形矩阵。如果N是16的奇数倍，则将通道1到通道（N–16）合并，最后16个通道保持未合并。
 
@@ -114,7 +114,7 @@ Fixpipe是NPU将典型操作进行硬化的加速模块，位于AIC内部，配�
 
     ![](../../../../figures/fixpipe_i8_1.png)
 
--   Channel merge（S4和U4数据类型）
+- Channel merge（S4和U4数据类型）
 
     对于转换为S4或U4的目标数据类型，分形矩阵通过硬件从16x16转换为16x64，如果输出通道数N是64的倍数，则N方向上每4个相邻的16x16分形矩阵将合并为1个16x64分形矩阵。
 
@@ -124,7 +124,7 @@ Fixpipe是NPU将典型操作进行硬化的加速模块，位于AIC内部，配�
 
     ![](../../../../figures/fixpipe_i4_1.png)
 
--   FP32 Channel split：
+- FP32 Channel split：
 
     对于目标类型为FP32，分形矩阵可以通过硬件从16x16转换为16x8，如果开启Channel split，则每个16x16分形矩阵将被分裂为2个16x8分形矩阵。
 
@@ -147,19 +147,19 @@ Fixpipe是NPU将典型操作进行硬化的加速模块，位于AIC内部，配�
 
 ## 同步控制<a name="section41753664816"></a>
 
--   核内同步
+- 核内同步
 
     由于AI Core内部的执行单元（如MTE2搬运单元、Vector计算单元等）以异步并行的方式运行，在读写Local Memory（如UB）时可能存在数据依赖关系。为确保数据一致性及计算正确性，需通过同步控制协调操作时序。
 
     以MTE2从GM搬运数据至UB，进行Vector计算单元的Abs计算，再搬运回GM的流程为例，需满足以下同步条件：
 
-    1.  数据搬运与计算顺序
-        -   GM→UB搬运完成后再启动Vector单元的Abs计算（避免计算时未完成搬运导致的数据缺失）；
-        -   Vector计算完成后再执行UB→GM的数据搬运（确保结果数据已就绪）。
+  1. 数据搬运与计算顺序
+     - GM→UB搬运完成后再启动Vector单元的Abs计算（避免计算时未完成搬运导致的数据缺失）；
+     - Vector计算完成后再执行UB→GM的数据搬运（确保结果数据已就绪）。
 
-    2.  循环搬运计算场景的同步规则
-        -   前序计算完成后再启动新搬运：上一次计算未完成时，不得触发新数据搬运（防止UB中旧数据被覆盖）；
-        -   前序数据搬出完成后再启动新计算：上一次数据未完全从UB搬出时，不得触发新计算任务（避免目标内存区域的覆盖冲突）。
+  2. 循环搬运计算场景的同步规则
+     - 前序计算完成后再启动新搬运：上一次计算未完成时，不得触发新数据搬运（防止UB中旧数据被覆盖）；
+     - 前序数据搬出完成后再启动新计算：上一次数据未完全从UB搬出时，不得触发新计算任务（避免目标内存区域的覆盖冲突）。
 
     同步控制流程如下图所示：
 
@@ -169,24 +169,24 @@ Fixpipe是NPU将典型操作进行硬化的加速模块，位于AIC内部，配�
 
     需要注意以下几点：
 
-    -   建议通过[AllocEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/AllocEventID.md)或者[FetchEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/FetchEventID.md)接口获取EventID，以确保其合法性和有效性。
-    -   EventID的数量有限，使用后应立即调用ReleaseEventID释放资源，避免EventID耗尽，影响系统正常运行。
-    -   SetFlag和WaitFlag必须成对使用，且SetFlag和WaitFlag的参数必须完全一致（包括模板参数和事件ID）。如果不匹配，可能导致当前核的计算异常，或影响下一个核的算子执行，引发timeout问题。
+  - 建议通过[AllocEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/AllocEventID.md)或者[FetchEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/FetchEventID.md)接口获取EventID，以确保其合法性和有效性。
+  - EventID的数量有限，使用后应立即调用ReleaseEventID释放资源，避免EventID耗尽，影响系统正常运行。
+  - SetFlag和WaitFlag必须成对使用，且SetFlag和WaitFlag的参数必须完全一致（包括模板参数和事件ID）。如果不匹配，可能导致当前核的计算异常，或影响下一个核的算子执行，引发timeout问题。
 
-        例如，`SetFlag<HardEvent::S_MTE3>(1)`和`SetFlag<HardEvent::MTE3_MTE1>(1)`设置的不是同一个EventID，因为其模板参数不同。只有当模板参数和事件ID完全一致时，才表示同一个EventID。
+      例如，`SetFlag<HardEvent::S_MTE3>(1)`和`SetFlag<HardEvent::MTE3_MTE1>(1)`设置的不是同一个EventID，因为其模板参数不同。只有当模板参数和事件ID完全一致时，才表示同一个EventID。
 
-    -   不允许连续设置同一个EventID，因为这可能导致事件状态混乱或未被正确处理。
-    -   不建议手动插入TEventID，不能手动插入6和7的TEventID，因为它们可能被系统预留或用于特殊用途。
+  - 不允许连续设置同一个EventID，因为这可能导致事件状态混乱或未被正确处理。
+  - 不建议手动插入TEventID，不能手动插入6和7的TEventID，因为它们可能被系统预留或用于特殊用途。
 
--   核间同步
+- 核间同步
 
     当不同核之间操作同一块全局内存时，可能存在读后写、写后读以及写后写等数据依赖问题，需要进行核间同步控制。
 
     核间同步控制分为以下几种模式，如下图所示：
 
-    -   模式0：AI Core核间的同步控制。对于AIC场景，同步所有的AIC核，直到所有的AIC核都执行到CrossCoreSetFlag时，CrossCoreWaitFlag后续的指令才会执行；对于AIV场景，同步所有的AIV核，直到所有的AIV核都执行到CrossCoreSetFlag时，CrossCoreWaitFlag后续的指令才会执行。
-    -   模式1：AI Core内部，AIV核之间的同步控制。如果两个AIV核都运行了CrossCoreSetFlag，CrossCoreWaitFlag后续的指令才会执行。
-    -   模式2：AI Core内部，AIC与AIV之间的同步控制。在AIC核执行CrossCoreSetFlag之后，两个AIV上CrossCoreWaitFlag后续的指令才会继续执行；两个AIV都执行CrossCoreSetFlag后，AIC上CrossCoreWaitFlag后续的指令才能执行。
+  - 模式0：AI Core核间的同步控制。对于AIC场景，同步所有的AIC核，直到所有的AIC核都执行到CrossCoreSetFlag时，CrossCoreWaitFlag后续的指令才会执行；对于AIV场景，同步所有的AIV核，直到所有的AIV核都执行到CrossCoreSetFlag时，CrossCoreWaitFlag后续的指令才会执行。
+  - 模式1：AI Core内部，AIV核之间的同步控制。如果两个AIV核都运行了CrossCoreSetFlag，CrossCoreWaitFlag后续的指令才会执行。
+  - 模式2：AI Core内部，AIC与AIV之间的同步控制。在AIC核执行CrossCoreSetFlag之后，两个AIV上CrossCoreWaitFlag后续的指令才会继续执行；两个AIV都执行CrossCoreSetFlag后，AIC上CrossCoreWaitFlag后续的指令才能执行。
 
     ![](../../../../figures/aicore.png)
 
@@ -198,27 +198,27 @@ Fixpipe是NPU将典型操作进行硬化的加速模块，位于AIC内部，配�
 
     需要注意以下几点：
 
-    -   **成对使用与一致性要求**
+  - **成对使用与一致性要求**
 
-        CrossCoreSetFlag和CrossCoreWaitFlag必须成对使用，否则可能导致算子超时问题。两个接口的参数一致性要求如下：
+      CrossCoreSetFlag和CrossCoreWaitFlag必须成对使用，否则可能导致算子超时问题。两个接口的参数一致性要求如下：
 
-        - modeId：本架构版本的硬件指令不使用CrossCoreWaitFlag的modeId，但建议显式配置与CrossCoreSetFlag相同的modeId，以便确认两个接口的同步模式匹配。
-        - pipe：CrossCoreWaitFlag的pipe不生效，无需与CrossCoreSetFlag的pipe保持一致。
-        - flagId：CrossCoreSetFlag与CrossCoreWaitFlag必须使用相同的flagId。
+    - modeId：本架构版本的硬件指令不使用CrossCoreWaitFlag的modeId，但建议显式配置与CrossCoreSetFlag相同的modeId，以便确认两个接口的同步模式匹配。
+    - pipe：CrossCoreWaitFlag的pipe不生效，无需与CrossCoreSetFlag的pipe保持一致。
+    - flagId：CrossCoreSetFlag与CrossCoreWaitFlag必须使用相同的flagId。
 
-    -   **避免连续设置**
+  - **避免连续设置**
 
-        不允许连续设置同一个flagId，以防止计数器状态混乱。
+      不允许连续设置同一个flagId，以防止计数器状态混乱。
 
-    -   **与其它接口的flagId冲突**
+  - **与其它接口的flagId冲突**
 
-        部分接口内部实现中使用了CrossCoreSetFlag和CrossCoreWaitFlag，会占用一部分flagId，开发者同时使用这些接口与CrossCoreSetFlag/CrossCoreWaitFlag时，需注意避免flagId使用冲突，各接口flagId占用的完整说明（含各NPU架构版本的差异）参考[核间同步flagId占用说明](../../../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/key_features.md#inter_core_sync_flagid_usage)。
+      部分接口内部实现中使用了CrossCoreSetFlag和CrossCoreWaitFlag，会占用一部分flagId，开发者同时使用这些接口与CrossCoreSetFlag/CrossCoreWaitFlag时，需注意避免flagId使用冲突，各接口flagId占用的完整说明（含各NPU架构版本的差异）参考[核间同步flagId占用说明](../../../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/key_features.md#inter_core_sync_flagid_usage)。
 
-    -   **计数器限制**
+  - **计数器限制**
 
-        同一flagId的计数器最多可以设置15次。
+      同一flagId的计数器最多可以设置15次。
 
-    -   **默认值**<a id="cross_core_wait_flag_default_values"></a>
+  - **默认值**<a id="cross_core_wait_flag_default_values"></a>
 
-        - modeId：默认值为0。建议显式配置与CrossCoreSetFlag相同的modeId。
-        - pipe：默认值为PIPE\_S。CrossCoreWaitFlag接口提供pipe模板参数，但本架构版本的硬件指令不区分等待的流水，因此pipe取值不影响实际执行效果，CrossCoreWaitFlag会阻塞全部流水的后续指令。
+    - modeId：默认值为0。建议显式配置与CrossCoreSetFlag相同的modeId。
+    - pipe：默认值为PIPE\_S。CrossCoreWaitFlag接口提供pipe模板参数，但本架构版本的硬件指令不区分等待的流水，因此pipe取值不影响实际执行效果，CrossCoreWaitFlag会阻塞全部流水的后续指令。

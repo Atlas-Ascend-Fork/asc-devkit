@@ -2,17 +2,17 @@
 
 通过PyTorch框架进行模型的训练、推理时，会调用很多算子进行计算。开发者开发的自定义算子如果需要集成部署到PyTorch框架，有如下几种方式：
 
--   核函数（Kernel）直调：通过适配torch.library或Pybind注册自定义算子，可以实现PyTorch框架调用算子核函数（Kernel）程序。
--   单算子API调用：该模式下的适配插件开发流程和具体样例请参见[基于OpPlugin算子适配开发](https://gitcode.com/Ascend/pytorch/blob/master/docs/zh/developer_notes/custom_operator_adaptation/opplugin_operator_adaptation/adaptation_overview_opplugin.md)。
--   图模式调用：自定义算子在Pytorch图模式下的适配开发指导请参见[自定义算子入图](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/custom_op_graph/overview.md)。
+- 核函数（Kernel）直调：通过适配torch.library或Pybind注册自定义算子，可以实现PyTorch框架调用算子核函数（Kernel）程序。
+- 单算子API调用：该模式下的适配插件开发流程和具体样例请参见[基于OpPlugin算子适配开发](https://gitcode.com/Ascend/pytorch/blob/master/docs/zh/developer_notes/custom_operator_adaptation/opplugin_operator_adaptation/adaptation_overview_opplugin.md)。
+- 图模式调用：自定义算子在Pytorch图模式下的适配开发指导请参见[自定义算子入图](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/custom_op_graph/overview.md)。
 
 **图1**  Pytorch框架部署方式<a name="fig1969201074516"></a>  
 ![](../../../figures/pytorch_deploy.png "Pytorch框架部署方式")
 
 **本节主要提供通过torch.library与Pybind注册自定义算子并实现PyTorch框架调用算子核函数（Kernel）程序的指导。**
 
--   torch.library是用于扩展PyTorch核心算子库的API集合。它允许开发者创建新的算子、并为其提供自定义实现。
--   Pybind是一个开源的C++和Python之间的桥接工具，它旨在使C++代码能够无缝地集成到Python环境中。
+- torch.library是用于扩展PyTorch核心算子库的API集合。它允许开发者创建新的算子、并为其提供自定义实现。
+- Pybind是一个开源的C++和Python之间的桥接工具，它旨在使C++代码能够无缝地集成到Python环境中。
 
 Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。但其生成的算子无法被PyTorch的算子系统识别，不具备schema定义与图追踪能力，因此不支持torch.compile优化。相比之下，torch.library提供了与PyTorch核心算子系统深度集成的机制，支持算子注册、schema定义和图追踪能力，是支持torch.compile的必要条件。开发者可根据需求选择对应方式。
 
@@ -20,13 +20,13 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
 
 下面代码以Add自定义算子add\_custom为例，介绍通过torch.library如何调用算子核函数（Kernel）程序，文档中仅介绍核心步骤，完整样例请参考[torch.library样例](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/00_pytorch/torch_library)。
 
-1.  环境准备。
+1. 环境准备。
 
     除了按照[环境准备](../../../getting_started/environment_setup.md)进行CANN软件包的安装，还需要安装以下依赖：
 
     [TorchNPU安装](https://www.hiascend.com/developer/software/ai-frameworks/pytorch/download)
 
-2.  实现NPU上的自定义算子。
+2. 实现NPU上的自定义算子。
 
     包括算子核函数（Kernel）实现，并使用<<<\>\>\>接口调用算子核函数（Kernel）完成指定的运算。样例中的[c10\_npu::getCurrentNPUStream](https://gitcode.com/Ascend/op-plugin/blob/master/docs/zh/custom_APIs/cpp/%EF%BC%88beta%EF%BC%89c10_npu-getCurrentNPUStream.md)接口用于获取当前npu流，返回值类型NPUStream。
 
@@ -53,7 +53,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
     } // namespace ascendc_ops
     ```
 
-3.  自定义算子的注册。
+3. 自定义算子的注册。
 
     PyTorch提供TORCH\_LIBRARY宏作为自定义算子注册的核心接口，用于创建并初始化自定义算子库，注册后在Python侧可以通过torch.ops.namespace.op\_name方式进行调用。TORCH\_LIBRARY\_IMPL用于将算子逻辑绑定到特定的DispatchKey（PyTorch设备调度标识），针对NPU设备，需要将算子实现注册到PrivateUse1这一专属的DispatchKey上。
 
@@ -71,8 +71,8 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
     }
     ```
 
-4.  编译生成算子动态库。
-5.  使用Python测试脚本进行测试。
+4. 编译生成算子动态库。
+5. 使用Python测试脚本进行测试。
 
     在add\_custom\_test.py中，首先通过torch.ops.load\_library加载生成的自定义算子库，调用注册的ascendc\_add函数，并通过对比NPU输出与CPU标准加法结果来验证自定义算子的数值正确性。
 
@@ -80,19 +80,19 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
 
 下面代码以add\_custom算子为例，介绍通过Pybind方式实现Pytorch脚本中调用自定义算子的流程。文档中仅介绍核心步骤，完整样例请参考[Pybind样例](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/00_pytorch/pybind)。
 
-1.  环境准备。
+1. 环境准备。
 
     除了按照[环境准备](../../../getting_started/environment_setup.md)进行CANN软件包的安装，还需要安装以下依赖：
 
-    - [TorchNPU安装](https://www.hiascend.com/developer/software/ai-frameworks/pytorch/download)
+   - [TorchNPU安装](https://www.hiascend.com/developer/software/ai-frameworks/pytorch/download)
 
-    -   安装pybind11
+   - 安装pybind11
 
-        ```bash
-        pip3 install pybind11 expecttest
-        ```
+       ```bash
+       pip3 install pybind11 expecttest
+       ```
 
-2.  实现NPU上的自定义算子。
+2. 实现NPU上的自定义算子。
 
     包括算子核函数（Kernel）实现，并使用<<<\>\>\>接口调用算子核函数（Kernel）完成指定的运算。样例中的[c10\_npu::getCurrentNPUStream](https://gitcode.com/Ascend/op-plugin/blob/master/docs/zh/custom_APIs/cpp/%EF%BC%88beta%EF%BC%89c10_npu-getCurrentNPUStream.md)接口用于获取当前npu流，返回值类型NPUStream。
 
@@ -127,7 +127,7 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
     } // namespace ascendc_ops
     ```
 
-3.  定义Pybind模块，将C++函数封装成Python函数。PYBIND11\_MODULE是Pybind11库中的一个宏，用于定义一个Python模块。它接受两个参数，第一个参数是封装后的模块名，第二个参数是一个Pybind11模块对象，用于定义模块中的函数、类、常量等。通过调用m.def\(\)方法，可以将上一步骤中函数ascendc\_ops::ascendc\_add转成Python函数ascendc\_add，使其可以在Python代码中被调用。
+3. 定义Pybind模块，将C++函数封装成Python函数。PYBIND11\_MODULE是Pybind11库中的一个宏，用于定义一个Python模块。它接受两个参数，第一个参数是封装后的模块名，第二个参数是一个Pybind11模块对象，用于定义模块中的函数、类、常量等。通过调用m.def\(\)方法，可以将上一步骤中函数ascendc\_ops::ascendc\_add转成Python函数ascendc\_add，使其可以在Python代码中被调用。
 
     ```cpp
     PYBIND11_MODULE(ascendc_ops, m)// 模块名ascendc_ops，模块对象m
@@ -137,5 +137,5 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
     }
     ```
 
-4.  编译生成算子动态库。
-5.  在Python调用脚本中，使用torch接口生成随机输入数据并分配内存，通过导入封装的自定义模块ascendc\_ops，调用自定义模块ascendc\_ops中的ascendc\_add函数，从而在NPU上执行算子。
+4. 编译生成算子动态库。
+5. 在Python调用脚本中，使用torch接口生成随机输入数据并分配内存，通过导入封装的自定义模块ascendc\_ops，调用自定义模块ascendc\_ops中的ascendc\_add函数，从而在NPU上执行算子。

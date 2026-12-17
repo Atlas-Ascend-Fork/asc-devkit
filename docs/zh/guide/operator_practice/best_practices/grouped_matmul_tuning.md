@@ -96,9 +96,9 @@ for i in range(g):
 
 主要介绍以下优化方法：
 
--   对于Vector计算占比较高（Vector Bound）的场景，将AI Core中的AIC核和AIV核启动比例设置为1:2；
--   优化CV并行流水，减少Cube和Vector计算间的空闲等待时间；
--   优化Vector计算流水，提高Vector并行计算速度。
+- 对于Vector计算占比较高（Vector Bound）的场景，将AI Core中的AIC核和AIV核启动比例设置为1:2；
+- 优化CV并行流水，减少Cube和Vector计算间的空闲等待时间；
+- 优化Vector计算流水，提高Vector并行计算速度。
 
 ## 获取性能数据<a name="section4647105095111"></a>
 
@@ -106,8 +106,8 @@ for i in range(g):
 
 通过msOpProf算子调优工具获取算子性能数据：
 
--   获取真实环境执行的性能数据（指令的cycle占比数据ArithmeticUtilization.csv），包含各个流水的占比情况；
--   获取仿真性能数据（指令流水图），包含各个流水的占用区间，可观察流水间依赖情况，从而优化并行效率。
+- 获取真实环境执行的性能数据（指令的cycle占比数据ArithmeticUtilization.csv），包含各个流水的占比情况；
+- 获取仿真性能数据（指令流水图），包含各个流水的占用区间，可观察流水间依赖情况，从而优化并行效率。
 
 ## 分析主要瓶颈点<a name="section371410542511"></a>
 
@@ -123,18 +123,18 @@ for i in range(g):
 
 结合上述两种数据（真实数据和仿真数据）进行性能分析：
 
--   Vector计算bound，当前为减少核启动开销设置为1:1；
--   实际优化过程中，对上述问题进行优化、Vector计算占比下降后，Cube和Vector计算各自都有间隙，相互之间都有等待耗时；
+- Vector计算bound，当前为减少核启动开销设置为1:1；
+- 实际优化过程中，对上述问题进行优化、Vector计算占比下降后，Cube和Vector计算各自都有间隙，相互之间都有等待耗时；
 
     ![](../../figures/image_0000002110163600.png)
 
--   Vector计算没有开启double buffer，计算和数据搬运部分没有并行。
+- Vector计算没有开启double buffer，计算和数据搬运部分没有并行。
 
     ![](../../figures/image_0000002145980193.png)
 
 ## 设计优化方案<a name="section7611135813517"></a>
 
--   将AI Core中的AIC核和AIV核启动比例设置为1:2。每次AIC输出的数据，由两个AIV并行计算对应的反量化和激活函数；在Vector侧代码的循环里，AIV0和AIV1交替进行计算（前提条件，循环次数不为1）。代码示例如下：
+- 将AI Core中的AIC核和AIV核启动比例设置为1:2。每次AIC输出的数据，由两个AIV并行计算对应的反量化和激活函数；在Vector侧代码的循环里，AIV0和AIV1交替进行计算（前提条件，循环次数不为1）。代码示例如下：
 
     ```cpp
     uint32_t vecCount = 0;
@@ -171,7 +171,7 @@ for i in range(g):
     }
     ```
 
--   AIC和AIV启动比例设置为1:2后，出现Cube和Vector计算各自都有间隙、相互之间都有等待耗时的情况。分析原因是Vector和Cube计算存在使用一份workspace进行数据传递的场景，通过4份workspace的方案进行优化：host按4倍baseM \* baseN申请workspace，Cube侧代码在计算前可以跳过前4轮的等待。
+- AIC和AIV启动比例设置为1:2后，出现Cube和Vector计算各自都有间隙、相互之间都有等待耗时的情况。分析原因是Vector和Cube计算存在使用一份workspace进行数据传递的场景，通过4份workspace的方案进行优化：host按4倍baseM \* baseN申请workspace，Cube侧代码在计算前可以跳过前4轮的等待。
 
     ```cpp
     if ASCEND_IS_AIC {
@@ -196,7 +196,7 @@ for i in range(g):
     cubeCount++;
     ```
 
--   Vector计算开启double buffer，InitBuffer指定分配内存块个数为2。
+- Vector计算开启double buffer，InitBuffer指定分配内存块个数为2。
 
     ```cpp
     pipe->InitBuffer(scaleInQueue, 2, tiling->mmTilingData.baseN * sizeof(DTYPE_SCALE));
@@ -207,11 +207,11 @@ for i in range(g):
 
 ## 验证优化方案性能收益<a name="section8934151165215"></a>
 
--   将AI Core中的AIC和AIV启动比例设置为1:2后，执行总耗时从218.1us下降为154.2us。指令流水图显示Cube计算间等待变小。
+- 将AI Core中的AIC和AIV启动比例设置为1:2后，执行总耗时从218.1us下降为154.2us。指令流水图显示Cube计算间等待变小。
 
     ![](../../figures/image_0000002085555866.png)
 
--   如上图所示，Vector计算已经不处于bound状态，但Cube和Vector计算都有间隙，未被充分利用（上述两个箭头的位置）。分析原因如下：
+- 如上图所示，Vector计算已经不处于bound状态，但Cube和Vector计算都有间隙，未被充分利用（上述两个箭头的位置）。分析原因如下：
 
     Vector计算在等Cube计算输出的数据，Cube侧需要等Vector计算完释放workspace以存放下一轮的计算结果，当前为了让Cube、Vector计算流水并行，workspace使用了两份空间：
 
@@ -227,12 +227,12 @@ for i in range(g):
 
     ![](../../figures/image_0000002085558494.png)
 
--   Vector计算开启double buffer，优化后执行总耗时从131.8us下降为128.1us。
+- Vector计算开启double buffer，优化后执行总耗时从131.8us下降为128.1us。
 
     ![](../../figures/image_0000002121330009.png)
 
 ## 总结<a name="section15200958526"></a>
 
--   在Vector计算为主要瓶颈点时，将AI Core中的AIC核和AIV核启动比例设置为1:2；
--   Cube、Vector计算时间接近，且两者都有因相互等待导致的间隙时，采用4份workspace优化；
--   观察数据搬运是否与计算相互掩盖，多轮计算没有数据依赖，且buffer够大时，开启double buffer，增加并行效率。
+- 在Vector计算为主要瓶颈点时，将AI Core中的AIC核和AIV核启动比例设置为1:2；
+- Cube、Vector计算时间接近，且两者都有因相互等待导致的间隙时，采用4份workspace优化；
+- 观察数据搬运是否与计算相互掩盖，多轮计算没有数据依赖，且buffer够大时，开启double buffer，增加并行效率。

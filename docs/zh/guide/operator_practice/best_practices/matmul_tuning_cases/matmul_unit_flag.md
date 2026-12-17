@@ -4,14 +4,14 @@
 
 本案例呈现了在矩阵乘算子场景中，使用Matmul高阶API进行矩阵乘法计算，开启UnitFlag功能对算子性能的提升效果。UnitFlag功能为AIC核中MMAD计算指令和FIXPIPE数据搬运指令提供了基于内存访问的细粒度同步，使计算与搬运流水并行。开启UnitFlag功能的方式为将MatmulConfig中的enUnitFlag参数设置为true。enUnitFlag参数的详细介绍请参考[MatmulConfig](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md)。
 
--   开启UnitFlag的适用场景
+- 开启UnitFlag的适用场景
 
     算子的MMAD流水和FIXPIPE流水之间串行执行，FIXPIPE等待MMAD计算完成才搬出结果，这个指令同步等待的时间在算子整体执行耗时中占比较高。这种场景可以开启UnitFlag功能，以获得MMAD和FIXPIPE流水并行的性能收益。如果算子原本的MMAD、FIXPIPE流水可以被其他流水掩盖（比如MTE2 Bound），这时开启UnitFlag功能总体收益很小。
 
--   开启UnitFlag的约束条件
-    -   UnitFlag功能仅支持Norm、IBShare、MDL三个模板。
-    -   开启UnitFlag功能时，不支持算子内同时存在L0C Buffer（CO1）搬出到Global Memory和L1 Buffer（A1）搬出到Global Memory的两种流水。
-    -   开启UnitFlag功能时，若同时开启[L0C累加](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md)功能，不支持多次[Iterate](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md)计算、一次[GetTensorC](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md)输出。
+- 开启UnitFlag的约束条件
+  - UnitFlag功能仅支持Norm、IBShare、MDL三个模板。
+  - 开启UnitFlag功能时，不支持算子内同时存在L0C Buffer（CO1）搬出到Global Memory和L1 Buffer（A1）搬出到Global Memory的两种流水。
+  - 开启UnitFlag功能时，若同时开启[L0C累加](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md)功能，不支持多次[Iterate](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md)计算、一次[GetTensorC](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md)输出。
 
 本案例的算子规格如下：
 
@@ -52,13 +52,13 @@
 
 算子的Tiling参数如下：
 
--   原始shape：M=128, N=30720, K=64。
--   单核shape：按20个AIC核进行切分，singleCoreM=128，singleCoreN=1536，singleCoreK=64。
+- 原始shape：M=128, N=30720, K=64。
+- 单核shape：按20个AIC核进行切分，singleCoreM=128，singleCoreN=1536，singleCoreK=64。
 
     对于B矩阵，沿着N轴进行切分，切分成20份singleCoreN，单核上处理K \* SingleCoreN大小的数据。对于A矩阵，M轴不进行切分即singleCoreM=M，单核上处理singleCoreM \* K大小的数据。总共20个核参与计算。
 
--   基本块shape：baseM=128，baseN=256，baseK=64。
--   L1相关Tiling参数：stepM=1，stepN=1，stepKa=4，stepKb=4，depthA1=8，depthB1=8。
+- 基本块shape：baseM=128，baseN=256，baseK=64。
+- L1相关Tiling参数：stepM=1，stepN=1，stepKa=4，stepKb=4，depthA1=8，depthB1=8。
 
 ## 获取性能数据<a name="section851404010469"></a>
 
@@ -66,11 +66,11 @@
 
 ## 分析主要瓶颈点<a name="section221431704714"></a>
 
--   优化前的流水图如下。如下图中红框所示，每一轮MMAD计算流水和FIXPIPE数据搬出流水之间都是串行执行的，完成MMAD计算后才开始FIXPIPE数据搬出，考虑实现MMAD与FIXPIPE之间流水并行来优化算子性能。
+- 优化前的流水图如下。如下图中红框所示，每一轮MMAD计算流水和FIXPIPE数据搬出流水之间都是串行执行的，完成MMAD计算后才开始FIXPIPE数据搬出，考虑实现MMAD与FIXPIPE之间流水并行来优化算子性能。
 
     ![](../../../figures/image_0000002413944550.png)
 
--   优化前的Profiling数据如下，从C列的aic\_time数据可以看出，多个核中最大算子执行耗时为37.39us。
+- 优化前的Profiling数据如下，从C列的aic\_time数据可以看出，多个核中最大算子执行耗时为37.39us。
 
     ![](../../../figures/image_0000002414101622.png)
 
@@ -88,7 +88,7 @@
 
 Matmul API开启UnitFlag功能的完整样例请参考[开启UnitFlag功能和MDL模板的Matmul样例](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_unitflag)。开启UnitFlag功能的主要步骤如下：
 
-1.  自定义MatmulConfig模板参数，将其中的enUnitFlag参数设置为true，开启UnitFlag功能。
+1. 自定义MatmulConfig模板参数，将其中的enUnitFlag参数设置为true，开启UnitFlag功能。
 
     ```cpp
     __aicore__ inline constexpr MatmulConfig GetCustomMDLCFG()
@@ -100,7 +100,7 @@ Matmul API开启UnitFlag功能的完整样例请参考[开启UnitFlag功能和MD
     constexpr static MatmulConfig CUSTOM_CFG_MDL = GetCustomMDLCFG();
     ```
 
-2.  基于自定义的MatmulConfig模板参数，创建Matmul对象。
+2. 基于自定义的MatmulConfig模板参数，创建Matmul对象。
 
     ```cpp
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, AType>;
@@ -112,11 +112,11 @@ Matmul API开启UnitFlag功能的完整样例请参考[开启UnitFlag功能和MD
 
 ## 验证优化方案性能收益<a name="section19022397498"></a>
 
--   优化后的流水图如下，MMAD计算流水和FIXPIPE数据搬出流水之间实现了流水并行。
+- 优化后的流水图如下，MMAD计算流水和FIXPIPE数据搬出流水之间实现了流水并行。
 
     ![](../../../figures/image_0000002413945226.png)
 
--   优化后的Profiling数据如下，从C列的aic\_time数据可以看出，多个核中最大算子执行耗时为34.66us，较优化前的37.39us有约7.3%的性能提升。
+- 优化后的Profiling数据如下，从C列的aic\_time数据可以看出，多个核中最大算子执行耗时为34.66us，较优化前的37.39us有约7.3%的性能提升。
 
     ![](../../../figures/image_0000002447501485.png)
 
