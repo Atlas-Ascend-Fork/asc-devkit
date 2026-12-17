@@ -8,7 +8,7 @@ Ascend C提供不同位宽的浮点数据类型。浮点相关数据类型如下
 
 | 位宽 | 数据类型 |
 | --- | --- |
-| b8 | fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t。 |
+| b8 | fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、hifloat4x2_t（hif4x2_t）。 |
 | b16 | half、bfloat16_t。 |
 | b32 | float。 |
 
@@ -18,6 +18,7 @@ Ascend C提供不同位宽的浮点数据类型。浮点相关数据类型如下
 
 | 数据类型简写 | 对应数据类型 |
 | --- | --- |
+| HiF4 | hifloat4x2_t（hif4x2_t） |
 | HiF8 | hifloat8_t |
 | FP8_E4M3 | fp8_e4m3fn_t |
 | FP8_E5M2 | fp8_e5m2_t |
@@ -47,6 +48,7 @@ Ascend C中各浮点数据类型的比特分布、表达范围及特殊值支持
 | fp4x2_e2m1_t | 1 | 2 | 1 | [$-6$, $6$] |
 | fp4x2_e1m2_t | 1 | 1 | 2 | [$-7 * 2^{-2}$, $7 * 2^{-2}$] |
 | hifloat8_t | 1 | 由点域D决定 | 由点域D决定 | 由点域D决定 |
+| hifloat4x2_t（hif4x2_t） | 1 | 1 | 2 | [$-7 * 2^{-2}$, $7 * 2^{-2}$] |
 
 **表4** 各浮点数据类型的特殊值支持
 
@@ -61,6 +63,7 @@ Ascend C中各浮点数据类型的比特分布、表达范围及特殊值支持
 | fp4x2_e2m1_t | 支持（指数字段全0） | 不支持 | 不支持 |
 | fp4x2_e1m2_t | 支持（指数字段全0） | 不支持 | 不支持 |
 | hifloat8_t | 支持 | 不支持 | 不支持 |
+| hifloat4x2_t（hif4x2_t） | 支持（指数与尾数字段全0）| 不支持 | 不支持 |
 
 > [!NOTE]说明  
 > fp8_e4m3fn_t的"FN"表示finite：该格式没有inf，超出±448的值饱和处理；NaN仅有sNaN一种编码（尾数=0b111，指数全1）。  
@@ -222,111 +225,9 @@ fp4x2_e1m2_t的每个元素由1位符号位、1位指数位、2位尾数位组�
 
 ### 应用场景
 
-FP8/FP4主要与量化/反量化（Quantize/AntiQuantize）类接口配合使用：支持从half、bfloat16_t、float类型量化到fp8_e5m2_t、fp8_e4m3fn_t、hifloat8_t、int8_t等类型，以及相应的反量化。FP8与FP4还可作为MX格式的私有元素，与fp8_e8m0_t共享缩放因子组合使用，参见本节"MX缩放计算"部分。矩阵计算（Mmad）同样支持fp4x2_e2m1_t、fp4x2_e1m2_t、fp8_e4m3fn_t、fp8_e5m2_t作为输入。具体接口请参见[数据类型转换](../../../api/SIMT-API/math_functions/data_type_conversion/overview.md)与[量化API](../../../api/SIMD-API/adv_api/quantization/quantization.md)。
+FP8/FP4主要与量化/反量化（Quantize/AntiQuantize）类接口配合使用：支持从half、bfloat16_t、float类型量化到fp8_e5m2_t、fp8_e4m3fn_t、hifloat8_t、int8_t等类型，以及相应的反量化。FP8与FP4还可作为MX格式的私有元素，与fp8_e8m0_t共享缩放因子组合使用，参见[MX数据格式与缩放计算](#mx数据格式与缩放计算)。矩阵计算（Mmad）同样支持fp4x2_e2m1_t、fp4x2_e1m2_t、fp8_e4m3fn_t、fp8_e5m2_t作为输入。具体接口请参见[数据类型转换](../../../api/SIMT-API/math_functions/data_type_conversion/overview.md)与[量化API](../../../api/SIMD-API/adv_api/quantization/quantization.md)。
 
-### MX缩放计算（Microscaling Matmul）
-
-#### MX数据格式（Microscaling）
-
-现有浮点数格式或数值范围不足，或精度不高；若同时满足数值范围和精度的要求，则内存占用过大，数据存储与传输成本高。为此，业内提出了微缩放（Microscaling，MX）格式：以块为单位编码数据，在保持低位宽的同时通过共享缩放因子灵活表示不同范围的数据，使8位及以下位宽的数据也能支撑稳健的AI训练和推理精度。
-
-MX的核心思想：
-
-- 张量切分固定大小Block（块），每块共用一个独立缩放因子；
-- 块内元素用极低比特浮点（4bit/8bit）存储；
-- 缩放因子用E8M0（纯指数8bit，仅代表2的幂次），硬件乘算极快。
-
-MX格式的数据由三部分构成：
-
-- 共享缩放因子X，位宽为w bits：块级缩放比例因子，决定数据块中所有元素的动态范围；
-- 私有元素P<sub>i</sub>，位宽为d bits：数据块中的每个低位宽数据元素，所有k个元素Pi有相同的位宽和数据类型，并且共享一个缩放因子X，经X调整后共同表示高精度的浮点数或整数；
-- 块大小k：组成一个数据块的低比特数据的数量。
-
-每个包含k个元素的块使用（w + k\*d）位编码，元素的数据类型和缩放因子可以独立选择。
-
-**图9** MX格式组成示意图
-
-![](../../figures/mx_format.png "MX格式组成示意图")
-
-Ascend C支持的MX数据类型如下，块大小k固定为32，共享缩放因子固定为fp8_e8m0_t：
-
-**表11** MxMatmul支持的MX数据类型
-
-| 数据类型 | 私有元素数据类型 | 私有元素位宽（d） | 块大小（k） | 共享缩放因子数据类型 | 共享缩放因子位宽（w） |
-| --- | --- | --- | --- | --- | --- |
-| MXFP8 | fp8_e5m2_t | 8 | 32 | fp8_e8m0_t | 8 |
-| MXFP8 | fp8_e4m3fn_t | 8 | 32 | fp8_e8m0_t | 8 |
-| MXFP4 | fp4x2_e1m2_t | 4 | 32 | fp8_e8m0_t | 8 |
-| MXFP4 | fp4x2_e2m1_t | 4 | 32 | fp8_e8m0_t | 8 |
-
-以MXFP8为例，每个元素平均占用（8 + 8/32）= 8.25位；MXFP4每元素仅（4 + 8/32）= 4.25位，相比half（16位）可节省一半以上的存储与搬运开销。MXFP8/MXFP4不是独立的数据类型，而是"低位宽私有元素 + fp8_e8m0_t共享缩放因子"的组合，各底层类型参见本节各FP8/FP4数据类型小节。
-
-将长度为k的原始数据向量V转换为MX格式{X, [P<sub>i</sub>]}遵循OCP MX规范定义的算法，分两步：
-
-1. 计算缩放因子X。记amax为块内绝对值最大值、$2^{E_{max}}$为私有元素类型能表示的最大2的幂，则：
-
-   $$X = 2^{\lfloor \log_2 amax \rfloor - E_{max}}$$
-
-   其中$\lfloor \log_2 amax \rfloor$为amax的整数指数，即不大于amax的最大2的幂的次数。e8m0的编码为"指数+127"。
-
-2. 计算私有元素P<sub>i</sub>：将$V_i / X$量化到私有元素类型，超出最大规格数时钳位到最大规格值并保留符号，舍入采用roundTiesToEven（就近舍入到偶数）。
-
-各私有元素类型对应的最大规格数与最大2的幂如下：
-
-**表12** 各私有元素类型对应的最大规格数与最大2的幂
-
-| 私有元素类型 | 最大规格数 | 最大2的幂（$2^{E_{max}}$） |
-| --- | --- | --- |
-| fp8_e4m3fn_t | 448 | $2^8$ = 256 |
-| fp8_e5m2_t | 57344 | $2^{15}$ = 32768 |
-| fp4x2_e2m1_t | 6 | $2^2$ = 4 |
-| fp4x2_e1m2_t | $7 \times 2^{-2}$ = 1.75 | $2^0$ = 1 |
-
-以amax = 120000、私有元素为fp8_e4m3fn_t为例：$\lfloor \log_2 120000 \rfloor = 16$，$X = 2^{16-8} = 2^8 = 256$；amax除以X得468.75，超出fp8_e4m3fn_t最大规格数448，钳位为448。对应地，缩放因子X编码为fp8_e8m0_t时，8位编码值为8 + 127 = 135（0x87）。此时块内最大元素有约4.4%的表示误差，其余元素均满精度表示。当块内数值整体较小时（如amax = 100），$X = 2^{6-8} = 2^{-2} < 1$，缩放因子将整块数值放大至私有元素类型精度最密集的区间，小数值块同样可保持精度。
-
-#### MX缩放计算（MxMatmul）
-
-MxMatmul（全称Microscaling Matmul）为带有量化系数的矩阵乘法：左矩阵和右矩阵均有对应的量化系数矩阵，计算公式为：
-
-C = (scaleA ⊗ A) \* (scaleB ⊗ B) + Bias
-
-其中"⊗"表示广播乘法，左/右矩阵与左/右量化系数矩阵做逐元素乘积时，K方向上每32个元素共享一个量化因子。各操作数的形状为：
-
-- A为左矩阵，形状为[M, K]；scaleA为左量化系数矩阵，形状为[M, K/32]；
-- B为右矩阵，形状为[K, N]；scaleB为右量化系数矩阵，形状为[K/32, N]；
-- C为目的操作数，形状为[M, N]；
-- Bias为矩阵乘偏置，形状为[1, N]，对结果矩阵的每一行进行偏置。
-
-**图10** MxMatmul矩阵乘示意图
-
-![](../../figures/mx_matmul.png "MxMatmul矩阵乘示意图")
-
-MxMatmul支持的输入输出类型组合如下（仅Ascend 950PR&950DT系列产品支持）：
-
-**表13** MxMatmul支持的量化场景
-
-| A矩阵 | B矩阵 | ScaleA/ScaleB矩阵 | Bias矩阵 | C矩阵 |
-| --- | --- | --- | --- | --- |
-| fp4x2_e1m2_t | fp4x2_e1m2_t/fp4x2_e2m1_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
-| fp4x2_e2m1_t | fp4x2_e2m1_t/fp4x2_e1m2_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
-| fp8_e4m3fn_t | fp8_e4m3fn_t/fp8_e5m2_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
-| fp8_e5m2_t | fp8_e4m3fn_t/fp8_e5m2_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
-
-#### MX配置方式
-
-MX缩放计算的接口分为三类：
-
-- 基础API：[MmadMx](../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadMx.md)执行MX矩阵乘加计算；数据搬运使用[LoadData（2D MX搬运）](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_MX.md)，左右矩阵以512字节分形为单位搬入L0A/L0B Buffer，量化系数矩阵以32字节分形为单位搬入专用的L0A_MX/L0B_MX Buffer（各4KB）。
-- C API：[asc_mmad_mx](../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md)执行MX矩阵乘加，[asc_copy_l12l0a_mx](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md)、[asc_copy_l12l0b_mx](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md)完成数据搬运。
-- Matmul高阶API：Host侧Tiling通过[SetMadType](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetMadType.md)配置`MatrixMadType::MXMODE`开启MxMatmul场景，通过[SetScaleAType](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetScaleAType.md)、[SetScaleBType](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetScaleBType.md)设置量化系数矩阵的类型信息；Kernel侧通过MatmulTypeWithScale定义A、scaleA、B、scaleB的类型，并以MatmulWithScalePolicy策略创建Matmul对象，通过[SetTensorScaleA](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorScaleA.md)、[SetTensorScaleB](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorScaleB.md)设置量化系数矩阵。
-
-矩阵计算前，需通过量化接口将half、bfloat16_t、float等类型量化为MX格式的私有元素；计算完成后，可通过反量化接口还原。[Quantize](../../../api/SIMD-API/adv_api/quantization/Quantize.md)与[AntiQuantize](../../../api/SIMD-API/adv_api/quantization/AntiQuantize.md)支持这些类型与fp8_e5m2_t、fp8_e4m3fn_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、int8_t等低位宽类型的互转。
-
-MX矩阵搬运与计算为Ascend 950PR&950DT系列产品新增能力。完整的使用流程与代码示例请参见[MxMatmul场景](../../operator_practice/simd_operator_impl/matrix_advanced_api/feature_scenarios/mx_matmul_scenario.md)与[mmad_mx样例](https://gitcode.com/cann/asc-devkit/blob/master/examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/mmad_mx)。
-
-MX缩放计算仅适用于SIMD编程范式：MxMatmul为矩阵计算特性，相关接口均为SIMD API；SIMT编程范式不提供矩阵计算能力。SIMD与SIMT混合编程场景下，需在SIMD侧完成MX的配置与计算。
-
-## hifloat数据格式
+## HiFloat浮点数格式
 
 ### hifloat8_t
 
@@ -334,13 +235,13 @@ hifloat8\_t类型相对其他类型增加了指数位宽控制字段D，用于�
 
 hifloat8_t根据点域D的不同取值，有不同的编码方式。符号、指数和尾数分别缩写成'S'、'E'和'M'，其bit位分布如下：
 
-**图11** S、E、M在不同点域D值下的bit位分布
+**图9** S、E、M在不同点域D值下的bit位分布
 
 ![](../../../api/figures/sem_bit_distribution.png "S-E-M在不同点域D值下的bit位分布")
 
 各点域取值下的位宽分配与实际取值计算公式如下表所示：
 
-**表14** hifloat8_t类型取值范围
+**表11** hifloat8_t类型取值范围
 
 | 符号位宽 | 指数位宽控制字段位宽 | 指数位宽 | 尾数位宽 | 指数位宽控制字段取值 | 符号取值范围（$S_v$） | 指数取值范围（$E_v$） | 尾数取值范围（$M_v$） | 实际取值计算公式 |
 | -------- | -------------------- | -------- | -------- | -------------------- | ----------------------------- | ----------------------------- | ----------------------------- | ---------------- |
@@ -353,7 +254,7 @@ hifloat8_t根据点域D的不同取值，有不同的编码方式。符号、指
 
 hifloat8_t特殊值bit位表示如下：
 
-**表15** hifloat8_t特殊值bit位表示
+**表12** hifloat8_t特殊值bit位表示
 
 | 特殊值 | S | D | E | M |
 | --- | --- | --- | --- | --- |
@@ -367,7 +268,7 @@ hifloat8_t数据类型计算公式如下：
 - **符号位$S_v$**：s_bit_val表示符号位数值，为1表示负数，为0表示非负数，$S_v = (-1)^{s\_bit\_val}$。
 - **指数位$E_v$**：由Es、Em组成。Es表示指数的符号，Em表示指数的数值。不同D域值下Es、Em的bit大小如下表所示：
 
-    **表16** 不同D域值，Es、Em bit大小不同
+    **表13** 不同D域值，Es、Em bit大小不同
 
     | D值 | Es 值范围 | Em值范围 |
     | ---- | --------- | --------- |
@@ -402,23 +303,209 @@ hifloat8_t数据类型计算公式如下：
 
 下图示例中，其符号位占用1位，指数位占用2位，尾数位占用3位，D字段为2比特b01，$S_v=1$，$E_v=3$，$M_v = 2^{-1} + 2^{-2}$，根据实际取值计算公式$S_v \times 2^{E_v} \times (1 + M_v)$计算得到的结果为14。下标v表示各部分的具体数值。
 
-**图12** hifloat8_t数据类型二进制示意图，值为14
+**图10** hifloat8_t数据类型二进制示意图，值为14
 
 ![](../../../api/figures/hifloat8_binary.png)
 
-### HF32
+### hifloat4x2_t（hif4x2_t）
+
+hifloat4x2_t（hif4x2_t）与fp4x2_e1m2_t采用相同的二进制编码。详细请参考[fp4x2_e1m2_t](#fp4x2_e1m2_t)。
+
+hifloat4x2_t主要用作MX格式的私有元素。MX量化时，hifloat4x2_t与fp4x2_e1m2_t采用不同的共享缩放因子计算规则，具体请参见[MX量化原理](#mx量化原理)。
+
+## MX数据格式与缩放计算
+
+现有浮点数格式或数值范围不足，或精度不高；若同时满足数值范围和精度的要求，则内存占用过大，数据存储与传输成本高。为此，业内提出了微缩放（Microscaling，MX）格式：以块为单位编码数据，在保持低位宽的同时通过共享缩放因子灵活表示不同范围的数据，使8位及以下位宽的数据也能支撑稳健的AI训练和推理精度。支持如下产品：
+<!-- npu="960" id1 -->
+- Ascend 960DT
+<!-- end id1 -->
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id2 -->
+
+### MX数据格式
+
+MX将张量划分为固定大小的块。块内元素采用4位或8位浮点数存储，共享一组缩放信息。每个块由以下三项描述。
+
+- 共享缩放信息，位宽为w位，用于确定块内各元素的实际缩放因子。
+- 私有元素P<sub>i</sub>，即块内的低位宽数据元素。同一块内的私有元素具有相同的数据类型，每个元素占d位。
+- 块大小k，即每个块包含的私有元素个数。
+
+每个块共占用$w + k \times d$位，平均每个元素占用$d + w/k$位。
+
+**图11** MX格式组成示意图
+
+![](../../figures/mx_format.png "MX格式组成示意图")
+
+### MX支持的数据类型
+
+下表列出了MXFP8、MXFP4和MXHiF4的私有元素类型、块大小及共享缩放信息的类型。不同产品支持的数据类型如下：
+
+<!-- npu="960" id3 -->
+- Ascend 960DT：MXFP8、MXFP4、MXHiF4
+<!-- end id3 -->
+<!-- npu="950" id4 -->
+- Ascend 950PR&950DT系列产品：MXFP8、MXFP4
+<!-- end id4 -->
+
+**表14** MxMatmul支持的MX数据类型
+
+| 数据类型 | 私有元素数据类型 | 私有元素位宽（d） | 块大小（k） | 共享缩放信息类型 | 共享缩放信息位宽（w） |
+| --- | --- | --- | --- | --- | --- |
+| MXFP8 | fp8_e5m2_t | 8 | 32 | fp8_e8m0_t | 8 |
+| MXFP8 | fp8_e4m3fn_t | 8 | 32 | fp8_e8m0_t | 8 |
+| MXFP4 | fp4x2_e1m2_t | 4 | 32 | fp8_e8m0_t | 8 |
+| MXFP4 | fp4x2_e2m1_t | 4 | 32 | fp8_e8m0_t | 8 |
+| MXHiF4 | hifloat4x2_t（hif4x2_t） | 4 | 64 | hif4_scale | 32 |
+
+MXFP8和MXFP4使用fp8_e8m0_t存储共享缩放信息，平均每个元素分别占用$8 + 8/32 = 8.25$位和$4 + 8/32 = 4.25$位。MXHiF4使用hif4_scale存储共享缩放信息，平均每个元素占用$4 + 32/64 = 4.5$位。与half（16位）相比，三种格式分别节省约48.44%、73.44%和71.88%的存储空间。
+
+各私有元素类型的编码规则请参见[FP8与FP4浮点数格式](#fp8与fp4浮点数格式)和[HiFloat浮点数格式](#hifloat浮点数格式)。
+
+### MX量化原理
+
+将长度为k的原始数据向量V转换为MX格式时，先计算块级共享缩放信息，再根据每个元素对应的实际缩放因子进行量化。MXFP8和MXFP4的块内元素共用同一个缩放因子。MXHiF4按层级共享缩放信息，同一块内不同元素的实际缩放因子可能不同。
+
+#### FP8与FP4的缩放因子计算
+
+对于FP8和FP4私有元素，按照OCP MX规范计算共享缩放因子X。对于非全零数据块，记amax为块内绝对值最大值、$2^{E_{max}}$为私有元素类型能表示的最大2的幂，则：
+
+$$
+X = 2^{\lfloor \log_2 amax \rfloor - E_{max}}
+$$
+
+其中$\lfloor \log_2 amax \rfloor$为amax的整数指数，即不大于amax的最大2的幂的次数。e8m0的编码为"指数+127"。
+
+各私有元素类型对应的最大规格数与最大2的幂如下：
+
+**表15** 各私有元素类型对应的最大规格数与最大2的幂
+
+| 私有元素类型 | 最大规格数 | 最大2的幂（$2^{E_{max}}$） |
+| --- | --- | --- |
+| fp8_e4m3fn_t | 448 | $2^8$ = 256 |
+| fp8_e5m2_t | 57344 | $2^{15}$ = 32768 |
+| fp4x2_e2m1_t | 6 | $2^2$ = 4 |
+| fp4x2_e1m2_t | $7 \times 2^{-2}$ = 1.75 | $2^0$ = 1 |
+
+以amax = 120000、私有元素为fp8_e4m3fn_t为例：$\lfloor \log_2 120000 \rfloor = 16$，$X = 2^{16-8} = 2^8 = 256$；amax除以X得468.75，超出fp8_e4m3fn_t最大规格数448，钳位为448。对应地，缩放因子X编码为fp8_e8m0_t时，8位编码值为8 + 127 = 135（0x87）。此时块内最大元素有约4.4%的表示误差。当块内数值整体较小时（如amax = 100），$X = 2^{6-8} = 2^{-2} < 1$，缩放因子将整块数值放大至私有元素类型精度最密集的区间，小数值块同样可保持精度。
+
+#### HiF4的缩放因子计算
+
+MXHiF4中，每64个元素共享一个32位的hif4_scale。表各字段的位宽和共享范围如下：
+
+**表16** hif4_scale的字段组成与共享范围
+
+| 字段 | 符号 | 单个字段位宽（位） | 字段数量 | 每个字段对应的连续元素个数 | 总位宽（位） |
+| --- | --- | --- | --- | --- | --- |
+| E6M2 | $E_a$ | 8 | 1 | 64 | 8 |
+| E1_8 | $E_{b,i}$ | 1 | 8 | 8 | 8 |
+| E1_16 | $E_{c,j}$ | 1 | 16 | 4 | 16 |
+
+块内元素从0开始编号。对于索引为$n$的元素（$0 \leq n < 64$），其实际缩放因子$X_n$由以下公式计算。
+
+$$
+X_n = E_a \times 2^{E_{b,i} + E_{c,j}}
+$$
+
+其中，$i = \lfloor n/8 \rfloor$，取值范围为0～7，$j = \lfloor n/4 \rfloor$，取值范围为0～15。
+
+#### 私有元素量化
+
+计算出共享缩放因子X后，FP8、FP4和HiF4采用相同的量化规则。将$V_i / X$量化到私有元素类型，得到P<sub>i</sub>。若结果超出最大规格数，则钳位到最大规格值并保留符号。舍入采用roundTiesToEven（就近舍入到偶数）。
+
+### MX缩放计算（MxMatmul）
+
+MxMatmul（全称Microscaling Matmul）为带有量化系数的矩阵乘法：左矩阵和右矩阵均有对应的量化系数矩阵，计算公式为：
+
+C = (scaleA ⊗ A) \* (scaleB ⊗ B) + Bias
+
+其中“⊗”表示沿K方向将量化系数矩阵中的共享缩放信息展开为各元素的实际缩放因子，再与对应的矩阵元素逐元素相乘。每k个连续元素对应一组共享缩放信息。MXFP8和MXFP4的块大小k为32，MXHiF4的块大小k为64。
+
+当K为k的整数倍时，各操作数的逻辑形状如下。
+
+- A为左矩阵，形状为[M, K]，scaleA为左量化系数矩阵，形状为[M, K/k]。
+- B为右矩阵，形状为[K, N]，scaleB为右量化系数矩阵，形状为[K/k, N]。
+- C为目的操作数，形状为[M, N]。
+- Bias为矩阵乘偏置，形状为[1, N]，对结果矩阵的每一行进行偏置。
+
+**图12** MxMatmul矩阵乘示意图（以MXFP8和MXFP4为例）
+
+![](../../figures/mx_matmul.png "MxMatmul矩阵乘示意图")
+
+<!-- npu="950" id5 -->
+Ascend 950PR&950DT系列产品MxMatmul支持的输入输出类型组合如下：
+
+**表17** Ascend 950PR&950DT系列产品MxMatmul支持的量化场景
+
+| A矩阵 | B矩阵 | ScaleA/ScaleB矩阵 | Bias矩阵 | C矩阵 |
+| --- | --- | --- | --- | --- |
+| fp4x2_e1m2_t | fp4x2_e1m2_t/fp4x2_e2m1_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
+| fp4x2_e2m1_t | fp4x2_e2m1_t/fp4x2_e1m2_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
+| fp8_e4m3fn_t | fp8_e4m3fn_t/fp8_e5m2_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
+| fp8_e5m2_t | fp8_e4m3fn_t/fp8_e5m2_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
+
+<!-- end id5 -->
+<!-- npu="960" id6 -->
+Ascend 960DT产品MxMatmul支持的输入输出类型组合如下：
+
+**表18** Ascend 960DT产品MxMatmul支持的量化场景
+
+| A矩阵 | B矩阵 | ScaleA/ScaleB矩阵 | Bias矩阵 | C矩阵 |
+| --- | --- | --- | --- | --- |
+| fp8_e4m3fn_t | hifloat4x2_t（hif4x2_t）| fp8_e8m0_t/hif4_scale | float | float |
+| hifloat4x2_t（hif4x2_t）| hifloat4x2_t（hif4x2_t）| hif4_scale | float | float |
+| half | hifloat4x2_t （hif4x2_t）| -/hif4_scale | float | float |
+| bfloat16_t | hifloat4x2_t （hif4x2_t）| -/hif4_scale | float | float |
+| fp4x2_e1m2_t | fp4x2_e1m2_t/fp4x2_e2m1_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
+| fp4x2_e2m1_t | fp4x2_e2m1_t/fp4x2_e1m2_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
+| fp8_e4m3fn_t | fp8_e4m3fn_t/fp8_e5m2_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
+| fp8_e5m2_t | fp8_e4m3fn_t/fp8_e5m2_t | fp8_e8m0_t | float/half/bfloat16_t | float/half/bfloat16_t |
+<!-- end id6 -->
+
+### MX配置方式
+
+MX缩放计算的接口分为三类：
+
+- 基础API：[MmadMx](../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadMx.md)执行MX矩阵乘加计算；数据搬运使用[LoadData（2D MX搬运）](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_MX.md)，左右矩阵以512字节分形为单位搬入L0A/L0B Buffer，量化系数矩阵以32字节分形为单位搬入专用的L0A_MX/L0B_MX Buffer（各4KB）。
+- C API：[asc_mmad_mx](../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md)执行MX矩阵乘加，[asc_copy_l12l0a_mx](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md)、[asc_copy_l12l0b_mx](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md)完成数据搬运。
+- Matmul高阶API：Host侧Tiling通过[SetMadType](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetMadType.md)配置`MatrixMadType::MXMODE`开启MxMatmul场景，通过[SetScaleAType](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetScaleAType.md)、[SetScaleBType](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetScaleBType.md)设置量化系数矩阵的类型信息；Kernel侧通过MatmulTypeWithScale定义A、scaleA、B、scaleB的类型，并以MatmulWithScalePolicy策略创建Matmul对象，通过[SetTensorScaleA](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorScaleA.md)、[SetTensorScaleB](../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorScaleB.md)设置量化系数矩阵。
+
+矩阵计算前，FP8/FP4需通过量化接口将half、bfloat16_t、float等类型量化为MX格式的私有元素；计算完成后，可通过反量化接口还原。[Quantize](../../../api/SIMD-API/adv_api/quantization/Quantize.md)与[AntiQuantize](../../../api/SIMD-API/adv_api/quantization/AntiQuantize.md)支持这些类型与fp8_e5m2_t、fp8_e4m3fn_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、int8_t等低位宽类型的互转。
+
+完整的使用流程与代码示例请参见[MxMatmul场景](../../operator_practice/simd_operator_impl/matrix_advanced_api/feature_scenarios/mx_matmul_scenario.md)与[mmad_mx样例](../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/mmad_mx)。
+
+MX缩放计算仅适用于SIMD编程范式：MxMatmul为矩阵计算特性，相关接口均为SIMD API；SIMT编程范式不提供矩阵计算能力。SIMD与SIMT混合编程场景下，需在SIMD侧完成MX的配置与计算。
+
+## HF32数据格式与计算模式
+
+### HF32数据格式
 
 HF32（half-fp32）是面向Cube（矩阵计算）的高性能float32数据格式，在fp32的32bit位宽内以更短的尾数换取更高的矩阵计算性能。它不是独立的用户数据类型：没有对应的C++类型名，fp32数据在参与矩阵计算前被舍入为HF32格式，中间计算使用HF32，最终运算结果仍以fp32格式输出，以保证后续处理的兼容性。
 
-HF32与float32的差异仅在尾数位宽度：Atlas A3系列与Atlas A2系列产品的HF32格式见下图；Ascend 950PR&950DT系列产品的HF32格式尾数位为10位。
+<!-- npu="960,A3,910b" id7 -->
+对于下列产品，HF32格式见下图：
+<!-- npu="960" id8 -->
+- Ascend 960DT
+<!-- end id8 -->
+<!-- npu="A3" id9 -->
+- Atlas A3系列产品
+<!-- end id9 -->
+<!-- npu="910b" id10 -->
+- Atlas A2系列产品
+<!-- end id10 -->
 
 **图13** HF32数值精度示意图
 
 ![](../../../api/figures/mmad_hf32.png "HF32数值精度示意图")
+<!-- end id7 -->
+
+<!-- npu="950" id11 -->
+对于Ascend 950PR&950DT系列产品，HF32格式尾数位为10位，格式见下图：
 
 **图14** Ascend 950PR&950DT系列产品HF32数值精度示意图
 
 ![](../../../api/figures/mmad_hf32_950.png "Ascend 950PR&950DT系列产品HF32数值精度示意图")
+<!-- end id11 -->
 
 ### HF计算模式
 
