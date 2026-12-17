@@ -215,7 +215,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t ELEMENT_COUNT = 67;
 constexpr uint32_t PACKED_BYTES = 64;
 constexpr uint32_t REPEAT_TIMES = 2;
@@ -230,8 +229,8 @@ constexpr uint8_t SENTINEL = 0xa5;
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint32_t);
-__simd_vf__ inline void pack_quarter_vf(__ubuf__ uint8_t* output,
-                                        __ubuf__ uint32_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void pack_quarter_vf(
+    __ubuf__ uint8_t* output, __ubuf__ uint32_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_int32_t src_i32;
     vector_uint32_t src_u32;
@@ -243,17 +242,15 @@ __simd_vf__ inline void pack_quarter_vf(__ubuf__ uint8_t* output,
         asc_loadalign(src_u32, input + i * PACKED_BYTES);
         asc_loadalign(src_f32, reinterpret_cast<__ubuf__ float*>(input) + i * PACKED_BYTES);
         vector_bool tail_mask = asc_update_mask_b32(remaining_length);
-        asc_storealign_pack_quarter(reinterpret_cast<__ubuf__ int32_t*>(
-            output + i * STEP_BYTES), src_i32, tail_mask);
-        asc_storealign_pack_quarter(reinterpret_cast<__ubuf__ uint32_t*>(
-            output + SECTION_BYTES + i * STEP_BYTES), src_u32, tail_mask);
-        asc_storealign_pack_quarter(reinterpret_cast<__ubuf__ float*>(
-            output + 2 * SECTION_BYTES + i * STEP_BYTES), src_f32, tail_mask);
+        asc_storealign_pack_quarter(reinterpret_cast<__ubuf__ int32_t*>(output + i * STEP_BYTES), src_i32, tail_mask);
+        asc_storealign_pack_quarter(
+            reinterpret_cast<__ubuf__ uint32_t*>(output + SECTION_BYTES + i * STEP_BYTES), src_u32, tail_mask);
+        asc_storealign_pack_quarter(
+            reinterpret_cast<__ubuf__ float*>(output + 2 * SECTION_BYTES + i * STEP_BYTES), src_f32, tail_mask);
     }
 }
 
-__global__ __vector__ void asc_storealign_pack_quarter_kernel(
-    __gm__ uint8_t* output, __gm__ uint32_t* input)
+__global__ __vector__ void asc_storealign_pack_quarter_kernel(__gm__ uint8_t* output, __gm__ uint32_t* input)
 {
     asc_init();
     __ubuf__ uint8_t output_local[OUTPUT_BYTES];
@@ -281,7 +278,8 @@ int main()
     std::vector<uint32_t> input(PADDED_ELEMENT_COUNT, 0);
     std::vector<uint8_t> output(OUTPUT_BYTES, SENTINEL);
     std::vector<uint8_t> expected(OUTPUT_BYTES, SENTINEL);
-    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) input[i] = 0x5a000000u | i;
+    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i)
+        input[i] = 0x5a000000u | i;
     // 保留剩余有效元素数，供更新掩码处理尾块。
     uint32_t remaining_length = ELEMENT_COUNT;
     for (uint32_t repeat = 0; repeat < REPEAT_TIMES; ++repeat) {
@@ -308,8 +306,8 @@ int main()
     aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = output == expected;
-    std::cout << (passed ? "[Success] asc_storealign_pack_quarter passed."
-                         : "[Failed] asc_storealign_pack_quarter output mismatch.")
+    std::cout << (passed ? "[Success] asc_storealign_pack_quarter passed." :
+                           "[Failed] asc_storealign_pack_quarter output mismatch.")
               << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);

@@ -120,8 +120,7 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint32_t M = 16, K = 32, N = 16;
 
-__global__ __cube__ void asc_set_mmad_direction_m_kernel(
-    __gm__ int8_t* a, __gm__ int8_t* b, __gm__ int32_t* output)
+__global__ __cube__ void asc_set_mmad_direction_m_kernel(__gm__ int8_t* a, __gm__ int8_t* b, __gm__ int32_t* output)
 {
     asc_init();
     __cbuf__ int8_t a_l1[M * K], b_l1[K * N];
@@ -129,16 +128,15 @@ __global__ __cube__ void asc_set_mmad_direction_m_kernel(
     __cb__ int8_t b_l0[K * N];
     __cc__ int32_t c_l0[M * N];
     asc_set_gm2l1_nz_para(1, 1, 32, 0);
-    asc_copy_gm2l1_nd2nz(
-        a_l1, a, K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
+    asc_copy_gm2l1_nd2nz(a_l1, a, K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
     asc_set_gm2l1_nz_para(1, 1, 32, 0);
-    asc_copy_gm2l1_nd2nz(
-        b_l1, b, N, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, K, N, 0, false);
+    asc_copy_gm2l1_nd2nz(b_l1, b, N, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, K, N, 0, false);
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_copy_l12l0a(a_l0, a_l1, 0, 0, 1, 1, 1, 1);
-    asc_copy_l12l0b_trans(b_l0, b_l1, static_cast<uint16_t>(0), static_cast<uint8_t>(1),
-        static_cast<uint16_t>(2), static_cast<uint16_t>(1), static_cast<uint16_t>(0), static_cast<uint16_t>(0));
+    asc_copy_l12l0b_trans(
+        b_l0, b_l1, static_cast<uint16_t>(0), static_cast<uint8_t>(1), static_cast<uint16_t>(2),
+        static_cast<uint16_t>(1), static_cast<uint16_t>(0), static_cast<uint16_t>(0));
     asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_set_mmad_direction_m();
@@ -146,16 +144,17 @@ __global__ __cube__ void asc_set_mmad_direction_m_kernel(
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_set_l0c_copy_nz_para(1, 0, 0);
-    asc_copy_l0c2gm(output, c_l0, N, M, N, M,
-        asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE, asc_quant_mode::NoQuant,
-        asc_relu_pre_mode::NONE, false, true, false, false);
+    asc_copy_l0c2gm(
+        output, c_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
     asc_sync();
 }
 
 void print_row(const char* label, const std::vector<int32_t>& data)
 {
     std::cout << label << ':';
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << data[i];
+    for (uint32_t i = 0; i < 8; ++i)
+        std::cout << ' ' << data[i];
     std::cout << " ..." << std::endl;
 }
 } // namespace
@@ -164,12 +163,16 @@ int main()
 {
     std::vector<int8_t> a(M * K), b(K * N);
     std::vector<int32_t> output(M * N), golden(M * N);
-    for (uint32_t row = 0; row < M; ++row) for (uint32_t k = 0; k < K; ++k)
-        a[row * K + k] = static_cast<int8_t>((row + k) % 5 - 2);
-    for (uint32_t k = 0; k < K; ++k) for (uint32_t col = 0; col < N; ++col)
-        b[k * N + col] = static_cast<int8_t>((k + 2 * col) % 7 - 3);
-    for (uint32_t row = 0; row < M; ++row) for (uint32_t col = 0; col < N; ++col)
-        for (uint32_t k = 0; k < K; ++k) golden[row * N + col] += a[row * K + k] * b[k * N + col];
+    for (uint32_t row = 0; row < M; ++row)
+        for (uint32_t k = 0; k < K; ++k)
+            a[row * K + k] = static_cast<int8_t>((row + k) % 5 - 2);
+    for (uint32_t k = 0; k < K; ++k)
+        for (uint32_t col = 0; col < N; ++col)
+            b[k * N + col] = static_cast<int8_t>((k + 2 * col) % 7 - 3);
+    for (uint32_t row = 0; row < M; ++row)
+        for (uint32_t col = 0; col < N; ++col)
+            for (uint32_t k = 0; k < K; ++k)
+                golden[row * N + col] += a[row * K + k] * b[k * N + col];
     aclInit(nullptr);
     aclrtSetDevice(0);
     int8_t *a_device = nullptr, *b_device = nullptr;
@@ -181,14 +184,18 @@ int main()
     aclrtMemcpy(b_device, b.size(), b.data(), b.size(), ACL_MEMCPY_HOST_TO_DEVICE);
     asc_set_mmad_direction_m_kernel<<<1, 0>>>(a_device, b_device, output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(int32_t), output_device,
-        output.size() * sizeof(int32_t), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(int32_t), output_device, output.size() * sizeof(int32_t),
+        ACL_MEMCPY_DEVICE_TO_HOST);
     print_row("M-first output row 0", output);
     print_row("Golden row 0", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_set_mmad_direction_m preserves MMAD values."
-                         : "[Failed] asc_set_mmad_direction_m result mismatch.") << std::endl;
-    aclrtFree(a_device); aclrtFree(b_device); aclrtFree(output_device);
+    std::cout << (passed ? "[Success] asc_set_mmad_direction_m preserves MMAD values." :
+                           "[Failed] asc_set_mmad_direction_m result mismatch.")
+              << std::endl;
+    aclrtFree(a_device);
+    aclrtFree(b_device);
+    aclrtFree(output_device);
     aclrtResetDevice(0);
     aclFinalize();
     return passed ? 0 : 1;

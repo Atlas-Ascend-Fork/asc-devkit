@@ -10,7 +10,7 @@ Ascend C支持开发者自定义核函数（Kernel）来扩展C++。定义核函
 
 ```cpp
 // 核函数（Kernel）定义示例
-__global__ void vec_add(float* x, float* y, float* z) 
+__global__ void vec_add(float* x, float* y, float* z)
 {
     // 具体的计算逻辑
 }
@@ -73,35 +73,34 @@ int global_index = blockIdx.x * blockDim.x + threadIdx.x;
 
 ```cpp
 // 1. Kernel implementation
-__global__ void vec_add(float* x, float* y, float* z, int vector_length) 
+__global__ void vec_add(float* x, float* y, float* z, int vector_length)
 {
     // Calculate the global element index corresponding to the current thread
     int global_index = blockIdx.x * blockDim.x + threadIdx.x;
 
     // Boundary check: Constrain the computation range to prevent excess threads from accessing out-of-bounds memory
-    if (global_index < vector_length) 
-    {
+    if (global_index < vector_length) {
         // Only threads with indices within the valid range will execute the specific addition operation
         z[global_index] = x[global_index] + y[global_index];
     }
 }
 
 // 2. Host-side invocation example
-int main() 
+int main()
 {
     // Assume memory allocation and initialization on both the Host and Device sides are complete
     int vector_length = 1000;
-    
+
     // Empirical configuration: Specify that each block contains 256 threads
-    int threads = 256; 
-    
+    int threads = 256;
+
     // Calculate parameters: Calculate the required number of blocks based on the ceiling principle
     // Algorithm: (length + threads - 1) / threads
     int blocks = (vector_length + threads - 1) / threads; // The result is 4
 
     // Execute invocation: Launch 4 blocks, with 256 threads per block (a total of 1024 physical threads dispatched)
     vec_add<<<blocks, threads, 0, stream>>>(dev_x, dev_y, dev_z, vector_length);
-    
+
     // ... Subsequent stream synchronization and resource release logic ...
     return 0;
 }

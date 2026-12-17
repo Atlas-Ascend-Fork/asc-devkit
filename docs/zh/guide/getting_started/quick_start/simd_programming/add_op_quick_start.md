@@ -44,7 +44,7 @@
           asc_init();
 
           constexpr uint32_t block_length = TOTAL_LENGTH / NUM_BLOCKS;
-          
+
           // Determine the data that each block needs to process
           __gm__ float* x_gm = x + block_idx * block_length;
           __gm__ float* y_gm = y + block_idx * block_length;
@@ -88,28 +88,28 @@
       __vector__ __global__ void add_custom(__gm__ float* x, __gm__ float* y, __gm__ float* z)
       {
           AscendC::InitSocState();
-          
+
           // Determine the data that each block needs to process
           AscendC::GlobalTensor<float> xGm, yGm, zGm;
           xGm.SetGlobalBuffer(x + block_idx * blockLength, blockLength);
           yGm.SetGlobalBuffer(y + block_idx * blockLength, blockLength);
           zGm.SetGlobalBuffer(z + block_idx * blockLength, blockLength);
-          
+
           // Allocate on-chip UB memory
           AscendC::LocalMemAllocator<AscendC::Hardware::UB> ubAllocator;
           AscendC::LocalTensor<float> xLocal = ubAllocator.Alloc<float, blockLength>();
           AscendC::LocalTensor<float> yLocal = ubAllocator.Alloc<float, blockLength>();
           AscendC::LocalTensor<float> zLocal = ubAllocator.Alloc<float, blockLength>();
-          
+
           // Copy input data from Global Memory (i.e., Device Memory) to on-chip UB memory
           AscendC::DataCopy(xLocal, xGm, blockLength);
           AscendC::DataCopy(yLocal, yGm, blockLength);
           AscendC::PipeBarrier<PIPE_ALL>();
-          
+
           // Call SIMD API to complete the Add operation
           AscendC::Add(zLocal, xLocal, yLocal, blockLength);
           AscendC::PipeBarrier<PIPE_ALL>();
-          
+
           // Write the result from on-chip UB memory back to Global Memory
           AscendC::DataCopy(zGm, zLocal, blockLength);
           AscendC::PipeBarrier<PIPE_ALL>();
@@ -134,40 +134,40 @@
     Host端通过`<<<>>>`语法糖调用Device端核函数（Kernel），示例代码片段如下：
 
     ```cpp
-      int32_t main(int argc, char const *argv[])
-      {
-          ...
-          constexpr uint32_t numBlocks = 8;
-          ...
+    int32_t main(int argc, char const* argv[])
+    {
+        ...
+        constexpr uint32_t numBlocks = 8;
+        ...
 
-          // Create runtime stream by aclrtCreateStream API
-          aclrtStream stream = nullptr;
-          aclrtCreateStream(&stream);
-          
-          // Allocate host and device memory, and copy input data from host to device
-          aclrtMalloc((void**)&xDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
-          aclrtMalloc((void**)&yDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
-          aclrtMalloc((void**)&zDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
-          aclrtMallocHost((void**)&zHost, totalByteSize);
+        // Create runtime stream by aclrtCreateStream API
+        aclrtStream stream = nullptr;
+        aclrtCreateStream(&stream);
 
-          aclrtMemcpy(xDevice, totalByteSize, x.data(), totalByteSize, ACL_MEMCPY_HOST_TO_DEVICE);
-          aclrtMemcpy(yDevice, totalByteSize, y.data(), totalByteSize, ACL_MEMCPY_HOST_TO_DEVICE);
+        // Allocate host and device memory, and copy input data from host to device
+        aclrtMalloc((void**)&xDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
+        aclrtMalloc((void**)&yDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
+        aclrtMalloc((void**)&zDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
+        aclrtMallocHost((void**)&zHost, totalByteSize);
 
-          // Launch kernel <<<numBlocks, dynUBufSize, stream>>>
-          // numBlocks : Number of blocks. Default to 8 in this example.
-          // dynUBufSize : Dynamic unified buffer size. Default to 0 in this example.
-          // stream : Runtime stream.
+        aclrtMemcpy(xDevice, totalByteSize, x.data(), totalByteSize, ACL_MEMCPY_HOST_TO_DEVICE);
+        aclrtMemcpy(yDevice, totalByteSize, y.data(), totalByteSize, ACL_MEMCPY_HOST_TO_DEVICE);
 
-          // Example：Call add kernel which is implemented by SIMD C++ Basic API
-          add_custom<blockLength><<<numBlocks, 0, stream>>>(xDevice, yDevice, zDevice);
+        // Launch kernel <<<numBlocks, dynUBufSize, stream>>>
+        // numBlocks : Number of blocks. Default to 8 in this example.
+        // dynUBufSize : Dynamic unified buffer size. Default to 0 in this example.
+        // stream : Runtime stream.
 
-          // Wait for the add_custom kernel to complete
-          aclrtSynchronizeStream(stream);
+        // Example：Call add kernel which is implemented by SIMD C++ Basic API
+        add_custom<blockLength><<<numBlocks, 0, stream>>>(xDevice, yDevice, zDevice);
 
-          // Copy the result from device memory to host memory
-          aclrtMemcpy(zHost, totalByteSize, zDevice, totalByteSize, ACL_MEMCPY_DEVICE_TO_HOST);
-          ...
-      }
+        // Wait for the add_custom kernel to complete
+        aclrtSynchronizeStream(stream);
+
+        // Copy the result from device memory to host memory
+        aclrtMemcpy(zHost, totalByteSize, zDevice, totalByteSize, ACL_MEMCPY_DEVICE_TO_HOST);
+        ...
+    }
     ```
 
 - **算子编译与运行**：

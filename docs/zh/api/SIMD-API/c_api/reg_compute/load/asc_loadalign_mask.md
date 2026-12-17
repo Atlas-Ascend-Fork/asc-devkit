@@ -106,7 +106,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t MASK_WORD_COUNT = 11;
 constexpr uint32_t WORDS_PER_MASK = 8;
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
@@ -130,8 +129,7 @@ __simd_vf__ inline void asc_loadalign_mask_vf(
     }
 }
 
-__global__ __vector__ void asc_loadalign_mask_kernel(
-    __gm__ uint32_t* output, __gm__ uint32_t* mask_input)
+__global__ __vector__ void asc_loadalign_mask_kernel(__gm__ uint32_t* output, __gm__ uint32_t* mask_input)
 {
     asc_init();
     __ubuf__ uint32_t output_local[STORAGE_WORD_COUNT];
@@ -170,7 +168,8 @@ int main()
     aclrtMemcpy(output.data(), TOTAL_MASK_BYTES, output_device, TOTAL_MASK_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     bool passed = true;
-    for (uint32_t i = 0; i < MASK_WORD_COUNT; ++i) passed = passed && output[i] == mask_input[i];
+    for (uint32_t i = 0; i < MASK_WORD_COUNT; ++i)
+        passed = passed && output[i] == mask_input[i];
     std::cout << (passed ? "[Success]" : "[Failed]") << " asc_loadalign_mask example." << std::endl;
     aclrtFree(output_device);
     aclrtFree(mask_device);

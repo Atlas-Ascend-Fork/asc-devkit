@@ -127,8 +127,7 @@ __global__ __vector__ void asc_set_ndim_pad_value_kernel(__gm__ uint8_t* output,
     config.loop1_lp_count = 1;
     config.loop1_rp_count = 1;
     asc_set_ndim_pad_count(config);
-    asc_ndim_copy_gm2ub(local, input, 3, 2, 1, 1, 1, 1, 1, true,
-        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
+    asc_ndim_copy_gm2ub(local, input, 3, 2, 1, 1, 1, 1, 1, true, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
     asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(output, local, OUTPUT_BYTES);
@@ -140,8 +139,10 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 {
     std::cout << name << ":";
     const uint32_t count = data.size() < 32 ? data.size() : 32;
-    for (uint32_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (uint32_t i = 0; i < count; ++i)
+        std::cout << ' ' << +data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 } // namespace
@@ -149,10 +150,13 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 int main()
 {
     std::vector<uint8_t> input(INPUT_BYTES), output(OUTPUT_BYTES, 0), golden(OUTPUT_BYTES, 0);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i + 1);
-    for (uint32_t i = 0; i < OUTPUT_BYTES; ++i) golden[i] = 42;
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i + 1);
+    for (uint32_t i = 0; i < OUTPUT_BYTES; ++i)
+        golden[i] = 42;
     for (uint32_t row = 0; row < 2; ++row) {
-        for (uint32_t column = 0; column < 3; ++column) golden[(row + 1) * 5 + column + 1] = input[row * 3 + column];
+        for (uint32_t column = 0; column < 3; ++column)
+            golden[(row + 1) * 5 + column + 1] = input[row * 3 + column];
     }
     aclInit(nullptr);
     aclrtSetDevice(0);
@@ -168,7 +172,8 @@ int main()
     print_data("Output", output);
     print_data("Golden", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_set_ndim_pad_value passed." : "[Failed] asc_set_ndim_pad_value failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_set_ndim_pad_value passed." : "[Failed] asc_set_ndim_pad_value failed.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

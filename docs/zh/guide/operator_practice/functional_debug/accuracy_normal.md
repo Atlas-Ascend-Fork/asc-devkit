@@ -78,7 +78,9 @@ xGm.SetGlobalBuffer((__gm__ half*)x + BLOCK_LENGTH * GetBlockIdx(), BLOCK_LENGTH
 禁止修改核函数（Kernel）参数，不能对函数参数重新进行赋值和修改。例如：**FlashAttentionKernel**函数定义如下，其参数query、key、tilingData等为指针类型，该指针本身禁止修改。对于算子输入参数，指针指向的内容不可以修改；作为一个例外，算子输出参数，指针指向的内容可以进行修改。特别要强调一下，为了实现静态编译，无论是对tilingData指针本身，还是对tilingData指针指向的内容均禁止修改。
 
 ```cpp
-__aicore__ __global__ void FlashAttentionKernel(__gm__ uint8_t* query, __gm__ uint8_t* key, ..., __gm__ uint8_t* attention,..., __gm__ uint8_t* tilingData) {
+__aicore__ __global__ void FlashAttentionKernel(
+    __gm__ uint8_t* query, __gm__ uint8_t* key, ..., __gm__ uint8_t* attention, ..., __gm__ uint8_t* tilingData)
+{
     ......
 }
 ```

@@ -26,7 +26,7 @@
     Host端通过<<<>>>语法糖调用Device端代码。
 
     ```cpp
-    int32_t main(int argc, char const *argv[])
+    int32_t main(int argc, char const* argv[])
     {
         ...
         // Launch kernel <<<grid_dim, block_dim, dynamic_memory_size, stream>>>

@@ -27,7 +27,7 @@ AI CPU是位于Device侧ARM64架构的处理器，其具备与AI Core相同的�
 // 调用printf接口需要包含的头文件
 #include "aicpu_api.h"
 
-__global__ __aicpu__ uint32_t hello_world(void *args)
+__global__ __aicpu__ uint32_t hello_world(void* args)
 {
     AscendC::printf("Hello World!!!\n");
     return 0;
@@ -67,23 +67,23 @@ hello_world<<<numBlocks, nullptr, stream>>>(&args, sizeof(KernelArgs));
 若需要使用模板核函数（Kernel），则需要在.aicpu文件中给出模板核函数（Kernel）的实例化声明，参考如下：
 
 ```cpp
-template<typename T, int BUFF_SIZE>
-__global__ __aicpu__ uint32_t hello_world(void *args)
+template <typename T, int BUFF_SIZE>
+__global__ __aicpu__ uint32_t hello_world(void* args)
 {
     AscendC::printf("Hello World!!!\n");
     AscendC::printf("buffer_size is %d\n", BUFF_SIZE);
     return 0;
 }
-template __global__ __aicpu__ uint32_t hello_world<KernelArgs, 4096>(void *args);
+template __global__ __aicpu__ uint32_t hello_world<KernelArgs, 4096>(void* args);
 ```
 
 并在.asc文件中新增模板核函数（Kernel）实例化的extern声明：
 
 ```cpp
-template<typename T, int BUFF_SIZE>
-extern __global__ __aicpu__ uint32_t hello_world(void *args);
+template <typename T, int BUFF_SIZE>
+extern __global__ __aicpu__ uint32_t hello_world(void* args);
 
-template extern __global__ __aicpu__ uint32_t hello_world<KernelArgs, 4096>(void *args);
+template extern __global__ __aicpu__ uint32_t hello_world<KernelArgs, 4096>(void* args);
 ```
 
 ## 更多进阶用法<a name="section109268265171"></a>

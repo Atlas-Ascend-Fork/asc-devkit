@@ -175,7 +175,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t ELEMENT_COUNT = 128;
 constexpr uint32_t PARTIAL_COUNT = 16;
 constexpr uint32_t REPEAT_TIMES = 2;
@@ -193,7 +192,8 @@ constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = TOTAL_STORE_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
-__simd_vf__ inline void store_vf(__ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void store_vf(
+    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint16_t src;
     asc_loadalign(src, input);
@@ -205,8 +205,9 @@ __simd_vf__ inline void store_vf(__ubuf__ uint16_t* output, __ubuf__ uint16_t* i
         } else {
             asc_store(output + FULL_BASE + i * FULL_STRIDE, src, valid_count);
         }
-        asc_store(output + PARTIAL_BASE + PARTIAL_OFFSET + i * PARTIAL_STRIDE,
-                  src, valid_count > PARTIAL_COUNT ? PARTIAL_COUNT : valid_count);
+        asc_store(
+            output + PARTIAL_BASE + PARTIAL_OFFSET + i * PARTIAL_STRIDE, src,
+            valid_count > PARTIAL_COUNT ? PARTIAL_COUNT : valid_count);
         remaining -= valid_count;
     }
 }
@@ -234,12 +235,12 @@ __global__ __vector__ void store_kernel(__gm__ uint16_t* output, __gm__ uint16_t
 }
 } // namespace
 
-#define CHECK_ACL(expr)                                                                     \
-    do {                                                                                    \
-        if ((expr) != ACL_SUCCESS) {                                                        \
-            std::cerr << "ACL call failed: " << #expr << std::endl;                        \
-            return 1;                                                                       \
-        }                                                                                   \
+#define CHECK_ACL(expr)                                             \
+    do {                                                            \
+        if ((expr) != ACL_SUCCESS) {                                \
+            std::cerr << "ACL call failed: " << #expr << std::endl; \
+            return 1;                                               \
+        }                                                           \
     } while (0)
 
 int main()
@@ -280,14 +281,12 @@ int main()
     bool passed = true;
     for (uint32_t i = 0; i < OUTPUT_COUNT; ++i) {
         if (output[i] != expected[i]) {
-            std::cerr << "Mismatch at " << i << ", expected " << expected[i]
-                      << ", actual " << output[i] << std::endl;
+            std::cerr << "Mismatch at " << i << ", expected " << expected[i] << ", actual " << output[i] << std::endl;
             passed = false;
             break;
         }
     }
-    std::cout << (passed ? "[Success] asc_store completed."
-                         : "[Failed] asc_store output mismatch.") << std::endl;
+    std::cout << (passed ? "[Success] asc_store completed." : "[Failed] asc_store output mismatch.") << std::endl;
 
     CHECK_ACL(aclrtFree(output_device));
     CHECK_ACL(aclrtFree(input_device));

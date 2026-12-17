@@ -32,15 +32,16 @@ __global__ __aicore__ void add_custom(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm
 }
 
 // Host function: allocate Device memory, copy data via aclrtMemcpy, launch kernel via <<<>>>
-std::vector<float> kernel_add(std::vector<float> &x, std::vector<float> &y) {
+std::vector<float> kernel_add(std::vector<float>& x, std::vector<float>& y)
+{
     // Get host-side buffer pointers
-    uint8_t *xHost = reinterpret_cast<uint8_t *>(x.data());
-    uint8_t *yHost = reinterpret_cast<uint8_t *>(y.data());
-    uint8_t *zHost = nullptr;
+    uint8_t* xHost = reinterpret_cast<uint8_t*>(x.data());
+    uint8_t* yHost = reinterpret_cast<uint8_t*>(y.data());
+    uint8_t* zHost = nullptr;
     // Allocate Device memory
-    aclrtMalloc((void **)&xDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc((void **)&yDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc((void **)&zDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc((void**)&xDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc((void**)&yDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc((void**)&zDevice, totalByteSize, ACL_MEM_MALLOC_HUGE_FIRST);
     // Copy data from Host memory to Device memory via aclrtMemcpy
     aclrtMemcpy((uint8_t*)xDevice, totalByteSize, xHost, totalByteSize, ACL_MEMCPY_HOST_TO_DEVICE);
     aclrtMemcpy((uint8_t*)yDevice, totalByteSize, yHost, totalByteSize, ACL_MEMCPY_HOST_TO_DEVICE);
@@ -70,7 +71,7 @@ UB是AI Core中服务于矢量计算单元的核心内部存储单元，部署�
 __global__ __vector__ void add_custom(...)
 {
     constexpr uint32_t ub_size = 256;
-    __ubuf__ half static_buffer[ub_size];  // Compiler automatically aligns to 32 bytes
+    __ubuf__ half static_buffer[ub_size]; // Compiler automatically aligns to 32 bytes
 }
 ```
 
@@ -85,7 +86,7 @@ __global__ __vector__ void add_custom(...)
 }
 
 // Host-side: specify dynamic shared memory size via third parameter in <<<>>>
-int32_t main(int argc, char const *argv[])
+int32_t main(int argc, char const* argv[])
 {
     // ...
     uint32_t dyn_ubuf_size = 1024 * sizeof(char);
@@ -103,7 +104,8 @@ typedef struct asc_src_buffer_s {
     half src1_buf[128];
 } asc_src_buffer_t;
 
-__global__ __vector__ void add_custom(...) {
+__global__ __vector__ void add_custom(...)
+{
     __ubuf__ asc_src_buffer_t local_buf{};
     __ubuf__ asc_src_buffer_t* src_buffer = (__ubuf__ asc_src_buffer_t*)&local_buf;
     ...
@@ -141,11 +143,11 @@ constexpr uint32_t m_size = 256;
 constexpr uint32_t n_size = 128;
 constexpr uint32_t k_size = 256;
 
-__cbuf__ half l1a_buffer[m_size * k_size];  // L1 Buffer, 32 bytes aligned
+__cbuf__ half l1a_buffer[m_size * k_size]; // L1 Buffer, 32 bytes aligned
 __cbuf__ half l1b_buffer[n_size * k_size];
-__ca__ half l0a_buffer[m_size * k_size];    // L0A Buffer, 512 bytes aligned
-__cb__ half l0b_buffer[n_size * k_size];    // L0B Buffer, 512 bytes aligned
-__cc__ half l0c_buffer[m_size * n_size];    // L0C Buffer, 64 bytes aligned
+__ca__ half l0a_buffer[m_size * k_size]; // L0A Buffer, 512 bytes aligned
+__cb__ half l0b_buffer[n_size * k_size]; // L0B Buffer, 512 bytes aligned
+__cc__ half l0c_buffer[m_size * n_size]; // L0C Buffer, 64 bytes aligned
 ```
 
 同时为优化矩阵乘法等计算密集型任务、提升Cube计算效率，AI Core的L1、L0 Buffer均采用分形内存排布格式（硬件定制化内存布局，适配矩阵计算访存特征）。不同硬件产品的分形格式存在差异，对比如下表：
@@ -335,7 +337,6 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
     // 2. Perform calculation for the first 4096 elements via asc_add
     asc_add(z, x, y, 4096);
 }
-
 ```
 
 以上为传统架构的矢量计算编程方式；[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)新增寄存器能力，编程模式有所变化：在传统UB缓存体系的基础上，开放寄存器（Register）可编程能力，构建出「Global Memory → UB → Register」的三级内存层级。新一代架构下的矢量计算都需要从UB加载到Register寄存器后，再利用Register寄存器进行计算操作。可参考[Reg矢量计算编程](./reg_vector_computation.md)中有关Reg矢量计算编程的描述。
@@ -357,8 +358,8 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
 // UnitFlag是硬件按L0C Buffer分形维护的同步机制。矩阵乘加写入结果后，可更新对应分形的单元标志位，通知搬出流水读取。
 __global__ __cube__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ float* z)
 {
-    __cbuf__ half a_l1_buf[BLOCK_M * BLOCK_K];   // L1 staging area
-    __cbuf__ half b_l1_buf[BLOCK_K * BLOCK_N];   // L1 staging area
+    __cbuf__ half a_l1_buf[BLOCK_M * BLOCK_K]; // L1 staging area
+    __cbuf__ half b_l1_buf[BLOCK_K * BLOCK_N]; // L1 staging area
     __ca__ half l0a_buf[BLOCK_M * BLOCK_K];    // L0A input
     __cb__ half l0b_buf[BLOCK_K * BLOCK_N];    // L0B input
     __cc__ float l0c_buf[BLOCK_M * BLOCK_N];   // L0C output
@@ -390,11 +391,11 @@ __global__ __mix__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ floa
 
     if ASCEND_IS_AIC {
         // ...
-        asc_mmad(l0c_buf, l0a_buf, l0b_buf, BLOCK_M, BLOCK_K, BLOCK_N, asc_unit_flag_mode::DISABLE, false, false, false);
+        asc_mmad(
+            l0c_buf, l0a_buf, l0b_buf, BLOCK_M, BLOCK_K, BLOCK_N, asc_unit_flag_mode::DISABLE, false, false, false);
         // ...
     }
 }
-
 ```
 
 融合算子可合并多个独立小算子，减少整体计算量与内存占用、优化数据流传输路径、简化代码实现逻辑，最终实现计算效率、硬件资源利用率与代码可维护性的同步提升。

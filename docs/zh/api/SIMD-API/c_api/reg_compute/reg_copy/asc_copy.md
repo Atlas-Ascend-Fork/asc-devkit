@@ -204,14 +204,15 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 template <typename T>
 void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -223,19 +224,20 @@ constexpr uint32_t BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t DATA_BYTES = ELEMENT_COUNT * sizeof(uint8_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
-__simd_vf__ inline void load(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void load(
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     // 保留剩余有效元素数，供更新掩码处理尾块。
     uint32_t remaining_length = ELEMENT_COUNT;
     for (uint16_t i = 0; i < repeat_time; ++i) {
-    const uint32_t offset = i * ELEMENTS_PER_REGISTER;
-    vector_bool mask = asc_update_mask_b8(remaining_length);
-    vector_int8_t arg_0_0;
-    asc_loadalign(arg_0_0, reinterpret_cast<__ubuf__ int8_t*>(input + offset));
-    vector_int8_t arg_0_1;
-    asc_loadalign(arg_0_1, reinterpret_cast<__ubuf__ int8_t*>(input + offset));
-    asc_copy(arg_0_0, arg_0_1, mask);
-    asc_storealign(reinterpret_cast<__ubuf__ int8_t*>(output + offset), arg_0_0, mask);
+        const uint32_t offset = i * ELEMENTS_PER_REGISTER;
+        vector_bool mask = asc_update_mask_b8(remaining_length);
+        vector_int8_t arg_0_0;
+        asc_loadalign(arg_0_0, reinterpret_cast<__ubuf__ int8_t*>(input + offset));
+        vector_int8_t arg_0_1;
+        asc_loadalign(arg_0_1, reinterpret_cast<__ubuf__ int8_t*>(input + offset));
+        asc_copy(arg_0_0, arg_0_1, mask);
+        asc_storealign(reinterpret_cast<__ubuf__ int8_t*>(output + offset), arg_0_0, mask);
     }
 }
 __global__ __vector__ void asc_copy_kernel(__gm__ uint8_t* output, __gm__ uint8_t* input)
@@ -262,20 +264,21 @@ __global__ __vector__ void asc_copy_kernel(__gm__ uint8_t* output, __gm__ uint8_
 int main()
 {
     std::vector<uint8_t> input(BUFFER_BYTES), output(BUFFER_BYTES, 0xff);
-    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) input[i] = static_cast<uint8_t>(i % 251);
+    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i)
+        input[i] = static_cast<uint8_t>(i % 251);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t* input_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&input_device), (BUFFER_BYTES) * sizeof(uint8_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&input_device), (BUFFER_BYTES) * sizeof(uint8_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint8_t* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), (BUFFER_BYTES) * sizeof(uint8_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, input.size() * sizeof(uint8_t), input.data(), input.size() * sizeof(uint8_t),
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), (BUFFER_BYTES) * sizeof(uint8_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        input_device, input.size() * sizeof(uint8_t), input.data(), input.size() * sizeof(uint8_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     asc_copy_kernel<<<1, 0>>>(output_device, input_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint8_t), output_device, output.size() * sizeof(uint8_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(uint8_t), output_device, output.size() * sizeof(uint8_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input bytes", input);
     print_data("Output bytes", output);

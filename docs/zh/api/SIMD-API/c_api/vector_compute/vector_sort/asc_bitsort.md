@@ -133,8 +133,10 @@ void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -181,19 +183,24 @@ int main()
     uint32_t* indices_device = nullptr;
     float* result_device = nullptr;
     if (aclrtMalloc(reinterpret_cast<void**>(&scores_device), INPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
-        aclrtMalloc(reinterpret_cast<void**>(&indices_device), ELEMENT_COUNT * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
+        aclrtMalloc(
+            reinterpret_cast<void**>(&indices_device), ELEMENT_COUNT * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST) !=
+            ACL_SUCCESS ||
         aclrtMalloc(reinterpret_cast<void**>(&result_device), OUTPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS) {
         std::cerr << "Device allocation failed\n";
         return 1;
     }
 
-    bool ok = aclrtMemcpy(scores_device, INPUT_BYTES, scores.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS &&
-              aclrtMemcpy(indices_device, ELEMENT_COUNT * sizeof(uint32_t), indices.data(),
-                          ELEMENT_COUNT * sizeof(uint32_t), ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS;
+    bool ok =
+        aclrtMemcpy(scores_device, INPUT_BYTES, scores.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS &&
+        aclrtMemcpy(
+            indices_device, ELEMENT_COUNT * sizeof(uint32_t), indices.data(), ELEMENT_COUNT * sizeof(uint32_t),
+            ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS;
     if (ok) {
         bitsort_kernel<<<1, 0>>>(result_device, scores_device, indices_device);
         ok = aclrtSynchronizeDevice() == ACL_SUCCESS &&
-             aclrtMemcpy(result.data(), OUTPUT_BYTES, result_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;
+             aclrtMemcpy(result.data(), OUTPUT_BYTES, result_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST) ==
+                 ACL_SUCCESS;
     }
     if (ok) {
         for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) {

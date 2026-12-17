@@ -148,26 +148,30 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 template <typename T>
 void PrintData(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
 template <typename T>
-bool CompareRangeData(const std::vector<T>& actual, const std::vector<T>& expected,
-    size_t begin, size_t count, double tolerance = 0.0)
+bool CompareRangeData(
+    const std::vector<T>& actual, const std::vector<T>& expected, size_t begin, size_t count, double tolerance = 0.0)
 {
-    if (begin + count > actual.size() || begin + count > expected.size()) return false;
+    if (begin + count > actual.size() || begin + count > expected.size())
+        return false;
     for (size_t i = begin; i < begin + count; ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
@@ -183,7 +187,9 @@ constexpr uint32_t DST_COUNT = REPEAT_COUNT * DST_ELEMENTS_PER_REGISTER;
 constexpr uint32_t DATA_BYTES = SRC_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = SRC_COUNT;
-__simd_vf__ inline void Pack(__ubuf__ uint8_t* low, __ubuf__ uint8_t* high, __ubuf__ uint16_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void Pack(
+    __ubuf__ uint8_t* low, __ubuf__ uint8_t* high, __ubuf__ uint16_t* src, uint32_t one_repeat_size,
+    uint16_t repeat_time)
 {
     vector_bool dst_mask = asc_create_mask_b8(PAT_ALL);
     // 保留剩余有效元素数，供更新掩码处理尾块。
@@ -240,28 +246,26 @@ int main()
     std::vector<uint8_t> golden_high(DST_COUNT, 0);
     for (uint32_t i = 0; i < SRC_COUNT; ++i) {
         src[i] = static_cast<uint16_t>(0x1200U + i);
-        const uint32_t dst_offset = (i / ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER +
-            i % ELEMENTS_PER_REGISTER;
+        const uint32_t dst_offset = (i / ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER + i % ELEMENTS_PER_REGISTER;
         golden_low[dst_offset] = static_cast<uint8_t>(src[i]);
     }
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint16_t* src_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src_device), PADDED_SRC_COUNT * sizeof(uint16_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src_device), PADDED_SRC_COUNT * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint8_t* low_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&low_device), (DST_COUNT) * sizeof(uint8_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&low_device), (DST_COUNT) * sizeof(uint8_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint8_t* high_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&high_device), (DST_COUNT) * sizeof(uint8_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src_device, src.size() * sizeof(uint16_t), src.data(), src.size() * sizeof(uint16_t),
+    aclrtMalloc(reinterpret_cast<void**>(&high_device), (DST_COUNT) * sizeof(uint8_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src_device, src.size() * sizeof(uint16_t), src.data(), src.size() * sizeof(uint16_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     AscPackToLowKernel<<<1, 0>>>(low_device, high_device, src_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(low.data(), low.size() * sizeof(uint8_t), low_device, low.size() * sizeof(uint8_t),
-        ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(high.data(), high.size() * sizeof(uint8_t), high_device, high.size() * sizeof(uint8_t),
+    aclrtMemcpy(
+        low.data(), low.size() * sizeof(uint8_t), low_device, low.size() * sizeof(uint8_t), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        high.data(), high.size() * sizeof(uint8_t), high_device, high.size() * sizeof(uint8_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     PrintData("Input", src);
     PrintData("Low output", low);
@@ -270,8 +274,7 @@ int main()
     PrintData("High Golden", golden_high);
     bool passed = true;
     for (uint32_t i = 0; i < SRC_COUNT; ++i) {
-        const uint32_t dst_offset = (i / ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER +
-            i % ELEMENTS_PER_REGISTER;
+        const uint32_t dst_offset = (i / ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER + i % ELEMENTS_PER_REGISTER;
         passed = passed && low[dst_offset] == golden_low[dst_offset];
     }
     std::cout << (passed ? "[Success] asc_pack_to_low passed." : "[Failed] asc_pack_to_low failed.") << std::endl;

@@ -164,7 +164,7 @@ mm.End();
 示例代码如下（伪代码）：
 
 ```cpp
-template<typename aType, typename bType, typename cType, typename biasType>
+template <typename aType, typename bType, typename cType, typename biasType>
 __aicore__ inline void MatmulLeakyKernel<aType, bType, cType, biasType>::Process()
 {
     // 步骤1：初始化MatMul对象，将输入数据从Global Memory搬运到Cube核上

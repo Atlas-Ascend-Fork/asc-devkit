@@ -27,11 +27,11 @@ Matmul的[Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kerne
       mm.SetWorkspace(workspace, size); // 其中，workspace为临时空间的物理地址，size为singleCoreM * singleCoreN的矩阵C大小
       // 异步模式
       mm.template Iterate<false>();
-      ……// 执行其他操作
+      …… // 执行其他操作
       auto mIter = Ceil(singleCoreM, baseM);
       auto nIter = Ceil(singleCoreN, baseN);
-      for (int i = 0; i < mIter * nIter ; ++i) {
-          mm.GetTensorC<false> (gm_c);
+      for (int i = 0; i < mIter * nIter; ++i) {
+          mm.GetTensorC<false>(gm_c);
       }
       ```
 
@@ -56,13 +56,16 @@ Matmul的[Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kerne
       ```cpp
       AscendC::Matmul<aType, bType, cType, biasType> mm;
       mm.SetTensorA(queryGm[tensorACoreOffset]);
-      mm.SetTensorB(keyGm[tensorBCoreOffset + sInnerStart * singleProcessSInnerSize *
-            tilingData->attentionScoreOffsetStrideParams.matmulHead], true);
+      mm.SetTensorB(
+          keyGm
+              [tensorBCoreOffset +
+               sInnerStart * singleProcessSInnerSize * tilingData->attentionScoreOffsetStrideParams.matmulHead],
+          true);
       mm.SetTail(singleProcessSOuterSize, mmNNum);
-      mm.template IterateAll<false>(workspaceGm[tmp_block_idx * mmResUbSize * sInnerLoopTimes],0, false,true);
+      mm.template IterateAll<false>(workspaceGm[tmp_block_idx * mmResUbSize * sInnerLoopTimes], 0, false, true);
       // 执行其他操作
       mm.WaitIterateAll(); // 等待IterateAll完成
-      DataCopy(dstUB, GM);  // 进行GM到Unified Buffer（UB）的拷贝
+      DataCopy(dstUB, GM); // 进行GM到Unified Buffer（UB）的拷贝
       ```
 
 ## 使用场景<a name="zh-cn_topic_0000002264077888_section118051016163613"></a>

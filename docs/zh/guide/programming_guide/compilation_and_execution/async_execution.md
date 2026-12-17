@@ -3,8 +3,8 @@
 当开发者完成一个核函数（Kernel）的编写后，需要通过特定的下发/启动语法将其提交到指定的Stream（计算流）上执行。例如：
 
 ```c++
-     kernel<<<numBlocks, ubufDynSize, stream>>>(参数列表);
-     // 或使用对应的API：aclrtLaunchKernel*(...)
+kernel<<<numBlocks, ubufDynSize, stream>>>(参数列表);
+// 或使用对应的API：aclrtLaunchKernel*(...)
 ```
 
 这些核函数（Kernel）都是通过CANN Runtime完成核函数（Kernel）的加载与运行。CANN Runtime是CANN软件栈中负责驱动硬件执行与管理AI计算任务的核心组件，它通过提供Device、Memory、Context、Stream、核函数（Kernel）管理等API，使得上层应用和框架能够高效利用AI处理器的硬件计算资源。

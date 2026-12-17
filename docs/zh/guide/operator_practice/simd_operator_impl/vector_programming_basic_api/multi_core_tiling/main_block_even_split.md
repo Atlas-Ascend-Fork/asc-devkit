@@ -79,8 +79,7 @@ struct MainTileOnlyTiling {
 - 由于数据被分配到多个核上处理，每个核访问的Global Memory地址范围各不相同。`Init`函数通过`tiling.blockLength`获取每个核处理的元素数量，并结合[GetBlockIdx](../../../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetBlockIdx.md)计算当前核所处理数据在Global Memory上的起始偏移`offset`，随后将偏移与长度传入`InitGm`完成GM地址设置；同时将`tiling.tileNum`保存到成员变量，供`Process`函数使用。
 
     ```cpp
-    __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z,
-                                MainTileOnlyTiling tiling)
+    __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, MainTileOnlyTiling tiling)
     {
         uint32_t offset = AscendC::GetBlockIdx() * tiling.blockLength;
         InitGm(x, y, z, offset, tiling.blockLength);
@@ -92,8 +91,7 @@ struct MainTileOnlyTiling {
 - `InitGm`函数通过[SetGlobalBuffer](../../../../../api/SIMD-API/basic_api/data_structures/GlobalTensor/SetGlobalBuffer.md)为输入`xGm`、`yGm`和输出`zGm`设置Global Memory地址。以输入x为例，`(__gm__ half*)x + offset`即为当前核处理数据在Global Memory上的起始地址，`length`为该核处理的元素数量。
 
     ```cpp
-    __aicore__ inline void InitGm(
-        __gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, uint32_t offset, uint32_t length)
+    __aicore__ inline void InitGm(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, uint32_t offset, uint32_t length)
     {
         xGm.SetGlobalBuffer((__gm__ half*)x + offset, length);
         yGm.SetGlobalBuffer((__gm__ half*)y + offset, length);

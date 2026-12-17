@@ -144,11 +144,9 @@ namespace {
 constexpr uint32_t ELEMENT_COUNT = 128;
 constexpr uint32_t BUFFER_BYTES = ELEMENT_COUNT * sizeof(uint32_t);
 
-__simd_vf__ inline void mull_vf(__ubuf__ uint32_t* output_low,
-                                __ubuf__ uint32_t* output_high,
-                                __ubuf__ uint32_t* input0,
-                                __ubuf__ uint32_t* input1,
-                                uint16_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void mull_vf(
+    __ubuf__ uint32_t* output_low, __ubuf__ uint32_t* output_high, __ubuf__ uint32_t* input0, __ubuf__ uint32_t* input1,
+    uint16_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint32_t src0;
     vector_uint32_t src1;
@@ -163,10 +161,8 @@ __simd_vf__ inline void mull_vf(__ubuf__ uint32_t* output_low,
     }
 }
 
-__global__ __vector__ void asc_mull_kernel(__gm__ uint32_t* output_low,
-                                           __gm__ uint32_t* output_high,
-                                           __gm__ uint32_t* input0,
-                                           __gm__ uint32_t* input1)
+__global__ __vector__ void asc_mull_kernel(
+    __gm__ uint32_t* output_low, __gm__ uint32_t* output_high, __gm__ uint32_t* input0, __gm__ uint32_t* input1)
 {
     asc_init();
     __ubuf__ uint32_t output_low_local[ELEMENT_COUNT];
@@ -179,8 +175,7 @@ __global__ __vector__ void asc_mull_kernel(__gm__ uint32_t* output_low,
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
     uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint32_t);
     uint16_t repeat_time = ELEMENT_COUNT / one_repeat_size;
-    asc_vf_call<mull_vf>(output_low_local, output_high_local, input0_local, input1_local,
-                         one_repeat_size, repeat_time);
+    asc_vf_call<mull_vf>(output_low_local, output_high_local, input0_local, input1_local, one_repeat_size, repeat_time);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(output_low, output_low_local, BUFFER_BYTES);
@@ -226,9 +221,7 @@ int main()
             break;
         }
     }
-    std::cout << (passed ? "[Success] asc_mull completed."
-                         : "[Failed] asc_mull output mismatch.")
-              << std::endl;
+    std::cout << (passed ? "[Success] asc_mull completed." : "[Failed] asc_mull output mismatch.") << std::endl;
     aclrtFree(input0_device);
     aclrtFree(input1_device);
     aclrtFree(output_low_device);

@@ -127,8 +127,8 @@ asc_unpack_lower(mask_b64, mask_b32);
 以下示例中，每次循环处理一个完整的`VL`。
 
 ```cpp
-__simd_vf__ inline void neg_vf(__ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src_addr,
-                               uint16_t one_repeat_size, uint16_t repeat_count)
+__simd_vf__ inline void neg_vf(
+    __ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src_addr, uint16_t one_repeat_size, uint16_t repeat_count)
 {
     vector_int8_t src_reg;
     vector_int8_t dst_reg;
@@ -160,9 +160,7 @@ __simd_vf__ inline void neg_vf(__ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src_a
 - `asc_update_addr_reg`未提供`b64`模式。搬运`int64_t`或`uint64_t`数据时，应使用`asc_update_addr_reg_b32`生成地址寄存器。一个`int64_t`或`uint64_t`元素占用两个`b32`偏移单元，因此传入`asc_update_addr_reg_b32`的各维偏移量必须设置为期望的64位元素偏移量的2倍。例如：
 
     ```cpp
-    __simd_vf__ inline void load_int64_vf(__ubuf__ int64_t* src_addr,
-                                          uint32_t elements_per_repeat,
-                                          uint16_t repeat_count)
+    __simd_vf__ inline void load_int64_vf(__ubuf__ int64_t* src_addr, uint32_t elements_per_repeat, uint16_t repeat_count)
     {
         vector_int64_t src_reg;
         addr_reg offset_reg;
@@ -182,9 +180,9 @@ __simd_vf__ inline void neg_vf(__ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src_a
 - 单参数版本
 
     ```cpp
-    __simd_vf__ inline void add_vf(__ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src0_addr,
-                                   __ubuf__ int8_t* src1_addr, uint32_t count,
-                                   uint16_t one_repeat_size, uint16_t repeat_count)
+    __simd_vf__ inline void add_vf(
+        __ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src0_addr, __ubuf__ int8_t* src1_addr, uint32_t count,
+        uint16_t one_repeat_size, uint16_t repeat_count)
     {
         vector_int8_t src0_reg;
         vector_int8_t src1_reg;
@@ -206,12 +204,11 @@ __simd_vf__ inline void neg_vf(__ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src_a
 
     ```cpp
     __simd_vf__ inline void addr_reg_4d_vf(
-        __ubuf__ float* dst_addr,
-        __ubuf__ float* src_addr,
-        uint32_t n_stride,    // N维间偏移（float类型元素个数）
-        uint32_t c_stride,    // C维间偏移（float类型元素个数）
-        uint32_t h_stride,    // H维间偏移（float类型元素个数）
-        uint32_t w_stride,    // W维间偏移（float类型元素个数）
+        __ubuf__ float* dst_addr, __ubuf__ float* src_addr,
+        uint32_t n_stride, // N维间偏移（float类型元素个数）
+        uint32_t c_stride, // C维间偏移（float类型元素个数）
+        uint32_t h_stride, // H维间偏移（float类型元素个数）
+        uint32_t w_stride, // W维间偏移（float类型元素个数）
         uint16_t n_count, uint16_t c_count, uint16_t h_count, uint16_t w_count)
     {
         vector_float src_reg, dst_reg;
@@ -221,8 +218,7 @@ __simd_vf__ inline void neg_vf(__ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src_a
             for (uint16_t c = 0; c < c_count; ++c) {
                 for (uint16_t h = 0; h < h_count; ++h) {
                     for (uint16_t w = 0; w < w_count; ++w) {
-                        offset_reg = asc_update_addr_reg_b32(
-                            w_stride, h_stride, c_stride, n_stride);
+                        offset_reg = asc_update_addr_reg_b32(w_stride, h_stride, c_stride, n_stride);
                         asc_loadalign(src_reg, src_addr, offset_reg);
                         asc_add(dst_reg, src_reg, src_reg, mask);
                         asc_storealign(dst_addr, dst_reg, offset_reg, mask);

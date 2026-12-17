@@ -59,9 +59,7 @@ asc_set_mmad_direction_n();
 for (uint16_t i = 0; i < k_round; ++i) {
     // 前k_round-1次迭代设置为ENABLE_KEEP，保证asc_mmad在K迭代循环中可以一直写入L0C Buffer
     // 最后一次迭代设置为ENABLE_UPDATE，保证asc_copy_l0c2gm可以读取L0C Buffer
-    const auto flag = (i + 1 == k_round)
-        ? asc_unit_flag_mode::ENABLE_UPDATE
-        : asc_unit_flag_mode::ENABLE_KEEP;
+    const auto flag = (i + 1 == k_round) ? asc_unit_flag_mode::ENABLE_UPDATE : asc_unit_flag_mode::ENABLE_KEEP;
     asc_mmad(c, a, b, m, k_tile, n, flag, false, false, i == 0 /* 仅首次清零 */);
     if ((m / 16) * (n / 16) < 10) {
         asc_sync_pipe(PIPE_M);
@@ -69,8 +67,7 @@ for (uint16_t i = 0; i < k_round; ++i) {
 }
 
 asc_set_l0c_copy_nz_para(1, 0, 0);
-asc_copy_l0c2gm(c_gm, c, n, m, n, m,
-    asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-    asc_unit_flag_mode::ENABLE_UPDATE, asc_quant_mode::NoQuant,
-    asc_relu_pre_mode::NONE, false, true, false, false);
+asc_copy_l0c2gm(
+    c_gm, c, n, m, n, m, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::ENABLE_UPDATE,
+    asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
 ```

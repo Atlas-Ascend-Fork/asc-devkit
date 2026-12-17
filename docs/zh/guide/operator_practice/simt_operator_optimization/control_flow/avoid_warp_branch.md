@@ -27,12 +27,12 @@ SpMV计算`y = A * x`，其中A为CSR格式稀疏矩阵，x为稠密向量，y�
 【反例】一个线程处理一行数据，同一Warp内线程的循环次数不一致，产生严重的Warp Divergence。
 
 ```cpp
-__global__ void kernel_spmv_thread(float* values, uint32_t* col_idx,
-                                   uint32_t* row_ptr, float* x,
-                                   float* y, uint32_t num_rows)
+__global__ void kernel_spmv_thread(
+    float* values, uint32_t* col_idx, uint32_t* row_ptr, float* x, float* y, uint32_t num_rows)
 {
     uint32_t row = blockIdx.x * blockDim.x + threadIdx.x;
-    if (row >= num_rows) return;
+    if (row >= num_rows)
+        return;
     float sum = 0.0f;
     uint32_t row_start = row_ptr[row];
     uint32_t row_end = row_ptr[row + 1];
@@ -54,9 +54,8 @@ __global__ void kernel_spmv_thread(float* values, uint32_t* col_idx,
 【正例】一个Warp协作处理一行数据，同一Warp内线程的循环次数基本相同，减小Warp Divergence。
 
 ```cpp
-__global__ void kernel_spmv_warp(float* values, uint32_t* col_idx,
-                                 uint32_t* row_ptr, float* x,
-                                 float* y, uint32_t num_rows)
+__global__ void kernel_spmv_warp(
+    float* values, uint32_t* col_idx, uint32_t* row_ptr, float* x, float* y, uint32_t num_rows)
 {
     uint32_t lane_id = laneid();
     uint32_t global_warp_id = (blockIdx.x * blockDim.x + threadIdx.x) / warpSize;

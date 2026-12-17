@@ -122,10 +122,7 @@ __global__ void atomic_add_gm_single_return(int32_t* counter)
 
 ```cpp
 // GM单地址，不使用返回值。
-__global__ void atomic_add_gm_single_no_return(int32_t* counter)
-{
-    asc_atomic_add(counter, 1);
-}
+__global__ void atomic_add_gm_single_no_return(int32_t* counter) { asc_atomic_add(counter, 1); }
 ```
 
 在启动1个线程块、每个线程块2048个线程且全部线程竞争同一地址的配置下，分别在GM与UB上测试两种写法，性能数据如下：

@@ -44,7 +44,7 @@ AscendC::Ln<half>(dstLocal, srcLocal, count);
 
 ```cpp
 // 参考样例代码行：49-50
-static constexpr AscendC::LnConfig CONFIG = { AscendC::LnAlgo::PRECISION_1ULP_FTZ_FALSE };
+static constexpr AscendC::LnConfig CONFIG = {AscendC::LnAlgo::PRECISION_1ULP_FTZ_FALSE};
 AscendC::Ln<half, CONFIG>(dstLocal, srcLocal, count);
 ```
 
@@ -75,18 +75,18 @@ AscendC::DataCopy(cGlobal, leftMatrix, M * K);  // L1 -> GM
 
 ```cpp
 // 参考样例代码行：139-150
-CopyGmToL1A(a1Local);  // GM -> L1A
-CopyGmToL1B(b1Local);  // GM -> L1B（B为单位矩阵）
+CopyGmToL1A(a1Local); // GM -> L1A
+CopyGmToL1B(b1Local); // GM -> L1B（B为单位矩阵）
 AscendC::SetFlag<AscendC::HardEvent::MTE2_MTE1>(EVENT_ID0);
 AscendC::WaitFlag<AscendC::HardEvent::MTE2_MTE1>(EVENT_ID0);
-Load2DL1AToL0A(a1Local, a2Local);  // L1A -> L0A
-Load2DL1BToL0B(b1Local, b2Local);  // L1B -> L0B
+Load2DL1AToL0A(a1Local, a2Local); // L1A -> L0A
+Load2DL1BToL0B(b1Local, b2Local); // L1B -> L0B
 AscendC::SetFlag<AscendC::HardEvent::MTE1_M>(EVENT_ID1);
 AscendC::WaitFlag<AscendC::HardEvent::MTE1_M>(EVENT_ID1);
-Compute(co1Local, a2Local, b2Local);  // Mmad矩阵乘，A×单位矩阵=A
+Compute(co1Local, a2Local, b2Local); // Mmad矩阵乘，A×单位矩阵=A
 AscendC::SetFlag<AscendC::HardEvent::M_FIX>(EVENT_ID2);
 AscendC::WaitFlag<AscendC::HardEvent::M_FIX>(EVENT_ID2);
-CopyL0CToGm(co1Local);  // L0C -> GM via Fixpipe
+CopyL0CToGm(co1Local); // L0C -> GM via Fixpipe
 ```
 
 **对应样例**：[L1到GM搬运兼容性样例](../../../../../../examples/01_simd_cpp_api/06_compatibility_guide/data_copy_l1togm)。
@@ -125,17 +125,17 @@ AscendC::LoadData(a2, leftMatrix, loadData3dParamsPro);
 // 参考样例代码行：103-121
 uint16_t dstStride = AscendC::DivCeil(M / 2, 16);
 AscendC::LoadDataRepeatParamWithStride repeatParams;
-repeatParams.repeatStride = 0;  // 相邻迭代起始地址的距离，单位为16个元素
-repeatParams.repeatTime = 1;    // height方向的迭代次数
-repeatParams.repeatMode = 0;    // 迭代方向：0表示height方向
-repeatParams.dstStride = dstStride;  // 输出矩阵K轴偏移，单位为512B分形
+repeatParams.repeatStride = 0;      // 相邻迭代起始地址的距离，单位为16个元素
+repeatParams.repeatTime = 1;        // height方向的迭代次数
+repeatParams.repeatMode = 0;        // 迭代方向：0表示height方向
+repeatParams.dstStride = dstStride; // 输出矩阵K轴偏移，单位为512B分形
 AscendC::SetLoadDataRepeatWithStride(repeatParams);
 AscendC::LoadData(a2, leftMatrix, loadData3dParamsPro);
-AscendC::LocalTensor<T> a3 = a2[256];   // 目的地址偏移256个元素
+AscendC::LocalTensor<T> a3 = a2[256]; // 目的地址偏移256个元素
 AscendC::LoadData(a3, leftMatrix, loadData3dParamsPro);
-AscendC::LocalTensor<T> a4 = a2[512];   // 目的地址偏移512个元素
+AscendC::LocalTensor<T> a4 = a2[512]; // 目的地址偏移512个元素
 AscendC::LoadData(a4, leftMatrix, loadData3dParamsPro);
-AscendC::LocalTensor<T> a5 = a2[768];   // 目的地址偏移768个元素
+AscendC::LocalTensor<T> a5 = a2[768]; // 目的地址偏移768个元素
 AscendC::LoadData(a5, leftMatrix, loadData3dParamsPro);
 ```
 
@@ -166,17 +166,14 @@ mm.IterateAll(gmC);
 ```cpp
 // 参考样例代码行：转换逻辑见140-156，矩阵乘逻辑见128-133
 // Step1 - Vector Core上int4b_t -> int8_t转换
-AscendC::LocalTensor<AscendC::int4b_t> int4SrcLocalTensor =
-    srcLocalTensor.ReinterpretCast<AscendC::int4b_t>();
-AscendC::Cast<half, AscendC::int4b_t>(tmpTensor, int4SrcLocalTensor,
-    AscendC::RoundMode::CAST_NONE, count * 2);
+AscendC::LocalTensor<AscendC::int4b_t> int4SrcLocalTensor = srcLocalTensor.ReinterpretCast<AscendC::int4b_t>();
+AscendC::Cast<half, AscendC::int4b_t>(tmpTensor, int4SrcLocalTensor, AscendC::RoundMode::CAST_NONE, count * 2);
 AscendC::PipeBarrier<PIPE_V>();
-AscendC::Cast<int8_t, half>(dstLocalTensor, tmpTensor,
-    AscendC::RoundMode::CAST_CEIL, count * 2);
+AscendC::Cast<int8_t, half>(dstLocalTensor, tmpTensor, AscendC::RoundMode::CAST_CEIL, count * 2);
 // Step2 - int8_t类型矩阵乘
 AscendC::Matmul<A_TYPE_S8, B_TYPE_S8, C_TYPE, BIAS_TYPE, CFG_MDL> mm;
-mm.SetTensorA(gmA, false);  // gmA已转换为int8_t类型
-mm.SetTensorB(gmB, false);  // gmB已转换为int8_t类型
+mm.SetTensorA(gmA, false); // gmA已转换为int8_t类型
+mm.SetTensorB(gmB, false); // gmB已转换为int8_t类型
 mm.IterateAll(gmC);
 ```
 
@@ -330,7 +327,7 @@ loadDataParams.mStartPosition = mBlocks / 2;
 AscendC::LoadData(a2[M * K / 2], a1, loadDataParams);
 
 AscendC::MmadParams mmadParams;
-mmadParams.m = M / 2;  // A矩阵沿M轴切分为上下两半
+mmadParams.m = M / 2; // A矩阵沿M轴切分为上下两半
 mmadParams.n = N;
 mmadParams.k = K;
 mmadParams.cmatrixInitVal = true;
@@ -467,9 +464,9 @@ AscendC::Fixpipe<outputType, l0cType, AscendC::CFG_ROW_MAJOR>(cGM, cL0C, fixpipe
 ```cpp
 // 参考样例代码行：155-174
 AscendC::FixpipeParamsArch3510<AscendC::CO2Layout::ROW_MAJOR> fixpipeParams;
-fixpipeParams.params.ndNum = 1;        // NZ2ND搬运的NZ矩阵数量
-fixpipeParams.params.srcNdStride = 0;  // 单个NZ矩阵无需配置源矩阵间隔
-fixpipeParams.params.dstNdStride = 0;  // 单个ND矩阵无需配置目的矩阵间隔
+fixpipeParams.params.ndNum = 1;       // NZ2ND搬运的NZ矩阵数量
+fixpipeParams.params.srcNdStride = 0; // 单个NZ矩阵无需配置源矩阵间隔
+fixpipeParams.params.dstNdStride = 0; // 单个ND矩阵无需配置目的矩阵间隔
 fixpipeParams.mSize = baseM;
 fixpipeParams.srcStride = CeilAlign(baseM, CUBE_BLOCK);
 fixpipeParams.nSize = baseN;

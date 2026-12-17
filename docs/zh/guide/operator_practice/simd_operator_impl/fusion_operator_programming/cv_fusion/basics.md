@@ -57,8 +57,9 @@ Ascend C提供**融合算子的编程范式**，方便开发者基于该范式�
 
 ```cpp
 // 核函数（Kernel）入口函数，mix场景，AIC:AIV=1:2
-__global__ __mix__(1, 2) void matmul_leakyrelu_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* bias,
-    __gm__ uint8_t* c, __kfc_workspace__ __gm__ uint8_t* workspace, AscendC::tiling::TCubeTiling tiling)
+__global__ __mix__(1, 2) void matmul_leakyrelu_custom(
+    __gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* bias, __gm__ uint8_t* c,
+    __kfc_workspace__ __gm__ uint8_t* workspace, AscendC::tiling::TCubeTiling tiling)
 {
     AscendC::TPipe pipe;
     // ...
@@ -68,8 +69,7 @@ __global__ __mix__(1, 2) void matmul_leakyrelu_custom(__gm__ uint8_t* a, __gm__ 
     matmulObj.SetTensorB(bGlobal);
     matmulObj.SetBias(biasGlobal);
     // 调用matmul iterate获取一块[baseM, baseN]的计算结果
-    while (matmulObj.template Iterate<true>())
-    {
+    while (matmulObj.template Iterate<true>()) {
         // GetTensorC：获取Matmul中间结果;
         // LeakyReluCompute：对Matmul中间结果执行Vector计算;
         // DataCopy：将融合计算结果搬出到GM;

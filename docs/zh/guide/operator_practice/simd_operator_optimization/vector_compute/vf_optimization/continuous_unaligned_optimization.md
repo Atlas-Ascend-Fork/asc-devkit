@@ -117,14 +117,22 @@ __simd_vf__ inline void CopyStreamC(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* s
     vector_load_unalign loader;
     vector_store_unalign storer;
     vector_uint32_t value;
-    if constexpr (!PrepareEach) { asc_loadunalign_pre(loader, src); }
+    if constexpr (!PrepareEach) {
+        asc_loadunalign_pre(loader, src);
+    }
     for (uint16_t i = 0; i < 2; ++i) {
-        if constexpr (PrepareEach) { asc_loadunalign_pre(loader, src); }
+        if constexpr (PrepareEach) {
+            asc_loadunalign_pre(loader, src);
+        }
         asc_loadunalign_postupdate(value, loader, src, 64);
         asc_storeunalign_postupdate(dst, storer, value, 64);
-        if constexpr (PrepareEach) { asc_storeunalign_post_postupdate(dst, storer, 0); }
+        if constexpr (PrepareEach) {
+            asc_storeunalign_post_postupdate(dst, storer, 0);
+        }
     }
-    if constexpr (!PrepareEach) { asc_storeunalign_post_postupdate(dst, storer, 0); }
+    if constexpr (!PrepareEach) {
+        asc_storeunalign_post_postupdate(dst, storer, 0);
+    }
 }
 ```
 
@@ -152,8 +160,8 @@ Basic API使用`LoadUnalignPre`、Post Update模式的`LoadUnalign`和`StoreUnal
 // 非对齐搬入初始化，使用uint32_t管理偏移量，移至for循环外部。
 AscendC::Reg::LoadUnalignPre(ureg0, srcAddr);
 for (uint16_t i = 0; i < repeatTimes; ++i) {
-     AscendC::Reg::LoadUnalign(srcReg, ureg0, srcAddr + i * postUpdateStride);
-     AscendC::Reg::StoreUnalign(dstAddr, srcReg, ureg1, postUpdateStride);
+    AscendC::Reg::LoadUnalign(srcReg, ureg0, srcAddr + i * postUpdateStride);
+    AscendC::Reg::StoreUnalign(dstAddr, srcReg, ureg1, postUpdateStride);
 }
 // 非对齐搬出后处理，移至for循环外部。
 AscendC::Reg::StoreUnalignPost(dstAddr, ureg1, 0);
@@ -163,10 +171,10 @@ AscendC::Reg::StoreUnalignPost(dstAddr, ureg1, 0);
 
 ```cpp
 for (uint16_t i = 0; i < repeatTimes; ++i) {
-     AscendC::Reg::LoadUnalignPre(ureg0, srcAddr + i * postUpdateStride);
-     AscendC::Reg::LoadUnalign(srcReg, ureg0, srcAddr + i * postUpdateStride);
-     AscendC::Reg::StoreUnalign(dstAddr, srcReg, ureg1, postUpdateStride);
-     AscendC::Reg::StoreUnalignPost(dstAddr, ureg1, 0);
+    AscendC::Reg::LoadUnalignPre(ureg0, srcAddr + i * postUpdateStride);
+    AscendC::Reg::LoadUnalign(srcReg, ureg0, srcAddr + i * postUpdateStride);
+    AscendC::Reg::StoreUnalign(dstAddr, srcReg, ureg1, postUpdateStride);
+    AscendC::Reg::StoreUnalignPost(dstAddr, ureg1, 0);
 }
 ```
 
@@ -176,7 +184,8 @@ for (uint16_t i = 0; i < repeatTimes; ++i) {
 
 ```cpp
 template <typename T>
-__simd_vf__ inline void LoadUnalignVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t postUpdateStride, uint16_t repeatTimes)
+__simd_vf__ inline void LoadUnalignVF(
+    __ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t postUpdateStride, uint16_t repeatTimes)
 {
     AscendC::Reg::RegTensor<T> srcReg;
     AscendC::Reg::UnalignRegForLoad ureg0;
@@ -196,11 +205,13 @@ __simd_vf__ inline void LoadUnalignVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, 
 
 ```cpp
 __simd_callee__ inline void LoadUnalignPre(UnalignRegForLoad& ureg, __ubuf__ T* srcAddr);
-__simd_callee__ inline void LoadUnalign(U& dstReg, UnalignRegForLoad& ureg, __ubuf__ T*& srcAddr, uint32_t postUpdateStride);
+__simd_callee__ inline void LoadUnalign(
+    U& dstReg, UnalignRegForLoad& ureg, __ubuf__ T*& srcAddr, uint32_t postUpdateStride);
 ```
 
 ```cpp
-__simd_callee__ inline void StoreUnalign(__ubuf__ T*& dstAddr, U& srcReg, UnalignRegForStore& ureg, uint32_t postUpdateStride);
+__simd_callee__ inline void StoreUnalign(
+    __ubuf__ T*& dstAddr, U& srcReg, UnalignRegForStore& ureg, uint32_t postUpdateStride);
 __simd_callee__ inline void StoreUnalignPost(__ubuf__ T*& dstAddr, UnalignRegForStore& ureg, int32_t postUpdateStride);
 ```
 

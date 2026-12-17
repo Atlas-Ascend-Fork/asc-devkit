@@ -163,9 +163,9 @@ namespace {
 constexpr uint32_t ELEMENT_COUNT = 512;
 constexpr uint32_t BUFFER_BYTES = ELEMENT_COUNT * sizeof(uint8_t);
 
-__simd_vf__ inline void intlv_vf(__ubuf__ uint8_t* output0, __ubuf__ uint8_t* output1,
-                                 __ubuf__ uint8_t* input0, __ubuf__ uint8_t* input1,
-                                 uint16_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void intlv_vf(
+    __ubuf__ uint8_t* output0, __ubuf__ uint8_t* output1, __ubuf__ uint8_t* input0, __ubuf__ uint8_t* input1,
+    uint16_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint8_t src0;
     vector_uint8_t src1;
@@ -179,8 +179,8 @@ __simd_vf__ inline void intlv_vf(__ubuf__ uint8_t* output0, __ubuf__ uint8_t* ou
     }
 }
 
-__global__ __vector__ void asc_intlv_kernel(__gm__ uint8_t* output0, __gm__ uint8_t* output1,
-                                            __gm__ uint8_t* input0, __gm__ uint8_t* input1)
+__global__ __vector__ void asc_intlv_kernel(
+    __gm__ uint8_t* output0, __gm__ uint8_t* output1, __gm__ uint8_t* input0, __gm__ uint8_t* input1)
 {
     asc_init();
     __ubuf__ uint8_t output0_local[ELEMENT_COUNT];
@@ -193,8 +193,7 @@ __global__ __vector__ void asc_intlv_kernel(__gm__ uint8_t* output0, __gm__ uint
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
     uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
     uint16_t repeat_time = ELEMENT_COUNT / one_repeat_size;
-    asc_vf_call<intlv_vf>(output0_local, output1_local, input0_local, input1_local,
-                          one_repeat_size, repeat_time);
+    asc_vf_call<intlv_vf>(output0_local, output1_local, input0_local, input1_local, one_repeat_size, repeat_time);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(output0, output0_local, BUFFER_BYTES);
@@ -236,14 +235,13 @@ int main()
     for (uint32_t repeat = 0; repeat < ELEMENT_COUNT / one_repeat_size; ++repeat) {
         const uint32_t base = repeat * one_repeat_size;
         for (uint32_t offset = 0; offset < one_repeat_size / 2; ++offset) {
-            passed = passed && output0[base + 2 * offset] == input0[base + offset]
-                     && output0[base + 2 * offset + 1] == input1[base + offset];
-            passed = passed && output1[base + 2 * offset] == input0[base + one_repeat_size / 2 + offset]
-                     && output1[base + 2 * offset + 1] == input1[base + one_repeat_size / 2 + offset];
+            passed = passed && output0[base + 2 * offset] == input0[base + offset] &&
+                     output0[base + 2 * offset + 1] == input1[base + offset];
+            passed = passed && output1[base + 2 * offset] == input0[base + one_repeat_size / 2 + offset] &&
+                     output1[base + 2 * offset + 1] == input1[base + one_repeat_size / 2 + offset];
         }
     }
-    std::cout << (passed ? "[Success] asc_intlv completed." : "[Failed] asc_intlv output mismatch.")
-              << std::endl;
+    std::cout << (passed ? "[Success] asc_intlv completed." : "[Failed] asc_intlv output mismatch.") << std::endl;
     aclrtFree(input0_device);
     aclrtFree(input1_device);
     aclrtFree(output0_device);

@@ -151,10 +151,12 @@ src0_block_stride = 1;
 src1_block_stride = 1; // 单次迭代内连续读取和写入数据。
 dst_repeat_stride = 8;
 src0_repeat_stride = 8;
-src1_repeat_stride = 8;  // 迭代间的数据连续读取和写入。
+src1_repeat_stride = 8; // 迭代间的数据连续读取和写入。
 
 asc_set_vector_mask(mask[1], mask[0]);
-asc_add(dstLocal, src0Local, src1Local, repeatTime, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
+asc_add(
+    dstLocal, src0Local, src1Local, repeatTime, dst_block_stride, src0_block_stride, src1_block_stride,
+    dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
 ```
 
 结果示例如下：
@@ -181,7 +183,9 @@ src0_repeat_stride = 8;
 src1_repeat_stride = 8; // 迭代间的数据连续读取和写入。
 
 asc_set_vector_mask(0, mask[0]);
-asc_add(dstLocal, src0Local, src1Local, repeatTime, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
+asc_add(
+    dstLocal, src0Local, src1Local, repeatTime, dst_block_stride, src0_block_stride, src1_block_stride,
+    dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
 ```
 
 结果示例如下：
@@ -220,13 +224,12 @@ __ubuf__ float dst[dst_len];
 struct UbBuff {
     float src[src_len];
     float dst[dst_len];
-}
-__ubuf__ UbBuff buff{}; // 必须加{}，不支持隐式构造。
+} __ubuf__ UbBuff buff{}; // 必须加{}，不支持隐式构造。
 
 // 不支持的场景举例：
-__ubuf__ UbBuff buff[32];  // 不支持数组嵌套，UbBuff中也存在数组。
+__ubuf__ UbBuff buff[32];              // 不支持数组嵌套，UbBuff中也存在数组。
 __ubuf__ float buff[src_len][dst_len]; // 不支持多维数组。
-__ubuf__ float buff[result_len]; // 不支持动态数组。result_len为前置操作的计算结果。
+__ubuf__ float buff[result_len];       // 不支持动态数组。result_len为前置操作的计算结果。
 
 // 不支持两种地址申请方式混用。下面的写法获取的src0和src1的起始位置相同：
 __ubuf__ float* src0 = (__ubuf__ float*)asc_get_phy_buf_addr(0);

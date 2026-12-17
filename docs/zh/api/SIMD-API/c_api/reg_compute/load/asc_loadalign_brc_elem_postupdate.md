@@ -145,9 +145,8 @@ constexpr uint32_t INPUT_STORAGE_ELEMENTS = REPEAT_COUNT * 1;
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = OUTPUT_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
-__simd_vf__ inline void asc_loadalign_brc_elem_postupdate_vf(__ubuf__ uint8_t* output,
-                                                             __ubuf__ uint8_t* input,
-                                                             uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void asc_loadalign_brc_elem_postupdate_vf(
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     // 保留剩余有效元素数，供更新掩码处理尾块。
     uint32_t remaining_length = OUTPUT_ELEMENTS;
@@ -187,8 +186,10 @@ int main()
     std::vector<uint8_t> input(INPUT_ELEMENTS);
     std::vector<uint8_t> output(OUTPUT_ELEMENTS, 0xff);
     std::vector<uint8_t> golden(OUTPUT_ELEMENTS, 0);
-    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i) input[i] = static_cast<uint8_t>(i % 251 + 1);
-    for (uint16_t i = 0; i < OUTPUT_ELEMENTS; ++i) golden[i] = input[i / 256];
+    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i)
+        input[i] = static_cast<uint8_t>(i % 251 + 1);
+    for (uint16_t i = 0; i < OUTPUT_ELEMENTS; ++i)
+        golden[i] = input[i / 256];
 
     aclInit(nullptr);
     aclrtSetDevice(0);

@@ -9,43 +9,45 @@
 此段代码为了保证数据搬入和数据搬出之间的流水同步，存在LocalTensor -\> LocalTensor的DataCopy指令。
 
 ```cpp
-template <typename ComputeT> class KernelExample {
- public:
-     ...
-     __aicore__ inline void Process(...)
-     {
-         for (int i = 0; i < iLen; ++i) {
-             ... 
-             auto iLocal = QueI.AllocTensor<ComputeT>();
-             DataCopy(iLocal, inGm[i * 32], size);
-             QueI.EnQue(iLocal);
-             iLocal = QueI.DeQue<ComputeT>();
-             for (int j = 0; j < jLen; ++j) { 
-                 ...
-                 auto oLocal = QueO.AllocTensor<ComputeT>();
-                 DataCopy(oLocal, iLocal, size); // LocalTensor -> LocalTensor的DataCopy指令,以实现数据从UB（VECIN）到UB（VECOUT）的搬运
-                 QueO.EnQue(oLocal);
+template <typename ComputeT>
+class KernelExample {
+public:
+    ...
+    __aicore__ inline void Process(...)
+    {
+        for (int i = 0; i < iLen; ++i) {
+            ...
+            auto iLocal = QueI.AllocTensor<ComputeT>();
+            DataCopy(iLocal, inGm[i * 32], size);
+            QueI.EnQue(iLocal);
+            iLocal = QueI.DeQue<ComputeT>();
+            for (int j = 0; j < jLen; ++j) {
+                ...
+                auto oLocal = QueO.AllocTensor<ComputeT>();
+                // LocalTensor -> LocalTensor的DataCopy指令,以实现数据从UB（VECIN）到UB（VECOUT）的搬运
+                DataCopy(oLocal, iLocal, size);
+                QueO.EnQue(oLocal);
 
-                 auto oLocal = QueO.DeQue<ComputeT>();
-                 DataCopyPad(outGm[j], oLocal, ...);
-                 QueO.FreeTensor(oLocal);
-             }
-             QueI.FreeTensor(iLocal);
-         }
-     }
+                auto oLocal = QueO.DeQue<ComputeT>();
+                DataCopyPad(outGm[j], oLocal, ...);
+                QueO.FreeTensor(oLocal);
+            }
+            QueI.FreeTensor(iLocal);
+        }
+    }
 
- private:
-     ... 
-     TQue<TPosition::VECIN, BUFFER_NUM> QueI;
-     TQue<TPosition::VECOUT, BUFFER_NUM> QueO;
-     ...
- };
+private:
+    ...
+    TQue<TPosition::VECIN, BUFFER_NUM> QueI;
+    TQue<TPosition::VECOUT, BUFFER_NUM> QueO;
+    ...
+};
 
- extern "C" __global__ __aicore__ void example_kernel(...)
- {
-     ...
-     op.Process(...);
- }
+extern "C" __global__ __aicore__ void example_kernel(...)
+{
+    ...
+    op.Process(...);
+}
 ```
 
 【正例】
@@ -53,36 +55,37 @@ template <typename ComputeT> class KernelExample {
 将LocalTensor -\> LocalTensor的DataCopy指令替换为TQueBind接口，减少将UB（VECIN）拷贝到UB（VECOUT）的步骤，从而避免了冗余拷贝。
 
 ```cpp
-template <typename ComputeT> class KernelExample {
- public:
-     ...
-     __aicore__ inline void Process(...)
-     {
-         for (int i = 0; i < iLen; ++i) {
-             ... 
-             auto bindLocal = queBind.AllocTensor<ComputeT>();
-             DataCopy(bindLocal, inGm[i * 32], size);
-             queBind.EnQue(bindLocal);
-             bindLocal = queBind.DeQue<ComputeT>();
-             for (int j = 0; j < jlen; ++j) {
-                 ...
-                 DataCopyPad(outGm[j], bindLocal, ...);
-             }
-             queBind.FreeTensor(bindLocal);
-         }
-     }
+template <typename ComputeT>
+class KernelExample {
+public:
+    ...
+    __aicore__ inline void Process(...)
+    {
+        for (int i = 0; i < iLen; ++i) {
+            ...
+            auto bindLocal = queBind.AllocTensor<ComputeT>();
+            DataCopy(bindLocal, inGm[i * 32], size);
+            queBind.EnQue(bindLocal);
+            bindLocal = queBind.DeQue<ComputeT>();
+            for (int j = 0; j < jlen; ++j) {
+                ...
+                DataCopyPad(outGm[j], bindLocal, ...);
+            }
+            queBind.FreeTensor(bindLocal);
+        }
+    }
 
- private:
-     ... 
-     TQueBind<TPosition::VECIN, TPosition::VECOUT, BUFFER_NUM> queBind; // 使用TQueBind替换原来的QueI，QueO
-     ...
- };
+private:
+    ...
+    TQueBind<TPosition::VECIN, TPosition::VECOUT, BUFFER_NUM> queBind; // 使用TQueBind替换原来的QueI，QueO
+    ...
+};
 
- extern "C" __global__ __aicore__ void example_kernel(...)
- {
-     ...
-     op.Process(...);
- }
+extern "C" __global__ __aicore__ void example_kernel(...)
+{
+    ...
+    op.Process(...);
+}
 ```
 
 【性能对比】

@@ -91,14 +91,12 @@ enum class asc_position_quarter_mode {
 __simd_callee__ inline void asc_int4x22int16(vector_int16_t& dst,
                                              vector_int4x2_t src,
                                              vector_bool mask,
-                                             std::integral_constant<asc_position_quarter_mode,
-                                                                    asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_quarter_pos)
+                                             std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_quarter_pos)
 
 // 通过函数返回值返回结果
 __simd_callee__ inline vector_int16_t asc_int4x22int16(vector_int4x2_t src,
                                                        vector_bool mask,
-                                                       std::integral_constant<asc_position_quarter_mode,
-                                                                              asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_quarter_pos)
+                                                       std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_quarter_pos)
 ```
 
 ## 参数说明
@@ -153,11 +151,11 @@ constexpr uint32_t DATA_BYTES = 260;
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
-__simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void convert(
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     // 保留剩余有效元素数，供更新掩码处理尾块。
     uint32_t remaining_length = TOTAL_LENGTH / sizeof(uint8_t);
@@ -219,9 +217,9 @@ int main()
     aclrtSynchronizeDevice();
     aclrtMemcpy(output.data(), PADDED_BUFFER_BYTES, output_device, PADDED_BUFFER_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
     bool passed = true;
-    for (size_t i = 0; i < TOTAL_LENGTH; ++i) passed = passed && (output[i] == golden[i]);
-    std::cout << (passed ? "[Success] asc_int4x22int16 passed."
-                         : "[Failed] asc_int4x22int16 failed.") << std::endl;
+    for (size_t i = 0; i < TOTAL_LENGTH; ++i)
+        passed = passed && (output[i] == golden[i]);
+    std::cout << (passed ? "[Success] asc_int4x22int16 passed." : "[Failed] asc_int4x22int16 failed.") << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

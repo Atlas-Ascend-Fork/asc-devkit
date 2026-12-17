@@ -40,7 +40,7 @@ Matmul计算需要计算出多个singleCoreM \* singleCoreN大小的C矩阵，�
 
     ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
-    matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);   
+    matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
     int32_t M = 32;
     int32_t N = 256;
     int32_t K = 64;
@@ -53,11 +53,11 @@ Matmul计算需要计算出多个singleCoreM \* singleCoreN大小的C矩阵，�
     tiling->SetOrgShape(M, N, K);
     tiling->EnableBias(true);
     tiling->SetBufferSpace(-1, -1, -1);
-    
+
     constexpr int32_t BATCH_NUM = 3;
-    tiling->SetBatchInfoForNormal(BATCH_NUM, BATCH_NUM, M, N, K);  // 设置矩阵排布
+    tiling->SetBatchInfoForNormal(BATCH_NUM, BATCH_NUM, M, N, K); // 设置矩阵排布
     tiling->SetBufferSpace(-1, -1, -1);
-    
+
     optiling::TCubeTiling tilingData;
     int ret = tiling.GetTiling(tilingData);
     ```
@@ -69,13 +69,13 @@ Matmul计算需要计算出多个singleCoreM \* singleCoreN大小的C矩阵，�
 
       ```cpp
       #include "lib/matmul_intf.h"
-        
-      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NORMAL> aType;
-      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, true, LayoutMode::NORMAL> bType;
-      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NORMAL> cType;
-      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float> biasType;
+
+      typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NORMAL> aType;
+      typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, true, LayoutMode::NORMAL> bType;
+      typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NORMAL> cType;
+      typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> biasType;
       constexpr MatmulConfig MM_CFG = GetNormalConfig(false, false, false, BatchMode::BATCH_LESS_THAN_L1);
-      AscendC::Matmul<aType, bType, cType, biasType, MM_CFG> mm; 
+      AscendC::Matmul<aType, bType, cType, biasType, MM_CFG> mm;
       ```
 
   - 初始化操作。

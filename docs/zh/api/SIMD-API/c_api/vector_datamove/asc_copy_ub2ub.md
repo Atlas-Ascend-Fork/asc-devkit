@@ -71,7 +71,12 @@ __aicore__ inline void asc_copy_ub2ub(__ubuf__ void* dst,
 ### 高维切分数据搬运
 
 ```cpp
-__aicore__ inline void asc_copy_ub2ub(__ubuf__ void* dst, __ubuf__ void* src, uint16_t burst_count, uint16_t burst_len, uint16_t src_gap, uint16_t dst_gap)
+__aicore__ inline void asc_copy_ub2ub(__ubuf__ void* dst,
+                                      __ubuf__ void* src,
+                                      uint16_t burst_count,
+                                      uint16_t burst_len,
+                                      uint16_t src_gap,
+                                      uint16_t dst_gap)
 ```
 
 ## 参数说明
@@ -169,8 +174,10 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 {
     std::cout << name << ":";
     const uint32_t count = data.size() < 32 ? data.size() : 32;
-    for (uint32_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (uint32_t i = 0; i < count; ++i)
+        std::cout << ' ' << +data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 } // namespace
@@ -178,8 +185,10 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 int main()
 {
     std::vector<uint8_t> input(INPUT_BYTES), output(OUTPUT_BYTES, 0), golden(OUTPUT_BYTES, 0);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i + 1);
-    for (uint32_t i = 0; i < 256; ++i) golden[i] = input[i];
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i + 1);
+    for (uint32_t i = 0; i < 256; ++i)
+        golden[i] = input[i];
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t *input_device = nullptr, *output_device = nullptr;

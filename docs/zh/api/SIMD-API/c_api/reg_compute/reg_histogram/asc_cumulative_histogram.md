@@ -126,25 +126,29 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 template <typename T>
 void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
 template <typename T>
 bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, double tolerance = 0.0)
 {
-    if (actual.size() != expected.size()) return false;
+    if (actual.size() != expected.size())
+        return false;
     for (size_t i = 0; i < actual.size(); ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
@@ -160,7 +164,9 @@ constexpr uint32_t DST_COUNT = REPEAT_COUNT * DST_ELEMENTS_PER_REGISTER;
 constexpr uint32_t DATA_BYTES = SRC_COUNT * sizeof(uint8_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = SRC_COUNT;
-__simd_vf__ inline void histogram(__ubuf__ uint16_t* low, __ubuf__ uint16_t* high, __ubuf__ uint8_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void histogram(
+    __ubuf__ uint16_t* low, __ubuf__ uint16_t* high, __ubuf__ uint8_t* src, uint32_t one_repeat_size,
+    uint16_t repeat_time)
 {
     uint32_t remaining_length_src = SRC_COUNT;
     for (uint16_t i = 0; i < repeat_time; ++i) {
@@ -182,7 +188,8 @@ __simd_vf__ inline void histogram(__ubuf__ uint16_t* low, __ubuf__ uint16_t* hig
     }
 }
 
-__global__ __vector__ void asc_cumulative_histogram_kernel(__gm__ uint16_t* low, __gm__ uint16_t* high, __gm__ uint8_t* src)
+__global__ __vector__ void asc_cumulative_histogram_kernel(
+    __gm__ uint16_t* low, __gm__ uint16_t* high, __gm__ uint8_t* src)
 {
     asc_init();
     __ubuf__ uint16_t low_local[DST_COUNT], high_local[DST_COUNT];
@@ -212,11 +219,12 @@ int main()
     std::vector<uint8_t> src(PADDED_SRC_COUNT, 0);
     std::vector<uint16_t> low(DST_COUNT, 0), high(DST_COUNT, 0);
     std::vector<uint16_t> golden_low(DST_COUNT, 0), golden_high(DST_COUNT, 0);
-    for (uint32_t i = 0; i < SRC_COUNT; ++i) src[i] = static_cast<uint8_t>(i);
+    for (uint32_t i = 0; i < SRC_COUNT; ++i)
+        src[i] = static_cast<uint8_t>(i);
     for (uint32_t offset = 0; offset < SRC_COUNT; offset += SRC_ELEMENTS_PER_REGISTER) {
         const uint32_t dst_offset = (offset / SRC_ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER;
-        const uint32_t chunk_count = (offset + SRC_ELEMENTS_PER_REGISTER < SRC_COUNT) ?
-            SRC_ELEMENTS_PER_REGISTER : SRC_COUNT - offset;
+        const uint32_t chunk_count =
+            (offset + SRC_ELEMENTS_PER_REGISTER < SRC_COUNT) ? SRC_ELEMENTS_PER_REGISTER : SRC_COUNT - offset;
         for (uint32_t i = 0; i < DST_ELEMENTS_PER_REGISTER; ++i) {
             for (uint32_t j = 0; j < chunk_count; ++j) {
                 golden_low[dst_offset + i] += src[offset + j] <= i ? 1 : 0;
@@ -227,25 +235,26 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t* src_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src_device), PADDED_SRC_COUNT * sizeof(uint8_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src_device), PADDED_SRC_COUNT * sizeof(uint8_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint16_t* low_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&low_device), (DST_COUNT) * sizeof(uint16_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&low_device), (DST_COUNT) * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint16_t* high_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&high_device), (DST_COUNT) * sizeof(uint16_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src_device, src.size() * sizeof(uint8_t), src.data(), src.size() * sizeof(uint8_t),
+    aclrtMalloc(reinterpret_cast<void**>(&high_device), (DST_COUNT) * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src_device, src.size() * sizeof(uint8_t), src.data(), src.size() * sizeof(uint8_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        low_device, low.size() * sizeof(uint16_t), low.data(), low.size() * sizeof(uint16_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(low_device, low.size() * sizeof(uint16_t), low.data(), low.size() * sizeof(uint16_t),
-        ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(high_device, high.size() * sizeof(uint16_t), high.data(), high.size() * sizeof(uint16_t),
+    aclrtMemcpy(
+        high_device, high.size() * sizeof(uint16_t), high.data(), high.size() * sizeof(uint16_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     asc_cumulative_histogram_kernel<<<1, 0>>>(low_device, high_device, src_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(low.data(), low.size() * sizeof(uint16_t), low_device, low.size() * sizeof(uint16_t),
+    aclrtMemcpy(
+        low.data(), low.size() * sizeof(uint16_t), low_device, low.size() * sizeof(uint16_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(high.data(), high.size() * sizeof(uint16_t), high_device, high.size() * sizeof(uint16_t),
+    aclrtMemcpy(
+        high.data(), high.size() * sizeof(uint16_t), high_device, high.size() * sizeof(uint16_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input", src);
     print_data("BIN0 output", low);
@@ -253,7 +262,9 @@ int main()
     print_data("BIN0 Golden", golden_low);
     print_data("BIN1 Golden", golden_high);
     const bool passed = compare_data(low, golden_low) && compare_data(high, golden_high);
-    std::cout << (passed ? "[Success] asc_cumulative_histogram_bin0/bin1 passed." : "[Failed] asc_cumulative_histogram_bin0/bin1 failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_cumulative_histogram_bin0/bin1 passed." :
+                           "[Failed] asc_cumulative_histogram_bin0/bin1 failed.")
+              << std::endl;
     aclrtFree(high_device);
     aclrtFree(low_device);
     aclrtFree(src_device);

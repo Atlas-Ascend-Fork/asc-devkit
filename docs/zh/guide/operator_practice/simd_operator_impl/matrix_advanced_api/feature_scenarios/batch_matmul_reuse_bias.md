@@ -28,15 +28,15 @@ A、B、C矩阵的Layout类型都为NORMAL时，不支持[batchMode](../../../..
 // 自定义MatmulConfig参数，将其中的isBiasBatch参数设置为false，开启BatchMatmul的Bias复用功能。
 constexpr MatmulConfigMode configMode = MatmulConfigMode::CONFIG_NORM;
 constexpr MatmulBatchParams batchParams = {
-  false, BatchMode::BATCH_LESS_THAN_L1, false /* isBiasBatch */
+    false, BatchMode::BATCH_LESS_THAN_L1, false /* isBiasBatch */
 };
 constexpr MatmulConfig CFG_MM = GetMMConfig<configMode>(batchParams);
 AscendC::Matmul<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, CFG_MM> mm;
 
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // 初始化matmul对象
-mm.SetTensorA(gm_a);    // 设置左矩阵A
-mm.SetTensorB(gm_b);    // 设置右矩阵B
-mm.SetBias(gm_bias);    // 设置Bias，矩阵大小为1 * singleCoreN
+mm.SetTensorA(gm_a);                                         // 设置左矩阵A
+mm.SetTensorB(gm_b);                                         // 设置右矩阵B
+mm.SetBias(gm_bias);                                         // 设置Bias，矩阵大小为1 * singleCoreN
 mm.IterateBatch(gm_c, batchA, batchB, false);
 mm.End();
 ```

@@ -21,7 +21,7 @@
 
     ```cpp
     ...
-    
+
     namespace ops {
     class AddCustom : public OpDef {
     public:
@@ -30,7 +30,6 @@
             ...
             // 将ascendXXX更换为对应芯片版本
             this->AICore().AddConfig("ascendxxx");
-            
         }
     };
     OP_ADD(AddCustom);

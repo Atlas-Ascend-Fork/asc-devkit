@@ -17,8 +17,8 @@
     // 为方便计算，这里根据数据类型定义变量alignNum作为对齐数
     uint32_t alignNum = BLOCK_SIZE / dataTypeSize;
     // totalLength为数据总量
-    uint32_t totalLengthAligned = (totalLength % alignNum == 0)?
-            totalLength : ((totalLength + alignNum - 1) / alignNum) * alignNum;
+    uint32_t totalLengthAligned =
+        (totalLength % alignNum == 0) ? totalLength : ((totalLength + alignNum - 1) / alignNum) * alignNum;
     ```
 
 2. 根据totalLengthAligned，计算每个核的计算数据长度blockLength，分核策略可参照[尾核切分](multi_core_tiling/tail_core_split.md)。
@@ -28,9 +28,9 @@
 
     ```cpp
     constexpr uint32_t BUFFER_NUM = 2;
-    constexpr uint32_t UB_BLOCK_NUM = 21;  // UB最大可以使用的block数量
+    constexpr uint32_t UB_BLOCK_NUM = 21; // UB最大可以使用的block数量
     constexpr uint32_t MAX_AVAILABLE_UB_BLOCK_NUM = UB_BLOCK_NUM / BUFFER_NUM * BUFFER_NUM;
-    
+
     tileNum = blockLength / (alignNum * MAX_AVAILABLE_UB_BLOCK_NUM);
     if (tileNum == 0) {
         // 单核需要计算的长度小于UB可用空间，按照仅有尾块处理
@@ -79,8 +79,9 @@ this->lastTileLength = tiling.lastTileLength;
 Init函数实现代码如下：
 
 ```cpp
-__aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, AddCustomTilingData tiling,
-    __ubuf__ dataType* xBuffer, __ubuf__ dataType* yBuffer, __ubuf__ dataType* zBuffer)
+__aicore__ inline void Init(
+    __gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, AddCustomTilingData tiling, __ubuf__ dataType* xBuffer,
+    __ubuf__ dataType* yBuffer, __ubuf__ dataType* zBuffer)
 {
     xLocal = xBuffer;
     yLocal = yBuffer;
@@ -91,32 +92,31 @@ __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t
         this->tileLength = tiling.tileLength / BUFFER_NUM;
         this->lastTileLength = tiling.lastTileLength;
 
-        xGm = (__gm__ dataType *)x + this->blockLength * block_idx;
-        yGm = (__gm__ dataType *)y + this->blockLength * block_idx;
-        zGm = (__gm__ dataType *)z + this->blockLength * block_idx;
+        xGm = (__gm__ dataType*)x + this->blockLength * block_idx;
+        yGm = (__gm__ dataType*)y + this->blockLength * block_idx;
+        zGm = (__gm__ dataType*)z + this->blockLength * block_idx;
     } else {
         if (block_idx < tiling.formerNum) {
             this->tileNum = tiling.formerTileNum;
             this->tileLength = tiling.formerTileLength / BUFFER_NUM;
             this->lastTileLength = tiling.formerLastTileLength;
 
-            xGm = (__gm__ dataType *)x + tiling.formerLength * block_idx;
-            yGm = (__gm__ dataType *)y + tiling.formerLength * block_idx;
-            zGm = (__gm__ dataType *)z + tiling.formerLength * block_idx;
+            xGm = (__gm__ dataType*)x + tiling.formerLength * block_idx;
+            yGm = (__gm__ dataType*)y + tiling.formerLength * block_idx;
+            zGm = (__gm__ dataType*)z + tiling.formerLength * block_idx;
         } else {
             this->tileNum = tiling.tailTileNum;
             this->tileLength = tiling.tailTileLength / BUFFER_NUM;
             this->lastTileLength = tiling.tailLastTileLength;
 
-            xGm = (__gm__ dataType *)x + tiling.formerLength * tiling.formerNum +
-                tiling.tailLength * (block_idx - tiling.formerNum);
-            yGm = (__gm__ dataType *)y + tiling.formerLength * tiling.formerNum +
-                tiling.tailLength * (block_idx - tiling.formerNum);
-            zGm = (__gm__ dataType *)z + tiling.formerLength * tiling.formerNum +
-                tiling.tailLength * (block_idx - tiling.formerNum);
+            xGm = (__gm__ dataType*)x + tiling.formerLength * tiling.formerNum +
+                  tiling.tailLength * (block_idx - tiling.formerNum);
+            yGm = (__gm__ dataType*)y + tiling.formerLength * tiling.formerNum +
+                  tiling.tailLength * (block_idx - tiling.formerNum);
+            zGm = (__gm__ dataType*)z + tiling.formerLength * tiling.formerNum +
+                  tiling.tailLength * (block_idx - tiling.formerNum);
         }
     }
-
 }
 ```
 

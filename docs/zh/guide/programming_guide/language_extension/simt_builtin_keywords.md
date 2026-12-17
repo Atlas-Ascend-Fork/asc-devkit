@@ -63,7 +63,7 @@ SIMT会提供内置的宏方便用户编写程序。预定义宏一节着重介�
 - 动态内存通过以下方式申请使用：
 
     ```cpp
-    extern __ubuf__ half dynamicBuf[]; 
+    extern __ubuf__ half dynamicBuf[];
     ```
 
     动态内存的实际内存大小需要在核函数（Kernel）启动时配置，具体内容请参考[核函数（Kernel）配置](#section97005415463)。
@@ -81,18 +81,17 @@ SIMT会提供内置的宏方便用户编写程序。预定义宏一节着重介�
     dim3是内置结构体类型，由3个无符号整数组成，结构体定义为
 
     ```cpp
-    struct dim3{
+    struct dim3 {
         unsigned int x, y, z;
-        dim3(unsigned int x, unsigned int y = 1, unsigned int z = 1)
-            :x(x), y(y), z(z) {}
+        dim3(unsigned int x, unsigned int y = 1, unsigned int z = 1) : x(x), y(y), z(z) {}
     };
     ```
 
     用于指定3个不同维度的大小，三维总数为x \* y \* z。开发者可以通过如下方式创建dim3结构。
 
     ```cpp
-    dim3(x); // 创建一维结构，dimy和dimz为默认值1
-    dim3(x, y); // 创建二维结构，dimz为默认值1
+    dim3(x);       // 创建一维结构，dimy和dimz为默认值1
+    dim3(x, y);    // 创建二维结构，dimz为默认值1
     dim3(x, y, z); // 创建三维结构
     ```
 
@@ -266,7 +265,7 @@ SIMT编程提供了一系列运算符，用于执行数学运算。以下是支�
 
 ```cpp
 // 加法运算
-res[idx] = x[idx] + y[idx]; 
+res[idx] = x[idx] + y[idx];
 
 // 取反运算
 x[idx] = (-x[idx]);
@@ -318,10 +317,11 @@ res[idx] = x[idx] > y[idx] ? x[idx] : y[idx];
 // 声明
 __global__ void add_custom(float* x, float* y, float* z, uint64_t total_length);
 // 调用
-uint32_t blocks_per_grid = 48; // Number of thread blocks (Grid size)
+uint32_t blocks_per_grid = 48;    // Number of thread blocks (Grid size)
 uint32_t threads_per_block = 256; // Number of threads per block (Block size)
-size_t dyn_ubuf_size = 1024; // need 1024 Byte dynamic memory
-add_custom<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(x, y, z, 1024); //blocks_per_grid和threads_per_block会被隐式转换为dim3类型
+size_t dyn_ubuf_size = 1024;      // need 1024 Byte dynamic memory
+add_custom<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(
+    x, y, z, 1024); // blocks_per_grid和threads_per_block会被隐式转换为dim3类型
 ```
 
 在执行函数之前，会先对上述配置参数进行校验。如果blocks\_per\_grid或threads\_per\_block超出设备的最大允许规模，或dyn\_ubuf\_size超过分配静态内存后剩余的可用共享内存，该函数将会执行失败。

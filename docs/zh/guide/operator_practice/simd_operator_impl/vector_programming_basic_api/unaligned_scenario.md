@@ -73,7 +73,7 @@ DataCopyPad接口提供非对齐搬运的功能，如果基于该接口支持的
     ```cpp
     uint64_t mask[2] = {0b1111100000000000, 0}; // 控制16个元素中后5个元素有效
     for (int32_t i = 0; i < 16; i++) {
-        AscendC::Duplicate<half>(input[i*16], static_cast<half>(0), mask, 1, 1, 1);
+        AscendC::Duplicate<half>(input[i * 16], static_cast<half>(0), mask, 1, 1, 1);
     }
     ```
 
@@ -85,7 +85,7 @@ DataCopyPad接口提供非对齐搬运的功能，如果基于该接口支持的
     示例片段如下：
 
     ```cpp
-    AscendC::PadParams padParams = {0, 10, 0}; 
+    AscendC::PadParams padParams = {0, 10, 0};
     AscendC::Pad(outputLocal, inputLocal, padParams, tiling);
     ```
 
@@ -99,7 +99,7 @@ DataCopyPad接口提供非对齐搬运的功能，如果基于该接口支持的
     示例片段如下：
 
     ```cpp
-    AscendC::UnPadParams unPadParams = {0, 10}; 
+    AscendC::UnPadParams unPadParams = {0, 10};
     AscendC::UnPad<half>(outputLocal, inputLocal, unPadParams, tiling);
     ...
     AscendC::DataCopy(dstGlobal, outputLocal, 96);
@@ -113,13 +113,13 @@ DataCopyPad接口提供非对齐搬运的功能，如果基于该接口支持的
     示例片段如下：
 
     ```cpp
-    AscendC::LocalTensor<uint16_t> bufPattern = tmpPattern.Get<uint16_t>(); 
-    AscendC::Duplicate<uint16_t>(bufPattern, 0, 16); 
+    AscendC::LocalTensor<uint16_t> bufPattern = tmpPattern.Get<uint16_t>();
+    AscendC::Duplicate<uint16_t>(bufPattern, 0, 16);
     // 使用用户自定义模式，配置数据收集的掩码，选择3-18索引位置上的数据
     bufPattern.SetValue(0, 0b1111111111111000); // uint16_t类型
     bufPattern.SetValue(1, 0b0000000000000111);
-    uint32_t mask = 32; 
-    uint64_t rsvdCnt = 0; 
+    uint32_t mask = 32;
+    uint64_t rsvdCnt = 0;
     AscendC::GatherMask(tailLocal, outputLocal, bufPattern, true, mask, {1, 1, 8, 8}, rsvdCnt);
     ...
     AscendC::DataCopy(dstGlobal, outputLocal, 16);

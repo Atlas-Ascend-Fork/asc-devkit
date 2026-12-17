@@ -32,10 +32,7 @@ SIMT线程层次结构为：
 
 ```cpp
 __simt_vf__ __launch_bounds__(THREAD_LIMIT) inline void simt_normal_div(
-    __ubuf__ uint32_t* input,
-    __ubuf__ uint32_t* output,
-    uint32_t divisor,
-    uint32_t total_length)
+    __ubuf__ uint32_t* input, __ubuf__ uint32_t* output, uint32_t divisor, uint32_t total_length)
 {
     uint32_t local_idx = threadIdx.x;
     uint32_t idx = blockIdx.x * blockDim.x + local_idx;
@@ -84,10 +81,7 @@ $$
 
 ```cpp
 __global__ __vector__ void integer_div_kernel(
-    __gm__ uint32_t* input,
-    __gm__ uint32_t* output,
-    uint32_t divisor,
-    uint32_t total_length)
+    __gm__ uint32_t* input, __gm__ uint32_t* output, uint32_t divisor, uint32_t total_length)
 {
     // 在标量计算逻辑中，根据固定除数预计算magic和shift。
     uint32_t magic = 0;
@@ -120,11 +114,7 @@ __global__ __vector__ void integer_div_kernel(
 
 ```cpp
 __simt_vf__ __launch_bounds__(THREAD_LIMIT) inline void simt_fast_div(
-    __ubuf__ uint32_t* input,
-    __ubuf__ uint32_t* output,
-    uint32_t magic,
-    uint32_t shift,
-    uint32_t total_length)
+    __ubuf__ uint32_t* input, __ubuf__ uint32_t* output, uint32_t magic, uint32_t shift, uint32_t total_length)
 {
     uint32_t local_idx = threadIdx.x;
     uint32_t idx = blockIdx.x * blockDim.x + local_idx;

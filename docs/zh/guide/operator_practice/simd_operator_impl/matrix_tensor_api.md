@@ -97,6 +97,7 @@ public:
         sync_pipe(pipe_t::PIPE_ALL);
         CopyOut(result);
     }
+
 private:
     template <typename Tensor>
     __aicore__ inline void CopyInA(Tensor a1)
@@ -126,16 +127,14 @@ private:
     __aicore__ inline void Compute(CTensor c, ATensor a, BTensor b)
     {
         using namespace asc::te;
-        auto atom = make_mmad(mmad_operation{}).with(
-            asc::te::mmad_params{M, N, K, unit_flag_mode::disable, true});
+        auto atom = make_mmad(mmad_operation{}).with(asc::te::mmad_params{M, N, K, unit_flag_mode::disable, true});
         asc::te::mmad(atom, c, a, b);
     }
     template <typename Tensor>
     __aicore__ inline void CopyOut(Tensor c)
     {
         using namespace asc::te;
-        auto destination = make_tensor(make_mem_ptr<location::gm>(cGM),
-            make_frame_layout<nd_layout_ptn>(M, N));
+        auto destination = make_tensor(make_mem_ptr<location::gm>(cGM), make_frame_layout<nd_layout_ptn>(M, N));
         copy(make_copy(copy_l0c_to_gm{}), destination, c);
     }
     __gm__ half *aGM, *bGM, *cGM;

@@ -23,7 +23,7 @@
 
     __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     {
-        float (*fn)(float) = scale2;          // 取__aicore__函数地址：可用
+        float (*fn)(float) = scale2; // 取__aicore__函数地址：可用
         output[threadIdx.x] = fn(static_cast<float>(threadIdx.x));
     }
     ```
@@ -50,8 +50,8 @@
 
     __simt_vf__ __launch_bounds__(128) inline void vf_func(__ubuf__ float* out, uint32_t count)
     {
-        __simt_callee__ float (*fn)(float) = scale2;   // 指针类型携带callee标识
-        out[threadIdx.x] = fn(21.f);                   // 编译运行正常，输出42
+        __simt_callee__ float (*fn)(float) = scale2; // 指针类型携带callee标识
+        out[threadIdx.x] = fn(21.f);                 // 编译运行正常，输出42
     }
     ```
 
@@ -64,7 +64,7 @@
 
     __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     {
-        float (*fp)(float) = host_fn;         // ERROR: reference to __host__ function 'host_fn' in __global__ function
+        float (*fp)(float) = host_fn; // ERROR: reference to __host__ function 'host_fn' in __global__ function
         output[threadIdx.x] = fp(1.f);
     }
     ```
@@ -76,11 +76,11 @@
 `__global__`核函数之间不允许互相调用，也不允许在核函数内引用核函数的地址。核函数只能由Host侧通过`<<<>>>`启动：
 
 ```cpp
-__global__ void kernel_a(float* output) { ... }
+__global__ void kernel_a(float* output){...}
 
 __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 {
-    void* p = reinterpret_cast<void*>(&kernel_a);  // ERROR: reference to __global__ function in __global__ function
+    void* p = reinterpret_cast<void*>(&kernel_a); // ERROR: reference to __global__ function in __global__ function
     output[threadIdx.x] = p == nullptr ? 0.f : 1.f;
 }
 ```
@@ -94,8 +94,8 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 {
     float* p1 = output + threadIdx.x;
     float* p2 = output + (count - 1 - threadIdx.x);
-    bool cmp = p1 < p2;                                    // GM指针比较：可用
-    int32_t* pi = reinterpret_cast<int32_t*>(p1);          // 字节重解释：可用
+    bool cmp = p1 < p2;                           // GM指针比较：可用
+    int32_t* pi = reinterpret_cast<int32_t*>(p1); // 字节重解释：可用
     pi[0] = static_cast<int32_t>(cmp ? 1 : 0);
 }
 ```
@@ -107,7 +107,7 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     ```cpp
     __simt_vf__ __launch_bounds__(128) inline void vf_func(__gm__ float* in, __ubuf__ float* out, uint32_t count)
     {
-        bool cmp = in < out;      // ERROR: comparison of distinct pointer types ('__gm__ float *' and '__ubuf__ float *')
+        bool cmp = in < out; // ERROR: comparison of distinct pointer types ('__gm__ float *' and '__ubuf__ float *')
         out[threadIdx.x] = cmp ? 1.f : 0.f;
     }
     ```
@@ -116,7 +116,7 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     __simt_vf__ __launch_bounds__(128) inline void vf_func(__gm__ float* in, __ubuf__ float* out, uint32_t count)
     {
         float local = 1.f;
-        bool cmp = in < &local;   // ERROR: comparison of distinct pointer types ('__gm__ float *' and 'float *')
+        bool cmp = in < &local; // ERROR: comparison of distinct pointer types ('__gm__ float *' and 'float *')
         out[threadIdx.x] = cmp ? 1.f : 0.f;
     }
     ```
@@ -157,7 +157,7 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 如下所示，计算结果并不确定：
 
 ```cpp
-__global__  void static_life(float* output, uint32_t count)
+__global__ void static_life(float* output, uint32_t count)
 {
     if (threadIdx.x >= count) {
         return;
@@ -173,7 +173,7 @@ __global__  void static_life(float* output, uint32_t count)
 ```cpp
 __global__ void probe(float* output, uint32_t count)
 {
-    static int32_t v1 = 11;           // CORRECT：常量初始化
+    static int32_t v1 = 11; // CORRECT：常量初始化
     // static int32_t v2 = count;     // 编译报错
     output[threadIdx.x] = static_cast<float>(v1);
 }
@@ -184,7 +184,7 @@ SIMT VF和SIMD VF内不支持使用static局部变量：
 ```cpp
 __simt_vf__ __launch_bounds__(128) inline void vf_func(__ubuf__ float* out, uint32_t count)
 {
-    static int32_t counter = 0;    // 编译报错
+    static int32_t counter = 0; // 编译报错
     counter += 1;
     out[threadIdx.x] = static_cast<float>(counter);
 }
@@ -197,11 +197,11 @@ __simt_vf__ __launch_bounds__(128) inline void vf_func(__ubuf__ float* out, uint
 - 不加`__gm__`标识：Device侧编译报错。
 
     ```cpp
-    int32_t g_counter = 10;           // 无标识：Device侧不可用
+    int32_t g_counter = 10; // 无标识：Device侧不可用
 
     __global__ __launch_bounds__(128) void probe(uint32_t* output)
     {
-        int32_t acc = g_counter;      // 编译报错
+        int32_t acc = g_counter; // 编译报错
         output[threadIdx.x] = static_cast<uint32_t>(acc);
     }
     ```
@@ -209,11 +209,11 @@ __simt_vf__ __launch_bounds__(128) inline void vf_func(__ubuf__ float* out, uint
 - 加`__gm__`标识后Device侧正常使用。
 
     ```cpp
-    __gm__ int32_t g_counter = 10;    // __gm__标记：Device侧可用
+    __gm__ int32_t g_counter = 10; // __gm__标记：Device侧可用
 
     __global__ __launch_bounds__(128) void probe(uint32_t* output)
     {
-        int32_t acc = g_counter;            // 编译运行正常
+        int32_t acc = g_counter; // 编译运行正常
         output[threadIdx.x] = static_cast<uint32_t>(acc);
     }
     ```
@@ -223,24 +223,24 @@ __simt_vf__ __launch_bounds__(128) inline void vf_func(__ubuf__ float* out, uint
 全局、namespace或类作用域声明的const限定变量默认属于Host变量，除非带有Device侧内存空间标注。Ascend C Device侧可直接使用、引用与取地址常量表达式初始化的const全局变量：
 
 ```cpp
-const int ConstVar = 10;                  // 常量表达式初始化的全局const
+const int ConstVar = 10; // 常量表达式初始化的全局const
 const float ConstFloatVar = 5.0f;
 
 __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 {
-    int arr[ConstVar];                    // CORRECT：内建整型直接用作数组维度
-    float v = ConstFloatVar;              // CORRECT：浮点const直接使用
-    const int& ref = ConstVar;            // CORRECT：引用全局const变量
-    const int* p = &ConstVar;             // CORRECT：取全局const变量地址
-    output[threadIdx.x] = static_cast<float>(arr[ConstVar - 1]) + v
-                        + static_cast<float>(ref) * 0.8f + static_cast<float>(*p) * 0.6f;
+    int arr[ConstVar];         // CORRECT：内建整型直接用作数组维度
+    float v = ConstFloatVar;   // CORRECT：浮点const直接使用
+    const int& ref = ConstVar; // CORRECT：引用全局const变量
+    const int* p = &ConstVar;  // CORRECT：取全局const变量地址
+    output[threadIdx.x] =
+        static_cast<float>(arr[ConstVar - 1]) + v + static_cast<float>(ref) * 0.8f + static_cast<float>(*p) * 0.6f;
 }
 ```
 
 extern声明且未在本编译单元内以常量表达式初始化的const变量不可在核函数内使用：
 
 ```cpp
-extern const int ExternVar;               // 本单元内无常量初始化式
+extern const int ExternVar; // 本单元内无常量初始化式
 
 __global__ void probe(float* output, uint32_t count)
 {
@@ -274,7 +274,7 @@ constexpr int NANF_BITS = 0x7fffffffU;
 
 __simt_vf__ __launch_bounds__(128) void nanf_worker_bad(__gm__ float* out)
 {
-    const int* ip = &NANF_BITS;              // ERROR(-O0)：编译器后端错误
+    const int* ip = &NANF_BITS; // ERROR(-O0)：编译器后端错误
     out[0] = static_cast<float>(*ip);
 }
 ```
@@ -291,8 +291,8 @@ __gm__ constexpr int GM_NANF_BITS = 0x7fffffffU;
 
 __simt_vf__ __launch_bounds__(128) void nanf_worker(__gm__ float* out)
 {
-    const __gm__ int* ip = &GM_NANF_BITS;    // __gm__对象配__gm__指针，-O0下可用
-    out[0] = *reinterpret_cast<const __gm__ float*>(ip);  // 按浮点位模式读取
+    const __gm__ int* ip = &GM_NANF_BITS;                // __gm__对象配__gm__指针，-O0下可用
+    out[0] = *reinterpret_cast<const __gm__ float*>(ip); // 按浮点位模式读取
 }
 ```
 
@@ -306,7 +306,7 @@ __simt_vf__ __launch_bounds__(128) void nanf_worker_by_bits(__gm__ float* out)
         float f;
     } data;
     data.i = 0x7fffffff;
-    out[0] = data.f;                         // 按float解释整数位模式
+    out[0] = data.f; // 按float解释整数位模式
 }
 ```
 
@@ -324,7 +324,7 @@ __global__ __launch_bounds__(128) void probe(int* flag, float* output, uint32_t 
         volatile int* vflag = flag;
         int32_t spins = 0;
         for (uint32_t i = 0; i < 1000u; ++i) {
-            spins += *vflag;                 // 每轮真实读GM，不被合并、不被省略
+            spins += *vflag; // 每轮真实读GM，不被合并、不被省略
         }
         output[0] = static_cast<float>(spins);
     }
@@ -344,9 +344,9 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 {
     float acc = 0.f;
     for (uint32_t i = 0; i < 4u; ++i) {
-        acc += static_cast<float>(TABLE[i]);   // 运行期索引constexpr表：可用
+        acc += static_cast<float>(TABLE[i]); // 运行期索引constexpr表：可用
     }
-    const uint32_t* tp = &TABLE[0];            // 取constexpr表地址：可用
+    const uint32_t* tp = &TABLE[0]; // 取constexpr表地址：可用
     output[threadIdx.x] = acc + static_cast<float>(tp[threadIdx.x % 4u]);
 }
 ```
@@ -378,13 +378,15 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 
     ```cpp
     // 错误示例1：标量指针形参（无地址空间限定）
-    __simt_vf__ __launch_bounds__(1024) inline void foo(__ubuf__ float* out, uint32_t count, float* scalarPtr) {
+    __simt_vf__ __launch_bounds__(1024) inline void foo(__ubuf__ float* out, uint32_t count, float* scalarPtr)
+    {
         out[threadIdx.x] = *scalarPtr;
         // error: pointer arguments to simt_vf functions must reside in '__gm__ or __ubuf__' address space
     }
 
     // 错误示例2：标量引用形参
-    __simt_vf__ __launch_bounds__(1024) inline void foo(__ubuf__ float* out, uint32_t count, const float& scale) {
+    __simt_vf__ __launch_bounds__(1024) inline void foo(__ubuf__ float* out, uint32_t count, const float& scale)
+    {
         out[threadIdx.x] = static_cast<float>(threadIdx.x) * scale;
         // error: pointer arguments to simt_vf functions must reside in '__gm__ or __ubuf__' address space
     }
@@ -394,17 +396,20 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 
     ```cpp
     // 标量按值传入 + 指针带地址空间限定
-    __simt_vf__ __launch_bounds__(1024) inline void foo(__ubuf__ float* out, __gm__ float* in, uint32_t count, float scale) {
+    __simt_vf__ __launch_bounds__(1024) inline void foo(__ubuf__ float* out, __gm__ float* in, uint32_t count, float scale)
+    {
         uint32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
-        out[idx] = in[idx] * scale;              // scale为值拷贝
+        out[idx] = in[idx] * scale; // scale为值拷贝
     }
 
     // 输出标量结果：经__ubuf__指针形参写出，代替引用输出
-    __simt_vf__ __launch_bounds__(1024) inline void foo(__ubuf__ float* out, __gm__ float* in, uint32_t count, __ubuf__ float* scalarOut) {
+    __simt_vf__ __launch_bounds__(1024) inline void foo(
+        __ubuf__ float* out, __gm__ float* in, uint32_t count, __ubuf__ float* scalarOut)
+    {
         uint32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
         out[idx] = in[idx];
         if (threadIdx.x == 0) {
-            scalarOut[0] = in[0] * 2.f;          // 标量结果写UB，由核函数侧读回
+            scalarOut[0] = in[0] * 2.f; // 标量结果写UB，由核函数侧读回
         }
     }
     ```
@@ -412,13 +417,17 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 - 不允许将栈数组作为参数传入SIMT VF函数；SIMT VF函数的指针形参必须显式使用`__gm__`或`__ubuf__`地址空间限定符。以下错误示例会在编译期报错。
 
     ```cpp
-    __simt_vf__ __launch_bounds__(1024) inline void foo(__gm__ int* a, __gm__ int* b, __gm__ int* c, int* array) {
+    __simt_vf__ __launch_bounds__(1024) inline void foo(__gm__ int* a, __gm__ int* b, __gm__ int* c, int* array)
+    {
         int idx = blockIdx.x * blockDim.x + threadIdx.x;
         a[idx] = b[idx] + c[idx] + array[0];
     }
-    __global__ __aicore__ void foo(__gm__ int* a, __gm__ int* b, __gm__ int* c) {
-        int array[5] = {0,1,2,3,4};
-        asc_vf_call<foo>(dim3{256}, a, b, c, array); // error: cannot initialize a parameter of type '__gm__ int *' with an lvalue of type 'int[5]'
+    __global__ __aicore__ void foo(__gm__ int* a, __gm__ int* b, __gm__ int* c)
+    {
+        int array[5] = {0, 1, 2, 3, 4};
+        asc_vf_call<foo>(
+            dim3{256}, a, b, c,
+            array); // error: cannot initialize a parameter of type '__gm__ int *' with an lvalue of type 'int[5]'
     }
     ```
 
@@ -427,19 +436,20 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
     MainScalar的栈地址如经`__ubuf__`指针携带传入VF函数后，VF内对其解引用属于无效访问：运行期读写是未定义行为，属于难以定位的静默错误。以下为错误示例：
 
     ```cpp
-    __simt_vf__ __launch_bounds__(1024) inline void foo(__gm__ int* out, __ubuf__ uint64_t* s, uint32_t count) {
+    __simt_vf__ __launch_bounds__(1024) inline void foo(__gm__ int* out, __ubuf__ uint64_t* s, uint32_t count)
+    {
         if (threadIdx.x >= count) {
             return;
         }
-        int* stack = (int*)(s[0]);          // 编译通过：从多级指针取出MainScalar栈地址
-        out[threadIdx.x] = *stack;          // 运行期读到的是无关内存内容，并非栈上的stack值
+        int* stack = (int*)(s[0]); // 编译通过：从多级指针取出MainScalar栈地址
+        out[threadIdx.x] = *stack; // 运行期读到的是无关内存内容，并非栈上的stack值
     }
 
     __global__ __vector__ void kernel_func(__gm__ int* output, uint32_t count)
     {
-        int stack = 123;                    // MainScalar栈变量
+        int stack = 123; // MainScalar栈变量
         __ubuf__ uint64_t sbuf[1];
-        sbuf[0] = (uint64_t)&stack;         // 栈地址经UB指针传入VF
+        sbuf[0] = (uint64_t)&stack; // 栈地址经UB指针传入VF
         asc_vf_call<foo>(dim3(1024), output, sbuf, count);
         asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
         asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
@@ -472,13 +482,13 @@ constexpr __aicore__ int32_t cexpr_add(int32_t a, int32_t b) { return a + b; }
 
 constexpr __aicore__ int32_t cexpr_caller(int32_t x)
 {
-    return cexpr_add(x, 1);            // constexpr调用constexpr：可用
+    return cexpr_add(x, 1); // constexpr调用constexpr：可用
 }
 
 __global__ __vector__ void probe(__gm__ int32_t* output)
 {
-    constexpr int32_t v = cexpr_caller(41);   // 编译期折叠为42
-    output[0] = v;                            // 运行结果42
+    constexpr int32_t v = cexpr_caller(41); // 编译期折叠为42
+    output[0] = v;                          // 运行结果42
 }
 ```
 <!-- end id1 -->
@@ -505,7 +515,7 @@ Device侧代码不可以调用或引用Host函数，编译报错`reference to __
 不保证Device侧的可变参数功能，即使编译未拦截报错，不建议用户在Device代码中使用：
 
 ```cpp
-__aicore__ int32_t sum_all(int32_t count, ...)   // 签名可编译运行，不建议使用
+__aicore__ int32_t sum_all(int32_t count, ...) // 签名可编译运行，不建议使用
 {
     return count;
 }
@@ -526,22 +536,24 @@ struct TestS {
     int a;
     float b;
     // 手动实现Global Memory内存空间的拷贝构造函数
-    __callee__ TestS(const __gm__ TestS& other) {
+    __callee__ TestS(const __gm__ TestS& other)
+    {
         a = other.a;
         b = other.b;
     }
     // 手动实现UB内存空间的拷贝构造函数
-    __callee__ TestS(const __ubuf__ TestS& other) {
+    __callee__ TestS(const __ubuf__ TestS& other)
+    {
         a = other.a;
         b = other.b;
     }
 };
 
-__simt_vf__ void simt_kernel(__gm__ TestS *data1, __ubuf__ TestS *data2)
+__simt_vf__ void simt_kernel(__gm__ TestS* data1, __ubuf__ TestS* data2)
 {
     uint32_t idx = threadIdx.x;
-    TestS t1 = data1[idx];   // 调用Global Memory拷贝构造函数
-    TestS t2 = data2[idx];   // 调用UB拷贝构造函数
+    TestS t1 = data1[idx]; // 调用Global Memory拷贝构造函数
+    TestS t2 = data2[idx]; // 调用UB拷贝构造函数
     ...
 }
 ```
@@ -554,36 +566,39 @@ __simt_vf__ void simt_kernel(__gm__ TestS *data1, __ubuf__ TestS *data2)
 struct TestS {
     int a;
     float b;
-    //device侧代码隔离
+    // device侧代码隔离
 #ifdef __NPU_ARCH__
-    __callee__ TestS(const __gm__ TestS& other) {
+    __callee__ TestS(const __gm__ TestS& other)
+    {
         a = other.a;
         b = other.b;
     }
-    __callee__ TestS(const __ubuf__ TestS& other) {
+    __callee__ TestS(const __ubuf__ TestS& other)
+    {
         a = other.a;
         b = other.b;
     }
 #endif
     // host侧代码
-    TestS(const TestS& other) {
+    TestS(const TestS& other)
+    {
         a = other.a;
         b = other.b;
     }
 };
 
-__simt_vf__ void simt_kernel(__gm__ TestS *data1, __ubuf__ TestS *data2)
+__simt_vf__ void simt_kernel(__gm__ TestS* data1, __ubuf__ TestS* data2)
 {
     uint32_t idx = threadIdx.x;
-    TestS t = data1[idx];      // 调用Global Memory拷贝构造函数
-    data2[0] = t;               // 不支持，编译报错
+    TestS t = data1[idx]; // 调用Global Memory拷贝构造函数
+    data2[0] = t;         // 不支持，编译报错
     ...
 }
 
-__global__ __vector__ void kernel_func(__gm__ TestS *data1, __gm__ TestS *data2)
+__global__ __vector__ void kernel_func(__gm__ TestS* data1, __gm__ TestS* data2)
 {
-    TestS t = data1[0];         // 调用Global Memory拷贝构造函数
-    data2[0] = t;               // 不支持，编译报错
+    TestS t = data1[0]; // 调用Global Memory拷贝构造函数
+    data2[0] = t;       // 不支持，编译报错
     ...
 }
 ```
@@ -595,7 +610,7 @@ __global__ __vector__ void kernel_func(__gm__ TestS *data1, __gm__ TestS *data2)
 ```cpp
 struct Holder {
     float value = 3.f;
-    __aicore__ float read() const { return value; }   // 标记__aicore__：Device侧可用
+    __aicore__ float read() const { return value; } // 标记__aicore__：Device侧可用
 };
 
 __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
@@ -608,13 +623,13 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 ```cpp
 struct Holder {
     float value = 3.f;
-    float read() const { return value; }              // 未标记：Host函数
+    float read() const { return value; } // 未标记：Host函数
 };
 
 __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 {
     Holder h;
-    output[threadIdx.x] = h.read();   // 编译报错: reference to __host__ function 'read' in __global__ function
+    output[threadIdx.x] = h.read(); // 编译报错: reference to __host__ function 'read' in __global__ function
 }
 ```
 
@@ -637,7 +652,7 @@ struct Holder {
 __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 {
     Holder h;
-    float (Holder::*mp)() const = &Holder::twice;   // 成员函数指针：可用
+    float (Holder::*mp)() const = &Holder::twice; // 成员函数指针：可用
     output[threadIdx.x] = (h.*mp)();
 }
 ```
@@ -647,14 +662,18 @@ __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 `dynamic_cast`与运行时typeid不可用：
 
 ```cpp
-struct PolyBase { __aicore__ virtual ~PolyBase() = default; };
-struct PolyDerived : public PolyBase { float w = 9.f; };
+struct PolyBase {
+    __aicore__ virtual ~PolyBase() = default;
+};
+struct PolyDerived : public PolyBase {
+    float w = 9.f;
+};
 
 __global__ void probe(float* output, uint32_t count)
 {
     PolyDerived pd;
     PolyBase* pb = &pd;
-    PolyDerived* down = dynamic_cast<PolyDerived*>(pb);   // 链接失败：undefined symbol: __dynamic_cast
+    PolyDerived* down = dynamic_cast<PolyDerived*>(pb); // 链接失败：undefined symbol: __dynamic_cast
     output[threadIdx.x] = down != nullptr ? down->w : -1.f;
 }
 ```
@@ -671,7 +690,10 @@ __global__ void probe(float* output, uint32_t count)
 
 ```cpp
 template <typename T>
-__aicore__ inline T twice(T v) { return v + v; }
+__aicore__ inline T twice(T v)
+{
+    return v + v;
+}
 
 template <typename... Args>
 __aicore__ inline uint32_t count_args(Args...)
@@ -681,9 +703,9 @@ __aicore__ inline uint32_t count_args(Args...)
 
 __global__ __launch_bounds__(128) void probe(float* output, uint32_t count)
 {
-    float f = twice(5.5f);                    // 函数模板：11.0
-    uint32_t c = count_args(1, 2.f, 'a');     // 变参模板：3
-    output[threadIdx.x] = f + static_cast<float>(c);   // 输出14
+    float f = twice(5.5f);                           // 函数模板：11.0
+    uint32_t c = count_args(1, 2.f, 'a');            // 变参模板：3
+    output[threadIdx.x] = f + static_cast<float>(c); // 输出14
 }
 ```
 
@@ -710,8 +732,8 @@ tpl_kernel<float><<<1, 128, 0, stream>>>(dev, 128);
 也支持自动推导：
 
 ```cpp
-tpl_kernel<float><<<1, 128, 0, stream>>>(dev, 128);   // 显式指定：可用
-tpl_kernel<<<1, 128, 0, stream>>>(dev, 128);          // 自动推导T=float：同样可用
+tpl_kernel<float><<<1, 128, 0, stream>>>(dev, 128); // 显式指定：可用
+tpl_kernel<<<1, 128, 0, stream>>>(dev, 128);        // 自动推导T=float：同样可用
 ```
 
 ### VF模板函数
@@ -735,8 +757,7 @@ __global__ __vector__ void kernel_func(__gm__ float* input, __gm__ float* output
     asc_vf_call<vf_scale<float>>(dim3(128), ub, input, count, 2.f);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
-    asc_copy_ub2gm_align(output, ub, 1, count * sizeof(float),
-                         asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
+    asc_copy_ub2gm_align(output, ub, 1, count * sizeof(float), asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
 }
 ```
 

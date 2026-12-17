@@ -11,7 +11,7 @@ hello\_world.aicpu文件内容如下：
 ```cpp
 #include "aicpu_api.h"
 
-__global__ __aicpu__ uint32_t hello_world(void *args)
+__global__ __aicpu__ uint32_t hello_world(void* args)
 {
     AscendC::printf("Hello World!!!\n");
     return 0;
@@ -27,9 +27,9 @@ struct KernelArgs {
     int mode;
 };
 
-extern __global__ __aicpu__ uint32_t hello_world(void *args);
+extern __global__ __aicpu__ uint32_t hello_world(void* args);
 
-int32_t main(int argc, char const *argv[])
+int32_t main(int argc, char const* argv[])
 {
     aclInit(nullptr);
     int32_t deviceId = 0;

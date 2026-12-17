@@ -100,7 +100,6 @@ __simd_vf__ inline void fused_compute_vf(
         asc_storealign(z_local + i * elements_per_vf, z_reg, mask);
     }
 }
-
 ```
 
 【反例】

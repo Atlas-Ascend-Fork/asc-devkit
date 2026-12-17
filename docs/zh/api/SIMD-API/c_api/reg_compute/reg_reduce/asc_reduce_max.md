@@ -151,8 +151,7 @@ constexpr uint32_t DATA_BYTES = 133 * sizeof(half);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(half);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(half);
@@ -222,10 +221,10 @@ int main()
     bool passed = true;
     for (uint32_t repeat = 0; repeat < REPEAT_COUNT; ++repeat) {
         const uint32_t offset = repeat * ELEMENTS_PER_REGISTER;
-        half max_value = output[offset];  // 提取当前VL的最大值
-        uint16_t max_index = *reinterpret_cast<uint16_t*>(&output[offset + 1]);  // 提取当前VL的最大值索引
-        passed = passed && (static_cast<float>(max_value) == static_cast<float>(golden_value[repeat]))
-                 && (max_index == golden_index[repeat]);
+        half max_value = output[offset];                                        // 提取当前VL的最大值
+        uint16_t max_index = *reinterpret_cast<uint16_t*>(&output[offset + 1]); // 提取当前VL的最大值索引
+        passed = passed && (static_cast<float>(max_value) == static_cast<float>(golden_value[repeat])) &&
+                 (max_index == golden_index[repeat]);
     }
     std::cout << (passed ? "[Success] asc_reduce_max passed." : "[Failed] asc_reduce_max failed.") << std::endl;
     aclrtFree(dst_device);

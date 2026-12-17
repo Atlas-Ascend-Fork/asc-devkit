@@ -185,8 +185,7 @@ constexpr uint32_t CUBE_K = 16;
 constexpr uint16_t HALF_ONE = 0x3c00;
 constexpr uint16_t HALF_NEG_ONE = 0xbc00;
 
-__global__ __cube__ void AscCopyGm2l1Dn2nzKernel(
-    __gm__ uint16_t* a, __gm__ uint16_t* b, __gm__ float* output)
+__global__ __cube__ void AscCopyGm2l1Dn2nzKernel(__gm__ uint16_t* a, __gm__ uint16_t* b, __gm__ float* output)
 {
     asc_init();
     __cbuf__ half a_l1[M * K], b_l1[N * K];
@@ -196,19 +195,19 @@ __global__ __cube__ void AscCopyGm2l1Dn2nzKernel(
 
     // 输入A、B分别按[K, M]和[N, K]的DN格式存放，搬入后转换为Nz格式。
     asc_set_gm2l1_nz_para(1, 1, 128, 0);
-    asc_copy_gm2l1_dn2nz(reinterpret_cast<__cbuf__ half*>(a_l1), reinterpret_cast<__gm__ half*>(a),
-        M * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
+    asc_copy_gm2l1_dn2nz(
+        reinterpret_cast<__cbuf__ half*>(a_l1), reinterpret_cast<__gm__ half*>(a), M * sizeof(half),
+        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
     asc_set_gm2l1_nz_para(1, 1, 128, 0);
-    asc_copy_gm2l1_dn2nz(reinterpret_cast<__cbuf__ half*>(b_l1), reinterpret_cast<__gm__ half*>(b),
-        K * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, K, N, 0, false);
+    asc_copy_gm2l1_dn2nz(
+        reinterpret_cast<__cbuf__ half*>(b_l1), reinterpret_cast<__gm__ half*>(b), K * sizeof(half),
+        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, K, N, 0, false);
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
     // 将Nz矩阵分别搬入L0A Buffer和L0B Buffer，供矩阵乘计算使用。
-    asc_copy_l12l0a(a_l0, a_l1, 0, 0, M / CUBE_M, K / CUBE_K,
-        M / CUBE_M, M / CUBE_M);
-    asc_copy_l12l0b_transpose(b_l0, b_l1, 0, 0, K / CUBE_M, N / CUBE_K,
-        K / CUBE_M, N / CUBE_M);
+    asc_copy_l12l0a(a_l0, a_l1, 0, 0, M / CUBE_M, K / CUBE_K, M / CUBE_M, M / CUBE_M);
+    asc_copy_l12l0b_transpose(b_l0, b_l1, 0, 0, K / CUBE_M, N / CUBE_K, K / CUBE_M, N / CUBE_M);
     asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 
@@ -217,15 +216,13 @@ __global__ __cube__ void AscCopyGm2l1Dn2nzKernel(
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_set_l0c_copy_nz_para(1, 0, 0);
-    asc_copy_l0c2gm(output, c_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-        asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
+    asc_copy_l0c2gm(
+        output, c_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
     asc_sync_pipe(PIPE_FIX);
 }
 
-uint16_t ToHalfBits(int32_t value)
-{
-    return value > 0 ? HALF_ONE : (value < 0 ? HALF_NEG_ONE : 0);
-}
+uint16_t ToHalfBits(int32_t value) { return value > 0 ? HALF_ONE : (value < 0 ? HALF_NEG_ONE : 0); }
 
 template <typename T>
 void PrintRow(const char* label, const std::vector<T>& data)
@@ -274,20 +271,22 @@ int main()
     aclrtMalloc(reinterpret_cast<void**>(&a_device), a.size() * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&b_device), b.size() * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&output_device), output.size() * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(a_device, a.size() * sizeof(uint16_t), a.data(), a.size() * sizeof(uint16_t),
-        ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(b_device, b.size() * sizeof(uint16_t), b.data(), b.size() * sizeof(uint16_t),
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        a_device, a.size() * sizeof(uint16_t), a.data(), a.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        b_device, b.size() * sizeof(uint16_t), b.data(), b.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
     AscCopyGm2l1Dn2nzKernel<<<1, 0>>>(a_device, b_device, output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(float), output_device,
-        output.size() * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
+        ACL_MEMCPY_DEVICE_TO_HOST);
 
     PrintRow("Output row 0", output);
     PrintRow("Golden row 0", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_copy_gm2l1_dn2nz preserved the MMAD operands/result."
-                         : "[Failed] asc_copy_gm2l1_dn2nz result mismatch.") << std::endl;
+    std::cout << (passed ? "[Success] asc_copy_gm2l1_dn2nz preserved the MMAD operands/result." :
+                           "[Failed] asc_copy_gm2l1_dn2nz result mismatch.")
+              << std::endl;
 
     aclrtFree(a_device);
     aclrtFree(b_device);

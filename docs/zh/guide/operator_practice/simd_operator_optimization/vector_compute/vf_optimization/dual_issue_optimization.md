@@ -87,12 +87,15 @@ __simd_vf__ inline void DualIssueC(__ubuf__ float* x, __ubuf__ float* y, __ubuf_
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < 32; ++i) {
         vector_float a, b, v;
-        asc_loadalign(a, x + i * 64); asc_loadalign(b, y + i * 64);
+        asc_loadalign(a, x + i * 64);
+        asc_loadalign(b, y + i * 64);
         asc_add(v, a, b, mask);
-        asc_add_scalar(v, v, 10.0f, mask); asc_add_scalar(v, v, 10.0f, mask);
+        asc_add_scalar(v, v, 10.0f, mask);
+        asc_add_scalar(v, v, 10.0f, mask);
         asc_add_scalar(v, v, 10.0f, mask);
         if constexpr (!Split) {
-            asc_add_scalar(v, v, 10.0f, mask); asc_add_scalar(v, v, 10.0f, mask);
+            asc_add_scalar(v, v, 10.0f, mask);
+            asc_add_scalar(v, v, 10.0f, mask);
             asc_add_scalar(v, v, 10.0f, mask);
         }
         asc_storealign(z + i * 64, v, mask);
@@ -100,8 +103,10 @@ __simd_vf__ inline void DualIssueC(__ubuf__ float* x, __ubuf__ float* y, __ubuf_
     if constexpr (Split) {
         asc_mem_bar(VST_VLD);
         for (uint16_t i = 0; i < 32; ++i) {
-            vector_float v; asc_loadalign(v, z + i * 64);
-            asc_add_scalar(v, v, 10.0f, mask); asc_add_scalar(v, v, 10.0f, mask);
+            vector_float v;
+            asc_loadalign(v, z + i * 64);
+            asc_add_scalar(v, v, 10.0f, mask);
+            asc_add_scalar(v, v, 10.0f, mask);
             asc_add_scalar(v, v, 10.0f, mask);
             asc_storealign(z + i * 64, v, mask);
         }
@@ -123,13 +128,15 @@ __simd_vf__ inline void ExpandC(__ubuf__ float* src, __ubuf__ float* dst)
             vector_float a, b;
             asc_loadalign(a, src + i * 128);
             asc_loadalign(b, src + i * 128 + 64);
-            asc_add_scalar(a, a, 1.0f, mask); asc_add_scalar(b, b, 1.0f, mask);
+            asc_add_scalar(a, a, 1.0f, mask);
+            asc_add_scalar(b, b, 1.0f, mask);
             asc_storealign(dst + i * 128, a, mask);
             asc_storealign(dst + i * 128 + 64, b, mask);
         }
     } else {
         for (uint16_t i = 0; i < 32; ++i) {
-            vector_float a; asc_loadalign(a, src + i * 64);
+            vector_float a;
+            asc_loadalign(a, src + i * 64);
             asc_add_scalar(a, a, 1.0f, mask);
             asc_storealign(dst + i * 64, a, mask);
         }
@@ -145,14 +152,14 @@ __simd_vf__ inline void ExpandC(__ubuf__ float* src, __ubuf__ float* dst)
 
 ```cpp
 for (uint16_t i = 0; i < 16; ++i) { // VLoop-1
-// 循环16次，每次4条指令
-// 数据依赖性：Adds依赖LoadAlign，Mul依赖Adds ...
-mask = AscendC::Reg::UpdateMask<T>(count);
-int16_t scalar = 2;
-AscendC::Reg::LoadAlign(srcReg, src0Addr + i * oneRepeatSize);
-AscendC::Reg::Adds(dstReg1, srcReg, scalar , mask);
-AscendC::Reg::Mul(dstReg2, dstReg1, srcReg, mask);
-AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg2, mask);
+    // 循环16次，每次4条指令
+    // 数据依赖性：Adds依赖LoadAlign，Mul依赖Adds ...
+    mask = AscendC::Reg::UpdateMask<T>(count);
+    int16_t scalar = 2;
+    AscendC::Reg::LoadAlign(srcReg, src0Addr + i * oneRepeatSize);
+    AscendC::Reg::Adds(dstReg1, srcReg, scalar, mask);
+    AscendC::Reg::Mul(dstReg2, dstReg1, srcReg, mask);
+    AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg2, mask);
 }
 ```
 
@@ -160,18 +167,18 @@ AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg2, mask);
 
 ```cpp
 for (uint16_t i = 0; i < 32; ++i) { // VLoop-1
-// 数据依赖性：每一条Adds的输入都依赖上一条指令的结果
-mask = AscendC::Reg::UpdateMask<T>(count);
-AscendC::Reg::LoadAlign(srcReg0, src0Addr + i * oneRepeatSize);
-AscendC::Reg::LoadAlign(srcReg1, src1Addr + i * oneRepeatSize);
-AscendC::Reg::Add(dstReg, srcReg0, srcReg1, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
+    // 数据依赖性：每一条Adds的输入都依赖上一条指令的结果
+    mask = AscendC::Reg::UpdateMask<T>(count);
+    AscendC::Reg::LoadAlign(srcReg0, src0Addr + i * oneRepeatSize);
+    AscendC::Reg::LoadAlign(srcReg1, src1Addr + i * oneRepeatSize);
+    AscendC::Reg::Add(dstReg, srcReg0, srcReg1, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
 }
 ```
 
@@ -179,24 +186,24 @@ AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
 
 ```cpp
 for (uint16_t i = 0; i < 32; ++i) { // VLoop-1
-mask = AscendC::Reg::UpdateMask<T>(count);
-AscendC::Reg::LoadAlign(srcReg0, src0Addr + i * oneRepeatSize);
-AscendC::Reg::LoadAlign(srcReg1, src1Addr + i * oneRepeatSize);
-AscendC::Reg::Add(dstReg, srcReg0, srcReg1, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
+    mask = AscendC::Reg::UpdateMask<T>(count);
+    AscendC::Reg::LoadAlign(srcReg0, src0Addr + i * oneRepeatSize);
+    AscendC::Reg::LoadAlign(srcReg1, src1Addr + i * oneRepeatSize);
+    AscendC::Reg::Add(dstReg, srcReg0, srcReg1, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
 }
 // 等待VLoop-1写入UB完成，再执行VLoop-2的读取
 AscendC::Reg::LocalMemBar<AscendC::Reg::MemType::VEC_STORE, AscendC::Reg::MemType::VEC_LOAD>();
 for (uint16_t i = 0; i < 32; ++i) { // VLoop-2
-mask = AscendC::Reg::UpdateMask<T>(count);
-AscendC::Reg::LoadAlign(dstReg, dstAddr + i * oneRepeatSize);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
-AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
+    mask = AscendC::Reg::UpdateMask<T>(count);
+    AscendC::Reg::LoadAlign(dstReg, dstAddr + i * oneRepeatSize);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::Adds(dstReg, dstReg, 10, mask);
+    AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
 }
 ```
 
@@ -204,12 +211,12 @@ AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
 
 ```cpp
 for (uint16_t i = 0; i < 32; ++i) {
-// for循环间没有依赖关系：i=0,i=1可以并行执行，但是由于循环内数据依赖指令过多导致i=1的指令无法加载进执行队列中
-AscendC::Reg::LoadAlign(srcReg, srcAddr, count);
-AscendC::Reg::Adds(dstReg0, srcReg, 10, mask);
-AscendC::Reg::Muls(dstReg1, dstReg0, 20, mask);
-... // 超过64条有数据依赖的指令
-AscendC::Reg::StoreAlign(dstAddr, dstReg1, count, mask);
+    // for循环间没有依赖关系：i=0,i=1可以并行执行，但是由于循环内数据依赖指令过多导致i=1的指令无法加载进执行队列中
+    AscendC::Reg::LoadAlign(srcReg, srcAddr, count);
+    AscendC::Reg::Adds(dstReg0, srcReg, 10, mask);
+    AscendC::Reg::Muls(dstReg1, dstReg0, 20, mask);
+    ... // 超过64条有数据依赖的指令
+    AscendC::Reg::StoreAlign(dstAddr, dstReg1, count, mask);
 }
 ```
 
@@ -217,23 +224,23 @@ AscendC::Reg::StoreAlign(dstAddr, dstReg1, count, mask);
 
 ```cpp
 for (uint16_t i = 0; i < 8; ++i) { // 32做4展开
-AscendC::Reg::LoadAlign(srcReg0, srcAddr, count);
-AscendC::Reg::LoadAlign(srcReg1, srcAddr, count);
-AscendC::Reg::LoadAlign(srcReg2, srcAddr, count);
-AscendC::Reg::LoadAlign(srcReg3, srcAddr, count);
-AscendC::Reg::Adds(...);
-AscendC::Reg::Adds(...);
-AscendC::Reg::Adds(...);
-AscendC::Reg::Adds(...);
-AscendC::Reg::Muls(...);
-AscendC::Reg::Muls(...);
-AscendC::Reg::Muls(...);
-AscendC::Reg::Muls(...);
-...
-AscendC::Reg::StoreAlign(...);
-AscendC::Reg::StoreAlign(...);
-AscendC::Reg::StoreAlign(...);
-AscendC::Reg::StoreAlign(...);
+    AscendC::Reg::LoadAlign(srcReg0, srcAddr, count);
+    AscendC::Reg::LoadAlign(srcReg1, srcAddr, count);
+    AscendC::Reg::LoadAlign(srcReg2, srcAddr, count);
+    AscendC::Reg::LoadAlign(srcReg3, srcAddr, count);
+    AscendC::Reg::Adds(...);
+    AscendC::Reg::Adds(...);
+    AscendC::Reg::Adds(...);
+    AscendC::Reg::Adds(...);
+    AscendC::Reg::Muls(...);
+    AscendC::Reg::Muls(...);
+    AscendC::Reg::Muls(...);
+    AscendC::Reg::Muls(...);
+    ...
+    AscendC::Reg::StoreAlign(...);
+    AscendC::Reg::StoreAlign(...);
+    AscendC::Reg::StoreAlign(...);
+    AscendC::Reg::StoreAlign(...);
 }
 ```
 
@@ -242,71 +249,71 @@ AscendC::Reg::StoreAlign(...);
 ```cpp
 #pragma unroll 4
 for (uint16_t i = 0; i < 32; ++i) {
-AscendC::Reg::LoadAlign(srcReg, srcAddr + i * offset);
-AscendC::Reg::Adds(dstReg0, srcReg, 10, mask);
-AscendC::Reg::Muls(dstReg1, dstReg0, 20, mask);
-AscendC::Reg::StoreAlign(dstAddr, dstReg1, i * offset, mask);
+    AscendC::Reg::LoadAlign(srcReg, srcAddr + i * offset);
+    AscendC::Reg::Adds(dstReg0, srcReg, 10, mask);
+    AscendC::Reg::Muls(dstReg1, dstReg0, 20, mask);
+    AscendC::Reg::StoreAlign(dstAddr, dstReg1, i * offset, mask);
 }
 ```
 
 #### 避免寄存器数量超限，导致执行队列中依赖指令的数量增加
 
 ```cpp
-template<typename T = Reg::DefaultType, CMPMODE mode = CMPMODE::EQ, typename RegT>
-__simd_callee__ inline void CompareDoubleImpl(Reg::MaskReg &dstMask, RegT &srcReg0, RegT &srcReg1, Reg::MaskReg &mask)
+template <typename T = Reg::DefaultType, CMPMODE mode = CMPMODE::EQ, typename RegT>
+__simd_callee__ inline void CompareDoubleImpl(Reg::MaskReg& dstMask, RegT& srcReg0, RegT& srcReg1, Reg::MaskReg& mask)
 {
-using ActualT = typename RegT::ActualT;
-static_assert(SupportType<ActualT, double, uint64_t>(), "CompareDoubleImpl only support double and uint64_t type");
+    using ActualT = typename RegT::ActualT;
+    static_assert(SupportType<ActualT, double, uint64_t>(), "CompareDoubleImpl only support double and uint64_t type");
 
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> tmpSrcReg0 = (Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo>&)srcReg0;
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> tmpSrcReg1 = (Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo>&)srcReg1;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> tmpSrcReg0 = (Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo>&)srcReg0;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> tmpSrcReg1 = (Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo>&)srcReg1;
 
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> exponent0;
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> exponent1;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> exponent0;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> exponent1;
 
-Reg::ShiftRights(exponent0, tmpSrcReg0, static_cast<int16_t>(52), mask);
-Reg::ShiftRights(exponent1, tmpSrcReg1, static_cast<int16_t>(52), mask);
+    Reg::ShiftRights(exponent0, tmpSrcReg0, static_cast<int16_t>(52), mask);
+    Reg::ShiftRights(exponent1, tmpSrcReg1, static_cast<int16_t>(52), mask);
 
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarExponent;
-Reg::Duplicate(scalarExponent, static_cast<uint64_t>(0x7ff), mask);
-Reg::And(exponent0, exponent0, scalarExponent, mask);
-Reg::And(exponent1, exponent1, scalarExponent, mask);
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarExponent;
+    Reg::Duplicate(scalarExponent, static_cast<uint64_t>(0x7ff), mask);
+    Reg::And(exponent0, exponent0, scalarExponent, mask);
+    Reg::And(exponent1, exponent1, scalarExponent, mask);
 
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> mantissa0, mantissa1;
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarMantissa;
-Reg::Duplicate(scalarMantissa, static_cast<uint64_t>(0xfffffffffffff), mask);
-Reg::And(mantissa0, tmpSrcReg0, scalarMantissa, mask);
-Reg::And(mantissa1, tmpSrcReg1, scalarMantissa, mask);
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> mantissa0, mantissa1;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarMantissa;
+    Reg::Duplicate(scalarMantissa, static_cast<uint64_t>(0xfffffffffffff), mask);
+    Reg::And(mantissa0, tmpSrcReg0, scalarMantissa, mask);
+    Reg::And(mantissa1, tmpSrcReg1, scalarMantissa, mask);
 
-Reg::MaskReg tmpMask0;
-Reg::Compares(tmpMask0, exponent0, 0x7ff, mask);
-Reg::Compares(dstMask, exponent1, 0x7ff, mask);
-Reg::MaskAnd(dstMask, tmpMask0, dstMask, mask);
-// dstMask表示两个double数的指数部分是否均为0x7ff；接下来判断两个数的尾数部分是否至少一个不为0，结果保存到tmpMask0
-// 当指数均为0x7ff且至少一个尾数不为0时，表示存在NaN场景
-Reg::MaskReg tmpMask1;
-Reg::Compares<uint64_t, CMPMODE::NE>(tmpMask1, mantissa0, 0, mask);
-Reg::Compares<uint64_t, CMPMODE::NE>(tmpMask0, mantissa1, 0, mask);
-Reg::MaskOr(tmpMask0, tmpMask1, tmpMask0, mask);
-//【反例】判断指数全为1，尾数至少一个不为0（结果为NAN）的特殊情况，用到的公式为!(a&&b)，需要多申请一个MaskReg即noNaNMask来记录a&&b中间结果
-Reg::MaskReg noNaNMask;
-Reg::MaskAnd(noNaNMask, dstMask, tmpMask0, mask);
-Reg::MaskNot(noNaNMask, noNaNMask, mask);
-// 判断+0和-0的特殊情况
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> unsignedPart0, unsignedPart1;
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarUnsignedPart;
-Reg::Duplicate(scalarUnsignedPart, static_cast<uint64_t>(0x7fffffffffffff), mask);
-Reg::And(unsignedPart0, tmpSrcReg0, scalarUnsignedPart, mask);
-Reg::And(unsignedPart1, tmpSrcReg1, scalarUnsignedPart, mask);
-//【反例】先分别判断两个无符号数是否为0，再通过MaskAnd合并两个判断结果
-// 该写法相较优化后的写法，需要使用dstMask额外保存unsignedPart1是否为0的结果，并额外执行一次MaskAnd指令
-Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask0, unsignedPart0, 0, mask);
-Reg::Compares<uint64_t, CMPMODE::EQ>(dstMask, unsignedPart1, 0, mask);
-Reg::MaskAnd(tmpMask0, tmpMask0, dstMask, mask);
+    Reg::MaskReg tmpMask0;
+    Reg::Compares(tmpMask0, exponent0, 0x7ff, mask);
+    Reg::Compares(dstMask, exponent1, 0x7ff, mask);
+    Reg::MaskAnd(dstMask, tmpMask0, dstMask, mask);
+    // dstMask表示两个double数的指数部分是否均为0x7ff；接下来判断两个数的尾数部分是否至少一个不为0，结果保存到tmpMask0
+    // 当指数均为0x7ff且至少一个尾数不为0时，表示存在NaN场景
+    Reg::MaskReg tmpMask1;
+    Reg::Compares<uint64_t, CMPMODE::NE>(tmpMask1, mantissa0, 0, mask);
+    Reg::Compares<uint64_t, CMPMODE::NE>(tmpMask0, mantissa1, 0, mask);
+    Reg::MaskOr(tmpMask0, tmpMask1, tmpMask0, mask);
+    // 【反例】判断指数全为1，尾数至少一个不为0（结果为NAN）的特殊情况，用到的公式为!(a&&b)，需要多申请一个MaskReg即noNaNMask来记录a&&b中间结果
+    Reg::MaskReg noNaNMask;
+    Reg::MaskAnd(noNaNMask, dstMask, tmpMask0, mask);
+    Reg::MaskNot(noNaNMask, noNaNMask, mask);
+    // 判断+0和-0的特殊情况
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> unsignedPart0, unsignedPart1;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarUnsignedPart;
+    Reg::Duplicate(scalarUnsignedPart, static_cast<uint64_t>(0x7fffffffffffff), mask);
+    Reg::And(unsignedPart0, tmpSrcReg0, scalarUnsignedPart, mask);
+    Reg::And(unsignedPart1, tmpSrcReg1, scalarUnsignedPart, mask);
+    // 【反例】先分别判断两个无符号数是否为0，再通过MaskAnd合并两个判断结果
+    //  该写法相较优化后的写法，需要使用dstMask额外保存unsignedPart1是否为0的结果，并额外执行一次MaskAnd指令
+    Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask0, unsignedPart0, 0, mask);
+    Reg::Compares<uint64_t, CMPMODE::EQ>(dstMask, unsignedPart1, 0, mask);
+    Reg::MaskAnd(tmpMask0, tmpMask0, dstMask, mask);
 
-Reg::Compare(dstMask, tmpSrcReg0, tmpSrcReg1, mask);
-Reg::MaskAnd(dstMask, dstMask, noNaNMask, mask);
-Reg::MaskOr(dstMask, dstMask, tmpMask0, mask);
+    Reg::Compare(dstMask, tmpSrcReg0, tmpSrcReg1, mask);
+    Reg::MaskAnd(dstMask, dstMask, noNaNMask, mask);
+    Reg::MaskOr(dstMask, dstMask, tmpMask0, mask);
 }
 ```
 
@@ -314,50 +321,50 @@ Reg::MaskOr(dstMask, dstMask, tmpMask0, mask);
 
 ```cpp
 template <typename T = Reg::DefaultType, CMPMODE mode = CMPMODE::EQ, typename RegT>
-__simd_callee__ inline void CompareDoubleImpl(Reg::MaskReg &dstMask, RegT &srcReg0, RegT &srcReg1, Reg::MaskReg &mask)
+__simd_callee__ inline void CompareDoubleImpl(Reg::MaskReg& dstMask, RegT& srcReg0, RegT& srcReg1, Reg::MaskReg& mask)
 {
-using ActualT = typename RegT::ActualT;
-static_assert(SupportType<ActualT, double, uint64_t>(), "CompareDoubleImpl only support double and uint64_t type");
+    using ActualT = typename RegT::ActualT;
+    static_assert(SupportType<ActualT, double, uint64_t>(), "CompareDoubleImpl only support double and uint64_t type");
 
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> tmpSrcReg0 = (Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo>&)srcReg0;
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> tmpSrcReg1 = (Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo>&)srcReg1;
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> exponent0;
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> exponent1;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> tmpSrcReg0 = (Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo>&)srcReg0;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> tmpSrcReg1 = (Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo>&)srcReg1;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> exponent0;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> exponent1;
 
-Reg::ShiftRights(exponent0, tmpSrcReg0, static_cast<int16_t>(52), mask);
-Reg::ShiftRights(exponent1, tmpSrcReg1, static_cast<int16_t>(52), mask);
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarExponent;
-Reg::Duplicate(scalarExponent, static_cast<uint64_t>(0x7ff), mask);
-Reg::And(exponent0, exponent0, scalarExponent, mask);
-Reg::And(exponent1, exponent1, scalarExponent, mask);
+    Reg::ShiftRights(exponent0, tmpSrcReg0, static_cast<int16_t>(52), mask);
+    Reg::ShiftRights(exponent1, tmpSrcReg1, static_cast<int16_t>(52), mask);
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarExponent;
+    Reg::Duplicate(scalarExponent, static_cast<uint64_t>(0x7ff), mask);
+    Reg::And(exponent0, exponent0, scalarExponent, mask);
+    Reg::And(exponent1, exponent1, scalarExponent, mask);
 
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> mantissa0, mantissa1;
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarMantissa;
-Reg::Duplicate(scalarMantissa, static_cast<uint64_t>(0xfffffffffffff), mask);
-Reg::And(mantissa0, tmpSrcReg0, scalarMantissa, mask);
-Reg::And(mantissa1, tmpSrcReg1, scalarMantissa, mask);
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> mantissa0, mantissa1;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarMantissa;
+    Reg::Duplicate(scalarMantissa, static_cast<uint64_t>(0xfffffffffffff), mask);
+    Reg::And(mantissa0, tmpSrcReg0, scalarMantissa, mask);
+    Reg::And(mantissa1, tmpSrcReg1, scalarMantissa, mask);
 
-Reg::MaskReg tmpMask0, tmpMask1;
-Reg::Compares(tmpMask0, exponent0, 0x7ff, mask);
-Reg::Compares(dstMask, exponent1, 0x7ff, tmpMask0);
-Reg::MaskNot(dstMask, dstMask, mask);
-Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask1, mantissa0, 0, mask);
-Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask0, mantissa1, 0, tmpMask1);
-//【正例】!(a&&b)化简为!a||!b，表示指数不全为1或者tmpMask0均为0时候，可以正常进行判断，不需要多申请寄存器
-Reg::MaskOr(tmpMask0, tmpMask0, dstMask, mask);
+    Reg::MaskReg tmpMask0, tmpMask1;
+    Reg::Compares(tmpMask0, exponent0, 0x7ff, mask);
+    Reg::Compares(dstMask, exponent1, 0x7ff, tmpMask0);
+    Reg::MaskNot(dstMask, dstMask, mask);
+    Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask1, mantissa0, 0, mask);
+    Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask0, mantissa1, 0, tmpMask1);
+    // 【正例】!(a&&b)化简为!a||!b，表示指数不全为1或者tmpMask0均为0时候，可以正常进行判断，不需要多申请寄存器
+    Reg::MaskOr(tmpMask0, tmpMask0, dstMask, mask);
 
-Reg::Compare(dstMask, tmpSrcReg0, tmpSrcReg1, mask);
-Reg::MaskAnd(dstMask, dstMask, tmpMask0, mask);
-// +0 -0
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> unsignedPart0, unsignedPart1;
-Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarUnsignedPart;
-Reg::Duplicate(scalarUnsignedPart, static_cast<uint64_t>(0x7fffffffffffff), mask);
-Reg::And(unsignedPart0, tmpSrcReg0, scalarUnsignedPart, mask);
-Reg::And(unsignedPart1, tmpSrcReg1, scalarUnsignedPart, mask);
-//【正例】先判断unsignedPart0是否为0，并将结果保存到tmpMask0；再将tmpMask0作为判断unsignedPart1是否为0的输入mask
-// 使tmpMask1直接表示unsignedPart0和unsignedPart1同时为0的结果，相较于反例省略了一条MaskAnd指令
-Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask0, unsignedPart0, 0, mask);
-Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask1, unsignedPart1, 0, tmpMask0);
-Reg::MaskOr(dstMask, dstMask, tmpMask1, mask);
+    Reg::Compare(dstMask, tmpSrcReg0, tmpSrcReg1, mask);
+    Reg::MaskAnd(dstMask, dstMask, tmpMask0, mask);
+    // +0 -0
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> unsignedPart0, unsignedPart1;
+    Reg::RegTensor<uint64_t, Reg::RegTraitNumTwo> scalarUnsignedPart;
+    Reg::Duplicate(scalarUnsignedPart, static_cast<uint64_t>(0x7fffffffffffff), mask);
+    Reg::And(unsignedPart0, tmpSrcReg0, scalarUnsignedPart, mask);
+    Reg::And(unsignedPart1, tmpSrcReg1, scalarUnsignedPart, mask);
+    // 【正例】先判断unsignedPart0是否为0，并将结果保存到tmpMask0；再将tmpMask0作为判断unsignedPart1是否为0的输入mask
+    //  使tmpMask1直接表示unsignedPart0和unsignedPart1同时为0的结果，相较于反例省略了一条MaskAnd指令
+    Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask0, unsignedPart0, 0, mask);
+    Reg::Compares<uint64_t, CMPMODE::EQ>(tmpMask1, unsignedPart1, 0, tmpMask0);
+    Reg::MaskOr(dstMask, dstMask, tmpMask1, mask);
 }
 ```

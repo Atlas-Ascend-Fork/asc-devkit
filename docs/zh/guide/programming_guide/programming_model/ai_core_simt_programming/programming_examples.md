@@ -22,8 +22,8 @@ output[i] = input[index[i]]
 
     ```cpp
     uint32_t in_row = index[out_row];
-    for (int32_t col = 0; col < in_width; col++) { 
-        //每个线程处理一行数据
+    for (int32_t col = 0; col < in_width; col++) {
+        // 每个线程处理一行数据
         int input_idx = in_row * in_width + col;
         int output_idx = out_row * in_width + col;
         gather_output[output_idx] = input[input_idx];
@@ -35,11 +35,7 @@ output[i] = input[index[i]]
 ```cpp
 template <typename type_data, typename type_idx>
 __global__ void gather_2d_custom(
-    type_data* input,
-    type_idx* index,
-    type_data* gather_output,
-    uint32_t in_width,
-    uint32_t index_total_length)
+    type_data* input, type_idx* index, type_data* gather_output, uint32_t in_width, uint32_t index_total_length)
 {
     // Calculate global thread ID
     int32_t out_row = blockIdx.x * blockDim.x + threadIdx.x;
@@ -67,10 +63,10 @@ int32_t main(int32_t argc, char* argv[])
     ...
     uint32_t blocks_per_grid = 48;
     uint32_t threads_per_block = 256;
-    uint32_t dyn_ubuf_size = 0;  // No dynamic memory required in this sample
+    uint32_t dyn_ubuf_size = 0; // No dynamic memory required in this sample
     // Call kernel function with <<<...>>>
     gather_2d_custom<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(
-              input_device, index_device, output_device, in_shape[1], index_total_length);
+        input_device, index_device, output_device, in_shape[1], index_total_length);
     ...
 }
 ```

@@ -192,10 +192,14 @@ int main()
 
     int32_t* input_device = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&input_device), input.size() * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, input.size() * sizeof(int32_t), input.data(), input.size() * sizeof(int32_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        input_device, input.size() * sizeof(int32_t), input.data(), input.size() * sizeof(int32_t),
+        ACL_MEMCPY_HOST_TO_DEVICE);
     AscDcciEntireOutKernel<<<1, 0>>>(input_device);
     const aclError ret = aclrtSynchronizeDevice();
-    aclrtMemcpy(input.data(), input.size() * sizeof(int32_t), input_device, input.size() * sizeof(int32_t), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        input.data(), input.size() * sizeof(int32_t), input_device, input.size() * sizeof(int32_t),
+        ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = ret == ACL_SUCCESS && CheckResult(input);
     std::cout << (passed ? "[Success] asc_dcci passed." : "[Failed] asc_dcci failed.") << std::endl;

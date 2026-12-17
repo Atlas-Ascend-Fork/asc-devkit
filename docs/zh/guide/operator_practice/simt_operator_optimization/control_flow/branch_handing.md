@@ -7,9 +7,9 @@
 
   ```cpp
   if (cond) {
-      r = a + b;    // if 体
+      r = a + b; // if 体
   } else {
-      r = a - b;    // else 体
+      r = a - b; // else 体
   }
   ```
 
@@ -123,9 +123,9 @@ __aicore__ inline half hlog10(half x)
 - 但有些场景，保留分支return不触发predicate优化的性能会更好。经典的场景是：
 
     ```cpp
-    if(A){ //命中率高
+    if (A) { // 命中率高
         ...
-    }else if(B){
+    } else if (B) {
         ...
     }
     ```
@@ -176,14 +176,14 @@ __aicore__ inline float j0f(float x)
 {
     float ax = fabsf(x);
     if (ax <= 8.0f) {
-        return __internal_j0f_less8(ax);    // 分支体长：命中即返回，只执行命中方向
+        return __internal_j0f_less8(ax); // 分支体长：命中即返回，只执行命中方向
     }
     if (ax <= 1.0e13f) {
         return __internal_j0f_middle_range(ax);
     }
     float result = __internal_j0f_huge_range(ax);
     if (isnan(x)) {
-        result = x;                         // 分支体短：谓词化，统一return
+        result = x; // 分支体短：谓词化，统一return
     }
     if (isinf(ax)) {
         result = 0.0f;

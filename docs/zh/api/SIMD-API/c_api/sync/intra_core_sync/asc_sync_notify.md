@@ -143,7 +143,8 @@ __simd_vf__ inline void add_vf(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf
 void print_data(const char* label, const std::vector<float>& data)
 {
     std::cout << label << ":";
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << data[i];
+    for (uint32_t i = 0; i < 8; ++i)
+        std::cout << ' ' << data[i];
     std::cout << " ..." << std::endl;
 }
 

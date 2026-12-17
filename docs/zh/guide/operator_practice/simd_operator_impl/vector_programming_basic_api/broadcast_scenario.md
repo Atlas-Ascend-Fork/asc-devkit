@@ -34,9 +34,9 @@ struct AddCustomTilingData {
 
 ```cpp
 constexpr uint32_t BLOCK_SIZE = 32;
-...  // 读入数据
-uint32_t totalLength = (xLen > yLen)? xLen : yLen;
-uint32_t shorterAxisLen = (xLen < yLen)? xLen : yLen;
+... // 读入数据
+uint32_t totalLength = (xLen > yLen) ? xLen : yLen;
+uint32_t shorterAxisLen = (xLen < yLen) ? xLen : yLen;
 ```
 
 使用shorterAxisLen进行分核计算，并使用分核后的长度与coef相乘作为totalLength的分核长度。
@@ -46,7 +46,7 @@ constexpr uint32_t BLOCK_SIZE = 32;
 uint32_t alignCoef = (tiling->axis == 0U) ? shorterAxisLen : totalLength / shorterAxisLen;
 uint32_t divDimCoef = (tiling->axis == 0U) ? totalLength / shorterAxisLen : shorterAxisLen;
 if (divDimCoef % blockDim == 0U) {
-    uint32_t blockLength = divDimCoef / blockDim * alignCoef;    
+    uint32_t blockLength = divDimCoef / blockDim * alignCoef;
     ...
 } else {
     uint32_t formerNum = (divDimCoef / BUFFER_NUM) % blockDim;
@@ -62,9 +62,9 @@ if (divDimCoef % blockDim == 0U) {
 
 ```cpp
 uint32_t ubBlockAligned =
-        (MAX_AVAILABLE_UB_BLOCK_NUM * alignNum / (alignCoef * BUFFER_NUM) * (alignCoef * BUFFER_NUM) == 0U) ?
-            MAX_AVAILABLE_UB_BLOCK_NUM :
-            MAX_AVAILABLE_UB_BLOCK_NUM * alignNum / (alignCoef * BUFFER_NUM) * (alignCoef * BUFFER_NUM);
+    (MAX_AVAILABLE_UB_BLOCK_NUM * alignNum / (alignCoef * BUFFER_NUM) * (alignCoef * BUFFER_NUM) == 0U) ?
+        MAX_AVAILABLE_UB_BLOCK_NUM :
+        MAX_AVAILABLE_UB_BLOCK_NUM * alignNum / (alignCoef * BUFFER_NUM) * (alignCoef * BUFFER_NUM);
 ...
 tileNum = length / ubBlockAligned;
 if (length % ubBlockAligned == 0U || tileNum == 0U) {
@@ -92,7 +92,8 @@ if (length % ubBlockAligned == 0U || tileNum == 0U) {
 初始化函数代码如下：
 
 ```cpp
-__aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, AddCustomTilingData tiling, AscendC::TPipe* pipeIn)
+__aicore__ inline void Init(
+    __gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, AddCustomTilingData tiling, AscendC::TPipe* pipeIn)
 {
     pipe = pipeIn;
     __gm__ uint8_t* longerInputPtr;
@@ -111,7 +112,8 @@ __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t
         this->tileNum = tiling.tileNum;
         this->tileLength = tiling.tileLength / BUFFER_NUM;
         this->lastTileLength = tiling.lastTileLength;
-        xGm.SetGlobalBuffer((__gm__ T*)longerInputPtr + tiling.blockLength * AscendC::GetBlockIdx(), tiling.blockLength);
+        xGm.SetGlobalBuffer(
+            (__gm__ T*)longerInputPtr + tiling.blockLength * AscendC::GetBlockIdx(), tiling.blockLength);
         yGm.SetGlobalBuffer((__gm__ T*)shorterInputPtr, this->shorterAxisLen);
         zGm.SetGlobalBuffer((__gm__ T*)z + tiling.blockLength * AscendC::GetBlockIdx(), tiling.blockLength);
     } else {
@@ -119,18 +121,23 @@ __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t
             this->tileNum = tiling.formerTileNum;
             this->tileLength = tiling.formerTileLength / BUFFER_NUM;
             this->lastTileLength = tiling.formerLastTileLength;
-            xGm.SetGlobalBuffer((__gm__ T*)longerInputPtr + tiling.formerLength * AscendC::GetBlockIdx(), tiling.formerLength);
+            xGm.SetGlobalBuffer(
+                (__gm__ T*)longerInputPtr + tiling.formerLength * AscendC::GetBlockIdx(), tiling.formerLength);
             yGm.SetGlobalBuffer((__gm__ T*)shorterInputPtr, this->shorterAxisLen);
             zGm.SetGlobalBuffer((__gm__ T*)z + tiling.formerLength * AscendC::GetBlockIdx(), tiling.formerLength);
         } else {
             this->tileNum = tiling.tailTileNum;
             this->tileLength = tiling.tailTileLength / BUFFER_NUM;
             this->lastTileLength = tiling.tailLastTileLength;
-            xGm.SetGlobalBuffer((__gm__ T*)longerInputPtr + tiling.formerLength * tiling.formerNum +
-                tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum), tiling.tailLength);
+            xGm.SetGlobalBuffer(
+                (__gm__ T*)longerInputPtr + tiling.formerLength * tiling.formerNum +
+                    tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum),
+                tiling.tailLength);
             yGm.SetGlobalBuffer((__gm__ T*)shorterInputPtr, this->shorterAxisLen);
-            zGm.SetGlobalBuffer((__gm__ T*)z + tiling.formerLength * tiling.formerNum +
-                tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum), tiling.tailLength);
+            zGm.SetGlobalBuffer(
+                (__gm__ T*)z + tiling.formerLength * tiling.formerNum +
+                    tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum),
+                tiling.tailLength);
         }
     }
     pipe->InitBuffer(inQueueX, BUFFER_NUM, this->tileLength * sizeof(T));
@@ -154,8 +161,7 @@ __aicore__ inline void CopyIn(int32_t progress)
     AscendC::DataCopyPadExtParams<T> padParams = {false, 0, 0, 0};
     AscendC::DataCopyPad<T>(xLocal, xGm[progress * this->tileLength], copyParams, padParams);
     copyParams.blockLen = this->tileLength / this->coef * sizeof(T);
-    AscendC::DataCopyPad<T>(yLocal, yGm[progress * this->tileLength / this->coef], copyParams,
-        padParams);
+    AscendC::DataCopyPad<T>(yLocal, yGm[progress * this->tileLength / this->coef], copyParams, padParams);
     inQueueX.EnQue(xLocal);
     inQueueY.EnQue(yLocal);
 }

@@ -157,20 +157,20 @@ constexpr uint32_t DATA_BYTES = 300 * sizeof(uint8_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t START_OFFSET = 8;
 constexpr uint32_t PADDED_OUTPUT_BYTES = START_OFFSET + PADDED_ELEMENT_COUNT;
 
-__simd_vf__ inline void storeunalign_vf(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void storeunalign_vf(
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_store_unalign unalign_reg;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;
-        const uint32_t count = (TOTAL_LENGTH - offset > ELEMENTS_PER_REGISTER) ?
-            ELEMENTS_PER_REGISTER : TOTAL_LENGTH - offset;
+        const uint32_t count =
+            (TOTAL_LENGTH - offset > ELEMENTS_PER_REGISTER) ? ELEMENTS_PER_REGISTER : TOTAL_LENGTH - offset;
         vector_uint8_t src;
         asc_loadalign(src, input + offset);
         asc_storeunalign(output + START_OFFSET + offset, unalign_reg, src, count);
@@ -204,7 +204,8 @@ int main()
 {
     std::vector<uint8_t> input(PADDED_ELEMENT_COUNT, 0);
     std::vector<uint8_t> output(PADDED_OUTPUT_BYTES, 0);
-    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) input[i] = static_cast<uint8_t>(i);
+    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i)
+        input[i] = static_cast<uint8_t>(i);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t* input_device = nullptr;
@@ -216,9 +217,10 @@ int main()
     aclrtSynchronizeDevice();
     aclrtMemcpy(output.data(), PADDED_OUTPUT_BYTES, output_device, PADDED_OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
     bool passed = true;
-    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) passed = passed && output[START_OFFSET + i] == input[i];
-    std::cout << (passed ? "[Success] asc_storeunalign completed."
-                         : "[Failed] asc_storeunalign output mismatch.") << std::endl;
+    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i)
+        passed = passed && output[START_OFFSET + i] == input[i];
+    std::cout << (passed ? "[Success] asc_storeunalign completed." : "[Failed] asc_storeunalign output mismatch.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

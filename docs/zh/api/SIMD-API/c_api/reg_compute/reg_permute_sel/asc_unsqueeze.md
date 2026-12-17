@@ -153,32 +153,41 @@ void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
 template <typename T>
 bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, double tolerance = 0.0)
 {
-    if (actual.size() != expected.size()) return false;
+    if (actual.size() != expected.size())
+        return false;
     for (size_t i = 0; i < actual.size(); ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
 
 template <typename T>
-bool compare_range_data(const std::vector<T>& actual, const std::vector<T>& expected,
-    size_t begin, size_t remaining_length, double tolerance = 0.0)
+bool compare_range_data(
+    const std::vector<T>& actual, const std::vector<T>& expected, size_t begin, size_t remaining_length,
+    double tolerance = 0.0)
 {
-    if (begin + remaining_length > actual.size() || begin + remaining_length > expected.size()) return false;
+    if (begin + remaining_length > actual.size() || begin + remaining_length > expected.size())
+        return false;
     for (size_t i = begin; i < begin + remaining_length; ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
@@ -188,8 +197,7 @@ constexpr uint32_t DATA_BYTES = 137 * sizeof(uint32_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint32_t);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 __simd_vf__ inline void unsqueeze(__ubuf__ uint32_t* dst, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -224,15 +232,16 @@ int main()
 {
     std::vector<uint32_t> input = {TOTAL_LENGTH};
     std::vector<uint32_t> output(TOTAL_LENGTH, 0), golden(TOTAL_LENGTH);
-    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) golden[i] = i % ELEMENTS_PER_REGISTER;
+    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i)
+        golden[i] = i % ELEMENTS_PER_REGISTER;
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint32_t* dst_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(uint32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     asc_unsqueeze_kernel<<<1, 0>>>(dst_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint32_t), dst_device, output.size() * sizeof(uint32_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(uint32_t), dst_device, output.size() * sizeof(uint32_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input mask remaining_length", input);
     print_data("Output", output);

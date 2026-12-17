@@ -95,14 +95,16 @@ constexpr uint32_t BYTES = ELEMENTS * sizeof(uint64_t);
 void PrintData(const char* label, const std::vector<uint64_t>& data)
 {
     std::cout << label << ":";
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << data[i];
+    for (uint32_t i = 0; i < 8; ++i)
+        std::cout << ' ' << data[i];
     std::cout << " ..." << std::endl;
 }
 
 void PrintHex(const char* label, const std::vector<uint64_t>& data)
 {
     std::cout << label << ":" << std::hex;
-    for (uint32_t i = 0; i < 4; ++i) std::cout << " 0x" << data[i];
+    for (uint32_t i = 0; i < 4; ++i)
+        std::cout << " 0x" << data[i];
     std::cout << std::dec << std::endl;
 }
 
@@ -131,7 +133,8 @@ int main()
     PrintData("Observed", output);
     PrintHex("Observed hex", output);
     const bool passed = output[0] == output[1];
-    std::cout << (passed ? "[Success] asc_get_phy_stack_base passed." : "[Failed] asc_get_phy_stack_base failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_get_phy_stack_base passed." : "[Failed] asc_get_phy_stack_base failed.")
+              << std::endl;
     aclrtFree(output_device);
     aclrtResetDevice(0);
     aclFinalize();

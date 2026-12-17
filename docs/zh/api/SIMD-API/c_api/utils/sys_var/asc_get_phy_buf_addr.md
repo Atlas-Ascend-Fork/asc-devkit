@@ -101,12 +101,9 @@ constexpr uint32_t BYTES = ELEMENTS * sizeof(uint32_t);
 __global__ __vector__ void asc_get_phy_buf_addr_kernel(__gm__ uint32_t* output)
 {
     asc_init();
-    __ubuf__ uint32_t* src0 =
-        reinterpret_cast<__ubuf__ uint32_t*>(asc_get_phy_buf_addr(0));
-    __ubuf__ uint32_t* src1 =
-        reinterpret_cast<__ubuf__ uint32_t*>(asc_get_phy_buf_addr(32));
-    __ubuf__ uint32_t* dst =
-        reinterpret_cast<__ubuf__ uint32_t*>(asc_get_phy_buf_addr(64));
+    __ubuf__ uint32_t* src0 = reinterpret_cast<__ubuf__ uint32_t*>(asc_get_phy_buf_addr(0));
+    __ubuf__ uint32_t* src1 = reinterpret_cast<__ubuf__ uint32_t*>(asc_get_phy_buf_addr(32));
+    __ubuf__ uint32_t* dst = reinterpret_cast<__ubuf__ uint32_t*>(asc_get_phy_buf_addr(64));
 
     src0[0] = 10U;
     src1[0] = 32U;
@@ -131,8 +128,8 @@ int main()
 
     std::cout << "Unified Buffer calculation result: " << output[0] << std::endl;
     const bool passed = output[0] == 42U;
-    std::cout << (passed ? "[Success] asc_get_phy_buf_addr passed."
-                          : "[Failed] asc_get_phy_buf_addr failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_get_phy_buf_addr passed." : "[Failed] asc_get_phy_buf_addr failed.")
+              << std::endl;
 
     aclrtFree(output_device);
     aclrtResetDevice(0);

@@ -71,7 +71,7 @@ int64_t prefetch_length = 6;
 // PC为64位返回值，有效地址位为0~47位，通过掩码0xFFFFFFFFFFFF（低48位全1）将高位无效位清零，
 // 得到当前指令在GM中的有效48位地址，作为预加载的起始地址。
 int64_t pc = asc_get_program_counter() & 0xFFFFFFFFFFFF;
-asc_icache_preload(reinterpret_cast<void *>(pc), prefetch_length);
+asc_icache_preload(reinterpret_cast<void*>(pc), prefetch_length);
 ```
 
 ## 调用示例

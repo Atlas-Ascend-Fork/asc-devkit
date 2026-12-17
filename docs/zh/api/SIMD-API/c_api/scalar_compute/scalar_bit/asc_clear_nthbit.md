@@ -96,8 +96,10 @@ void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -126,13 +128,14 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint64_t* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), (ELEMENTS) * sizeof(uint64_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(output_device, input.size() * sizeof(uint64_t), input.data(), input.size() * sizeof(uint64_t),
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), (ELEMENTS) * sizeof(uint64_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        output_device, input.size() * sizeof(uint64_t), input.data(), input.size() * sizeof(uint64_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     asc_clear_nthbit_kernel<<<1, 0>>>(output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint64_t), output_device, output.size() * sizeof(uint64_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(uint64_t), output_device, output.size() * sizeof(uint64_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input", input);
     print_data("Output", output);

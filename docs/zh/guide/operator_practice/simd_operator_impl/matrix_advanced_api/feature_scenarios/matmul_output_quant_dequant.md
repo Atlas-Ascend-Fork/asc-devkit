@@ -71,7 +71,7 @@ Matmul量化/反量化包含两种模式：同一系数的量化/反量化模式
     tiling.SetShape(M, N, K);
     tiling.SetOrgShape(M, N, K);
     tiling.EnableBias(true);
-    tiling.SetDequantType(DequantType::SCALAR);  // 设置同一系数的量化/反量化模式
+    tiling.SetDequantType(DequantType::SCALAR); // 设置同一系数的量化/反量化模式
     // tiling.SetDequantType(DequantType::TENSOR);  // 设置向量的量化/反量化模式
     ... // 执行其他配置
     ```
@@ -84,7 +84,7 @@ Matmul量化/反量化包含两种模式：同一系数的量化/反量化模式
 
       ```cpp
       REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
-      float tmp = 0.1;  // 输出gm时会乘以0.1
+      float tmp = 0.1;                                                         // 输出gm时会乘以0.1
       uint64_t ans = static_cast<uint64_t>(*reinterpret_cast<int32_t*>(&tmp)); // 浮点值量化系数转换为uint64_t类型进行设置
       mm.SetQuantScalar(ans);
       mm.SetTensorA(gm_a);

@@ -7,11 +7,7 @@
 `OutputShapeDependOnCompute()`只能用于输出。以下示例表示输出`y`的shape需要等待核函数（Kernel）计算结果：
 
 ```cpp
-this->Output("y")
-    .ParamType(REQUIRED)
-    .DataType({ge::DT_UINT32})
-    .Format({ge::FORMAT_ND})
-    .OutputShapeDependOnCompute();
+this->Output("y").ParamType(REQUIRED).DataType({ge::DT_UINT32}).Format({ge::FORMAT_ND}).OutputShapeDependOnCompute();
 ```
 
 算子有多个输出时，只在实际依赖计算的输出上增加该标记。输入输出声明方法见[算子原型定义](./operator_prototype_definition.md)。
@@ -28,8 +24,7 @@ this->Output("y")
 
 ```cpp
 extern "C" __global__ __aicore__ void non_zero_custom(
-    GM_ADDR x, GM_ADDR y, GM_ADDR shapeOut,
-    GM_ADDR workspace, GM_ADDR tiling)
+    GM_ADDR x, GM_ADDR y, GM_ADDR shapeOut, GM_ADDR workspace, GM_ADDR tiling)
 {
     // 计算y，并把y的实际shape写入shapeOut。
 }
@@ -65,19 +60,17 @@ uint64_t encodedRank = UINT64_SHAPE_FLAG | rank;
 
 ```cpp
 extern "C" __global__ __aicore__ void non_zero_custom(
-    GM_ADDR x, GM_ADDR y, GM_ADDR shapeOut,
-    GM_ADDR workspace, GM_ADDR tiling)
+    GM_ADDR x, GM_ADDR y, GM_ADDR shapeOut, GM_ADDR workspace, GM_ADDR tiling)
 {
     // 算子计算逻辑，此处省略。
 
     constexpr uint32_t SHAPE_SLOT_SIZE = 9;
     AscendC::GlobalTensor<uint64_t> shapeGlobal;
-    shapeGlobal.SetGlobalBuffer(
-        reinterpret_cast<__gm__ uint64_t*>(shapeOut), SHAPE_SLOT_SIZE);
+    shapeGlobal.SetGlobalBuffer(reinterpret_cast<__gm__ uint64_t*>(shapeOut), SHAPE_SLOT_SIZE);
 
-    shapeGlobal.SetValue(0, 2);   // rank
-    shapeGlobal.SetValue(1, 32);  // dim[0]
-    shapeGlobal.SetValue(2, 64);  // dim[1]
+    shapeGlobal.SetValue(0, 2);  // rank
+    shapeGlobal.SetValue(1, 32); // dim[0]
+    shapeGlobal.SetValue(2, 64); // dim[1]
 }
 ```
 
@@ -89,8 +82,7 @@ extern "C" __global__ __aicore__ void non_zero_custom(
 constexpr uint32_t SHAPE_SLOT_SIZE = 9;
 constexpr uint64_t UINT64_SHAPE_FLAG = 0x0000000080000000ULL;
 AscendC::GlobalTensor<uint64_t> shapeGlobal;
-shapeGlobal.SetGlobalBuffer(
-    reinterpret_cast<__gm__ uint64_t*>(shapeOut), SHAPE_SLOT_SIZE);
+shapeGlobal.SetGlobalBuffer(reinterpret_cast<__gm__ uint64_t*>(shapeOut), SHAPE_SLOT_SIZE);
 
 shapeGlobal.SetValue(0, UINT64_SHAPE_FLAG | 4ULL);
 shapeGlobal.SetValue(1, 1);
@@ -110,8 +102,7 @@ constexpr uint32_t SHAPEOUT_SIZE = SHAPE_SLOT_SIZE * OUTPUT_COUNT;
 constexpr uint64_t UINT64_SHAPE_FLAG = 0x0000000080000000ULL;
 
 AscendC::GlobalTensor<uint64_t> shapeGlobal;
-shapeGlobal.SetGlobalBuffer(
-    reinterpret_cast<__gm__ uint64_t*>(shapeOut), SHAPEOUT_SIZE);
+shapeGlobal.SetGlobalBuffer(reinterpret_cast<__gm__ uint64_t*>(shapeOut), SHAPEOUT_SIZE);
 
 // 第0个输出：[16, 32]
 shapeGlobal.SetValue(0, UINT64_SHAPE_FLAG | 2ULL);

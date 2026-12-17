@@ -95,8 +95,8 @@ Tiling负责将Host侧的调度信息（如数据总量、分块数）传递到�
 #include <cstdint>
 
 struct AddCustomTilingData {
-    uint32_t totalLength;  // 总计算数据量
-    uint32_t tileNum;      // 总数据分块数量
+    uint32_t totalLength; // 总计算数据量
+    uint32_t tileNum;     // 总数据分块数量
 };
 #endif // ADD_CUSTOM_TILING_H
 ```
@@ -180,8 +180,8 @@ extern "C" __global__ __aicore__ void add_custom(
 {
     AscendC::InitSocState();
 
-    REGISTER_TILING_DEFAULT(AddCustomTilingData);  // 注册TilingData结构体类型
-    GET_TILING_DATA(tilingData, tiling);           // 反序列化tiling参数为结构体实例
+    REGISTER_TILING_DEFAULT(AddCustomTilingData); // 注册TilingData结构体类型
+    GET_TILING_DATA(tilingData, tiling);          // 反序列化tiling参数为结构体实例
 
     KernelAdd<STATIC_TILE_LENGTH> op;
     op.Init(x, y, z, tilingData.totalLength, tilingData.tileNum);
@@ -207,16 +207,16 @@ namespace optiling {
 const uint32_t NUM_BLOCKS = 8;
 const uint32_t TILE_NUM = 8;
 
-static ge::graphStatus TilingFunc(gert::TilingContext *context)
+static ge::graphStatus TilingFunc(gert::TilingContext* context)
 {
     uint32_t totalLength = context->GetInputShape(0)->GetOriginShape().GetShapeSize();
     context->SetSimdNumBlocks(NUM_BLOCKS);
 
-    AddCustomTilingData *tiling = context->GetTilingData<AddCustomTilingData>();
+    AddCustomTilingData* tiling = context->GetTilingData<AddCustomTilingData>();
     tiling->totalLength = totalLength;
     tiling->tileNum = TILE_NUM;
 
-    size_t *currentWorkspace = context->GetWorkspaceSizes(1);
+    size_t* currentWorkspace = context->GetWorkspaceSizes(1);
     currentWorkspace[0] = 0;
 
     return ge::GRAPH_SUCCESS;
@@ -224,15 +224,15 @@ static ge::graphStatus TilingFunc(gert::TilingContext *context)
 } // namespace optiling
 
 namespace ge {
-static graphStatus InferShape(gert::InferShapeContext *context)
+static graphStatus InferShape(gert::InferShapeContext* context)
 {
-    const gert::Shape *xShape = context->GetInputShape(0);
-    gert::Shape *zShape = context->GetOutputShape(0);
+    const gert::Shape* xShape = context->GetInputShape(0);
+    gert::Shape* zShape = context->GetOutputShape(0);
     *zShape = *xShape;
     return GRAPH_SUCCESS;
 }
 
-static graphStatus InferDataType(gert::InferDataTypeContext *context)
+static graphStatus InferDataType(gert::InferDataTypeContext* context)
 {
     const auto inputDataType = context->GetInputDataType(0);
     context->SetOutputDataType(0, inputDataType);
@@ -243,7 +243,7 @@ static graphStatus InferDataType(gert::InferDataTypeContext *context)
 namespace ops {
 class AddCustom : public OpDef {
 public:
-    explicit AddCustom(const char *name) : OpDef(name)
+    explicit AddCustom(const char* name) : OpDef(name)
     {
         this->Input("x").ParamType(REQUIRED).DataType({ge::DT_FLOAT16}).Format({ge::FORMAT_ND});
         this->Input("y").ParamType(REQUIRED).DataType({ge::DT_FLOAT16}).Format({ge::FORMAT_ND});
@@ -252,7 +252,7 @@ public:
         this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType);
         this->AICore()
             .SetTiling(optiling::TilingFunc)
-            .AddConfig("ascendxxx");  // ascendxxx请修改为对应的AI处理器系列，与CMake的ASCEND_SOC_SERIES保持一致
+            .AddConfig("ascendxxx"); // ascendxxx请修改为对应的AI处理器系列，与CMake的ASCEND_SOC_SERIES保持一致
     }
 };
 OP_ADD(AddCustom);
@@ -419,22 +419,22 @@ AddCustomTest
 #include "aclnn/aclnn_base.h"
 #include "aclnn_add_custom.h"
 
-#define CHECK_ACL(call) \
-    do { \
-        aclnnStatus status = (call); \
-        if (status != ACL_SUCCESS) { \
+#define CHECK_ACL(call)                                                     \
+    do {                                                                    \
+        aclnnStatus status = (call);                                        \
+        if (status != ACL_SUCCESS) {                                        \
             printf("ACL Error: %d at %s:%d\n", status, __FILE__, __LINE__); \
-            return -1; \
-        } \
+            return -1;                                                      \
+        }                                                                   \
     } while (0)
 
-#define CHECK_RTL(call) \
-    do { \
-        aclError err = (call); \
-        if (err != ACL_SUCCESS) { \
+#define CHECK_RTL(call)                                                     \
+    do {                                                                    \
+        aclError err = (call);                                              \
+        if (err != ACL_SUCCESS) {                                           \
             printf("ACL RT Error: %d at %s:%d\n", err, __FILE__, __LINE__); \
-            return -1; \
-        } \
+            return -1;                                                      \
+        }                                                                   \
     } while (0)
 
 int main()
@@ -465,40 +465,39 @@ int main()
     }
 
     // 3. 申请设备内存
-    void *input0DeviceMem = nullptr;
-    void *input1DeviceMem = nullptr;
-    void *outputDeviceMem = nullptr;
+    void* input0DeviceMem = nullptr;
+    void* input1DeviceMem = nullptr;
+    void* outputDeviceMem = nullptr;
 
     CHECK_RTL(aclrtMalloc(&input0DeviceMem, bufferSize, ACL_MEM_MALLOC_HUGE_FIRST));
     CHECK_RTL(aclrtMalloc(&input1DeviceMem, bufferSize, ACL_MEM_MALLOC_HUGE_FIRST));
     CHECK_RTL(aclrtMalloc(&outputDeviceMem, bufferSize, ACL_MEM_MALLOC_HUGE_FIRST));
 
     // 4. 将输入数据从Host拷贝到Device
-    CHECK_RTL(aclrtMemcpy(input0DeviceMem, bufferSize, input0Host.data(),
-                          bufferSize, ACL_MEMCPY_HOST_TO_DEVICE));
-    CHECK_RTL(aclrtMemcpy(input1DeviceMem, bufferSize, input1Host.data(),
-                          bufferSize, ACL_MEMCPY_HOST_TO_DEVICE));
+    CHECK_RTL(aclrtMemcpy(input0DeviceMem, bufferSize, input0Host.data(), bufferSize, ACL_MEMCPY_HOST_TO_DEVICE));
+    CHECK_RTL(aclrtMemcpy(input1DeviceMem, bufferSize, input1Host.data(), bufferSize, ACL_MEMCPY_HOST_TO_DEVICE));
 
     // 5. 创建Tensor描述
     // aclCreateTensor参数：viewDims, viewDimsNum, dataType, stride(nullptr表示默认连续排布),
     //     offset, format, storageDims, storageDimsNum, tensorData
-    aclTensor *input0 = aclCreateTensor(shape.data(), shape.size(), ACL_FLOAT16, nullptr, 0,
-                                        ACL_FORMAT_ND, shape.data(), shape.size(), input0DeviceMem);
-    aclTensor *input1 = aclCreateTensor(shape.data(), shape.size(), ACL_FLOAT16, nullptr, 0,
-                                        ACL_FORMAT_ND, shape.data(), shape.size(), input1DeviceMem);
-    aclTensor *output = aclCreateTensor(shape.data(), shape.size(), ACL_FLOAT16, nullptr, 0,
-                                        ACL_FORMAT_ND, shape.data(), shape.size(), outputDeviceMem);
+    aclTensor* input0 = aclCreateTensor(
+        shape.data(), shape.size(), ACL_FLOAT16, nullptr, 0, ACL_FORMAT_ND, shape.data(), shape.size(),
+        input0DeviceMem);
+    aclTensor* input1 = aclCreateTensor(
+        shape.data(), shape.size(), ACL_FLOAT16, nullptr, 0, ACL_FORMAT_ND, shape.data(), shape.size(),
+        input1DeviceMem);
+    aclTensor* output = aclCreateTensor(
+        shape.data(), shape.size(), ACL_FLOAT16, nullptr, 0, ACL_FORMAT_ND, shape.data(), shape.size(),
+        outputDeviceMem);
 
     // 6. 计算workspace大小并申请内存
     uint64_t workspaceSize = 0;
-    aclOpExecutor *executor = nullptr;
-    CHECK_ACL(aclnnAddCustomGetWorkspaceSize(input0, input1, output,
-                                             &workspaceSize, &executor));
+    aclOpExecutor* executor = nullptr;
+    CHECK_ACL(aclnnAddCustomGetWorkspaceSize(input0, input1, output, &workspaceSize, &executor));
 
-    void *workspaceDeviceMem = nullptr;
+    void* workspaceDeviceMem = nullptr;
     if (workspaceSize > 0) {
-        CHECK_RTL(aclrtMalloc(&workspaceDeviceMem, workspaceSize,
-                              ACL_MEM_MALLOC_HUGE_FIRST));
+        CHECK_RTL(aclrtMalloc(&workspaceDeviceMem, workspaceSize, ACL_MEM_MALLOC_HUGE_FIRST));
     }
 
     // 7. 执行算子
@@ -508,8 +507,7 @@ int main()
     CHECK_RTL(aclrtSynchronizeStream(stream));
 
     // 9. 将输出数据从Device拷贝回Host
-    CHECK_RTL(aclrtMemcpy(outputHost.data(), bufferSize, outputDeviceMem,
-                          bufferSize, ACL_MEMCPY_DEVICE_TO_HOST));
+    CHECK_RTL(aclrtMemcpy(outputHost.data(), bufferSize, outputDeviceMem, bufferSize, ACL_MEMCPY_DEVICE_TO_HOST));
 
     // 10. 验证结果
     bool pass = true;
@@ -517,8 +515,7 @@ int main()
         float expected = aclFloat16ToFloat(input0Host[i]) + aclFloat16ToFloat(input1Host[i]);
         float actual = aclFloat16ToFloat(outputHost[i]);
         if (actual != expected) {
-            printf("Error at index %lld: expected %f, got %f\n",
-                   static_cast<long long>(i), expected, actual);
+            printf("Error at index %lld: expected %f, got %f\n", static_cast<long long>(i), expected, actual);
             pass = false;
             break;
         }

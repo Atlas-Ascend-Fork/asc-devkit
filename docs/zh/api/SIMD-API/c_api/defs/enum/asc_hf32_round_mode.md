@@ -28,7 +28,7 @@ asc_hf32_round_mode用于Mmad计算开启HF32模式时由FP32舍入到HF32的舍
 enum class asc_hf32_round_mode : uint8_t {
     NEAREST_AWAY = 0,
     NEAREST_EVEN = 1,
-    NEAREST_ZERO = NEAREST_AWAY  // Compatible with the old name; the actual behavior is equivalent to NEAREST_AWAY.
+    NEAREST_ZERO = NEAREST_AWAY // Compatible with the old name; the actual behavior is equivalent to NEAREST_AWAY.
 };
 ```
 

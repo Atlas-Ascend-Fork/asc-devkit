@@ -26,9 +26,8 @@ SIMT编程方式下，bank冲突为更细粒度的subbank冲突，主要有以�
 ```cpp
 constexpr int TILE_DIM = 32;
 
-__global__ __launch_bounds__(THREADS_PER_BLOCK) void transpose_ub_kernel(float* output, const float* input,
-                                                                         uint32_t width, uint32_t height,
-                                                                         uint32_t total_tiles)
+__global__ __launch_bounds__(THREADS_PER_BLOCK) void transpose_ub_kernel(
+    float* output, const float* input, uint32_t width, uint32_t height, uint32_t total_tiles)
 {
     __ubuf__ float tile[TILE_DIM][TILE_DIM];
     for (uint32_t tile_id = blockIdx.x; tile_id < total_tiles; tile_id += gridDim.x) {
@@ -61,9 +60,8 @@ constexpr int TILE_DIM = 32;
 constexpr int TILE_PAD = 2;
 constexpr int TILE_PAD_STRIDE = TILE_DIM + TILE_PAD;
 
-__global__ __launch_bounds__(THREADS_PER_BLOCK) void transpose_ub_pad_kernel(float* output, const float* input,
-                                                                             uint32_t width, uint32_t height,
-                                                                             uint32_t total_tiles)
+__global__ __launch_bounds__(THREADS_PER_BLOCK) void transpose_ub_pad_kernel(
+    float* output, const float* input, uint32_t width, uint32_t height, uint32_t total_tiles)
 {
     __ubuf__ float tile[TILE_DIM][TILE_PAD_STRIDE];
     for (uint32_t tile_id = blockIdx.x; tile_id < total_tiles; tile_id += gridDim.x) {

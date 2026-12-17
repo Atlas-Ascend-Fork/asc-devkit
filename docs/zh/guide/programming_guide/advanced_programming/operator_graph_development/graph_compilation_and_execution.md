@@ -115,9 +115,9 @@ aclrtCreateStream(&stream);
 // opAttr表示算子属性，如果算子没有属性，也需要调用aclopCreateAttr接口创建aclopAttr类型的数据
 // stream用于维护一些异步操作的执行顺序
 
-CHECK_ACL(aclopExecuteV2(opType, inputDesc.size(), inputDesc.data(), inputBuffers.data(),
-                             outputDesc.size(), outputDesc.data(), outputBuffers.data(), opAttr, stream));
-
+CHECK_ACL(aclopExecuteV2(
+    opType, inputDesc.size(), inputDesc.data(), inputBuffers.data(), outputDesc.size(), outputDesc.data(),
+    outputBuffers.data(), opAttr, stream));
 
 // 7.阻塞应用运行，直到指定Stream中的所有任务都完成
 aclrtSynchronizeStream(stream);

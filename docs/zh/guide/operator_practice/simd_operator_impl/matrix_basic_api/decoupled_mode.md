@@ -102,32 +102,32 @@ public:
 
 private:
     // 搬入函数，完成矩阵A从GM到L1的CopyIn任务
-    __aicore__ inline void CopyInA(...) ()
+    __aicore__ inline void CopyInA(...)()
     {
         // ...
     }
     // 搬入函数，完成矩阵B从GM到L1的CopyIn任务
-    __aicore__ inline void CopyInB(..) ()
+    __aicore__ inline void CopyInB(..)()
     {
         // ...
     }
     // 搬入函数，完成矩阵A从L1到L0A的Split任务
-    __aicore__ inline void DataLoadA(...) ()
+    __aicore__ inline void DataLoadA(...)()
     {
         // ...
     }
     // 搬入函数，完成矩阵B从L1到L0B的Split任务
-    __aicore__ inline void DataLoadB(...) ()
+    __aicore__ inline void DataLoadB(...)()
     {
         // ...
     }
     // 计算函数，完成L0上的计算任务
-    __aicore__ inline void Compute(...) ()
+    __aicore__ inline void Compute(...)()
     {
         // ...
     }
     // 搬出函数，完成矩阵C从L0C到GM的CopyOut任务
-    __aicore__ inline void CopyOut(...) ()
+    __aicore__ inline void CopyOut(...)()
     {
         // ...
     }

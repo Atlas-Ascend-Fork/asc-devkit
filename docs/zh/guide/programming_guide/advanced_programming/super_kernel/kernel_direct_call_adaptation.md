@@ -27,7 +27,8 @@
 #### 规则1：函数签名格式
 
 ```cpp
-__sk__ __vector__ void function_name_sk(const ArgsStruct *args, sk::SkSystemArgs *sysArgs)
+__sk__ __vector__ void function_name_sk(const ArgsStruct* args,
+                                        sk::SkSystemArgs* sysArgs)
 ```
 
 > **注意**：只有`__sk__`是强约束，必须出现在函数签名中。
@@ -44,35 +45,35 @@ __sk__ __vector__ void function_name_sk(const ArgsStruct *args, sk::SkSystemArgs
 // 原global函数为cube类型
 __global__ __cube__ void func(GM_ADDR x, GM_ADDR y);
 // SK子函数也需要cube标识
-__sk__ __cube__ void func_sk(const ArgsStruct *args, sk::SkSystemArgs *sysArgs);
+__sk__ __cube__ void func_sk(const ArgsStruct* args, sk::SkSystemArgs* sysArgs);
 
 SK_BIND(func, 0, func_sk);
 
 // 原global函数为vector类型
 __global__ __vector__ void func_vec(GM_ADDR x, GM_ADDR y);
 // SK子函数也需要vector标识
-__sk__ __vector__ void func_vec_sk(const ArgsStruct *args, sk::SkSystemArgs *sysArgs);
+__sk__ __vector__ void func_vec_sk(const ArgsStruct* args, sk::SkSystemArgs* sysArgs);
 
 SK_BIND(func_vec, 0, func_vec_sk);
 
 // 原global函数为mix类型
 __global__ __mix__(1, 2) void func_mix(GM_ADDR x, GM_ADDR y);
 // SK子函数需要mix标识
-__sk__ __mix__(1, 2) void func_mix_sk(const ArgsStruct *args, sk::SkSystemArgs *sysArgs);
+__sk__ __mix__(1, 2) void func_mix_sk(const ArgsStruct* args, sk::SkSystemArgs* sysArgs);
 
 SK_BIND(func_mix, 0, func_mix_sk);
 
 // 原global函数为mix(1, 0)类型
 __global__ __mix__(1, 0) void func_mix_10(GM_ADDR x, GM_ADDR y);
 // SK子函数需要cube标识
-__sk__ __mix__(1, 0) void func_mix_10_sk(const ArgsStruct *args, sk::SkSystemArgs *sysArgs);
+__sk__ __mix__(1, 0) void func_mix_10_sk(const ArgsStruct* args, sk::SkSystemArgs* sysArgs);
 
 SK_BIND(func_mix_10, 0, func_mix_10_sk);
 
 // 原global函数为mix(0, 1)类型
 __global__ __mix__(0, 1) void func_mix_01(GM_ADDR x, GM_ADDR y);
 // SK子函数需要vector标识
-__sk__ __mix__(0, 1) void func_mix_01_sk(const ArgsStruct *args, sk::SkSystemArgs *sysArgs);
+__sk__ __mix__(0, 1) void func_mix_01_sk(const ArgsStruct* args, sk::SkSystemArgs* sysArgs);
 
 SK_BIND(func_mix_01, 0, func_mix_01_sk);
 ```
@@ -86,10 +87,10 @@ SK_BIND(func_mix_01, 0, func_mix_01_sk);
 // __global__ __vector__ void my_kernel(GM_ADDR x, GM_ADDR y, uint32_t length, int16_t flag)
 // 则对应的参数结构体定义如下
 struct MyArgs {
-    GM_ADDR x;                      // 第一个参数
-    GM_ADDR y;                      // 第二个参数
-    uint32_t length;                // 第三个参数
-    alignas(4) int16_t flag;        // 第四个参数（小于4字节，需使用alignas(4)）
+    GM_ADDR x;               // 第一个参数
+    GM_ADDR y;               // 第二个参数
+    uint32_t length;         // 第三个参数
+    alignas(4) int16_t flag; // 第四个参数（小于4字节，需使用alignas(4)）
 };
 ```
 
@@ -106,8 +107,8 @@ struct MyArgs {
 
 ```cpp
 // 场景一：算子使用了AscendC::GetBlockNum()，需要添加sysArgs参数
-template<uint32_t splitNum>
-__sk__ __vector__ void func_sk(const ArgsStruct *args, sk::SkSystemArgs *sysArgs)
+template <uint32_t splitNum>
+__sk__ __vector__ void func_sk(const ArgsStruct* args, sk::SkSystemArgs* sysArgs)
 {
     // 从系统参数获取block num（替代AscendC::GetBlockNum()）
     uint32_t blockNum = sysArgs->skNumBlocks;
@@ -117,8 +118,8 @@ __sk__ __vector__ void func_sk(const ArgsStruct *args, sk::SkSystemArgs *sysArgs
 }
 
 // 场景二：算子不需要系统信息或初始化系统变量，无需添加sysArgs参数
-template<uint32_t splitNum>
-__sk__ __vector__ void func_sk(const ArgsStruct *args)
+template <uint32_t splitNum>
+__sk__ __vector__ void func_sk(const ArgsStruct* args)
 {
     // 直接使用参数进行计算，无需访问系统信息
     GM_ADDR x = args->x;
@@ -141,8 +142,8 @@ __sk__ __vector__ void func_sk(const ArgsStruct *args)
 为了优化SK函数之间的同步，若使用了TPipe对象，需要在其自然析构之前调用`DestroyWithoutPipeAll()`接口主动销毁TPipe（不调用PipeBarrierAll）。
 
 ```cpp
-template<uint32_t splitNum>
-__sk__ __vector__ void func_sk(const ArgsStruct *args, sk::SkSystemArgs *sysArgs)
+template <uint32_t splitNum>
+__sk__ __vector__ void func_sk(const ArgsStruct* args, sk::SkSystemArgs* sysArgs)
 {
     ...
     // 使用TPipe场景
@@ -217,16 +218,16 @@ __global__ __vector__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, uint32_t 
 
 // 规则3：定义参数结构体（根据原global函数的实际参数定义）
 struct AddCustomArgs {
-    GM_ADDR x;                      // 对应add_custom的第一个参数
-    GM_ADDR y;                      // 对应add_custom的第二个参数
-    GM_ADDR z;                      // 对应add_custom的第三个参数
-    uint32_t totalLength;           // 对应add_custom的第四个参数
+    GM_ADDR x;            // 对应add_custom的第一个参数
+    GM_ADDR y;            // 对应add_custom的第二个参数
+    GM_ADDR z;            // 对应add_custom的第三个参数
+    uint32_t totalLength; // 对应add_custom的第四个参数
 };
 
 // 定义一个带模板参数的SK子函数
 // 模板参数仅用于实例化出不同的符号，不影响函数逻辑
-template<uint32_t splitNum>
-__sk__ __vector__ void add_custom_sk(const AddCustomArgs *args, sk::SkSystemArgs *sysArgs /* 可选添加sysArgs参数 */)
+template <uint32_t splitNum>
+__sk__ __vector__ void add_custom_sk(const AddCustomArgs* args, sk::SkSystemArgs* sysArgs /* 可选添加sysArgs参数 */)
 {
     // 从结构体中获取参数
     GM_ADDR x = args->x;

@@ -207,7 +207,8 @@ asc_copy_l12l0a(l0a_buffer, l1_buffer, m_start_position, k_start_position, m_ste
 
 ```c
 // Use transpose interface to complete processing
-asc_copy_l12l0a_transpose(l0a_buffer, l1_buffer, m_start_position, k_start_position, m_step, k_step, src_stride, dst_stride);
+asc_copy_l12l0a_transpose(
+    l0a_buffer, l1_buffer, m_start_position, k_start_position, m_step, k_step, src_stride, dst_stride);
 ```
 
 ### 矩阵数据搬出
@@ -336,9 +337,9 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
     ...
     // 4. Step 4: Data transfer out (L0C Buffer → Global Memory), execution pipeline is PIPE_MTE3
     asc_lock(PIPE_MTE3, mutex_id);
-    asc_copy_l0c2gm(c_gm, l0c_buf, BLOCK_N, BLOCK_M, BLOCK_N, 16,
-        asc_store_l2_cache_mode::NORMAL_LAST_VICTIM, asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant,
-        asc_relu_pre_mode::NONE, false, true, false, false);
+    asc_copy_l0c2gm(
+        c_gm, l0c_buf, BLOCK_N, BLOCK_M, BLOCK_N, 16, asc_store_l2_cache_mode::NORMAL_LAST_VICTIM,
+        asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
     asc_unlock(PIPE_MTE3, mutex_id);
 }
 ```

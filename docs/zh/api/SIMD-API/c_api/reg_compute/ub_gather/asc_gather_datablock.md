@@ -231,14 +231,15 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 template <typename T>
 void PrintData(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -256,7 +257,8 @@ constexpr uint32_t INDEX_WORDS = 64;
 constexpr uint32_t TOTAL_LENGTH = DATA_BLOCK_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * DATA_BLOCK_SIZE;
 __simd_vf__ inline void gather_datablock_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* data, __ubuf__ uint32_t* index, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* data, __ubuf__ uint32_t* index, uint32_t one_repeat_size,
+    uint16_t repeat_time)
 {
     // 保留剩余有效元素数，供更新掩码处理尾块。
     uint32_t remaining_length = BUFFER_BYTES;
@@ -316,35 +318,34 @@ int main()
     }
     for (uint32_t b = 0; b < DATA_BLOCK_COUNT; ++b) {
         for (uint32_t j = 0; j < DATA_BLOCK_SIZE; ++j) {
-            golden[b * DATA_BLOCK_SIZE + j] =
-                static_cast<uint8_t>((DATA_BLOCK_COUNT - 1 - b) * DATA_BLOCK_SIZE + j);
+            golden[b * DATA_BLOCK_SIZE + j] = static_cast<uint8_t>((DATA_BLOCK_COUNT - 1 - b) * DATA_BLOCK_SIZE + j);
         }
     }
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t* data_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&data_device), PADDED_BUFFER_BYTES,
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&data_device), PADDED_BUFFER_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     uint32_t* index_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&index_device), INDEX_WORDS * sizeof(uint32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&index_device), INDEX_WORDS * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint8_t* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), BUFFER_BYTES,
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(data_device, data.size() * sizeof(uint8_t), data.data(), data.size() * sizeof(uint8_t),
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), BUFFER_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        data_device, data.size() * sizeof(uint8_t), data.data(), data.size() * sizeof(uint8_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(index_device, index.size() * sizeof(uint32_t), index.data(), index.size() * sizeof(uint32_t),
+    aclrtMemcpy(
+        index_device, index.size() * sizeof(uint32_t), index.data(), index.size() * sizeof(uint32_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     asc_gather_datablock_kernel<<<1, 0>>>(output_device, data_device, index_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint8_t), output_device, output.size() * sizeof(uint8_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(uint8_t), output_device, output.size() * sizeof(uint8_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     PrintData("Data", data);
     PrintData("Output bytes", output);
     PrintData("Golden", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_gather_datablock completed."
-                         : "[Failed] asc_gather_datablock output mismatch.")
+    std::cout << (passed ? "[Success] asc_gather_datablock completed." :
+                           "[Failed] asc_gather_datablock output mismatch.")
               << std::endl;
     aclrtFree(data_device);
     aclrtFree(index_device);

@@ -15,7 +15,7 @@ globalTensor1是位于GM上的Tensor：
 
 ```cpp
 AscendC::GlobalTensor<int64_t> globalTensor1;
-globalTensor1.SetGlobalBuffer((__gm__ int64_t *)input);
+globalTensor1.SetGlobalBuffer((__gm__ int64_t*)input);
 // 从0~7共计8个uint64_t类型，DataCache的Cache Line长度为64字节
 // 执行完GetValue(0)后，GetValue(1)~GetValue(7)可以直接从Cache Line中读取，不需要再访问GM
 globalTensor1.GetValue(0);
@@ -79,12 +79,12 @@ Scalar读写Global Memory和UB时属于PIPE\_S（Scalar流水）操作，当用�
 // GetValue返回标量值后，Duplicate直接使用该标量参数。
 // Duplicate不需要重新读取srcLocal中的数据，因此无需插入S_V同步。
 float inputVal = srcLocal.GetValue(0);
-AscendC::Duplicate(dstLocal, inputVal, srcDataSize); 
+AscendC::Duplicate(dstLocal, inputVal, srcDataSize);
 
 // SetValue修改UB中的数据，后续DataCopy需要读取该数据。
 // 这里依赖的是UB存储结果，而不是Scalar返回值，因此需要S_MTE3同步。
 srcLocal.SetValue(0, value);
 SetFlag<HardEvent::S_MTE3>(eventID2);
 WaitFlag<HardEvent::S_MTE3>(eventID2);
-AscendC::DataCopy(dstGlobal, srcLocal, srcDataSize); 
+AscendC::DataCopy(dstGlobal, srcLocal, srcDataSize);
 ```

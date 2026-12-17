@@ -83,8 +83,8 @@ npu_op_package_add(${vendor_name}
 #include "register/register.h"
 namespace domi {
 REGISTER_CUSTOM_OP("AddCustom")
-    .FrameworkType(TENSORFLOW) 
-    .OriginOpType("AddCustom")   
+    .FrameworkType(TENSORFLOW)
+    .OriginOpType("AddCustom")
     .ParseParamsByOperatorFn(AutoMappingByOpFn);
 }
 ```
@@ -96,7 +96,7 @@ REGISTER_CUSTOM_OP("AddCustom")
 REGISTER_CUSTOM_OP("FlashAttentionScore")
     .FrameworkType(TENSORFLOW)
     .OriginOpType({"FlashAttentionScore"})
-    .ParseParamsByOperatorFn(FlashAttentionScoreMapping)  
+    .ParseParamsByOperatorFn(FlashAttentionScoreMapping)
     .ParseOpToGraphFn(AddOptionalPlaceholderForFA);
 ```
 
@@ -117,9 +117,9 @@ REGISTER_CUSTOM_OP("FlashAttentionScore")
 ```cpp
 #include "register/register.h"
 namespace domi {
-REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
-    .FrameworkType(TENSORFLOW)    // 第三方框架类型TENSORFLOW
-    .OriginOpType("Add")          // 映射到TensorFlow原生算子Add
+REGISTER_CUSTOM_OP("AddCustom") // 当前Ascend C自定义算子名
+    .FrameworkType(TENSORFLOW)  // 第三方框架类型TENSORFLOW
+    .OriginOpType("Add")        // 映射到TensorFlow原生算子Add
     .ParseParamsByOperatorFn(AutoMappingByOpFn);
 }
 ```
@@ -130,10 +130,10 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
 2. 导入python库。
 
     ```python
-    import logging            # Python标准库日志模块
-    import tensorflow as tf   # 导入TensorFlow开源库
-    from npu_bridge.estimator import npu_ops   # 导入TensorFlow开源库中的npu_ops模块
-    import numpy as np    # 导入Python的数学基础库
+    import logging  # Python标准库日志模块
+    import tensorflow as tf  # 导入TensorFlow开源库
+    from npu_bridge.estimator import npu_ops  # 导入TensorFlow开源库中的npu_ops模块
+    import numpy as np  # 导入Python的数学基础库
     ```
 
 3. 通过config\(\)定义AI处理器和CPU上的运行参数。
@@ -145,20 +145,16 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
     ```python
     def config(execute_type):
         if execute_type == 'ai_core':
-            session_config = tf.ConfigProto(
-                allow_soft_placement=True,
-                log_device_placement=False,)
+            session_config = tf.ConfigProto(allow_soft_placement=True, log_device_placement=False)
             custom_op = session_config.graph_options.rewrite_options.custom_optimizers.add()
             custom_op.name = "NpuOptimizer"
-            custom_op.parameter_map["enable_data_pre_proc"].b = True   # 开启数据预处理下沉到Device侧执行
-            custom_op.parameter_map["mix_compile_mode"].b = True    
-            custom_op.parameter_map["use_off_line"].b = True     # True表示在AI处理器上执行训练
-            
+            custom_op.parameter_map["enable_data_pre_proc"].b = True  # 开启数据预处理下沉到Device侧执行
+            custom_op.parameter_map["mix_compile_mode"].b = True
+            custom_op.parameter_map["use_off_line"].b = True  # True表示在AI处理器上执行训练
+
         elif execute_type == 'cpu':
-            session_config = tf.ConfigProto(
-                allow_soft_placement=True,
-                log_device_placement=False)
-    
+            session_config = tf.ConfigProto(allow_soft_placement=True, log_device_placement=False)
+
         return session_config
     ```
 
@@ -168,16 +164,17 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
    - 算子输出的计算，请根据算子逻辑调用TensorFlow相关接口进行实现。
 
     ```python
-    #设置np.allclose比较函数的公差参数。
-    #np.allclose比较函数的相对公差参数
+    # 设置np.allclose比较函数的公差参数。
+    # np.allclose比较函数的相对公差参数
     atol = 0.001
-    #np.allclose比较函数的绝对公差参数
+    # np.allclose比较函数的绝对公差参数
     rtol = 0.001
-    
+
+
     def main(unused_argv):
         shape_params = (8, 2048)
         dtype_params = np.float16
-    
+
         # 构造Add算子的两个输入数据,shape为shape_params，范围在[-2,2]之间的随机数
         x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
         y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
@@ -192,11 +189,11 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
         # 在AI处理器上运行单算子，得到实际运行结果
         with tf.compat.v1.Session(config=config('ai_core')) as session:
             result_ai_core = session.run(out, feed_dict={x: x_data, y: y_data})
-    
+
         np.array(result_ai_core).astype(dtype_params)
         np.array(result_cpu).astype(dtype_params)
         print('====================================')
-       # 通过np.allclose比较AI处理器上运行的实际结果和cpu上运行的期望结果，其中atol和rtol为np.allclose比较函数的相对公差参数和绝对公差参数
+        # 通过np.allclose比较AI处理器上运行的实际结果和cpu上运行的期望结果，其中atol和rtol为np.allclose比较函数的相对公差参数和绝对公差参数
         cmp_result = np.allclose(result_ai_core, result_cpu, atol, rtol)
         print(cmp_result)
         print('====================================')
@@ -230,26 +227,29 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
     #include "tensorflow/core/framework/op_kernel.h"
     #include "tensorflow/core/framework/common_shape_fns.h"
     using namespace tensorflow;
-    
+
     // 通过TensorFlow提供的REGISTER_OP接口完成算子原型的注册
-    REGISTER_OP("AddCustom")        // TensorFlow注册算子名
-        .Input("x: T")              // 算子原型，输入参数x，类型为T
-        .Input("y: T")              // 算子原型，输入参数y，类型为T
-        .Output("z: T")             // 算子原型，输入参数z，类型为T
-        .Attr("T: {half}")          // T类型支持范围
-        .SetShapeFn(shape_inference::BroadcastBinaryOpShapeFn);  // 算子shape信息推导，BroadcastBinaryOpShapeFn为TensorFlow提供的内置函数，输出shape信息由输入shape传播推导，即输入和输出shape保持一致
-    
+    REGISTER_OP("AddCustom") // TensorFlow注册算子名
+        .Input("x: T")       // 算子原型，输入参数x，类型为T
+        .Input("y: T")       // 算子原型，输入参数y，类型为T
+        .Output("z: T")      // 算子原型，输入参数z，类型为T
+        .Attr("T: {half}")   // T类型支持范围
+        // 算子shape信息推导，BroadcastBinaryOpShapeFn为TensorFlow提供的内置函数，输出shape信息由输入shape传播推导，即输入和输出shape保持一致
+        .SetShapeFn(shape_inference::BroadcastBinaryOpShapeFn);
+
     // 实现一个CPU版本的核函数（Kernel），因为Tensorflow的计算图在构建时会检查所有的算子是否有任意设备上的核函数（Kernel）（NPU核函数（Kernel）无法被感知），如果没有将会报错。这里实现一个固定返回错误的CPU核函数（Kernel）：
     class AddCustomOp : public OpKernel {
-     public:
-      explicit AddCustomOp(OpKernelConstruction* context) : OpKernel(context) {}
-    
-      void Compute(OpKernelContext* context) override {
-        OP_REQUIRES(context, false, errors::Unimplemented("AddCustomOp is not supported on CPU")); 
-      }
+    public:
+        explicit AddCustomOp(OpKernelConstruction* context) : OpKernel(context) {}
+
+        void Compute(OpKernelContext* context) override
+        {
+            OP_REQUIRES(context, false, errors::Unimplemented("AddCustomOp is not supported on CPU"));
+        }
     };
-    
-    REGISTER_KERNEL_BUILDER(Name("AddCustom").Device(DEVICE_CPU), AddCustomOp);          // 注册AddCustom算子的CPU实现内核，该函数当前仅打印日志提示CPU不支持
+
+    // 注册AddCustom算子的CPU实现内核，该函数当前仅打印日志提示CPU不支持
+    REGISTER_KERNEL_BUILDER(Name("AddCustom").Device(DEVICE_CPU), AddCustomOp);
     ```
 
     使用如下命令对上述代码进行编译，产物为libcustom\_ops.so，后续的算子调用脚本中可通过load\_op\_library接口加载该so为python模块，从而调用自定义算子。
@@ -269,27 +269,32 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
        import tensorflow as tf
        import numpy as np
        from npu_bridge.npu_init import *
+
        tf.enable_resource_variables()
-       #np.allclose比较函数的相对公差参数
+       # np.allclose比较函数的相对公差参数
        atol = 0.001
-       #np.allclose比较函数的绝对公差参数
+       # np.allclose比较函数的绝对公差参数
        rtol = 0.001
+
+
        def main(unused_argv):
-           custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # 加载so为python模块
+           custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')  # 加载so为python模块
            shape_params = (8, 2048)
            dtype_params = np.float16
            x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
            y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
            x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
            y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-           tf_z = tf.math.add(x, y)                                           # 调用TensorFlow原生算子
-           ac_z = custom_op_lib.add_custom(x, y)                              # 调用AscendC AddCustom自定义算子；add_custom是将REGISTER_OP(AddCustom)中的AddCustom由大驼峰命名转为下划线格式
+           tf_z = tf.math.add(x, y)  # 调用TensorFlow原生算子
+           ac_z = custom_op_lib.add_custom(
+               x, y
+           )  # 调用AscendC AddCustom自定义算子；add_custom是将REGISTER_OP(AddCustom)中的AddCustom由大驼峰命名转为下划线格式
            config = tf.ConfigProto()
            custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
-           custom_op.name = "NpuOptimizer"   # 配置在AI处理器上运行单算子
+           custom_op.name = "NpuOptimizer"  # 配置在AI处理器上运行单算子
            config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
            config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
-            
+
            with tf.Session(config=config) as sess:
                sess.run(tf.global_variables_initializer())
                tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
@@ -303,6 +308,8 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
            cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
            print(cmp_result)
            print('====================================')
+
+
        if __name__ == "__main__":
            tf.app.run()
        ```
@@ -315,29 +322,34 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
        import numpy as np
        import npu_device
        from npu_device.compat.v1.npu_init import *
+
        npu_device.compat.enable_v1()
        tf.compat.v1.enable_resource_variables()
-       #np.allclose比较函数的相对公差参数
+       # np.allclose比较函数的相对公差参数
        atol = 0.001
-       #np.allclose比较函数的绝对公差参数
+       # np.allclose比较函数的绝对公差参数
        rtol = 0.001
+
+
        def main(unused_argv):
-           custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # 加载so为python模块
-            
+           custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')  # 加载so为python模块
+
            shape_params = (8, 2048)
            dtype_params = np.float16
            x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
            y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
            x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
            y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-           tf_z = tf.math.add(x, y)                                           # 调用TensorFlow原生算子
-           ac_z = custom_op_lib.add_custom(x, y)                              # 调用AscendC AddCustom自定义算子；add_custom是将REGISTER_OP(AddCustom)中的AddCustom由大驼峰命名转为下划线格式    
+           tf_z = tf.math.add(x, y)  # 调用TensorFlow原生算子
+           ac_z = custom_op_lib.add_custom(
+               x, y
+           )  # 调用AscendC AddCustom自定义算子；add_custom是将REGISTER_OP(AddCustom)中的AddCustom由大驼峰命名转为下划线格式
            config = tf.compat.v1.ConfigProto()
            custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
            custom_op.name = "NpuOptimizer"
            config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
            config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
-            
+
            with tf.compat.v1.Session(config=config) as sess:
                sess.run(tf.global_variables_initializer())
                tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
@@ -351,6 +363,8 @@ REGISTER_CUSTOM_OP("AddCustom")   // 当前Ascend C自定义算子名
            cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
            print(cmp_result)
            print('====================================')
+
+
        if __name__ == "__main__":
            tf.app.run()
        ```
@@ -375,180 +389,182 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
     #include "graph/operator.h"
     #include "graph/graph.h"
     #include "graph/operator_factory.h"
-    
+
     namespace domi {
     using namespace ge;
-    
-    static Status AddOptionalPlaceholderForFA(const ge::Operator &tf_op, ge::Graph &graph) {
-      // 1. 创建一个FlashAttentionScore算子npu_fa_op
-      ge::AscendString op_name;
-      tf_op.GetName(op_name);
-      auto npu_fa_op = OperatorFactory::CreateOperator(op_name.GetString(), "FlashAttentionScore");
-      // 2. 将TensorFlow算子属性映射到npu_fa_op算子上
-      float scale_value = 1.0;
-      (void)tf_op.GetAttr("scale_value", scale_value);
-      (void)npu_fa_op.SetAttr("scale_value", scale_value);
-    
-      float keep_prob = 1.0;
-      (void)tf_op.GetAttr("keep_prob", keep_prob);
-      (void)npu_fa_op.SetAttr("keep_prob", keep_prob);
-    
-      int32_t pre_tokens = 2147483647;
-      (void)tf_op.GetAttr("pre_tokens", pre_tokens);
-      (void)npu_fa_op.SetAttr("pre_tokens", pre_tokens);
-    
-      int32_t next_tokens = 2147483647;
-      (void)tf_op.GetAttr("next_tokens", next_tokens);
-      (void)npu_fa_op.SetAttr("next_tokens", next_tokens);
-    
-      int32_t head_num = 0;
-      (void)tf_op.GetAttr("head_num", head_num);
-      (void)npu_fa_op.SetAttr("head_num", head_num);
-    
-      std::string input_layout;
-      (void)tf_op.GetAttr("input_layout", input_layout);
-      (void)npu_fa_op.SetAttr("input_layout", input_layout);
-    
-      int32_t inner_precise = 0;
-      (void)tf_op.GetAttr("inner_precise", inner_precise);
-      (void)npu_fa_op.SetAttr("inner_precise", inner_precise);
-    
-      int32_t sparse_mode = 0;
-      (void)tf_op.GetAttr("sparse_mode", sparse_mode);
-      (void)npu_fa_op.SetAttr("sparse_mode", sparse_mode);
-    
-      int32_t pse_type = 1;
-      (void)tf_op.GetAttr("pse_type", pse_type);
-      (void)npu_fa_op.SetAttr("pse_type", pse_type);
-    
-      int32_t seed = 0;
-      (void)tf_op.GetAttr("seed", seed);
-      (void)npu_fa_op.SetAttr("seed", seed);
-      int32_t offset = 0;
-      (void)tf_op.GetAttr("offset", offset);
-      (void)npu_fa_op.SetAttr("offset", offset);
-      int32_t out_dtype = 0;
-      (void)tf_op.GetAttr("out_dtype", out_dtype);
-      (void)npu_fa_op.SetAttr("out_dtype", out_dtype);  
-    
-      // 3. 创建输入Data
-      std::vector<Operator> inputs;
-      for (size_t i = 0UL; i < tf_op.GetInputsSize(); i++) {
-        const std::string data_name = "Data_" + std::to_string(i);
-        Operator data_op = OperatorFactory::CreateOperator(data_name.c_str(), "Data");
-        (void)data_op.SetAttr("index", static_cast<int32_t>(i));
-        inputs.emplace_back(data_op);
-      }
-    
-      size_t index = 0UL;
-      //4. 必选输入直接设置Data到算子输入
-      (void)npu_fa_op.SetInput("query", inputs[index++]);
-      (void)npu_fa_op.SetInput("key", inputs[index++]);
-      (void)npu_fa_op.SetInput("value", inputs[index++]);
-    
-      // 5. 可选输入需要判断type属性的个数是否为0，不为0则表示可选输入已经启用
-      std::vector<DataType> real_shift_type;
-      (void)tf_op.GetAttr("real_shift_type", real_shift_type);
-      if (!real_shift_type.empty()) {
-        (void)npu_fa_op.SetInput("real_shift", inputs[index++]);
-      }
-    
-      std::vector<DataType> drop_mask_type;
-      (void)tf_op.GetAttr("drop_mask_type", drop_mask_type);
-      if (!drop_mask_type.empty()) {
-        (void)npu_fa_op.SetInput("drop_mask", inputs[index++]);
-      }
-    
-      std::vector<DataType> padding_mask_type;
-      (void)tf_op.GetAttr("padding_mask_type", padding_mask_type);
-      if (!padding_mask_type.empty()) {
-        (void)npu_fa_op.SetInput("padding_mask", inputs[index++]);
-      }
-      std::vector<DataType> atten_mask_type;
-      (void)tf_op.GetAttr("atten_mask_type", atten_mask_type);
-      if (!atten_mask_type.empty()) {
-        (void)npu_fa_op.SetInput("atten_mask", inputs[index++]);
-      }
-      std::vector<DataType> prefix_type;
-      (void)tf_op.GetAttr("prefix_type", prefix_type);
-      if (!prefix_type.empty()) {
-        (void)npu_fa_op.SetInput("prefix", inputs[index++]);
-      }
-      std::vector<DataType> actual_seq_qlen_type;
-      (void)tf_op.GetAttr("actual_seq_qlen_type", actual_seq_qlen_type);
-      if (!actual_seq_qlen_type.empty()) {
-        (void)npu_fa_op.SetInput("actual_seq_qlen", inputs[index++]);
-      }
-      std::vector<DataType> actual_seq_kvlen_type;
-      (void)tf_op.GetAttr("actual_seq_kvlen_type", actual_seq_kvlen_type);
-      if (!actual_seq_kvlen_type.empty()) {
-        (void)npu_fa_op.SetInput("actual_seq_kvlen", inputs[index++]);
-      }
-    
-      std::vector<DataType> q_start_idx_type;
-      (void)tf_op.GetAttr("q_start_idx_type", q_start_idx_type);
-      if (!q_start_idx_type.empty()) {
-        (void)npu_fa_op.SetInput("q_start_idx", inputs[index++]);
-      }
-    
-      std::vector<DataType> kv_start_idx_type;
-      (void)tf_op.GetAttr("kv_start_idx_type", kv_start_idx_type);
-      if (!kv_start_idx_type.empty()) {
-        (void)npu_fa_op.SetInput("kv_start_idx", inputs[index++]);
-      }
-      std::vector<DataType> d_scale_q_type;
-      (void)tf_op.GetAttr("d_scale_q_type", d_scale_q_type);
-      if (!d_scale_q_type.empty()) {
-        (void)npu_fa_op.SetInput("d_scale_q", inputs[index++]);
-      }
-      std::vector<DataType> d_scale_k_type;
-      (void)tf_op.GetAttr("d_scale_k_type", d_scale_k_type);
-      if (!d_scale_k_type.empty()) {
-        (void)npu_fa_op.SetInput("d_scale_k", inputs[index++]);
-      }
-      std::vector<DataType> d_scale_v_type;
-      (void)tf_op.GetAttr("d_scale_v_type", d_scale_v_type);
-      if (!d_scale_v_type.empty()) {
-        (void)npu_fa_op.SetInput("d_scale_v", inputs[index++]);
-      }
-      std::vector<DataType> query_rope_type;
-      (void)tf_op.GetAttr("query_rope_type", query_rope_type);
-      if (!query_rope_type.empty()) {
-        (void)npu_fa_op.SetInput("queryRope", inputs[index++]);
-      }
-      
-      std::vector<DataType> key_rope_type;
-      (void)tf_op.GetAttr("key_rope_type", key_rope_type);
-      if (!key_rope_type.empty()) {
-        (void)npu_fa_op.SetInput("keyRope", inputs[index++]);
-      }  
-      // 6. 使用npu_fa_op算子的输出构造图的输出。
-      std::vector<std::pair<Operator, std::vector<size_t>>> output_indexs;
-      std::vector<size_t> node_output_index;
-      for (size_t i = 0UL; i < npu_fa_op.GetOutputsSize(); i++) {
-        node_output_index.emplace_back(i);
-      }
-      (void)output_indexs.emplace_back(std::make_pair(npu_fa_op, node_output_index));
-      (void)graph.SetInputs(inputs).SetOutputs(output_indexs);
-      return SUCCESS;
+
+    static Status AddOptionalPlaceholderForFA(const ge::Operator& tf_op, ge::Graph& graph)
+    {
+        // 1. 创建一个FlashAttentionScore算子npu_fa_op
+        ge::AscendString op_name;
+        tf_op.GetName(op_name);
+        auto npu_fa_op = OperatorFactory::CreateOperator(op_name.GetString(), "FlashAttentionScore");
+        // 2. 将TensorFlow算子属性映射到npu_fa_op算子上
+        float scale_value = 1.0;
+        (void)tf_op.GetAttr("scale_value", scale_value);
+        (void)npu_fa_op.SetAttr("scale_value", scale_value);
+
+        float keep_prob = 1.0;
+        (void)tf_op.GetAttr("keep_prob", keep_prob);
+        (void)npu_fa_op.SetAttr("keep_prob", keep_prob);
+
+        int32_t pre_tokens = 2147483647;
+        (void)tf_op.GetAttr("pre_tokens", pre_tokens);
+        (void)npu_fa_op.SetAttr("pre_tokens", pre_tokens);
+
+        int32_t next_tokens = 2147483647;
+        (void)tf_op.GetAttr("next_tokens", next_tokens);
+        (void)npu_fa_op.SetAttr("next_tokens", next_tokens);
+
+        int32_t head_num = 0;
+        (void)tf_op.GetAttr("head_num", head_num);
+        (void)npu_fa_op.SetAttr("head_num", head_num);
+
+        std::string input_layout;
+        (void)tf_op.GetAttr("input_layout", input_layout);
+        (void)npu_fa_op.SetAttr("input_layout", input_layout);
+
+        int32_t inner_precise = 0;
+        (void)tf_op.GetAttr("inner_precise", inner_precise);
+        (void)npu_fa_op.SetAttr("inner_precise", inner_precise);
+
+        int32_t sparse_mode = 0;
+        (void)tf_op.GetAttr("sparse_mode", sparse_mode);
+        (void)npu_fa_op.SetAttr("sparse_mode", sparse_mode);
+
+        int32_t pse_type = 1;
+        (void)tf_op.GetAttr("pse_type", pse_type);
+        (void)npu_fa_op.SetAttr("pse_type", pse_type);
+
+        int32_t seed = 0;
+        (void)tf_op.GetAttr("seed", seed);
+        (void)npu_fa_op.SetAttr("seed", seed);
+        int32_t offset = 0;
+        (void)tf_op.GetAttr("offset", offset);
+        (void)npu_fa_op.SetAttr("offset", offset);
+        int32_t out_dtype = 0;
+        (void)tf_op.GetAttr("out_dtype", out_dtype);
+        (void)npu_fa_op.SetAttr("out_dtype", out_dtype);
+
+        // 3. 创建输入Data
+        std::vector<Operator> inputs;
+        for (size_t i = 0UL; i < tf_op.GetInputsSize(); i++) {
+            const std::string data_name = "Data_" + std::to_string(i);
+            Operator data_op = OperatorFactory::CreateOperator(data_name.c_str(), "Data");
+            (void)data_op.SetAttr("index", static_cast<int32_t>(i));
+            inputs.emplace_back(data_op);
+        }
+
+        size_t index = 0UL;
+        // 4. 必选输入直接设置Data到算子输入
+        (void)npu_fa_op.SetInput("query", inputs[index++]);
+        (void)npu_fa_op.SetInput("key", inputs[index++]);
+        (void)npu_fa_op.SetInput("value", inputs[index++]);
+
+        // 5. 可选输入需要判断type属性的个数是否为0，不为0则表示可选输入已经启用
+        std::vector<DataType> real_shift_type;
+        (void)tf_op.GetAttr("real_shift_type", real_shift_type);
+        if (!real_shift_type.empty()) {
+            (void)npu_fa_op.SetInput("real_shift", inputs[index++]);
+        }
+
+        std::vector<DataType> drop_mask_type;
+        (void)tf_op.GetAttr("drop_mask_type", drop_mask_type);
+        if (!drop_mask_type.empty()) {
+            (void)npu_fa_op.SetInput("drop_mask", inputs[index++]);
+        }
+
+        std::vector<DataType> padding_mask_type;
+        (void)tf_op.GetAttr("padding_mask_type", padding_mask_type);
+        if (!padding_mask_type.empty()) {
+            (void)npu_fa_op.SetInput("padding_mask", inputs[index++]);
+        }
+        std::vector<DataType> atten_mask_type;
+        (void)tf_op.GetAttr("atten_mask_type", atten_mask_type);
+        if (!atten_mask_type.empty()) {
+            (void)npu_fa_op.SetInput("atten_mask", inputs[index++]);
+        }
+        std::vector<DataType> prefix_type;
+        (void)tf_op.GetAttr("prefix_type", prefix_type);
+        if (!prefix_type.empty()) {
+            (void)npu_fa_op.SetInput("prefix", inputs[index++]);
+        }
+        std::vector<DataType> actual_seq_qlen_type;
+        (void)tf_op.GetAttr("actual_seq_qlen_type", actual_seq_qlen_type);
+        if (!actual_seq_qlen_type.empty()) {
+            (void)npu_fa_op.SetInput("actual_seq_qlen", inputs[index++]);
+        }
+        std::vector<DataType> actual_seq_kvlen_type;
+        (void)tf_op.GetAttr("actual_seq_kvlen_type", actual_seq_kvlen_type);
+        if (!actual_seq_kvlen_type.empty()) {
+            (void)npu_fa_op.SetInput("actual_seq_kvlen", inputs[index++]);
+        }
+
+        std::vector<DataType> q_start_idx_type;
+        (void)tf_op.GetAttr("q_start_idx_type", q_start_idx_type);
+        if (!q_start_idx_type.empty()) {
+            (void)npu_fa_op.SetInput("q_start_idx", inputs[index++]);
+        }
+
+        std::vector<DataType> kv_start_idx_type;
+        (void)tf_op.GetAttr("kv_start_idx_type", kv_start_idx_type);
+        if (!kv_start_idx_type.empty()) {
+            (void)npu_fa_op.SetInput("kv_start_idx", inputs[index++]);
+        }
+        std::vector<DataType> d_scale_q_type;
+        (void)tf_op.GetAttr("d_scale_q_type", d_scale_q_type);
+        if (!d_scale_q_type.empty()) {
+            (void)npu_fa_op.SetInput("d_scale_q", inputs[index++]);
+        }
+        std::vector<DataType> d_scale_k_type;
+        (void)tf_op.GetAttr("d_scale_k_type", d_scale_k_type);
+        if (!d_scale_k_type.empty()) {
+            (void)npu_fa_op.SetInput("d_scale_k", inputs[index++]);
+        }
+        std::vector<DataType> d_scale_v_type;
+        (void)tf_op.GetAttr("d_scale_v_type", d_scale_v_type);
+        if (!d_scale_v_type.empty()) {
+            (void)npu_fa_op.SetInput("d_scale_v", inputs[index++]);
+        }
+        std::vector<DataType> query_rope_type;
+        (void)tf_op.GetAttr("query_rope_type", query_rope_type);
+        if (!query_rope_type.empty()) {
+            (void)npu_fa_op.SetInput("queryRope", inputs[index++]);
+        }
+
+        std::vector<DataType> key_rope_type;
+        (void)tf_op.GetAttr("key_rope_type", key_rope_type);
+        if (!key_rope_type.empty()) {
+            (void)npu_fa_op.SetInput("keyRope", inputs[index++]);
+        }
+        // 6. 使用npu_fa_op算子的输出构造图的输出。
+        std::vector<std::pair<Operator, std::vector<size_t>>> output_indexs;
+        std::vector<size_t> node_output_index;
+        for (size_t i = 0UL; i < npu_fa_op.GetOutputsSize(); i++) {
+            node_output_index.emplace_back(i);
+        }
+        (void)output_indexs.emplace_back(std::make_pair(npu_fa_op, node_output_index));
+        (void)graph.SetInputs(inputs).SetOutputs(output_indexs);
+        return SUCCESS;
     }
-    
-    static Status FlashAttentionScoreMapping(const ge::Operator& op_src, ge::Operator& op_dst) {
-      // 1. 调用默认映射函数即可
-      if (AutoMappingByOpFn(op_src, op_dst) != ge::GRAPH_SUCCESS) {
-        return FAILED;
-      }
-      // 2. 需要将TensorFlow算子名称设置到op_dst的original_type属性中，用于后续ParseOpToGraphFn回调函数的触发
-      op_dst.SetAttr("original_type", "FlashAttentionScore");
-      return SUCCESS;
+
+    static Status FlashAttentionScoreMapping(const ge::Operator& op_src, ge::Operator& op_dst)
+    {
+        // 1. 调用默认映射函数即可
+        if (AutoMappingByOpFn(op_src, op_dst) != ge::GRAPH_SUCCESS) {
+            return FAILED;
+        }
+        // 2. 需要将TensorFlow算子名称设置到op_dst的original_type属性中，用于后续ParseOpToGraphFn回调函数的触发
+        op_dst.SetAttr("original_type", "FlashAttentionScore");
+        return SUCCESS;
     }
-    
+
     REGISTER_CUSTOM_OP("FlashAttentionScore")
         .FrameworkType(TENSORFLOW)
         .OriginOpType({"FlashAttentionScore"})
         .ParseParamsByOperatorFn(FlashAttentionScoreMapping) // 注册此函数用于实现算子本身属性的映射
         .ParseOpToGraphFn(AddOptionalPlaceholderForFA); // 注册此函数用于实现将tf中的输入转化为可选输入，改变连边关系
-    }  // namespace domi
+    } // namespace domi
     ```
 
 2. 在TensorFlow开源框架里注册FlashAttentionScore算子的原型定义，由于TensorFlow不支持可选输入，需要将其可选输入在TensorFlow原型中表示为动态输入，并通过属性来标记动态输入的个数，**这些可选输入需要放置在原型定义的最后**。示例代码（FlashAttentionScore.cc）如下：
@@ -556,34 +572,32 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
     ```cpp
     #include <algorithm>
     #include <atomic>
-    #include <map> 
+    #include <map>
     #include "tensorflow/core/framework/common_shape_fns.h"
     #include "tensorflow/core/framework/op.h"
-    #include "tensorflow/core/framework/op_kernel.h" 
+    #include "tensorflow/core/framework/op_kernel.h"
     using namespace tensorflow;
     using shape_inference::InferenceContext;
-    using shape_inference::ShapeHandle; 
+    using shape_inference::ShapeHandle;
     using namespace std;
-    using namespace chrono; 
+    using namespace chrono;
     using OpKernelConstructionPtr = OpKernelConstruction*;
     using OpKernelContextPtr = OpKernelContext*;
-    using InferenceContextPtr = ::tensorflow::shape_inference::InferenceContext*; 
+    using InferenceContextPtr = ::tensorflow::shape_inference::InferenceContext*;
     namespace {
     class CustOps : public OpKernel {
-    public:    
-         explicit CustOps(OpKernelConstructionPtr context) : OpKernel(context) {}
-         void Compute(OpKernelContextPtr context) override
-        {
-            std::cout << "Cust Ops not installed!!" << std::endl;
-        }
-         ~CustOps() override = default;};
-    }  // namespace 
+    public:
+        explicit CustOps(OpKernelConstructionPtr context) : OpKernel(context) {}
+        void Compute(OpKernelContextPtr context) override { std::cout << "Cust Ops not installed!!" << std::endl; }
+        ~CustOps() override = default;
+    };
+    } // namespace
     namespace tensorflow {
     REGISTER_OP("FlashAttentionScore")
         .Input("query: T")
         .Input("key: T")
         .Input("value: T")
-        .Input("real_shift: real_shift_type")  // 可选输入在TensorFlow原型中注册为动态输入
+        .Input("real_shift: real_shift_type") // 可选输入在TensorFlow原型中注册为动态输入
         .Input("drop_mask: drop_mask_type")
         .Input("padding_mask: padding_mask_type")
         .Input("atten_mask: atten_mask_type")
@@ -612,7 +626,7 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
         .Attr("pse_type: int = 1")
         .Attr("seed: int = 0")
         .Attr("offset: int = 0")
-        .Attr("out_dtype: int = 0") 
+        .Attr("out_dtype: int = 0")
         .Attr("T: {float16, float32, bfloat16} = DT_FLOAT")
         .Attr("real_shift_type: list({float16, float32, bfloat16}) >= 0") // 通过属性来标记动态输入个数
         .Attr("drop_mask_type: list({uint8}) >= 0")
@@ -628,11 +642,9 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
         .Attr("d_scale_v_type: list({float32}) >= 0")
         .Attr("query_rope_type: list({float32}) >= 0")
         .Attr("key_rope_type: list({float32}) >= 0")
-        .SetShapeFn([](InferenceContext *c) {
-          return Status::OK();
-        });
+        .SetShapeFn([](InferenceContext* c) { return Status::OK(); });
     REGISTER_KERNEL_BUILDER(Name("FlashAttentionScore").Device(DEVICE_CPU), CustOps);
-    }  // namespace tensorflow
+    } // namespace tensorflow
     ```
 
     使用如下命令对上述代码进行编译，产物为libcustom\_ops.so，后续的算子调用脚本中可通过load\_op\_library接口加载该so为python模块，从而调用自定义算子。
@@ -649,32 +661,81 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
     ```python
     from tensorflow.python.framework import ops
     import tensorflow as tf
+
     tfOpLib = tf.load_op_library("../build/tf_ops/libflashattention.so")
+
+
     # 假如外部未启用该可选输入，则给底层传入空列表
     def create_optional_input_list(input):
         input_list = []
         if not input is None:
             input_list.append(input)
         return input_list
+
+
     # flash_attention_score封装函数
-    def npu_flash_attention(query, key, value, head_num, input_layout, real_shift=None, drop_mask=None, padding_mask=None,
-                            atten_mask=None, prefix=None, actual_seq_qlen=None, actual_seq_kvlen=None,
-                            q_start_idx=None, kv_start_idx=None, d_scale_q=None,d_scale_k=None,d_scale_v=None,query_rope=None,key_rope=None,scale_value=1.0, keep_prob=1.0,
-                            pre_tokens=2147483647, next_tokens=2147483647, inner_precise=0, sparse_mode=0,
-                            pse_type=1,seed=0,offset=0,out_dtype=0
+    def npu_flash_attention(
+        query,
+        key,
+        value,
+        head_num,
+        input_layout,
+        real_shift=None,
+        drop_mask=None,
+        padding_mask=None,
+        atten_mask=None,
+        prefix=None,
+        actual_seq_qlen=None,
+        actual_seq_kvlen=None,
+        q_start_idx=None,
+        kv_start_idx=None,
+        d_scale_q=None,
+        d_scale_k=None,
+        d_scale_v=None,
+        query_rope=None,
+        key_rope=None,
+        scale_value=1.0,
+        keep_prob=1.0,
+        pre_tokens=2147483647,
+        next_tokens=2147483647,
+        inner_precise=0,
+        sparse_mode=0,
+        pse_type=1,
+        seed=0,
+        offset=0,
+        out_dtype=0,
     ):
-        output = tfOpLib.flash_attention_score(query=query, key=key, value=value,
-                real_shift=create_optional_input_list(real_shift), drop_mask=create_optional_input_list(drop_mask),
-                padding_mask=create_optional_input_list(padding_mask), atten_mask=create_optional_input_list(atten_mask),
-                prefix=create_optional_input_list(prefix), actual_seq_qlen=create_optional_input_list(actual_seq_qlen),
-                actual_seq_kvlen=create_optional_input_list(actual_seq_kvlen), q_start_idx=create_optional_input_list(q_start_idx),
-                kv_start_idx=create_optional_input_list(kv_start_idx),d_scale_q=create_optional_input_list(d_scale_q),
-                d_scale_k=create_optional_input_list(d_scale_k),d_scale_v=create_optional_input_list(d_scale_v),
-                query_rope=create_optional_input_list(query_rope),key_rope=create_optional_input_list(key_rope),
-                scale_value=scale_value, keep_prob=keep_prob, pre_tokens=pre_tokens, next_tokens=next_tokens,
-                head_num=head_num, input_layout=input_layout, inner_precise=inner_precise, sparse_mode=sparse_mode,
-                pse_type=pse_type,seed=seed,offset=offset,out_dtype=out_dtype
-    )
+        output = tfOpLib.flash_attention_score(
+            query=query,
+            key=key,
+            value=value,
+            real_shift=create_optional_input_list(real_shift),
+            drop_mask=create_optional_input_list(drop_mask),
+            padding_mask=create_optional_input_list(padding_mask),
+            atten_mask=create_optional_input_list(atten_mask),
+            prefix=create_optional_input_list(prefix),
+            actual_seq_qlen=create_optional_input_list(actual_seq_qlen),
+            actual_seq_kvlen=create_optional_input_list(actual_seq_kvlen),
+            q_start_idx=create_optional_input_list(q_start_idx),
+            kv_start_idx=create_optional_input_list(kv_start_idx),
+            d_scale_q=create_optional_input_list(d_scale_q),
+            d_scale_k=create_optional_input_list(d_scale_k),
+            d_scale_v=create_optional_input_list(d_scale_v),
+            query_rope=create_optional_input_list(query_rope),
+            key_rope=create_optional_input_list(key_rope),
+            scale_value=scale_value,
+            keep_prob=keep_prob,
+            pre_tokens=pre_tokens,
+            next_tokens=next_tokens,
+            head_num=head_num,
+            input_layout=input_layout,
+            inner_precise=inner_precise,
+            sparse_mode=sparse_mode,
+            pse_type=pse_type,
+            seed=seed,
+            offset=offset,
+            out_dtype=out_dtype,
+        )
         return output
     ```
 
@@ -683,15 +744,18 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
     ```python
     import sys
     from ops import npu_flash_attention
-    
+
     import tensorflow as tf
     import numpy as np
+
     tf.compat.v1.disable_eager_execution()
-    
+
     import npu_device
     from npu_device.compat.v1.npu_init import *
+
     npu_device.compat.enable_v1()
-    
+
+
     def sess_config():
         config = tf.compat.v1.ConfigProto()
         custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
@@ -699,22 +763,23 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
         config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
         config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
         return config
-    
+
+
     shape = [1, 32, 32]
     query_np = np.random.randn(*shape).astype(np.float16)
     key_np = np.random.randn(*shape).astype(np.float16)
     value_np = np.random.randn(*shape).astype(np.float16)
-    
+
     query = tf.Variable(query_np, tf.float16)
     key = tf.Variable(key_np, tf.float16)
     value = tf.Variable(value_np, tf.float16)
-    
+
     mask = tf.zeros(shape=(shape[0], 1, shape[1], shape[1]), dtype=tf.uint8)
-    
+
     head_num = 1
     input_layout = "BSH"
     flash_result_t = npu_flash_attention(query, key, value, head_num, input_layout, atten_mask=mask)
-    
+
     with tf.compat.v1.Session(config=sess_config()) as sess:
         sess.run(tf.compat.v1.global_variables_initializer())
         flash_result = sess.run(flash_result_t)
@@ -730,44 +795,41 @@ TensorFlow的原型定义中不支持可选输入，对于包含可选输入的�
 ```cpp
 #include "register/register.h"
 namespace domi {
-Status ParseSingleExampleMapping(const ge::Operator& op_src, ge::Operator& op) {
-  std::vector<DynamicInputOutputInfo> value;
-  const std::string dynamic_input_name_dense_defaults = "dense_defaults";
-  const std::string dynamic_input_attr_name_dense_defaults = "Tdense";
-  DynamicInputOutputInfo input(kInput, dynamic_input_name_dense_defaults.c_str(),
-      dynamic_input_name_dense_defaults.size(), dynamic_input_attr_name_dense_defaults.c_str(),
-      dynamic_input_attr_name_dense_defaults.size());
-  value.push_back(input);
-  const std::string dynamic_output_name_sparse_indices = "sparse_indices";
-  const std::string dynamic_output_attr_name_sparse_indices = "num_sparse";
-  DynamicInputOutputInfo output(kOutput, 
-      dynamic_output_name_sparse_indices.c_str(),
-      dynamic_output_name_sparse_indices.size(), dynamic_output_attr_name_sparse_indices.c_str(),
-      dynamic_output_attr_name_sparse_indices.size());
-  value.push_back(output);
-  const std::string dynamic_output_name_sparse_values = "sparse_values";
-  const std::string dynamic_output_attr_name_sparse_values = "sparse_types";
-  DynamicInputOutputInfo output1(kOutput, 
-      dynamic_output_name_sparse_values.c_str(),
-      dynamic_output_name_sparse_values.size(), dynamic_output_attr_name_sparse_values.c_str(),
-      dynamic_output_attr_name_sparse_values.size());
-  value.push_back(output1);
-  const std::string dynamic_output_name_sparse_shapes = "sparse_shapes";
-  const std::string dynamic_output_attr_name_sparse_shapes = "sparse_types";
-  DynamicInputOutputInfo output2(kOutput, 
-      dynamic_output_name_sparse_shapes.c_str(),
-      dynamic_output_name_sparse_shapes.size(), dynamic_output_attr_name_sparse_shapes.c_str(),
-      dynamic_output_attr_name_sparse_shapes.size());
-  value.push_back(output2);
-  const std::string dynamic_output_name_dense_values = "dense_values";
-  const std::string dynamic_output_attr_name_dense_values = "Tdense";
-  DynamicInputOutputInfo output3(kOutput, 
-      dynamic_output_name_dense_values.c_str(),
-      dynamic_output_name_dense_values.size(), dynamic_output_attr_name_dense_values.c_str(),
-      dynamic_output_attr_name_dense_values.size());
-  value.push_back(output3);
-  AutoMappingByOpFnDynamic(op_src, op, value);
-  return SUCCESS;
+Status ParseSingleExampleMapping(const ge::Operator& op_src, ge::Operator& op)
+{
+    std::vector<DynamicInputOutputInfo> value;
+    const std::string dynamic_input_name_dense_defaults = "dense_defaults";
+    const std::string dynamic_input_attr_name_dense_defaults = "Tdense";
+    DynamicInputOutputInfo input(
+        kInput, dynamic_input_name_dense_defaults.c_str(), dynamic_input_name_dense_defaults.size(),
+        dynamic_input_attr_name_dense_defaults.c_str(), dynamic_input_attr_name_dense_defaults.size());
+    value.push_back(input);
+    const std::string dynamic_output_name_sparse_indices = "sparse_indices";
+    const std::string dynamic_output_attr_name_sparse_indices = "num_sparse";
+    DynamicInputOutputInfo output(
+        kOutput, dynamic_output_name_sparse_indices.c_str(), dynamic_output_name_sparse_indices.size(),
+        dynamic_output_attr_name_sparse_indices.c_str(), dynamic_output_attr_name_sparse_indices.size());
+    value.push_back(output);
+    const std::string dynamic_output_name_sparse_values = "sparse_values";
+    const std::string dynamic_output_attr_name_sparse_values = "sparse_types";
+    DynamicInputOutputInfo output1(
+        kOutput, dynamic_output_name_sparse_values.c_str(), dynamic_output_name_sparse_values.size(),
+        dynamic_output_attr_name_sparse_values.c_str(), dynamic_output_attr_name_sparse_values.size());
+    value.push_back(output1);
+    const std::string dynamic_output_name_sparse_shapes = "sparse_shapes";
+    const std::string dynamic_output_attr_name_sparse_shapes = "sparse_types";
+    DynamicInputOutputInfo output2(
+        kOutput, dynamic_output_name_sparse_shapes.c_str(), dynamic_output_name_sparse_shapes.size(),
+        dynamic_output_attr_name_sparse_shapes.c_str(), dynamic_output_attr_name_sparse_shapes.size());
+    value.push_back(output2);
+    const std::string dynamic_output_name_dense_values = "dense_values";
+    const std::string dynamic_output_attr_name_dense_values = "Tdense";
+    DynamicInputOutputInfo output3(
+        kOutput, dynamic_output_name_dense_values.c_str(), dynamic_output_name_dense_values.size(),
+        dynamic_output_attr_name_dense_values.c_str(), dynamic_output_attr_name_dense_values.size());
+    value.push_back(output3);
+    AutoMappingByOpFnDynamic(op_src, op, value);
+    return SUCCESS;
 }
 
 // register ParseSingleExample op to GE
@@ -775,7 +837,7 @@ REGISTER_CUSTOM_OP("ParseSingleExample")
     .FrameworkType(TENSORFLOW)
     .OriginOpType("ParseSingleExample")
     .ParseParamsByOperatorFn(ParseSingleExampleMapping)
-    }
+} // namespace domi
 ```
 
 >[!NOTE]说明 

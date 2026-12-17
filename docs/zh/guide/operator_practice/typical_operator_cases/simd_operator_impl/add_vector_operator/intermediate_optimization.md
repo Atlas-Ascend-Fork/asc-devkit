@@ -58,7 +58,7 @@ AscendC::Add(zLocal, xLocal, yLocal, curLen);
 uint32_t baseCoreM = totalM / splitM;
 uint32_t remainderM = totalM % splitM;
 if (blockIdxM < remainderM) {
-    actualCoreM = baseCoreM + 1;  // 均匀分配余数
+    actualCoreM = baseCoreM + 1; // 均匀分配余数
 }
 
 // 增大搬运粒度：dataCopyLen从4096提升至16384（Case 2→Case 3）

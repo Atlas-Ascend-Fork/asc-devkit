@@ -68,7 +68,12 @@ version_changes: []
 - 高维切分搬运
 
     ```c
-    __aicore__ inline void asc_copy_l12fb(__fbuf__ void* dst, __cbuf__ void* src, uint16_t n_burst, uint16_t len_burst, uint16_t src_gap_size, uint16_t dst_gap_size)
+    __aicore__ inline void asc_copy_l12fb(__fbuf__ void* dst,
+                                          __cbuf__ void* src,
+                                          uint16_t n_burst,
+                                          uint16_t len_burst,
+                                          uint16_t src_gap_size,
+                                          uint16_t dst_gap_size)
     ```
 
 - 前n个数据搬运
@@ -147,14 +152,16 @@ __global__ __cube__ void CopyL12fbKernel(__gm__ half* input)
 
 int main()
 {
-    aclInit(nullptr); aclrtSetDevice(0);
+    aclInit(nullptr);
+    aclrtSetDevice(0);
     half* input = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&input), BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     CopyL12fbKernel<<<1, 0>>>(input);
     const aclError ret = aclrtSynchronizeDevice();
-    std::printf("M=%u N=%u K=%u asc_copy_l12fb=%s\n", M, N, K,
-        ret == ACL_SUCCESS ? "PASS" : "FAIL");
-    aclrtFree(input); aclrtResetDevice(0); aclFinalize();
+    std::printf("M=%u N=%u K=%u asc_copy_l12fb=%s\n", M, N, K, ret == ACL_SUCCESS ? "PASS" : "FAIL");
+    aclrtFree(input);
+    aclrtResetDevice(0);
+    aclFinalize();
     return ret == ACL_SUCCESS ? 0 : 1;
 }
 ```

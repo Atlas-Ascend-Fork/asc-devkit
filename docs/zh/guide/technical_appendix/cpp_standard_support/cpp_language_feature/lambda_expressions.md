@@ -31,7 +31,7 @@ SIMT编程场景，**namespace-scope的lambda对象受全局变量规则约束**
 
 ```cpp
 float g_arr[2] = {1.f, 2.f};
-auto g_lambda = []() { return g_arr[0]; };   // 非constexpr闭包对象：Host变量
+auto g_lambda = []() { return g_arr[0]; }; // 非constexpr闭包对象：Host变量
 
 __global__ __launch_bounds__(THREAD_COUNT) void probe(float* output)
 {
@@ -43,11 +43,11 @@ __global__ __launch_bounds__(THREAD_COUNT) void probe(float* output)
 **正确写法**：闭包对象声明为constexpr以在编译期求值，或将lambda定义在核函数内部：
 
 ```cpp
-constexpr auto g_sq = [](int32_t v) { return v * v; };   // constexpr闭包：可用
+constexpr auto g_sq = [](int32_t v) { return v * v; }; // constexpr闭包：可用
 
 __global__ __launch_bounds__(THREAD_COUNT) void probe(float* output)
 {
-    output[threadIdx.x] = static_cast<float>(g_sq(6));   // 编译运行正常，输出36
+    output[threadIdx.x] = static_cast<float>(g_sq(6)); // 编译运行正常，输出36
 }
 ```
 
@@ -77,8 +77,7 @@ __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void simt_lambda_by_value(
         return;
     }
     // __simt_callee__ 标识该lambda函数属性
-    auto affine = [scale, bias](float v) __simt_callee__ {
-        return v * scale + bias; };
+    auto affine = [scale, bias](float v) __simt_callee__ { return v * scale + bias; };
     out[threadIdx.x] = affine(in[threadIdx.x]);
 }
 
@@ -163,10 +162,12 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
 
     __global__ __vector__ void kernel_func(__gm__ float* output, uint32_t count)
     {
-        auto add5 = makeAdder(5.f);          // ERROR: no matching function for call to makeAdder
-        float r = add5(1.f);                 // （candidate not viable: simt_callee function can only be
-                                             //  called by simt_vf/simt_callee function）
-        for (uint32_t i = 0; i < count; ++i) { output[i] = r; }
+        auto add5 = makeAdder(5.f); // ERROR: no matching function for call to makeAdder
+        float r = add5(1.f);        // （candidate not viable: simt_callee function can only be
+                                    //  called by simt_vf/simt_callee function）
+        for (uint32_t i = 0; i < count; ++i) {
+            output[i] = r;
+        }
     }
     ```
 
@@ -178,8 +179,10 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
         float bias = 5.f;
         // MainScalar内定义__aicore__ lambda，与所在执行空间一致
         auto add5 = [bias](float v) __aicore__ { return v + bias; };
-        float r = add5(1.f);                 // 编译运行正常：6
-        for (uint32_t i = 0; i < count; ++i) { output[i] = r; }
+        float r = add5(1.f); // 编译运行正常：6
+        for (uint32_t i = 0; i < count; ++i) {
+            output[i] = r;
+        }
     }
     ```
 
@@ -188,10 +191,12 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
     {
-        if (threadIdx.x >= count) { return; }
+        if (threadIdx.x >= count) {
+            return;
+        }
         float v = 5.f;
-        auto f = [v] __simt_callee__ { return v; };   // WARNING: lambda without a parameter clause
-                                                      //          is a C++2b extension [-Wc++2b-extensions]
+        auto f = [v] __simt_callee__ { return v; }; // WARNING: lambda without a parameter clause
+                                                    //          is a C++2b extension [-Wc++2b-extensions]
         out[threadIdx.x] = f();
     }
     ```
@@ -201,10 +206,12 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
     {
-        if (threadIdx.x >= count) { return; }
+        if (threadIdx.x >= count) {
+            return;
+        }
         float v = 5.f;
-        auto f = [v]() __simt_callee__ { return v; };   // 显式()：无告警，运行正常
-        out[threadIdx.x] = f();                          // 输出5
+        auto f = [v]() __simt_callee__ { return v; }; // 显式()：无告警，运行正常
+        out[threadIdx.x] = f();                       // 输出5
     }
     ```
 
@@ -213,7 +220,9 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
     {
-        if (threadIdx.x >= count) { return; }
+        if (threadIdx.x >= count) {
+            return;
+        }
         float (*fn)(float) = [](float v) __simt_callee__ { return v * 2.f; };
         // ERROR: no viable conversion from lambda closure type to 'float (*)(float)'
         out[threadIdx.x] = fn(21.f);
@@ -225,9 +234,11 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
     {
-        if (threadIdx.x >= count) { return; }
+        if (threadIdx.x >= count) {
+            return;
+        }
         __simt_callee__ float (*fn)(float) = [](float v) __simt_callee__ { return v * 2.f; };
-        out[threadIdx.x] = fn(21.f);   // 编译运行正常，输出42
+        out[threadIdx.x] = fn(21.f); // 编译运行正常，输出42
     }
     ```
 
@@ -235,13 +246,18 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
 
     ```cpp
     template <typename F>
-    __simt_callee__ float applyTwice(F f, float v) { return f(f(v)); }
+    __simt_callee__ float applyTwice(F f, float v)
+    {
+        return f(f(v));
+    }
 
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
     {
-        if (threadIdx.x >= count) { return; }
+        if (threadIdx.x >= count) {
+            return;
+        }
         auto dbl = [](float v) __simt_callee__ { return v * 2.f; };
-        out[threadIdx.x] = applyTwice(dbl, 3.f);   // 模板实参传递：编译运行正常，输出12
+        out[threadIdx.x] = applyTwice(dbl, 3.f); // 模板实参传递：编译运行正常，输出12
     }
     ```
 
@@ -249,11 +265,13 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
 
     ```cpp
     float g_arr[2] = {1.f, 2.f};
-    auto g_lambda = []() { return g_arr[0]; };   // 非constexpr闭包对象：全局变量
+    auto g_lambda = []() { return g_arr[0]; }; // 非constexpr闭包对象：全局变量
 
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
     {
-        if (threadIdx.x >= count) { return; }
+        if (threadIdx.x >= count) {
+            return;
+        }
         out[threadIdx.x] = static_cast<float>(g_lambda());
         // ERROR: global variable 'g_lambda' is not allowed in aicore function
     }
@@ -262,11 +280,13 @@ SIMD与SIMT混合编程场景下，VF函数内Lambda各能力项的支持情况�
     **正确写法**：闭包对象声明为constexpr，或将lambda定义在VF函数内部：
 
     ```cpp
-    constexpr auto g_sq = [](int32_t v) { return v * v; };   // constexpr闭包：可用
+    constexpr auto g_sq = [](int32_t v) { return v * v; }; // constexpr闭包：可用
 
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
     {
-        if (threadIdx.x >= count) { return; }
-        out[threadIdx.x] = static_cast<float>(g_sq(6));      // 编译运行正常
+        if (threadIdx.x >= count) {
+            return;
+        }
+        out[threadIdx.x] = static_cast<float>(g_sq(6)); // 编译运行正常
     }
     ```

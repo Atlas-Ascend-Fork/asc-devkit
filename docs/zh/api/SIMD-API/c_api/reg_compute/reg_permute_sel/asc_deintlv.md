@@ -93,9 +93,9 @@ __simd_callee__ inline void asc_deintlv(vector_half& dst0,
 
 ```c
 __simd_callee__ inline void asc_deintlv_b8(vector_bool& dst0,
-                                            vector_bool& dst1,
-                                            vector_bool src0,
-                                            vector_bool src1)
+                                           vector_bool& dst1,
+                                           vector_bool src0,
+                                           vector_bool src1)
 __simd_callee__ inline void asc_deintlv_b16(vector_bool& dst0,
                                             vector_bool& dst1,
                                             vector_bool src0,
@@ -170,8 +170,10 @@ void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -182,8 +184,8 @@ constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / E
 // 补零至完整寄存器，保证最后一轮的整寄存器读写在缓冲区内。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
-__simd_vf__ inline void rearrange(__ubuf__ float* dst0, __ubuf__ float* dst1,
-    __ubuf__ float* src0, __ubuf__ float* src1)
+__simd_vf__ inline void rearrange(
+    __ubuf__ float* dst0, __ubuf__ float* dst1, __ubuf__ float* src0, __ubuf__ float* src1)
 {
     vector_bool full_mask = asc_create_mask_b32(PAT_ALL);
     for (uint32_t i = 0; i < REPEAT_COUNT; ++i) {
@@ -196,8 +198,8 @@ __simd_vf__ inline void rearrange(__ubuf__ float* dst0, __ubuf__ float* dst1,
         asc_storealign(dst1 + offset, dst1_reg, full_mask);
     }
 }
-__global__ __vector__ void asc_deintlv_kernel(__gm__ float* dst0, __gm__ float* dst1,
-    __gm__ float* src0, __gm__ float* src1)
+__global__ __vector__ void asc_deintlv_kernel(
+    __gm__ float* dst0, __gm__ float* dst1, __gm__ float* src0, __gm__ float* src1)
 {
     asc_init();
     __ubuf__ float dst0_local[PADDED_ELEMENT_COUNT], dst1_local[PADDED_ELEMENT_COUNT];
@@ -224,7 +226,10 @@ int main()
     std::vector<float> src0(PADDED_ELEMENT_COUNT), src1(PADDED_ELEMENT_COUNT);
     std::vector<float> output0(PADDED_ELEMENT_COUNT, 0), output1(PADDED_ELEMENT_COUNT, 0);
     std::vector<float> golden0(PADDED_ELEMENT_COUNT, 0), golden1(PADDED_ELEMENT_COUNT, 0);
-    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) { src0[i] = static_cast<float>(i); src1[i] = 1000.0f + i; }
+    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) {
+        src0[i] = static_cast<float>(i);
+        src1[i] = 1000.0f + i;
+    }
     for (uint32_t offset = 0; offset < PADDED_ELEMENT_COUNT; offset += ELEMENTS_PER_REGISTER) {
         // 解交织始终按完整寄存器分成前、后两半，尾块不会压紧。
         for (uint32_t i = 0; i < ELEMENTS_PER_REGISTER / 2; ++i) {
@@ -237,26 +242,28 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     float* src0_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src0_device), PADDED_ELEMENT_COUNT * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&src0_device), PADDED_ELEMENT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     float* src1_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src1_device), PADDED_ELEMENT_COUNT * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&src1_device), PADDED_ELEMENT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     float* dst0_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst0_device), PADDED_ELEMENT_COUNT * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&dst0_device), PADDED_ELEMENT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     float* dst1_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst1_device), PADDED_ELEMENT_COUNT * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src0_device, src0.size() * sizeof(float), src0.data(), src0.size() * sizeof(float),
-        ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(src1_device, src1.size() * sizeof(float), src1.data(), src1.size() * sizeof(float),
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&dst1_device), PADDED_ELEMENT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src0_device, src0.size() * sizeof(float), src0.data(), src0.size() * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        src1_device, src1.size() * sizeof(float), src1.data(), src1.size() * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
     asc_deintlv_kernel<<<1, 0>>>(dst0_device, dst1_device, src0_device, src1_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output0.data(), output0.size() * sizeof(float), dst0_device, output0.size() * sizeof(float),
+    aclrtMemcpy(
+        output0.data(), output0.size() * sizeof(float), dst0_device, output0.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(output1.data(), output1.size() * sizeof(float), dst1_device, output1.size() * sizeof(float),
+    aclrtMemcpy(
+        output1.data(), output1.size() * sizeof(float), dst1_device, output1.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input 0", src0);
     print_data("Input 1", src1);
@@ -265,7 +272,7 @@ int main()
     print_data("Output 1", output1);
     print_data("Golden 1", golden1);
     const bool passed = std::equal(output0.begin(), output0.end(), golden0.begin()) &&
-        std::equal(output1.begin(), output1.end(), golden1.begin());
+                        std::equal(output1.begin(), output1.end(), golden1.begin());
     std::cout << (passed ? "[Success] asc_deintlv passed." : "[Failed] asc_deintlv failed.") << std::endl;
     aclrtFree(dst0_device);
     aclrtFree(dst1_device);

@@ -28,8 +28,7 @@
 // 基础写法：每个线程只处理1个元素，无for循环
 // 要求gridDim.x * blockDim.x == 元素总数(本样例75535 * 2048 == 154695680)
 __global__ __launch_bounds__(MAX_THREAD_NUM) void gather_naive_kernel(
-    float* input, uint32_t* index, float* output,
-    uint32_t input_total_length, uint32_t index_total_length)
+    float* input, uint32_t* index, float* output, uint32_t input_total_length, uint32_t index_total_length)
 {
     uint32_t global_idx = blockIdx.x * blockDim.x + threadIdx.x;
 
@@ -41,8 +40,7 @@ __global__ __launch_bounds__(MAX_THREAD_NUM) void gather_naive_kernel(
 }
 
 gather_naive_kernel<<<75535, INDEX_WIDTH, 0, stream>>>(
-    input_device, index_device, output_device,
-    input_total_length, index_total_length);
+    input_device, index_device, output_device, input_total_length, index_total_length);
 ```
 
 上述实现让每个线程处理唯一一个元素，因此线程块数量为：`元素总数 / 单核线程数 = 154695680 / 2048 = 75535`，多线程块下启动和调度的固定开销明显累积。该实现的性能数据如下：
@@ -56,8 +54,7 @@ gather_naive_kernel<<<75535, INDEX_WIDTH, 0, stream>>>(
 ```cpp
 // 优化写法：线程以总线程数为步长跨步遍历整个数组，处理多个元素
 __global__ __launch_bounds__(MAX_THREAD_NUM) void gather_strided_kernel(
-    float* input, uint32_t* index, float* output,
-    uint32_t input_total_length, uint32_t index_total_length)
+    float* input, uint32_t* index, float* output, uint32_t input_total_length, uint32_t index_total_length)
 {
     uint32_t global_idx = blockIdx.x * blockDim.x + threadIdx.x;
     uint32_t stride = gridDim.x * blockDim.x;
@@ -73,8 +70,7 @@ __global__ __launch_bounds__(MAX_THREAD_NUM) void gather_strided_kernel(
 
 // 线程块数量固定为物理核数72，每block仍取硬件上限2048线程
 gather_strided_kernel<<<72, MAX_THREAD_NUM, 0, stream>>>(
-    input_device, index_device, output_device,
-    input_total_length, index_total_length);
+    input_device, index_device, output_device, input_total_length, index_total_length);
 ```
 
 上述实现的Gather算子功能与反例一致。调整线程块数量为72，每个线程块2048个线程，共启动147456个线程；为处理154695680个数据，每个线程约处理1049.40个数据。该实现在大数据量场景下的性能数据如下：
@@ -102,8 +98,7 @@ gather_strided_kernel<<<72, MAX_THREAD_NUM, 0, stream>>>(
 // 核函数（Kernel）与大数据量场景正例完全相同(gather_strided_kernel)，仅将数据量调整为小数据量场景16384
 // 直接沿用"使用全部物理核"的经验，线程块数量=72
 gather_strided_kernel<<<72, MAX_THREAD_NUM, 0, stream>>>(
-    input_device, index_device, output_device,
-    input_total_length, index_total_length);
+    input_device, index_device, output_device, input_total_length, index_total_length);
 ```
 
 上述实现对小数据量场景也使用72个物理核，每核约处理`16384 / 72 ≈ 227.56`个元素，此时计算本身耗时很短，启动72个线程块带来的调度固定开销在总耗时中占比升高。该实现在小数据量场景下的性能数据如下：
@@ -118,8 +113,7 @@ gather_strided_kernel<<<72, MAX_THREAD_NUM, 0, stream>>>(
 // 核函数（Kernel）不变，仅设置不同线程块数量，通过msOpProf工具实测性能
 // 小数据量场景(16384)实测：线程块数量取4 / 8 / 16 / 32 / 72，最低点在线程块数量=32
 gather_strided_kernel<<<32, MAX_THREAD_NUM, 0, stream>>>(
-    input_device, index_device, output_device,
-    input_total_length, index_total_length);
+    input_device, index_device, output_device, input_total_length, index_total_length);
 ```
 
 上述实现的核函数（Kernel）不变，仅在4到72之间设置不同的线程块数量并逐档实测。每个线程块的线程数取每个线程块需处理的数据量与硬件线程数上限2048中的较小值：当每个线程块需处理的数据量不小于2048时，线程数设为2048；小于2048时，线程数降为实际需处理的数据量。小数据量场景下Task Duration随线程块数量变化呈“先降后升”的趋势，本样例实测最优线程块数量为32，而非使用全部物理核的线程块数量72。

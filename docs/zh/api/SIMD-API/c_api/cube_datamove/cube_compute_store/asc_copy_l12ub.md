@@ -60,7 +60,13 @@ version_changes:
 ## 函数原型
 
 ```c
-__aicore__ inline void asc_copy_l12ub(__ubuf__ void* dst_addr, __cbuf__ void* src_addr, int8_t sub_blockid, uint16_t burst_count, uint16_t burst_len, uint16_t src_gap, uint16_t dst_gap)
+__aicore__ inline void asc_copy_l12ub(__ubuf__ void* dst_addr,
+                                      __cbuf__ void* src_addr,
+                                      int8_t sub_blockid,
+                                      uint16_t burst_count,
+                                      uint16_t burst_len,
+                                      uint16_t src_gap,
+                                      uint16_t dst_gap)
 ```
 
 ## 参数说明
@@ -149,7 +155,8 @@ __global__ __mix__(1, 2) void CopyL12ubKernel(__gm__ uint8_t* input, __gm__ uint
 int main()
 {
     std::vector<uint8_t> input(BYTES), output(BYTES);
-    for (uint32_t i = 0; i < BYTES; ++i) input[i] = static_cast<uint8_t>(i % 251);
+    for (uint32_t i = 0; i < BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i % 251);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t *inputDevice = nullptr, *outputDevice = nullptr;

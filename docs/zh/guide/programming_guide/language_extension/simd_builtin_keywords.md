@@ -33,14 +33,15 @@
     __aicore__ static inline void CopyOut(uint64_t mulLen)
     {
     #if __NPU_ARCH__ == 2002
-        Cast(dstLocal, srcLocal, RoundMode::CAST_NONE, mulLen); // CAST_NONE表示舍入模式在转换有精度损失时使用CAST_RINT模式，在不涉及精度损失时不进行舍入
+        // CAST_NONE表示舍入模式在转换有精度损失时使用CAST_RINT模式，在不涉及精度损失时不进行舍入
+        Cast(dstLocal, srcLocal, RoundMode::CAST_NONE, mulLen);
     #elif __NPU_ARCH__ == 2201
         Cast(dstLocal, srcLocal, RoundMode::CAST_RINT, mulLen); // CAST_RINT表示舍入模式为四舍六入五成双舍入
     #endif
         event_t eventVToMTE3 = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::V_MTE3));
         SetFlag<HardEvent::V_MTE3>(eventVToMTE3);
         WaitFlag<HardEvent::V_MTE3>(eventVToMTE3);
-        CommonCopyOut<float>(dstLocal, mulLen);  // 拷贝LocalTensor至GlobalTensor
+        CommonCopyOut<float>(dstLocal, mulLen); // 拷贝LocalTensor至GlobalTensor
     }
     ```
 
@@ -57,25 +58,21 @@
 
     ```cpp
     template <typename AType, typename BType, typename CType, typename BiasType>
-    __aicore__ inline void MatmulKernel<AType, BType, CType, BiasType>::Process(AscendC::TPipe *pipe)
+    __aicore__ inline void MatmulKernel<AType, BType, CType, BiasType>::Process(AscendC::TPipe* pipe)
     {
         // 利用AIV核的Vector计算单元实现ND2NZ格式转换。如下代码中MatrixBtoNZ为将B矩阵进行ND2NZ格式转换的函数。
         if ASCEND_IS_AIV {
             pipe->InitBuffer(ubBuf, TOTAL_UB_SIZE);
-            MatrixBtoNZ<typename B_TYPE::T>(tempGM,
-                bGMNZ,
-                tiling,
-                isTransB,
-                ubBuf,
-                tiling.baseK,
-                tiling.baseN);  // Vector侧实现的ND2NZ函数
+            MatrixBtoNZ<typename B_TYPE::T>(
+                tempGM, bGMNZ, tiling, isTransB, ubBuf, tiling.baseK,
+                tiling.baseN); // Vector侧实现的ND2NZ函数
             SyncAll();
             // AIC核和AIV核同步
             AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(0x4);
             return;
         }
         if ASCEND_IS_AIC {
-            AscendC::CrossCoreWaitFlag<0x2>(0x4);   // 等待AIV核完成ND2NZ格式转换
+            AscendC::CrossCoreWaitFlag<0x2>(0x4); // 等待AIV核完成ND2NZ格式转换
         }
         ... ...
         // 设置左矩阵A、右矩阵B、Bias。
@@ -112,7 +109,7 @@
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, AType>;
     using B_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, BType>;
     using C_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, CType>;
-    using BIAS_TYPE =  AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, BiasType>;
+    using BIAS_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, BiasType>;
     AscendC::Matmul<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, CFG_NORM> matmulObj;
     ```
 
@@ -143,8 +140,9 @@
     __aicore__ void bar() {}
 
     // 定义在AI Core上执行的核函数（Kernel）
-    __global__ __aicore__ void foo() {
-      bar(); // 正确
+    __global__ __aicore__ void foo()
+    {
+        bar(); // 正确
     }
     ```
 
@@ -164,9 +162,10 @@
     int foo() {}
 
     // 定义Host侧函数
-    __host__ int bar() {
-      f();     // 错误
-      foo();   // 正确
+    __host__ int bar()
+    {
+        f();   // 错误
+        foo(); // 正确
     }
 
     // 错误
@@ -255,8 +254,8 @@
       \_\_simd\_vf\_\_使用的示例如下：
 
       ```cpp
-      __simd_vf__ inline void simd_adds(__ubuf__ float *output, __ubuf__ float *input,
-          uint32_t count, uint16_t oneRepeatSize, uint16_t repeatTimes)
+      __simd_vf__ inline void simd_adds(
+          __ubuf__ float* output, __ubuf__ float* input, uint32_t count, uint16_t oneRepeatSize, uint16_t repeatTimes)
       {
           AscendC::Reg::RegTensor<float> srcReg;
           AscendC::Reg::RegTensor<float> dstReg;
@@ -355,12 +354,12 @@ AI Core具备多级独立片上存储，各个地址空间独立编址，具备�
 ```cpp
 // declares a pointer p in the __gm__ address space that
 // points to an object(has int type) in the __gm__ address space
-__gm__ int *p;
+__gm__ int* p;
 
 __global__ __aicore__ void foo(...)
 {
-  // declares an array of 4 floats in the private address space.
-  float x[4];
+    // declares an array of 4 floats in the private address space.
+    float x[4];
 }
 ```
 
@@ -368,20 +367,20 @@ __global__ __aicore__ void foo(...)
 
 ```cpp
 // OK.
-__aicore__ int f() {...}
+__aicore__ int f(){...}
 
 // Error. Address space qualifier cannot be used with a non-pointer return type.
-__ubuf__ int f() { ... }
+__ubuf__ int f(){...}
 
 // OK. Address space qualifier can be used with a pointer return type.
-__ubuf__ int *f() { ... }
+__ubuf__ int* f(){...}
 
 // Error. Multiple address spaces specified for a type.
 __ubuf__ __gm__ int i;
 
 // OK. The first address space qualifies the object pointed to and the second
 // qualifies the pointer.
-__ubuf__ int * __gm__ ptr;
+__ubuf__ int* __gm__ ptr;
 ```
 
 >[!NOTE]说明
@@ -394,14 +393,16 @@ __ubuf__ int * __gm__ ptr;
     ```cpp
     // m is in a specific kernel parameter address space,
     // it's physical location is implementation determined.
-    __global__ __vector__ void foo(int m) {
-      // OK. i is an int variable allocated in private address space
-      int i;
+    __global__ __vector__ void foo(int m)
+    {
+        // OK. i is an int variable allocated in private address space
+        int i;
     }
 
-    __aicore__ void bar(int k) { //OK. k is in private address space
-      // OK. i is an int variable allocated in private address space
-      int i;
+    __aicore__ void bar(int k)
+    { // OK. k is in private address space
+        // OK. i is an int variable allocated in private address space
+        int i;
     }
     ```
 
@@ -425,9 +426,10 @@ __ubuf__ int * __gm__ ptr;
     \_\_ubuf\_\_地址空间用来描述存储于AI Core核内UB存储空间的变量。
 
     ```cpp
-    __global__ __aicore__ void foo() {
-      // ptr is in private address space, point to __ubuf__
-      __ubuf__ int *ptr;
+    __global__ __aicore__ void foo()
+    {
+        // ptr is in private address space, point to __ubuf__
+        __ubuf__ int* ptr;
     }
     ```
 
@@ -436,20 +438,20 @@ __ubuf__ int * __gm__ ptr;
     上述几个地址空间主要用于特定的DMA指令访问，不具备标量直接访问能力。
 
     ```cpp
-    class ObjTy{
-      ObjTy(){...}
-      void print(){...}
+    class ObjTy {
+        ObjTy() { ... }
+        void print() { ... }
 
     private:
-      int a;
-      int b;
+        int a;
+        int b;
     };
 
-    __global__ __aicore__
-    void foo(__ca__ int * ptr) { // Error. Cannot have __ca__
-                                 // qualifier in kernel arguments
-      // OK
-      __ca__ int *ptr;
+    __global__ __aicore__ void foo(__ca__ int* ptr)
+    { // Error. Cannot have __ca__
+      // qualifier in kernel arguments
+        // OK
+        __ca__ int* ptr;
     }
     ```
 

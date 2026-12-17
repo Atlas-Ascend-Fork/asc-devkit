@@ -164,8 +164,10 @@ void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -178,11 +180,9 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected)
 constexpr uint32_t ELEMENT_COUNT = 128;
 constexpr uint32_t CARRY_WORDS = ELEMENT_COUNT / 8;
 
-__simd_vf__ inline void add_carry_vf(__ubuf__ uint32_t* dst,
-                                     __ubuf__ uint32_t* carry_out,
-                                     __ubuf__ uint32_t* src0,
-                                     __ubuf__ uint32_t* src1,
-                                     uint16_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void add_carry_vf(
+    __ubuf__ uint32_t* dst, __ubuf__ uint32_t* carry_out, __ubuf__ uint32_t* src0, __ubuf__ uint32_t* src1,
+    uint16_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint32_t src0_reg;
     vector_uint32_t src1_reg;
@@ -197,10 +197,8 @@ __simd_vf__ inline void add_carry_vf(__ubuf__ uint32_t* dst,
     }
 }
 
-__global__ __vector__ void asc_add_carry_kernel(__gm__ uint32_t* dst,
-                                                __gm__ uint32_t* carry,
-                                                __gm__ uint32_t* src0,
-                                                __gm__ uint32_t* src1)
+__global__ __vector__ void asc_add_carry_kernel(
+    __gm__ uint32_t* dst, __gm__ uint32_t* carry, __gm__ uint32_t* src0, __gm__ uint32_t* src1)
 {
     asc_init();
     __ubuf__ uint32_t dst_local[ELEMENT_COUNT];
@@ -214,8 +212,7 @@ __global__ __vector__ void asc_add_carry_kernel(__gm__ uint32_t* dst,
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
     uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint32_t);
     uint16_t repeat_time = ELEMENT_COUNT / one_repeat_size;
-    asc_vf_call<add_carry_vf>(dst_local, carry_local, src0_local, src1_local,
-                            one_repeat_size, repeat_time);
+    asc_vf_call<add_carry_vf>(dst_local, carry_local, src0_local, src1_local, one_repeat_size, repeat_time);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(dst, dst_local, ELEMENT_COUNT * sizeof(uint32_t));
@@ -245,27 +242,27 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint32_t* src0_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src0_device), (ELEMENT_COUNT) * sizeof(uint32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src0_device), (ELEMENT_COUNT) * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint32_t* src1_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src1_device), (ELEMENT_COUNT) * sizeof(uint32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src1_device), (ELEMENT_COUNT) * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint32_t* dst_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (ELEMENT_COUNT) * sizeof(uint32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (ELEMENT_COUNT) * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint32_t* carry_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&carry_device), (CARRY_WORDS) * sizeof(uint32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src0_device, src0.size() * sizeof(uint32_t), src0.data(), src0.size() * sizeof(uint32_t),
+    aclrtMalloc(reinterpret_cast<void**>(&carry_device), (CARRY_WORDS) * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src0_device, src0.size() * sizeof(uint32_t), src0.data(), src0.size() * sizeof(uint32_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(src1_device, src1.size() * sizeof(uint32_t), src1.data(), src1.size() * sizeof(uint32_t),
+    aclrtMemcpy(
+        src1_device, src1.size() * sizeof(uint32_t), src1.data(), src1.size() * sizeof(uint32_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
 
     asc_add_carry_kernel<<<1, 0>>>(dst_device, carry_device, src0_device, src1_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint32_t), dst_device, output.size() * sizeof(uint32_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(uint32_t), dst_device, output.size() * sizeof(uint32_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(carry.data(), carry.size() * sizeof(uint32_t), carry_device, carry.size() * sizeof(uint32_t),
+    aclrtMemcpy(
+        carry.data(), carry.size() * sizeof(uint32_t), carry_device, carry.size() * sizeof(uint32_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
 
     print_data("Input src0", src0);

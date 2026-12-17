@@ -127,8 +127,8 @@ constexpr uint32_t OUTPUT_ELEMENTS = 1024;
 constexpr uint32_t INPUT_BYTES = INPUT_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t OUTPUT_BYTES = OUTPUT_ELEMENTS * sizeof(uint8_t);
 
-__simd_vf__ inline void asc_loadalign_deintlv_vf(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input,
-                                                 uint16_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void asc_loadalign_deintlv_vf(
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint16_t one_repeat_size, uint16_t repeat_time)
 {
     vector_bool mask = asc_create_mask_b8(PAT_ALL);
     for (uint16_t i = 0; i < repeat_time; ++i) {
@@ -161,7 +161,8 @@ int main()
     std::vector<uint8_t> input(INPUT_ELEMENTS);
     std::vector<uint8_t> output(OUTPUT_ELEMENTS, 0xff);
     std::vector<uint8_t> golden(OUTPUT_ELEMENTS, 0);
-    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i) input[i] = static_cast<uint8_t>(i % 251 + 1);
+    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i)
+        input[i] = static_cast<uint8_t>(i % 251 + 1);
     const uint32_t one_repeat_size = 256 / sizeof(uint8_t);
     for (uint32_t repeat = 0; repeat < OUTPUT_ELEMENTS / (2 * one_repeat_size); ++repeat) {
         const uint32_t base = repeat * 2 * one_repeat_size;

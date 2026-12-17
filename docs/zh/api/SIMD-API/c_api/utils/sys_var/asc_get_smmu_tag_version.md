@@ -135,12 +135,12 @@ int main()
     const uint64_t day = (version >> 2U) & 0x3FU;
     const uint64_t sub_version = version & 0x3U;
     std::cout << "SMMU tag version: 0x" << std::hex << version << std::dec << std::endl;
-    std::cout << "Decoded fields: year=" << year << ", month=" << month
-              << ", day=" << day << ", sub-version=" << sub_version << std::endl;
+    std::cout << "Decoded fields: year=" << year << ", month=" << month << ", day=" << day
+              << ", sub-version=" << sub_version << std::endl;
 
     const bool passed = output[0] != UNSET_VALUE;
-    std::cout << (passed ? "[Success] asc_get_smmu_tag_version passed."
-                          : "[Failed] asc_get_smmu_tag_version failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_get_smmu_tag_version passed." : "[Failed] asc_get_smmu_tag_version failed.")
+              << std::endl;
 
     aclrtFree(output_device);
     aclrtResetDevice(0);

@@ -11,15 +11,16 @@
       在O0下支持constexpr全局变量小规模类型（整型、浮点型）数据的引用，支持数组取元素。
 
       ```cpp
-      constexpr int a=1；
-      int *pa=&a; 
+      constexpr int a = 1； int* pa = &a;
       // 数组
       constexpr uint8_t padList[4] = {0, 1, 3, 5};
-      __aicore__ uint64_t Compute(uint32_t padNumber){
-        uint64_t regFMatrix =3;
+      __aicore__ uint64_t Compute(uint32_t padNumber)
+      {
+          uint64_t regFMatrix = 3;
           for (uint32_t i = 0; i < padNumber; i++) {
-              regFMatrix |= uint64_t(padList[i]);    } 
-       return regFMatrix;
+              regFMatrix |= uint64_t(padList[i]);
+          }
+          return regFMatrix;
       }
       ```
 
@@ -29,9 +30,9 @@
 
       ```cpp
       const float aa = 3.141592653589; // 不支持const应修改为constexpr
-      template<typename T>
+      template <typename T>
       __global__ __aicore__ void hello_world3()
-      {   
+      {
           AscendC::printf("global var is %f\n", aa);
       };
       ```

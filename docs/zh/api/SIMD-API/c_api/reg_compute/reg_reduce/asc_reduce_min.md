@@ -151,8 +151,7 @@ constexpr uint32_t DATA_BYTES = 133 * sizeof(half);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(half);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 __simd_vf__ inline void reduce(__ubuf__ half* dst, __ubuf__ half* src, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -192,24 +191,24 @@ int main()
 {
     std::vector<half> src(TOTAL_LENGTH), output(TOTAL_LENGTH, half(0));
     for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) {
-        src[i] = half(static_cast<float>(i) + 1.0f);  // 1, 2, ..., 64
+        src[i] = half(static_cast<float>(i) + 1.0f); // 1, 2, ..., 64
     }
     aclInit(nullptr);
     aclrtSetDevice(0);
     half* src_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src_device), (TOTAL_LENGTH) * sizeof(half),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src_device), (TOTAL_LENGTH) * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST);
     half* dst_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(half),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src_device, src.size() * sizeof(half), src.data(), src.size() * sizeof(half),
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src_device, src.size() * sizeof(half), src.data(), src.size() * sizeof(half), ACL_MEMCPY_HOST_TO_DEVICE);
     asc_reduce_min_kernel<<<1, 0>>>(dst_device, src_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(half), dst_device, output.size() * sizeof(half),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(half), dst_device, output.size() * sizeof(half),
         ACL_MEMCPY_DEVICE_TO_HOST);
-    half min_value = output[0];                                      // 提取最小值
-    uint16_t min_index = *reinterpret_cast<uint16_t*>(&output[1]);   // 提取最小值索引：索引按half类型存储，需强制转换到整数类型
+    half min_value = output[0]; // 提取最小值
+    uint16_t min_index =
+        *reinterpret_cast<uint16_t*>(&output[1]); // 提取最小值索引：索引按half类型存储，需强制转换到整数类型
     const bool passed = (static_cast<float>(min_value) == 1.0f) && (min_index == 0);
     std::cout << (passed ? "[Success] asc_reduce_min passed." : "[Failed] asc_reduce_min failed.") << std::endl;
     aclrtFree(dst_device);

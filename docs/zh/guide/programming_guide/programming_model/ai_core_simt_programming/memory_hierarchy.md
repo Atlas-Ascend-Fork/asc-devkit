@@ -66,7 +66,7 @@ __global__ void add_custom(float* x, float* y, float* z, uint64_t total_length)
     }
 
     // Host侧：通过<<<>>>中的第三个参数指定动态共享内存大小
-    int32_t main(int argc, char const *argv[])
+    int32_t main(int argc, char const* argv[])
     {
         ...
         uint32_t dyn_ubuf_size = 1024 * sizeof(char);

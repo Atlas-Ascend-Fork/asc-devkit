@@ -177,19 +177,24 @@ void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
 template <typename T>
 bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, double tolerance = 0.0)
 {
-    if (actual.size() != expected.size()) return false;
+    if (actual.size() != expected.size())
+        return false;
     for (size_t i = 0; i < actual.size(); ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
@@ -199,12 +204,13 @@ constexpr uint32_t DATA_BYTES = 137 * sizeof(int32_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(int32_t);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
-__simd_vf__ inline void compute(__ubuf__ int32_t* dst, __ubuf__ int32_t* src0, __ubuf__ int32_t* src1, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void compute(
+    __ubuf__ int32_t* dst, __ubuf__ int32_t* src0, __ubuf__ int32_t* src1, uint32_t one_repeat_size,
+    uint16_t repeat_time)
 {
     vector_int32_t dst_reg;
     vector_int32_t src0_reg;
@@ -260,22 +266,22 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     int32_t* src0_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src0_device), (TOTAL_LENGTH) * sizeof(int32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src0_device), (TOTAL_LENGTH) * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     int32_t* src1_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src1_device), (TOTAL_LENGTH) * sizeof(int32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src1_device), (TOTAL_LENGTH) * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     int32_t* dst_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(int32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src0_device, src0.size() * sizeof(int32_t), src0.data(), src0.size() * sizeof(int32_t),
+    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src0_device, src0.size() * sizeof(int32_t), src0.data(), src0.size() * sizeof(int32_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(src1_device, src1.size() * sizeof(int32_t), src1.data(), src1.size() * sizeof(int32_t),
+    aclrtMemcpy(
+        src1_device, src1.size() * sizeof(int32_t), src1.data(), src1.size() * sizeof(int32_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
 
     asc_xor_kernel<<<1, 0>>>(dst_device, src0_device, src1_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(int32_t), dst_device, output.size() * sizeof(int32_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(int32_t), dst_device, output.size() * sizeof(int32_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input src0", src0);
     print_data("Input src1", src1);

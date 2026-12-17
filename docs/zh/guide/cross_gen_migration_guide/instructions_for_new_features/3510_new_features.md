@@ -350,8 +350,7 @@ Reg矢量计算相关接口的完整接口清单请参考[Reg矢量计算](../..
 
   // 基于基地址偏移定位消息区域，起始偏移须32字节对齐且不越过SSBuffer末端。
   __ssbuf__ uint8_t* ssbuffer = reinterpret_cast<__ssbuf__ uint8_t*>(ssbuf);
-  __ssbuf__ SsbufferMessage* message =
-      reinterpret_cast<__ssbuf__ SsbufferMessage*>(ssbuffer + 256);
+  __ssbuf__ SsbufferMessage* message = reinterpret_cast<__ssbuf__ SsbufferMessage*>(ssbuffer + 256);
   ```
 
 - AIV核（生产者）写入消息并发布就绪标记：

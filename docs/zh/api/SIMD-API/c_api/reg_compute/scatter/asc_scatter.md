@@ -155,7 +155,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t ELEMENTS_PER_REGISTER = 128;
 constexpr uint32_t ELEMENT_COUNT = 133;
 constexpr uint32_t REPEAT_TIMES = 3;
@@ -167,9 +166,9 @@ constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(uint16_t);
 constexpr uint32_t DATA_BYTES = INPUT_BYTES;
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
-__simd_vf__ inline void scatter_vf(__ubuf__ uint16_t* output,
-                                    __ubuf__ uint16_t* input,
-                                    __ubuf__ uint16_t* indices, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void scatter_vf(
+    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, __ubuf__ uint16_t* indices, uint32_t one_repeat_size,
+    uint16_t repeat_time)
 {
     vector_uint16_t src;
     vector_uint16_t index;
@@ -188,9 +187,7 @@ __simd_vf__ inline void scatter_vf(__ubuf__ uint16_t* output,
     }
 }
 
-__global__ __vector__ void asc_scatter_kernel(__gm__ uint16_t* output,
-                                               __gm__ uint16_t* input,
-                                               __gm__ uint16_t* indices)
+__global__ __vector__ void asc_scatter_kernel(__gm__ uint16_t* output, __gm__ uint16_t* input, __gm__ uint16_t* indices)
 {
     asc_init();
     __ubuf__ uint16_t output_local[OUTPUT_COUNT];
@@ -222,11 +219,13 @@ int main()
     std::vector<uint16_t> output(OUTPUT_COUNT, SENTINEL);
     for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) {
         input[i] = static_cast<uint16_t>(i + 1);
-        const uint32_t block_count = (i < ELEMENTS_PER_REGISTER) ? ELEMENTS_PER_REGISTER : ELEMENT_COUNT - ELEMENTS_PER_REGISTER;
+        const uint32_t block_count =
+            (i < ELEMENTS_PER_REGISTER) ? ELEMENTS_PER_REGISTER : ELEMENT_COUNT - ELEMENTS_PER_REGISTER;
         indices[i] = static_cast<uint16_t>((i * 3) % block_count);
     }
 
-    if (aclInit(nullptr) != ACL_SUCCESS || aclrtSetDevice(0) != ACL_SUCCESS) return 1;
+    if (aclInit(nullptr) != ACL_SUCCESS || aclrtSetDevice(0) != ACL_SUCCESS)
+        return 1;
     uint16_t* input_device = nullptr;
     uint16_t* index_device = nullptr;
     uint16_t* output_device = nullptr;
@@ -237,13 +236,15 @@ int main()
     }
     if (aclrtMemcpy(input_device, INPUT_BYTES, input.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE) != ACL_SUCCESS ||
         aclrtMemcpy(index_device, INPUT_BYTES, indices.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE) != ACL_SUCCESS ||
-        aclrtMemcpy(output_device, OUTPUT_BYTES, output.data(), OUTPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE) != ACL_SUCCESS) {
+        aclrtMemcpy(output_device, OUTPUT_BYTES, output.data(), OUTPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE) !=
+            ACL_SUCCESS) {
         return 1;
     }
 
     asc_scatter_kernel<<<1, 0>>>(output_device, input_device, index_device);
     if (aclrtSynchronizeDevice() != ACL_SUCCESS ||
-        aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST) != ACL_SUCCESS) {
+        aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST) !=
+            ACL_SUCCESS) {
         return 1;
     }
 
@@ -254,8 +255,8 @@ int main()
             const uint32_t block_offset = (i / ELEMENTS_PER_REGISTER) * ELEMENTS_PER_REGISTER;
             const uint32_t position = repeat * ELEMENT_COUNT + block_offset + indices[i];
             if (output[position] != expected) {
-                std::cerr << "Mismatch at output[" << position << "]: expected " << expected
-                          << ", actual " << output[position] << std::endl;
+                std::cerr << "Mismatch at output[" << position << "]: expected " << expected << ", actual "
+                          << output[position] << std::endl;
                 passed = false;
                 break;
             }

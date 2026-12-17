@@ -58,8 +58,8 @@ cpu表示开启CPU域编译，dav-后为NPU架构版本号，请根据实际情�
 >   如下例中，`add`函数仅通过`__aicore__`区分运行域，在CPU孪生调试模式下两个声明将冲突：
 >
 >   ```asc
->   __aicore__ inline void add(int x, int y);  // Device侧
->   void add(int x, int y);                    // Host侧（等同于 __host__）
+>   __aicore__ inline void add(int x, int y); // Device侧
+>   void add(int x, int y);                   // Host侧（等同于 __host__）
 >   ```
 >
 > - **参数类型仅有地址空间限定符不同**

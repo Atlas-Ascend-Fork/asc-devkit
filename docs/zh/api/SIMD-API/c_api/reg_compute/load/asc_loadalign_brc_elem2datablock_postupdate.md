@@ -156,7 +156,8 @@ __global__ __vector__ void asc_loadalign_brc_elem2datablock_postupdate_kernel(
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint16_t));
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<asc_loadalign_brc_elem2datablock_postupdate_vf>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<asc_loadalign_brc_elem2datablock_postupdate_vf>(
+        output_local, input_local, one_repeat_size, repeat_time);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -171,8 +172,10 @@ int main()
     std::vector<uint16_t> input(INPUT_ELEMENTS);
     std::vector<uint16_t> output(OUTPUT_ELEMENTS, 0xffff);
     std::vector<uint16_t> golden(OUTPUT_ELEMENTS, 0);
-    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i) input[i] = static_cast<uint16_t>(i + 1);
-    for (uint16_t i = 0; i < OUTPUT_ELEMENTS; ++i) golden[i] = input[i / 16];
+    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i)
+        input[i] = static_cast<uint16_t>(i + 1);
+    for (uint16_t i = 0; i < OUTPUT_ELEMENTS; ++i)
+        golden[i] = input[i / 16];
 
     aclInit(nullptr);
     aclrtSetDevice(0);
@@ -186,7 +189,8 @@ int main()
     aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success]" : "[Failed]") << " asc_loadalign_brc_elem2datablock_postupdate example." << std::endl;
+    std::cout << (passed ? "[Success]" : "[Failed]") << " asc_loadalign_brc_elem2datablock_postupdate example."
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

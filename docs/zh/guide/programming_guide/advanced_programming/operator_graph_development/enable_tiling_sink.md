@@ -43,7 +43,7 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
     #define ADD_CUSTOM_TILING_SINK_TILING_H
     #include "register/op_def_registry.h"
     namespace optiling {
-        ge::graphStatus AddCustomSinkTilingFunc(gert::TilingContext* context); // Tiling函数声明
+    ge::graphStatus AddCustomSinkTilingFunc(gert::TilingContext* context); // Tiling函数声明
     } // namespace optiling
     #endif // ADD_CUSTOM_TILING_SINK_TILING_H
     ```
@@ -54,32 +54,26 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
 
     ```cpp
     #include "add_custom_tiling_sink_tiling.h" // 包含头文件
-    
+
     // ...
-    
+
     namespace ops {
     class AddCustomTilingSink : public OpDef {
     public:
-        explicit AddCustomTilingSink(const char *name) : OpDef(name)
+        explicit AddCustomTilingSink(const char* name) : OpDef(name)
         {
-            this->Input("x")
-                .ParamType(REQUIRED)
-                .DataType({ge::DT_FLOAT})
-                .Format({ge::FORMAT_ND});
+            this->Input("x").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
             this->Input("y")
                 .ParamType(REQUIRED)
                 .DataType({ge::DT_FLOAT})
                 .Format({ge::FORMAT_ND})
                 .ValueDepend(OPTIONAL, DependScope::TILING); // 表示输入y为Tiling值依赖
-            this->Output("z")
-                .ParamType(REQUIRED)
-                .DataType({ge::DT_FLOAT})
-                .Format({ge::FORMAT_ND});
-    
+            this->Output("z").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
+
             this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType);
-    
+
             this->AICore().SetTiling(optiling::AddCustomSinkTilingFunc); // Tiling函数和算子原型定义的关联
-            
+
             // 请替换为实际的昇腾AI处理器型号
             this->AICore().AddConfig("ascendxxx");
         }
@@ -101,23 +95,28 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
     namespace optiling {
     static constexpr uint32_t NUM_BLOCKS = 8;
     static constexpr uint32_t TILE_NUM = 6;
-    static constexpr size_t MAX_WORKSPACE_SIZE = 32; // 算子所需用户workspace空间最大值，AddCustomTilingSink算子本身逻辑无需用户workspace空间，此处设置为固定值仅作为示例
+    static constexpr size_t MAX_WORKSPACE_SIZE =
+        32; // 算子所需用户workspace空间最大值，AddCustomTilingSink算子本身逻辑无需用户workspace空间，此处设置为固定值仅作为示例
     static constexpr size_t DEFAULT_WORKSPACE_SIZE = 0;
-    ge::graphStatus AddCustomSinkTilingFunc(gert::TilingContext *context)
+    ge::graphStatus AddCustomSinkTilingFunc(gert::TilingContext* context)
     {
-        TilingSinkTilingData *tiling = context->GetTilingData<TilingSinkTilingData>();
+        TilingSinkTilingData* tiling = context->GetTilingData<TilingSinkTilingData>();
         uint32_t totalLength = context->GetInputTensor(0)->GetShapeSize();
         context->SetSimdNumBlocks(NUM_BLOCKS);
         tiling->totalLength = totalLength;
         tiling->tileNum = TILE_NUM;
-        size_t *currentWorkspace = context->GetWorkspaceSizes(1);
+        size_t* currentWorkspace = context->GetWorkspaceSizes(1);
         auto platform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
         size_t sysWorkspaceSize = platform.GetLibApiWorkSpaceSize();
-        currentWorkspace[0] = sysWorkspaceSize + DEFAULT_WORKSPACE_SIZE; // 设置运行时workspace大小，此处为系统workspace空间 + 用户workspace空间
+        currentWorkspace[0] =
+            sysWorkspaceSize +
+            DEFAULT_WORKSPACE_SIZE; // 设置运行时workspace大小，此处为系统workspace空间 + 用户workspace空间
         if (context->GetInputTensor(1) != nullptr && context->GetInputTensor(1)->GetData<float>() == nullptr) {
             // 通过判断值依赖InputTensor的Data是否为空指针来确认当前是否处于编译期。
             // Tiling下沉场景，编译期需要为算子分配内存，包括其所需的workspace。为了保证运行时的高效性，编译期应根据算子的执行需求，合理设置所需的workspace最大值，以避免内存不足或浪费。
-            currentWorkspace[0] = sysWorkspaceSize + MAX_WORKSPACE_SIZE; // 设置编译期workspace大小，此处为系统workspace空间 + 用户workspace空间最大值
+            currentWorkspace[0] =
+                sysWorkspaceSize +
+                MAX_WORKSPACE_SIZE; // 设置编译期workspace大小，此处为系统workspace空间 + 用户workspace空间最大值
         }
         return ge::GRAPH_SUCCESS;
     }
@@ -130,7 +129,8 @@ Tiling下沉场景下，算子工程的目录结构如下，Tiling实现文件�
     通过[KERNEL\_TASK\_TYPE\_DEFAULT](../../../../api/SIMD-API/basic_api/tool_interface/execution_mode/set_Kernel_type.md)接口指定核函数（Kernel）的执行类型。
 
     ```cpp
-    extern "C" __global__ __aicore__ void add_custom_tiling_sink(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
+    extern "C" __global__ __aicore__ void add_custom_tiling_sink(
+        GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         constexpr uint32_t STATIC_TILE_LENGTH = 8;
         REGISTER_TILING_DEFAULT(TilingSinkTilingData);

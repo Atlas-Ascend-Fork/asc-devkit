@@ -151,20 +151,29 @@ __simd_vf__ inline void ReduceRowC(__ubuf__ float* src, __ubuf__ float* dst)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     vector_float a, b, c, d, result;
-    asc_loadalign(a, src); asc_loadalign(b, src + 64);
-    asc_loadalign(c, src + 128); asc_loadalign(d, src + 192);
+    asc_loadalign(a, src);
+    asc_loadalign(b, src + 64);
+    asc_loadalign(c, src + 128);
+    asc_loadalign(d, src + 192);
     if constexpr (Mode == 0) {
-        asc_add(a, a, c, mask); asc_add(b, b, d, mask);
-        asc_add(a, a, b, mask); asc_reduce_sum(result, a, mask);
+        asc_add(a, a, c, mask);
+        asc_add(b, b, d, mask);
+        asc_add(a, a, b, mask);
+        asc_reduce_sum(result, a, mask);
     } else {
         if constexpr (Mode == 1) {
-            asc_reduce_sum(a, a, mask); asc_reduce_sum(b, b, mask);
-            asc_reduce_sum(c, c, mask); asc_reduce_sum(d, d, mask);
+            asc_reduce_sum(a, a, mask);
+            asc_reduce_sum(b, b, mask);
+            asc_reduce_sum(c, c, mask);
+            asc_reduce_sum(d, d, mask);
         } else {
-            asc_reduce_sum_datablock(a, a, mask); asc_reduce_sum_datablock(b, b, mask);
-            asc_reduce_sum_datablock(c, c, mask); asc_reduce_sum_datablock(d, d, mask);
+            asc_reduce_sum_datablock(a, a, mask);
+            asc_reduce_sum_datablock(b, b, mask);
+            asc_reduce_sum_datablock(c, c, mask);
+            asc_reduce_sum_datablock(d, d, mask);
         }
-        asc_add(a, a, b, mask); asc_add(c, c, d, mask);
+        asc_add(a, a, b, mask);
+        asc_add(c, c, d, mask);
         asc_add(result, a, c, mask);
         if constexpr (Mode == 2) {
             asc_reduce_sum(result, result, asc_create_mask_b32(PAT_VL8));
@@ -207,59 +216,64 @@ __simd_vf__ inline void BlockStagesC(__ubuf__ float* src, __ubuf__ float* dst, _
 【二分累加方案】<a id="basic_reduce_example_0"></a>
 
 ```cpp
-__aicore__ inline void BinaryReduceSumImpl(const AscendC::LocalTensor<float>& dst, const AscendC::LocalTensor<float>& src, const uint32_t bsLength, const uint32_t hLength)
+__aicore__ inline void BinaryReduceSumImpl(
+    const AscendC::LocalTensor<float>& dst, const AscendC::LocalTensor<float>& src, const uint32_t bsLength,
+    const uint32_t hLength)
 {
-// src为二维数据，shape为(bsLength, hLength)，dst的shape为(bsLength,1)
-AscendC::BinaryRepeatParams binaryParams;
-AscendC::UnaryRepeatParams unaryParams;
-AscendC::SetMaskCount();
-for (uint32_t i = 0; i < bsLength; i++) {
-    AscendC::LocalTensor<float> srcTmp = src[i * hLength];
-    AscendC::LocalTensor<float> dstTmp = dst[i * hLength];
-    uint32_t totalNum = hLength / 16 * 16;
-    uint32_t remaining = hLength - totalNum;
-    AscendC::LocalTensor<float> remainingTensor = srcTmp[totalNum];
-    while (totalNum > ONE_REPEAT_FLOAT_SIZE) {
-        uint32_t halfNum = AscendC::DivCeil(totalNum, 16) * DEFAULT_REP_STRIDE;
-        AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, totalNum - halfNum);
-        AscendC::Add<float, false>(dstTmp, srcTmp, srcTmp[halfNum], AscendC::MASK_PLACEHOLDER, 1, binaryParams);
-        totalNum = halfNum;
-        srcTmp = dstTmp;
+    // src为二维数据，shape为(bsLength, hLength)，dst的shape为(bsLength,1)
+    AscendC::BinaryRepeatParams binaryParams;
+    AscendC::UnaryRepeatParams unaryParams;
+    AscendC::SetMaskCount();
+    for (uint32_t i = 0; i < bsLength; i++) {
+        AscendC::LocalTensor<float> srcTmp = src[i * hLength];
+        AscendC::LocalTensor<float> dstTmp = dst[i * hLength];
+        uint32_t totalNum = hLength / 16 * 16;
+        uint32_t remaining = hLength - totalNum;
+        AscendC::LocalTensor<float> remainingTensor = srcTmp[totalNum];
+        while (totalNum > ONE_REPEAT_FLOAT_SIZE) {
+            uint32_t halfNum = AscendC::DivCeil(totalNum, 16) * DEFAULT_REP_STRIDE;
+            AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, totalNum - halfNum);
+            AscendC::Add<float, false>(dstTmp, srcTmp, srcTmp[halfNum], AscendC::MASK_PLACEHOLDER, 1, binaryParams);
+            totalNum = halfNum;
+            srcTmp = dstTmp;
+        }
+        if (remaining != 0 && hLength > ONE_REPEAT_FLOAT_SIZE) {
+            AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, remaining);
+            AscendC::Add<float, false>(dstTmp, dstTmp, remainingTensor, AscendC::MASK_PLACEHOLDER, 1, binaryParams);
+        }
+        AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, totalNum);
+        AscendC::ReduceRepeat<AscendC::ReduceType::SUM, float, float, false>(
+            dstTmp, srcTmp, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
     }
-    if (remaining != 0 && hLength > ONE_REPEAT_FLOAT_SIZE) {
-        AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, remaining);
-        AscendC::Add<float, false>(dstTmp, dstTmp, remainingTensor, AscendC::MASK_PLACEHOLDER, 1, binaryParams);
-    }
-    AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, totalNum);
-    AscendC::ReduceRepeat<AscendC::ReduceType::SUM, float, float, false>(dstTmp, srcTmp, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE,
-        DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
-}
-AscendC::ResetMask();
-AscendC::SetMaskNorm();
+    AscendC::ResetMask();
+    AscendC::SetMaskNorm();
 }
 ```
 
 【ReduceRepeat单指令操作】<a id="basic_reduce_example_1"></a>
 
 ```cpp
-__aicore__ inline void ReduceRepeatSumImpl(const AscendC::LocalTensor<float>& dst, const AscendC::LocalTensor<float>& src, const uint32_t bsLength, const uint32_t hLength)
+__aicore__ inline void ReduceRepeatSumImpl(
+    const AscendC::LocalTensor<float>& dst, const AscendC::LocalTensor<float>& src, const uint32_t bsLength,
+    const uint32_t hLength)
 {
-// src为二维数据，shape为(bsLength, hLength)，dst的shape为(bsLength,1)
-AscendC::SetMaskCount();
-for (uint32_t i = 0; i < bsLength; i++) {
-    uint32_t totalNum = hLength;
-    AscendC::LocalTensor<float> srcTmp = src[i * hLength];
-    AscendC::LocalTensor<float> dstTmp = dst[i * hLength];
-    while (totalNum > 1) {
-        AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, totalNum);
-        AscendC::ReduceRepeat<AscendC::ReduceType::SUM, float, float, false>(dstTmp, srcTmp, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE,
-            DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
-        totalNum = AscendC::DivCeil(totalNum, ONE_REPEAT_FLOAT_SIZE);
-        srcTmp = dstTmp;
+    // src为二维数据，shape为(bsLength, hLength)，dst的shape为(bsLength,1)
+    AscendC::SetMaskCount();
+    for (uint32_t i = 0; i < bsLength; i++) {
+        uint32_t totalNum = hLength;
+        AscendC::LocalTensor<float> srcTmp = src[i * hLength];
+        AscendC::LocalTensor<float> dstTmp = dst[i * hLength];
+        while (totalNum > 1) {
+            AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, totalNum);
+            AscendC::ReduceRepeat<AscendC::ReduceType::SUM, float, float, false>(
+                dstTmp, srcTmp, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE,
+                DEFAULT_REP_STRIDE);
+            totalNum = AscendC::DivCeil(totalNum, ONE_REPEAT_FLOAT_SIZE);
+            srcTmp = dstTmp;
+        }
     }
-}
-AscendC::ResetMask();
-AscendC::SetMaskNorm();
+    AscendC::ResetMask();
+    AscendC::SetMaskNorm();
 }
 ```
 
@@ -272,12 +286,12 @@ AscendC::LocalTensor<DTYPE> tempTensor1 = calcBuf.Get<DTYPE>();
 const uint32_t repeatNum = (totalLength * sizeof(DTYPE) + REP_LEN - 1) / REP_LEN;
 AscendC::SetMaskCount();
 AscendC::SetVectorMask<DTYPE>(0, totalLength);
-AscendC::ReduceRepeat<AscendC::ReduceType::SUM, DTYPE, DTYPE, false>(tempTensor1, xLocal, AscendC::MASK_PLACEHOLDER, 1,
-DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
+AscendC::ReduceRepeat<AscendC::ReduceType::SUM, DTYPE, DTYPE, false>(
+    tempTensor1, xLocal, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
 AscendC::PipeBarrier<PIPE_V>();
 AscendC::SetVectorMask<DTYPE>(0, repeatNum);
-AscendC::ReduceRepeat<AscendC::ReduceType::SUM, DTYPE, DTYPE, false>(zLocal, tempTensor1, AscendC::MASK_PLACEHOLDER, 1,
-DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
+AscendC::ReduceRepeat<AscendC::ReduceType::SUM, DTYPE, DTYPE, false>(
+    zLocal, tempTensor1, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
 AscendC::PipeBarrier<PIPE_V>();
 AscendC::SetMaskNorm();
 ...
@@ -294,16 +308,16 @@ const uint32_t blockNum0 = (totalLength + c0Count - 1) / c0Count;
 const uint32_t blockNum1 = (blockNum0 + c0Count - 1) / c0Count;
 AscendC::SetMaskCount();
 AscendC::SetVectorMask<DTYPE_X>(0, totalLength);
-AscendC::ReduceDataBlock<AscendC::ReduceType::SUM, DTYPE_X, DTYPE_X, false>(tempTensor1, xLocal, AscendC::MASK_PLACEHOLDER, 1,
-DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
+AscendC::ReduceDataBlock<AscendC::ReduceType::SUM, DTYPE_X, DTYPE_X, false>(
+    tempTensor1, xLocal, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
 AscendC::PipeBarrier<PIPE_V>();
 AscendC::SetVectorMask<DTYPE_X>(0, blockNum0);
-AscendC::ReduceDataBlock<AscendC::ReduceType::SUM, DTYPE_X, DTYPE_X, false>(tempTensor1, tempTensor1, AscendC::MASK_PLACEHOLDER, 1,
-DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
+AscendC::ReduceDataBlock<AscendC::ReduceType::SUM, DTYPE_X, DTYPE_X, false>(
+    tempTensor1, tempTensor1, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
 AscendC::PipeBarrier<PIPE_V>();
 AscendC::SetVectorMask<DTYPE_X>(0, blockNum1);
-AscendC::ReduceDataBlock<AscendC::ReduceType::SUM, DTYPE_X, DTYPE_X, false>(zLocal, tempTensor1, AscendC::MASK_PLACEHOLDER, 1,
-DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
+AscendC::ReduceDataBlock<AscendC::ReduceType::SUM, DTYPE_X, DTYPE_X, false>(
+    zLocal, tempTensor1, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
 AscendC::PipeBarrier<PIPE_V>();
 AscendC::SetMaskNorm();
 ...
@@ -319,12 +333,12 @@ constexpr uint32_t c0Count = BLK_LEN / sizeof(DTYPE);
 const uint32_t blockNum0 = (totalLength + c0Count - 1) / c0Count;
 AscendC::SetMaskCount();
 AscendC::SetVectorMask<DTYPE>(0, totalLength);
-AscendC::ReduceDataBlock<AscendC::ReduceType::SUM, DTYPE, DTYPE, false>(tempTensor1, xLocal, AscendC::MASK_PLACEHOLDER, 1,
-DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
+AscendC::ReduceDataBlock<AscendC::ReduceType::SUM, DTYPE, DTYPE, false>(
+    tempTensor1, xLocal, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
 AscendC::PipeBarrier<PIPE_V>();
 AscendC::SetVectorMask<DTYPE>(0, blockNum0);
-AscendC::ReduceRepeat<AscendC::ReduceType::SUM, DTYPE, DTYPE, false>(zLocal, tempTensor1, AscendC::MASK_PLACEHOLDER, 1,
-DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
+AscendC::ReduceRepeat<AscendC::ReduceType::SUM, DTYPE, DTYPE, false>(
+    zLocal, tempTensor1, AscendC::MASK_PLACEHOLDER, 1, DEFAULT_BLK_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REP_STRIDE);
 AscendC::PipeBarrier<PIPE_V>();
 AscendC::SetMaskNorm();
 ...

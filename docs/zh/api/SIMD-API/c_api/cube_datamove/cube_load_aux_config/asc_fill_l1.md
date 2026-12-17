@@ -188,10 +188,8 @@ __global__ __cube__ void AscFillL1Kernel(__gm__ float* output)
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
     // 将填充后的矩阵搬入L0A和L0B。
-    asc_copy_l12l0a(a_l0, a_l1, 0, 0, M / CUBE_BLOCK, K / CUBE_BLOCK,
-        M / CUBE_BLOCK, M / CUBE_BLOCK);
-    asc_copy_l12l0b(b_l0, b_l1, 0, 0, N / CUBE_BLOCK, K / CUBE_BLOCK,
-        N / CUBE_BLOCK, N / CUBE_BLOCK);
+    asc_copy_l12l0a(a_l0, a_l1, 0, 0, M / CUBE_BLOCK, K / CUBE_BLOCK, M / CUBE_BLOCK, M / CUBE_BLOCK);
+    asc_copy_l12l0b(b_l0, b_l1, 0, 0, N / CUBE_BLOCK, K / CUBE_BLOCK, N / CUBE_BLOCK, N / CUBE_BLOCK);
     asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 
@@ -201,8 +199,9 @@ __global__ __cube__ void AscFillL1Kernel(__gm__ float* output)
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
 
     asc_set_l0c_copy_nz_para(1, 0, 0);
-    asc_copy_l0c2gm(output, c_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-        asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
+    asc_copy_l0c2gm(
+        output, c_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
     asc_sync_pipe(PIPE_FIX);
 }
 
@@ -225,18 +224,18 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     float* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), output.size() * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), output.size() * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     AscFillL1Kernel<<<1, 0>>>(output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(float), output_device,
-        output.size() * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
+        ACL_MEMCPY_DEVICE_TO_HOST);
 
     PrintRow("Output row 0", output);
     PrintRow("Golden row 0", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_fill_l1 result is correct."
-                         : "[Failed] asc_fill_l1 result mismatch.") << std::endl;
+    std::cout << (passed ? "[Success] asc_fill_l1 result is correct." : "[Failed] asc_fill_l1 result mismatch.")
+              << std::endl;
 
     aclrtFree(output_device);
     aclrtResetDevice(0);

@@ -249,8 +249,7 @@ constexpr uint32_t M = 128, N = 128, K = 128;
 constexpr uint32_t ELEMENTS = M * N;
 constexpr int64_t READY_FLAG = 11;
 
-__global__ __mix__(1, 2) void CopyL0c2l1Kernel(
-    __gm__ int8_t* a, __gm__ int8_t* b, __gm__ int32_t* output)
+__global__ __mix__(1, 2) void CopyL0c2l1Kernel(__gm__ int8_t* a, __gm__ int8_t* b, __gm__ int32_t* output)
 {
     asc_init();
     __cbuf__ int8_t a_l1[M * K], b_l1[N * K];
@@ -274,8 +273,9 @@ __global__ __mix__(1, 2) void CopyL0c2l1Kernel(
         asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_set_l0c_copy_nz_para(1, 0, 0);
-        asc_copy_l0c2l1(output_l1, c_l0, N, M, N, M, asc_unit_flag_mode::DISABLE,
-            asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
+        asc_copy_l0c2l1(
+            output_l1, c_l0, N, M, N, M, asc_unit_flag_mode::DISABLE, asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE,
+            false, true, false, false);
         asc_sync_notify(PIPE_FIX, PIPE_MTE1, EVENT_ID0);
         asc_sync_wait(PIPE_FIX, PIPE_MTE1, EVENT_ID0);
         asc_copy_l12ub(output_ub, output_l1, 0, 1, ELEMENTS * sizeof(int32_t) / 32, 0, 0);
@@ -295,14 +295,20 @@ int main()
 {
     std::vector<int8_t> a(M * K), b(N * K);
     std::vector<int32_t> output(ELEMENTS), golden(ELEMENTS);
-    for (uint32_t r = 0; r < M; ++r) for (uint32_t k = 0; k < K; ++k)
-        a[r * K + k] = static_cast<int8_t>(static_cast<int32_t>((r + 2 * k) % 5) - 2);
-    for (uint32_t c = 0; c < N; ++c) for (uint32_t k = 0; k < K; ++k)
-        b[c * K + k] = static_cast<int8_t>(static_cast<int32_t>((3 * c + k) % 5) - 2);
-    for (uint32_t r = 0; r < M; ++r) for (uint32_t c = 0; c < N; ++c)
-        for (uint32_t k = 0; k < K; ++k) golden[r * N + c] += a[r * K + k] * b[c * K + k];
-    aclInit(nullptr); aclrtSetDevice(0);
-    int8_t *ad = nullptr, *bd = nullptr; int32_t* od = nullptr;
+    for (uint32_t r = 0; r < M; ++r)
+        for (uint32_t k = 0; k < K; ++k)
+            a[r * K + k] = static_cast<int8_t>(static_cast<int32_t>((r + 2 * k) % 5) - 2);
+    for (uint32_t c = 0; c < N; ++c)
+        for (uint32_t k = 0; k < K; ++k)
+            b[c * K + k] = static_cast<int8_t>(static_cast<int32_t>((3 * c + k) % 5) - 2);
+    for (uint32_t r = 0; r < M; ++r)
+        for (uint32_t c = 0; c < N; ++c)
+            for (uint32_t k = 0; k < K; ++k)
+                golden[r * N + c] += a[r * K + k] * b[c * K + k];
+    aclInit(nullptr);
+    aclrtSetDevice(0);
+    int8_t *ad = nullptr, *bd = nullptr;
+    int32_t* od = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&ad), a.size(), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&bd), b.size(), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&od), output.size() * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
@@ -310,11 +316,15 @@ int main()
     aclrtMemcpy(bd, b.size(), b.data(), b.size(), ACL_MEMCPY_HOST_TO_DEVICE);
     CopyL0c2l1Kernel<<<1, 0>>>(ad, bd, od);
     const aclError ret = aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(int32_t), od,
-        output.size() * sizeof(int32_t), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(int32_t), od, output.size() * sizeof(int32_t), ACL_MEMCPY_DEVICE_TO_HOST);
     const bool passed = ret == ACL_SUCCESS && output == golden;
     std::printf("M=%u N=%u K=%u asc_copy_l0c2l1=%s\n", M, N, K, passed ? "PASS" : "FAIL");
-    aclrtFree(ad); aclrtFree(bd); aclrtFree(od); aclrtResetDevice(0); aclFinalize();
+    aclrtFree(ad);
+    aclrtFree(bd);
+    aclrtFree(od);
+    aclrtResetDevice(0);
+    aclFinalize();
     return passed ? 0 : 1;
 }
 ```

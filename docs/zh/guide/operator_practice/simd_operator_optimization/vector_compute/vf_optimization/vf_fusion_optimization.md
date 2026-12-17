@@ -63,8 +63,11 @@ __simd_vf__ inline void DivC(__ubuf__ float* x, __ubuf__ float* y, uint16_t bloc
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
         uint32_t offset = i * 64;
-        vector_float a; asc_loadalign(a, x + offset);
-        vector_float v, one; asc_duplicate_scalar(one, 1.0f); asc_div(v, one, a, mask);
+        vector_float a;
+        asc_loadalign(a, x + offset);
+        vector_float v, one;
+        asc_duplicate_scalar(one, 1.0f);
+        asc_div(v, one, a, mask);
         asc_storealign(y + offset, v, mask);
     }
 }
@@ -74,8 +77,10 @@ __simd_vf__ inline void AddC(__ubuf__ float* x, __ubuf__ float* y, uint16_t bloc
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
         uint32_t offset = i * 64;
-        vector_float a; asc_loadalign(a, x + offset);
-        vector_float v; asc_add_scalar(v, a, 1.0f, mask);
+        vector_float a;
+        asc_loadalign(a, x + offset);
+        vector_float v;
+        asc_add_scalar(v, a, 1.0f, mask);
         asc_storealign(y + offset, v, mask);
     }
 }
@@ -85,8 +90,10 @@ __simd_vf__ inline void DoubleC(__ubuf__ float* x, __ubuf__ float* y, uint16_t b
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
         uint32_t offset = i * 64;
-        vector_float a; asc_loadalign(a, x + offset);
-        vector_float v; asc_add(v, a, a, mask);
+        vector_float a;
+        asc_loadalign(a, x + offset);
+        vector_float v;
+        asc_add(v, a, a, mask);
         asc_storealign(y + offset, v, mask);
     }
 }
@@ -97,9 +104,12 @@ __simd_vf__ inline void MulC(__ubuf__ float* x, __ubuf__ float* y, uint16_t bloc
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
         uint32_t offset = (Reverse ? blocks - 1 - i : i) * 64;
-        vector_float a; asc_loadalign(a, x + offset);
-        vector_float b; asc_loadalign(b, y + offset);
-        vector_float v; asc_mul(v, a, b, mask);
+        vector_float a;
+        asc_loadalign(a, x + offset);
+        vector_float b;
+        asc_loadalign(b, y + offset);
+        vector_float v;
+        asc_mul(v, a, b, mask);
         asc_storealign(y + offset, v, mask);
     }
 }
@@ -126,12 +136,14 @@ __aicore__ inline void FusionC(__ubuf__ float* x, __ubuf__ float* y, uint16_t bl
 【正例】VF函数DivVF和AddVF会被编译器融合成一个VF函数，并且能优化多余的Load/Store指令。
 
 ```cpp
-template<typename T>
-__simd_vf__ inline void DivVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t count, uint32_t repeatTime, uint32_t oneRepNum){
+template <typename T>
+__simd_vf__ inline void DivVF(
+    __ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t count, uint32_t repeatTime, uint32_t oneRepNum)
+{
     AscendC::Reg::MaskReg mask;
     AscendC::Reg::RegTensor<T> reg0, reg1, reg2;
     constexpr float num = 1.0f;
-    for(uint16_t j = 0; j < repeatTime; ++j){
+    for (uint16_t j = 0; j < repeatTime; ++j) {
         mask = AscendC::Reg::UpdateMask<T>(count);
         AscendC::Reg::LoadAlign(reg0, srcAddr + j * oneRepNum);
         AscendC::Reg::Duplicate(reg1, num, mask);
@@ -139,51 +151,58 @@ __simd_vf__ inline void DivVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t
         AscendC::Reg::StoreAlign(dstAddr + j * oneRepNum, reg2, mask);
     }
 }
-template<typename T>
-__simd_vf__ inline void AddVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t count, uint32_t repeatTime, uint32_t oneRepNum){
+template <typename T>
+__simd_vf__ inline void AddVF(
+    __ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t count, uint32_t repeatTime, uint32_t oneRepNum)
+{
     AscendC::Reg::MaskReg mask;
     AscendC::Reg::RegTensor<T> srcReg;
     AscendC::Reg::RegTensor<T> dstReg;
     constexpr float num = 1.0f;
-    for(uint16_t j = 0; j < repeatTime; ++j){
+    for (uint16_t j = 0; j < repeatTime; ++j) {
         mask = AscendC::Reg::UpdateMask<T>(count);
         AscendC::Reg::LoadAlign(srcReg, srcAddr + j * oneRepNum);
         AscendC::Reg::Adds(dstReg, srcReg, num, mask);
         AscendC::Reg::StoreAlign(dstAddr + j * oneRepNum, dstReg, mask);
     }
 }
-template<typename T>
+template <typename T>
 class Kernel {
-    public:
+public:
     __aicore__ inline Kernel() = default;
-    __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, uint32_t count, AscendC::TPipe* pipeIn){
-        // ...
-
-    }
-    __aicore__ inline void CopyIn(){
+    __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, uint32_t count, AscendC::TPipe* pipeIn)
+    {
         // ...
     }
-    __aicore__ inline void Compute(){
+    __aicore__ inline void CopyIn()
+    {
+        // ...
+    }
+    __aicore__ inline void Compute()
+    {
         AscendC::LocalTensor<T> xLocal = inQueueX.DeQue<T>();
         AscendC::LocalTensor<T> yLocal = outQueueY.AllocTensor<T>();
         AscendC::DataCopy(yLocal, xLocal, count);
         __ubuf__ T* srcAddr = reinterpret_cast<__ubuf__ T*>(xLocal.GetPhyAddr());
         __ubuf__ T* dstAddr = reinterpret_cast<__ubuf__ T*>(yLocal.GetPhyAddr());
         constexpr uint32_t oneRepNum = 256 / sizeof(T);
-        uint32_t repeatTime =  count / oneRepNum;
+        uint32_t repeatTime = count / oneRepNum;
         DivVF(dstAddr, srcAddr, count, repeatTime, oneRepNum);
         AddVF(dstAddr, dstAddr, count, repeatTime, oneRepNum);
         outQueueY.EnQue<T>(yLocal);
     }
-    __aicore__ inline void CopyOut(){
+    __aicore__ inline void CopyOut()
+    {
         // ...
     }
-    __aicore__ inline void Process(){
+    __aicore__ inline void Process()
+    {
         CopyIn();
         Compute();
         CopyOut();
     }
-    private:
+
+private:
     AscendC::TPipe* pipe = nullptr;
     uint32_t count;
     AscendC::GlobalTensor<T> xGm;
@@ -196,17 +215,18 @@ class Kernel {
 【反例】使用基础API的高维切分模式编写算子，编译器在分析VF融合时受复杂的计算逻辑影响，无法对Add和Mul接口进行VF融合优化。
 
 ```cpp
-template<typename T>
+template <typename T>
 class Kernel {
-    public:
+public:
     // ...
-    __aicore__ inline void Compute(){
+    __aicore__ inline void Compute()
+    {
         AscendC::LocalTensor<T> xLocal = inQueueX.DeQue<T>();
         AscendC::LocalTensor<T> yLocal = outQueueY.AllocTensor<T>();
         AscendC::DataCopy(yLocal, xLocal, inner * outer);
         uint64_t mask = 128;
-        AscendC::Add(yLocal, xLocal, xLocal, mask, 4, { 1, 1, 1, 8, 8, 8 });
-        AscendC::Mul(yLocal, yLocal, xLocal, mask, 4, { 1, 1, 1, 8, 8, 8 });
+        AscendC::Add(yLocal, xLocal, xLocal, mask, 4, {1, 1, 1, 8, 8, 8});
+        AscendC::Mul(yLocal, yLocal, xLocal, mask, 4, {1, 1, 1, 8, 8, 8});
         outQueueY.EnQue<T>(yLocal);
     }
     // ...
@@ -216,11 +236,12 @@ class Kernel {
 【正例】使用基础API的连续计算模式，编译器分析Add和Mul函数后符合VF融合要求，将Add和Mul融合成一个VF函数。
 
 ```cpp
-template<typename T>
+template <typename T>
 class Kernel {
-    public:
+public:
     // ...
-    __aicore__ inline void Compute(){
+    __aicore__ inline void Compute()
+    {
         AscendC::LocalTensor<T> xLocal = inQueueX.DeQue<T>();
         AscendC::LocalTensor<T> yLocal = outQueueY.AllocTensor<T>();
         AscendC::DataCopy(yLocal, xLocal, inner * outer);

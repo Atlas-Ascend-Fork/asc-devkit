@@ -52,8 +52,9 @@ description: "核间同步关键特性：按模式0、模式1、模式2和模式
 if ASC_IS_AIC {
     // 每个核都应该有类似如下的成对调用asc_sync_inter_arrive和asc_sync_inter_wait。
     // 两个接口的flag_id必须一致；两个接口都必须显式传入pipe，asc_sync_inter_wait会阻塞pipe参数指定的流水。
-    asc_sync_inter_arrive(PIPE_M, 0);  // 待前置PIPE_M流水任务完成后，通知调度模块。
-    asc_sync_inter_wait(PIPE_FIX, 0);  // 直到所有AIC都完成前置PIPE_M流水，调度模块更新flag_id=0的计数器后，解除PIPE_FIX流水后续指令的阻塞。
+    asc_sync_inter_arrive(PIPE_M, 0); // 待前置PIPE_M流水任务完成后，通知调度模块。
+    // 直到所有AIC都完成前置PIPE_M流水，调度模块更新flag_id=0的计数器后，解除PIPE_FIX流水后续指令的阻塞。
+    asc_sync_inter_wait(PIPE_FIX, 0);
 }
 ```
 
@@ -131,14 +132,15 @@ if ASC_IS_AIV {
     if (block_idx == 0) {
         // 参与同步的AIV属于第0个AI Core。
         // 每个AIV都应该有类似如下的asc_sync_block_arrive调用，且flag_id必须一致。
-        asc_sync_block_arrive(PIPE_MTE3, 0);  // 待前置PIPE_MTE3流水任务完成后，通知调度模块。必须由所有AIV执行。
+        asc_sync_block_arrive(PIPE_MTE3, 0); // 待前置PIPE_MTE3流水任务完成后，通知调度模块。必须由所有AIV执行。
     }
 }
 if ASC_IS_AIC {
     if (block_idx == 0) {
         // 参与同步的AIC属于第0个AI Core。
         // asc_sync_block_wait必须显式传入pipe，并阻塞pipe参数指定的流水。
-        asc_sync_block_wait(PIPE_MTE2, 0);  // 直到该AI Core中的所有AIV都完成前置PIPE_MTE3流水，调度模块更新flag_id=0的计数器后，AIC解除PIPE_MTE2流水后续指令的阻塞。
+        // 直到该AI Core中的所有AIV都完成前置PIPE_MTE3流水，调度模块更新flag_id=0的计数器后，AIC解除PIPE_MTE2流水后续指令的阻塞。
+        asc_sync_block_wait(PIPE_MTE2, 0);
     }
 }
 ```
@@ -180,13 +182,14 @@ AIC0中在执行`asc_sync_block_wait`后，此时AIC0 `flag_id=0`的计数器为
 if ASC_IS_AIV {
     if ((block_idx == 0) && (asc_get_sub_block_id() == 1)) {
         // AIV0-1上的sync_id 0~15对应AIC0上的sync_id 16~31。
-        asc_sync_intra_arrive(PIPE_MTE3, 0);  // 待AIV0-1上前置PIPE_MTE3流水任务完成后，通知调度模块。
+        asc_sync_intra_arrive(PIPE_MTE3, 0); // 待AIV0-1上前置PIPE_MTE3流水任务完成后，通知调度模块。
     }
 }
 if ASC_IS_AIC {
     if (block_idx == 0) {
         // asc_sync_intra_wait的pipe参数生效，此处阻塞PIPE_FIX流水。
-        asc_sync_intra_wait(PIPE_FIX, 16);  // 直到该AI Core中的AIV0-1完成前置PIPE_MTE3流水，调度模块更新sync_id=16的计数器后，AIC0解除阻塞。
+        // 直到该AI Core中的AIV0-1完成前置PIPE_MTE3流水，调度模块更新sync_id=16的计数器后，AIC0解除阻塞。
+        asc_sync_intra_wait(PIPE_FIX, 16);
     }
 }
 ```

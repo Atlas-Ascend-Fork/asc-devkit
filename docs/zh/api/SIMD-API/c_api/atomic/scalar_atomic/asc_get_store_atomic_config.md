@@ -117,13 +117,15 @@ void PrintData(const char* label, const std::vector<T>& data)
 {
     std::cout << label << ":";
     const size_t count = data.size() < 8 ? data.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
-__global__ __vector__ void AscGetStoreAtomicConfigKernel(__gm__ int32_t* output, __gm__ int32_t* input,
-    __gm__ uint64_t* raw_config)
+__global__ __vector__ void AscGetStoreAtomicConfigKernel(
+    __gm__ int32_t* output, __gm__ int32_t* input, __gm__ uint64_t* raw_config)
 {
     asc_init();
     // 开启float类型的原子求和操作，再读取原子配置寄存器的原始值。
@@ -164,7 +166,9 @@ int main()
     PrintData("Raw atomic config", raw_config);
     aclrtFree(config_device);
     bool passed = output == golden && (raw_config[0] == 1);
-    std::cout << (passed ? "[Success] asc_get_store_atomic_config passed." : "[Failed] asc_get_store_atomic_config failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_get_store_atomic_config passed." :
+                           "[Failed] asc_get_store_atomic_config failed.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

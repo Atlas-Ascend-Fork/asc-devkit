@@ -30,7 +30,7 @@ flowchart LR
 
 namespace optiling {
 BEGIN_TILING_DATA_DEF(MatmulCustomTilingData)
-    TILING_DATA_FIELD_DEF_STRUCT(TCubeTiling, cubeTilingData);
+TILING_DATA_FIELD_DEF_STRUCT(TCubeTiling, cubeTilingData);
 END_TILING_DATA_DEF;
 
 REGISTER_TILING_DATA_CLASS(MatmulCustom, MatmulCustomTilingData)
@@ -60,27 +60,18 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     constexpr uint32_t NUM_BLOCKS = 2;
 
     // 使用当前芯片的平台信息初始化配套Tiling类。
-    auto platform =
-        platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
+    auto platform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MultiCoreMatmulTiling matmulTiling(platform);
 
     // 指定可使用的核数。A、B位于GM，使用ND格式和float16，
     // SetAType和SetBType的最后一个参数false表示矩阵不转置。
     matmulTiling.SetDim(NUM_BLOCKS);
     matmulTiling.SetAType(
-        matmul_tiling::TPosition::GM,
-        matmul_tiling::CubeFormat::ND,
-        matmul_tiling::DataType::DT_FLOAT16,
-        false);
+        matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16, false);
     matmulTiling.SetBType(
-        matmul_tiling::TPosition::GM,
-        matmul_tiling::CubeFormat::ND,
-        matmul_tiling::DataType::DT_FLOAT16,
-        false);
+        matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16, false);
     matmulTiling.SetCType(
-        matmul_tiling::TPosition::GM,
-        matmul_tiling::CubeFormat::ND,
-        matmul_tiling::DataType::DT_FLOAT);
+        matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT);
     // 配置原始shape、本次计算shape、Bias开关和buffer空间。
     matmulTiling.SetOrgShape(M, N, K);
     matmulTiling.SetShape(M, N, K);
@@ -98,8 +89,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     }
 
     // 将计算得到的TCubeTiling序列化到框架提供的TilingData buffer。
-    tiling.SaveToBuffer(context->GetRawTilingData()->GetData(),
-                        context->GetRawTilingData()->GetCapacity());
+    tiling.SaveToBuffer(context->GetRawTilingData()->GetData(), context->GetRawTilingData()->GetCapacity());
     context->GetRawTilingData()->SetDataSize(tiling.GetDataSize());
 
     // 核函数（Kernel）启动核数需要与Tiling结果中的实际使用核数一致。
@@ -107,8 +97,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 
     // 系统workspace供高阶API内部计算使用，并与算子自定义workspace相加。
     size_t userWorkspaceSize = 0;
-    size_t systemWorkspaceSize =
-        static_cast<size_t>(platform.GetLibApiWorkSpaceSize());
+    size_t systemWorkspaceSize = static_cast<size_t>(platform.GetLibApiWorkSpaceSize());
     size_t* currentWorkspace = context->GetWorkspaceSizes(1);
     currentWorkspace[0] = systemWorkspaceSize + userWorkspaceSize;
     return ge::GRAPH_SUCCESS;
@@ -124,8 +113,7 @@ Matmul高阶API可能需要系统workspace。Host侧通过`GetLibApiWorkSpaceSiz
 
 ```cpp
 size_t userWorkspaceSize = 0;
-size_t systemWorkspaceSize =
-    static_cast<size_t>(platform.GetLibApiWorkSpaceSize());
+size_t systemWorkspaceSize = static_cast<size_t>(platform.GetLibApiWorkSpaceSize());
 size_t* currentWorkspace = context->GetWorkspaceSizes(1);
 currentWorkspace[0] = systemWorkspaceSize + userWorkspaceSize;
 ```
@@ -157,9 +145,7 @@ currentWorkspace[0] = systemWorkspaceSize + userWorkspaceSize;
 
 using namespace matmul;
 
-extern "C" __global__ __aicore__ void matmul_custom(
-    GM_ADDR a, GM_ADDR b, GM_ADDR c,
-    GM_ADDR workspace, GM_ADDR tiling)
+extern "C" __global__ __aicore__ void matmul_custom(GM_ADDR a, GM_ADDR b, GM_ADDR c, GM_ADDR workspace, GM_ADDR tiling)
 {
     GET_TILING_DATA(tilingData, tiling);
 
@@ -168,40 +154,30 @@ extern "C" __global__ __aicore__ void matmul_custom(
     AscendC::GlobalTensor<half> bGlobal;
     AscendC::GlobalTensor<float> cGlobal;
     aGlobal.SetGlobalBuffer(
-        reinterpret_cast<__gm__ half*>(a),
-        tilingData.cubeTilingData.M * tilingData.cubeTilingData.Ka);
+        reinterpret_cast<__gm__ half*>(a), tilingData.cubeTilingData.M * tilingData.cubeTilingData.Ka);
     bGlobal.SetGlobalBuffer(
-        reinterpret_cast<__gm__ half*>(b),
-        tilingData.cubeTilingData.Kb * tilingData.cubeTilingData.N);
+        reinterpret_cast<__gm__ half*>(b), tilingData.cubeTilingData.Kb * tilingData.cubeTilingData.N);
     cGlobal.SetGlobalBuffer(
-        reinterpret_cast<__gm__ float*>(c),
-        tilingData.cubeTilingData.M * tilingData.cubeTilingData.N);
+        reinterpret_cast<__gm__ float*>(c), tilingData.cubeTilingData.M * tilingData.cubeTilingData.N);
 
     // 模板参数中的位置、格式和数据类型需要与Host侧Tiling配置一致。
     Matmul<
         MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half>,
         MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half>,
-        MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float>> mm;
+        MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float>>
+        mm;
 
     // 使用系统workspace和TCubeTiling注册Matmul对象。
-    REGIST_MATMUL_OBJ(
-        &pipe, GetSysWorkSpacePtr(), mm,
-        &tilingData.cubeTilingData);
+    REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tilingData.cubeTilingData);
 
     // 设置原始矩阵的M、N、Ka和Kb。
     mm.SetOrgShape(
-        tilingData.cubeTilingData.M,
-        tilingData.cubeTilingData.N,
-        tilingData.cubeTilingData.Ka,
+        tilingData.cubeTilingData.M, tilingData.cubeTilingData.N, tilingData.cubeTilingData.Ka,
         tilingData.cubeTilingData.Kb);
 
     uint64_t blockIdx = static_cast<uint64_t>(AscendC::GetBlockIdx());
-    uint64_t aOffset =
-        blockIdx * tilingData.cubeTilingData.singleCoreM *
-        tilingData.cubeTilingData.Ka;
-    uint64_t cOffset =
-        blockIdx * tilingData.cubeTilingData.singleCoreM *
-        tilingData.cubeTilingData.N;
+    uint64_t aOffset = blockIdx * tilingData.cubeTilingData.singleCoreM * tilingData.cubeTilingData.Ka;
+    uint64_t cOffset = blockIdx * tilingData.cubeTilingData.singleCoreM * tilingData.cubeTilingData.N;
 
     mm.SetTensorA(aGlobal[aOffset], false);
     mm.SetTensorB(bGlobal[0], false);

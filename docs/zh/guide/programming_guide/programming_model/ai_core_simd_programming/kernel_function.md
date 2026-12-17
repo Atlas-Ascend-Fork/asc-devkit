@@ -34,12 +34,11 @@
     }
 
     // Template-based definition of kernel functions is supported. An example of such a definition is provided below; it includes one type template parameter.
-    template<typename T>
+    template <typename T>
     __global__ __vector__ void add_kernel(__gm__ T* x, __gm__ T* y, __gm__ T* z)
     {
         ...
     }
-
     ```
 
 ## 核函数（Kernel）的调用

@@ -82,8 +82,8 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst,
 
 ```c
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_<dtype>& dst,
-                                                            __ubuf__ <dtype>* src,
-                                                            int32_t offset)
+                                                             __ubuf__ <dtype>* src,
+                                                             int32_t offset)
 ```
 
 #### dtype支持数据类型
@@ -103,8 +103,8 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst,
 
 ```c
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_<dtype>& dst,
-                                                            __ubuf__ <dtype>* src,
-                                                            addr_reg offset)
+                                                             __ubuf__ <dtype>* src,
+                                                             addr_reg offset)
 ```
 
 #### dtype支持数据类型
@@ -219,8 +219,7 @@ __simd_vf__ inline void asc_loadalign_brc_elem2datablock_vf(
     }
 }
 
-__global__ __vector__ void asc_loadalign_brc_elem2datablock_kernel(
-    __gm__ uint16_t* output, __gm__ uint16_t* input)
+__global__ __vector__ void asc_loadalign_brc_elem2datablock_kernel(__gm__ uint16_t* output, __gm__ uint16_t* input)
 {
     asc_init();
     __ubuf__ uint16_t input_local[INPUT_STORAGE_ELEMENTS];
@@ -247,8 +246,10 @@ int main()
     std::vector<uint16_t> input(INPUT_ELEMENTS);
     std::vector<uint16_t> output(OUTPUT_ELEMENTS, 0xffff);
     std::vector<uint16_t> golden(OUTPUT_ELEMENTS, 0);
-    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i) input[i] = static_cast<uint16_t>(i + 1);
-    for (uint16_t i = 0; i < OUTPUT_ELEMENTS; ++i) golden[i] = input[i / 16];
+    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i)
+        input[i] = static_cast<uint16_t>(i + 1);
+    for (uint16_t i = 0; i < OUTPUT_ELEMENTS; ++i)
+        golden[i] = input[i / 16];
 
     aclInit(nullptr);
     aclrtSetDevice(0);

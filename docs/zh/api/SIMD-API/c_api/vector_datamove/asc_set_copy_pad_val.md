@@ -130,8 +130,7 @@ __global__ __vector__ void asc_set_copy_pad_val_kernel(__gm__ uint8_t* output, _
     __ubuf__ uint8_t local[OUTPUT_BYTES];
     // 将填充值设为42，以便和输入数据区分并验证每行尾部的8字节Padding。
     asc_set_copy_pad_val(static_cast<uint8_t>(42));
-    asc_copy_gm2ub_align(local, input, 2, 24, 4, 4, true,
-        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 24, 32);
+    asc_copy_gm2ub_align(local, input, 2, 24, 4, 4, true, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 24, 32);
     // PIPE_MTE3等待PIPE_MTE2搬入完成后，再将UB数据搬出到GM。
     asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
@@ -143,8 +142,10 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 {
     std::cout << name << ":";
     const uint32_t count = data.size() < 32 ? data.size() : 32;
-    for (uint32_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (uint32_t i = 0; i < count; ++i)
+        std::cout << ' ' << +data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 } // namespace
@@ -152,11 +153,15 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 int main()
 {
     std::vector<uint8_t> input(INPUT_BYTES), output(OUTPUT_BYTES, 0), golden(OUTPUT_BYTES, 0);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i + 1);
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i + 1);
     for (uint32_t block = 0; block < 2; ++block) {
-        for (uint32_t i = 0; i < 4; ++i) golden[block * 32 + i] = 42;
-        for (uint32_t i = 0; i < 24; ++i) golden[block * 32 + 4 + i] = input[block * 24 + i];
-        for (uint32_t i = 28; i < 32; ++i) golden[block * 32 + i] = 42;
+        for (uint32_t i = 0; i < 4; ++i)
+            golden[block * 32 + i] = 42;
+        for (uint32_t i = 0; i < 24; ++i)
+            golden[block * 32 + 4 + i] = input[block * 24 + i];
+        for (uint32_t i = 28; i < 32; ++i)
+            golden[block * 32 + i] = 42;
     }
     aclInit(nullptr);
     aclrtSetDevice(0);
@@ -172,7 +177,8 @@ int main()
     print_data("Output", output);
     print_data("Golden", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_set_copy_pad_val passed." : "[Failed] asc_set_copy_pad_val failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_set_copy_pad_val passed." : "[Failed] asc_set_copy_pad_val failed.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

@@ -129,8 +129,7 @@ __aicore__ inline void compute()
     // ...
 
     // 2. Enter register-level VF function domain via asc_vf_call.
-    asc_vf_call<add_vf>(dst_addr, src0_addr, src1_addr,
-                        one_repeat_size, repeat_times);
+    asc_vf_call<add_vf>(dst_addr, src0_addr, src1_addr, one_repeat_size, repeat_times);
 
     // 3. Finalize work.
     // ...
@@ -235,8 +234,8 @@ asc_and(dst_mask_reg, src0_mask_reg, src1_mask_reg, mask_reg);
 // Allocate address iteration register
 addr_reg a_reg;
 // Use as 2D offset accumulation for b32 elements
-for(uint16_t i = 0;i < extent1; i++){
-    for(uint16_t j = 0;j < extent2; j++){
+for (uint16_t i = 0; i < extent1; i++) {
+    for (uint16_t j = 0; j < extent2; j++) {
         a_reg = asc_update_addr_reg_b32(i, stride0, j, stride1);
         asc_loadalign(src_reg, src_addr, a_reg);
     }
@@ -323,16 +322,14 @@ Reg矢量计算C API（在源码中以`asc_`为前缀，属于语言扩展C API�
 
 ```cpp
 // VF function: complete vector addition in register domain
-__simd_vf__ inline void add_vf(__ubuf__ float* dst_addr,
-                               __ubuf__ float* src0_addr,
-                               __ubuf__ float* src1_addr,
-                               uint32_t one_repeat_size,
-                               uint16_t repeat_times)
+__simd_vf__ inline void add_vf(
+    __ubuf__ float* dst_addr, __ubuf__ float* src0_addr, __ubuf__ float* src1_addr, uint32_t one_repeat_size,
+    uint16_t repeat_times)
 {
     vector_float src0_reg;
     vector_float src1_reg;
     vector_float dst_reg;
-    vector_bool  mask = asc_create_mask_b32(MASK_PATTERN_ALL);
+    vector_bool mask = asc_create_mask_b32(MASK_PATTERN_ALL);
 
     for (uint16_t i = 0; i < repeat_times; ++i) {
         uint32_t offset = i * one_repeat_size;
@@ -344,16 +341,13 @@ __simd_vf__ inline void add_vf(__ubuf__ float* dst_addr,
 }
 
 // Caller: prepare LocalTensor and UB address in __aicore__ domain
-__aicore__ inline void compute(__ubuf__ float* dst_addr,
-                               __ubuf__ float* src0_addr,
-                               __ubuf__ float* src1_addr,
-                               uint32_t count)
+__aicore__ inline void compute(
+    __ubuf__ float* dst_addr, __ubuf__ float* src0_addr, __ubuf__ float* src1_addr, uint32_t count)
 {
-    constexpr uint32_t one_repeat_size = 64;            // VL / sizeof(float) = 256 / 4
+    constexpr uint32_t one_repeat_size = 64; // VL / sizeof(float) = 256 / 4
     uint16_t repeat_times = count / one_repeat_size;
 
-    asc_vf_call<add_vf>(dst_addr, src0_addr, src1_addr,
-                        one_repeat_size, repeat_times);
+    asc_vf_call<add_vf>(dst_addr, src0_addr, src1_addr, one_repeat_size, repeat_times);
 }
 ```
 
@@ -455,7 +449,7 @@ for (uint16_t i = 0; i < repeat_times; ++i) {
 推荐写法是把初始化和后处理放在循环外，循环体内只保留连续搬运和计算：
 
 ```cpp
-vector_load_unalign  load_ureg;
+vector_load_unalign load_ureg;
 vector_store_unalign store_ureg;
 
 asc_loadunalign_pre(load_ureg, src_addr);
@@ -578,12 +572,9 @@ asc_select(dst_reg, cmp_mask, src0_reg, src1_reg, SELMODE::SEL, mask);
 当待计算数据总量不是`VL`的整数倍时，最后一轮迭代需要处理不足一个VL的数据。Reg矢量编程通过`asc_update_mask_b*`实现尾块处理：每次调用根据剩余元素数生成当前轮的mask，并在生成后自动减去一个VL对应的元素数。此种写法可以减少循环内通过if判断尾块的操作，避免违反Hardware Loop的约束条件。
 
 ```cpp
-__simd_vf__ inline void add_vf(__ubuf__ float* dst_addr,
-                                  __ubuf__ float* src0_addr,
-                                  __ubuf__ float* src1_addr,
-                                  uint32_t count,
-                                  uint32_t one_repeat_size,
-                                  uint16_t repeat_times)
+__simd_vf__ inline void add_vf(
+    __ubuf__ float* dst_addr, __ubuf__ float* src0_addr, __ubuf__ float* src1_addr, uint32_t count,
+    uint32_t one_repeat_size, uint16_t repeat_times)
 {
     vector_float src0_reg;
     vector_float src1_reg;

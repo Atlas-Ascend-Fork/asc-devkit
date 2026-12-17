@@ -20,8 +20,7 @@
   【反例】不配置`__launch_bounds__`，最大线程数取默认值1024，编译器据此分配寄存器，导致寄存器溢出。
 
   ```cpp
-  __global__ void sincos_thread_1024(float* input, float* output_sin,
-                                     float* output_cos, uint64_t total_length)
+  __global__ void sincos_thread_1024(float* input, float* output_sin, float* output_cos, uint64_t total_length)
   {
       int32_t blk_start_idx = blockIdx.x * THREADS_PER_BLOCK * PER_THREAD_LOOP;
       // 每个核计算PER_THREAD_LOOP * THREADS_PER_BLOCK的运算量
@@ -51,9 +50,8 @@
   【正例】配置`__launch_bounds__(512)`，提示编译器真实的最大线程数，充分利用寄存器，避免溢出。
 
   ```cpp
-  __global__ __launch_bounds__(512) void sincos_thread_512(float* input,
-                                     float* output_sin, float* output_cos,
-                                     uint64_t total_length)
+  __global__ __launch_bounds__(512) void sincos_thread_512(
+      float* input, float* output_sin, float* output_cos, uint64_t total_length)
   {
       int32_t blk_start_idx = blockIdx.x * THREADS_PER_BLOCK * PER_THREAD_LOOP;
       // 每个核计算PER_THREAD_LOOP * THREADS_PER_BLOCK的运算量

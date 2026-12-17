@@ -62,15 +62,13 @@ A矩阵为1\*4096的向量，通过asc_copy_l12l0a搬运到L0A Buffer上；C矩�
 
 ```cpp
 // m = 1，开启GEMV能力
-asc_mmad(c, a, b, 1, k, n, asc_unit_flag_mode::DISABLE,
-         false, false, true);
+asc_mmad(c, a, b, 1, k, n, asc_unit_flag_mode::DISABLE, false, false, true);
 ```
 
 <!-- npu="950" id3 -->
 针对Ascend 950PR&950DT系列产品，可以通过设置asc_mmad的disable_gemv参数为true，将该功能关闭，示例如下：
 
 ```cpp
-asc_mmad(c, a, b, 1, k, n, asc_unit_flag_mode::DISABLE,
-         true /* disable_gemv */, false, true);
+asc_mmad(c, a, b, 1, k, n, asc_unit_flag_mode::DISABLE, true /* disable_gemv */, false, true);
 ```
 <!-- end id3 -->

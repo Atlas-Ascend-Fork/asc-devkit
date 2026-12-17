@@ -107,15 +107,15 @@ private:
     __aicore__ inline void CopyInA(__cbuf__ half* a1Local)
     {
         asc_set_gm2l1_nz_para(1, 1, M, 0);
-        asc_copy_gm2l1_nd2nz(a1Local, aGM, K * sizeof(half),
-            asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
+        asc_copy_gm2l1_nd2nz(
+            a1Local, aGM, K * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
     }
     // 搬入函数，完成矩阵B从GM到L1 Buffer的CopyIn任务。
     __aicore__ inline void CopyInB(__cbuf__ half* b1Local)
     {
         asc_set_gm2l1_nz_para(1, 1, K, 0);
-        asc_copy_gm2l1_nd2nz(b1Local, bGM, N * sizeof(half),
-            asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, K, N, 0, false);
+        asc_copy_gm2l1_nd2nz(
+            b1Local, bGM, N * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, K, N, 0, false);
     }
     // 搬入函数，完成矩阵A从L1 Buffer到L0A Buffer的Split任务。
     __aicore__ inline void DataLoadA(__cbuf__ half* a1Local, __ca__ half* a2Local)
@@ -136,8 +136,8 @@ private:
     __aicore__ inline void CopyOut(__cc__ float* cLocal)
     {
         asc_set_l0c_copy_nz_para(1, 0, 0);
-        asc_copy_l0c2gm(cGM, cLocal, N, M, N, M,
-            asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        asc_copy_l0c2gm(
+            cGM, cLocal, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
             QuantMode_t::F322F16, asc_relu_pre_mode::NONE, false, true, false, false);
     }
 

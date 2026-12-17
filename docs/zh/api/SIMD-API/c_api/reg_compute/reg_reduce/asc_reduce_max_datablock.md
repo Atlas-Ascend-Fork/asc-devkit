@@ -143,11 +143,14 @@ constexpr uint8_t MUTEX_ID = 0;
 template <typename T>
 bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, double tolerance = 0.0)
 {
-    if (actual.size() != expected.size()) return false;
+    if (actual.size() != expected.size())
+        return false;
     for (size_t i = 0; i < actual.size(); ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
@@ -157,11 +160,11 @@ constexpr uint32_t DATA_BYTES = 137 * sizeof(uint32_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint32_t);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
-__simd_vf__ inline void reduce(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void reduce(
+    __ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     // 保留剩余有效元素数，供更新掩码处理尾块。
     uint32_t remaining_length = TOTAL_LENGTH;
@@ -197,33 +200,36 @@ __global__ __vector__ void asc_reduce_max_datablock_kernel(__gm__ uint32_t* dst,
 int main()
 {
     std::vector<uint32_t> src(TOTAL_LENGTH), output(TOTAL_LENGTH, 0), golden(TOTAL_LENGTH, 0);
-    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) src[i] = i + 1;
+    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i)
+        src[i] = i + 1;
     for (uint32_t offset = 0; offset < TOTAL_LENGTH; offset += ELEMENTS_PER_REGISTER) {
-        const uint32_t end = (offset + ELEMENTS_PER_REGISTER < TOTAL_LENGTH) ?
-            offset + ELEMENTS_PER_REGISTER : TOTAL_LENGTH;
+        const uint32_t end =
+            (offset + ELEMENTS_PER_REGISTER < TOTAL_LENGTH) ? offset + ELEMENTS_PER_REGISTER : TOTAL_LENGTH;
         for (uint32_t block = 0; block < 8 && offset + block * 8 < end; ++block) {
             const uint32_t block_end = (offset + block * 8 + 8 < end) ? offset + block * 8 + 8 : end;
             uint32_t value = src[offset + block * 8];
-            for (uint32_t i = offset + block * 8 + 1; i < block_end; ++i) value = value > src[i] ? value : src[i];
+            for (uint32_t i = offset + block * 8 + 1; i < block_end; ++i)
+                value = value > src[i] ? value : src[i];
             golden[offset + block] = value;
         }
     }
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint32_t* src_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src_device), (TOTAL_LENGTH) * sizeof(uint32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src_device), (TOTAL_LENGTH) * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint32_t* dst_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(uint32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src_device, src.size() * sizeof(uint32_t), src.data(), src.size() * sizeof(uint32_t),
+    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src_device, src.size() * sizeof(uint32_t), src.data(), src.size() * sizeof(uint32_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     asc_reduce_max_datablock_kernel<<<1, 0>>>(dst_device, src_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint32_t), dst_device, output.size() * sizeof(uint32_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(uint32_t), dst_device, output.size() * sizeof(uint32_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     const bool passed = compare_data(output, golden);
-    std::cout << (passed ? "[Success] asc_reduce_max_datablock passed." : "[Failed] asc_reduce_max_datablock failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_reduce_max_datablock passed." : "[Failed] asc_reduce_max_datablock failed.")
+              << std::endl;
     aclrtFree(dst_device);
     aclrtFree(src_device);
     aclrtResetDevice(0);

@@ -211,7 +211,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t INPUT_COUNT = 128;
 constexpr uint32_t STORE_COUNT = INPUT_COUNT * 2;
 constexpr uint32_t REPEAT_TIMES = 2;
@@ -228,9 +227,9 @@ constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = STORE_COUNT + 5;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
-__simd_vf__ inline void store_intlv_vf(__ubuf__ uint16_t* output,
-                                       __ubuf__ uint16_t* input0,
-                                       __ubuf__ uint16_t* input1, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void store_intlv_vf(
+    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input0, __ubuf__ uint16_t* input1, uint32_t one_repeat_size,
+    uint16_t repeat_time)
 {
     vector_uint16_t src0;
     vector_uint16_t src1;
@@ -241,17 +240,15 @@ __simd_vf__ inline void store_intlv_vf(__ubuf__ uint16_t* output,
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t valid_count = remaining > STORE_COUNT ? STORE_COUNT : remaining;
         asc_storealign_intlv(output + i * DIRECT_STRIDE, src0, src1);
-        asc_storealign_intlv(output + IMMEDIATE_BASE + i * DIRECT_STRIDE,
-                             src0, src1, static_cast<int32_t>(IMMEDIATE_OFFSET));
+        asc_storealign_intlv(
+            output + IMMEDIATE_BASE + i * DIRECT_STRIDE, src0, src1, static_cast<int32_t>(IMMEDIATE_OFFSET));
         offset = asc_update_addr_reg_b16(ADDR_STRIDE);
         asc_storealign_intlv(output + ADDR_BASE, src0, src1, offset);
         remaining -= valid_count;
     }
 }
 
-__global__ __vector__ void store_intlv_kernel(__gm__ uint16_t* output,
-                                               __gm__ uint16_t* input0,
-                                               __gm__ uint16_t* input1)
+__global__ __vector__ void store_intlv_kernel(__gm__ uint16_t* output, __gm__ uint16_t* input0, __gm__ uint16_t* input1)
 {
     asc_init();
     __ubuf__ uint16_t output_local[OUTPUT_COUNT];
@@ -302,24 +299,25 @@ int main()
     for (uint32_t i = 0; i < OUTPUT_COUNT; ++i) {
         uint32_t relative = 0;
         bool written = false;
-        const uint32_t starts[] = {
-            0, DIRECT_STRIDE,
-            IMMEDIATE_BASE + IMMEDIATE_OFFSET,
-            IMMEDIATE_BASE + DIRECT_STRIDE + IMMEDIATE_OFFSET,
-            ADDR_BASE, ADDR_BASE + ADDR_STRIDE
-        };
+        const uint32_t starts[] = {0,
+                                   DIRECT_STRIDE,
+                                   IMMEDIATE_BASE + IMMEDIATE_OFFSET,
+                                   IMMEDIATE_BASE + DIRECT_STRIDE + IMMEDIATE_OFFSET,
+                                   ADDR_BASE,
+                                   ADDR_BASE + ADDR_STRIDE};
         for (uint32_t start : starts) {
             if (i >= start && i < start + STORE_COUNT) {
                 relative = i - start;
                 written = true;
             }
         }
-        const uint16_t expected = !written ? SENTINEL :
-            (relative % 2 == 0 ? input0[relative / 2] : input1[relative / 2]);
+        const uint16_t expected =
+            !written ? SENTINEL : (relative % 2 == 0 ? input0[relative / 2] : input1[relative / 2]);
         passed = passed && output[i] == expected;
     }
-    std::cout << (passed ? "[Success] asc_storealign_intlv completed."
-                         : "[Failed] asc_storealign_intlv output mismatch.") << std::endl;
+    std::cout << (passed ? "[Success] asc_storealign_intlv completed." :
+                           "[Failed] asc_storealign_intlv output mismatch.")
+              << std::endl;
     aclrtFree(input0_device);
     aclrtFree(input1_device);
     aclrtFree(output_device);

@@ -79,6 +79,7 @@ public:
         outQueueCO2.EnQue<float>(c2Local);
         CopyOut();
     }
+
 private:
     __aicore__ inline void CopyIn()
     {
@@ -104,12 +105,12 @@ private:
     {
         // ...
     }
+
 private:
     // ...
-
 };
 
-//核函数（Kernel）定义
+// 核函数（Kernel）定义
 extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
 {
     KernelMatmul op;
@@ -248,9 +249,7 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
     本样例中，函数名为matmul\_custom（核函数（Kernel）名称可自定义）；根据[算子分析](#zh-cn_topic_0000002135641293_section11569817102912)中对算子输入输出的分析，确定有3个参数a，b，c，其中a，b都为输入内存，c为输出内存。根据[核函数（Kernel）](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md)中核函数（Kernel）的规则介绍，函数原型定义如下所示：使用\_\_global\_\_函数类型限定符来标识它是一个核函数（Kernel），可以被<<<\>\>\>调用；使用\_\_aicore\_\_函数类型限定符来标识该核函数（Kernel）在设备端aicore上执行。
 
     ```cpp
-    extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
-    {
-    }
+    extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c) {}
     ```
 
 2. 调用算子类的Init和Process函数。
@@ -287,36 +286,38 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 ```cpp
 class KernelMatmul {
 public:
-    __aicore__ inline KernelMatmul(){}
+    __aicore__ inline KernelMatmul() {}
     // 初始化函数，完成内存初始化相关操作
-    __aicore__ inline void Init(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c){}
+    __aicore__ inline void Init(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c) {}
     // 核心处理函数，实现算子逻辑
     // 调用私有成员函数CopyIn、SplitA、SplitB、Compute、Aggregate、CopyOut完成矩阵算子的五级流水操作
-    __aicore__ inline void Process(){}
+    __aicore__ inline void Process() {}
 
 private:
-    __aicore__ inline void CopyND2NZ(const LocalTensor<half>& dst, const GlobalTensor<half>& src, const uint16_t height, const uint16_t width){}
+    __aicore__ inline void CopyND2NZ(
+        const LocalTensor<half>& dst, const GlobalTensor<half>& src, const uint16_t height, const uint16_t width)
+    {}
     // 搬进函数，完成编程范式中的CopyIn阶段的处理，由Process函数调用
-    __aicore__ inline void CopyIn(){}
+    __aicore__ inline void CopyIn() {}
     // 搬进函数，完成编程范式中的Split阶段的处理，由Process函数调用
-    __aicore__ inline void SplitA(){}
+    __aicore__ inline void SplitA() {}
     // 搬进函数，完成编程范式中的Split阶段的处理，由Process函数循环调用两次，分别搬运b矩阵的两个part
-    __aicore__ inline void SplitB(const LocalTensor<half>& b1Local, const int bSplitIdx){}
+    __aicore__ inline void SplitB(const LocalTensor<half>& b1Local, const int bSplitIdx) {}
     // 计算函数，完成编程范式中的Compute阶段的处理，由Process函数循环调用两次，分别计算出矩阵c的两个part
-    __aicore__ inline void Compute(const LocalTensor<half>& a2Local){}
+    __aicore__ inline void Compute(const LocalTensor<half>& a2Local) {}
     // 搬出函数，完成编程范式中的Aggregate阶段的处理，由Process函数循环调用两次，分别搬出矩阵c的两个part
-    __aicore__ inline void Aggregate(const LocalTensor<float>& c2Local, const int bSplitIdx){}
+    __aicore__ inline void Aggregate(const LocalTensor<float>& c2Local, const int bSplitIdx) {}
     // 搬出函数，完成编程范式中的CopyOut阶段的处理，由Process函数调用
-    __aicore__ inline void CopyOut(){}
+    __aicore__ inline void CopyOut() {}
 
 private:
-    AscendC::TPipe pipe;  // Pipe内存管理对象，管理Queue队列的内存
-    AscendC::TQue<AscendC::TPosition::A1, 1> inQueueA1;  // 输入数据的队列，TPosition为A1
-    AscendC::TQue<AscendC::TPosition::A2, 1> inQueueA2;  // 输入数据的队列，TPosition为A2
-    AscendC::TQue<AscendC::TPosition::B1, 1> inQueueB1;  // 输入数据的队列，TPosition为B1
-    AscendC::TQue<AscendC::TPosition::B2, 2> inQueueB2;  // 输入数据的队列，TPosition为B2
-    AscendC::TQue<AscendC::TPosition::CO1, 2> outQueueCO1;  // 输出数据的队列，TPosition为CO1
-    AscendC::TQue<AscendC::TPosition::CO2, 1> outQueueCO2;  // 输出数据的队列，TPosition为CO2
+    AscendC::TPipe pipe;                                   // Pipe内存管理对象，管理Queue队列的内存
+    AscendC::TQue<AscendC::TPosition::A1, 1> inQueueA1;    // 输入数据的队列，TPosition为A1
+    AscendC::TQue<AscendC::TPosition::A2, 1> inQueueA2;    // 输入数据的队列，TPosition为A2
+    AscendC::TQue<AscendC::TPosition::B1, 1> inQueueB1;    // 输入数据的队列，TPosition为B1
+    AscendC::TQue<AscendC::TPosition::B2, 2> inQueueB2;    // 输入数据的队列，TPosition为B2
+    AscendC::TQue<AscendC::TPosition::CO1, 2> outQueueCO1; // 输出数据的队列，TPosition为CO1
+    AscendC::TQue<AscendC::TPosition::CO2, 1> outQueueCO2; // 输出数据的队列，TPosition为CO2
     // 管理输入输出Global Memory内存地址的对象，其中aGM，bGM为输入，cGM为输出
     AscendC::GlobalTensor<half> aGM, bGM;
     AscendC::GlobalTensor<float> cGM;
@@ -457,12 +458,13 @@ __aicore__ inline void Process()
     具体代码如下：
 
     ```cpp
-    __aicore__ inline void CopyND2NZ(const LocalTensor<half>& dst, const GlobalTensor<half>& src, const uint16_t height, const uint16_t width)
+    __aicore__ inline void CopyND2NZ(
+        const LocalTensor<half>& dst, const GlobalTensor<half>& src, const uint16_t height, const uint16_t width)
     {
         for (int i = 0; i < width / 16; ++i) {
             int srcOffset = i * 16;
             int dstOffset = i * 16 * height;
-            AscendC::DataCopy(dst[dstOffset], src[srcOffset], { height, 1, uint16_t(width / 16 - 1), 0 });
+            AscendC::DataCopy(dst[dstOffset], src[srcOffset], {height, 1, uint16_t(width / 16 - 1), 0});
         }
     }
     __aicore__ inline void CopyIn()
@@ -499,29 +501,29 @@ __aicore__ inline void Process()
        具体代码如下：
 
        ```cpp
-           __aicore__ inline void SplitA()
-           {
-               int srcOffset = 0;
-               int dstOffset = 0;
-               AscendC::LocalTensor<half> a1Local = inQueueA1.DeQue<half>();
-               AscendC::LocalTensor<half> a2Local = inQueueA2.AllocTensor<half>();
-        
-               // transform nz to zz
-               for (int i = 0; i < mBlocks; ++i) {
-                   AscendC::LoadData2DParams loadDataParams;
-                   loadDataParams.repeatTimes = kBlocks;
-                   loadDataParams.srcStride = mBlocks;
-                   loadDataParams.ifTranspose = false;
-        
-                   AscendC::LoadData(a2Local[dstOffset], a1Local[srcOffset], loadDataParams);
-        
-                   srcOffset += 16 * 16;
-                   dstOffset += k * 16;
-               }
-        
-               inQueueA2.EnQue<half>(a2Local);
-               inQueueA1.FreeTensor(a1Local);
+       __aicore__ inline void SplitA()
+       {
+           int srcOffset = 0;
+           int dstOffset = 0;
+           AscendC::LocalTensor<half> a1Local = inQueueA1.DeQue<half>();
+           AscendC::LocalTensor<half> a2Local = inQueueA2.AllocTensor<half>();
+
+           // transform nz to zz
+           for (int i = 0; i < mBlocks; ++i) {
+               AscendC::LoadData2DParams loadDataParams;
+               loadDataParams.repeatTimes = kBlocks;
+               loadDataParams.srcStride = mBlocks;
+               loadDataParams.ifTranspose = false;
+
+               AscendC::LoadData(a2Local[dstOffset], a1Local[srcOffset], loadDataParams);
+
+               srcOffset += 16 * 16;
+               dstOffset += k * 16;
            }
+
+           inQueueA2.EnQue<half>(a2Local);
+           inQueueA1.FreeTensor(a1Local);
+       }
        ```
 
 3. Stage2：SplitB函数实现。
@@ -548,20 +550,20 @@ __aicore__ inline void Process()
     具体代码如下：
 
     ```cpp
-        __aicore__ inline void SplitB(const AscendC::LocalTensor<half>& b1Local, const int bSplitIdx)
-        {
-            AscendC::LocalTensor<half> b2Local = inQueueB2.AllocTensor<half>();
-    
-            // transform nz to zn
-            AscendC::LoadData2DParams loadDataParams;
-            loadDataParams.repeatTimes = kBlocks;
-            loadDataParams.srcStride = 1;
-            loadDataParams.ifTranspose = true;
-    
-            AscendC::LoadData(b2Local, b1Local[bSplitIdx * bSize / 2], loadDataParams);
-    
-            inQueueB2.EnQue<half>(b2Local);
-        }
+    __aicore__ inline void SplitB(const AscendC::LocalTensor<half>& b1Local, const int bSplitIdx)
+    {
+        AscendC::LocalTensor<half> b2Local = inQueueB2.AllocTensor<half>();
+
+        // transform nz to zn
+        AscendC::LoadData2DParams loadDataParams;
+        loadDataParams.repeatTimes = kBlocks;
+        loadDataParams.srcStride = 1;
+        loadDataParams.ifTranspose = true;
+
+        AscendC::LoadData(b2Local, b1Local[bSplitIdx * bSize / 2], loadDataParams);
+
+        inQueueB2.EnQue<half>(b2Local);
+    }
     ```
 
 4. Stage3：Compute函数实现，完成核心的矩阵计算功能。
@@ -575,20 +577,20 @@ __aicore__ inline void Process()
     具体代码如下：
 
     ```cpp
-        __aicore__ inline void Compute(const AscendC::LocalTensor<half>& a2Local)
-        {
-            AscendC::LocalTensor<half> b2Local = inQueueB2.DeQue<half>();
-            AscendC::LocalTensor<float> c1Local = outQueueCO1.AllocTensor<float>();
-    
-            AscendC::MmadParams mmadParams;
-            mmadParams.m = m;
-            mmadParams.n = n / 2;
-            mmadParams.k = k;
-            AscendC::Mmad(c1Local, a2Local, b2Local, mmadParams);
-    
-            outQueueCO1.EnQue<float>(c1Local);
-            inQueueB2.FreeTensor(b2Local);
-        }
+    __aicore__ inline void Compute(const AscendC::LocalTensor<half>& a2Local)
+    {
+        AscendC::LocalTensor<half> b2Local = inQueueB2.DeQue<half>();
+        AscendC::LocalTensor<float> c1Local = outQueueCO1.AllocTensor<float>();
+
+        AscendC::MmadParams mmadParams;
+        mmadParams.m = m;
+        mmadParams.n = n / 2;
+        mmadParams.k = k;
+        AscendC::Mmad(c1Local, a2Local, b2Local, mmadParams);
+
+        outQueueCO1.EnQue<float>(c1Local);
+        inQueueB2.FreeTensor(b2Local);
+    }
     ```
 
 5. Stage4：Aggregate函数实现，完成数据汇聚操作。
@@ -606,19 +608,19 @@ __aicore__ inline void Process()
     具体代码如下：
 
     ```cpp
-        __aicore__ inline void Aggregate(const AscendC::LocalTensor<float>& c2Local, const int bSplitIdx)
-        {
-            AscendC::LocalTensor<float> c1Local = outQueueCO1.DeQue<float>();
-    
-            AscendC::DataCopyParams dataCopyParams;
-            dataCopyParams.blockCount = 1;
-            dataCopyParams.blockLen = 2;
-            AscendC::DataCopyEnhancedParams enhancedParams;
-            enhancedParams.blockMode = AscendC::BlockMode::BLOCK_MODE_MATRIX;
-            AscendC::DataCopy(c2Local[bSplitIdx * cSize / 2], c1Local, dataCopyParams, enhancedParams);
-    
-            outQueueCO1.FreeTensor(c1Local);
-        }
+    __aicore__ inline void Aggregate(const AscendC::LocalTensor<float>& c2Local, const int bSplitIdx)
+    {
+        AscendC::LocalTensor<float> c1Local = outQueueCO1.DeQue<float>();
+
+        AscendC::DataCopyParams dataCopyParams;
+        dataCopyParams.blockCount = 1;
+        dataCopyParams.blockLen = 2;
+        AscendC::DataCopyEnhancedParams enhancedParams;
+        enhancedParams.blockMode = AscendC::BlockMode::BLOCK_MODE_MATRIX;
+        AscendC::DataCopy(c2Local[bSplitIdx * cSize / 2], c1Local, dataCopyParams, enhancedParams);
+
+        outQueueCO1.FreeTensor(c1Local);
+    }
     ```
 
 6. Stage5：CopyOut函数实现。
@@ -642,15 +644,15 @@ __aicore__ inline void Process()
     具体代码如下：
 
     ```cpp
-        __aicore__ inline void CopyOut()
-        {
-            AscendC::LocalTensor<float> c2Local = outQueueCO2.DeQue<float>();
-    
-            // transform nz to nd
-            for (int i = 0; i < nBlocks; ++i) {
-                AscendC::DataCopy(cGM[i * 16], c2Local[i * m * 16], { m, 2, 0, uint16_t((nBlocks - 1) * 2) });
-            }
-    
-            outQueueCO2.FreeTensor(c2Local);
+    __aicore__ inline void CopyOut()
+    {
+        AscendC::LocalTensor<float> c2Local = outQueueCO2.DeQue<float>();
+
+        // transform nz to nd
+        for (int i = 0; i < nBlocks; ++i) {
+            AscendC::DataCopy(cGM[i * 16], c2Local[i * m * 16], {m, 2, 0, uint16_t((nBlocks - 1) * 2)});
         }
+
+        outQueueCO2.FreeTensor(c2Local);
+    }
     ```

@@ -198,7 +198,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t MASK_BYTES = 32;
 constexpr uint32_t PACKED_BYTES = 16;
 // 每个分区的有效打包字节数，可调整为其他长度；19用于覆盖非整块尾部。
@@ -214,8 +213,8 @@ constexpr uint32_t OUTPUT_BYTES = 3 * SECTION_BYTES;
 constexpr uint8_t SENTINEL = 0xa5;
 
 // 此掩码寄存器重载不支持尾块掩码：末轮仍写满16字节，尾部填充在预留UB空间内校验。
-__simd_vf__ inline void pack_postupdate_vf(__ubuf__ uint8_t* dst,
-                                           __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void pack_postupdate_vf(
+    __ubuf__ uint8_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_bool src_reg;
     asc_loadalign(src_reg, src);
@@ -231,8 +230,7 @@ __simd_vf__ inline void pack_postupdate_vf(__ubuf__ uint8_t* dst,
     }
 }
 
-__global__ __vector__ void asc_storealign_pack_postupdate_kernel(
-    __gm__ uint8_t* dst, __gm__ uint32_t* src)
+__global__ __vector__ void asc_storealign_pack_postupdate_kernel(__gm__ uint8_t* dst, __gm__ uint32_t* src)
 {
     asc_init();
     __ubuf__ uint8_t dst_local[OUTPUT_BYTES];
@@ -283,8 +281,8 @@ int main()
     aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_storealign_pack_postupdate passed."
-                         : "[Failed] asc_storealign_pack_postupdate output mismatch.")
+    std::cout << (passed ? "[Success] asc_storealign_pack_postupdate passed." :
+                           "[Failed] asc_storealign_pack_postupdate output mismatch.")
               << std::endl;
     aclrtFree(mask_device);
     aclrtFree(output_device);

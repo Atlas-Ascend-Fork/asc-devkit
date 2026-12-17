@@ -36,8 +36,7 @@ extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z
 
 ```cpp
 template <typename D_T_X, typename D_T_Y, typename D_T_Z, int TILE_NUM, int IS_SPLIT>
-__global__ __aicore__ void add_custom_template(GM_ADDR x, GM_ADDR y, GM_ADDR z,
-                                               GM_ADDR workspace, GM_ADDR tiling)
+__global__ __aicore__ void add_custom_template(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
 {
     // 核函数（Kernel）具体内容
     // ...
@@ -51,8 +50,7 @@ __global__ __aicore__ void add_custom_template(GM_ADDR x, GM_ADDR y, GM_ADDR z,
 核函数（Kernel）入口函数参数需要按照“输入、输出、workspace、tiling”的顺序排列。框架调用核函数（Kernel）时，会先按照算子原型定义中的输入输出顺序传入Tensor地址，再追加workspace和tiling两个参数。
 
 ```cpp
-extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z,
-                                                  GM_ADDR workspace, GM_ADDR tiling);
+extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling);
 ```
 
 参数含义如下：
@@ -83,8 +81,7 @@ AddCustom的核函数（Kernel）入口按以下步骤串联算子实现：
 例如，AddCustom仅执行Vector计算，可以将默认类型设置为`KERNEL_TYPE_AIV_ONLY`。以下代码展示入口中的类型设置位置：
 
 ```cpp
-extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z,
-                                                  GM_ADDR workspace, GM_ADDR tiling)
+extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
 {
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
 }
@@ -107,8 +104,7 @@ Host侧Tiling函数会把核函数（Kernel）运行需要的参数写入TilingD
 使用标准C++语法定义TilingData时，核函数（Kernel）侧在入口函数中使用[REGISTER_TILING_DEFAULT](../../../../../api/SIMD-API/basic_api/tool_interface/tiling_key_management/REGISTER_TILING_DEFAULT.md)注册默认结构体。
 
 ```cpp
-extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z,
-                                                  GM_ADDR workspace, GM_ADDR tiling)
+extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
 {
     REGISTER_TILING_DEFAULT(AddCustomTilingData);
     // ...
@@ -188,21 +184,20 @@ TilingData定义方式和Host侧写入流程请参考[Host侧Tiling实现](./hos
 `DTYPE_X`和`ORIG_DTYPE_X`关注点不同。以`x`为例，`DTYPE_X`可以直接作为核函数（Kernel）侧C++类型使用；`ORIG_DTYPE_X`用于和dtype编号比较。`ORIG_DTYPE_<Arg>`和`FORMAT_<Arg>`由编译选项传入，通常用于预处理分支。
 
 ```cpp
-extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z,
-                                                  GM_ADDR workspace, GM_ADDR tiling)
+extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
 {
     GET_TILING_DATA(tilingData, tiling);
 
     DTYPE_X temp;
     func<DTYPE_Z>();
 
-    #if FORMAT_Y == FORMAT_ND
-    // ND格式处理逻辑
-    #endif
+#if FORMAT_Y == FORMAT_ND
+// ND格式处理逻辑
+#endif
 
-    #if ORIG_DTYPE_Y == DT_FLOAT
-    // float类型处理逻辑
-    #endif
+#if ORIG_DTYPE_Y == DT_FLOAT
+// float类型处理逻辑
+#endif
 }
 ```
 

@@ -58,7 +58,10 @@ version_changes:
 ## 函数原型
 
 ```c
-__aicore__ inline void asc_set_gm2l1_nz_para(uint16_t matrix_num, uint16_t dst_nz_n_stride, uint16_t dst_nz_c0_stride, uint16_t dst_nz_matrix_stride);
+__aicore__ inline void asc_set_gm2l1_nz_para(uint16_t matrix_num,
+                                             uint16_t dst_nz_n_stride,
+                                             uint16_t dst_nz_c0_stride,
+                                             uint16_t dst_nz_matrix_stride)
 
 __aicore__ inline void asc_set_gm2l1_nz_para(uint64_t config)
 ```
@@ -90,8 +93,7 @@ __aicore__ inline void asc_set_gm2l1_nz_para(uint64_t config)
 
 ```cpp
 uint64_t config = (static_cast<uint64_t>(dst_nz_matrix_stride) << 48) |
-                  (static_cast<uint64_t>(dst_nz_c0_stride) << 32) |
-                  (static_cast<uint64_t>(dst_nz_n_stride) << 16) |
+                  (static_cast<uint64_t>(dst_nz_c0_stride) << 32) | (static_cast<uint64_t>(dst_nz_n_stride) << 16) |
                   static_cast<uint64_t>(matrix_num);
 ```
 
@@ -137,8 +139,7 @@ constexpr uint32_t DIM = 16;
 constexpr uint32_t ELEMENTS = DIM * DIM;
 constexpr uint16_t HALF_ONE = 0x3c00;
 
-__global__ __cube__ void asc_set_gm2l1_nz_para_kernel(
-    __gm__ uint16_t* a, __gm__ uint16_t* b, __gm__ float* output)
+__global__ __cube__ void asc_set_gm2l1_nz_para_kernel(__gm__ uint16_t* a, __gm__ uint16_t* b, __gm__ float* output)
 {
     asc_init();
     __cbuf__ half a_l1[ELEMENTS];
@@ -153,9 +154,13 @@ __global__ __cube__ void asc_set_gm2l1_nz_para_kernel(
     constexpr uint16_t dst_nz_c0_stride = 16;
     constexpr uint16_t dst_nz_matrix_stride = 0;
     asc_set_gm2l1_nz_para(matrix_num, dst_nz_n_stride, dst_nz_c0_stride, dst_nz_matrix_stride);
-    asc_copy_gm2l1_nd2nz(a_l1, reinterpret_cast<__gm__ half*>(a), DIM * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, DIM, DIM, 0, false);
+    asc_copy_gm2l1_nd2nz(
+        a_l1, reinterpret_cast<__gm__ half*>(a), DIM * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, DIM,
+        DIM, 0, false);
     asc_set_gm2l1_nz_para(matrix_num, dst_nz_n_stride, dst_nz_c0_stride, dst_nz_matrix_stride);
-    asc_copy_gm2l1_nd2nz(b_l1, reinterpret_cast<__gm__ half*>(b), DIM * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, DIM, DIM, 0, false);
+    asc_copy_gm2l1_nd2nz(
+        b_l1, reinterpret_cast<__gm__ half*>(b), DIM * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, DIM,
+        DIM, 0, false);
 
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
@@ -167,15 +172,17 @@ __global__ __cube__ void asc_set_gm2l1_nz_para_kernel(
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_set_l0c_copy_nz_para(1, 0, 0);
-    asc_copy_l0c2gm(output, c_l0, DIM, DIM, DIM, DIM, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-        asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
+    asc_copy_l0c2gm(
+        output, c_l0, DIM, DIM, DIM, DIM, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
     asc_sync();
 }
 
 void print_row(const char* label, const std::vector<float>& data)
 {
     std::cout << label << ':';
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << data[i];
+    for (uint32_t i = 0; i < 8; ++i)
+        std::cout << ' ' << data[i];
     std::cout << " ..." << std::endl;
 }
 } // namespace
@@ -201,19 +208,22 @@ int main()
     aclrtMalloc(reinterpret_cast<void**>(&a_device), a.size() * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&b_device), b.size() * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&output_device), output.size() * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(a_device, a.size() * sizeof(uint16_t), a.data(), a.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(b_device, b.size() * sizeof(uint16_t), b.data(), b.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        a_device, a.size() * sizeof(uint16_t), a.data(), a.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        b_device, b.size() * sizeof(uint16_t), b.data(), b.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
     asc_set_gm2l1_nz_para_kernel<<<1, 0>>>(a_device, b_device, output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
 
     print_row("Input A row 0", input_row);
     print_row("Output row 0", output);
     print_row("Golden row 0", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_set_gm2l1_nz_para passed."
-                         : "[Failed] asc_set_gm2l1_nz_para failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_set_gm2l1_nz_para passed." : "[Failed] asc_set_gm2l1_nz_para failed.")
+              << std::endl;
     aclrtFree(a_device);
     aclrtFree(b_device);
     aclrtFree(output_device);

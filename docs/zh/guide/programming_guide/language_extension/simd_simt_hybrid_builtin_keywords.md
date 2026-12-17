@@ -12,9 +12,7 @@ SIMD与SIMT混合编程使用的函数执行空间限定符与SIMD编程一致�
 
 ```cpp
 __simt_vf__ inline void function_name(
-    __gm__ uint32_t* gm_param,
-    __ubuf__ float* ubuf_param,
-    uint64_t scalar_param, ...);
+    __gm__ uint32_t* gm_param, __ubuf__ float* ubuf_param, uint64_t scalar_param, ...);
 ```
 
 SIMT VF函数定义中的关键修饰符说明如下：
@@ -128,7 +126,7 @@ SIMD与SIMT混合编程以SIMD核函数（Kernel）作为Device侧入口，在�
 
 ```cpp
 template <auto funcPtr, typename... Args>
-__aicore__ inline void asc_vf_call(dim3 threadNums, Args &&...args)
+__aicore__ inline void asc_vf_call(dim3 threadNums, Args&&... args)
 ```
 
 其中模板参数为指定的SIMT VF函数名以及SIMT VF函数参数，具体描述如下：
@@ -151,8 +149,7 @@ __aicore__ inline void asc_vf_call(dim3 threadNums, Args &&...args)
 
 ```cpp
 #include "simt_api/common_functions.h"
-__simt_vf__ inline void add_simt(
-    __gm__ float* dst, __gm__ float* src0, __gm__ float* src1)
+__simt_vf__ inline void add_simt(__gm__ float* dst, __gm__ float* src0, __gm__ float* src1)
 {
     // simt代码
     int idx = threadIdx.x + blockIdx.x * blockDim.x;

@@ -96,8 +96,5 @@ PIPE_S。
 ```cpp
 #include "c_api/experimental/asc_get_pipe_idle_slot_count.h"
 
-__aicore__ inline bool has_mte2_idle_slot()
-{
-    return asc_get_pipe_mte2_idle_slot_count() > 0;
-}
+__aicore__ inline bool has_mte2_idle_slot() { return asc_get_pipe_mte2_idle_slot_count() > 0; }
 ```

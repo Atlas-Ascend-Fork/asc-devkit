@@ -259,8 +259,7 @@ __aicore__ inline void receive_messages(__ssbuf__ SsbufWorkspace* workspace, __g
     for (uint32_t expected_sender = 0; expected_sender < AIV_COUNT; ++expected_sender) {
         for (uint64_t expected_sequence = 0; expected_sequence < MESSAGE_COUNT_PER_AIV; ++expected_sequence) {
             asc_sync_intra_wait(PIPE_S, get_aic_sync_id(expected_sender, MESSAGE_READY_SYNC_ID));
-            __ssbuf__ CommMessage* message =
-                &workspace->queue[expected_sender][expected_sequence & (QUEUE_DEPTH - 1)];
+            __ssbuf__ CommMessage* message = &workspace->queue[expected_sender][expected_sequence & (QUEUE_DEPTH - 1)];
             const uint32_t head = message->head;
 
             const uint32_t sender = get_sender(head);
@@ -268,7 +267,7 @@ __aicore__ inline void receive_messages(__ssbuf__ SsbufWorkspace* workspace, __g
             const uint64_t value = message->value;
             const uint64_t checksum = message->checksum;
             const bool valid = get_function_id(head) == FUNCTION_ID && is_valid(head) && sender == expected_sender &&
-                sequence == expected_sequence && checksum == make_checksum(sender, sequence, value);
+                               sequence == expected_sequence && checksum == make_checksum(sender, sequence, value);
 
             __gm__ CommResult* result = output + expected_sender * MESSAGE_COUNT_PER_AIV + expected_sequence;
             result->sender = sender;

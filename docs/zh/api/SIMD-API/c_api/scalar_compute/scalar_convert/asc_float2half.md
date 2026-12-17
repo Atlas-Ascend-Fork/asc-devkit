@@ -118,9 +118,7 @@ int main()
     aclrtSynchronizeDevice();
     aclrtMemcpy(output.data(), BYTES, output_device, BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_float2half_ro passed."
-                         : "[Failed] asc_float2half_ro failed.")
-              << std::endl;
+    std::cout << (passed ? "[Success] asc_float2half_ro passed." : "[Failed] asc_float2half_ro failed.") << std::endl;
     aclrtFree(output_device);
     aclrtResetDevice(0);
     aclFinalize();

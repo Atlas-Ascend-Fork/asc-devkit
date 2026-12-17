@@ -156,23 +156,20 @@ int main()
 
     aclInit(nullptr);
     aclrtSetDevice(0);
-    aclrtMalloc(reinterpret_cast<void**>(&input_device), INPUT_COUNT * sizeof(uint16_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), OUTPUT_COUNT * sizeof(uint16_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&valid_bytes_device), sizeof(uint64_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, INPUT_COUNT * sizeof(uint16_t), input.data(),
-        INPUT_COUNT * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMalloc(reinterpret_cast<void**>(&input_device), INPUT_COUNT * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), OUTPUT_COUNT * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&valid_bytes_device), sizeof(uint64_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        input_device, INPUT_COUNT * sizeof(uint16_t), input.data(), INPUT_COUNT * sizeof(uint16_t),
+        ACL_MEMCPY_HOST_TO_DEVICE);
     asc_get_squeeze_status_kernel<<<1, 0>>>(output_device, input_device, valid_bytes_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(&valid_bytes, sizeof(uint64_t), valid_bytes_device, sizeof(uint64_t),
-        ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(&valid_bytes, sizeof(uint64_t), valid_bytes_device, sizeof(uint64_t), ACL_MEMCPY_DEVICE_TO_HOST);
 
     std::cout << "Valid bytes after squeeze: " << valid_bytes << std::endl;
     const bool passed = valid_bytes == EXPECTED_VALID_BYTES;
-    std::cout << (passed ? "[Success] asc_get_squeeze_status passed."
-                          : "[Failed] asc_get_squeeze_status failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_get_squeeze_status passed." : "[Failed] asc_get_squeeze_status failed.")
+              << std::endl;
 
     aclrtFree(input_device);
     aclrtFree(output_device);

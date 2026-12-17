@@ -7,7 +7,8 @@
 1. 完成算子核函数（Kernel）侧开发时，需要通过宏[KERNEL\_TASK\_TYPE\_DEFAULT](../../../../api/SIMD-API/basic_api/tool_interface/execution_mode/set_Kernel_type.md)启用Vector Core，算子执行时会同时启动AI Core和Vector Core，此时AI Core会当成Vector Core使用。如下的代码样例展示了启用Vector Core的方法：
 
     ```cpp
-    extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *workspace, __gm__ uint8_t *tiling)
+    extern "C" __global__ __aicore__ void add_custom(
+        __gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, __gm__ uint8_t* workspace, __gm__ uint8_t* tiling)
     {
         GET_TILING_DATA(tilingData, tiling);
         if (workspace == nullptr) {
@@ -34,7 +35,7 @@
        auto totalCoreNum = ascendcPlatform.GetCoreNumAic();
        // ASCENDXXX请替换为实际的版本型号
        if (ascendcPlatform.GetSocVersion() == platform_ascendc::SocVersion::ASCENDXXX) {
-          totalCoreNum = totalCoreNum + ascendcPlatform.GetCoreNumVector();
+           totalCoreNum = totalCoreNum + ascendcPlatform.GetCoreNumVector();
        }
        ...
        kernel_name<<<totalCoreNum, 0, stream>>>(argument list);
@@ -45,13 +46,13 @@
        ```cpp
        // 配套的host侧tiling函数示例：
        ge::graphStatus TilingFunc(gert::TilingContext* context)
-       { 
+       {
            // 启用VectorCore，将numBlocks置为AI Core中vector核数 + Vector Core中的vector核数
            auto ascendcPlatform = platform_ascendc::PlatformAscendC(platformInfo);
            auto totalCoreNum = ascendcPlatform.GetCoreNumAic();
            // ASCENDXXX请替换为实际的版本型号
            if (ascendcPlatform.GetSocVersion() == platform_ascendc::SocVersion::ASCENDXXX) {
-              totalCoreNum = totalCoreNum + ascendcPlatform.GetCoreNumVector();
+               totalCoreNum = totalCoreNum + ascendcPlatform.GetCoreNumVector();
            }
            context->SetSimdNumBlocks(totalCoreNum);
        }

@@ -66,7 +66,7 @@ uint16_t srcGap = 1;
 // Gap from previous block to next block in destination data (in 32B units): interval of one datablock between destination blocks, value is 2
 uint16_t dstGap = 2;
 
-DataCopyParams copyParams {blockCount, blockLen, srcGap, dstGap};
+DataCopyParams copyParams{blockCount, blockLen, srcGap, dstGap};
 AscendC::DataCopy(dstLocal, srcGlobal, copyParams);
 ```
 
@@ -92,8 +92,8 @@ uint8_t leftPadding = 2;
 // Right padding of transfer result (element count): value is 6 / sizeof(half) = 3
 uint8_t rightPadding = 3;
 
-AscendC::DataCopyExtParams copyParams {blockCount, blockLen, srcStride, dstStride, 0}; 
-AscendC::DataCopyPadExtParams<half> padParams {isPad, leftPadding, rightPadding, 0};
+AscendC::DataCopyExtParams copyParams{blockCount, blockLen, srcStride, dstStride, 0};
+AscendC::DataCopyPadExtParams<half> padParams{isPad, leftPadding, rightPadding, 0};
 
 AscendC::DataCopyPad(dstLocal, srcGlobal, copyParams, padParams);
 ```
@@ -170,7 +170,9 @@ uint8_t dstRepeatStride = 9;
 uint8_t src0RepeatStride = 9;
 uint8_t src1RepeatStride = 9;
 
-AscendC::Add(dstLocal, src0Local, src1Local, mask, repeatTime, { dstBlockStride, src0BlockStride, src1BlockStride, dstRepeatStride, src0RepeatStride, src1RepeatStride });
+AscendC::Add(
+    dstLocal, src0Local, src1Local, mask, repeatTime,
+    {dstBlockStride, src0BlockStride, src1BlockStride, dstRepeatStride, src0RepeatStride, src1RepeatStride});
 ```
 
 #### 掩码设置
@@ -185,8 +187,12 @@ AscendC::Add(dstLocal, src0Local, src1Local, mask, repeatTime, { dstBlockStride,
 掩码设置提供了两种模式：**Counter模式**和**Normal模式**。C++ Tensor矢量计算接口通过模板参数`isSetMask`控制掩码由开发者手动设置还是接口内部自动设置。以如下`Adds`接口为例，默认`isSetMask = true`表示由接口内部设置Counter或Normal模式；若开发者需自行控制两种模式的切换，则将`isSetMask`设为`false`。后续示例均以开发者自行控制切换为例。
 
 ```cpp
-template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
-__aicore__ inline void Adds(const U& dst, const S& src0, const V& src1, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+template <
+    typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG,
+    typename U, typename S, typename V>
+__aicore__ inline void Adds(
+    const U& dst, const S& src0, const V& src1, uint64_t mask[], const uint8_t repeatTime,
+    const UnaryRepeatParams& repeatParams)
 ```
 
 Counter模式用于计算连续N个元素。该模式下，Mask寄存器仅低64bit有效，表示参与计算的元素数量；repeatTime参数被忽略，系统根据元素数量自动计算迭代次数。
@@ -202,9 +208,9 @@ half scalarValue = 1.0;
 // 2.1 Set mask counter mode
 AscendC::SetMaskCount();
 // 2.2 Set Mask value to 200, indicating this computation processes 200 elements
-AscendC::SetVectorMask(0, static_cast<uint64_t>(200)); 
+AscendC::SetVectorMask(0, static_cast<uint64_t>(200));
 
-AscendC::Adds<half, false>(dstLocal, src0Local, scalarValue, AscendC::MASK_PLACEHOLDER, 1, { 1, 1, 8, 8 });
+AscendC::Adds<half, false>(dstLocal, src0Local, scalarValue, AscendC::MASK_PLACEHOLDER, 1, {1, 1, 8, 8});
 
 // 3. Default needs to reset to Normal mode, if subsequent still requires Counter mode then no need to reset to Normal mode
 AscendC::SetMaskNormal();
@@ -231,8 +237,8 @@ half scalarValue = 1.0;
 // 2.1 Set mask Normal mode
 AscendC::SetMaskNormal();
 // 2.2 Set Mask value to 100, indicating single iteration computes first 100 elements
-AscendC::SetVectorMask(0, static_cast<uint64_t>(100)); 
-AscendC::Adds<half, false>(dstLocal, src0Local, scalarValue, AscendC::MASK_PLACEHOLDER, 2, { 1, 1, 8, 8 });
+AscendC::SetVectorMask(0, static_cast<uint64_t>(100));
+AscendC::Adds<half, false>(dstLocal, src0Local, scalarValue, AscendC::MASK_PLACEHOLDER, 2, {1, 1, 8, 8});
 ```
 
 - 单次迭代内逐比特模式：可以按位控制哪些元素参与计算，bit位的值为1表示参与计算，0表示不参与。分为maskHigh（高位mask）和maskLow（低位mask）。参数取值范围和操作数的数据类型有关，数据类型不同，每次迭代内能够处理的元素个数最大值不同。当操作数为16位时，maskLow、maskHigh∈[0, 2^64-1]，并且不同时为0；当操作数为32位时，maskHigh为0，maskLow∈(0, 2^64-1]；当操作数为64位时，maskHigh为0，maskLow∈(0, 2^32-1]。
@@ -251,8 +257,8 @@ AscendC::Adds<half, false>(dstLocal, src0Local, scalarValue, AscendC::MASK_PLACE
   // 2.1 Set mask Normal mode
   AscendC::SetMaskNormal();
   // 2.2 Set Mask to bit-wise mode (0101...), implement interleaved computation
-  AscendC::SetVectorMask(0x000000000000AAAA, 0x0000000000000000); 
-  AscendC::Add<half, false>(dstLocal, src0Local, src1Local, AscendC::MASK_PLACEHOLDER, 2, { 1, 1, 1, 8, 8, 8 });
+  AscendC::SetVectorMask(0x000000000000AAAA, 0x0000000000000000);
+  AscendC::Add<half, false>(dstLocal, src0Local, src1Local, AscendC::MASK_PLACEHOLDER, 2, {1, 1, 1, 8, 8, 8});
   ```
 
 ### 连续计算
@@ -279,12 +285,12 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
     AscendC::LocalTensor<float> xLocal = ubAllocator.Alloc<float, 48>();
     AscendC::LocalTensor<float> yLocal = ubAllocator.Alloc<float, 48>();
     AscendC::LocalTensor<float> zLocal = ubAllocator.Alloc<float, 48>();
-    
+
     AscendC::GlobalTensor<float> xGlobal, yGlobal, zGlobal;
     xGlobal.SetGlobalBuffer((__gm__ float*)x);
     yGlobal.SetGlobalBuffer((__gm__ float*)y);
     zGlobal.SetGlobalBuffer((__gm__ float*)z);
-    
+
     // ...
     // 1. Step 1: Data transfer in, execution pipeline is PIPE_MTE2
     AscendC::Mutex::Lock<PIPE_MTE2>(mutex_id);
@@ -296,7 +302,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
     AscendC::Mutex::Lock<PIPE_V>(mutex_id);
     AscendC::Add(zLocal, xLocal, yLocal, 48);
     AscendC::Mutex::Unlock<PIPE_V>(mutex_id);
-    
+
     // 3. Step 3: Data transfer out, execution pipeline is PIPE_MTE3
     AscendC::Mutex::Lock<PIPE_MTE3>(mutex_id);
     AscendC::DataCopy(zGlobal, zLocal, 48);

@@ -81,8 +81,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 在核函数（Kernel）中通过`TILING_KEY_IS`选择计算分支：
 
 ```cpp
-extern "C" __global__ __aicore__ void my_op(
-    GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
+extern "C" __global__ __aicore__ void my_op(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
 {
     REGISTER_TILING_DEFAULT(optiling::TilingData);
     GET_TILING_DATA(tilingData, tiling);
@@ -167,8 +166,7 @@ ASCENDC_TPL_ARGS_DECL(
     ASCENDC_TPL_DATATYPE_DECL(D_T_X, C_DT_FLOAT16, C_DT_FLOAT),
     ASCENDC_TPL_DATATYPE_DECL(D_T_Y, C_DT_FLOAT16, C_DT_FLOAT),
     ASCENDC_TPL_DATATYPE_DECL(D_T_Z, C_DT_FLOAT16, C_DT_FLOAT),
-    ASCENDC_TPL_UINT_DECL(TILE_NUM, ASCENDC_TPL_8_BW,
-                          ASCENDC_TPL_UI_LIST, 1, 8),
+    ASCENDC_TPL_UINT_DECL(TILE_NUM, ASCENDC_TPL_8_BW, ASCENDC_TPL_UI_LIST, 1, 8),
     ASCENDC_TPL_BOOL_DECL(IS_SPLIT, 0, 1),
 );
 
@@ -244,10 +242,8 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 ```cpp
 #include "tiling_key_add_custom_template.h"
 
-template <typename D_T_X, typename D_T_Y, typename D_T_Z,
-          int TILE_NUM, int IS_SPLIT>
-__global__ __aicore__ void add_custom_template(
-    GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
+template <typename D_T_X, typename D_T_Y, typename D_T_Z, int TILE_NUM, int IS_SPLIT>
+__global__ __aicore__ void add_custom_template(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
 {
     // ... 省略其他核函数（Kernel）实现代码
     if constexpr (IS_SPLIT == 0) {
@@ -299,8 +295,7 @@ npu_op_kernel_options(ascendc_kernels AddCustomTemplate
 两个dtype组合均未被过滤，因此每个算子二进制编译任务会生成以下两个模板实例（示意）：
 
 ```cpp
-add_custom_template<half, half, half, 1, 0>
-add_custom_template<float, float, float, 1, 0>
+add_custom_template<half, half, half, 1, 0> add_custom_template<float, float, float, 1, 0>
 ```
 
 同一模板参数需要保留多个值时，使用英文逗号分隔。例如，将`TILE_NUM`配置为`1,8`，并保持`IS_SPLIT=0`：
@@ -315,10 +310,8 @@ npu_op_kernel_options(ascendc_kernels AddCustomTemplate
 此时每个算子二进制编译任务会生成以下4个模板实例（示意）：
 
 ```cpp
-add_custom_template<half, half, half, 1, 0>
-add_custom_template<half, half, half, 8, 0>
-add_custom_template<float, float, float, 1, 0>
-add_custom_template<float, float, float, 8, 0>
+add_custom_template<half, half, half, 1, 0> add_custom_template<half, half, half, 8, 0>
+    add_custom_template<float, float, float, 1, 0> add_custom_template<float, float, float, 8, 0>
 ```
 
 > [!NOTE]

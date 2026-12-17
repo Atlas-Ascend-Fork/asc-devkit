@@ -123,7 +123,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t INPUT_COUNT = 300;
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
@@ -136,7 +135,8 @@ constexpr uint32_t OUTPUT_BYTES = BIN_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = INPUT_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
-__simd_vf__ inline void histogram_vf(__ubuf__ uint16_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void histogram_vf(
+    __ubuf__ uint16_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint8_t src;
     vector_uint16_t dst0;
@@ -158,8 +158,7 @@ __simd_vf__ inline void histogram_vf(__ubuf__ uint16_t* output, __ubuf__ uint8_t
     asc_storealign(output + 128, dst1, dst_mask);
 }
 
-__global__ __vector__ void asc_frequency_histogram_kernel(__gm__ uint16_t* output,
-                                                           __gm__ uint8_t* input)
+__global__ __vector__ void asc_frequency_histogram_kernel(__gm__ uint16_t* output, __gm__ uint8_t* input)
 {
     asc_init();
     __ubuf__ uint8_t input_local[PADDED_INPUT_COUNT];
@@ -209,8 +208,8 @@ int main()
             break;
         }
     }
-    std::cout << (passed ? "[Success] asc_frequency_histogram completed."
-                         : "[Failed] asc_frequency_histogram output mismatch.")
+    std::cout << (passed ? "[Success] asc_frequency_histogram completed." :
+                           "[Failed] asc_frequency_histogram output mismatch.")
               << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);

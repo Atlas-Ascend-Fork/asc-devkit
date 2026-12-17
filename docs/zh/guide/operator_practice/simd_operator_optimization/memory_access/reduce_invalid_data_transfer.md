@@ -70,8 +70,8 @@ template <bool Compact>
 __aicore__ inline void CopyThreeBlocksC(__ubuf__ float* dst, __gm__ float* src)
 {
     asc_set_copy_pad_val(0.0f);
-    asc_copy_gm2ub_align(dst, src, 3, 48, 0, 0, true,
-        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 48, Compact ? 48 : 64);
+    asc_copy_gm2ub_align(
+        dst, src, 3, 48, 0, 0, true, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 48, Compact ? 48 : 64);
 }
 ```
 
@@ -96,7 +96,8 @@ CopyThreeBlocksC<true>(dst, src);
 【反例】使用DataCopyPad接口进行Normal模式搬运数据
 
 ```cpp
-__aicore__ inline void CopyIn(){
+__aicore__ inline void CopyIn()
+{
     AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
     AscendC::Duplicate<T>(xLocal, 0, count);
     AscendC::DataCopyExtParams dataCopyParams;
@@ -117,7 +118,8 @@ __aicore__ inline void CopyIn(){
 【正例】改用Compact模式搬运进行优化
 
 ```cpp
-__aicore__ inline void CopyIn(){
+__aicore__ inline void CopyIn()
+{
     AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
     AscendC::Duplicate<T>(xLocal, 0, count);
     AscendC::DataCopyExtParams dataCopyParams;

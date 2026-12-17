@@ -148,9 +148,11 @@ int main()
     aclrtSynchronizeDevice();
     aclrtMemcpy(output.data(), BYTES, output_device, BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
     std::cout << "Input row 0:";
-    for (uint32_t i = 0; i < SIDE; ++i) std::cout << ' ' << input[i];
+    for (uint32_t i = 0; i < SIDE; ++i)
+        std::cout << ' ' << input[i];
     std::cout << " ...\nOutput row 0:";
-    for (uint32_t i = 0; i < SIDE; ++i) std::cout << ' ' << output[i];
+    for (uint32_t i = 0; i < SIDE; ++i)
+        std::cout << ' ' << output[i];
     std::cout << " ..." << std::endl;
     const bool passed = output == golden;
     std::cout << (passed ? "[Success] asc_transpose passed." : "[Failed] asc_transpose failed.") << std::endl;
@@ -160,7 +162,6 @@ int main()
     aclFinalize();
     return passed ? 0 : 1;
 }
-
 ```
 
 ## 另见

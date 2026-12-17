@@ -34,7 +34,7 @@ constexpr uint32_t NUM_BLOCKS = 8;
 constexpr uint32_t SIZE_OF_HALF = 2;
 constexpr uint32_t BLOCK_SIZE = 32;
 constexpr uint32_t ALIGN_NUM = BLOCK_SIZE / SIZE_OF_HALF;
-static ge::graphStatus TilingFunc(gert::TilingContext *context)
+static ge::graphStatus TilingFunc(gert::TilingContext* context)
 {
     TilingDataUnalign tiling;
     uint32_t totalLength = context->GetInputTensor(0)->GetShapeSize();
@@ -44,7 +44,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext *context)
     // formerNum、tailNum保证不超过0-NUM_BLOCKS数据范围
     uint32_t formerNum = (totalLengthAligned / ALIGN_NUM) % NUM_BLOCKS;
     uint32_t tailNum = NUM_BLOCKS - formerNum;
-    // formerLength等变量根据其计算逻辑，不会超出uint32_t的范围   
+    // formerLength等变量根据其计算逻辑，不会超出uint32_t的范围
     uint32_t formerLength = ((totalLengthAligned / NUM_BLOCKS + ALIGN_NUM - 1) / ALIGN_NUM) * ALIGN_NUM;
     uint32_t tailLength = (totalLengthAligned / NUM_BLOCKS / ALIGN_NUM) * ALIGN_NUM;
     ...

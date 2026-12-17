@@ -113,27 +113,29 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 template <typename T>
 void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
 template <typename T>
 bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, size_t count, double tolerance = 0.0)
 {
-    if (count > actual.size() || count > expected.size()) return false;
+    if (count > actual.size() || count > expected.size())
+        return false;
     for (size_t i = 0; i < count; ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
         if (!(diff <= tolerance && diff >= -tolerance)) {
-            std::cout << "Mismatch at " << i << ": actual=" << actual[i]
-                      << ", expected=" << expected[i] << std::endl;
+            std::cout << "Mismatch at " << i << ": actual=" << actual[i] << ", expected=" << expected[i] << std::endl;
             return false;
         }
     }
@@ -146,7 +148,8 @@ constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / E
 constexpr uint32_t BUFFER_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(float);
 
-__simd_vf__ inline void exercise(__ubuf__ float* output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void exercise(
+    __ubuf__ float* output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_float src_reg;
     vector_float dst_reg;
@@ -208,7 +211,8 @@ int main()
     print_data("Output", output);
     print_data("Expected", golden);
     const bool passed = compare_data(output, golden, TOTAL_LENGTH);
-    std::cout << (passed ? "[Success] asc_update_mask_b32 passed." : "[Failed] asc_update_mask_b32 failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_update_mask_b32 passed." : "[Failed] asc_update_mask_b32 failed.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

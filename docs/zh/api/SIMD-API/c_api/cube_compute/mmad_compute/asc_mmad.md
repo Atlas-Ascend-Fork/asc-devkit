@@ -422,11 +422,9 @@ __global__ __cube__ void asc_mmad_kernel(__gm__ int8_t* a, __gm__ int8_t* b, __g
     __cc__ int32_t c_l0[M * N];
 
     asc_set_gm2l1_nz_para(1, 1, M, 0);
-    asc_copy_gm2l1_nd2nz(
-        a_l1, a, K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
+    asc_copy_gm2l1_nd2nz(a_l1, a, K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
     asc_set_gm2l1_nz_para(1, 1, N, 0);
-    asc_copy_gm2l1_nd2nz(
-        b_l1, b, K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, N, K, 0, false);
+    asc_copy_gm2l1_nd2nz(b_l1, b, K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, N, K, 0, false);
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_copy_l12l0a(a_l0, a_l1, 0, 0, M / CUBE_M, K / CUBE_K, M / CUBE_M, M / CUBE_M);
@@ -437,8 +435,9 @@ __global__ __cube__ void asc_mmad_kernel(__gm__ int8_t* a, __gm__ int8_t* b, __g
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_set_l0c_copy_nz_para(1, 0, 0);
-    asc_copy_l0c2gm(output, c_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-        asc_unit_flag_mode::DISABLE, asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
+    asc_copy_l0c2gm(
+        output, c_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
     asc_sync();
 }
 
@@ -446,7 +445,8 @@ template <typename T>
 void print_row(const char* label, const std::vector<T>& data)
 {
     std::cout << label << ':';
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << +data[i];
+    for (uint32_t i = 0; i < 8; ++i)
+        std::cout << ' ' << +data[i];
     std::cout << " ..." << std::endl;
 }
 } // namespace
@@ -485,7 +485,8 @@ int main()
     aclrtMemcpy(b_device, b.size(), b.data(), b.size(), ACL_MEMCPY_HOST_TO_DEVICE);
     asc_mmad_kernel<<<1, 0>>>(a_device, b_device, output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(int32_t), output_device, output.size() * sizeof(int32_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(int32_t), output_device, output.size() * sizeof(int32_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_row("Input A row 0", a);
     print_row("Input B row 0", b);

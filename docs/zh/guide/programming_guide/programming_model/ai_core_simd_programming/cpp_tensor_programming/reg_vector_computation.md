@@ -165,10 +165,10 @@ AscendC::Reg::MaskReg mask = AscendC::Reg::UpdateMask<T>(remainCount);
 
 ```cpp
 AscendC::Reg::AddrReg aReg;
-for(uint16_t i = 0;i < extent1; i++){
-    for(uint16_t j = 0;j < extent2; j++){
-        for(uint16_t k = 0;k < extent3; k++){
-            for(uint16_t m = 0;m < extent4; m++){
+for (uint16_t i = 0; i < extent1; i++) {
+    for (uint16_t j = 0; j < extent2; j++) {
+        for (uint16_t k = 0; k < extent3; k++) {
+            for (uint16_t m = 0; m < extent4; m++) {
                 aReg = AscendC::Reg::CreateAddrReg(i, const1, j, const2, k, const3, m, const4);
                 AscendC::Reg::LoadAlign(srcReg, srcAddr, aReg);
             }
@@ -251,8 +251,7 @@ AscendC::Reg::Select(dstReg, src0Reg, src1Reg, cmpMaskReg, mask);
 
 ```cpp
 AscendC::Reg::Store(dstAddr, dstReg);
-AscendC::Reg::LocalMemBar<AscendC::Reg::MemType::VEC_STORE,
-                          AscendC::Reg::MemType::VEC_LOAD>();
+AscendC::Reg::LocalMemBar<AscendC::Reg::MemType::VEC_STORE, AscendC::Reg::MemType::VEC_LOAD>();
 AscendC::Reg::Load(srcReg, dstAddr);
 ```
 
@@ -264,17 +263,14 @@ AscendC::Reg::Load(srcReg, dstAddr);
 
 ```cpp
 template <typename T>
-__simd_vf__ inline void AddVFv1(AscendC::LocalTensor<T> dst,
-                              AscendC::LocalTensor<T> src0,
-                              AscendC::LocalTensor<T> src1,
-                              uint32_t oneRepeatSize,
-                              uint16_t repeatTimes)
+__simd_vf__ inline void AddVFv1(
+    AscendC::LocalTensor<T> dst, AscendC::LocalTensor<T> src0, AscendC::LocalTensor<T> src1, uint32_t oneRepeatSize,
+    uint16_t repeatTimes)
 {
     AscendC::Reg::RegTensor<T> src0Reg;
     AscendC::Reg::RegTensor<T> src1Reg;
     AscendC::Reg::RegTensor<T> dstReg;
-    AscendC::Reg::MaskReg mask =
-        AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::ALL>();
+    AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::ALL>();
 
     for (uint16_t i = 0; i < repeatTimes; ++i) {
         uint32_t offset = i * oneRepeatSize;
@@ -286,17 +282,14 @@ __simd_vf__ inline void AddVFv1(AscendC::LocalTensor<T> dst,
 }
 
 template <typename T>
-__simd_vf__ inline void AddVFv2(__ubuf__ float* dstAddr,
-                                __ubuf__ float* src0Addr,
-                                __ubuf__ float* src1Addr,
-                                uint32_t oneRepeatSize,
-                                uint16_t repeatTimes)
+__simd_vf__ inline void AddVFv2(
+    __ubuf__ float* dstAddr, __ubuf__ float* src0Addr, __ubuf__ float* src1Addr, uint32_t oneRepeatSize,
+    uint16_t repeatTimes)
 {
     AscendC::Reg::RegTensor<T> src0Reg;
     AscendC::Reg::RegTensor<T> src1Reg;
     AscendC::Reg::RegTensor<T> dstReg;
-    AscendC::Reg::MaskReg mask =
-        AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::ALL>();
+    AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::ALL>();
 
     for (uint16_t i = 0; i < repeatTimes; ++i) {
         uint32_t offset = i * oneRepeatSize;
@@ -316,7 +309,7 @@ __aicore__ inline void Compute()
     uint16_t repeatTimes = TILE_LENGTH / oneRepeatSize;
     // 使用LocalTensor作为参数
     asc_vf_call<AddVFv1<T>>(dst, src0, src1, oneRepeatSize, repeatTimes);
-    
+
     __ubuf__ T* dstAddr = (__ubuf__ T*)dst.GetPhyAddr();
     __ubuf__ T* src0Addr = (__ubuf__ T*)src0.GetPhyAddr();
     __ubuf__ T* src1Addr = (__ubuf__ T*)src1.GetPhyAddr();
@@ -591,9 +584,7 @@ Tensor API矢量计算同时涉及MTE2、V和MTE3等流水。判断是否需要�
 VF内需要同步时，可以按以下形式指定矢量写流水到矢量读流水的依赖：
 
 ```cpp
-asc::te::experimental::mem_bar<
-    asc::te::experimental::mem_type::vec_store,
-    asc::te::experimental::mem_type::vec_load>();
+asc::te::experimental::mem_bar<asc::te::experimental::mem_type::vec_store, asc::te::experimental::mem_type::vec_load>();
 ```
 
 同步应插入在产生依赖的前一操作之后、后续访问之前。对于无地址重叠或仅存在寄存器数据依赖的计算，不要为了代码顺序额外插入同步；具体支持的流水类型和使用限制以[mem_bar](../../../../../api/SIMD-API/tensor_api/reg_vector_compute/register_sync/mem_bar.md)及[mutex](../../../../../api/SIMD-API/tensor_api/sync/mutex.md)的API参考为准。

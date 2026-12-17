@@ -338,7 +338,8 @@ constexpr uint8_t SENTINEL = 0xa5;
 constexpr uint8_t MUTEX_ID = 0;
 
 // 此掩码寄存器重载不支持尾块掩码：末轮仍写满16字节，尾部填充在预留UB空间内校验。
-__simd_vf__ inline void pack_vf(__ubuf__ uint8_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void pack_vf(
+    __ubuf__ uint8_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_bool src_reg;
     asc_loadalign(src_reg, src);
@@ -346,10 +347,8 @@ __simd_vf__ inline void pack_vf(__ubuf__ uint8_t* dst, __ubuf__ uint32_t* src, u
         // 每轮完整写出后保留PACKED_BYTES字节哨兵，下一次写入地址仍为16字节对齐。
         const uint32_t offset = i * (one_repeat_size + PACKED_BYTES);
         asc_storealign_pack(dst + offset, src_reg);
-        asc_storealign_pack(reinterpret_cast<__ubuf__ uint16_t*>(
-            dst + SECTION_BYTES + offset), src_reg);
-        asc_storealign_pack(reinterpret_cast<__ubuf__ uint32_t*>(
-            dst + 2 * SECTION_BYTES + offset), src_reg);
+        asc_storealign_pack(reinterpret_cast<__ubuf__ uint16_t*>(dst + SECTION_BYTES + offset), src_reg);
+        asc_storealign_pack(reinterpret_cast<__ubuf__ uint32_t*>(dst + 2 * SECTION_BYTES + offset), src_reg);
     }
 }
 
@@ -404,8 +403,7 @@ int main()
     aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_storealign_pack passed."
-                         : "[Failed] asc_storealign_pack output mismatch.")
+    std::cout << (passed ? "[Success] asc_storealign_pack passed." : "[Failed] asc_storealign_pack output mismatch.")
               << std::endl;
     aclrtFree(mask_device);
     aclrtFree(output_device);

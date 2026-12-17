@@ -176,13 +176,16 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
         aclrtSetDevice(0);
         aclrtMalloc(reinterpret_cast<void**>(&tiling_device), tiling.size() * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
         aclrtMalloc(reinterpret_cast<void**>(&output_device), sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
-        aclrtMemcpy(tiling_device, tiling.size() * sizeof(int32_t), tiling.data(), tiling.size() * sizeof(int32_t), ACL_MEMCPY_HOST_TO_DEVICE);
+        aclrtMemcpy(
+            tiling_device, tiling.size() * sizeof(int32_t), tiling.data(), tiling.size() * sizeof(int32_t),
+            ACL_MEMCPY_HOST_TO_DEVICE);
         ScalarLoadCacheModeKernel<<<1, 0>>>(tiling_device, output_device);
         const aclError ret = aclrtSynchronizeDevice();
         aclrtMemcpy(&output, sizeof(int32_t), output_device, sizeof(int32_t), ACL_MEMCPY_DEVICE_TO_HOST);
 
         const bool passed = ret == ACL_SUCCESS && output == expected;
-        std::cout << (passed ? "[Success] scalar load cache mode passed." : "[Failed] scalar load cache mode failed.") << std::endl;
+        std::cout << (passed ? "[Success] scalar load cache mode passed." : "[Failed] scalar load cache mode failed.")
+                  << std::endl;
         aclrtFree(tiling_device);
         aclrtFree(output_device);
         aclrtResetDevice(0);
@@ -234,7 +237,8 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
         aclrtMemcpy(&counter, sizeof(uint32_t), counter_device, sizeof(uint32_t), ACL_MEMCPY_DEVICE_TO_HOST);
 
         const bool passed = ret == ACL_SUCCESS && counter == BLOCK_COUNT;
-        std::cout << (passed ? "[Success] scalar store cache mode passed." : "[Failed] scalar store cache mode failed.") << std::endl;
+        std::cout << (passed ? "[Success] scalar store cache mode passed." : "[Failed] scalar store cache mode failed.")
+                  << std::endl;
         aclrtFree(counter_device);
         aclrtResetDevice(0);
         aclFinalize();

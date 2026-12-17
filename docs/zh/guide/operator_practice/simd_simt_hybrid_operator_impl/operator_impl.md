@@ -97,20 +97,20 @@ __global__ __vector__ void gather_and_adds_kernel(
     ...
     // 1. 调用SIMT函数获取指定索引的数据
     asc_vf_call<simt_gather>(
-        dim3(THREAD_COUNT), input, index, local_output, input_total_length,
-        index_total_length, index_total_length_per_block);
+        dim3(THREAD_COUNT), input, index, local_output, input_total_length, index_total_length,
+        index_total_length_per_block);
 
     ...
     // 2. 调用SIMD函数完成加1操作
-    asc_vf_call<simd_adds>(
-        local_output, local_output, index_total_length_per_block, one_repeat_size, repeat_times);
+    asc_vf_call<simd_adds>(local_output, local_output, index_total_length_per_block, one_repeat_size, repeat_times);
 
     // 依赖PIPE_V和PIPE_MTE3流水同步
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
 
     // 3. 将数据从UB搬运到GM
-    asc_copy_ub2gm_align(output + index_total_length_per_block * block_idx, local_output, 1,
+    asc_copy_ub2gm_align(
+        output + index_total_length_per_block * block_idx, local_output, 1,
         index_total_length_per_block * sizeof(float), asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
 }
 ```

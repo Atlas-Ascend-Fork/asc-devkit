@@ -103,14 +103,12 @@ enum class asc_position_quarter_mode {
 __simd_callee__ inline void asc_float2hif8_rna(vector_hifloat8_t& dst,
                                                vector_float src,
                                                vector_bool mask,
-                                               std::integral_constant<asc_position_quarter_mode,
-                                                                      asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_quarter_pos)
+                                               std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_quarter_pos)
 
 // ROUND舍入模式，非饱和模式，通过函数返回值返回结果
 __simd_callee__ inline vector_hifloat8_t asc_float2hif8_rna(vector_float src,
                                                             vector_bool mask,
-                                                            std::integral_constant<asc_position_quarter_mode,
-                                                                                   asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_quarter_pos)
+                                                            std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_quarter_pos)
 ```
 
 ## 参数说明

@@ -165,11 +165,7 @@ constexpr uint32_t MAX_THREAD_COUNT = 2048;
 
 template <typename type_data, typename type_idx>
 __global__ __launch_bounds__(MAX_THREAD_COUNT) void gather_custom(
-    type_data* input,
-    type_idx* index,
-    type_data* gather_output,
-    uint32_t in_width,
-    uint32_t index_total_length)
+    type_data* input, type_idx* index, type_data* gather_output, uint32_t in_width, uint32_t index_total_length)
 ```
 
 >[!NOTE]说明 
@@ -222,16 +218,17 @@ __global__ __launch_bounds__(MAX_THREAD_COUNT) void gather_custom(
 ```cpp
 constexpr uint32_t MAX_THREAD_COUNT = 2048;
 
-bool block_split(uint32_t index_total_length, uint32_t &blocks_per_grid, uint32_t &threads_per_block) {
+bool block_split(uint32_t index_total_length, uint32_t& blocks_per_grid, uint32_t& threads_per_block)
+{
     uint32_t real_core_num = 0;
     const auto& platformInfoMgr = platform_ascendc::PlatformAscendCManager::GetInstance();
     if (platformInfoMgr == nullptr) {
-        std::cout << "[ERROR] Get platform info failed, please check device status."<< std::endl;
+        std::cout << "[ERROR] Get platform info failed, please check device status." << std::endl;
         return false;
     }
     real_core_num = platformInfoMgr->GetCoreNumAiv();
     blocks_per_grid = real_core_num;
-    threads_per_block = (index_total_length + blocks_per_grid -1) / blocks_per_grid;
+    threads_per_block = (index_total_length + blocks_per_grid - 1) / blocks_per_grid;
     if (threads_per_block > MAX_THREAD_COUNT) {
         threads_per_block = MAX_THREAD_COUNT;
         blocks_per_grid = (index_total_length + threads_per_block - 1) / threads_per_block;
@@ -271,11 +268,7 @@ constexpr uint32_t MAX_THREAD_COUNT = 2048;
 
 template <typename type_data, typename type_idx>
 __global__ __launch_bounds__(MAX_THREAD_COUNT) void gather_custom(
-    type_data* input,
-    type_idx* index,
-    type_data* gather_output,
-    uint32_t in_width,
-    uint32_t index_total_length)
+    type_data* input, type_idx* index, type_data* gather_output, uint32_t in_width, uint32_t index_total_length)
 {
     // Calculate global thread ID
     int32_t out_row = blockIdx.x * blockDim.x + threadIdx.x;
@@ -306,19 +299,19 @@ std::vector<float> gather(std::vector<float>& input, const uint32_t* in_shape, s
 {
     ...
     // 计算切分参数
-   
+
     uint32_t blocks_per_grid = 0;
     uint32_t threads_per_block = 0;
     block_split(index_total_length, blocks_per_grid, threads_per_block);
-    
+
     ...
     // 本算子无需动态UB内存
-    uint32_t dyn_ubuf_size = 0;  // No need to alloc dynamic memory.
-    
+    uint32_t dyn_ubuf_size = 0; // No need to alloc dynamic memory.
+
     // 用核函数（Kernel）调用符<<<...>>>调用核函数（Kernel）完成指定的运算
-    
+
     gather_custom<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(
-              input_device, index_device, output_device, in_shape[1], index_total_length);
+        input_device, index_device, output_device, in_shape[1], index_total_length);
     ...
 }
 ```

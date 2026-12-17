@@ -134,8 +134,9 @@ Tiling策略的设计主要包括多核切分和核内切分策略。
 
 ```cpp
 // 核函数（Kernel）入口函数，mix场景，AIC:AIV=1:2
-__global__ __mix__(1, 2) void matmul_leakyrelu_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* bias,
-    __gm__ uint8_t* c, __kfc_workspace__ __gm__ uint8_t* workspace, AscendC::tiling::TCubeTiling tiling)
+__global__ __mix__(1, 2) void matmul_leakyrelu_custom(
+    __gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* bias, __gm__ uint8_t* c,
+    __kfc_workspace__ __gm__ uint8_t* workspace, AscendC::tiling::TCubeTiling tiling)
 {
     AscendC::TPipe pipe;
     AscendC::TQue<AscendC::TPosition::VECIN, 1> mmOutQueue;
@@ -148,8 +149,7 @@ __global__ __mix__(1, 2) void matmul_leakyrelu_custom(__gm__ uint8_t* a, __gm__ 
     matmulObj.SetBias(biasGlobal);
     // 调用matmul iterate获取一块[baseM, baseN]的计算结果
     uint32_t computeRound = 0;
-    while (matmulObj.template Iterate<true>())
-    {
+    while (matmulObj.template Iterate<true>()) {
         // Matmul计算：获取Matmul中间结果;
         // LeakyRelu计算：对Matmul中间结果执行Vector计算;
         // CopyOut：将融合计算结果搬出到GM;
@@ -168,15 +168,13 @@ Matmul计算、LeakyRelu计算、CopyOut的具体实现代码如下：
        ```cpp
        // ...
        // 调用matmul iterate获取一块[baseM, baseN]的计算结果
-       while (matmulObj.template Iterate<true>())
-       {
+       while (matmulObj.template Iterate<true>()) {
            AscendC::LocalTensor<float> mmOutLocal = mmOutQueue.AllocTensor<float>();
            // 将Matmul结果获取到Vector侧LocalTensor中。该Tensor随后作为LeakyRelu的输入。
            matmulObj.template GetTensorC<true>(mmOutLocal, false, true);
            // 将Matmul中间结果入队，建立Matmul结果写入与后续LeakyRelu读取之间的数据依赖。
            mmOutQueue.EnQue(mmOutLocal);
            // ...
-    
        }
        matmulObj.End();
        ```
@@ -201,8 +199,10 @@ Matmul计算、LeakyRelu计算、CopyOut的具体实现代码如下：
     mmOutQueue.FreeTensor(mmOutLocal);
     // 每次Iterate生成1个baseM * baseN输出分块，按轮次写回当前C矩阵分片中的对应位置。
     // UB->GM调用DataCopy接口 + DataCopyParams结构体参数:{count, len, srcStrideIn, dstStrideIn}
-    AscendC::DataCopy(cGlobal[computeRound * tiling.baseM * tiling.N], reluOutLocal,
-        AscendC::DataCopyParams{static_cast<uint16_t>(tiling.baseM),
+    AscendC::DataCopy(
+        cGlobal[computeRound * tiling.baseM * tiling.N], reluOutLocal,
+        AscendC::DataCopyParams{
+            static_cast<uint16_t>(tiling.baseM),
             static_cast<uint16_t>(tiling.baseN * sizeof(float) / AscendC::DEFAULT_C0_SIZE), 0,
             static_cast<uint16_t>((tiling.N - tiling.baseN) * sizeof(float) / AscendC::DEFAULT_C0_SIZE)});
     // 释放LocalTensor缓存，使该队列缓存可被下一轮Iterate复用。
@@ -302,6 +302,6 @@ host侧实现GenerateTiling函数，在该函数中自动获取Tiling参数，�
 >        ...
 >        // AIV核通过AscendC::CrossCoreWaitFlag<modeId>(flagId)接收同步flag
 >        // AIV核进行LeakyRelu计算
->    } 
+>    }
 >    ```
 >

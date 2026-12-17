@@ -149,22 +149,21 @@ for i in range(g):
         uint64_t mmOutOffset = mnConfig.workSpaceOffset + offsetN * mnConfig.baseM;
         CrossCoreWaitFlag<2>(SYNC_AIC_TO_AIV);
         for (uint32_t offsetM = 0; offsetM < curCubeSingleM; offsetM += vecBaseM) {
-             vecCount++;
+            vecCount++;
             if (vecCount % taskRation != subBlockIdx) {
-                continue;  // AIV0和AIV1交替进行计算
+                continue; // AIV0和AIV1交替进行计算
             }
-            if (unlikely(offsetM + vecBaseM >= curCubeSingleM)) { 
-                curVecBaseM = curCubeSingleM - offsetM; 
+            if (unlikely(offsetM + vecBaseM >= curCubeSingleM)) {
+                curVecBaseM = curCubeSingleM - offsetM;
             }
             // 使用AscendDequant接口做perchannel反量化
             LocalTensor<cT::T> mmOutLocal = vecInQueue.AllocTensor<cT::T>();
-            DataCopyPad2D(mmOutLocal, mmOutGm[mmOutOffset + offsetM * curVecBaseN],
-                          curVecBaseM, curVecBaseN, curVecBaseN);
+            DataCopyPad2D(mmOutLocal, mmOutGm[mmOutOffset + offsetM * curVecBaseN], curVecBaseM, curVecBaseN, curVecBaseN);
             vecInQueue.EnQue(mmOutLocal);
             ComputeDequantAndActivate(mnConfig, curVecBaseM, alignBaseN, curVecBaseN, offsetM);
             LocalTensor<DTYPE_Y> yLocal = vecOutQueue.DeQue<DTYPE_Y>();
-            DataCopyPad2D(yGm[outOffset + offsetM * tiling->n + offsetN], yLocal,
-                          curVecBaseM, curVecBaseN, alignBaseN, tiling->n);
+            DataCopyPad2D(
+                yGm[outOffset + offsetM * tiling->n + offsetN], yLocal, curVecBaseM, curVecBaseN, alignBaseN, tiling->n);
             vecOutQueue.FreeTensor(yLocal);
         }
         ...
@@ -175,7 +174,7 @@ for i in range(g):
 
     ```cpp
     if ASCEND_IS_AIC {
-        if (cubeCount >= tiling->parallelNum) {  // tiling->parallelNum设置为4
+        if (cubeCount >= tiling->parallelNum) { // tiling->parallelNum设置为4
             CrossCoreWaitFlag<2>(SYNC_AIV_TO_AIC);
         }
         mm.SetOrgShape(mnConfig.m, tiling->n, tiling->k);

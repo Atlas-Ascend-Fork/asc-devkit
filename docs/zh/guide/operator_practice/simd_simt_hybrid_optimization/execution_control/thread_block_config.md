@@ -38,10 +38,7 @@
 // 启动1024个线程块，远超物理核数
 gather_kernel<<<1024, 0, stream>>>(input_device, index_device, output_device, ...);
 
-__global__ __vector__ void gather_kernel(...)
-{
-    asc_vf_call<simt_gather>(dim3(2048), ..., index_total_length);
-}
+__global__ __vector__ void gather_kernel(...) { asc_vf_call<simt_gather>(dim3(2048), ..., index_total_length); }
 ```
 
 **反例2：大数据量下线程块数量低于物理核数**

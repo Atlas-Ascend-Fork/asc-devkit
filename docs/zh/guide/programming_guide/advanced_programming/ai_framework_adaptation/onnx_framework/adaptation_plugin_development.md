@@ -72,15 +72,16 @@ npu_op_package_add(${vendor_name}
 #include "graph/operator.h"
 #include <nlohmann/json.hpp>
 namespace domi {
-    Status ParseParamByOpFunc(const ge::Operator& op_src, ge::Operator& op_dest) {
-        //...
-    }
-    REGISTER_CUSTOM_OP("OpType")
-        .FrameworkType(ONNX) 
-        .OriginOpType("OriginOpType")
-        .ParseParamsByOperatorFn(ParseParamByOpFunc)   //用来注册解析算子属性的函数
-        .ImplyType(ImplyType::TVM);  // Ascend C算子实现类型设置为TVM
+Status ParseParamByOpFunc(const ge::Operator& op_src, ge::Operator& op_dest)
+{
+    //...
 }
+REGISTER_CUSTOM_OP("OpType")
+    .FrameworkType(ONNX)
+    .OriginOpType("OriginOpType")
+    .ParseParamsByOperatorFn(ParseParamByOpFunc) // 用来注册解析算子属性的函数
+    .ImplyType(ImplyType::TVM);                  // Ascend C算子实现类型设置为TVM
+} // namespace domi
 ```
 
 1. 包含所需头文件。
@@ -112,26 +113,28 @@ namespace domi {
     实现如下所示：
 
     ```cpp
-    Status ParseOnnxParamsLeakyReluCustom(const ge::Operator& op_src, ge::Operator& op_dest) {
-      // trans op_src to op_dest
-      // if op_src get required attr failed, need to return Failed
-      // if op_src get optional attr failed, need to return Failed or set a default value
-      float negative_slope = 0.01f;
-      string negative_slope_str;
-      AscendString attrs_string;
-      // 使用固定属性名称“attribute”获取ONNX算子中的属性，并赋值给AscendString类型对象
-      if (ge::GRAPH_SUCCESS == op_src.GetAttr("attribute", attrs_string)) {
-        // 转换为json格式
-        json attrs = json::parse(attrs_string.GetString());
-        for (json attr : attrs["attribute"]) {
-          if (attr["name"] == "alpha" && attr["type"] == kTypeFloat) {
-            negative_slope_str = attr["f"];  // float type in json has accuracy loss, so we use string type to store it
-            negative_slope = atof(negative_slope_str.c_str());
-          }
+    Status ParseOnnxParamsLeakyReluCustom(const ge::Operator& op_src, ge::Operator& op_dest)
+    {
+        // trans op_src to op_dest
+        // if op_src get required attr failed, need to return Failed
+        // if op_src get optional attr failed, need to return Failed or set a default value
+        float negative_slope = 0.01f;
+        string negative_slope_str;
+        AscendString attrs_string;
+        // 使用固定属性名称“attribute”获取ONNX算子中的属性，并赋值给AscendString类型对象
+        if (ge::GRAPH_SUCCESS == op_src.GetAttr("attribute", attrs_string)) {
+            // 转换为json格式
+            json attrs = json::parse(attrs_string.GetString());
+            for (json attr : attrs["attribute"]) {
+                if (attr["name"] == "alpha" && attr["type"] == kTypeFloat) {
+                    negative_slope_str =
+                        attr["f"]; // float type in json has accuracy loss, so we use string type to store it
+                    negative_slope = atof(negative_slope_str.c_str());
+                }
+            }
         }
-      }
-      op_dest.SetAttr("negative_slope", negative_slope);
-      return SUCCESS;
+        op_dest.SetAttr("negative_slope", negative_slope);
+        return SUCCESS;
     }
     ```
 

@@ -159,8 +159,7 @@ constexpr uint32_t ELEMENTS = DIM * DIM;
 constexpr uint32_t INPUT_BYTES = ELEMENTS * sizeof(half);
 constexpr uint64_t SYNC_ID = 8;
 
-__global__ __mix__(1, 2) void asc_copy_ub2l1_kernel(
-    __gm__ float* output, __gm__ uint16_t* a, __gm__ uint16_t* b)
+__global__ __mix__(1, 2) void asc_copy_ub2l1_kernel(__gm__ float* output, __gm__ uint16_t* a, __gm__ uint16_t* b)
 {
     asc_init();
     __ubuf__ half a_ub[ELEMENTS], b_ub[ELEMENTS];
@@ -192,8 +191,9 @@ __global__ __mix__(1, 2) void asc_copy_ub2l1_kernel(
         asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_set_l0c_copy_nz_para(1, 0, 0);
-        asc_copy_l0c2gm(output, c_l0, DIM, DIM, DIM, DIM, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-            asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
+        asc_copy_l0c2gm(
+            output, c_l0, DIM, DIM, DIM, DIM, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+            QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
         asc_sync_pipe(PIPE_FIX);
     }
     asc_sync();
@@ -202,7 +202,8 @@ __global__ __mix__(1, 2) void asc_copy_ub2l1_kernel(
 void print_row(const char* name, const std::vector<float>& data)
 {
     std::cout << name << ":";
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << data[i];
+    for (uint32_t i = 0; i < 8; ++i)
+        std::cout << ' ' << data[i];
     std::cout << " ..." << std::endl;
 }
 } // namespace
@@ -232,7 +233,8 @@ int main()
     aclrtMemcpy(b_device, INPUT_BYTES, b.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
     asc_copy_ub2l1_kernel<<<1, 0>>>(output_device, a_device, b_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_row("Input A row 0", input);
     print_row("Output row 0", output);

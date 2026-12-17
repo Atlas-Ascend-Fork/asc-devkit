@@ -112,7 +112,7 @@ constexpr int64_t CROSS_CORE_FLAG_ID = 0x8;
 constexpr uint64_t AIV_TO_AIC_SYNC_ID = 0x1;
 constexpr uint64_t AIC_TO_AIV_SYNC_ID = 0x2;
 
-__global__ __mix__(1, 2) void LoopKernel(  // __mix__：AIC搬运到L1，AIV将回读结果写回GM。
+__global__ __mix__(1, 2) void LoopKernel( // __mix__：AIC搬运到L1，AIV将回读结果写回GM。
     __gm__ uint8_t* output, __gm__ uint8_t* input)
 {
     asc_init();
@@ -140,8 +140,7 @@ __global__ __mix__(1, 2) void LoopKernel(  // __mix__：AIC搬运到L1，AIV将�
         asc_set_gm2l1_loop_size(2, 2);
         asc_set_gm2l1_loop1_stride(64, 32);
         asc_set_gm2l1_loop2_stride(128, 64);
-        asc_copy_gm2l1_align(
-            l1, input, 1, 32, 0, 0, false, asc_load_l2_cache_mode::NOTALLOC_KEEP, 0, 32);
+        asc_copy_gm2l1_align(l1, input, 1, 32, 0, 0, false, asc_load_l2_cache_mode::NOTALLOC_KEEP, 0, 32);
         // 避免循环配置影响下一次GM→L1搬运。
         asc_set_gm2l1_loop_size(1, 1);
         asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
@@ -158,7 +157,8 @@ bool IsGolden(const std::vector<uint8_t>& output)
     for (uint32_t block = 0; block < 4; ++block) {
         const uint32_t source = (block / 2) * 128 + (block % 2) * 64;
         for (uint32_t i = 0; i < 32; ++i) {
-            if (output[block * 32 + i] != static_cast<uint8_t>(source + i)) return false;
+            if (output[block * 32 + i] != static_cast<uint8_t>(source + i))
+                return false;
         }
     }
     return true;
@@ -168,18 +168,26 @@ bool IsGolden(const std::vector<uint8_t>& output)
 int main()
 {
     std::vector<uint8_t> input(INPUT_BYTES), output(OUTPUT_BYTES, 0);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i);
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i);
     uint8_t* input_device = nullptr;
     uint8_t* output_device = nullptr;
     if (aclInit(nullptr) != ACL_SUCCESS || aclrtSetDevice(0) != ACL_SUCCESS ||
         aclrtMalloc(reinterpret_cast<void**>(&input_device), INPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
         aclrtMalloc(reinterpret_cast<void**>(&output_device), OUTPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
-        aclrtMemcpy(input_device, INPUT_BYTES, input.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE) != ACL_SUCCESS) return 1;
+        aclrtMemcpy(input_device, INPUT_BYTES, input.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE) != ACL_SUCCESS)
+        return 1;
     LoopKernel<<<1, 0>>>(output_device, input_device);
-    const bool passed = aclrtSynchronizeDevice() == ACL_SUCCESS &&
-        aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS && IsGolden(output);
+    const bool passed =
+        aclrtSynchronizeDevice() == ACL_SUCCESS &&
+        aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST) ==
+            ACL_SUCCESS &&
+        IsGolden(output);
     std::cout << "RESULT loop_2x2=" << (passed ? "PASS" : "FAIL") << std::endl;
-    aclrtFree(output_device); aclrtFree(input_device); aclrtResetDevice(0); aclFinalize();
+    aclrtFree(output_device);
+    aclrtFree(input_device);
+    aclrtResetDevice(0);
+    aclFinalize();
     return passed ? 0 : 1;
 }
 ```

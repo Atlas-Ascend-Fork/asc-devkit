@@ -152,8 +152,10 @@ void print_data(const char* label, const std::vector<T>& data)
 {
     std::cout << label << ":";
     const size_t count = data.size() < 8 ? data.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -174,7 +176,7 @@ __global__ __vector__ void asc_set_atomic_max_kernel(__gm__ float* output, __gm_
     asc_sync();
 }
 
-}
+} // namespace
 
 int main()
 {

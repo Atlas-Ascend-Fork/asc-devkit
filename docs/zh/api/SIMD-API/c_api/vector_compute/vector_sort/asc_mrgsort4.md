@@ -170,13 +170,14 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 #include "c_api/asc_simd.h"
 #include "acl/acl.h"
 
-#define ACL_CHECK(call) do { \
-    aclError error = (call); \
-    if (error != ACL_SUCCESS) { \
-        std::cerr << #call << " failed: " << error << std::endl; \
-        std::exit(1); \
-    } \
-} while (0)
+#define ACL_CHECK(call)                                              \
+    do {                                                             \
+        aclError error = (call);                                     \
+        if (error != ACL_SUCCESS) {                                  \
+            std::cerr << #call << " failed: " << error << std::endl; \
+            std::exit(1);                                            \
+        }                                                            \
+    } while (0)
 
 constexpr uint16_t QUEUE_LENGTH = 32;
 constexpr uint32_t QUEUE_COUNT = 8;
@@ -192,8 +193,7 @@ constexpr uint32_t BYTE_COUNT = RECORD_COUNT * sizeof(Record);
 constexpr uint32_t SCORE_BYTES = RECORD_COUNT * sizeof(float);
 constexpr uint32_t INDEX_BYTES = RECORD_COUNT * sizeof(uint32_t);
 
-__global__ __vector__ void mrgsort_kernel(
-    __gm__ float* dst, __gm__ float* scores, __gm__ uint32_t* indices)
+__global__ __vector__ void mrgsort_kernel(__gm__ float* dst, __gm__ float* scores, __gm__ uint32_t* indices)
 {
     asc_init();
     __ubuf__ float score_local[RECORD_COUNT];
@@ -214,11 +214,9 @@ __global__ __vector__ void mrgsort_kernel(
 
     // 第二步：每组归并4条队列，repeat=2得到两条128个数据单元的队列。
     __ubuf__ float* queues[ASC_C_API_MRGSORT_ELEMENT_LEN] = {
-        sorted_local, sorted_local + 2 * QUEUE_LENGTH,
-        sorted_local + 4 * QUEUE_LENGTH, sorted_local + 6 * QUEUE_LENGTH
-    };
-    asc_mrgsort4(tmp_local, queues, 2, QUEUE_LENGTH, QUEUE_LENGTH,
-        QUEUE_LENGTH, QUEUE_LENGTH, false, 0b1111);
+        sorted_local, sorted_local + 2 * QUEUE_LENGTH, sorted_local + 4 * QUEUE_LENGTH,
+        sorted_local + 6 * QUEUE_LENGTH};
+    asc_mrgsort4(tmp_local, queues, 2, QUEUE_LENGTH, QUEUE_LENGTH, QUEUE_LENGTH, QUEUE_LENGTH, false, 0b1111);
     // 下一次归并读取本次结果，先完成同步。
     asc_sync();
 
@@ -228,8 +226,7 @@ __global__ __vector__ void mrgsort_kernel(
     // 无效队列也初始化为合法的UB地址，长度设为0。
     queues[2] = tmp_local;
     queues[3] = tmp_local;
-    asc_mrgsort4(dst_local, queues, 1, 4 * QUEUE_LENGTH,
-        4 * QUEUE_LENGTH, 0, 0, false, 0b0011);
+    asc_mrgsort4(dst_local, queues, 1, 4 * QUEUE_LENGTH, 4 * QUEUE_LENGTH, 0, 0, false, 0b0011);
 
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
@@ -248,28 +245,21 @@ int main()
         indices[i] = i;
         golden[i] = {scores[i], indices[i]};
     }
-    std::stable_sort(golden.begin(), golden.end(),
-        [](const Record& a, const Record& b) { return a.score > b.score; });
+    std::stable_sort(golden.begin(), golden.end(), [](const Record& a, const Record& b) { return a.score > b.score; });
 
     ACL_CHECK(aclInit(nullptr));
     ACL_CHECK(aclrtSetDevice(0));
     float* score_device = nullptr;
     uint32_t* index_device = nullptr;
     float* dst_device = nullptr;
-    ACL_CHECK(aclrtMalloc(reinterpret_cast<void**>(&score_device), SCORE_BYTES,
-        ACL_MEM_MALLOC_HUGE_FIRST));
-    ACL_CHECK(aclrtMalloc(reinterpret_cast<void**>(&index_device), INDEX_BYTES,
-        ACL_MEM_MALLOC_HUGE_FIRST));
-    ACL_CHECK(aclrtMalloc(reinterpret_cast<void**>(&dst_device), BYTE_COUNT,
-        ACL_MEM_MALLOC_HUGE_FIRST));
-    ACL_CHECK(aclrtMemcpy(score_device, SCORE_BYTES, scores.data(), SCORE_BYTES,
-        ACL_MEMCPY_HOST_TO_DEVICE));
-    ACL_CHECK(aclrtMemcpy(index_device, INDEX_BYTES, indices.data(), INDEX_BYTES,
-        ACL_MEMCPY_HOST_TO_DEVICE));
+    ACL_CHECK(aclrtMalloc(reinterpret_cast<void**>(&score_device), SCORE_BYTES, ACL_MEM_MALLOC_HUGE_FIRST));
+    ACL_CHECK(aclrtMalloc(reinterpret_cast<void**>(&index_device), INDEX_BYTES, ACL_MEM_MALLOC_HUGE_FIRST));
+    ACL_CHECK(aclrtMalloc(reinterpret_cast<void**>(&dst_device), BYTE_COUNT, ACL_MEM_MALLOC_HUGE_FIRST));
+    ACL_CHECK(aclrtMemcpy(score_device, SCORE_BYTES, scores.data(), SCORE_BYTES, ACL_MEMCPY_HOST_TO_DEVICE));
+    ACL_CHECK(aclrtMemcpy(index_device, INDEX_BYTES, indices.data(), INDEX_BYTES, ACL_MEMCPY_HOST_TO_DEVICE));
     mrgsort_kernel<<<1, 0>>>(dst_device, score_device, index_device);
     ACL_CHECK(aclrtSynchronizeDevice());
-    ACL_CHECK(aclrtMemcpy(output.data(), BYTE_COUNT, dst_device, BYTE_COUNT,
-        ACL_MEMCPY_DEVICE_TO_HOST));
+    ACL_CHECK(aclrtMemcpy(output.data(), BYTE_COUNT, dst_device, BYTE_COUNT, ACL_MEMCPY_DEVICE_TO_HOST));
 
     bool passed = true;
     for (uint32_t i = 0; i < RECORD_COUNT; ++i) {
@@ -283,8 +273,7 @@ int main()
     for (uint32_t i = 0; i < 8; ++i) {
         std::cout << " (" << output[i].score << ", " << output[i].index << ")";
     }
-    std::cout << '\n' << (passed ? "[Success] asc_mrgsort4 passed."
-                                : "[Failed] asc_mrgsort4 failed.") << std::endl;
+    std::cout << '\n' << (passed ? "[Success] asc_mrgsort4 passed." : "[Failed] asc_mrgsort4 failed.") << std::endl;
     ACL_CHECK(aclrtFree(dst_device));
     ACL_CHECK(aclrtFree(index_device));
     ACL_CHECK(aclrtFree(score_device));

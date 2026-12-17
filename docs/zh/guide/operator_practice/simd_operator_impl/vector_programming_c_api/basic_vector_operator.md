@@ -90,9 +90,7 @@
     本样例中，函数名为vector\_add\_custom（核函数（Kernel）名称可自定义），根据[算子分析](#basic_vector_analysis)中对算子输入输出的分析，确定有3个参数x，y，z，其中x，y为输入内存，z为输出内存。根据[核函数（Kernel）](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220)的规则介绍，函数原型定义如下所示：使用\_\_global\_\_函数类型限定符标识它是一个核函数（Kernel），可以被<<<\>\>\>调用；使用\_\_vector\_\_函数类型限定符标识该核函数（Kernel）在设备端aicore的Vector Core上执行。
 
     ```cpp
-    __global__ __vector__ void vector_add_custom(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z)
-    {
-    }
+    __global__ __vector__ void vector_add_custom(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z) {}
     ```
 
 2. 调用算子类的Init和Process函数。
@@ -139,15 +137,16 @@
 #include <cstdint>
 #include "c_api/asc_simd.h"
 
-constexpr int32_t TOTAL_LENGTH = 1 * 2048;  // 数据总长
-constexpr uint32_t TOTAL_BYTES = TOTAL_LENGTH * sizeof(half);  // 搬运字节数
+constexpr int32_t TOTAL_LENGTH = 1 * 2048;                    // 数据总长
+constexpr uint32_t TOTAL_BYTES = TOTAL_LENGTH * sizeof(half); // 搬运字节数
 
 class KernelAdd {
 public:
     __aicore__ inline KernelAdd() {}
     // 初始化函数，完成内存地址初始化相关操作
-    __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z,
-        __ubuf__ half* xBuffer, __ubuf__ half* yBuffer, __ubuf__ half* zBuffer);
+    __aicore__ inline void Init(
+        __gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, __ubuf__ half* xBuffer, __ubuf__ half* yBuffer,
+        __ubuf__ half* zBuffer);
     // 核心处理函数，实现算子逻辑，调用私有成员函数CopyIn、Compute、CopyOut完成矢量算子的三级流水操作
     __aicore__ inline void Process()
     {
@@ -165,12 +164,12 @@ private:
     __aicore__ inline void CopyOut();
 
 private:
-    __gm__ half* xGm;  // 输入输出Global Memory内存地址，其中xGm、yGm为输入，zGm为输出
+    __gm__ half* xGm; // 输入输出Global Memory内存地址，其中xGm、yGm为输入，zGm为输出
     __gm__ half* yGm;
     __gm__ half* zGm;
-    __ubuf__ half* xLocal;  // 输入x的UB数组地址
-    __ubuf__ half* yLocal;  // 输入y的UB数组地址
-    __ubuf__ half* zLocal;  // 输出z的UB数组地址
+    __ubuf__ half* xLocal; // 输入x的UB数组地址
+    __ubuf__ half* yLocal; // 输入y的UB数组地址
+    __ubuf__ half* zLocal; // 输出z的UB数组地址
 };
 ```
 
@@ -195,8 +194,9 @@ private:
 具体的初始化函数代码如下：
 
 ```cpp
-__aicore__ inline void KernelAdd::Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z,
-    __ubuf__ half* xBuffer, __ubuf__ half* yBuffer, __ubuf__ half* zBuffer)
+__aicore__ inline void KernelAdd::Init(
+    __gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, __ubuf__ half* xBuffer, __ubuf__ half* yBuffer,
+    __ubuf__ half* zBuffer)
 {
     // 设置Global Memory的起始地址以及长度，长度由TOTAL_LENGTH记录
     xGm = reinterpret_cast<__gm__ half*>(x);

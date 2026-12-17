@@ -111,7 +111,8 @@ __simd_vf__ inline void add_vf(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf
     asc_storealign(dst, dst_reg, mask);
 }
 
-__global__ __vector__ void asc_sync_mte3_kernel(__gm__ float* dst0, __gm__ float* dst1, __gm__ float* src0, __gm__ float* src1, __gm__ float* src2)
+__global__ __vector__ void asc_sync_mte3_kernel(
+    __gm__ float* dst0, __gm__ float* dst1, __gm__ float* src0, __gm__ float* src1, __gm__ float* src2)
 {
     asc_init();
     __ubuf__ float x[ELEMENTS], y[ELEMENTS], z[ELEMENTS], w[ELEMENTS];
@@ -149,7 +150,9 @@ __global__ __vector__ void asc_sync_mte3_kernel(__gm__ float* dst0, __gm__ float
 
 int main()
 {
-    std::vector<float> src0(ELEMENTS * ITERATIONS), src1(ELEMENTS * ITERATIONS), src2(ELEMENTS * ITERATIONS), dst0(ELEMENTS * ITERATIONS, 0.0f), dst1(ELEMENTS * ITERATIONS, 0.0f), golden0(ELEMENTS * ITERATIONS), golden1(ELEMENTS * ITERATIONS);
+    std::vector<float> src0(ELEMENTS * ITERATIONS), src1(ELEMENTS * ITERATIONS), src2(ELEMENTS * ITERATIONS),
+        dst0(ELEMENTS * ITERATIONS, 0.0f), dst1(ELEMENTS * ITERATIONS, 0.0f), golden0(ELEMENTS * ITERATIONS),
+        golden1(ELEMENTS * ITERATIONS);
     for (uint32_t i = 0; i < ELEMENTS * ITERATIONS; ++i) {
         src0[i] = static_cast<float>(i) * 0.25f;
         src1[i] = static_cast<float>(ELEMENTS * ITERATIONS - i) * 0.5f;
@@ -160,19 +163,35 @@ int main()
 
     aclInit(nullptr);
     aclrtSetDevice(0);
-    float *src0_device = nullptr, *src1_device = nullptr, *src2_device = nullptr, *dst0_device = nullptr, *dst1_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src0_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&src1_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&src2_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&dst0_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&dst1_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src0_device, ELEMENTS * ITERATIONS * sizeof(float), src0.data(), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(src1_device, ELEMENTS * ITERATIONS * sizeof(float), src1.data(), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(src2_device, ELEMENTS * ITERATIONS * sizeof(float), src2.data(), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
+    float *src0_device = nullptr, *src1_device = nullptr, *src2_device = nullptr, *dst0_device = nullptr,
+          *dst1_device = nullptr;
+    aclrtMalloc(
+        reinterpret_cast<void**>(&src0_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&src1_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&src2_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&dst0_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&dst1_device), ELEMENTS * ITERATIONS * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src0_device, ELEMENTS * ITERATIONS * sizeof(float), src0.data(), ELEMENTS * ITERATIONS * sizeof(float),
+        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        src1_device, ELEMENTS * ITERATIONS * sizeof(float), src1.data(), ELEMENTS * ITERATIONS * sizeof(float),
+        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        src2_device, ELEMENTS * ITERATIONS * sizeof(float), src2.data(), ELEMENTS * ITERATIONS * sizeof(float),
+        ACL_MEMCPY_HOST_TO_DEVICE);
     asc_sync_mte3_kernel<<<1, 0>>>(dst0_device, dst1_device, src0_device, src1_device, src2_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(dst0.data(), ELEMENTS * ITERATIONS * sizeof(float), dst0_device, ELEMENTS * ITERATIONS * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(dst1.data(), ELEMENTS * ITERATIONS * sizeof(float), dst1_device, ELEMENTS * ITERATIONS * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        dst0.data(), ELEMENTS * ITERATIONS * sizeof(float), dst0_device, ELEMENTS * ITERATIONS * sizeof(float),
+        ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        dst1.data(), ELEMENTS * ITERATIONS * sizeof(float), dst1_device, ELEMENTS * ITERATIONS * sizeof(float),
+        ACL_MEMCPY_DEVICE_TO_HOST);
     const bool passed = dst0 == golden0 && dst1 == golden1;
     std::cout << (passed ? "[Success] asc_sync_mte3 passed." : "[Failed] asc_sync_mte3 failed.") << std::endl;
     aclrtFree(src0_device);

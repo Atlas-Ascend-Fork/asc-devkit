@@ -13,7 +13,7 @@
    ![img](../../../figures/half_bandwidth.png "half类型单warp带宽")
 
   ```cpp
-  template<typename T>
+  template <typename T>
   __global__ void add(T* x, T* y, T* z, uint64_t size)
   {
       int32_t stride = gridDim.x * blockDim.x;
@@ -40,7 +40,7 @@
   ![img](../../../figures/half2_bandwidth.png "短向量带宽示意图")
 
   ```cpp
-  template<typename T, typename U>
+  template <typename T, typename U>
   __global__ void add2(T* x, T* y, T* z, uint64_t size)
   {
       // 转为向量类型

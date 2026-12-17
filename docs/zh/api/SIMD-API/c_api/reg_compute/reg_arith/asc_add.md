@@ -216,8 +216,10 @@ void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -234,14 +236,15 @@ constexpr uint32_t DATA_BYTES = 137 * sizeof(int32_t);
 // 将字节数换算为元素数，供循环次数和有效元素掩码计算使用。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(int32_t);
 // 向上取整得到3个寄存器块；直接整除只得到2，会漏掉尾块。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // UB容量扩展为3 * 64 = 192个元素，保证尾轮整寄存器加载时不越过已分配空间。
 // 额外空间仅用于安全加载，计算和写回的有效范围仍由掩码及TOTAL_LENGTH控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint8_t MUTEX_ID = 0;
 
-__simd_vf__ inline void add_vf(__ubuf__ int32_t* dst, __ubuf__ int32_t* src0, __ubuf__ int32_t* src1, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void add_vf(
+    __ubuf__ int32_t* dst, __ubuf__ int32_t* src0, __ubuf__ int32_t* src1, uint32_t one_repeat_size,
+    uint16_t repeat_time)
 {
     vector_int32_t dst_reg;
     vector_int32_t src0_reg;
@@ -305,22 +308,22 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     int32_t* src0_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src0_device), (TOTAL_LENGTH) * sizeof(int32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src0_device), (TOTAL_LENGTH) * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     int32_t* src1_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src1_device), (TOTAL_LENGTH) * sizeof(int32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src1_device), (TOTAL_LENGTH) * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     int32_t* dst_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(int32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src0_device, src0.size() * sizeof(int32_t), src0.data(), src0.size() * sizeof(int32_t),
+    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (TOTAL_LENGTH) * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src0_device, src0.size() * sizeof(int32_t), src0.data(), src0.size() * sizeof(int32_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(src1_device, src1.size() * sizeof(int32_t), src1.data(), src1.size() * sizeof(int32_t),
+    aclrtMemcpy(
+        src1_device, src1.size() * sizeof(int32_t), src1.data(), src1.size() * sizeof(int32_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
 
     asc_add_kernel<<<1, 0>>>(dst_device, src0_device, src1_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(int32_t), dst_device, output.size() * sizeof(int32_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(int32_t), dst_device, output.size() * sizeof(int32_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
 
     print_data("Input src0", src0);

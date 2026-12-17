@@ -57,7 +57,7 @@ cubeTiling.SetBiasType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::
 cubeTiling.SetOrgShape(M, N, K);
 cubeTiling.SetShape(M, N, K);
 cubeTiling.EnableBias(isBias);
-optiling::TCubeTiling tilingData;  
-// 获取Tiling参数 
-int ret = cubeTiling.GetTiling(tilingData);    // if ret = -1, gen tiling failed 
+optiling::TCubeTiling tilingData;
+// 获取Tiling参数
+int ret = cubeTiling.GetTiling(tilingData); // if ret = -1, gen tiling failed
 ```

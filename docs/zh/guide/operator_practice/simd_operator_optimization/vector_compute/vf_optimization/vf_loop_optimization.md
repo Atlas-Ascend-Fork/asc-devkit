@@ -77,12 +77,11 @@ Ascend 950PR&950DT系列产品对应的架构中，Vector Function（VF）是实
 ```cpp
 #include "c_api/asc_simd.h"
 template <bool HardwareLoop>
-__simd_vf__ inline void NestedLoopC(__ubuf__ float* src, __ubuf__ float* dst,
-    uint16_t bound, uint16_t runtimeStart, uint16_t runtimeStep)
+__simd_vf__ inline void NestedLoopC(
+    __ubuf__ float* src, __ubuf__ float* dst, uint16_t bound, uint16_t runtimeStart, uint16_t runtimeStep)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
-    for (uint16_t i = HardwareLoop ? 0 : runtimeStart;
-        i < bound; i += HardwareLoop ? 1 : runtimeStep) {
+    for (uint16_t i = HardwareLoop ? 0 : runtimeStart; i < bound; i += HardwareLoop ? 1 : runtimeStep) {
         for (uint16_t j = 0; j < bound; ++j) {
             for (uint16_t k = 0; k < bound; ++k) {
                 for (uint16_t m = 0; m < bound; ++m) {
@@ -98,10 +97,15 @@ __simd_vf__ inline void NestedLoopC(__ubuf__ float* src, __ubuf__ float* dst,
 
 // 归约有效宽度1～64；srcK至少64且为8的倍数。
 // 源UB覆盖srcM行的完整VL，目的UB至少srcM×8个float。
-struct LastAxisShapeC { uint16_t k; };
-struct SoftMaxTilingC { uint16_t srcM; uint16_t srcK; };
-__simd_vf__ inline void ReduceRowsObjectC(__ubuf__ float* src, __ubuf__ float* dst,
-    LastAxisShapeC shape, SoftMaxTilingC tiling)
+struct LastAxisShapeC {
+    uint16_t k;
+};
+struct SoftMaxTilingC {
+    uint16_t srcM;
+    uint16_t srcK;
+};
+__simd_vf__ inline void ReduceRowsObjectC(
+    __ubuf__ float* src, __ubuf__ float* dst, LastAxisShapeC shape, SoftMaxTilingC tiling)
 {
     for (uint16_t i = 0; i < tiling.srcM; ++i) {
         uint32_t remaining = shape.k;
@@ -113,8 +117,8 @@ __simd_vf__ inline void ReduceRowsObjectC(__ubuf__ float* src, __ubuf__ float* d
     }
 }
 
-__simd_vf__ inline void ReduceRowsScalarC(__ubuf__ float* src, __ubuf__ float* dst,
-    uint16_t rows, uint16_t stride, uint16_t count)
+__simd_vf__ inline void ReduceRowsScalarC(
+    __ubuf__ float* src, __ubuf__ float* dst, uint16_t rows, uint16_t stride, uint16_t count)
 {
     for (uint16_t i = 0; i < rows; ++i) {
         uint32_t remaining = count;
@@ -127,8 +131,8 @@ __simd_vf__ inline void ReduceRowsScalarC(__ubuf__ float* src, __ubuf__ float* d
 }
 
 template <bool Localize>
-__aicore__ inline void ReduceRowsC(__ubuf__ float* src, __ubuf__ float* dst,
-    LastAxisShapeC shape, SoftMaxTilingC tiling)
+__aicore__ inline void ReduceRowsC(
+    __ubuf__ float* src, __ubuf__ float* dst, LastAxisShapeC shape, SoftMaxTilingC tiling)
 {
     if constexpr (Localize) {
         uint16_t rows = tiling.srcM;
@@ -145,9 +149,13 @@ __simd_vf__ inline void FillRowsC(__ubuf__ float* dst, float value, uint16_t row
 {
     vector_float v;
     auto mask = asc_create_mask_b32(PAT_ALL);
-    if constexpr (Hoist) { asc_duplicate_scalar(v, value); }
+    if constexpr (Hoist) {
+        asc_duplicate_scalar(v, value);
+    }
     for (uint16_t i = 0; i < rows; ++i) {
-        if constexpr (!Hoist) { asc_duplicate_scalar(v, value); }
+        if constexpr (!Hoist) {
+            asc_duplicate_scalar(v, value);
+        }
         asc_storealign(dst + i * stride, v, mask);
     }
 }
@@ -157,13 +165,17 @@ __simd_vf__ inline void CopyTailC(__ubuf__ float* src, __ubuf__ float* dst, uint
     uint16_t hasTail = !!tail;
     if constexpr (UseLoop) {
         for (uint16_t i = 0; i < hasTail; ++i) {
-            vector_float v; auto mask = asc_update_mask_b32(tail);
-            asc_loadalign(v, src); asc_storealign(dst, v, mask);
+            vector_float v;
+            auto mask = asc_update_mask_b32(tail);
+            asc_loadalign(v, src);
+            asc_storealign(dst, v, mask);
         }
     } else {
         if (hasTail) {
-            vector_float v; auto mask = asc_update_mask_b32(tail);
-            asc_loadalign(v, src); asc_storealign(dst, v, mask);
+            vector_float v;
+            auto mask = asc_update_mask_b32(tail);
+            asc_loadalign(v, src);
+            asc_storealign(dst, v, mask);
         }
     }
 }
@@ -171,7 +183,8 @@ __simd_vf__ inline void AddressLoopC(__ubuf__ float* src, __ubuf__ float* dst, u
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < rows; ++i) {
-        vector_float v; asc_loadalign(v, src + i * stride);
+        vector_float v;
+        asc_loadalign(v, src + i * stride);
         asc_storealign(dst + i * stride, v, mask);
     }
 }
@@ -188,148 +201,152 @@ __simd_vf__ inline void AddressLoopC(__ubuf__ float* src, __ubuf__ float* dst, u
 #### Hardware Loop编码规范<a id="basic_hardware_loop_rules"></a>
 
 ```cpp
-//【反例】使用if语句
+// 【反例】使用if语句
 uint16_t tailK = srcK % floatRepSize;
 uint16_t hasTail = 0;
 // 通过!!tailK ，对是否产生尾块进行判断，如果srcK % floatRepSize余数为0，则hasTail对应bool值为0（false）,否则为1（true）
 hasTail = !!tailK;
-if(hasTail){
-  // 尾块处理内容
+if (hasTail) {
+    // 尾块处理内容
 }
 ```
 
 ```cpp
-//【正例】使用for(1)来替代if判断语句
+// 【正例】使用for(1)来替代if判断语句
 uint16_t tailK = srcK % floatRepSize;
 uint16_t hasTail = 0;
 hasTail = !!tailK;
 for (uint16_t i = 0; i < hasTail; i++) {
-  // 尾块处理内容
+    // 尾块处理内容
 }
 ```
 
 ```cpp
-//【正例】被编译器优化为Hardware Loop
-// 嵌套循环
+// 【正例】被编译器优化为Hardware Loop
+//  嵌套循环
 for (uint16_t i = 0; i < LoopBound; i++) {
-for (uint16_t j = 0; j < LoopBound; j++) {
-    for (uint16_t k = 0; k < LoopBound; k++) {
-        for (uint16_t m = 0; m < LoopBound; m++) {
-          // ...
+    for (uint16_t j = 0; j < LoopBound; j++) {
+        for (uint16_t k = 0; k < LoopBound; k++) {
+            for (uint16_t m = 0; m < LoopBound; m++) {
+                // ...
+            }
         }
-     }
- }
+    }
 }
 ```
 
 ```cpp
-//【反例】无法被编译器优化，构成Software Loop
-for (uint16_t i = 0; i < LoopBound; i++) {     // Software Loop，循环内包含了if判断
-if(cond){
-    ...
-}
+// 【反例】无法被编译器优化，构成Software Loop
+for (uint16_t i = 0; i < LoopBound; i++) { // Software Loop，循环内包含了if判断
+    if (cond) {
+        ...
+    }
 }
 
-for (uint16_t i = 2; i < LoopBound*3; i+=2){  // Software Loop，循环起始值不为0，循环步长不为1
-...
+for (uint16_t i = 2; i < LoopBound * 3; i += 2) { // Software Loop，循环起始值不为0，循环步长不为1
+    ...
 }
 ```
 
 #### 循环内成员变量访问优化
 
 ```cpp
-//【反例】直接读取结构体或类对象的成员变量
-__aicore__ inline void SoftMaxGenericNDImpVF(__ubuf__ float* dstAddr, __ubuf__ float* sumAddr, __ubuf__ float* maxAddr,
-__ubuf__ float* srcAddr, __ubuf__ float* workAddr, const LastAxisShapeND originalSrcShape, const SoftMaxTiling tiling)
+// 【反例】直接读取结构体或类对象的成员变量
+__aicore__ inline void SoftMaxGenericNDImpVF(
+    __ubuf__ float* dstAddr, __ubuf__ float* sumAddr, __ubuf__ float* maxAddr, __ubuf__ float* srcAddr,
+    __ubuf__ float* workAddr, const LastAxisShapeND originalSrcShape, const SoftMaxTiling tiling)
 {
-for (uint16_t i = 0; i < (uint16_t)tiling.srcM; i++) {
-    AscendC::ReduceMax(maxAddr + i * FLOAT_NUM_PER_BLK, srcAddr + i * tiling.srcK, workAddr, (uint16_t)originalSrcShape.k);
-}
+    for (uint16_t i = 0; i < (uint16_t)tiling.srcM; i++) {
+        AscendC::ReduceMax(
+            maxAddr + i * FLOAT_NUM_PER_BLK, srcAddr + i * tiling.srcK, workAddr, (uint16_t)originalSrcShape.k);
+    }
 }
 ```
 
 ```cpp
-//【正例】通过局部变量传递VF内访问的结构体或类对象成员变量
-__aicore__ inline void SoftMaxGenericNDImpVF(__ubuf__ float* dstAddr, __ubuf__ float* sumAddr, __ubuf__ float* maxAddr,
-__ubuf__ float* srcAddr, __ubuf__ float* workAddr, const LastAxisShapeND originalSrcShape, const SoftMaxTiling tiling)
+// 【正例】通过局部变量传递VF内访问的结构体或类对象成员变量
+__aicore__ inline void SoftMaxGenericNDImpVF(
+    __ubuf__ float* dstAddr, __ubuf__ float* sumAddr, __ubuf__ float* maxAddr, __ubuf__ float* srcAddr,
+    __ubuf__ float* workAddr, const LastAxisShapeND originalSrcShape, const SoftMaxTiling tiling)
 {
-uint16_t srcK = tiling.srcK;
-uint16_t srcM = tiling.srcM;
-uint16_t reduceK = FLOAT_NUM_PER_BLK;
-uint16_t originK = (uint16_t)originalSrcShape.k;
-for (uint16_t i = 0; i < srcM; i++) {
-    AscendC::ReduceMax(maxAddr + i * reduceK, srcAddr + i * srcK, workAddr, originK);
-}
+    uint16_t srcK = tiling.srcK;
+    uint16_t srcM = tiling.srcM;
+    uint16_t reduceK = FLOAT_NUM_PER_BLK;
+    uint16_t originK = (uint16_t)originalSrcShape.k;
+    for (uint16_t i = 0; i < srcM; i++) {
+        AscendC::ReduceMax(maxAddr + i * reduceK, srcAddr + i * srcK, workAddr, originK);
+    }
 }
 ```
 
 #### 循环内指令分布优化
 
 ```cpp
-//【反例】Duplicate语句放在for循环中，每次循环都会执行一次
-template<typename T>
+// 【反例】Duplicate语句放在for循环中，每次循环都会执行一次
+template <typename T>
 __simd_vf__ inline void DuplicateVF(__ubuf__ T* dstAddr, T scalarValue, uint32_t oneRepeatSize, uint16_t repeatTimes)
 {
-AscendC::Reg::RegTensor<T> dstReg;
-AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T>();
-for (uint16_t i = 0; i < repeatTimes; i++) {
-    AscendC::Reg::Duplicate(dstReg, scalarValue);
-    AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
-}
+    AscendC::Reg::RegTensor<T> dstReg;
+    AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T>();
+    for (uint16_t i = 0; i < repeatTimes; i++) {
+        AscendC::Reg::Duplicate(dstReg, scalarValue);
+        AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
+    }
 }
 ```
 
 ```cpp
-//【正例】Duplicate放在for循环外，仅执行一次，有效减少指令数
-template<typename T>
+// 【正例】Duplicate放在for循环外，仅执行一次，有效减少指令数
+template <typename T>
 __simd_vf__ inline void DuplicateVF(__ubuf__ T* dstAddr, T scalarValue, uint32_t oneRepeatSize, uint16_t repeatTimes)
 {
-AscendC::Reg::RegTensor<T> dstReg;
-AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T>();
-AscendC::Reg::Duplicate(dstReg, scalarValue);
-for (uint16_t i = 0; i < repeatTimes; i++) {
-    AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
-}
+    AscendC::Reg::RegTensor<T> dstReg;
+    AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T>();
+    AscendC::Reg::Duplicate(dstReg, scalarValue);
+    for (uint16_t i = 0; i < repeatTimes; i++) {
+        AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
+    }
 }
 ```
 
 #### 循环内地址管理优化
 
 ```cpp
-for(uint16_t i = 0;i < extent1; i++){
-for(uint16_t j = 0;j < extent2; j++){
-    for(uint16_t k = 0;k < extent3; k++){
-        for(uint16_t m = 0;m < extent4; m++){
-           AscendC::Reg::LoadAlign(srcReg, srcAddr + i * const1 + j * const2 + k * const3 + m * const4);
+for (uint16_t i = 0; i < extent1; i++) {
+    for (uint16_t j = 0; j < extent2; j++) {
+        for (uint16_t k = 0; k < extent3; k++) {
+            for (uint16_t m = 0; m < extent4; m++) {
+                AscendC::Reg::LoadAlign(srcReg, srcAddr + i * const1 + j * const2 + k * const3 + m * const4);
+            }
         }
     }
-}
 }
 ```
 
 ```cpp
 AscendC::Reg::AddrReg aReg;
-for(uint16_t i = 0;i < extent1; i++){
-for(uint16_t j = 0;j < extent2; j++){
-    for(uint16_t k = 0;k < extent3; k++){
-        for(uint16_t m = 0;m < extent4; m++){
-            aReg = AscendC::Reg::CreateAddrReg<T>(i, const1, j, const2, k, const3, m, const4);
-            AscendC::Reg::LoadAlign(srcReg, srcAddr, aReg);
+for (uint16_t i = 0; i < extent1; i++) {
+    for (uint16_t j = 0; j < extent2; j++) {
+        for (uint16_t k = 0; k < extent3; k++) {
+            for (uint16_t m = 0; m < extent4; m++) {
+                aReg = AscendC::Reg::CreateAddrReg<T>(i, const1, j, const2, k, const3, m, const4);
+                AscendC::Reg::LoadAlign(srcReg, srcAddr, aReg);
+            }
         }
     }
-}
 }
 ```
 
 ```cpp
 // 开启向量地址生成指令优化
-__simd_vf__ inline void ComputeModeVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t oneRepeatSize, uint16_t repeatTimes)
+__simd_vf__ inline void ComputeModeVF(
+    __ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t oneRepeatSize, uint16_t repeatTimes)
 {
-AscendC::Reg::RegTensor<T> dstReg;
-AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T>();
-for (uint16_t i = 0; i < repeatTimes; ++i) {
-    AscendC::Reg::LoadAlign(dstReg, srcAddr + i * oneRepeatSize);
-    AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
-}
+    AscendC::Reg::RegTensor<T> dstReg;
+    AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T>();
+    for (uint16_t i = 0; i < repeatTimes; ++i) {
+        AscendC::Reg::LoadAlign(dstReg, srcAddr + i * oneRepeatSize);
+        AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
+    }
 }
 ```

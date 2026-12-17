@@ -20,7 +20,7 @@ Memory矢量计算依托本地内存中的UB完成运算，开发者需先将输
     __global__ __vector__ void add_custom(...)
     {
         constexpr uint32_t ub_size = 256;
-        __ubuf__ half static_buffer[ub_size];  // Compiler automatically aligns to 32 bytes
+        __ubuf__ half static_buffer[ub_size]; // Compiler automatically aligns to 32 bytes
     }
     ```
 
@@ -35,7 +35,7 @@ Memory矢量计算依托本地内存中的UB完成运算，开发者需先将输
     }
 
     // Host-side: specify dynamic shared memory size via third parameter in <<<>>>
-    int32_t main(int argc, char const *argv[])
+    int32_t main(int argc, char const* argv[])
     {
         // ...
         uint32_t dyn_ubuf_size = 1024 * sizeof(char);
@@ -139,13 +139,13 @@ uint8_t right_padding_num = 0;
 
 asc_set_copy_pad_val(static_cast<half>(0));
 // Compact: pad only the end of all three bursts, using at least 160B of UB.
-asc_copy_gm2ub_align(dst_ub_compact, src_gm, burst_count, burst_len,
-                    left_padding_num, right_padding_num, true,
-                    asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, src_stride, 48);
+asc_copy_gm2ub_align(
+    dst_ub_compact, src_gm, burst_count, burst_len, left_padding_num, right_padding_num, true,
+    asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, src_stride, 48);
 // Normal: pad each burst separately, using at least 192B of UB.
-asc_copy_gm2ub_align(dst_ub_normal, src_gm, burst_count, burst_len,
-                    left_padding_num, right_padding_num, true,
-                    asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, src_stride, 64);
+asc_copy_gm2ub_align(
+    dst_ub_normal, src_gm, burst_count, burst_len, left_padding_num, right_padding_num, true,
+    asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, src_stride, 64);
 ```
 
 >[!NOTE]说明
@@ -217,7 +217,9 @@ uint8_t dst_repeat_stride = 9;
 uint8_t src0_repeat_stride = 9;
 uint8_t src1_repeat_stride = 9;
 
-asc_add(z, x, y, repeat_time, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
+asc_add(
+    z, x, y, repeat_time, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride,
+    src1_repeat_stride);
 ```
 
 #### 掩码设置
@@ -244,7 +246,7 @@ half scalar_value = 1.0;
 // 2.1 Set mask counter mode
 asc_set_mask_count();
 // 2.2 Set Mask value to 200, indicating this computation processes 200 elements
-asc_set_vector_mask(0, static_cast<uint64_t>(200)); 
+asc_set_vector_mask(0, static_cast<uint64_t>(200));
 asc_add_scalar(dst_ub, src0_ub, scalar_value, 1, 1, 1, 1, 8, 8, 8);
 
 // 3. Default needs to reset to Normal mode, if subsequent still requires Counter mode then no need to reset to Normal mode
@@ -274,7 +276,7 @@ asc_set_mask_normal();
     // 2.1 Set mask Normal mode
     asc_set_mask_normal();
     // 2.2 Set Mask value to 100, indicating single iteration computes first 100 elements
-    asc_set_vector_mask(0, static_cast<uint64_t>(100)); 
+    asc_set_vector_mask(0, static_cast<uint64_t>(100));
     asc_adds(dst_ub, src0_ub, scalar_value, 2, 1, 1, 1, 8, 8, 8);
     ```
 
@@ -295,7 +297,7 @@ asc_set_mask_normal();
     // 2.1 Set mask Normal mode
     asc_set_mask_normal();
     // 2.2 Set Mask to bit-wise mode (0101...), implement interleaved computation
-    asc_set_vector_mask(0x000000000000AAAA, 0x0000000000000000); 
+    asc_set_vector_mask(0x000000000000AAAA, 0x0000000000000000);
     asc_add(dst_ub, src0_ub, src1_ub, 2, 1, 1, 1, 8, 8, 8);
     ```
 
@@ -325,15 +327,17 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
     // ...
     // 1. Step 1: Data transfer in, execution pipeline is PIPE_MTE2
     asc_lock(PIPE_MTE2, mutex_id);
-    asc_copy_gm2ub_align(x_local, x_gm, 1, 4096 * sizeof(float), 0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
-    asc_copy_gm2ub_align(y_local, y_gm, 1, 4096 * sizeof(float), 0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
+    asc_copy_gm2ub_align(
+        x_local, x_gm, 1, 4096 * sizeof(float), 0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
+    asc_copy_gm2ub_align(
+        y_local, y_gm, 1, 4096 * sizeof(float), 0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
     asc_unlock(PIPE_MTE2, mutex_id);
 
     // 2. Step 2: Compute, execution pipeline is PIPE_V
     asc_lock(PIPE_V, mutex_id);
     asc_add(z, x, y, 4096);
     asc_unlock(PIPE_V, mutex_id);
-    
+
     // 3. Step 3: Data transfer out, execution pipeline is PIPE_MTE3
     asc_lock(PIPE_MTE3, mutex_id);
     asc_copy_ub2gm_align(z_gm, z_local, 1, 4096 * sizeof(float), asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);

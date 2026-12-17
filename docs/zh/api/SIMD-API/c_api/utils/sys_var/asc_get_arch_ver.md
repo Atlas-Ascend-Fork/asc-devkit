@@ -144,8 +144,7 @@ int main()
 
     std::cout << "Architecture version: " << output[0] << std::endl;
     const bool passed = output[0] == 2201U || output[0] == 3510U;
-    std::cout << (passed ? "[Success] asc_get_arch_ver passed."
-                          : "[Failed] asc_get_arch_ver failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_get_arch_ver passed." : "[Failed] asc_get_arch_ver failed.") << std::endl;
 
     aclrtFree(output_device);
     aclrtResetDevice(0);

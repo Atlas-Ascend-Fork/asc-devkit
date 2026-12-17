@@ -110,7 +110,8 @@ __simd_vf__ inline void add_vf(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf
     asc_storealign(dst, dst_reg, mask);
 }
 
-__global__ __vector__ void asc_sync_mte2_kernel(__gm__ float* dst0, __gm__ float* dst1, __gm__ float* src0, __gm__ float* src1, __gm__ float* src2)
+__global__ __vector__ void asc_sync_mte2_kernel(
+    __gm__ float* dst0, __gm__ float* dst1, __gm__ float* src0, __gm__ float* src1, __gm__ float* src2)
 {
     asc_init();
     __ubuf__ float x[ELEMENTS], y[ELEMENTS], z[ELEMENTS], w[ELEMENTS];
@@ -136,7 +137,8 @@ __global__ __vector__ void asc_sync_mte2_kernel(__gm__ float* dst0, __gm__ float
 
 int main()
 {
-    std::vector<float> src0(ELEMENTS), src1(ELEMENTS), src2(ELEMENTS), dst0(ELEMENTS, 0.0f), dst1(ELEMENTS, 0.0f), golden0(ELEMENTS), golden1(ELEMENTS);
+    std::vector<float> src0(ELEMENTS), src1(ELEMENTS), src2(ELEMENTS), dst0(ELEMENTS, 0.0f), dst1(ELEMENTS, 0.0f),
+        golden0(ELEMENTS), golden1(ELEMENTS);
     for (uint32_t i = 0; i < ELEMENTS; ++i) {
         src0[i] = static_cast<float>(i) * 0.25f;
         src1[i] = static_cast<float>(ELEMENTS - i) * 0.5f;
@@ -147,7 +149,8 @@ int main()
 
     aclInit(nullptr);
     aclrtSetDevice(0);
-    float *src0_device = nullptr, *src1_device = nullptr, *src2_device = nullptr, *dst0_device = nullptr, *dst1_device = nullptr;
+    float *src0_device = nullptr, *src1_device = nullptr, *src2_device = nullptr, *dst0_device = nullptr,
+          *dst1_device = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&src0_device), BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&src1_device), BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&src2_device), BYTES, ACL_MEM_MALLOC_HUGE_FIRST);

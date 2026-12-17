@@ -154,8 +154,8 @@ int main()
     aclrtMemcpy(&output, OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = output == EXPECTED;
-    std::cout << (passed ? "[Success] asc_sync_data_barrier passed."
-                          : "[Failed] asc_sync_data_barrier failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_sync_data_barrier passed." : "[Failed] asc_sync_data_barrier failed.")
+              << std::endl;
 
     aclrtFree(sharedDevice);
     aclrtFree(output_device);

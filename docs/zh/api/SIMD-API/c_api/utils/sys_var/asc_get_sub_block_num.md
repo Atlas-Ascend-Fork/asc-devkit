@@ -103,14 +103,16 @@ constexpr uint32_t BYTES = ELEMENTS * sizeof(uint64_t);
 void print_data(const char* label, const std::vector<uint64_t>& data)
 {
     std::cout << label << ":";
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << data[i];
+    for (uint32_t i = 0; i < 8; ++i)
+        std::cout << ' ' << data[i];
     std::cout << " ..." << std::endl;
 }
 
 void print_hex(const char* label, const std::vector<uint64_t>& data)
 {
     std::cout << label << ":" << std::hex;
-    for (uint32_t i = 0; i < 4; ++i) std::cout << " 0x" << data[i];
+    for (uint32_t i = 0; i < 4; ++i)
+        std::cout << " 0x" << data[i];
     std::cout << std::dec << std::endl;
 }
 
@@ -141,7 +143,8 @@ int main()
     print_data("Observed", output);
     print_hex("Observed hex", output);
     const bool passed = output[2] > 0 && output[1] < output[2];
-    std::cout << (passed ? "[Success] asc_get_sub_block_num passed." : "[Failed] asc_get_sub_block_num failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_get_sub_block_num passed." : "[Failed] asc_get_sub_block_num failed.")
+              << std::endl;
     aclrtFree(output_device);
     aclrtResetDevice(0);
     aclFinalize();

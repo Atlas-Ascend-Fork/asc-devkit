@@ -115,14 +115,15 @@ bisheng example.asc -o main --npu-arch=dav-3510&& ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 template <typename T>
 void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -136,7 +137,8 @@ constexpr uint32_t OUTPUT_WORD_COUNT = REPEAT_COUNT * MASK_WORDS_PER_REGISTER;
 constexpr uint32_t DATA_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
-__simd_vf__ inline void extract_mask(__ubuf__ uint32_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void extract_mask(
+    __ubuf__ uint32_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint16_t src_reg;
     // 保留剩余有效元素数，供更新掩码处理尾块。
@@ -175,20 +177,22 @@ int main()
 {
     std::vector<uint16_t> input(STORAGE_COUNT, 0);
     std::vector<uint32_t> output(OUTPUT_WORD_COUNT, 0);
-    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) input[i] = static_cast<uint16_t>(i);
+    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i)
+        input[i] = static_cast<uint16_t>(i);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint16_t* input_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&input_device), (STORAGE_COUNT) * sizeof(uint16_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&input_device), (STORAGE_COUNT) * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint32_t* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), (OUTPUT_WORD_COUNT) * sizeof(uint32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, input.size() * sizeof(uint16_t), input.data(), input.size() * sizeof(uint16_t),
+    aclrtMalloc(
+        reinterpret_cast<void**>(&output_device), (OUTPUT_WORD_COUNT) * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        input_device, input.size() * sizeof(uint16_t), input.data(), input.size() * sizeof(uint16_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     asc_extract_mask_kernel<<<1, 0>>>(output_device, input_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint32_t), output_device, output.size() * sizeof(uint32_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(uint32_t), output_device, output.size() * sizeof(uint32_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input", input);
     print_data("Output", output);

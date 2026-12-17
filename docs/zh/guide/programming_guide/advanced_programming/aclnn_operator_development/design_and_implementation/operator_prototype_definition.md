@@ -53,18 +53,9 @@ OP_ADD(AddCustom);
 输入输出定义来自功能设计阶段的结论。AddCustom有两个输入`x`、`y`，一个输出`z`，三个Tensor共同表达`z = x + y`的计算语义，因此都声明为`REQUIRED`。基础样例没有属性，输入输出声明就是原型定义中最先落地的接口内容。
 
 ```cpp
-this->Input("x")
-    .ParamType(REQUIRED)
-    .DataType({ge::DT_FLOAT16})
-    .Format({ge::FORMAT_ND});
-this->Input("y")
-    .ParamType(REQUIRED)
-    .DataType({ge::DT_FLOAT16})
-    .Format({ge::FORMAT_ND});
-this->Output("z")
-    .ParamType(REQUIRED)
-    .DataType({ge::DT_FLOAT16})
-    .Format({ge::FORMAT_ND});
+this->Input("x").ParamType(REQUIRED).DataType({ge::DT_FLOAT16}).Format({ge::FORMAT_ND});
+this->Input("y").ParamType(REQUIRED).DataType({ge::DT_FLOAT16}).Format({ge::FORMAT_ND});
+this->Output("z").ParamType(REQUIRED).DataType({ge::DT_FLOAT16}).Format({ge::FORMAT_ND});
 ```
 
 输入输出参数说明如下：
@@ -103,10 +94,7 @@ this->Input("x")
         .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
 
     // 方式二：`x`固定支持`DT_FLOAT16 + FORMAT_ND`时，使用`DataTypeList`和`FormatList`表达`x`的支持集合。
-    this->Input("x")
-        .ParamType(REQUIRED)
-        .DataTypeList({ge::DT_FLOAT16})
-        .FormatList({ge::FORMAT_ND});
+    this->Input("x").ParamType(REQUIRED).DataTypeList({ge::DT_FLOAT16}).FormatList({ge::FORMAT_ND});
     this->Input("y")
         .ParamType(REQUIRED)
         .DataType({ge::DT_FLOAT16, ge::DT_FLOAT, ge::DT_INT32})
@@ -122,17 +110,9 @@ this->Input("x")
     例如输出`y1`跟随输入`x1`时，`y1`的datatype、format和shape都会与`x1`保持一致：
 
     ```cpp
-    this->Input("x1")
-        .ParamType(REQUIRED)
-        .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
-        .Format({ge::FORMAT_ND, ge::FORMAT_ND});
-    this->Input("x2")
-        .ParamType(REQUIRED)
-        .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
-        .Format({ge::FORMAT_ND, ge::FORMAT_ND});
-    this->Output("y1")
-        .ParamType(REQUIRED)
-        .Follow("x1");
+    this->Input("x1").ParamType(REQUIRED).DataType({ge::DT_FLOAT, ge::DT_FLOAT}).Format({ge::FORMAT_ND, ge::FORMAT_ND});
+    this->Input("x2").ParamType(REQUIRED).DataType({ge::DT_FLOAT, ge::DT_FLOAT}).Format({ge::FORMAT_ND, ge::FORMAT_ND});
+    this->Output("y1").ParamType(REQUIRED).Follow("x1");
     ```
 
 ## 定义属性
@@ -142,9 +122,7 @@ this->Input("x")
 带属性的算子可以在构造函数中使用`Attr`定义。例如将AddCustom扩展为`z = x + alpha * y`时，可以增加`alpha`属性：
 
 ```cpp
-this->Attr("alpha")
-    .AttrType(OPTIONAL)
-    .Float(1.0);
+this->Attr("alpha").AttrType(OPTIONAL).Float(1.0);
 ```
 
 `AttrType`描述属性是否必须提供，常用取值为`REQUIRED`和`OPTIONAL`。`Bool`、`Float`、`Int`等接口用于声明属性数据类型和默认值，具体说明请参考[OpAttrDef](../../../../../api/Utils-API/prototype_register_management/OpAttrDef/OpAttrDef_functions.md)。
@@ -156,9 +134,7 @@ this->Attr("alpha")
 `DataType`和`Format`用于声明输入输出支持的dtype和format，不是图模式下的输出推导函数。算子仅通过aclnn单算子接口调用时，不需要注册输出shape和dtype推导函数。如果算子还需要支持图模式，可以通过`SetInferShape`和`SetInferDataType`注册输出shape和dtype推导函数；若需要在图编译阶段推导输出的符号Shape或符号值，可通过`SetInferSymbol`注册符号推导函数。AddCustom的输出`z`与输入`x`具有相同shape和dtype，注册方式如下：
 
 ```cpp
-this->SetInferShape(ge::InferShape)
-    .SetInferDataType(ge::InferDataType)
-    .SetInferSymbol(ge::InferSymbol);
+this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType).SetInferSymbol(ge::InferSymbol);
 ```
 
 [SetInferShape](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferShape.md)用于注册输出shape推导函数，[SetInferDataType](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferDataType.md)用于注册输出dtype推导函数，[SetInferSymbol](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferSymbol.md)用于注册输出符号推导函数。注册后，框架在图模式下需要推导输出shape、dtype或符号信息时会调用对应函数。`SetInferSymbol`与`SetInferShape`可同时注册，互不影响。
@@ -172,8 +148,7 @@ this->SetInferShape(ge::InferShape)
 算子原型还需要关联Host侧Tiling函数。AddCustom样例中，Tiling函数名为`optiling::TilingFunc`，通过`AICore().SetTiling(...)`注册。
 
 ```cpp
-this->AICore()
-    .SetTiling(optiling::TilingFunc);
+this->AICore().SetTiling(optiling::TilingFunc);
 ```
 
 `SetTiling`只负责建立原型和Tiling函数之间的调用关系。`TilingFunc`内部会读取输入shape等信息，计算核函数（Kernel）需要的运行参数，并写入TilingData。
@@ -187,9 +162,7 @@ TilingData字段设计、Tiling函数写法、workspace设置和`numBlocks`配�
 在已有Tiling注册的`AICore()`链式调用中增加`SetGenSimplifiedKey`即可：
 
 ```cpp
-this->AICore()
-    .SetTiling(optiling::TilingFunc)
-    .SetGenSimplifiedKey(optiling::GenSimplifiedKeyFunc);
+this->AICore().SetTiling(optiling::TilingFunc).SetGenSimplifiedKey(optiling::GenSimplifiedKeyFunc);
 ```
 
 该接口适用于同一算子存在多份二进制，且选择维度可由Host侧`TilingContext`读取的场景，例如输入dtype、format、shape分档或属性组合。回调生成的片段必须与编译配置JSON中每个`op_list`项的`simplified_key`严格对应；没有注册回调或不提供这类JSON时，保持原有binary匹配流程。
@@ -265,21 +238,11 @@ class AddCustom : public OpDef {
 public:
     explicit AddCustom(const char* name) : OpDef(name)
     {
-        this->Input("x")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16})
-            .Format({ge::FORMAT_ND});
-        this->Input("y")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16})
-            .Format({ge::FORMAT_ND});
-        this->Output("z")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16})
-            .Format({ge::FORMAT_ND});
+        this->Input("x").ParamType(REQUIRED).DataType({ge::DT_FLOAT16}).Format({ge::FORMAT_ND});
+        this->Input("y").ParamType(REQUIRED).DataType({ge::DT_FLOAT16}).Format({ge::FORMAT_ND});
+        this->Output("z").ParamType(REQUIRED).DataType({ge::DT_FLOAT16}).Format({ge::FORMAT_ND});
 
-        this->AICore()
-            .SetTiling(optiling::TilingFunc);
+        this->AICore().SetTiling(optiling::TilingFunc);
     }
 };
 OP_ADD(AddCustom);

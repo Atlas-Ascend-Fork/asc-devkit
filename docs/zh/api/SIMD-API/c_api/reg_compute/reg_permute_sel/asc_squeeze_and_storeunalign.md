@@ -153,24 +153,24 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t INPUT_COUNT = 139;
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
 constexpr uint32_t REPEAT_COUNT = (INPUT_COUNT + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_INPUT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t SELECTED_PER_REGISTER = 22;
-constexpr uint32_t OUTPUT_COUNT = (INPUT_COUNT / ELEMENTS_PER_REGISTER) * SELECTED_PER_REGISTER +
-    ((INPUT_COUNT % ELEMENTS_PER_REGISTER) + 2) / 3;
-constexpr uint32_t PADDED_OUTPUT_COUNT = ((OUTPUT_COUNT + ELEMENTS_PER_REGISTER - 1) /
-    ELEMENTS_PER_REGISTER) * ELEMENTS_PER_REGISTER;
+constexpr uint32_t OUTPUT_COUNT =
+    (INPUT_COUNT / ELEMENTS_PER_REGISTER) * SELECTED_PER_REGISTER + ((INPUT_COUNT % ELEMENTS_PER_REGISTER) + 2) / 3;
+constexpr uint32_t PADDED_OUTPUT_COUNT =
+    ((OUTPUT_COUNT + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER) * ELEMENTS_PER_REGISTER;
 constexpr uint32_t LAST_SELECTED_COUNT = ((INPUT_COUNT % ELEMENTS_PER_REGISTER) + 2) / 3;
 
 constexpr uint32_t DATA_BYTES = INPUT_COUNT * sizeof(float);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = INPUT_COUNT;
 __simd_vf__ inline void pack_selected(
-    __ubuf__ float* output, __ubuf__ float* register_output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ float* output, __ubuf__ float* register_output, __ubuf__ float* input, uint32_t one_repeat_size,
+    uint16_t repeat_time)
 {
     vector_float src;
     vector_float dst;
@@ -224,11 +224,12 @@ int main()
     std::vector<float> register_output(ELEMENTS_PER_REGISTER, 0.0F);
     std::vector<float> golden;
     std::vector<float> register_golden(ELEMENTS_PER_REGISTER, 0.0F);
-    for (uint32_t i = 0; i < INPUT_COUNT; ++i) input[i] = static_cast<float>(i) + 0.5F;
+    for (uint32_t i = 0; i < INPUT_COUNT; ++i)
+        input[i] = static_cast<float>(i) + 0.5F;
     for (uint32_t repeat = 0; repeat < REPEAT_COUNT; ++repeat) {
         const uint32_t offset = repeat * ELEMENTS_PER_REGISTER;
-        const uint32_t valid_count = INPUT_COUNT - offset > ELEMENTS_PER_REGISTER ?
-            ELEMENTS_PER_REGISTER : INPUT_COUNT - offset;
+        const uint32_t valid_count =
+            INPUT_COUNT - offset > ELEMENTS_PER_REGISTER ? ELEMENTS_PER_REGISTER : INPUT_COUNT - offset;
         for (uint32_t i = 0; i < valid_count; i += 3) {
             golden.push_back(input[offset + i]);
         }
@@ -243,25 +244,28 @@ int main()
     float* input_device = nullptr;
     float* output_device = nullptr;
     float* register_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&input_device), input.size() * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), PADDED_OUTPUT_COUNT * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&register_device), register_output.size() * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, input.size() * sizeof(float), input.data(), input.size() * sizeof(float),
+    aclrtMalloc(reinterpret_cast<void**>(&input_device), input.size() * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&output_device), PADDED_OUTPUT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&register_device), register_output.size() * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        input_device, input.size() * sizeof(float), input.data(), input.size() * sizeof(float),
         ACL_MEMCPY_HOST_TO_DEVICE);
     squeeze_and_store_kernel<<<1, 0>>>(output_device, register_device, input_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(register_output.data(), register_output.size() * sizeof(float), register_device,
+    aclrtMemcpy(
+        register_output.data(), register_output.size() * sizeof(float), register_device,
         register_output.size() * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
 
-    const bool passed = std::equal(output.begin(), output.begin() + OUTPUT_COUNT, golden.begin()) &&
+    const bool passed =
+        std::equal(output.begin(), output.begin() + OUTPUT_COUNT, golden.begin()) &&
         std::equal(register_output.begin(), register_output.begin() + LAST_SELECTED_COUNT, register_golden.begin());
-    std::cout << (passed ? "[Success] squeeze and unaligned store completed."
-                         : "[Failed] output mismatch.") << std::endl;
+    std::cout << (passed ? "[Success] squeeze and unaligned store completed." : "[Failed] output mismatch.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtFree(register_device);

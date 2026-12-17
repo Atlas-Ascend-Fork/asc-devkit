@@ -209,10 +209,7 @@ struct Runtime {
         }
     }
 
-    ~Runtime()
-    {
-        close();
-    }
+    ~Runtime() { close(); }
 };
 
 bool run_example(Runtime& runtime)
@@ -231,9 +228,13 @@ bool run_example(Runtime& runtime)
     if (!runtime.device_set) {
         return false;
     }
-    if (!check_acl(aclrtMalloc(reinterpret_cast<void**>(&runtime.src0), BYTES, ACL_MEM_MALLOC_HUGE_FIRST), "malloc src0") ||
-        !check_acl(aclrtMalloc(reinterpret_cast<void**>(&runtime.src1), BYTES, ACL_MEM_MALLOC_HUGE_FIRST), "malloc src1") ||
-        !check_acl(aclrtMalloc(reinterpret_cast<void**>(&runtime.output), BYTES, ACL_MEM_MALLOC_HUGE_FIRST), "malloc output")) {
+    if (!check_acl(
+            aclrtMalloc(reinterpret_cast<void**>(&runtime.src0), BYTES, ACL_MEM_MALLOC_HUGE_FIRST), "malloc src0") ||
+        !check_acl(
+            aclrtMalloc(reinterpret_cast<void**>(&runtime.src1), BYTES, ACL_MEM_MALLOC_HUGE_FIRST), "malloc src1") ||
+        !check_acl(
+            aclrtMalloc(reinterpret_cast<void**>(&runtime.output), BYTES, ACL_MEM_MALLOC_HUGE_FIRST),
+            "malloc output")) {
         return false;
     }
     if (!check_acl(aclrtMemcpy(runtime.src0, BYTES, src0.data(), BYTES, ACL_MEMCPY_HOST_TO_DEVICE), "copy src0") ||
@@ -242,7 +243,8 @@ bool run_example(Runtime& runtime)
     }
     prefetch_kernel<<<1, 0>>>(runtime.output, runtime.src0, runtime.src1);
     if (!check_acl(aclrtSynchronizeDevice(), "aclrtSynchronizeDevice") ||
-        !check_acl(aclrtMemcpy(output.data(), BYTES, runtime.output, BYTES, ACL_MEMCPY_DEVICE_TO_HOST), "copy output")) {
+        !check_acl(
+            aclrtMemcpy(output.data(), BYTES, runtime.output, BYTES, ACL_MEMCPY_DEVICE_TO_HOST), "copy output")) {
         return false;
     }
     // 输入和结果均为可精确表示的整数，此处使用精确比较。

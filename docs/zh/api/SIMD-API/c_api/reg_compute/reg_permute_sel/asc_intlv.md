@@ -174,16 +174,16 @@ constexpr uint32_t DATA_BYTES = 557 * sizeof(uint8_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t HALF_COUNT = ELEMENTS_PER_REGISTER / 2;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(uint8_t);
 
-__simd_vf__ inline void intlv_vf(__ubuf__ uint8_t* output0, __ubuf__ uint8_t* output1,
-                                 __ubuf__ uint8_t* input0, __ubuf__ uint8_t* input1, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void intlv_vf(
+    __ubuf__ uint8_t* output0, __ubuf__ uint8_t* output1, __ubuf__ uint8_t* input0, __ubuf__ uint8_t* input1,
+    uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint8_t src0;
     vector_uint8_t src1;
@@ -205,8 +205,8 @@ __simd_vf__ inline void intlv_vf(__ubuf__ uint8_t* output0, __ubuf__ uint8_t* ou
     }
 }
 
-__global__ __vector__ void asc_intlv_kernel(__gm__ uint8_t* output0, __gm__ uint8_t* output1,
-                                            __gm__ uint8_t* input0, __gm__ uint8_t* input1)
+__global__ __vector__ void asc_intlv_kernel(
+    __gm__ uint8_t* output0, __gm__ uint8_t* output1, __gm__ uint8_t* input0, __gm__ uint8_t* input1)
 {
     asc_init();
     __ubuf__ uint8_t output0_local[PADDED_ELEMENT_COUNT];
@@ -268,16 +268,15 @@ int main()
         const uint32_t output0_pairs = valid_count < HALF_COUNT ? valid_count : HALF_COUNT;
         const uint32_t output1_pairs = valid_count > HALF_COUNT ? valid_count - HALF_COUNT : 0;
         for (uint32_t i = 0; i < output0_pairs; ++i) {
-            passed = passed && output0[offset + 2 * i] == input0[offset + i]
-                     && output0[offset + 2 * i + 1] == input1[offset + i];
+            passed = passed && output0[offset + 2 * i] == input0[offset + i] &&
+                     output0[offset + 2 * i + 1] == input1[offset + i];
         }
         for (uint32_t i = 0; i < output1_pairs; ++i) {
-            passed = passed && output1[offset + 2 * i] == input0[offset + i + HALF_COUNT]
-                     && output1[offset + 2 * i + 1] == input1[offset + i + HALF_COUNT];
+            passed = passed && output1[offset + 2 * i] == input0[offset + i + HALF_COUNT] &&
+                     output1[offset + 2 * i + 1] == input1[offset + i + HALF_COUNT];
         }
     }
-    std::cout << (passed ? "[Success] asc_intlv completed." : "[Failed] asc_intlv output mismatch.")
-              << std::endl;
+    std::cout << (passed ? "[Success] asc_intlv completed." : "[Failed] asc_intlv output mismatch.") << std::endl;
     aclrtFree(input0_device);
     aclrtFree(input1_device);
     aclrtFree(output0_device);

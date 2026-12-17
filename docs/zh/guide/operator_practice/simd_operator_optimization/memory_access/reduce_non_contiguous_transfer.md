@@ -79,8 +79,7 @@ __aicore__ inline void CopyLoopC(__ubuf__ float* dst, __gm__ float* src)
     } else {
         constexpr uint32_t offset[] = {0, 32, 72, 104};
         for (uint16_t i = 0; i < 4; ++i) {
-            asc_copy_gm2ub_align(dst + offset[i], src + i * 24,
-                2, 48, 0, 0, false, cache, 48, 48);
+            asc_copy_gm2ub_align(dst + offset[i], src + i * 24, 2, 48, 0, 0, false, cache, 48, 48);
         }
     }
 }
@@ -145,121 +144,125 @@ CopyPaddedC<true>(dst, src);
 【反例】调用多次搬运接口进行搬运（以DataCopyPad为例）
 
 ```cpp
-__aicore__ inline void CopyIn3(){
-constexpr uint16_t blockCount = 2;
-constexpr uint32_t blockLenBytes = 48;
-constexpr uint32_t copyBytes = blockCount * blockLenBytes;
-constexpr uint32_t dstGap1Bytes = 32;
-constexpr uint32_t dstGap2Bytes = 64;
-constexpr uint32_t dstGap3Bytes = 32;
-constexpr uint32_t srcOffset1 = copyBytes / sizeof(T);
-constexpr uint32_t srcOffset2 = 2 * copyBytes / sizeof(T);
-constexpr uint32_t srcOffset3 = 3 * copyBytes / sizeof(T);
-constexpr uint32_t dstOffset1 = (copyBytes + dstGap1Bytes) / sizeof(T);
-constexpr uint32_t dstOffset2 = (2 * copyBytes + dstGap1Bytes + dstGap2Bytes) / sizeof(T);
-constexpr uint32_t dstOffset3 = (3 * copyBytes + dstGap1Bytes + dstGap2Bytes + dstGap3Bytes) / sizeof(T);
-AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
-AscendC::Duplicate<T>(xLocal, 0, count);
-AscendC::DataCopyExtParams dataCopyParams;
-dataCopyParams.blockCount = blockCount;
-dataCopyParams.blockLen = blockLenBytes;
-dataCopyParams.srcStride = 0;
-dataCopyParams.dstStride = 0;
-dataCopyParams.rsv = 0;
-AscendC::DataCopyPadExtParams<T> dataCopyPadParams;
-dataCopyPadParams.isPad = 0;
-dataCopyPadParams.leftPadding = 0;
-dataCopyPadParams.rightPadding = 0;
-dataCopyPadParams.paddingValue = 0;
-AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(xLocal, xGm, dataCopyParams, dataCopyPadParams);
-AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(
-    xLocal[dstOffset1], xGm[srcOffset1], dataCopyParams, dataCopyPadParams);
-AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(
-    xLocal[dstOffset2], xGm[srcOffset2], dataCopyParams, dataCopyPadParams);
-AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(
-    xLocal[dstOffset3], xGm[srcOffset3], dataCopyParams, dataCopyPadParams);
-inQueueX.EnQue<T>(xLocal);
+__aicore__ inline void CopyIn3()
+{
+    constexpr uint16_t blockCount = 2;
+    constexpr uint32_t blockLenBytes = 48;
+    constexpr uint32_t copyBytes = blockCount * blockLenBytes;
+    constexpr uint32_t dstGap1Bytes = 32;
+    constexpr uint32_t dstGap2Bytes = 64;
+    constexpr uint32_t dstGap3Bytes = 32;
+    constexpr uint32_t srcOffset1 = copyBytes / sizeof(T);
+    constexpr uint32_t srcOffset2 = 2 * copyBytes / sizeof(T);
+    constexpr uint32_t srcOffset3 = 3 * copyBytes / sizeof(T);
+    constexpr uint32_t dstOffset1 = (copyBytes + dstGap1Bytes) / sizeof(T);
+    constexpr uint32_t dstOffset2 = (2 * copyBytes + dstGap1Bytes + dstGap2Bytes) / sizeof(T);
+    constexpr uint32_t dstOffset3 = (3 * copyBytes + dstGap1Bytes + dstGap2Bytes + dstGap3Bytes) / sizeof(T);
+    AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
+    AscendC::Duplicate<T>(xLocal, 0, count);
+    AscendC::DataCopyExtParams dataCopyParams;
+    dataCopyParams.blockCount = blockCount;
+    dataCopyParams.blockLen = blockLenBytes;
+    dataCopyParams.srcStride = 0;
+    dataCopyParams.dstStride = 0;
+    dataCopyParams.rsv = 0;
+    AscendC::DataCopyPadExtParams<T> dataCopyPadParams;
+    dataCopyPadParams.isPad = 0;
+    dataCopyPadParams.leftPadding = 0;
+    dataCopyPadParams.rightPadding = 0;
+    dataCopyPadParams.paddingValue = 0;
+    AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(xLocal, xGm, dataCopyParams, dataCopyPadParams);
+    AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(
+        xLocal[dstOffset1], xGm[srcOffset1], dataCopyParams, dataCopyPadParams);
+    AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(
+        xLocal[dstOffset2], xGm[srcOffset2], dataCopyParams, dataCopyPadParams);
+    AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(
+        xLocal[dstOffset3], xGm[srcOffset3], dataCopyParams, dataCopyPadParams);
+    inQueueX.EnQue<T>(xLocal);
 }
 ```
 
 【正例】使用Loop模式进行搬运
 
 ```cpp
-__aicore__ inline void CopyIn3(){
-AscendC::LoopModeParams loopModeParams;
-loopModeParams.loop1Size = 2;
-loopModeParams.loop2Size = 2;
-loopModeParams.loop1SrcStride = 96;
-loopModeParams.loop1DstStride = 128;
-loopModeParams.loop2SrcStride = 192;
-loopModeParams.loop2DstStride = 288;
-AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
-AscendC::Duplicate<T>(xLocal, 0, count);
-AscendC::DataCopyExtParams dataCopyParams;
-dataCopyParams.blockCount = 2;
-dataCopyParams.blockLen = 48;
-dataCopyParams.srcStride = 0;
-dataCopyParams.dstStride = 0;
-dataCopyParams.rsv = 0;
-AscendC::DataCopyPadExtParams<T> dataCopyPadParams;
-dataCopyPadParams.isPad = 0;
-dataCopyPadParams.leftPadding = 0;
-dataCopyPadParams.rightPadding = 0;
-dataCopyPadParams.paddingValue = 0;
-AscendC::SetLoopModePara(loopModeParams, AscendC::DataCopyMVType::OUT_TO_UB);
-AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(xLocal, xGm, dataCopyParams, dataCopyPadParams);
-AscendC::ResetLoopModePara(AscendC::DataCopyMVType::OUT_TO_UB);
-inQueueX.EnQue<T>(xLocal);
+__aicore__ inline void CopyIn3()
+{
+    AscendC::LoopModeParams loopModeParams;
+    loopModeParams.loop1Size = 2;
+    loopModeParams.loop2Size = 2;
+    loopModeParams.loop1SrcStride = 96;
+    loopModeParams.loop1DstStride = 128;
+    loopModeParams.loop2SrcStride = 192;
+    loopModeParams.loop2DstStride = 288;
+    AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
+    AscendC::Duplicate<T>(xLocal, 0, count);
+    AscendC::DataCopyExtParams dataCopyParams;
+    dataCopyParams.blockCount = 2;
+    dataCopyParams.blockLen = 48;
+    dataCopyParams.srcStride = 0;
+    dataCopyParams.dstStride = 0;
+    dataCopyParams.rsv = 0;
+    AscendC::DataCopyPadExtParams<T> dataCopyPadParams;
+    dataCopyPadParams.isPad = 0;
+    dataCopyPadParams.leftPadding = 0;
+    dataCopyPadParams.rightPadding = 0;
+    dataCopyPadParams.paddingValue = 0;
+    AscendC::SetLoopModePara(loopModeParams, AscendC::DataCopyMVType::OUT_TO_UB);
+    AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(xLocal, xGm, dataCopyParams, dataCopyPadParams);
+    AscendC::ResetLoopModePara(AscendC::DataCopyMVType::OUT_TO_UB);
+    inQueueX.EnQue<T>(xLocal);
 }
 ```
 
 【反例】使用多次DataCopyPad进行搬运
 
 ```cpp
-__aicore__ inline void CopyIn5(){
-constexpr uint32_t blockLenBytes = 8;
-constexpr uint8_t leftPadding = 5;
-constexpr uint8_t rightPadding = 1;
-constexpr uint32_t srcOffset = blockLenBytes / sizeof(T);
-constexpr uint32_t dstOffset =
-    ((blockLenBytes + (leftPadding + rightPadding) * sizeof(T) + 31) / 32 * 32) / sizeof(T);
-AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
-AscendC::Duplicate<T>(xLocal, 0, count);
-AscendC::DataCopyExtParams dataCopyParams;
-dataCopyParams.blockCount = 1;
-dataCopyParams.blockLen = blockLenBytes;
-dataCopyParams.srcStride = 0;
-dataCopyParams.dstStride = 0;
-dataCopyParams.rsv = 0;
-AscendC::DataCopyPadExtParams<T> dataCopyPadParams;
-dataCopyPadParams.isPad = 1;
-dataCopyPadParams.leftPadding = leftPadding;
-dataCopyPadParams.rightPadding = rightPadding;
-dataCopyPadParams.paddingValue = 0;
-// 第一次搬运
-AscendC::DataCopyPad<T, AscendC::PaddingMode::Normal>(xLocal, xGm, dataCopyParams, dataCopyPadParams);
-dataCopyPadParams.isPad = 1;
-dataCopyPadParams.leftPadding = rightPadding;
-dataCopyPadParams.rightPadding = leftPadding;
-dataCopyPadParams.paddingValue = 0;
-// 第二次搬运
-AscendC::DataCopyPad<T, AscendC::PaddingMode::Normal>(
-    xLocal[dstOffset], xGm[srcOffset], dataCopyParams, dataCopyPadParams);
-inQueueX.EnQue<T>(xLocal);
+__aicore__ inline void CopyIn5()
+{
+    constexpr uint32_t blockLenBytes = 8;
+    constexpr uint8_t leftPadding = 5;
+    constexpr uint8_t rightPadding = 1;
+    constexpr uint32_t srcOffset = blockLenBytes / sizeof(T);
+    constexpr uint32_t dstOffset =
+        ((blockLenBytes + (leftPadding + rightPadding) * sizeof(T) + 31) / 32 * 32) / sizeof(T);
+    AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
+    AscendC::Duplicate<T>(xLocal, 0, count);
+    AscendC::DataCopyExtParams dataCopyParams;
+    dataCopyParams.blockCount = 1;
+    dataCopyParams.blockLen = blockLenBytes;
+    dataCopyParams.srcStride = 0;
+    dataCopyParams.dstStride = 0;
+    dataCopyParams.rsv = 0;
+    AscendC::DataCopyPadExtParams<T> dataCopyPadParams;
+    dataCopyPadParams.isPad = 1;
+    dataCopyPadParams.leftPadding = leftPadding;
+    dataCopyPadParams.rightPadding = rightPadding;
+    dataCopyPadParams.paddingValue = 0;
+    // 第一次搬运
+    AscendC::DataCopyPad<T, AscendC::PaddingMode::Normal>(xLocal, xGm, dataCopyParams, dataCopyPadParams);
+    dataCopyPadParams.isPad = 1;
+    dataCopyPadParams.leftPadding = rightPadding;
+    dataCopyPadParams.rightPadding = leftPadding;
+    dataCopyPadParams.paddingValue = 0;
+    // 第二次搬运
+    AscendC::DataCopyPad<T, AscendC::PaddingMode::Normal>(
+        xLocal[dstOffset], xGm[srcOffset], dataCopyParams, dataCopyPadParams);
+    inQueueX.EnQue<T>(xLocal);
 }
 ```
 
 【正例】使用多维数据搬运
 
 ```cpp
-__aicore__ inline void CopyIn6(){
-AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
-AscendC::Duplicate<T>(xLocal, 0, count);
-AscendC::NdDmaLoopInfo<2> loopInfo{{1, 2}, {1, 4}, {2, 2}, {1, 1}, {1, 1}};
-AscendC::NdDmaParams<T, 2> params = {loopInfo, 0};
-AscendC::NdDmaDci();
-static constexpr AscendC::NdDmaConfig config = {false};
-AscendC::DataCopy<T, 2, config>(xLocal, xGm, params);
-inQueueX.EnQue<T>(xLocal);
+__aicore__ inline void CopyIn6()
+{
+    AscendC::LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
+    AscendC::Duplicate<T>(xLocal, 0, count);
+    AscendC::NdDmaLoopInfo<2> loopInfo{{1, 2}, {1, 4}, {2, 2}, {1, 1}, {1, 1}};
+    AscendC::NdDmaParams<T, 2> params = {loopInfo, 0};
+    AscendC::NdDmaDci();
+    static constexpr AscendC::NdDmaConfig config = {false};
+    AscendC::DataCopy<T, 2, config>(xLocal, xGm, params);
+    inQueueX.EnQue<T>(xLocal);
 }
 ```

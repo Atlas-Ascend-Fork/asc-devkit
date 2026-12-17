@@ -144,11 +144,14 @@ constexpr uint8_t MUTEX_ID = 0;
 template <typename T>
 bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, double tolerance = 0.0)
 {
-    if (actual.size() != expected.size()) return false;
+    if (actual.size() != expected.size())
+        return false;
     for (size_t i = 0; i < actual.size(); ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
@@ -158,8 +161,7 @@ constexpr uint32_t DATA_BYTES = 133 * sizeof(half);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(half);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr float SCALAR_VALUE = 2.0f;
@@ -216,22 +218,25 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     float* src_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src_device), (PADDED_ELEMENT_COUNT) * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&src_device), (PADDED_ELEMENT_COUNT) * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     half* dst_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst_device), (PADDED_ELEMENT_COUNT * 2) * sizeof(half),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src_device, src.size() * sizeof(float), src.data(), src.size() * sizeof(float),
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&dst_device), (PADDED_ELEMENT_COUNT * 2) * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src_device, src.size() * sizeof(float), src.data(), src.size() * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
     asc_mul_scalar_float2half_rna_kernel<<<1, 0>>>(dst_device, src_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(half), dst_device, output.size() * sizeof(half),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(half), dst_device, output.size() * sizeof(half),
         ACL_MEMCPY_DEVICE_TO_HOST);
     bool passed = true;
     for (uint32_t i = 0; i < TOTAL_LENGTH * 2; ++i) {
         passed = passed && compare_data(std::vector<half>{output[i]}, std::vector<half>{golden[i]}, 1e-3);
     }
-    std::cout << (passed ? "[Success] asc_mul_scalar_float2half_rna passed." : "[Failed] asc_mul_scalar_float2half_rna failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_mul_scalar_float2half_rna passed." :
+                           "[Failed] asc_mul_scalar_float2half_rna failed.")
+              << std::endl;
     aclrtFree(dst_device);
     aclrtFree(src_device);
     aclrtResetDevice(0);

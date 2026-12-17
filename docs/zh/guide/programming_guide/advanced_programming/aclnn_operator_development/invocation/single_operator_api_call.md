@@ -40,8 +40,9 @@
 单算子API一般是“两段式接口”：
 
 ```c
-aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *src, ..., aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
-aclnnStatus aclnnXxx(void *workspace, uint64_t workspaceSize, aclOpExecutor *executor, aclrtStream stream);
+aclnnStatus aclnnXxxGetWorkspaceSize(
+    const aclTensor* src, ..., aclTensor* out, uint64_t* workspaceSize, aclOpExecutor** executor);
+aclnnStatus aclnnXxx(void* workspace, uint64_t workspaceSize, aclOpExecutor* executor, aclrtStream stream);
 ```
 
 其中：
@@ -102,20 +103,18 @@ CHECK_RTL(aclrtMalloc(&input0DeviceMem, bufferSize, ACL_MEM_MALLOC_HUGE_FIRST));
 CHECK_RTL(aclrtMalloc(&input1DeviceMem, bufferSize, ACL_MEM_MALLOC_HUGE_FIRST));
 CHECK_RTL(aclrtMalloc(&outputDeviceMem, bufferSize, ACL_MEM_MALLOC_HUGE_FIRST));
 // 传输数据
-CHECK_RTL(aclrtMemcpy(input0DeviceMem, bufferSize, input0Host.data(),
-                      bufferSize, ACL_MEMCPY_HOST_TO_DEVICE));
-CHECK_RTL(aclrtMemcpy(input1DeviceMem, bufferSize, input1Host.data(),
-                      bufferSize, ACL_MEMCPY_HOST_TO_DEVICE));
+CHECK_RTL(aclrtMemcpy(input0DeviceMem, bufferSize, input0Host.data(), bufferSize, ACL_MEMCPY_HOST_TO_DEVICE));
+CHECK_RTL(aclrtMemcpy(input1DeviceMem, bufferSize, input1Host.data(), bufferSize, ACL_MEMCPY_HOST_TO_DEVICE));
 
 int64_t shape[] = {count};
 uint64_t shapeNum = 1;
 // 创建tensor
-aclTensor *input0 = aclCreateTensor(shape, shapeNum, ACL_FLOAT, nullptr, 0,
-                                    ACL_FORMAT_ND, shape, shapeNum, input0DeviceMem);
-aclTensor *input1 = aclCreateTensor(shape, shapeNum, ACL_FLOAT, nullptr, 0,
-                                    ACL_FORMAT_ND, shape, shapeNum, input1DeviceMem);
-aclTensor *output = aclCreateTensor(shape, shapeNum, ACL_FLOAT, nullptr, 0,
-                                    ACL_FORMAT_ND, shape, shapeNum, outputDeviceMem);
+aclTensor* input0 =
+    aclCreateTensor(shape, shapeNum, ACL_FLOAT, nullptr, 0, ACL_FORMAT_ND, shape, shapeNum, input0DeviceMem);
+aclTensor* input1 =
+    aclCreateTensor(shape, shapeNum, ACL_FLOAT, nullptr, 0, ACL_FORMAT_ND, shape, shapeNum, input1DeviceMem);
+aclTensor* output =
+    aclCreateTensor(shape, shapeNum, ACL_FLOAT, nullptr, 0, ACL_FORMAT_ND, shape, shapeNum, outputDeviceMem);
 ```
 
 ### 调用两段式接口
@@ -123,14 +122,12 @@ aclTensor *output = aclCreateTensor(shape, shapeNum, ACL_FLOAT, nullptr, 0,
 ```cpp
 // 计算workspace大小并申请内存
 uint64_t workspaceSize = 0;
-aclOpExecutor *executor = nullptr;
-CHECK_ACL(aclnnAddCustomGetWorkspaceSize(input0, input1, output,
-                                         &workspaceSize, &executor));
+aclOpExecutor* executor = nullptr;
+CHECK_ACL(aclnnAddCustomGetWorkspaceSize(input0, input1, output, &workspaceSize, &executor));
 
-void *workspaceDeviceMem = nullptr;
+void* workspaceDeviceMem = nullptr;
 if (workspaceSize > 0) {
-    CHECK_RTL(aclrtMalloc(&workspaceDeviceMem, workspaceSize,
-                          ACL_MEM_MALLOC_HUGE_FIRST));
+    CHECK_RTL(aclrtMalloc(&workspaceDeviceMem, workspaceSize, ACL_MEM_MALLOC_HUGE_FIRST));
 }
 // 执行算子
 CHECK_ACL(aclnnAddCustom(workspaceDeviceMem, workspaceSize, executor, stream));
@@ -143,8 +140,7 @@ CHECK_RTL(aclrtSynchronizeStream(stream));
 ### 拷贝结果并释放资源
 
 ```cpp
-CHECK_RTL(aclrtMemcpy(outputHost.data(), bufferSize, outputDeviceMem,
-                      bufferSize, ACL_MEMCPY_DEVICE_TO_HOST));
+CHECK_RTL(aclrtMemcpy(outputHost.data(), bufferSize, outputDeviceMem, bufferSize, ACL_MEMCPY_DEVICE_TO_HOST));
 
 aclDestroyTensor(input0);
 aclDestroyTensor(input1);

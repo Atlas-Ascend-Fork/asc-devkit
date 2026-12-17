@@ -56,10 +56,11 @@ AI Core SIMD的基本编译流程如下：Host代码使用Host编译器编译成
 
   // ------- add_kernel.asc -------
   extern __gm__ int dev_var;
-  __aicore__  void add_compute(...);
-  __global__  __vector__ void add_custom(__gm__ float* x, __gm__ float* y, __gm__ float* z) {
-    dev_var = 0;
-    add_compute(...);
+  __aicore__ void add_compute(...);
+  __global__ __vector__ void add_custom(__gm__ float* x, __gm__ float* y, __gm__ float* z)
+  {
+      dev_var = 0;
+      add_compute(...);
   }
   ```
 

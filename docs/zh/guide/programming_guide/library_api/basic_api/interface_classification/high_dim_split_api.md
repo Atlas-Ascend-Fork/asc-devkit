@@ -87,7 +87,7 @@ mask用于控制每次迭代内参与计算的元素。可通过连续模式和�
     // dstBlkStride, src0BlkStride, src1BlkStride = 1,单次迭代内连续读取和写入数据
     // dstRepStride, src0RepStride, src1RepStride = 8,迭代间的数据连续读取和写入
     uint64_t mask = 64;
-    AscendC::Add(dstLocal, src0Local, src1Local, mask, 1, { 1, 1, 1, 8, 8, 8 });
+    AscendC::Add(dstLocal, src0Local, src1Local, mask, 1, {1, 1, 1, 8, 8, 8});
     ```
 
     结果示例如下：
@@ -104,7 +104,7 @@ mask用于控制每次迭代内参与计算的元素。可通过连续模式和�
     // dstBlkStride, src0BlkStride, src1BlkStride = 1,单次迭代内连续读取和写入数据
     // dstRepStride, src0RepStride, src1RepStride = 8,迭代间的数据连续读取和写入
     uint64_t mask = 64;
-    AscendC::Add(dstLocal, src0Local, src1Local, mask, 1, { 1, 1, 1, 8, 8, 8 });
+    AscendC::Add(dstLocal, src0Local, src1Local, mask, 1, {1, 1, 1, 8, 8, 8});
     ```
 
     结果示例如下：
@@ -127,7 +127,7 @@ mask用于控制每次迭代内参与计算的元素。可通过连续模式和�
     // repeatTime = 1,共128个元素，单次迭代能处理128个元素，故repeatTime = 1。
     // dstBlkStride, src0BlkStride, src1BlkStride = 1,单次迭代内连续读取和写入数据。
     // dstRepStride, src0RepStride, src1RepStride = 8,迭代间的数据连续读取和写入。
-    AscendC::Add(dstLocal, src0Local, src1Local, mask, 1, { 1, 1, 1, 8, 8, 8 });
+    AscendC::Add(dstLocal, src0Local, src1Local, mask, 1, {1, 1, 1, 8, 8, 8});
     ```
 
     结果示例如下：
@@ -150,7 +150,7 @@ mask用于控制每次迭代内参与计算的元素。可通过连续模式和�
     // repeatTime = 1,共64个元素，单次迭代能处理64个元素，故repeatTime = 1。
     // dstBlkStride, src0BlkStride, src1BlkStride = 1,单次迭代内连续读取和写入数据。
     // dstRepStride, src0RepStride, src1RepStride = 8,迭代间的数据连续读取和写入。
-    AscendC::Add(dstLocal, src0Local, src1Local, mask, 1, { 1, 1, 1, 8, 8, 8 });
+    AscendC::Add(dstLocal, src0Local, src1Local, mask, 1, {1, 1, 1, 8, 8, 8});
     ```
 
     结果示例如下：

@@ -122,7 +122,7 @@ constexpr int64_t CROSS_CORE_FLAG_ID = 0x8;
 constexpr uint64_t AIV_TO_AIC_SYNC_ID = 0x1;
 constexpr uint64_t AIC_TO_AIV_SYNC_ID = 0x2;
 
-__global__ __mix__(1, 2) void asc_set_gm2l1_padding_kernel(  // __mix__：AIC配置并回读L1，AIV写回GM。
+__global__ __mix__(1, 2) void asc_set_gm2l1_padding_kernel( // __mix__：AIC配置并回读L1，AIV写回GM。
     __gm__ uint8_t* output, __gm__ uint8_t* input)
 {
     asc_init();
@@ -165,21 +165,23 @@ __global__ __mix__(1, 2) void asc_set_gm2l1_padding_kernel(  // __mix__：AIC配
 int main()
 {
     std::vector<uint8_t> input(INPUT_BYTES), output(OUTPUT_BYTES);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i + 1);
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i + 1);
     uint8_t *input_device = nullptr, *output_device = nullptr;
     if (aclInit(nullptr) != ACL_SUCCESS || aclrtSetDevice(0) != ACL_SUCCESS ||
         aclrtMalloc(reinterpret_cast<void**>(&input_device), INPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
-        aclrtMalloc(reinterpret_cast<void**>(&output_device), OUTPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS) return 1;
+        aclrtMalloc(reinterpret_cast<void**>(&output_device), OUTPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS)
+        return 1;
     aclrtMemcpy(input_device, INPUT_BYTES, input.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
     asc_set_gm2l1_padding_kernel<<<1, 0>>>(output_device, input_device);
-    const bool runtime_ok = aclrtSynchronizeDevice() == ACL_SUCCESS &&
+    const bool runtime_ok =
+        aclrtSynchronizeDevice() == ACL_SUCCESS &&
         aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;
     std::vector<uint8_t> golden(OUTPUT_BYTES, PAD_VALUE);
     std::memcpy(golden.data(), input.data(), INPUT_BYTES);
     const bool passed = runtime_ok && output == golden;
-    std::cout << "RESULT status=" << (passed ? "PASS" : "FAIL")
-              << " input_bytes=" << INPUT_BYTES << " output_bytes=" << OUTPUT_BYTES
-              << " pad_value=" << static_cast<uint32_t>(PAD_VALUE) << std::endl;
+    std::cout << "RESULT status=" << (passed ? "PASS" : "FAIL") << " input_bytes=" << INPUT_BYTES
+              << " output_bytes=" << OUTPUT_BYTES << " pad_value=" << static_cast<uint32_t>(PAD_VALUE) << std::endl;
     aclrtFree(output_device);
     aclrtFree(input_device);
     aclrtResetDevice(0);

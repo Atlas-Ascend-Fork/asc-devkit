@@ -28,8 +28,8 @@ SIMT VF函数使用`__simt_vf__`修饰，函数内可以使用`blockIdx`、`bloc
 constexpr uint32_t THREAD_COUNT = 1024;
 
 __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void simt_gather(
-    __gm__ float* input, __gm__ uint32_t* index, __ubuf__ float* local_output,
-    uint32_t input_total_length, uint32_t index_total_length, uint32_t output_total_length)
+    __gm__ float* input, __gm__ uint32_t* index, __ubuf__ float* local_output, uint32_t input_total_length,
+    uint32_t index_total_length, uint32_t output_total_length)
 {
     if (threadIdx.x >= output_total_length) {
         return;
@@ -62,23 +62,21 @@ __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void simt_gather(
 
 ```cpp
 __global__ __vector__ void gather_and_adds_kernel(
-    __gm__ float* input, __gm__ uint32_t* index, __gm__ float* output,
-    uint32_t input_total_length, uint32_t index_total_length)
+    __gm__ float* input, __gm__ uint32_t* index, __gm__ float* output, uint32_t input_total_length,
+    uint32_t index_total_length)
 {
     uint32_t index_total_length_per_block = index_total_length / block_num;
     extern __ubuf__ float local_output[];
 
     asc_vf_call<simt_gather>(
-        dim3(THREAD_COUNT), input, index, local_output,
-        input_total_length, index_total_length, index_total_length_per_block);
+        dim3(THREAD_COUNT), input, index, local_output, input_total_length, index_total_length,
+        index_total_length_per_block);
 
     uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
     uint16_t repeat_times = (index_total_length_per_block + one_repeat_size - 1) / one_repeat_size;
 
     // 启动SIMD VF函数，对Gather结果执行加1操作。
-    asc_vf_call<simd_adds>(
-        local_output, local_output,
-        index_total_length_per_block, one_repeat_size, repeat_times);
+    asc_vf_call<simd_adds>(local_output, local_output, index_total_length_per_block, one_repeat_size, repeat_times);
 }
 ```
 

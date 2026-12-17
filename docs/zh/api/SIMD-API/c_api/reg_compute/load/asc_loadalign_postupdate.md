@@ -151,8 +151,10 @@ void print_data(const char* label, const std::vector<T>& dst_regs)
 {
     std::cout << label << ":";
     const size_t count = dst_regs.size() < 8 ? dst_regs.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +dst_regs[i];
-    if (dst_regs.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +dst_regs[i];
+    if (dst_regs.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -164,9 +166,8 @@ constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(uint8_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = BUFFER_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
-__simd_vf__ inline void asc_loadalign_postupdate_vf(__ubuf__ uint8_t* output,
-                                                    __ubuf__ uint8_t* input,
-                                                    uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void asc_loadalign_postupdate_vf(
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     // 保留剩余有效元素数，供更新掩码处理尾块。
     uint32_t remaining_length = BUFFER_ELEMENTS;
@@ -204,26 +205,27 @@ __global__ __vector__ void asc_loadalign_postupdate_kernel(__gm__ uint8_t* outpu
 int main()
 {
     std::vector<uint8_t> input(BUFFER_ELEMENTS), output(BUFFER_ELEMENTS, 0xff);
-    for (uint16_t i = 0; i < BUFFER_ELEMENTS; ++i) input[i] = static_cast<uint8_t>(i % 251);
+    for (uint16_t i = 0; i < BUFFER_ELEMENTS; ++i)
+        input[i] = static_cast<uint8_t>(i % 251);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t* input_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&input_device), BUFFER_BYTES,
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&input_device), BUFFER_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     uint8_t* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), BUFFER_BYTES,
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, input.size() * sizeof(uint8_t), input.data(), input.size() * sizeof(uint8_t),
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), BUFFER_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        input_device, input.size() * sizeof(uint8_t), input.data(), input.size() * sizeof(uint8_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     asc_loadalign_postupdate_kernel<<<1, 0>>>(output_device, input_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint8_t), output_device, output.size() * sizeof(uint8_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(uint8_t), output_device, output.size() * sizeof(uint8_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input bytes", input);
     print_data("Output bytes", output);
     const bool passed = input == output;
-    std::cout << (passed ? "[Success] asc_loadalign_postupdate completed."
-                         : "[Failed] asc_loadalign_postupdate output mismatch.")
+    std::cout << (passed ? "[Success] asc_loadalign_postupdate completed." :
+                           "[Failed] asc_loadalign_postupdate output mismatch.")
               << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);

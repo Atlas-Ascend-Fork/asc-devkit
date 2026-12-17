@@ -25,21 +25,22 @@
 
 ```cpp
 struct AoSBucket {
-  uint64_t key;
-  float value[DIM];
+    uint64_t key;
+    float value[DIM];
 };
 AoSBucket table[CAPACITY];
-__aicore__ inline uint32_t find_aos(const AoSBucket* table, uint64_t target_key, uint32_t start) {
-  ...
-  const uint64_t bucket_key = table[idx].key;
-  if (bucket_key == target_key) {
-      return idx;  
-  }
-  if (bucket_key == EMPTY_KEY) {
-      return NOT_FOUND;  
-  }
-  idx = (idx + 1) & (CAPACITY - 1);  
-  ...
+__aicore__ inline uint32_t find_aos(const AoSBucket* table, uint64_t target_key, uint32_t start)
+{
+    ...
+    const uint64_t bucket_key = table[idx].key;
+    if (bucket_key == target_key) {
+        return idx;
+    }
+    if (bucket_key == EMPTY_KEY) {
+        return NOT_FOUND;
+    }
+    idx = (idx + 1) & (CAPACITY - 1);
+    ...
 }
 ```
 
@@ -53,21 +54,22 @@ __aicore__ inline uint32_t find_aos(const AoSBucket* table, uint64_t target_key,
 
 ```cpp
 struct SoaTable {
-  uint64_t key[CAPACITY];
-  float value[CAPACITY][DIM];
+    uint64_t key[CAPACITY];
+    float value[CAPACITY][DIM];
 };
 SoaTable table;
-__aicore__ inline uint32_t find_soa(const SoaTable* table, uint64_t target_key, uint32_t start) {
-  ...
-  const uint64_t bucket_key = table->key[idx];
-  if (bucket_key == target_key) {
-      return idx;  
-  }
-  if (bucket_key == EMPTY_KEY) {
-      return NOT_FOUND;  
-  }
-  idx = (idx + 1) & (CAPACITY - 1);  
-  ...
+__aicore__ inline uint32_t find_soa(const SoaTable* table, uint64_t target_key, uint32_t start)
+{
+    ...
+    const uint64_t bucket_key = table->key[idx];
+    if (bucket_key == target_key) {
+        return idx;
+    }
+    if (bucket_key == EMPTY_KEY) {
+        return NOT_FOUND;
+    }
+    idx = (idx + 1) & (CAPACITY - 1);
+    ...
 }
 ```
 

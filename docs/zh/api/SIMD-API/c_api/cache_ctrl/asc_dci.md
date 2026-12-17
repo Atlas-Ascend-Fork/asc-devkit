@@ -114,10 +114,7 @@ __global__ __vector__ void AscDciKernel(__gm__ int32_t* data, __gm__ int32_t* ou
     asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
 }
 
-bool CheckResult(int32_t output)
-{
-    return output == GM_VALUE;
-}
+bool CheckResult(int32_t output) { return output == GM_VALUE; }
 } // namespace
 
 int main()
@@ -132,7 +129,9 @@ int main()
     int32_t* output_device = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&input_device), input.size() * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&output_device), sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, input.size() * sizeof(int32_t), input.data(), input.size() * sizeof(int32_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        input_device, input.size() * sizeof(int32_t), input.data(), input.size() * sizeof(int32_t),
+        ACL_MEMCPY_HOST_TO_DEVICE);
     AscDciKernel<<<1, 0>>>(input_device, output_device);
     const aclError ret = aclrtSynchronizeDevice();
     aclrtMemcpy(&output, sizeof(int32_t), output_device, sizeof(int32_t), ACL_MEMCPY_DEVICE_TO_HOST);

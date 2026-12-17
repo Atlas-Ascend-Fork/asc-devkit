@@ -198,14 +198,16 @@ __global__ __cube__ void CopyL12btKernel(__gm__ half* input)
 
 int main()
 {
-    aclInit(nullptr); aclrtSetDevice(0);
+    aclInit(nullptr);
+    aclrtSetDevice(0);
     half* input = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&input), BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     CopyL12btKernel<<<1, 0>>>(input);
     const aclError ret = aclrtSynchronizeDevice();
-    std::printf("M=%u N=%u K=%u asc_copy_l12bt=%s\n", M, N, K,
-        ret == ACL_SUCCESS ? "PASS" : "FAIL");
-    aclrtFree(input); aclrtResetDevice(0); aclFinalize();
+    std::printf("M=%u N=%u K=%u asc_copy_l12bt=%s\n", M, N, K, ret == ACL_SUCCESS ? "PASS" : "FAIL");
+    aclrtFree(input);
+    aclrtResetDevice(0);
+    aclFinalize();
     return ret == ACL_SUCCESS ? 0 : 1;
 }
 ```

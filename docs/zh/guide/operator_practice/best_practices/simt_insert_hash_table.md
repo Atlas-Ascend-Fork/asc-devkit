@@ -48,7 +48,7 @@ SIMT能够通过大量线程的并发执行实现高效处理大批数据，但�
     程序实现时，在Bucket结构体中添加一个标记位”flag”，用于标记当前桶的写入权限，线程通过原子指令[asc\_atomic\_cas](../../../api/SIMT-API/atomic_operations/asc_atomic_cas.md)修改flag来获取桶的写权限。
 
     ```cpp
-    inline int32_t asc_atomic_cas(int32_t *address, int32_t compare, int32_t val)
+    inline int32_t asc_atomic_cas(int32_t* address, int32_t compare, int32_t val)
     ```
 
     asc\_atomic\_cas接口用于对指定地址上的数据进行原子比较赋值操作，如果address上的数值等于指定数值compare，则将address赋值为指定的val值，否则address的数值不变。该接口确保在多个线程并发修改同一地址的值时，只有1个线程能修改成功。通过该接口修改桶的flag值，修改成功的线程获得桶的写权限，可直接写入数据；修改失败的线程则按照开放寻址法寻找下一个可用的桶。
@@ -65,10 +65,10 @@ SIMT能够通过大量线程的并发执行实现高效处理大批数据，但�
     // core 0
     A = 1;    // store A
     flag = 1; // store flag
-    
+
     // core 1
     while (flag != 1); // load flag (spin until flag=1)
-    int r1 = A;        // load A
+    int r1 = A; // load A
     ```
 
     在弱内存模型下，core 0的store A和store flag可能被重排序，导致其他核先看到flag=1，而A=1的更新尚未到达共享缓存。这时core 1可能会读到r1=0，这与程序的顺序执行逻辑不符。常见的解决方法是使用内存屏障来强制保证屏障两侧的内存操作不被重排序，[asc\_threadfence\(\)](../../../api/SIMT-API/sync_and_memory_fence/memory_fence/asc_threadfence.md)接口用于实现此功能。
@@ -80,9 +80,10 @@ SIMT能够通过大量线程的并发执行实现高效处理大批数据，但�
     bucket->key = key;
     asc_threadfence();
     bucket->state = 1;
-    
+
     // 读线程
-    while (*reinterpret_cast<volatile uint32_t*>(&bucket->state) != 1) {}
+    while (*reinterpret_cast<volatile uint32_t*>(&bucket->state) != 1) {
+    }
     if (key == *reinterpret_cast<volatile int64_t*>(&bucket->key))
     ...
     ```
@@ -100,38 +101,39 @@ SIMT能够通过大量线程的并发执行实现高效处理大批数据，但�
 
 ```cpp
 struct Bucket {
-    int64_t key;           // 键
-    uint32_t state;        // key值写入状态标记
-    uint32_t flag;         // 原子操作标志位
-    float value[32];       // 值
+    int64_t key;     // 键
+    uint32_t state;  // key值写入状态标记
+    uint32_t flag;   // 原子操作标志位
+    float value[32]; // 值
 };
 ```
 
 算子核心逻辑的伪代码如下所示。
 
 ```cpp
-uint32_t hash = murmur_hash_3(key);                                             // 采用MurmurHash3算法计算哈希值
-uint32_t index = hash & (capacity - 1);                                         // 通过hash得到初始位置索引
+uint32_t hash = murmur_hash_3(key);     // 采用MurmurHash3算法计算哈希值
+uint32_t index = hash & (capacity - 1); // 通过hash得到初始位置索引
 Bucket* bucket = nullptr;
 for (uint32_t i = 0; i < capacity; i++) {
     bucket = &buckets[index];
     int32_t old_flag = asc_atomic_cas(&bucket->flag, DEFAULT_FLAG, WRITE_FLAG); // 获取空桶的写权限
     if (old_flag == DEFAULT_FLAG) {                                             // 成功获取空桶写权限
         bucket->key = key;
-        asc_threadfence();                                                      // 在写入key和state置1中间插入内存栅栏，保证执行顺序
+        asc_threadfence(); // 在写入key和state置1中间插入内存栅栏，保证执行顺序
         bucket->state = 1;
         bucket->value = value;
         bucket->flag = HOLD_FLAG;
     } else {
-        while (*reinterpret_cast<volatile uint32_t*>(&bucket->state) != 1) {}   // 通过state标记位保证key值的有效性
-        if (key == *reinterpret_cast<volatile int64_t*>(&bucket->key)) {        // 桶中存储的key与要插入的key相同
-            old_flag = asc_atomic_cas(&bucket->flag, HOLD_FLAG, WRITE_FLAG);    // 获取已有数据的bucket的写权限
-            if (old_flag == HOLD_FLAG) {                                        // 成功获取写权限
-                bucket->value = value;                                          // 更新value
+        while (*reinterpret_cast<volatile uint32_t*>(&bucket->state) != 1) {
+        } // 通过state标记位保证key值的有效性
+        if (key == *reinterpret_cast<volatile int64_t*>(&bucket->key)) { // 桶中存储的key与要插入的key相同
+            old_flag = asc_atomic_cas(&bucket->flag, HOLD_FLAG, WRITE_FLAG); // 获取已有数据的bucket的写权限
+            if (old_flag == HOLD_FLAG) {                                     // 成功获取写权限
+                bucket->value = value;                                       // 更新value
                 bucket->flag = HOLD_FLAG;
             }
         } else {
-            index = (index + 1) % capacity;                                     // 线性探测下一个可用桶
+            index = (index + 1) % capacity; // 线性探测下一个可用桶
         }
     }
 }

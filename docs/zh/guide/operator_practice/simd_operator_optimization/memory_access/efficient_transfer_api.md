@@ -44,8 +44,7 @@ __aicore__ inline void CopyRowsCBad(__ubuf__ float* tensorIn, __gm__ float* tens
     constexpr uint32_t imgWidth = 16 * 1024 / sizeof(float);
     constexpr uint32_t imgHeight = 16;
     for (uint32_t i = 0; i < imgHeight; ++i) {
-        asc_copy_gm2ub_align(tensorIn + i * copyWidth, tensorGM + i * imgWidth,
-            copyWidth * sizeof(float));
+        asc_copy_gm2ub_align(tensorIn + i * copyWidth, tensorGM + i * imgWidth, copyWidth * sizeof(float));
     }
     asc_sync_pipe(PIPE_ALL);
 }
@@ -61,9 +60,9 @@ __aicore__ inline void CopyRowsCGood(__ubuf__ float* tensorIn, __gm__ float* ten
     constexpr uint32_t copyWidth = 2 * 1024 / sizeof(float);
     constexpr uint32_t imgWidth = 16 * 1024 / sizeof(float);
     constexpr uint32_t imgHeight = 16;
-    asc_copy_gm2ub_align(tensorIn, tensorGM, imgHeight, copyWidth * sizeof(float),
-        0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM,
-        imgWidth * sizeof(float), copyWidth * sizeof(float));
+    asc_copy_gm2ub_align(
+        tensorIn, tensorGM, imgHeight, copyWidth * sizeof(float), 0, 0, false,
+        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, imgWidth * sizeof(float), copyWidth * sizeof(float));
     asc_sync_pipe(PIPE_ALL);
 }
 ```
@@ -103,9 +102,9 @@ constexpr int32_t imgWidth = 16 * 1024 / sizeof(float);
 constexpr int32_t imgHeight = 16;
 DataCopyParams copyParams;
 copyParams.blockCount = imgHeight;
-copyParams.blockLen = copyWidth / 8; // 单位为32字节，每块有8个float。
+copyParams.blockLen = copyWidth / 8;               // 单位为32字节，每块有8个float。
 copyParams.srcStride = (imgWidth - copyWidth) / 8; // 源块间空隙，单位为32字节。
-copyParams.dstStride = 0; // 目的数据块连续排列。
+copyParams.dstStride = 0;                          // 目的数据块连续排列。
 DataCopy(tensorIn, tensorGM, copyParams);
 ```
 

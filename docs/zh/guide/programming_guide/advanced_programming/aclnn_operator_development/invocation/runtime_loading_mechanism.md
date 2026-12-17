@@ -99,14 +99,14 @@ TilingData结构体在Host侧填写、序列化后传递到核函数（Kernel）
 ```cpp
 // 方式一：TilingKey分支（推荐）
 if (TILING_KEY_IS(1)) {
-    ProcessSmall();    // 编译期常量折叠，未命中的分支被完全移除
+    ProcessSmall(); // 编译期常量折叠，未命中的分支被完全移除
 } else if (TILING_KEY_IS(2)) {
     ProcessLarge();
 }
 
 // 方式二：运行时分支
 if (tilingData.totalLength <= threshold) {
-    ProcessSmall();    // 运行时条件判断，两个分支都在binary中
+    ProcessSmall(); // 运行时条件判断，两个分支都在binary中
 } else {
     ProcessLarge();
 }
@@ -119,7 +119,7 @@ if (tilingData.totalLength <= threshold) {
 核函数（Kernel）模板使用命名参数（如`D_T_X`、`TILE_NUM`）组织模板参数组合，并在Host侧根据实际参数生成和设置TilingKey，从而实现编译期特化：
 
 ```cpp
-template<typename D_T_X, typename D_T_Y, typename D_T_Z, int TILE_NUM>
+template <typename D_T_X, typename D_T_Y, typename D_T_Z, int TILE_NUM>
 __global__ __aicore__ void add_custom(...)
 {
     // D_T_X/D_T_Y/D_T_Z在编译期确定，类型判断在编译期完成

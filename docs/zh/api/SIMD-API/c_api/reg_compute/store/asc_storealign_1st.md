@@ -209,7 +209,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t ELEMENT_COUNT = 133;
 constexpr uint32_t REPEAT_TIMES = 3;
 constexpr uint32_t DIRECT_BASE = 0;
@@ -223,7 +222,8 @@ constexpr uint32_t BUFFER_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = REPEAT_TIMES;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
-__simd_vf__ inline void store_first_vf(__ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void store_first_vf(
+    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint16_t src;
     asc_loadalign(src, input);
@@ -235,8 +235,7 @@ __simd_vf__ inline void store_first_vf(__ubuf__ uint16_t* output, __ubuf__ uint1
         for (uint16_t j = 0; j < valid_count; ++j) {
             const uint32_t index = i * one_repeat_size + j;
             asc_storealign_1st(output + DIRECT_BASE + index, src);
-            asc_storealign_1st(output + IMMEDIATE_BASE + index, src,
-                               static_cast<int32_t>(IMMEDIATE_OFFSET));
+            asc_storealign_1st(output + IMMEDIATE_BASE + index, src, static_cast<int32_t>(IMMEDIATE_OFFSET));
             offset = asc_update_addr_reg_b16(ADDR_STRIDE);
             asc_storealign_1st(output + ADDR_BASE, src, offset);
         }
@@ -271,7 +270,8 @@ int main()
 {
     std::vector<uint16_t> input(ELEMENT_COUNT);
     std::vector<uint16_t> output(ELEMENT_COUNT, SENTINEL);
-    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) input[i] = static_cast<uint16_t>(i + 1);
+    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i)
+        input[i] = static_cast<uint16_t>(i + 1);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint16_t* input_device = nullptr;
@@ -285,15 +285,14 @@ int main()
     aclrtMemcpy(output.data(), BUFFER_BYTES, output_device, BUFFER_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
     bool passed = true;
     for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) {
-        const bool written = (i >= DIRECT_BASE && i < DIRECT_BASE + REPEAT_TIMES) ||
-            (i >= IMMEDIATE_BASE + IMMEDIATE_OFFSET &&
-             i < IMMEDIATE_BASE + IMMEDIATE_OFFSET + REPEAT_TIMES) ||
-            (i >= ADDR_BASE && i < ADDR_BASE + REPEAT_TIMES * ADDR_STRIDE &&
-             (i - ADDR_BASE) % ADDR_STRIDE == 0);
+        const bool written =
+            (i >= DIRECT_BASE && i < DIRECT_BASE + REPEAT_TIMES) ||
+            (i >= IMMEDIATE_BASE + IMMEDIATE_OFFSET && i < IMMEDIATE_BASE + IMMEDIATE_OFFSET + REPEAT_TIMES) ||
+            (i >= ADDR_BASE && i < ADDR_BASE + REPEAT_TIMES * ADDR_STRIDE && (i - ADDR_BASE) % ADDR_STRIDE == 0);
         passed = passed && output[i] == (written ? input[0] : SENTINEL);
     }
-    std::cout << (passed ? "[Success] asc_storealign_1st completed."
-                         : "[Failed] asc_storealign_1st output mismatch.") << std::endl;
+    std::cout << (passed ? "[Success] asc_storealign_1st completed." : "[Failed] asc_storealign_1st output mismatch.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

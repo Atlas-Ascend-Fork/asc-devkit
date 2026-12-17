@@ -103,7 +103,7 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
  * 每轮手动维护剩余元素数，前两轮使用`PAT_ALL`，最后一轮使用`PAT_VL3`处理3个尾部元素；
  * 尾块通过掩码限制有效处理范围。
  * pat_mode仅支持表1列出的模式，其他尾块长度需要选择适合的模式或采用其他处理方式。
-*/
+ */
 #include <cstdint>
 #include <iostream>
 #include <vector>
@@ -120,8 +120,8 @@ constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / E
 constexpr uint32_t BUFFER_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(half);
 
-__simd_vf__ inline void add_vf(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1,
-                                uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void add_vf(
+    __ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_half src0_reg, src1_reg, dst_reg;
     uint32_t remaining = TOTAL_LENGTH;
@@ -129,8 +129,7 @@ __simd_vf__ inline void add_vf(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__
         const uint32_t offset = i * one_repeat_size;
         // half为16位数据，使用b16；其他数据类型应根据元素位宽选择b8或b32。
         // 本例尾块固定为3个元素，因此选择PAT_VL3；接口不会自动更新remaining。
-        vector_bool mask = remaining >= one_repeat_size ? asc_create_mask_b16(PAT_ALL)
-                                                        : asc_create_mask_b16(PAT_VL3);
+        vector_bool mask = remaining >= one_repeat_size ? asc_create_mask_b16(PAT_ALL) : asc_create_mask_b16(PAT_VL3);
         asc_loadalign(src0_reg, src0 + offset);
         asc_loadalign(src1_reg, src1 + offset);
         asc_add(dst_reg, src0_reg, src1_reg, mask);
@@ -177,7 +176,8 @@ int main()
         expected[i] = half(lhs + rhs);
     }
 
-    if (aclInit(nullptr) != ACL_SUCCESS) return 1;
+    if (aclInit(nullptr) != ACL_SUCCESS)
+        return 1;
     if (aclrtSetDevice(0) != ACL_SUCCESS) {
         aclFinalize();
         return 1;
@@ -203,10 +203,14 @@ int main()
             passed = false;
         }
     }
-    std::cout << (passed ? "[Success] asc_create_mask_b16 passed." : "[Failed] asc_create_mask_b16 failed.") << std::endl;
-    if (src0_device != nullptr) aclrtFree(src0_device);
-    if (src1_device != nullptr) aclrtFree(src1_device);
-    if (dst_device != nullptr) aclrtFree(dst_device);
+    std::cout << (passed ? "[Success] asc_create_mask_b16 passed." : "[Failed] asc_create_mask_b16 failed.")
+              << std::endl;
+    if (src0_device != nullptr)
+        aclrtFree(src0_device);
+    if (src1_device != nullptr)
+        aclrtFree(src1_device);
+    if (dst_device != nullptr)
+        aclrtFree(dst_device);
     aclrtResetDevice(0);
     aclFinalize();
     return passed ? 0 : 1;

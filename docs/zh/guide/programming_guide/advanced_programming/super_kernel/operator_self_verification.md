@@ -42,9 +42,7 @@ if __name__ == "__main__":
 
         def forward(self, gating_input, smooth_scales):
             moe_gating_res = torch_npu.npu_moe_gating_top_k_softmax(gating_input, None, self.top_k)
-            dynamic_quant_res = torch_npu.npu_dynamic_quant(
-                moe_gating_res[0], smooth_scales=smooth_scales
-            )
+            dynamic_quant_res = torch_npu.npu_dynamic_quant(moe_gating_res[0], smooth_scales=smooth_scales)
             return dynamic_quant_res, moe_gating_res
 
     class ModelSuperKernel(torch.nn.Module):
@@ -57,9 +55,7 @@ if __name__ == "__main__":
             torch.npu.super_kernel_scope_begin("sp1")
             moe_gating_res = torch_npu.npu_moe_gating_top_k_softmax(gating_input, None, self.top_k)
             torch.npu.super_kernel_scope_end("sp1")
-            dynamic_quant_res = torch_npu.npu_dynamic_quant(
-                moe_gating_res[0], smooth_scales=smooth_scales
-            )
+            dynamic_quant_res = torch_npu.npu_dynamic_quant(moe_gating_res[0], smooth_scales=smooth_scales)
             return dynamic_quant_res, moe_gating_res
 
     gating_input = torch.randn((token_num, expert_num), dtype=torch.bfloat16)
@@ -134,9 +130,7 @@ if __name__ == "__main__":
 
         def forward(self, gating_input, smooth_scales):
             moe_gating_res = torch_npu.npu_moe_gating_top_k_softmax(gating_input, None, self.top_k)
-            dynamic_quant_res = torch_npu.npu_dynamic_quant(
-                moe_gating_res[0], smooth_scales=smooth_scales
-            )
+            dynamic_quant_res = torch_npu.npu_dynamic_quant(moe_gating_res[0], smooth_scales=smooth_scales)
             return dynamic_quant_res, moe_gating_res
 
     class ModelSuperKernel(torch.nn.Module):
@@ -148,9 +142,7 @@ if __name__ == "__main__":
             # 仅将npu_moe_gating_top_k_softmax融合为SuperKernel，标记为sp1
             with torchair.scope.super_kernel("sp1", ""):
                 moe_gating_res = torch_npu.npu_moe_gating_top_k_softmax(gating_input, None, self.top_k)
-            dynamic_quant_res = torch_npu.npu_dynamic_quant(
-                moe_gating_res[0], smooth_scales=smooth_scales
-            )
+            dynamic_quant_res = torch_npu.npu_dynamic_quant(moe_gating_res[0], smooth_scales=smooth_scales)
             return dynamic_quant_res, moe_gating_res
 
     token_num = 864

@@ -26,22 +26,25 @@ GELU算子采用RegBase编程方式实现——通过[asc_vf_call](../../../../.
 __simd_vf__ inline static void GeluVfMethod2(
     __ubuf__ float* xAddr, __ubuf__ float* yAddr, uint32_t count, uint32_t loopNum)
 {
-    constexpr uint32_t oneRepeatSize = AscendC::GetVecLen() / sizeof(float);  // GetVecLen()返回一个repeat的字节长度（VL=256B），除以数据类型字节数得到每个repeat处理的元素数（float类型下为64个元素）
+    constexpr uint32_t oneRepeatSize =
+        AscendC::GetVecLen() /
+        sizeof(
+            float); // GetVecLen()返回一个repeat的字节长度（VL=256B），除以数据类型字节数得到每个repeat处理的元素数（float类型下为64个元素）
     AscendC::Reg::MaskReg mask;
     AscendC::Reg::RegTensor<float> xReg;
     AscendC::Reg::RegTensor<float> yReg;
     AscendC::Reg::RegTensor<float> tmpReg;
     for (uint32_t i = 0; i < loopNum; ++i) {
         mask = AscendC::Reg::UpdateMask<float>(count);
-        AscendC::Reg::LoadAlign(xReg, xAddr + i * oneRepeatSize);   // UB → 寄存器
-        AscendC::Reg::Mul(yReg, xReg, xReg, mask);                  // x²
-        AscendC::Reg::Mul(yReg, yReg, xReg, mask);                  // x³
-        AscendC::Reg::Muls(yReg, yReg, COEFF_CUBIC, mask);          // -0.0713548163 * x³
-        AscendC::Reg::Muls(tmpReg, xReg, COEFF_LINEAR, mask);       // -1.595769 * x
-        AscendC::Reg::Add(yReg, tmpReg, yReg, mask);                // -1.595769x - 0.0713548163x³
-        AscendC::Reg::Exp(yReg, yReg, mask);                        // exp(...)
-        AscendC::Reg::Adds(yReg, yReg, 1.0f, mask);                 // 1 + exp(...)
-        AscendC::Reg::Div(yReg, xReg, yReg, mask);                  // x / (1 + exp(...))
+        AscendC::Reg::LoadAlign(xReg, xAddr + i * oneRepeatSize);        // UB → 寄存器
+        AscendC::Reg::Mul(yReg, xReg, xReg, mask);                       // x²
+        AscendC::Reg::Mul(yReg, yReg, xReg, mask);                       // x³
+        AscendC::Reg::Muls(yReg, yReg, COEFF_CUBIC, mask);               // -0.0713548163 * x³
+        AscendC::Reg::Muls(tmpReg, xReg, COEFF_LINEAR, mask);            // -1.595769 * x
+        AscendC::Reg::Add(yReg, tmpReg, yReg, mask);                     // -1.595769x - 0.0713548163x³
+        AscendC::Reg::Exp(yReg, yReg, mask);                             // exp(...)
+        AscendC::Reg::Adds(yReg, yReg, 1.0f, mask);                      // 1 + exp(...)
+        AscendC::Reg::Div(yReg, xReg, yReg, mask);                       // x / (1 + exp(...))
         AscendC::Reg::StoreAlign(yAddr + i * oneRepeatSize, yReg, mask); // 寄存器 → UB
     }
 }

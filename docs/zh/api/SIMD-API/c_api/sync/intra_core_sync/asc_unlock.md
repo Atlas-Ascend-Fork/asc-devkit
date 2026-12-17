@@ -59,8 +59,11 @@ version_changes:
 ## 函数原型
 
 ```c
-__aicore__ inline void asc_unlock(pipe_t pipe, uint8_t mutex_id)
-__aicore__ inline void asc_unlock(pipe_t pipe, uint8_t mutex_id, const asc_mutex_execute_mode mode)
+__aicore__ inline void asc_unlock(pipe_t pipe,
+                                  uint8_t mutex_id)
+__aicore__ inline void asc_unlock(pipe_t pipe,
+                                  uint8_t mutex_id,
+                                  const asc_mutex_execute_mode mode)
 ```
 
 ## 参数说明
@@ -145,9 +148,9 @@ PIPE_S
         CopyInY(y, yGm, len, mutexId);
 
         /*
-        * // 必须在CopyInY与CopyInX之间插入asc_sync_pipe，保证前一次搬入完成后才执行下一次搬入。
-        * asc_sync_pipe(PIPE_MTE2);
-        */
+         * // 必须在CopyInY与CopyInX之间插入asc_sync_pipe，保证前一次搬入完成后才执行下一次搬入。
+         * asc_sync_pipe(PIPE_MTE2);
+         */
 
         CopyInX(x, xGm, len, mutexId);
         asc_lock(PIPE_V, mutexId);

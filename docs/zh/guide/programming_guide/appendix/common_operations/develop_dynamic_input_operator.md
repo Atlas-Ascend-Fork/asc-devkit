@@ -11,26 +11,29 @@
       ptrOffset传入为ListTensorDesc首地址和数据指针首地址dataPtr之间的偏移量，tensorDesc中保存两个输入的tensor描述信息， dataPtr传入为保存输入数据的地址指针。
 
       ```cpp
-          constexpr uint32_t SHAPE_DIM = 2;
-          struct TensorDesc {
-              uint32_t dim{SHAPE_DIM};
-              uint32_t index;
-              uint64_t shape[SHAPE_DIM] = {8, 2048};
-          };
-        
-          TensorDesc xDesc;
-          xDesc.index = 0;
-          TensorDesc yDesc;
-          yDesc.index = 1;
-        
-          constexpr uint32_t TENSOR_DESC_NUM = 2;
-          struct ListTensorDesc {
-              uint64_t ptrOffset;
-              TensorDesc tensorDesc[TENSOR_DESC_NUM];
-              uintptr_t dataPtr[TENSOR_DESC_NUM];
-          } inputDesc;
+      constexpr uint32_t SHAPE_DIM = 2;
+      struct TensorDesc {
+          uint32_t dim{SHAPE_DIM};
+          uint32_t index;
+          uint64_t shape[SHAPE_DIM] = {8, 2048};
+      };
 
-          inputDesc = {(1 + (1 + SHAPE_DIM) * TENSOR_DESC_NUM) * sizeof(uint64_t), {xDesc, yDesc}, {(uintptr_t)xDevice, (uintptr_t)yDevice}};
+      TensorDesc xDesc;
+      xDesc.index = 0;
+      TensorDesc yDesc;
+      yDesc.index = 1;
+
+      constexpr uint32_t TENSOR_DESC_NUM = 2;
+      struct ListTensorDesc {
+          uint64_t ptrOffset;
+          TensorDesc tensorDesc[TENSOR_DESC_NUM];
+          uintptr_t dataPtr[TENSOR_DESC_NUM];
+      } inputDesc;
+
+      inputDesc = {
+          (1 + (1 + SHAPE_DIM) * TENSOR_DESC_NUM) * sizeof(uint64_t),
+          {xDesc, yDesc},
+          {(uintptr_t)xDevice, (uintptr_t)yDevice}};
       ```
 
   - 核函数（Kernel）侧调用时，直接传入ListTensorDesc表达的输入信息。示例如下：
@@ -90,15 +93,15 @@
 
       ```cpp
       namespace ge {
-      static graphStatus InferShape(gert::InferShapeContext *context)
+      static graphStatus InferShape(gert::InferShapeContext* context)
       {
-          const gert::Shape *x1_shape = context->GetDynamicInputShape(0, 0);
-          gert::Shape *y_shape = context->GetOutputShape(0);
+          const gert::Shape* x1_shape = context->GetDynamicInputShape(0, 0);
+          gert::Shape* y_shape = context->GetOutputShape(0);
           *y_shape = *x1_shape;
           return GRAPH_SUCCESS;
       }
-        
-      static graphStatus InferDataType(gert::InferDataTypeContext *context)
+
+      static graphStatus InferDataType(gert::InferDataTypeContext* context)
       {
           const auto inputDataType = context->GetDynamicInputDataType(0, 0);
           context->SetOutputDataType(0, inputDataType);

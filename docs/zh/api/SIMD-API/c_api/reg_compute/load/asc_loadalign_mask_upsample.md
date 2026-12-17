@@ -106,7 +106,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t MASK_OUTPUT_WORD_COUNT = 11;
 constexpr uint32_t MASK_DATA_WORDS_PER_REPEAT = 4;
 constexpr uint32_t MASK_STORAGE_WORDS_PER_REPEAT = 8;
@@ -127,8 +126,8 @@ __simd_vf__ inline void asc_loadalign_mask_upsample_vf(
 {
     uint32_t remaining = MASK_OUTPUT_WORD_COUNT;
     for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t valid_count = remaining > MASK_OUTPUT_WORDS_PER_REPEAT ?
-            MASK_OUTPUT_WORDS_PER_REPEAT : remaining;
+        const uint32_t valid_count =
+            remaining > MASK_OUTPUT_WORDS_PER_REPEAT ? MASK_OUTPUT_WORDS_PER_REPEAT : remaining;
         const uint32_t input_offset = i * MASK_STORAGE_WORDS_PER_REPEAT;
         const uint32_t output_offset = i * MASK_OUTPUT_WORDS_PER_REPEAT;
         vector_bool mask = asc_loadalign_mask_upsample(mask_input + input_offset);
@@ -137,8 +136,7 @@ __simd_vf__ inline void asc_loadalign_mask_upsample_vf(
     }
 }
 
-__global__ __vector__ void asc_loadalign_mask_upsample_kernel(
-    __gm__ uint32_t* output, __gm__ uint32_t* mask_input)
+__global__ __vector__ void asc_loadalign_mask_upsample_kernel(__gm__ uint32_t* output, __gm__ uint32_t* mask_input)
 {
     asc_init();
     __ubuf__ uint32_t output_local[MASK_OUTPUT_STORAGE_WORD_COUNT];
@@ -178,17 +176,17 @@ int main()
     uint32_t* mask_device = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&output_device), TOTAL_MASK_OUTPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&mask_device), TOTAL_MASK_STORAGE_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(mask_device, TOTAL_MASK_STORAGE_BYTES, mask_input.data(), TOTAL_MASK_STORAGE_BYTES,
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        mask_device, TOTAL_MASK_STORAGE_BYTES, mask_input.data(), TOTAL_MASK_STORAGE_BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
     asc_loadalign_mask_upsample_kernel<<<1, 0>>>(output_device, mask_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), TOTAL_MASK_OUTPUT_BYTES, output_device, TOTAL_MASK_OUTPUT_BYTES,
-        ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        output.data(), TOTAL_MASK_OUTPUT_BYTES, output_device, TOTAL_MASK_OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     bool passed = true;
-    for (uint32_t i = 0; i < MASK_OUTPUT_WORD_COUNT; ++i) passed = passed && output[i] == golden[i];
-    std::cout << (passed ? "[Success]" : "[Failed]")
-              << " asc_loadalign_mask_upsample example." << std::endl;
+    for (uint32_t i = 0; i < MASK_OUTPUT_WORD_COUNT; ++i)
+        passed = passed && output[i] == golden[i];
+    std::cout << (passed ? "[Success]" : "[Failed]") << " asc_loadalign_mask_upsample example." << std::endl;
     aclrtFree(output_device);
     aclrtFree(mask_device);
     aclrtResetDevice(0);

@@ -36,9 +36,9 @@ struct AddCustomTilingData {
 ```cpp
 constexpr uint32_t BLOCK_SIZE = 32;
 constexpr uint32_t BUFFER_NUM = 1; // 本例串行复用UB
-...   // 读入数据
-uint32_t totalLength = (xLen > yLen)? xLen : yLen;
-uint32_t shorterAxisLen = (xLen < yLen)? xLen : yLen;
+... // 读入数据
+uint32_t totalLength = (xLen > yLen) ? xLen : yLen;
+uint32_t shorterAxisLen = (xLen < yLen) ? xLen : yLen;
 ```
 
 使用shorterAxisLen进行分核计算，并使用分核后的长度与coef相乘作为totalLength的分核长度。
@@ -48,7 +48,7 @@ constexpr uint32_t BLOCK_SIZE = 32;
 uint32_t alignCoef = (tiling->axis == 0U) ? shorterAxisLen : totalLength / shorterAxisLen;
 uint32_t divDimCoef = (tiling->axis == 0U) ? totalLength / shorterAxisLen : shorterAxisLen;
 if (divDimCoef % blockDim == 0U) {
-    uint32_t blockLength = divDimCoef / blockDim * alignCoef;    
+    uint32_t blockLength = divDimCoef / blockDim * alignCoef;
     ...
 } else {
     uint32_t formerNum = (divDimCoef / BUFFER_NUM) % blockDim;
@@ -64,9 +64,9 @@ if (divDimCoef % blockDim == 0U) {
 
 ```cpp
 uint32_t ubBlockAligned =
-        (MAX_AVAILABLE_UB_BLOCK_NUM * alignNum / (alignCoef * BUFFER_NUM) * (alignCoef * BUFFER_NUM) == 0U) ?
-            0U :
-            MAX_AVAILABLE_UB_BLOCK_NUM * alignNum / (alignCoef * BUFFER_NUM) * (alignCoef * BUFFER_NUM);
+    (MAX_AVAILABLE_UB_BLOCK_NUM * alignNum / (alignCoef * BUFFER_NUM) * (alignCoef * BUFFER_NUM) == 0U) ?
+        0U :
+        MAX_AVAILABLE_UB_BLOCK_NUM * alignNum / (alignCoef * BUFFER_NUM) * (alignCoef * BUFFER_NUM);
 // Host保证length > 0，且一整行能放入UB；ubBlockAligned为0时需重新切分。
 ...
 tileNum = length / ubBlockAligned;
@@ -95,9 +95,9 @@ if (length % ubBlockAligned == 0U || tileNum == 0U) {
 初始化函数代码如下：
 
 ```cpp
-__aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y,
-    __gm__ uint8_t* z, AddCustomTilingData tiling,
-    __ubuf__ T* xBuffer, __ubuf__ T* yBuffer, __ubuf__ T* zBuffer, __ubuf__ T* broadcastBuffer)
+__aicore__ inline void Init(
+    __gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, AddCustomTilingData tiling, __ubuf__ T* xBuffer,
+    __ubuf__ T* yBuffer, __ubuf__ T* zBuffer, __ubuf__ T* broadcastBuffer)
 {
     xLocal = xBuffer;
     yLocal = yBuffer;
@@ -121,8 +121,7 @@ __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y,
         this->tileNum = tiling.tailTileNum;
         this->tileLength = tiling.tailTileLength / BUFFER_NUM;
         this->lastTileLength = tiling.tailLastTileLength;
-        offset = tiling.formerLength * tiling.formerNum +
-            tiling.tailLength * (block_idx - tiling.formerNum);
+        offset = tiling.formerLength * tiling.formerNum + tiling.tailLength * (block_idx - tiling.formerNum);
     }
     xGm = longerInputPtr + offset;
     yGm = shorterInputPtr + offset / this->coef;
@@ -152,8 +151,7 @@ __aicore__ inline void CopyOut(int32_t progress)
 {
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
-    asc_copy_ub2gm_align(zGm + progress * this->tileLength,
-        zLocal, currentLength * sizeof(T));
+    asc_copy_ub2gm_align(zGm + progress * this->tileLength, zLocal, currentLength * sizeof(T));
     asc_sync(); // 下一块复用同一组UB前等待搬出完成
 }
 ```
@@ -177,7 +175,9 @@ __aicore__ inline void Compute(int32_t progress)
 ```cpp
 __aicore__ inline void Process()
 {
-    if (tileNum == 0) { return; }
+    if (tileNum == 0) {
+        return;
+    }
     for (uint32_t progress = 0; progress + 1 < tileNum; ++progress) {
         currentLength = tileLength;
         CopyIn(progress);

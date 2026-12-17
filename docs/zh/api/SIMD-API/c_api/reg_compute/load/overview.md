@@ -35,8 +35,8 @@ Reg数据搬入接口用于将Unified Buffer（UB）中的数据搬入矢量数�
 调用`asc_loadalign`的连续对齐搬入形式。源地址通过`src + i * one_repeat_size`计算，`one_repeat_size`为128个`half`元素。
 
 ```cpp
-__simd_vf__ inline void load_align_continuous_vf(__ubuf__ half* dst, __ubuf__ half* src,
-                                                 uint16_t one_repeat_size, uint16_t repeat_times)
+__simd_vf__ inline void load_align_continuous_vf(
+    __ubuf__ half* dst, __ubuf__ half* src, uint16_t one_repeat_size, uint16_t repeat_times)
 {
     vector_half data_reg;
     vector_bool mask = asc_create_mask_b16(PAT_ALL);
@@ -52,8 +52,8 @@ __simd_vf__ inline void load_align_continuous_vf(__ubuf__ half* dst, __ubuf__ ha
 调用`asc_loadalign`的立即数偏移搬入模式。`offset`相对`src`基地址，单位为元素；本示例通过`i * one_repeat_size`计算每次搬入的偏移。
 
 ```cpp
-__simd_vf__ inline void load_align_immediate_offset_vf(__ubuf__ half* dst, __ubuf__ half* src,
-                                                       uint16_t one_repeat_size, uint16_t repeat_times)
+__simd_vf__ inline void load_align_immediate_offset_vf(
+    __ubuf__ half* dst, __ubuf__ half* src, uint16_t one_repeat_size, uint16_t repeat_times)
 {
     vector_half data_reg;
     vector_bool mask = asc_create_mask_b16(PAT_ALL);
@@ -69,8 +69,8 @@ __simd_vf__ inline void load_align_immediate_offset_vf(__ubuf__ half* dst, __ubu
 调用`asc_loadalign`的地址寄存器偏移搬入模式。`addr_reg`须在最内层循环中赋值并使用，b16模式下偏移单位为元素。
 
 ```cpp
-__simd_vf__ inline void load_align_addr_reg_offset_vf(__ubuf__ half* dst, __ubuf__ half* src,
-                                                      uint16_t one_repeat_size, uint16_t repeat_times)
+__simd_vf__ inline void load_align_addr_reg_offset_vf(
+    __ubuf__ half* dst, __ubuf__ half* src, uint16_t one_repeat_size, uint16_t repeat_times)
 {
     vector_half data_reg;
     vector_bool mask = asc_create_mask_b16(PAT_ALL);
@@ -88,8 +88,8 @@ __simd_vf__ inline void load_align_addr_reg_offset_vf(__ubuf__ half* dst, __ubuf
 调用`asc_loadalign_postupdate`的立即数偏移搬入模式。源地址以引用方式传入，接口在每次搬入后将其向后更新`one_repeat_size`个元素。
 
 ```cpp
-__simd_vf__ inline void load_align_post_update_vf(__ubuf__ half* dst, __ubuf__ half* src,
-                                                  uint16_t one_repeat_size, uint16_t repeat_times)
+__simd_vf__ inline void load_align_post_update_vf(
+    __ubuf__ half* dst, __ubuf__ half* src, uint16_t one_repeat_size, uint16_t repeat_times)
 {
     vector_half data_reg;
     vector_bool mask = asc_create_mask_b16(PAT_ALL);
@@ -162,8 +162,8 @@ __simd_vf__ inline void load_align_post_update_vf(__ubuf__ half* dst, __ubuf__ h
 ![连续非对齐搬入搬出示例](../../../../figures/capi_loadunalign_storeunalign.png "连续非对齐搬入搬出示例")
 
 ```c
-__simd_vf__ inline void load_store_unalign_vf(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* src,
-                                              uint32_t count, uint16_t repeat_times)
+__simd_vf__ inline void load_store_unalign_vf(
+    __ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t count, uint16_t repeat_times)
 {
     vector_load_unalign ureg0;
     vector_store_unalign ureg1;

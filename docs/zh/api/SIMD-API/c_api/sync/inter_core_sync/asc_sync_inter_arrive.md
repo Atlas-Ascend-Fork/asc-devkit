@@ -205,8 +205,8 @@ int main()
         const float expected = static_cast<float>(i / ELEMENTS_PER_AIV + 1);
         passed = passed && (output[i] == expected);
     }
-    std::cout << (passed ? "[Success] asc_sync_inter_arrive passed."
-                          : "[Failed] asc_sync_inter_arrive failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_sync_inter_arrive passed." : "[Failed] asc_sync_inter_arrive failed.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(contributions_device);
     aclrtFree(output_device);

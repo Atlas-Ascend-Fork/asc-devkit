@@ -174,24 +174,28 @@ bisheng example.asc -o main --npu-arch=dav-3510 -lm && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 template <typename T>
 void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << static_cast<float>(values[i]);
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << static_cast<float>(values[i]);
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
 bool compare_data(const std::vector<float>& actual, const std::vector<float>& expected, double tolerance)
 {
-    if (actual.size() != expected.size()) return false;
+    if (actual.size() != expected.size())
+        return false;
     for (size_t i = 0; i < actual.size(); ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
@@ -207,9 +211,10 @@ constexpr uint32_t PADDED_HALF_COUNT = REPEAT_COUNT * 128;
 constexpr uint32_t DATA_BYTES = FLOAT_COUNT * sizeof(float);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = FLOAT_COUNT;
-__simd_vf__ inline void compute(__ubuf__ float* float_dst, __ubuf__ float* half_even_dst,
-    __ubuf__ float* half_odd_dst, __ubuf__ float* float_src0, __ubuf__ float* float_src1,
-    __ubuf__ half* half_src0, __ubuf__ half* half_src1, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void compute(
+    __ubuf__ float* float_dst, __ubuf__ float* half_even_dst, __ubuf__ float* half_odd_dst, __ubuf__ float* float_src0,
+    __ubuf__ float* float_src1, __ubuf__ half* half_src0, __ubuf__ half* half_src1, uint32_t one_repeat_size,
+    uint16_t repeat_time)
 {
     // 保留剩余有效元素数，供更新掩码处理尾块。
     uint32_t remaining_length = FLOAT_COUNT;
@@ -229,10 +234,8 @@ __simd_vf__ inline void compute(__ubuf__ float* float_dst, __ubuf__ float* half_
 
         vector_float float_result = asc_exp_sub(float_src0_reg, float_src1_reg, mask);
         vector_float half_even_result;
-        asc_exp_sub_half2float(half_even_result, half_src0_reg, half_src1_reg, mask_b16,
-            ASC_POSITION_EVEN);
-        vector_float half_odd_result = asc_exp_sub_half2float(half_src0_reg, half_src1_reg,
-            mask_b16, ASC_POSITION_ODD);
+        asc_exp_sub_half2float(half_even_result, half_src0_reg, half_src1_reg, mask_b16, ASC_POSITION_EVEN);
+        vector_float half_odd_result = asc_exp_sub_half2float(half_src0_reg, half_src1_reg, mask_b16, ASC_POSITION_ODD);
 
         asc_storealign(float_dst + offset, float_result, mask);
         asc_storealign(half_even_dst + offset, half_even_result, mask);
@@ -240,9 +243,9 @@ __simd_vf__ inline void compute(__ubuf__ float* float_dst, __ubuf__ float* half_
     }
 }
 
-__global__ __vector__ void asc_exp_sub_kernel(__gm__ float* float_dst, __gm__ float* half_even_dst,
-    __gm__ float* half_odd_dst, __gm__ float* float_src0, __gm__ float* float_src1,
-    __gm__ half* half_src0, __gm__ half* half_src1)
+__global__ __vector__ void asc_exp_sub_kernel(
+    __gm__ float* float_dst, __gm__ float* half_even_dst, __gm__ float* half_odd_dst, __gm__ float* float_src0,
+    __gm__ float* float_src1, __gm__ half* half_src0, __gm__ half* half_src1)
 {
     asc_init();
     __ubuf__ float float_dst_local[PADDED_FLOAT_COUNT];
@@ -262,8 +265,9 @@ __global__ __vector__ void asc_exp_sub_kernel(__gm__ float* float_dst, __gm__ fl
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(float));
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<compute>(float_dst_local, half_even_dst_local, half_odd_dst_local, float_src0_local,
-        float_src1_local, half_src0_local, half_src1_local, one_repeat_size, repeat_time);
+    asc_vf_call<compute>(
+        float_dst_local, half_even_dst_local, half_odd_dst_local, float_src0_local, float_src1_local, half_src0_local,
+        half_src1_local, one_repeat_size, repeat_time);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -297,10 +301,9 @@ int main()
         half_src1[i] = static_cast<half>(static_cast<float>((i + 2) % 8) * 0.125f);
     }
     for (uint32_t i = 0; i < FLOAT_COUNT; ++i) {
-        half_even_golden[i] = std::exp(static_cast<float>(half_src0[2 * i]) -
-                                       static_cast<float>(half_src1[2 * i]));
-        half_odd_golden[i] = std::exp(static_cast<float>(half_src0[2 * i + 1]) -
-                                      static_cast<float>(half_src1[2 * i + 1]));
+        half_even_golden[i] = std::exp(static_cast<float>(half_src0[2 * i]) - static_cast<float>(half_src1[2 * i]));
+        half_odd_golden[i] =
+            std::exp(static_cast<float>(half_src0[2 * i + 1]) - static_cast<float>(half_src1[2 * i + 1]));
     }
 
     aclInit(nullptr);
@@ -313,31 +316,39 @@ int main()
     half* half_src0_device = nullptr;
     half* half_src1_device = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&float_dst_device), FLOAT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&half_even_dst_device), FLOAT_COUNT * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&half_even_dst_device), FLOAT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&half_odd_dst_device), FLOAT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&float_src0_device), FLOAT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&float_src1_device), FLOAT_COUNT * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&half_src0_device), HALF_COUNT * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&half_src1_device), HALF_COUNT * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(float_src0_device, FLOAT_COUNT * sizeof(float), float_src0.data(), FLOAT_COUNT * sizeof(float),
+    aclrtMemcpy(
+        float_src0_device, FLOAT_COUNT * sizeof(float), float_src0.data(), FLOAT_COUNT * sizeof(float),
         ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(float_src1_device, FLOAT_COUNT * sizeof(float), float_src1.data(), FLOAT_COUNT * sizeof(float),
+    aclrtMemcpy(
+        float_src1_device, FLOAT_COUNT * sizeof(float), float_src1.data(), FLOAT_COUNT * sizeof(float),
         ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(half_src0_device, HALF_COUNT * sizeof(half), half_src0.data(), HALF_COUNT * sizeof(half),
+    aclrtMemcpy(
+        half_src0_device, HALF_COUNT * sizeof(half), half_src0.data(), HALF_COUNT * sizeof(half),
         ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(half_src1_device, HALF_COUNT * sizeof(half), half_src1.data(), HALF_COUNT * sizeof(half),
+    aclrtMemcpy(
+        half_src1_device, HALF_COUNT * sizeof(half), half_src1.data(), HALF_COUNT * sizeof(half),
         ACL_MEMCPY_HOST_TO_DEVICE);
 
-    asc_exp_sub_kernel<<<1, 0>>>(float_dst_device, half_even_dst_device, half_odd_dst_device,
-        float_src0_device, float_src1_device, half_src0_device, half_src1_device);
+    asc_exp_sub_kernel<<<1, 0>>>(
+        float_dst_device, half_even_dst_device, half_odd_dst_device, float_src0_device, float_src1_device,
+        half_src0_device, half_src1_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(float_output.data(), FLOAT_COUNT * sizeof(float), float_dst_device, FLOAT_COUNT * sizeof(float),
+    aclrtMemcpy(
+        float_output.data(), FLOAT_COUNT * sizeof(float), float_dst_device, FLOAT_COUNT * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(half_even_output.data(), FLOAT_COUNT * sizeof(float), half_even_dst_device,
-        FLOAT_COUNT * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(half_odd_output.data(), FLOAT_COUNT * sizeof(float), half_odd_dst_device,
-        FLOAT_COUNT * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        half_even_output.data(), FLOAT_COUNT * sizeof(float), half_even_dst_device, FLOAT_COUNT * sizeof(float),
+        ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        half_odd_output.data(), FLOAT_COUNT * sizeof(float), half_odd_dst_device, FLOAT_COUNT * sizeof(float),
+        ACL_MEMCPY_DEVICE_TO_HOST);
 
     print_data("Float src0", float_src0);
     print_data("Float src1", float_src1);

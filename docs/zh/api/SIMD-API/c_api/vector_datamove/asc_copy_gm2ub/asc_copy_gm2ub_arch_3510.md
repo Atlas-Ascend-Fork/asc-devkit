@@ -177,8 +177,10 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 {
     std::cout << name << ":";
     const uint32_t count = data.size() < 32 ? data.size() : 32;
-    for (uint32_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (uint32_t i = 0; i < count; ++i)
+        std::cout << ' ' << +data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 } // namespace
@@ -186,8 +188,10 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 int main()
 {
     std::vector<uint8_t> input(INPUT_BYTES), output(OUTPUT_BYTES, 0), golden(OUTPUT_BYTES, 0);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i + 1);
-    for (uint32_t i = 0; i < 256; ++i) golden[i] = input[i];
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i + 1);
+    for (uint32_t i = 0; i < 256; ++i)
+        golden[i] = input[i];
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t *input_device = nullptr, *output_device = nullptr;

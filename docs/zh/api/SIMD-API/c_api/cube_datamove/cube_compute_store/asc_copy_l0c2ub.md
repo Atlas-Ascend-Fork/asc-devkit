@@ -262,8 +262,7 @@ constexpr uint32_t ELEMENTS = M * N;
 constexpr uint32_t CUBE_M = 16;
 constexpr uint32_t CUBE_K = 32;
 
-__global__ __mix__(1, 2) void AscCopyL0c2ubKernel(__gm__ int8_t* a, __gm__ int8_t* b,
-    __gm__ int32_t* output)
+__global__ __mix__(1, 2) void AscCopyL0c2ubKernel(__gm__ int8_t* a, __gm__ int8_t* b, __gm__ int32_t* output)
 {
     asc_init();
     __cbuf__ int8_t a_l1[M * K], b_l1[N * K];
@@ -294,9 +293,9 @@ __global__ __mix__(1, 2) void AscCopyL0c2ubKernel(__gm__ int8_t* a, __gm__ int8_
 
         // 将L0C Buffer中的Nz结果转换为连续ND格式并搬出至AIV侧UB。
         asc_set_l0c_copy_nz_para(1, 0, ELEMENTS);
-        asc_copy_l0c2ub(output_ub, c_l0, N, M, N, M, 0, asc_dual_dst_mode::DUAL_DST_DISABLE,
-            asc_unit_flag_mode::DISABLE, asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE,
-            false, true, false, false);
+        asc_copy_l0c2ub(
+            output_ub, c_l0, N, M, N, M, 0, asc_dual_dst_mode::DUAL_DST_DISABLE, asc_unit_flag_mode::DISABLE,
+            asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
         asc_sync_block_arrive(PIPE_FIX, 0x8);
     }
     if ASC_IS_AIV {
@@ -305,8 +304,7 @@ __global__ __mix__(1, 2) void AscCopyL0c2ubKernel(__gm__ int8_t* a, __gm__ int8_
         }
         // 等待AI Core完成L0C到UB搬运，再由AIV0将结果搬出至GM。
         asc_sync_block_wait(PIPE_MTE3, 0x8);
-        asc_copy_ub2gm(output, output_ub, M, N * sizeof(int32_t),
-            N * sizeof(int32_t), N * sizeof(int32_t));
+        asc_copy_ub2gm(output, output_ub, M, N * sizeof(int32_t), N * sizeof(int32_t), N * sizeof(int32_t));
         asc_sync();
     }
 }
@@ -351,20 +349,20 @@ int main()
     int32_t* output_device = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&a_device), a.size(), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&b_device), b.size(), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), output.size() * sizeof(int32_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), output.size() * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMemcpy(a_device, a.size(), a.data(), a.size(), ACL_MEMCPY_HOST_TO_DEVICE);
     aclrtMemcpy(b_device, b.size(), b.data(), b.size(), ACL_MEMCPY_HOST_TO_DEVICE);
     AscCopyL0c2ubKernel<<<1, 0>>>(a_device, b_device, output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(int32_t), output_device,
-        output.size() * sizeof(int32_t), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(int32_t), output_device, output.size() * sizeof(int32_t),
+        ACL_MEMCPY_DEVICE_TO_HOST);
 
     PrintRow("Output row 0", output);
     PrintRow("Golden row 0", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_copy_l0c2ub result is correct."
-                         : "[Failed] asc_copy_l0c2ub result mismatch.") << std::endl;
+    std::cout << (passed ? "[Success] asc_copy_l0c2ub result is correct." : "[Failed] asc_copy_l0c2ub result mismatch.")
+              << std::endl;
 
     aclrtFree(a_device);
     aclrtFree(b_device);

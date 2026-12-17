@@ -154,10 +154,8 @@ constexpr uint32_t MATRIX_ELEMENTS = MATRIX_SIDE * MATRIX_SIDE;
 constexpr uint32_t TOTAL_ELEMENTS = 2 * 32 * 16 * 16;
 constexpr uint32_t OFFSET = 16 * 16 * 16;
 
-__global__ __vector__ void transto5hd_kernel(__gm__ uint16_t* matrix_out,
-                                             __gm__ uint16_t* matrix_in,
-                                             __gm__ uint16_t* layout_out,
-                                             __gm__ uint16_t* layout_in)
+__global__ __vector__ void transto5hd_kernel(
+    __gm__ uint16_t* matrix_out, __gm__ uint16_t* matrix_in, __gm__ uint16_t* layout_out, __gm__ uint16_t* layout_in)
 {
     asc_init();
     __ubuf__ uint16_t src[TOTAL_ELEMENTS];
@@ -235,23 +233,54 @@ int main()
 {
     std::vector<uint16_t> matrix_in(MATRIX_ELEMENTS), matrix_out(MATRIX_ELEMENTS);
     std::vector<uint16_t> layout_in(TOTAL_ELEMENTS), layout_out(TOTAL_ELEMENTS);
-    for (uint32_t i = 0; i < MATRIX_ELEMENTS; ++i) matrix_in[i] = i;
-    for (uint32_t i = 0; i < TOTAL_ELEMENTS; ++i) layout_in[i] = i;
+    for (uint32_t i = 0; i < MATRIX_ELEMENTS; ++i)
+        matrix_in[i] = i;
+    for (uint32_t i = 0; i < TOTAL_ELEMENTS; ++i)
+        layout_in[i] = i;
 
     check(aclInit(nullptr), "aclInit");
     check(aclrtSetDevice(0), "aclrtSetDevice");
     uint16_t *matrix_in_device = nullptr, *matrix_out_device = nullptr;
     uint16_t *layout_in_device = nullptr, *layout_out_device = nullptr;
-    check(aclrtMalloc(reinterpret_cast<void**>(&matrix_in_device), MATRIX_ELEMENTS * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST), "aclrtMalloc matrix_in");
-    check(aclrtMalloc(reinterpret_cast<void**>(&matrix_out_device), MATRIX_ELEMENTS * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST), "aclrtMalloc matrix_out");
-    check(aclrtMalloc(reinterpret_cast<void**>(&layout_in_device), TOTAL_ELEMENTS * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST), "aclrtMalloc layout_in");
-    check(aclrtMalloc(reinterpret_cast<void**>(&layout_out_device), TOTAL_ELEMENTS * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST), "aclrtMalloc layout_out");
-    check(aclrtMemcpy(matrix_in_device, MATRIX_ELEMENTS * sizeof(uint16_t), matrix_in.data(), MATRIX_ELEMENTS * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE), "copy matrix_in");
-    check(aclrtMemcpy(layout_in_device, TOTAL_ELEMENTS * sizeof(uint16_t), layout_in.data(), TOTAL_ELEMENTS * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE), "copy layout_in");
+    check(
+        aclrtMalloc(
+            reinterpret_cast<void**>(&matrix_in_device), MATRIX_ELEMENTS * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST),
+        "aclrtMalloc matrix_in");
+    check(
+        aclrtMalloc(
+            reinterpret_cast<void**>(&matrix_out_device), MATRIX_ELEMENTS * sizeof(uint16_t),
+            ACL_MEM_MALLOC_HUGE_FIRST),
+        "aclrtMalloc matrix_out");
+    check(
+        aclrtMalloc(
+            reinterpret_cast<void**>(&layout_in_device), TOTAL_ELEMENTS * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST),
+        "aclrtMalloc layout_in");
+    check(
+        aclrtMalloc(
+            reinterpret_cast<void**>(&layout_out_device), TOTAL_ELEMENTS * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST),
+        "aclrtMalloc layout_out");
+    check(
+        aclrtMemcpy(
+            matrix_in_device, MATRIX_ELEMENTS * sizeof(uint16_t), matrix_in.data(), MATRIX_ELEMENTS * sizeof(uint16_t),
+            ACL_MEMCPY_HOST_TO_DEVICE),
+        "copy matrix_in");
+    check(
+        aclrtMemcpy(
+            layout_in_device, TOTAL_ELEMENTS * sizeof(uint16_t), layout_in.data(), TOTAL_ELEMENTS * sizeof(uint16_t),
+            ACL_MEMCPY_HOST_TO_DEVICE),
+        "copy layout_in");
     transto5hd_kernel<<<1, 0>>>(matrix_out_device, matrix_in_device, layout_out_device, layout_in_device);
     check(aclrtSynchronizeDevice(), "aclrtSynchronizeDevice");
-    check(aclrtMemcpy(matrix_out.data(), MATRIX_ELEMENTS * sizeof(uint16_t), matrix_out_device, MATRIX_ELEMENTS * sizeof(uint16_t), ACL_MEMCPY_DEVICE_TO_HOST), "copy matrix_out");
-    check(aclrtMemcpy(layout_out.data(), TOTAL_ELEMENTS * sizeof(uint16_t), layout_out_device, TOTAL_ELEMENTS * sizeof(uint16_t), ACL_MEMCPY_DEVICE_TO_HOST), "copy layout_out");
+    check(
+        aclrtMemcpy(
+            matrix_out.data(), MATRIX_ELEMENTS * sizeof(uint16_t), matrix_out_device,
+            MATRIX_ELEMENTS * sizeof(uint16_t), ACL_MEMCPY_DEVICE_TO_HOST),
+        "copy matrix_out");
+    check(
+        aclrtMemcpy(
+            layout_out.data(), TOTAL_ELEMENTS * sizeof(uint16_t), layout_out_device, TOTAL_ELEMENTS * sizeof(uint16_t),
+            ACL_MEMCPY_DEVICE_TO_HOST),
+        "copy layout_out");
 
     bool matrix_passed = true;
     for (uint32_t row = 0; row < 16; ++row) {

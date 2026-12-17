@@ -128,8 +128,7 @@ constexpr uint32_t FMAP_ELEMENTS = H * W * CIN;
 constexpr uint32_t WEIGHT_ELEMENTS = COUT * K;
 constexpr uint32_t OUTPUT_ELEMENTS = COUT * M;
 
-__global__ __cube__ void asc_copy_l12l0b_3d_bside_kernel(
-    __gm__ half* fmap, __gm__ half* weight, __gm__ half* output)
+__global__ __cube__ void asc_copy_l12l0b_3d_bside_kernel(__gm__ half* fmap, __gm__ half* weight, __gm__ half* output)
 {
     asc_init();
     __cbuf__ half fmap_l1[FMAP_ELEMENTS];
@@ -139,9 +138,11 @@ __global__ __cube__ void asc_copy_l12l0b_3d_bside_kernel(
     __cc__ float output_l0[COUT * M_ALIGN];
 
     asc_set_gm2l1_nz_para(1, 1, H * W, 0);
-    asc_copy_gm2l1_nd2nz(fmap_l1, fmap, CIN * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, H * W, CIN, 0, false);
+    asc_copy_gm2l1_nd2nz(
+        fmap_l1, fmap, CIN * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, H * W, CIN, 0, false);
     asc_set_gm2l1_nz_para(1, 1, K_ALIGN, 0);
-    asc_copy_gm2l1_nd2nz(weight_l1, weight, K * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, COUT, K, 0, false);
+    asc_copy_gm2l1_nd2nz(
+        weight_l1, weight, K * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, COUT, K, 0, false);
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
@@ -159,8 +160,7 @@ __global__ __cube__ void asc_copy_l12l0b_3d_bside_kernel(
     asc_set_l12l0b_3d_padding(PAD_VALUE);
     asc_set_l13d_rpt_b(0, 1, asc_l13d_repeat_direction::M_DIRECTION, M_ALIGN / 16, 0);
     // 目的地址为L0B Buffer；f_matrix_ctrl=true，选择上面配置的B侧寄存器组。
-    asc_copy_l12l0b(
-        fmap_l0, fmap_l1, K_ALIGN, M, 0, 0, 1, 1, 1, 1, 1, 1, false, false, false, true, CIN);
+    asc_copy_l12l0b(fmap_l0, fmap_l1, K_ALIGN, M, 0, 0, 1, 1, 1, 1, 1, 1, false, false, false, true, CIN);
 
     asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
@@ -169,8 +169,8 @@ __global__ __cube__ void asc_copy_l12l0b_3d_bside_kernel(
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_set_l0c_copy_nz_para(1, 0, 0);
     asc_copy_l0c2gm(
-        output, output_l0, M, COUT, M, COUT, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-        asc_unit_flag_mode::DISABLE, QuantMode_t::F322F16, asc_relu_pre_mode::NONE, false, true, false, false);
+        output, output_l0, M, COUT, M, COUT, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        QuantMode_t::F322F16, asc_relu_pre_mode::NONE, false, true, false, false);
     asc_sync();
 }
 
@@ -182,35 +182,48 @@ int main()
     std::vector<half> fmap(FMAP_ELEMENTS, static_cast<half>(0));
     std::vector<half> weight(WEIGHT_ELEMENTS, static_cast<half>(0));
     std::vector<half> output(OUTPUT_ELEMENTS);
-    for (uint32_t i = 0; i < WEIGHT_ELEMENTS; ++i) weight[i] = static_cast<half>(1);
+    for (uint32_t i = 0; i < WEIGHT_ELEMENTS; ++i)
+        weight[i] = static_cast<half>(1);
 
     half *fmap_device = nullptr, *weight_device = nullptr, *output_device = nullptr;
     if (aclInit(nullptr) != ACL_SUCCESS || aclrtSetDevice(0) != ACL_SUCCESS ||
-        aclrtMalloc(reinterpret_cast<void**>(&fmap_device), fmap.size() * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
-        aclrtMalloc(reinterpret_cast<void**>(&weight_device), weight.size() * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
-        aclrtMalloc(reinterpret_cast<void**>(&output_device), output.size() * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS) {
+        aclrtMalloc(reinterpret_cast<void**>(&fmap_device), fmap.size() * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST) !=
+            ACL_SUCCESS ||
+        aclrtMalloc(
+            reinterpret_cast<void**>(&weight_device), weight.size() * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST) !=
+            ACL_SUCCESS ||
+        aclrtMalloc(
+            reinterpret_cast<void**>(&output_device), output.size() * sizeof(half), ACL_MEM_MALLOC_HUGE_FIRST) !=
+            ACL_SUCCESS) {
         return 1;
     }
-    aclrtMemcpy(fmap_device, fmap.size() * sizeof(half), fmap.data(), fmap.size() * sizeof(half), ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(weight_device, weight.size() * sizeof(half), weight.data(), weight.size() * sizeof(half), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        fmap_device, fmap.size() * sizeof(half), fmap.data(), fmap.size() * sizeof(half), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        weight_device, weight.size() * sizeof(half), weight.data(), weight.size() * sizeof(half),
+        ACL_MEMCPY_HOST_TO_DEVICE);
     asc_copy_l12l0b_3d_bside_kernel<<<1, 0>>>(fmap_device, weight_device, output_device);
     const bool runtime_ok = aclrtSynchronizeDevice() == ACL_SUCCESS &&
-        aclrtMemcpy(output.data(), output.size() * sizeof(half), output_device, output.size() * sizeof(half), ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;
+                            aclrtMemcpy(
+                                output.data(), output.size() * sizeof(half), output_device,
+                                output.size() * sizeof(half), ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;
     uint32_t match_count = 0;
     uint32_t unexpected_count = 0;
     constexpr float EXPECTED_OUTPUT = 12.0f * static_cast<float>(PAD_VALUE);
     for (uint32_t i = 0; i < OUTPUT_ELEMENTS; ++i) {
         const float value = static_cast<float>(output[i]);
-        if (std::fabs(value - EXPECTED_OUTPUT) <= 1e-3f) ++match_count;
+        if (std::fabs(value - EXPECTED_OUTPUT) <= 1e-3f)
+            ++match_count;
         else {
             ++unexpected_count;
-            if (unexpected_count <= 12) std::cout << "UNEXPECTED index=" << i << " value=" << value << std::endl;
+            if (unexpected_count <= 12)
+                std::cout << "UNEXPECTED index=" << i << " value=" << value << std::endl;
         }
     }
     const bool passed = runtime_ok && match_count == OUTPUT_ELEMENTS && unexpected_count == 0;
     std::cout << "RESULT status=" << (passed ? "PASS" : "FAIL") << " expected=" << EXPECTED_OUTPUT
-              << " match_count=" << match_count << '/' << OUTPUT_ELEMENTS
-              << " unexpected=" << unexpected_count << std::endl;
+              << " match_count=" << match_count << '/' << OUTPUT_ELEMENTS << " unexpected=" << unexpected_count
+              << std::endl;
     aclrtFree(output_device);
     aclrtFree(weight_device);
     aclrtFree(fmap_device);

@@ -53,8 +53,7 @@ L2 Cache的带宽相比GM的带宽有数倍的提升，因此当数据命中L2 C
 #include "c_api/asc_simd.h"
 __aicore__ inline void CopyInputC(__ubuf__ half* local, __gm__ half* input, bool disable)
 {
-    auto mode = disable ? asc_load_l2_cache_mode::NOTALLOC_KEEP :
-        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
+    auto mode = disable ? asc_load_l2_cache_mode::NOTALLOC_KEEP : asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
     asc_copy_gm2ub_align(local, input, 1, 2048, 0, 0, false, mode, 2048, 2048);
 }
 ```
@@ -92,9 +91,9 @@ Ascend C基于GlobalTensor提供了SetL2CacheHint接口，用户可以根据需�
 x、y、z对应GlobalTensor的CacheMode均设置为CACHE_MODE_NORMAL，需要经过L2 Cache，需要进入L2 Cache的总数据量为384MB。
 
 ```cpp
-xGm.SetGlobalBuffer((__gm__ half *)x + startM * totalN + startN, bufferSize);
-yGm.SetGlobalBuffer((__gm__ half *)y + startM * totalN + startN, bufferSize);
-zGm.SetGlobalBuffer((__gm__ half *)z + startM * totalN + startN, bufferSize);
+xGm.SetGlobalBuffer((__gm__ half*)x + startM * totalN + startN, bufferSize);
+yGm.SetGlobalBuffer((__gm__ half*)y + startM * totalN + startN, bufferSize);
+zGm.SetGlobalBuffer((__gm__ half*)z + startM * totalN + startN, bufferSize);
 ```
 
 【正例】
@@ -106,9 +105,9 @@ zGm.SetGlobalBuffer((__gm__ half *)z + startM * totalN + startN, bufferSize);
 z对应的GlobalTensor的CacheMode设置为CACHE_MODE_NORMAL；x和y对应的GlobalTensor的CacheMode设置为CACHE_MODE_DISABLE。只将z设置为需要经过L2 Cache。需要进入L2 Cache的总数据量为128MB。
 
 ```cpp
-xGm.SetGlobalBuffer((__gm__ half *)x + startM * totalN + startN, bufferSize);
-yGm.SetGlobalBuffer((__gm__ half *)y + startM * totalN + startN, bufferSize);
-zGm.SetGlobalBuffer((__gm__ half *)z + startM * totalN + startN, bufferSize);
+xGm.SetGlobalBuffer((__gm__ half*)x + startM * totalN + startN, bufferSize);
+yGm.SetGlobalBuffer((__gm__ half*)y + startM * totalN + startN, bufferSize);
+zGm.SetGlobalBuffer((__gm__ half*)z + startM * totalN + startN, bufferSize);
 // disable the L2 Cache mode of x and y
 xGm.SetL2CacheHint(AscendC::CacheMode::CACHE_MODE_DISABLE);
 yGm.SetL2CacheHint(AscendC::CacheMode::CACHE_MODE_DISABLE);

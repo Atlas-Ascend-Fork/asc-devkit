@@ -11,7 +11,7 @@ Ascend C的核心设计目标之一是实现跨代兼容。然而，每一代芯
 > - 对芯片规格进行硬编码，例如：
 >
 >   ```cpp
->   uint32_t MAX_UB_SIZE = 256 * 1024;  
+>   uint32_t MAX_UB_SIZE = 256 * 1024;
 >   ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, MAX_UB_SIZE);
 >   ...
 >   ```

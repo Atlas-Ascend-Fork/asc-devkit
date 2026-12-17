@@ -46,7 +46,9 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
             totalLength *= size;
         }
         // 用<<<>>>接口调用核函数（Kernel）完成指定的运算
-        add_custom<<<numBlocks, 0, aclStream>>>((uint8_t*)(x.mutable_data_ptr()), (uint8_t*)(y.mutable_data_ptr()), (uint8_t*)(z.mutable_data_ptr()), totalLength);
+        add_custom<<<numBlocks, 0, aclStream>>>(
+            (uint8_t*)(x.mutable_data_ptr()), (uint8_t*)(y.mutable_data_ptr()), (uint8_t*)(z.mutable_data_ptr()),
+            totalLength);
         // 将Device上的运算结果拷贝回Host并释放申请的资源
         return z;
     }
@@ -102,10 +104,10 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
     // Pybind和PyTorch调用所需的头文件
     #include <pybind11/pybind11.h>
     #include <torch/extension.h>
-    
+
     #include "torch_npu/csrc/core/npu/NPUStream.h"
     // 核函数（Kernel）侧实现需要的头文件
-    #include "kernel_operator.h" 
+    #include "kernel_operator.h"
     ...
     namespace ascendc_ops {
     at::Tensor ascendc_add(const at::Tensor& x, const at::Tensor& y)
@@ -120,7 +122,9 @@ Pybind适用于快速将C++函数暴露给Python，实现高效接口绑定。�
             totalLength *= size;
         }
         // 用<<<>>>接口调用核函数（Kernel）完成指定的运算
-        add_custom<<<numBlocks, 0, aclStream>>>((uint8_t*)(x.mutable_data_ptr()), (uint8_t*)(y.mutable_data_ptr()), (uint8_t*)(z.mutable_data_ptr()), totalLength);
+        add_custom<<<numBlocks, 0, aclStream>>>(
+            (uint8_t*)(x.mutable_data_ptr()), (uint8_t*)(y.mutable_data_ptr()), (uint8_t*)(z.mutable_data_ptr()),
+            totalLength);
         // 将Device上的运算结果拷贝回Host并释放申请的资源
         return z;
     }

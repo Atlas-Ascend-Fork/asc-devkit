@@ -63,9 +63,13 @@ version_changes:
 
 ```cpp
 // 递增
-{value, value + 1, value + 2, ... value + VL_T - 2, value + VL_T - 1}
+{
+    value, value + 1, value + 2, ... value + VL_T - 2, value + VL_T - 1
+}
 // 递减
-{value + VL_T - 1, value + VL_T - 2, value + VL_T - 3, ... value + 1, value}
+{
+    value + VL_T - 1, value + VL_T - 2, value + VL_T - 3, ... value + 1, value
+}
 ```
 
 以int16_t数据类型，起始值`value=10`为例：

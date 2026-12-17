@@ -67,9 +67,7 @@ SIMT VF函数用于实现线程级并行计算任务，处理不规则访问和�
 
 ```cpp
 __simt_vf__ __launch_bounds__(MAX_THREAD_COUNT) inline void function_name(
-    __gm__ type* gm_param,
-    __ubuf__ type* ubuf_param,
-    type scalar_param, ...);
+    __gm__ type* gm_param, __ubuf__ type* ubuf_param, type scalar_param, ...);
 ```
 
 SIMT VF函数定义中的关键修饰符说明如下：<a name="zh-cn_topic_0000002571578013_table7661145014492"></a>

@@ -33,14 +33,14 @@ Matmul计算中N方向非32字节对齐，输出C矩阵的N方向要求32字节�
 
     ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
-    matmul_tiling::MatmulApiTiling tiling(ascendcPlatform); 
-    tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16); 
-    tiling.SetBType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);  
+    matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
+    tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
+    tiling.SetBType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
     // 设置C矩阵，buffer位置为GM，数据格式为ND_ALIGN
     tiling.SetCType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND_ALIGN, matmul_tiling::DataType::DT_FLOAT);
     tiling.SetBiasType(AscendC::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT);
     ... // 其他实现内容
-    optiling::TCubeTiling tilingData;   
+    optiling::TCubeTiling tilingData;
     int ret = tiling.GetTiling(tilingData);
     ```
 
@@ -50,11 +50,11 @@ Matmul计算中N方向非32字节对齐，输出C矩阵的N方向要求32字节�
 
     ```cpp
     #include "lib/matmul_intf.h"
-    
-    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType; 
-    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType; 
+
+    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType;
+    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType;
     // 设置模板参数cType的数据格式为ND_ALIGN
-    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND_ALIGN, float> cType; 
-    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> biasType; 
-    AscendC::Matmul<aType, bType, cType, biasType> mm; 
+    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND_ALIGN, float> cType;
+    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> biasType;
+    AscendC::Matmul<aType, bType, cType, biasType> mm;
     ```

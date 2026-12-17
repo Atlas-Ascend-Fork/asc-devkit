@@ -106,8 +106,8 @@ constexpr uint32_t INDEX_COUNT = 4;
 constexpr uint32_t DATA_BYTES = DATA_SIZE * sizeof(uint8_t);
 constexpr uint32_t INDEX_BYTES = INDEX_COUNT * sizeof(uint32_t);
 
-__global__ __vector__ void AscDatacachePreloadKernel(__gm__ uint8_t* data, __gm__ uint32_t* indices,
-    __gm__ uint32_t* result, uint32_t count)
+__global__ __vector__ void AscDatacachePreloadKernel(
+    __gm__ uint8_t* data, __gm__ uint32_t* indices, __gm__ uint32_t* result, uint32_t count)
 {
     asc_init();
     if (count == 0) {
@@ -159,8 +159,8 @@ int main()
     const aclError ret = aclrtSynchronizeDevice();
     aclrtMemcpy(&result, sizeof(uint32_t), result_device, sizeof(uint32_t), ACL_MEMCPY_DEVICE_TO_HOST);
     const bool passed = ret == ACL_SUCCESS && result == GOLDEN;
-    std::cout << (passed ? "[Success] asc_datacache_preload passed."
-                         : "[Failed] asc_datacache_preload failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_datacache_preload passed." : "[Failed] asc_datacache_preload failed.")
+              << std::endl;
     aclrtFree(data_device);
     aclrtFree(indices_device);
     aclrtFree(result_device);

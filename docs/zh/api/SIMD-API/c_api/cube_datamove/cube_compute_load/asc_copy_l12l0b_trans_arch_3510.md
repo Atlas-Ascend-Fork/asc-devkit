@@ -143,22 +143,24 @@ __global__ __cube__ void CopyL12l0bTransKernel(__gm__ half* input)
     asc_copy_gm2l1(l1, input, 1, BYTES / 32, asc_channel_pad_mode::NONE, 0, 0);
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
-    asc_copy_l12l0b_trans(l0b, l1, static_cast<uint16_t>(0), static_cast<uint8_t>(N / 16),
-        static_cast<uint16_t>(K / 16), static_cast<uint16_t>(0), static_cast<uint16_t>(0),
-        static_cast<uint16_t>(0));
+    asc_copy_l12l0b_trans(
+        l0b, l1, static_cast<uint16_t>(0), static_cast<uint8_t>(N / 16), static_cast<uint16_t>(K / 16),
+        static_cast<uint16_t>(0), static_cast<uint16_t>(0), static_cast<uint16_t>(0));
     asc_sync_pipe(PIPE_MTE1);
 }
 
 int main()
 {
-    aclInit(nullptr); aclrtSetDevice(0);
+    aclInit(nullptr);
+    aclrtSetDevice(0);
     half* input = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&input), BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     CopyL12l0bTransKernel<<<1, 0>>>(input);
     const aclError ret = aclrtSynchronizeDevice();
-    std::printf("M=%u N=%u K=%u asc_copy_l12l0b_trans=%s\n", M, N, K,
-        ret == ACL_SUCCESS ? "PASS" : "FAIL");
-    aclrtFree(input); aclrtResetDevice(0); aclFinalize();
+    std::printf("M=%u N=%u K=%u asc_copy_l12l0b_trans=%s\n", M, N, K, ret == ACL_SUCCESS ? "PASS" : "FAIL");
+    aclrtFree(input);
+    aclrtResetDevice(0);
+    aclFinalize();
     return ret == ACL_SUCCESS ? 0 : 1;
 }
 ```

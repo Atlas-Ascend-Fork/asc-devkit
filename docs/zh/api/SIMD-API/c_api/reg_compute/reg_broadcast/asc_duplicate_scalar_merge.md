@@ -132,8 +132,7 @@ constexpr uint32_t DATA_BYTES = 133 * sizeof(float);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t ACTIVE_COUNT = 16;
@@ -195,7 +194,8 @@ int main()
         // 保留剩余有效元素数，供更新掩码处理尾块。
         const uint32_t remaining_length = remaining < ELEMENTS_PER_REGISTER ? remaining : ELEMENTS_PER_REGISTER;
         const uint32_t remaining_length_active = remaining_length < ACTIVE_COUNT ? remaining_length : ACTIVE_COUNT;
-        for (uint32_t i = 0; i < remaining_length_active; ++i) golden[offset + i] = FILL_VALUE;
+        for (uint32_t i = 0; i < remaining_length_active; ++i)
+            golden[offset + i] = FILL_VALUE;
     }
 
     aclInit(nullptr);
@@ -206,12 +206,14 @@ int main()
     asc_duplicate_scalar_merge_kernel<<<1, 0>>>(dst_device);
     aclrtSynchronizeDevice();
     output.resize(TOTAL_LENGTH);
-    aclrtMemcpy(output.data(), output.size() * sizeof(float), dst_device, output.size() * sizeof(float),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(float), dst_device, output.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_duplicate_scalar_merge passed."
-                        : "[Failed] asc_duplicate_scalar_merge failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_duplicate_scalar_merge passed." :
+                           "[Failed] asc_duplicate_scalar_merge failed.")
+              << std::endl;
     aclrtFree(dst_device);
     aclrtResetDevice(0);
     aclFinalize();

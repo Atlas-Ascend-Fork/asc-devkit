@@ -137,8 +137,10 @@ void print_data(const char* label, const std::vector<uint64_t>& data)
 {
     std::cout << label << ":";
     const size_t count = data.size() < 8 ? data.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -163,7 +165,10 @@ __global__ __vector__ void asc_init_kernel(__gm__ uint64_t* output, __gm__ uint6
 int main()
 {
     std::vector<uint64_t> input(ELEMENTS), output(ELEMENTS, 0);
-    for (uint32_t i = 0; i < ELEMENTS; ++i) { input[i] = i + 1; output[i] = 10; }
+    for (uint32_t i = 0; i < ELEMENTS; ++i) {
+        input[i] = i + 1;
+        output[i] = 10;
+    }
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint64_t *input_device = nullptr, *output_device = nullptr;

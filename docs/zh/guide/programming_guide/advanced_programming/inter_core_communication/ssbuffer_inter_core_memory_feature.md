@@ -167,7 +167,7 @@ SSBuffer读写指令的32B对齐约束不能简单由C/C++成员类型推导。�
 ```cpp
 __ssbuf__ uint8_t ssbuffer[3 * 1024]; // 不支持：不能用该声明分配SSBuffer数组。
 using SsbufByteArray = uint8_t[3 * 1024];
-__ssbuf__ SsbufByteArray* arrayPtr;   // 不支持：指向数组类型的指针带该限定符。
+__ssbuf__ SsbufByteArray* arrayPtr; // 不支持：指向数组类型的指针带该限定符。
 ```
 
 可以采用上文结构体成员数组的方式描述布局。也可以在默认Local Memory中保存SSBuffer指针数组，各指针分别指向约定的消息区域；这时指针数组本身不位于SSBuffer，区域偏移仍由开发者管理。优先让双方共用同一份结构体定义，避免分别计算布局造成不一致。
@@ -218,7 +218,9 @@ SSBuffer不具有GM通信所涉及的数据缓存，读取消息无需执行GM�
 以下代码片段以使用基础API实现AIV0向AIC传递32B消息为例，展示模式4下的写入、读取和ACK。该片段位于同一个`__mix__(1, 2)`核函数内，`output`指向本组独占的4个`uint64_t` GM输出元素；AIV1不参与这次模式4通信。消息在通知前被完整写入，不依赖初始内容。
 
 ```cpp
-struct alignas(32) SsbufferMessage { uint64_t value[4]; };
+struct alignas(32) SsbufferMessage {
+    uint64_t value[4];
+};
 // __ssbuf__表示SSBuffer地址空间；示例独占从基址开始的32B区域。
 auto message = reinterpret_cast<__ssbuf__ SsbufferMessage*>(AscendC::GetSsbufBaseAddr());
 if ASCEND_IS_AIV {

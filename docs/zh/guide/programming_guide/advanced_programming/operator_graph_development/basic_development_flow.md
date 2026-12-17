@@ -49,25 +49,24 @@
 
 ```cpp
 namespace ge {
-static graphStatus InferShape(gert::InferShapeContext *context)
+static graphStatus InferShape(gert::InferShapeContext* context)
 {
     ...
     return GRAPH_SUCCESS;
 }
 
-static graphStatus InferDataType(gert::InferDataTypeContext *context)
+static graphStatus InferDataType(gert::InferDataTypeContext* context)
 {
     ...
     return ge::GRAPH_SUCCESS;
 }
 
-static graphStatus InferSymbol(gert::InferSymbolContext *context)
+static graphStatus InferSymbol(gert::InferSymbolContext* context)
 {
     ...
     return ge::GRAPH_SUCCESS;
 }
 } // namespace ge
-
 
 namespace ops {
 class AddCustom : public OpDef {
@@ -91,8 +90,7 @@ public:
         this->SetInferShapeRange(ge::InferShapeRange);
         this->SetInferDataType(ge::InferDataType);
         this->SetInferSymbol(ge::InferSymbol);
-        this->AICore()
-            .SetTiling(optiling::TilingFunc);
+        this->AICore().SetTiling(optiling::TilingFunc);
         // 请替换为实际的昇腾AI处理器型号
         this->AICore().AddConfig("ascendxxx");
     }
@@ -152,29 +150,30 @@ this->Output("y1")
 以ReShape算子为例，InferShape的实现如下所示。根据第1个输入（shape输入）的值，Reshape算子将第0个输入（x输入）的shape做变换，并输出到其第0个输出（y输出）上。Reshape的InferShape实现为：
 
 ```cpp
-ge::graphStatus InferShapeForReshape(InferShapeContext *context) {
-const gert::Shape *x_shape = context->GetInputShape(0);        // 获取第0个输入的shape
-const gert::Tensor *shape_tensor = context->GetInputTensor(1); // 获取第1个输入的tensor
-gert::Shape *output_shape = context->GetOutputShape(0);
-if (x_shape == nullptr || shape_tensor == nullptr || output_shape == nullptr) {
-    // 防御式编程，不应该出现的场景，打印错误并返回失败
-    return ge::GRAPH_FAILED;
-}
+ge::graphStatus InferShapeForReshape(InferShapeContext* context)
+{
+    const gert::Shape* x_shape = context->GetInputShape(0);        // 获取第0个输入的shape
+    const gert::Tensor* shape_tensor = context->GetInputTensor(1); // 获取第1个输入的tensor
+    gert::Shape* output_shape = context->GetOutputShape(0);
+    if (x_shape == nullptr || shape_tensor == nullptr || output_shape == nullptr) {
+        // 防御式编程，不应该出现的场景，打印错误并返回失败
+        return ge::GRAPH_FAILED;
+    }
 
-auto reshape_size = static_cast<int32_t>(shape_tensor->GetShapeSize());
-if (reshape_size < 1) {
-    // 防御式编程，不应该出现的场景，打印错误并返回失败
-    return ge::GRAPH_FAILED;
-}
+    auto reshape_size = static_cast<int32_t>(shape_tensor->GetShapeSize());
+    if (reshape_size < 1) {
+        // 防御式编程，不应该出现的场景，打印错误并返回失败
+        return ge::GRAPH_FAILED;
+    }
 
-// 根据原型信息，Reshape的shape输入支持INT32与INT64两类，根据不同的类型进入对应的模板函数中做真正的shape变换操作
-if (shape_tensor->GetDataType() == ge::DT_INT32) {
-    int32_t *reshape_data = shape_tensor->GetData<int32_t>();
-    return ReshapeInferShapeImpl<int32_t>(reshape_data, *x_shape, *output_shape, reshape_size);
-} else {
-    int64_t *reshape_data = shape_tensor->GetData<int64_t>();
-    return ReshapeInferShapeImpl<int64_t>(reshape_data, *x_shape, *output_shape, reshape_size);
-}
+    // 根据原型信息，Reshape的shape输入支持INT32与INT64两类，根据不同的类型进入对应的模板函数中做真正的shape变换操作
+    if (shape_tensor->GetDataType() == ge::DT_INT32) {
+        int32_t* reshape_data = shape_tensor->GetData<int32_t>();
+        return ReshapeInferShapeImpl<int32_t>(reshape_data, *x_shape, *output_shape, reshape_size);
+    } else {
+        int64_t* reshape_data = shape_tensor->GetData<int64_t>();
+        return ReshapeInferShapeImpl<int64_t>(reshape_data, *x_shape, *output_shape, reshape_size);
+    }
 }
 ```
 
@@ -205,39 +204,40 @@ idx ==> [0, 0, 1, 2, 2, 2, 3, 4, 4]                        idx shape[9]
 这种场景下，开发者需要自行实现InferShapeRange函数，来推导输出Shape的范围。下面以unique算子为例子，介绍InferShapeRange函数的实现方法。
 
 ```cpp
-ge::graphStatus UniqueInferShapeRangeFunc(gert::InferShapeRangeContext *context) {
-  // 取输入的shape range
-  auto x_shape_range = context->GetInputShapeRange(0U);
-  OPS_CHECK_NULL_WITH_CONTEXT(context, x_shape_range);
-  OPS_CHECK_NULL_WITH_CONTEXT(context, x_shape_range->GetMax());
-  OPS_CHECK_NULL_WITH_CONTEXT(context, x_shape_range->GetMin());
+ge::graphStatus UniqueInferShapeRangeFunc(gert::InferShapeRangeContext* context)
+{
+    // 取输入的shape range
+    auto x_shape_range = context->GetInputShapeRange(0U);
+    OPS_CHECK_NULL_WITH_CONTEXT(context, x_shape_range);
+    OPS_CHECK_NULL_WITH_CONTEXT(context, x_shape_range->GetMax());
+    OPS_CHECK_NULL_WITH_CONTEXT(context, x_shape_range->GetMin());
 
-  // 开始计算y输出的shape range
-  auto y_shape_range = context->GetOutputShapeRange(0U);
-  OPS_CHECK_NULL_WITH_CONTEXT(context, y_shape_range);
-  y_shape_range->GetMax()->SetDimNum(1); // 一维向量，rank为1
-  y_shape_range->GetMin()->SetDimNum(1);
+    // 开始计算y输出的shape range
+    auto y_shape_range = context->GetOutputShapeRange(0U);
+    OPS_CHECK_NULL_WITH_CONTEXT(context, y_shape_range);
+    y_shape_range->GetMax()->SetDimNum(1); // 一维向量，rank为1
+    y_shape_range->GetMin()->SetDimNum(1);
 
-  auto x_max_shape = x_shape_range->GetMax();
-  auto x_shape_dimnum = x_max_shape->GetDim(0); // x为一维Tensor，其shape为[n]， x_shape_dimnum表示x输入的元素个数n
-  if (x_shape_dimnum == 1) {
-    // 若x输入只有1个元素，不存在去重，y的shape轴最小最大均为1. 因此range为[1~1]
-    y_shape_range->GetMax()->SetDim(0, 1);
-    y_shape_range->GetMin()->SetDim(0, 1);
-  } else {
-    // 若x输入有0个元素，或者大于1个元素，去重后，y的元素个数最小为x的min，最大为x的max
-    y_shape_range->GetMax()->SetDim(0, x_shape_dimnum);
-    y_shape_range->GetMin()->SetDim(0, x_shape_range->GetMin());
-  }
+    auto x_max_shape = x_shape_range->GetMax();
+    auto x_shape_dimnum = x_max_shape->GetDim(0); // x为一维Tensor，其shape为[n]， x_shape_dimnum表示x输入的元素个数n
+    if (x_shape_dimnum == 1) {
+        // 若x输入只有1个元素，不存在去重，y的shape轴最小最大均为1. 因此range为[1~1]
+        y_shape_range->GetMax()->SetDim(0, 1);
+        y_shape_range->GetMin()->SetDim(0, 1);
+    } else {
+        // 若x输入有0个元素，或者大于1个元素，去重后，y的元素个数最小为x的min，最大为x的max
+        y_shape_range->GetMax()->SetDim(0, x_shape_dimnum);
+        y_shape_range->GetMin()->SetDim(0, x_shape_range->GetMin());
+    }
 
-  // 开始计算输出idx的shape range
-  // 输出idx表示x元素在y中的索引，其元素个数与x相等，因此shape range与x一致
-  auto idx_shape_range = context->GetOutputShapeRange(1U);
-  OPS_CHECK_NULL_WITH_CONTEXT(context, idx_shape_range);
-  *(idx_shape_range->GetMax()) = *(x_shape_range->GetMax());
-  *(idx_shape_range->GetMin()) = *(x_shape_range->GetMin());
+    // 开始计算输出idx的shape range
+    // 输出idx表示x元素在y中的索引，其元素个数与x相等，因此shape range与x一致
+    auto idx_shape_range = context->GetOutputShapeRange(1U);
+    OPS_CHECK_NULL_WITH_CONTEXT(context, idx_shape_range);
+    *(idx_shape_range->GetMax()) = *(x_shape_range->GetMax());
+    *(idx_shape_range->GetMin()) = *(x_shape_range->GetMin());
 
-  return ge::GRAPH_SUCCESS;
+    return ge::GRAPH_SUCCESS;
 }
 ```
 
@@ -257,10 +257,10 @@ ge::graphStatus UniqueInferShapeRangeFunc(gert::InferShapeRangeContext *context)
 #include "exe_graph/runtime/infer_symbol_context.h"
 
 namespace ge {
-static graphStatus InferSymbolForConcatAxis1(gert::InferSymbolContext *context)
+static graphStatus InferSymbolForConcatAxis1(gert::InferSymbolContext* context)
 {
-    const gert::SymbolShape *x0_shape = context->GetInputSymbolShape(0);
-    const gert::SymbolShape *x1_shape = context->GetInputSymbolShape(1);
+    const gert::SymbolShape* x0_shape = context->GetInputSymbolShape(0);
+    const gert::SymbolShape* x1_shape = context->GetInputSymbolShape(1);
     if (x0_shape == nullptr || x1_shape == nullptr) {
         // 输入未提供符号信息时返回GRAPH_NOT_CHANGED，由框架跳过该节点的自定义符号推导
         return ge::GRAPH_NOT_CHANGED;
@@ -269,7 +269,7 @@ static graphStatus InferSymbolForConcatAxis1(gert::InferSymbolContext *context)
         return ge::GRAPH_PARAM_INVALID;
     }
 
-    gert::SymbolShape *y_shape = context->GetOutputSymbolShape(0);
+    gert::SymbolShape* y_shape = context->GetOutputSymbolShape(0);
     if (y_shape == nullptr) {
         return ge::GRAPH_FAILED;
     }
@@ -306,21 +306,15 @@ static graphStatus InferSymbolForConcatAxis1(gert::InferSymbolContext *context)
 namespace ops {
 class TransData : public OpDef {
 public:
-    explicit TransData(const char *name) : OpDef(name)
+    explicit TransData(const char* name) : OpDef(name)
     {
         this->Input("src")
-             ...
+        ...
         this->Output("dst")
-             ...
-        this->Attr("src_format")
-            .AttrType(REQUIRED)
-            .String();
-        this->Attr("dst_format")
-            .AttrType(REQUIRED)
-            .String();
-        this->Attr("group")
-            .AttrType(OPTIONAL)           
-           .Int(1);
+        ...
+        this->Attr("src_format").AttrType(REQUIRED).String();
+        this->Attr("dst_format").AttrType(REQUIRED).String();
+        this->Attr("group").AttrType(OPTIONAL).Int(1);
         ...
     }
 };
@@ -331,17 +325,18 @@ OP_ADD(TransData);
 其原型定义中声明了src\_format、dst\_format、group三个属性，可以通过如下方式获取算子属性：
 
 ```cpp
-ge::graphStatus ExampleGetTransDataAttr(TilingContext *context) {
-  // 获取所有属性
-  const RuntimeAttrs *attrs = context->GetAttrs();
-  ASSERT_NOT_NULL(attrs);
-  
-  // 按照在原型定义中的顺序，使用index获取属性，index从0开始计数
-  const char *src_format = attrs->GetAttrPointer<char>(0);  // 获取src_format，src_format是第一个属性，因此index为0
-  const char *dst_format = attrs->GetAttrPointer<char>(1);  // 获取dst_format，dst_format是第二个属性，因此index为1
-  const int64_t group = attrs->GetAttrPointer<int64_t>(2);  // 获取group，group是第三个属性，因此index为2
-  
-  return ge::GRAPH_SUCCESS;
+ge::graphStatus ExampleGetTransDataAttr(TilingContext* context)
+{
+    // 获取所有属性
+    const RuntimeAttrs* attrs = context->GetAttrs();
+    ASSERT_NOT_NULL(attrs);
+
+    // 按照在原型定义中的顺序，使用index获取属性，index从0开始计数
+    const char* src_format = attrs->GetAttrPointer<char>(0); // 获取src_format，src_format是第一个属性，因此index为0
+    const char* dst_format = attrs->GetAttrPointer<char>(1); // 获取dst_format，dst_format是第二个属性，因此index为1
+    const int64_t group = attrs->GetAttrPointer<int64_t>(2); // 获取group，group是第三个属性，因此index为2
+
+    return ge::GRAPH_SUCCESS;
 }
 ```
 
@@ -351,42 +346,31 @@ ge::graphStatus ExampleGetTransDataAttr(TilingContext *context) {
 namespace ops {
 class DynamicRNNV3 : public OpDef {
 public:
-    explicit DynamicRNNV3(const char *name) : OpDef(name)
+    explicit DynamicRNNV3(const char* name) : OpDef(name)
     {
-        this->Input("x")
-             .ParamType(REQUIRED)
-             ...
-        this->Input("w")
-             .ParamType(REQUIRED)
-             ...
-        this->Input("b")
-             .ParamType(REQUIRED)
-             ...
-        this->Input("seq_length")
-             .ParamType(OPTIONAL)
-             ...
-        this->Input("init_h")
-             .ParamType(OPTIONAL)
-             ...
-        this->Input("init_c")
-             .ParamType(OPTIONAL)
-             ...
-        this->Input("wci")
-             .ParamType(OPTIONAL)
-             ...
-        this->Input("wcf")
-             .ParamType(OPTIONAL)
-             ...
-        this->Input("mask")
-             .ParamType(OPTIONAL)
-             ...
-        this->Input("mask")
-             .ParamType(OPTIONAL)
-             ...
-        this->Input("project")
-             .ParamType(OPTIONAL)
-             ...
-       
+        this->Input("x").ParamType(REQUIRED)
+        ...
+        this->Input("w").ParamType(REQUIRED)
+        ...
+        this->Input("b").ParamType(REQUIRED)
+        ...
+        this->Input("seq_length").ParamType(OPTIONAL)
+        ...
+        this->Input("init_h").ParamType(OPTIONAL)
+        ...
+        this->Input("init_c").ParamType(OPTIONAL)
+        ...
+        this->Input("wci").ParamType(OPTIONAL)
+        ...
+        this->Input("wcf").ParamType(OPTIONAL)
+        ...
+        this->Input("mask").ParamType(OPTIONAL)
+        ...
+        this->Input("mask").ParamType(OPTIONAL)
+        ...
+        this->Input("project").ParamType(OPTIONAL)
+        ...
+
         ...
     }
 };
@@ -397,29 +381,30 @@ OP_ADD(DynamicRNNV3);
 由于DynamicRNNV3算子有连续的多个optional输入，这导致init\_h及其后面的输入的实例化后index都是不确定的，对于这种类型的算子，可以通过GetOptionalInputShape传入原型对应的index来获取对应的输入shape等数据，以InferShape为例：
 
 ```cpp
-ge::graphStatus InferShapeForDynamicRNNV3(InferShapeContext *context) {
-  // 对于前两个输入，不受到optional或dynamic的影响，可以按照常规方法获取输入shape
-  auto x_shape = context->GetInputShape(0);
-  auto w_shape = context->GetInputShape(1);
-  if (x_shape == nullptr || w_shape == nullptr) {
-    return ge::GRAPH_FAILED;
-  }
-
-  int64_t state_size = 0;
-  // 在原型定义上，project是第11个输入(从0开始计数)
-  constexpr int64_t kProjectInputIndex = 11;
-
-  // 受到前面optional输入影响的，project实例化后输入的index是不确定的，通过GetOptionalInputShape来获取对应的输入shape，
-  // GetOptionalInputShape的入参为原型上对应的index
-  auto project_shape = context->GetOptionalInputShape(kProjectInputIndex);
-  if (project_shape != nullptr) {
-    if (project_shape->GetDimNum() < 2) {
-      return ge::GRAPH_FAILED;
+ge::graphStatus InferShapeForDynamicRNNV3(InferShapeContext* context)
+{
+    // 对于前两个输入，不受到optional或dynamic的影响，可以按照常规方法获取输入shape
+    auto x_shape = context->GetInputShape(0);
+    auto w_shape = context->GetInputShape(1);
+    if (x_shape == nullptr || w_shape == nullptr) {
+        return ge::GRAPH_FAILED;
     }
-    state_size = project_shape->GetDim(1);
-  }
-  // 更多的infershape逻辑...
-  return ge::GRAPH_SUCCESS;
+
+    int64_t state_size = 0;
+    // 在原型定义上，project是第11个输入(从0开始计数)
+    constexpr int64_t kProjectInputIndex = 11;
+
+    // 受到前面optional输入影响的，project实例化后输入的index是不确定的，通过GetOptionalInputShape来获取对应的输入shape，
+    // GetOptionalInputShape的入参为原型上对应的index
+    auto project_shape = context->GetOptionalInputShape(kProjectInputIndex);
+    if (project_shape != nullptr) {
+        if (project_shape->GetDimNum() < 2) {
+            return ge::GRAPH_FAILED;
+        }
+        state_size = project_shape->GetDim(1);
+    }
+    // 更多的infershape逻辑...
+    return ge::GRAPH_SUCCESS;
 }
 ```
 
@@ -441,13 +426,13 @@ auto shape = context->GetDynamicInputShape(ir_index, relative_index);
 namespace ops {
 class Reshape : public OpDef {
 public:
-    explicit Reshape(const char *name) : OpDef(name)
+    explicit Reshape(const char* name) : OpDef(name)
     {
         ...
         this->Input("shape")
-             .ParamType(REQUIRED)
-             ...
-             .ValueDepend(REQUIRED) // 声明ReShape算子的shape输入为数据依赖输入
+            .ParamType(REQUIRED)
+            ...
+            .ValueDepend(REQUIRED) // 声明ReShape算子的shape输入为数据依赖输入
         ...
     }
 };
@@ -459,8 +444,10 @@ OP_ADD(Reshape);
 
 ```cpp
 // shape变换具体实现
-template<typename T>
-ge::graphStatus ReshapeInferShapeImpl(const T *reshape_dims, const gert::Shape &x_shape, gert::Shape &output_shape, int32_t reshape_rank) {
+template <typename T>
+ge::graphStatus ReshapeInferShapeImpl(
+    const T* reshape_dims, const gert::Shape& x_shape, gert::Shape& output_shape, int32_t reshape_rank)
+{
     constexpr T UNKNOWN_DIM = -1;
     // 将算子输出的维度数设置为reshape后的维度数reshape_rank
     output_shape.SetDimNum(reshape_rank);
@@ -468,27 +455,30 @@ ge::graphStatus ReshapeInferShapeImpl(const T *reshape_dims, const gert::Shape &
     int64_t output_shapesize = 1;
     size_t unknown_dim_idx = std::numeric_limits<size_t>::max();
     for (int32_t i = 0; i < reshape_rank; i++) {
-        if (reshape_dims[i] != UNKNOWN_DIM) {  // reshape后某一轴的维度值不为-1 
-            output_shape.SetDim(i, reshape_dims[i]);  // 设置输出的维度值为reshape后的维度值
-            output_shapesize *= reshape_dims[i];  // 计算当前输出元素数量
+        if (reshape_dims[i] != UNKNOWN_DIM) {        // reshape后某一轴的维度值不为-1
+            output_shape.SetDim(i, reshape_dims[i]); // 设置输出的维度值为reshape后的维度值
+            output_shapesize *= reshape_dims[i];     // 计算当前输出元素数量
         } else {
-            output_shape.SetDim(i, 1);  // reshape后某一轴的维度值为-1，临时设置输出的维度值为1，后续计算后看是否可以推导出确定值，并记录未知维度的索引
+            // reshape后某一轴的维度值为-1，临时设置输出的维度值为1，后续计算后看是否可以推导出确定值，并记录未知维度的索引
+            output_shape.SetDim(i, 1);
             unknown_dim_idx = i;
         }
     }
     if (unknown_dim_idx == std::numeric_limits<size_t>::max() && output_shapesize == x_shape_size) {
-        return ge::GRAPH_SUCCESS;  // 不存在未知维度，且输出shape size和输入x的shape size一致，直接返回成功
+        return ge::GRAPH_SUCCESS; // 不存在未知维度，且输出shape size和输入x的shape size一致，直接返回成功
     } else if (unknown_dim_idx != std::numeric_limits<size_t>::max() && x_shape_size % output_shapesize == 0) {
-        output_shape.SetDim(unknown_dim_idx, x_shape_size / output_shapesize); // 存在未知维度，根据输入shape动态调整未知维度值保持总元素个数不变
+        // 存在未知维度，根据输入shape动态调整未知维度值保持总元素个数不变
+        output_shape.SetDim(unknown_dim_idx, x_shape_size / output_shapesize);
         return ge::GRAPH_SUCCESS;
     }
     return ge::GRAPH_FAILED;
 }
 
-ge::graphStatus InferShapeForReshape(InferShapeContext *context) {
-    const gert::Shape *x_shape = context->GetInputShape(0);        // 获取第0个输入的shape
-    const gert::Tensor *shape_tensor = context->GetInputTensor(1); // 获取第1个输入的tensor
-    gert::Shape *output_shape = context->GetOutputShape(0);
+ge::graphStatus InferShapeForReshape(InferShapeContext* context)
+{
+    const gert::Shape* x_shape = context->GetInputShape(0);        // 获取第0个输入的shape
+    const gert::Tensor* shape_tensor = context->GetInputTensor(1); // 获取第1个输入的tensor
+    gert::Shape* output_shape = context->GetOutputShape(0);
     if (x_shape == nullptr || shape_tensor == nullptr || output_shape == nullptr) {
         // 防御式编程，不应该出现的场景，打印错误并返回失败
         return ge::GRAPH_FAILED;
@@ -502,10 +492,10 @@ ge::graphStatus InferShapeForReshape(InferShapeContext *context) {
 
     // 根据原型信息，Reshape的shape输入支持INT32与INT64两类，根据不同的类型进入对应的模板函数中做真正的shape变换操作
     if (shape_tensor->GetDataType() == ge::DT_INT32) {
-        int32_t *reshape_data = shape_tensor->GetData<int32_t>();
+        int32_t* reshape_data = shape_tensor->GetData<int32_t>();
         return ReshapeInferShapeImpl<int32_t>(reshape_data, *x_shape, *output_shape, reshape_size);
     } else {
-        int64_t *reshape_data = shape_tensor->GetData<int64_t>();
+        int64_t* reshape_data = shape_tensor->GetData<int64_t>();
         return ReshapeInferShapeImpl<int64_t>(reshape_data, *x_shape, *output_shape, reshape_size);
     }
 }

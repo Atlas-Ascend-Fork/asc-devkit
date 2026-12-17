@@ -117,8 +117,7 @@ __global__ __vector__ void asc_set_gm2ub_loop2_stride_kernel(__gm__ uint8_t* out
     asc_set_gm2ub_loop_size(2, 2);
     asc_set_gm2ub_loop1_stride(64, 32);
     asc_set_gm2ub_loop2_stride(128, 64);
-    asc_copy_gm2ub_align(local, input, 1, 32, 0, 0, false,
-        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
+    asc_copy_gm2ub_align(local, input, 1, 32, 0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
     // 搬运完成后恢复默认循环次数，避免该寄存器配置影响后续搬运。
     asc_set_gm2ub_loop_size(1, 1);
     // PIPE_MTE3等待PIPE_MTE2搬入完成后，再将UB数据搬出到GM。
@@ -132,8 +131,10 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 {
     std::cout << name << ":";
     const uint32_t count = data.size() < 32 ? data.size() : 32;
-    for (uint32_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (uint32_t i = 0; i < count; ++i)
+        std::cout << ' ' << +data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 } // namespace
@@ -141,10 +142,12 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 int main()
 {
     std::vector<uint8_t> input(INPUT_BYTES), output(OUTPUT_BYTES, 0), golden(OUTPUT_BYTES, 0);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i + 1);
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i + 1);
     for (uint32_t block = 0; block < 4; ++block) {
         const uint32_t source = (block / 2) * 128 + (block % 2) * 64;
-        for (uint32_t i = 0; i < 32; ++i) golden[block * 32 + i] = input[source + i];
+        for (uint32_t i = 0; i < 32; ++i)
+            golden[block * 32 + i] = input[source + i];
     }
     aclInit(nullptr);
     aclrtSetDevice(0);
@@ -160,7 +163,9 @@ int main()
     print_data("Output", output);
     print_data("Golden", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_set_gm2ub_loop2_stride passed." : "[Failed] asc_set_gm2ub_loop2_stride failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_set_gm2ub_loop2_stride passed." :
+                           "[Failed] asc_set_gm2ub_loop2_stride failed.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

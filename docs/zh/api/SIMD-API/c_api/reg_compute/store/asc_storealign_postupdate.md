@@ -105,8 +105,8 @@ __simd_callee__ inline void asc_storealign_postupdate(__ubuf__ int8_t*& dst,
 ```c
 // 占位符形式
 __simd_callee__ inline void asc_storealign_postupdate(__ubuf__ <dtype>*& dst,
-                                                       vector_bool src,
-                                                       int32_t offset)
+                                                      vector_bool src,
+                                                      int32_t offset)
 ```
 
 #### dtype支持数据类型
@@ -190,14 +190,15 @@ bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 template <typename T>
 void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
@@ -209,15 +210,16 @@ constexpr uint32_t STORAGE_BYTES = REPEAT_COUNT * REGISTER_BYTES;
 constexpr uint32_t DATA_BYTES = BUFFER_BYTES;
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = BUFFER_BYTES / sizeof(uint8_t);
-__simd_vf__ inline void Store(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void Store(
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     // 保留剩余有效元素数，供更新掩码处理尾块。
     uint32_t remaining_length = BUFFER_BYTES;
     for (uint16_t i = 0; i < repeat_time; ++i) {
-      vector_bool mask = asc_update_mask_b8(remaining_length);
-      vector_uint8_t src;
-      asc_loadalign(src, input + i * REGISTER_BYTES);
-      asc_storealign_postupdate(output, src, REGISTER_BYTES, mask);
+        vector_bool mask = asc_update_mask_b8(remaining_length);
+        vector_uint8_t src;
+        asc_loadalign(src, input + i * REGISTER_BYTES);
+        asc_storealign_postupdate(output, src, REGISTER_BYTES, mask);
     }
 }
 
@@ -245,20 +247,21 @@ __global__ __vector__ void asc_storealign_postupdate_kernel(__gm__ uint8_t* outp
 int main()
 {
     std::vector<uint8_t> input(BUFFER_BYTES), output(BUFFER_BYTES, 0xff);
-    for (uint32_t i = 0; i < BUFFER_BYTES; ++i) input[i] = static_cast<uint8_t>(i % 251);
+    for (uint32_t i = 0; i < BUFFER_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i % 251);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t* input_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&input_device), (BUFFER_BYTES) * sizeof(uint8_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&input_device), (BUFFER_BYTES) * sizeof(uint8_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint8_t* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), (BUFFER_BYTES) * sizeof(uint8_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(input_device, input.size() * sizeof(uint8_t), input.data(), input.size() * sizeof(uint8_t),
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), (BUFFER_BYTES) * sizeof(uint8_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        input_device, input.size() * sizeof(uint8_t), input.data(), input.size() * sizeof(uint8_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     asc_storealign_postupdate_kernel<<<1, 0>>>(output_device, input_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(uint8_t), output_device, output.size() * sizeof(uint8_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(uint8_t), output_device, output.size() * sizeof(uint8_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input bytes", input);
     print_data("Output bytes", output);

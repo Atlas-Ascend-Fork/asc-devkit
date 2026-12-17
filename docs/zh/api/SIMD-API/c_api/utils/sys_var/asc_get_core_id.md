@@ -96,11 +96,13 @@ __global__ __mix__(1, 2) void AscGetCoreIdKernel()
 {
     asc_init();
     if ASC_IS_AIC {
-        printf("AIC: block_idx=%u, core_id=%lld\n",
-            static_cast<uint32_t>(block_idx), static_cast<long long>(asc_get_core_id()));
+        printf(
+            "AIC: block_idx=%u, core_id=%lld\n", static_cast<uint32_t>(block_idx),
+            static_cast<long long>(asc_get_core_id()));
     } else if ASC_IS_AIV {
-        printf("AIV: block_idx=%u, core_id=%lld\n",
-            static_cast<uint32_t>(block_idx), static_cast<long long>(asc_get_core_id()));
+        printf(
+            "AIV: block_idx=%u, core_id=%lld\n", static_cast<uint32_t>(block_idx),
+            static_cast<long long>(asc_get_core_id()));
     }
 }
 } // namespace

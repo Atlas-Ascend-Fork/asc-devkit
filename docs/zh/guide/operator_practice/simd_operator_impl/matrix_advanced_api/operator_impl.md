@@ -21,7 +21,7 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 2. **设置参与Matmul运算的核数，A、B的内存逻辑位置、格式和数据类型。**
 
     ```cpp
-    tilingApi.SetDim(ascendcPlatform->GetCoreNumAic());  
+    tilingApi.SetDim(ascendcPlatform->GetCoreNumAic());
     tilingApi.SetAType(AscendC::TPosition::GM, CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16, false);
     tilingApi.SetBType(AscendC::TPosition::GM, CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16, false);
     tilingApi.SetCType(AscendC::TPosition::GM, CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT);
@@ -68,10 +68,10 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
    - 默认为MIX模式（包含矩阵计算和矢量计算），该场景下通常不定义ASCENDC\_CUBE\_ONLY宏，如果在程序中使用了ASCENDC\_CUBE\_ONLY宏，则必须使用ASCEND\_IS\_AIC宏和ASCEND\_IS\_AIV宏将Cube计算和Vector计算隔离开，更多内容请参考[融合算子编程](../fusion_operator_programming/fusion_operator_programming.md)。
 
     ```cpp
-    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType; 
-    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType; 
-    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> cType; 
-    AscendC::Matmul<aType, bType, cType> mm; 
+    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType;
+    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType;
+    typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> cType;
+    AscendC::Matmul<aType, bType, cType> mm;
     ```
 
     创建对象时需要传入A、B、C的参数类型信息，类型信息通过MatmulType来定义，包括：内存逻辑位置、数据格式、数据类型。
@@ -166,10 +166,10 @@ host侧自动获取Tiling参数的关键步骤介绍如下：<a name="zh-cn_topi
 创建Matmul对象时需要传入A、B、C的参数类型信息，类型信息通过MatmulType来定义，包括：内存逻辑位置、数据格式、数据类型。示例如下：
 
 ```cpp
-typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType; 
-typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType; 
-typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> cType; 
-AscendC::Matmul<aType, bType, cType> mm; 
+typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType;
+typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType;
+typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> cType;
+AscendC::Matmul<aType, bType, cType> mm;
 ```
 
 针对数据格式，包括CubeFormat::ND, CubeFormat::NZ, CubeFormat::ND\_ALIGN三种，ND和NZ格式在[数据格式](basics.md#zh-cn_topic_0000001622194138_section1453415011)章节已经介绍，ND\_ALIGN格式的介绍请参考[数据排布格式](../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md#li075920427155)。

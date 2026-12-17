@@ -16,8 +16,8 @@
     // 为方便计算，这里根据数据类型定义变量alignNum作为对齐数
     uint32_t alignNum = BLOCK_SIZE / dataTypeSize;
     // totalLength为数据总量
-    uint32_t totalLengthAligned = (totalLength % alignNum == 0)?
-            totalLength : ((totalLength + alignNum - 1) / alignNum) * alignNum;
+    uint32_t totalLengthAligned =
+        (totalLength % alignNum == 0) ? totalLength : ((totalLength + alignNum - 1) / alignNum) * alignNum;
     ```
 
 2. 根据totalLengthAligned，计算每个核的计算数据长度blockLength，分核策略可参照[尾核切分](multi_core_tiling/tail_core_split.md)。
@@ -27,7 +27,7 @@
 
     ```cpp
     constexpr uint32_t BUFFER_NUM = 2;
-    constexpr uint32_t UB_BLOCK_NUM = 21;  // UB最大可以使用的block数量
+    constexpr uint32_t UB_BLOCK_NUM = 21; // UB最大可以使用的block数量
     constexpr uint32_t MAX_AVAILABLE_UB_BLOCK_NUM = UB_BLOCK_NUM / BUFFER_NUM * BUFFER_NUM;
 
     tileNum = blockLength / (alignNum * MAX_AVAILABLE_UB_BLOCK_NUM);
@@ -82,29 +82,38 @@ __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t
         this->tileLength = tiling.tileLength / BUFFER_NUM;
         this->lastTileLength = tiling.lastTileLength;
 
-        xGm.SetGlobalBuffer((__gm__ dataType *)x + this->blockLength * AscendC::GetBlockIdx(), this->blockLength);
-        yGm.SetGlobalBuffer((__gm__ dataType *)y + this->blockLength * AscendC::GetBlockIdx(), this->blockLength);
-        zGm.SetGlobalBuffer((__gm__ dataType *)z + this->blockLength * AscendC::GetBlockIdx(), this->blockLength);
+        xGm.SetGlobalBuffer((__gm__ dataType*)x + this->blockLength * AscendC::GetBlockIdx(), this->blockLength);
+        yGm.SetGlobalBuffer((__gm__ dataType*)y + this->blockLength * AscendC::GetBlockIdx(), this->blockLength);
+        zGm.SetGlobalBuffer((__gm__ dataType*)z + this->blockLength * AscendC::GetBlockIdx(), this->blockLength);
     } else {
         if (AscendC::GetBlockIdx() < tiling.formerNum) {
             this->tileNum = tiling.formerTileNum;
             this->tileLength = tiling.formerTileLength / BUFFER_NUM;
             this->lastTileLength = tiling.formerLastTileLength;
 
-            xGm.SetGlobalBuffer((__gm__ dataType *)x + tiling.formerLength * AscendC::GetBlockIdx(), tiling.formerLength);
-            yGm.SetGlobalBuffer((__gm__ dataType *)y + tiling.formerLength * AscendC::GetBlockIdx(), tiling.formerLength);
-            zGm.SetGlobalBuffer((__gm__ dataType *)z + tiling.formerLength * AscendC::GetBlockIdx(), tiling.formerLength);
+            xGm.SetGlobalBuffer(
+                (__gm__ dataType*)x + tiling.formerLength * AscendC::GetBlockIdx(), tiling.formerLength);
+            yGm.SetGlobalBuffer(
+                (__gm__ dataType*)y + tiling.formerLength * AscendC::GetBlockIdx(), tiling.formerLength);
+            zGm.SetGlobalBuffer(
+                (__gm__ dataType*)z + tiling.formerLength * AscendC::GetBlockIdx(), tiling.formerLength);
         } else {
             this->tileNum = tiling.tailTileNum;
             this->tileLength = tiling.tailTileLength / BUFFER_NUM;
             this->lastTileLength = tiling.tailLastTileLength;
 
-            xGm.SetGlobalBuffer((__gm__ dataType *)x + tiling.formerLength * tiling.formerNum +
-                tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum), tiling.tailLength);
-            yGm.SetGlobalBuffer((__gm__ dataType *)y + tiling.formerLength * tiling.formerNum +
-                tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum), tiling.tailLength);
-            zGm.SetGlobalBuffer((__gm__ dataType *)z + tiling.formerLength * tiling.formerNum +
-                tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum), tiling.tailLength);
+            xGm.SetGlobalBuffer(
+                (__gm__ dataType*)x + tiling.formerLength * tiling.formerNum +
+                    tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum),
+                tiling.tailLength);
+            yGm.SetGlobalBuffer(
+                (__gm__ dataType*)y + tiling.formerLength * tiling.formerNum +
+                    tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum),
+                tiling.tailLength);
+            zGm.SetGlobalBuffer(
+                (__gm__ dataType*)z + tiling.formerLength * tiling.formerNum +
+                    tiling.tailLength * (AscendC::GetBlockIdx() - tiling.formerNum),
+                tiling.tailLength);
         }
     }
 

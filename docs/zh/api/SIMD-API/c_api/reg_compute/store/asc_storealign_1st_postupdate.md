@@ -141,7 +141,6 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t ELEMENT_COUNT = 133;
 constexpr int32_t OFFSET = 7;
 constexpr uint32_t REPEAT_TIMES = 3;
@@ -151,8 +150,8 @@ constexpr uint32_t BUFFER_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = REPEAT_TIMES;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
-__simd_vf__ inline void store_first_postupdate_vf(__ubuf__ uint16_t* output,
-                                                   __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void store_first_postupdate_vf(
+    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint16_t src;
     asc_loadalign(src, input);
@@ -167,8 +166,7 @@ __simd_vf__ inline void store_first_postupdate_vf(__ubuf__ uint16_t* output,
     }
 }
 
-__global__ __vector__ void store_first_postupdate_kernel(__gm__ uint16_t* output,
-                                                          __gm__ uint16_t* input)
+__global__ __vector__ void store_first_postupdate_kernel(__gm__ uint16_t* output, __gm__ uint16_t* input)
 {
     asc_init();
     __ubuf__ uint16_t output_local[ELEMENT_COUNT];
@@ -195,7 +193,8 @@ int main()
 {
     std::vector<uint16_t> input(ELEMENT_COUNT);
     std::vector<uint16_t> output(ELEMENT_COUNT, SENTINEL);
-    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) input[i] = static_cast<uint16_t>(i + 1);
+    for (uint32_t i = 0; i < ELEMENT_COUNT; ++i)
+        input[i] = static_cast<uint16_t>(i + 1);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint16_t* input_device = nullptr;
@@ -212,8 +211,9 @@ int main()
         const bool written = i < REPEAT_TIMES * OFFSET && i % OFFSET == 0;
         passed = passed && output[i] == (written ? input[0] : SENTINEL);
     }
-    std::cout << (passed ? "[Success] asc_storealign_1st_postupdate completed."
-                         : "[Failed] asc_storealign_1st_postupdate output mismatch.") << std::endl;
+    std::cout << (passed ? "[Success] asc_storealign_1st_postupdate completed." :
+                           "[Failed] asc_storealign_1st_postupdate output mismatch.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

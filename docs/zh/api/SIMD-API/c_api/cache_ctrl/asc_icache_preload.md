@@ -94,7 +94,7 @@ PIPE_S
     // PC为64位返回值，有效地址位为0~47位，通过掩码0xFFFFFFFFFFFF（低48位全1）将高位无效位清零，
     // 得到当前指令在GM中的有效48位地址，作为预加载的起始地址。
     int64_t pc = asc_get_program_counter() & 0xFFFFFFFFFFFF;
-    asc_icache_preload(reinterpret_cast<void *>(pc), prefetch_length);
+    asc_icache_preload(reinterpret_cast<void*>(pc), prefetch_length);
     ```
 
 ## 调用示例
@@ -172,11 +172,13 @@ __global__ __mix__(1, 2) void MatmulScaleKernel(
         asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
         asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
         asc_mmad(
-            matmul_result_l0, matrix_a_l0, matrix_b_l0, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM, asc_unit_flag_mode::DISABLE, false, false, true);
+            matmul_result_l0, matrix_a_l0, matrix_b_l0, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM, asc_unit_flag_mode::DISABLE,
+            false, false, true);
         asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_set_l0c_copy_nz_para(1, 0, 0);
-        asc_copy_l0c2gm(matmul_result, matmul_result_l0, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM,
+        asc_copy_l0c2gm(
+            matmul_result, matmul_result_l0, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM,
             asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant,
             asc_relu_pre_mode::NONE, false, true, false, false);
         asc_sync_block_arrive(PIPE_FIX, OUTPUT_READY_FLAG_ID);
@@ -235,13 +237,17 @@ int main()
     aclrtMalloc(reinterpret_cast<void**>(&input_device), INPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&matmul_result_device), FP32_RESULT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&output_device), FP32_RESULT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(reinterpret_cast<void**>(&preload_status_device), preload_status.size() * sizeof(int64_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(
+        reinterpret_cast<void**>(&preload_status_device), preload_status.size() * sizeof(int64_t),
+        ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMemcpy(input_device, INPUT_BYTES, input.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
     MatmulScaleKernel<<<1, 0>>>(input_device, matmul_result_device, output_device, preload_status_device);
     const aclError ret = aclrtSynchronizeDevice();
-    aclrtMemcpy(matmul_result.data(), FP32_RESULT_BYTES, matmul_result_device, FP32_RESULT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        matmul_result.data(), FP32_RESULT_BYTES, matmul_result_device, FP32_RESULT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
     aclrtMemcpy(output.data(), FP32_RESULT_BYTES, output_device, FP32_RESULT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(preload_status.data(), preload_status.size() * sizeof(int64_t), preload_status_device,
+    aclrtMemcpy(
+        preload_status.data(), preload_status.size() * sizeof(int64_t), preload_status_device,
         preload_status.size() * sizeof(int64_t), ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = ret == ACL_SUCCESS && CheckResult(matmul_result, output);

@@ -113,8 +113,7 @@ __global__ __vector__ void asc_ndim_copy_dci_kernel(__gm__ uint8_t* output, __gm
     config.loop1_lp_count = 2;
     config.loop1_rp_count = 3;
     asc_set_ndim_pad_count(config);
-    asc_ndim_copy_gm2ub(local, input, 3, 4, 1, 1, 1, 2, 1, true,
-        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
+    asc_ndim_copy_gm2ub(local, input, 3, 4, 1, 1, 1, 2, 1, true, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
     // PIPE_MTE3等待PIPE_MTE2搬入完成后，再将UB数据搬出到GM。
     asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
@@ -126,8 +125,10 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 {
     std::cout << name << ":";
     const uint32_t count = data.size() < 32 ? data.size() : 32;
-    for (uint32_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (uint32_t i = 0; i < count; ++i)
+        std::cout << ' ' << +data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 } // namespace
@@ -135,7 +136,8 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 int main()
 {
     std::vector<uint8_t> input(INPUT_BYTES), output(OUTPUT_BYTES, 0), golden(OUTPUT_BYTES, PAD_VALUE);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i);
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i);
     for (uint32_t row = 0; row < 4; ++row) {
         for (uint32_t column = 0; column < 3; ++column) {
             golden[(row + 2) * OUTPUT_COLUMNS + column + 2] = input[row * 3 + column];

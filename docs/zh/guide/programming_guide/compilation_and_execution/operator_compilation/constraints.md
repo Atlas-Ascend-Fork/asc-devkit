@@ -15,7 +15,8 @@
     需手动标记核函数（Kernel）类型，推荐设置为纯Vector类型，添加\_\_vector\_\_ attribute进行标记：
 
     ```cpp
-    __global__ __vector__ __aicore__ void func0(__gm__ uint8_t* Addr) {
+    __global__ __vector__ __aicore__ void func0(__gm__ uint8_t* Addr)
+    {
         Addr[1] = Addr[0];
         AscendC::printf("Hello world");
     }
@@ -37,12 +38,12 @@
       vector_bool mask = {true, false};
       complex32 i; // 仅支持声明
 
-      //函数内
+      // 函数内
       void f()
       {
-        int8_t x = 0;
-        vector_int8_t y = {0, 1};
-        int8_t y1 = y[0] + 1; // y1 == 1
+          int8_t x = 0;
+          vector_int8_t y = {0, 1};
+          int8_t y1 = y[0] + 1; // y1 == 1
       }
       ```
 
@@ -56,15 +57,15 @@
 
       ```cpp
       // 全局声明
-      hifloat8_t *flag = nullptr;
-      vector_hifloat8_t *mask = nullptr;
+      hifloat8_t* flag = nullptr;
+      vector_hifloat8_t* mask = nullptr;
 
-      //函数内声明
+      // 函数内声明
       void f()
       {
-        fp8_e4m3fn_t *x = nullptr;
-        vector_fp8_e5m2_t *y = nullptr;
-        int4x2_t *z = nullptr; // (int4x2_t z) is also supported, but the pointer method is more recommended
+          fp8_e4m3fn_t* x = nullptr;
+          vector_fp8_e5m2_t* y = nullptr;
+          int4x2_t* z = nullptr; // (int4x2_t z) is also supported, but the pointer method is more recommended
       }
       ```
 

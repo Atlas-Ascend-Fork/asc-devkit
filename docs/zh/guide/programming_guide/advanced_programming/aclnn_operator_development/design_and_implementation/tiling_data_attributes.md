@@ -32,9 +32,7 @@ $$
 在算子原型中将`negative_slope`声明为可选浮点属性，默认值为`0.0f`：
 
 ```cpp
-this->Attr("negative_slope")
-    .AttrType(OPTIONAL)
-    .Float(0.0f);
+this->Attr("negative_slope").AttrType(OPTIONAL).Float(0.0f);
 ```
 
 `OPTIONAL`表示调用算子时可以不显式传入该属性；未传入时，使用`Float(0.0f)`设置的默认值。属性在原型中的声明位置和基础用法见[算子原型定义](./operator_prototype_definition.md)；`AttrType`以及`Bool`、`Float`、`Int`等属性类型接口的参数和默认值约束见[OpAttrDef](../../../../../api/Utils-API/prototype_register_management/OpAttrDef/OpAttrDef_functions.md)。
@@ -75,16 +73,13 @@ constexpr size_t NEGATIVE_SLOPE_INDEX = 0;
 
 static ge::graphStatus TilingFunc(gert::TilingContext* context)
 {
-    LeakyReluCustomTilingData* tiling =
-        context->GetTilingData<LeakyReluCustomTilingData>();
-    uint32_t totalLength =
-        context->GetInputShape(0)->GetOriginShape().GetShapeSize();
+    LeakyReluCustomTilingData* tiling = context->GetTilingData<LeakyReluCustomTilingData>();
+    uint32_t totalLength = context->GetInputShape(0)->GetOriginShape().GetShapeSize();
 
     // 按属性索引读取negative_slope；模板参数float需要与原型中的
     // Float属性类型保持一致。
     const gert::RuntimeAttrs* attrs = context->GetAttrs();
-    const float* negativeSlope =
-        attrs->GetAttrPointer<float>(NEGATIVE_SLOPE_INDEX);
+    const float* negativeSlope = attrs->GetAttrPointer<float>(NEGATIVE_SLOPE_INDEX);
     if (negativeSlope == nullptr) {
         return ge::GRAPH_FAILED;
     }
@@ -145,9 +140,7 @@ if (axis == nullptr || keepDims == nullptr) {
 ```cpp
 constexpr uint32_t STATIC_TILE_LENGTH = 64;
 
-extern "C" __global__ __aicore__ void leaky_relu_custom(
-    GM_ADDR x, GM_ADDR y,
-    GM_ADDR workspace, GM_ADDR tiling)
+extern "C" __global__ __aicore__ void leaky_relu_custom(GM_ADDR x, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling)
 {
     // 注册并解析默认TilingData，其中negativeSlope由Host侧写入。
     REGISTER_TILING_DEFAULT(LeakyReluCustomTilingData);
@@ -155,8 +148,7 @@ extern "C" __global__ __aicore__ void leaky_relu_custom(
 
     KernelLeakyRelu<STATIC_TILE_LENGTH> op;
     // 将解析出的属性值传给核函数（Kernel）实现类。
-    op.Init(x, y, tilingData.totalLength, tilingData.tileNum,
-            tilingData.negativeSlope);
+    op.Init(x, y, tilingData.totalLength, tilingData.tileNum, tilingData.negativeSlope);
     op.Process();
 }
 ```
@@ -170,8 +162,7 @@ float inputVal = 0.0f;
 AscendC::Maxs(tmpTensor1, xLocal, inputVal, tileLength);
 AscendC::Mins(tmpTensor2, xLocal, inputVal, tileLength);
 // 负数部分乘以negativeSlope，再与非负部分相加。
-AscendC::Muls(
-    tmpTensor2, tmpTensor2, this->negativeSlope, tileLength);
+AscendC::Muls(tmpTensor2, tmpTensor2, this->negativeSlope, tileLength);
 AscendC::Add(yLocal, tmpTensor1, tmpTensor2, tileLength);
 ```
 

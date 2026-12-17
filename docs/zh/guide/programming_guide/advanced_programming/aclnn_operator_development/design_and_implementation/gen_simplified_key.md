@@ -27,14 +27,14 @@
 注册接口接受的函数类型为：
 
 ```cpp
-using GenSimplifiedKeyKernelFunc = UINT32 (*)(gert::TilingContext *, ge::char_t *);
+using GenSimplifiedKeyKernelFunc = UINT32 (*)(gert::TilingContext*, ge::char_t*);
 ```
 
 实际函数通常声明为：
 
 ```cpp
-static ge::graphStatus GenSimplifiedKeyFunc(
-    gert::TilingContext* context, ge::char_t* simplifiedKey);
+static ge::graphStatus GenSimplifiedKeyFunc(gert::TilingContext* context,
+                                            ge::char_t* simplifiedKey)
 ```
 
 参数说明如下：
@@ -54,8 +54,7 @@ static ge::graphStatus GenSimplifiedKeyFunc(
 以下示例来自`AddCustomTemplate`。该样例支持FP16和FP32两种组合，两个输入和一个输出使用相同dtype，因此只读取输入`x`的dtype就足以区分binary。
 
 ```cpp
-static ge::graphStatus GenSimplifiedKeyFunc(
-    gert::TilingContext* context, ge::char_t* simplifiedKey)
+static ge::graphStatus GenSimplifiedKeyFunc(gert::TilingContext* context, ge::char_t* simplifiedKey)
 {
     constexpr size_t CUSTOM_SIMPLIFIED_KEY_MAX_LEN = 256U;
     if (context == nullptr || simplifiedKey == nullptr || context->GetInputDesc(0) == nullptr) {
@@ -73,8 +72,7 @@ static ge::graphStatus GenSimplifiedKeyFunc(
         default:
             return ge::GRAPH_FAILED;
     }
-    return strcpy_s(simplifiedKey, CUSTOM_SIMPLIFIED_KEY_MAX_LEN, key) == EOK
-        ? ge::GRAPH_SUCCESS : ge::GRAPH_FAILED;
+    return strcpy_s(simplifiedKey, CUSTOM_SIMPLIFIED_KEY_MAX_LEN, key) == EOK ? ge::GRAPH_SUCCESS : ge::GRAPH_FAILED;
 }
 ```
 

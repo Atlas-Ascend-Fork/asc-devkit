@@ -33,8 +33,10 @@ workspace是设备侧Global Memory上的一块内存。workspace内存分为两�
         if (sysWorkspaceSize == std::numeric_limits<uint32_t>::max()) {
             return ge::GRAPH_FAILED;
         }
-        size_t *currentWorkspace = context->GetWorkspaceSizes(1); // 通过框架获取workspace的指针，GetWorkspaceSizes入参为所需workspace的块数。当前限制使用一块。
-        currentWorkspace[0] = usrSize + sysWorkspaceSize; // 设置总的workspace的数值大小，总的workspace空间由框架来申请并管理。
+        size_t* currentWorkspace = context->GetWorkspaceSizes(
+            1); // 通过框架获取workspace的指针，GetWorkspaceSizes入参为所需workspace的块数。当前限制使用一块。
+        currentWorkspace[0] =
+            usrSize + sysWorkspaceSize; // 设置总的workspace的数值大小，总的workspace空间由框架来申请并管理。
         ...
     }
     ```
@@ -46,7 +48,6 @@ workspace是设备侧Global Memory上的一块内存。workspace内存分为两�
     extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         ...
-        
     }
     ```
 

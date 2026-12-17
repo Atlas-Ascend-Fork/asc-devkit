@@ -229,8 +229,8 @@ constexpr uint32_t OUTPUT_BYTES = STORAGE_ELEMENTS * sizeof(uint8_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = PAIR_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
-__simd_vf__ inline void asc_loadalign_deintlv_vf(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input,
-                                                 uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void asc_loadalign_deintlv_vf(
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint8_t even_reg;
     vector_uint8_t odd_reg;
@@ -272,7 +272,8 @@ int main()
     std::vector<uint8_t> input(STORAGE_ELEMENTS, 0);
     std::vector<uint8_t> output(STORAGE_ELEMENTS, 0xff);
     std::vector<uint8_t> golden(STORAGE_ELEMENTS, 0xff);
-    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i) input[i] = static_cast<uint8_t>(i % 251 + 1);
+    for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i)
+        input[i] = static_cast<uint8_t>(i % 251 + 1);
     for (uint32_t i = 0; i < PAIR_COUNT; ++i) {
         const uint32_t repeat = i / ELEMENTS_PER_REGISTER;
         const uint32_t offset = i % ELEMENTS_PER_REGISTER;
@@ -300,7 +301,7 @@ int main()
         passed = passed && output[repeat * 512 + offset] == golden[repeat * 512 + offset];
         if (2 * i + 1 < OUTPUT_ELEMENTS) {
             passed = passed && output[repeat * 512 + ELEMENTS_PER_REGISTER + offset] ==
-                golden[repeat * 512 + ELEMENTS_PER_REGISTER + offset];
+                                   golden[repeat * 512 + ELEMENTS_PER_REGISTER + offset];
         }
     }
     std::cout << (passed ? "[Success]" : "[Failed]") << " asc_loadalign_deintlv example." << std::endl;

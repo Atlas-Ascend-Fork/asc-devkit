@@ -96,8 +96,7 @@ constexpr uint32_t M = 16;
 constexpr uint32_t K = 32;
 constexpr uint32_t N = 16;
 
-__global__ __cube__ void asc_enable_hif8_kernel(
-    __gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ float* hif8_output)
+__global__ __cube__ void asc_enable_hif8_kernel(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ float* hif8_output)
 {
     asc_init();
     __cbuf__ fp8_e4m3fn_t a_l1[M * K], b_l1[K * N];
@@ -105,11 +104,13 @@ __global__ __cube__ void asc_enable_hif8_kernel(
     __cb__ fp8_e4m3fn_t b_l0[K * N];
     __cc__ float hif8_l0[M * N];
     asc_set_gm2l1_nz_para(1, 1, 16, 0);
-    asc_copy_gm2l1_nd2nz(a_l1, reinterpret_cast<__gm__ fp8_e4m3fn_t*>(a), K,
-        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
+    asc_copy_gm2l1_nd2nz(
+        a_l1, reinterpret_cast<__gm__ fp8_e4m3fn_t*>(a), K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0,
+        false);
     asc_set_gm2l1_nz_para(1, 1, 16, 0);
-    asc_copy_gm2l1_nd2nz(b_l1, reinterpret_cast<__gm__ fp8_e4m3fn_t*>(b), K,
-        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, N, K, 0, false);
+    asc_copy_gm2l1_nd2nz(
+        b_l1, reinterpret_cast<__gm__ fp8_e4m3fn_t*>(b), K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, N, K, 0,
+        false);
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_copy_l12l0a(a_l0, a_l1, 0, 0, 1, 1, 1, 1);
@@ -121,16 +122,17 @@ __global__ __cube__ void asc_enable_hif8_kernel(
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_set_l0c_copy_nz_para(1, 0, 0);
-    asc_copy_l0c2gm(hif8_output, hif8_l0, N, M, N, M,
-        asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE, asc_quant_mode::NoQuant,
-        asc_relu_pre_mode::NONE, false, true, false, false);
+    asc_copy_l0c2gm(
+        hif8_output, hif8_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
     asc_sync();
 }
 
 void print_row(const char* label, const std::vector<float>& data)
 {
     std::cout << label << ':';
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << data[i];
+    for (uint32_t i = 0; i < 8; ++i)
+        std::cout << ' ' << data[i];
     std::cout << " ..." << std::endl;
 }
 } // namespace
@@ -139,9 +141,12 @@ int main()
 {
     std::vector<uint8_t> a(M * K), b(N * K);
     std::vector<float> hif8_output(M * N), golden(M * N);
-    for (uint32_t i = 0; i < M; ++i) a[i * K + i] = 0x08;
-    for (uint32_t i = 0; i < N; ++i) b[i * K + i] = 0x08;
-    for (uint32_t i = 0; i < M; ++i) golden[i * N + i] = 1.0f;
+    for (uint32_t i = 0; i < M; ++i)
+        a[i * K + i] = 0x08;
+    for (uint32_t i = 0; i < N; ++i)
+        b[i * K + i] = 0x08;
+    for (uint32_t i = 0; i < M; ++i)
+        golden[i * N + i] = 1.0f;
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t *a_device = nullptr, *b_device = nullptr;
@@ -153,14 +158,16 @@ int main()
     aclrtMemcpy(b_device, b.size(), b.data(), b.size(), ACL_MEMCPY_HOST_TO_DEVICE);
     asc_enable_hif8_kernel<<<1, 0>>>(a_device, b_device, hif8_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(hif8_output.data(), hif8_output.size() * sizeof(float), hif8_device,
-        hif8_output.size() * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        hif8_output.data(), hif8_output.size() * sizeof(float), hif8_device, hif8_output.size() * sizeof(float),
+        ACL_MEMCPY_DEVICE_TO_HOST);
     print_row("HiF8 mode output row 0", hif8_output);
     print_row("Golden row 0", golden);
     std::cout << "HiF8 raw 1.0: 0x08" << std::endl;
     const bool passed = hif8_output == golden;
-    std::cout << (passed ? "[Success] asc_enable_hif8 changes 8bit MMAD interpretation."
-                         : "[Failed] asc_enable_hif8 result mismatch.") << std::endl;
+    std::cout << (passed ? "[Success] asc_enable_hif8 changes 8bit MMAD interpretation." :
+                           "[Failed] asc_enable_hif8 result mismatch.")
+              << std::endl;
     aclrtFree(a_device);
     aclrtFree(b_device);
     aclrtFree(hif8_device);

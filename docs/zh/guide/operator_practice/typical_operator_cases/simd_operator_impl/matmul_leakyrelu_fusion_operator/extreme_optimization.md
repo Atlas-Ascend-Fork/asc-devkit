@@ -39,7 +39,7 @@ fixpipeParams.mSize = AscendC::DivCeil(curM, 2) * 2;
 fixpipeParams.nSize = curN;
 fixpipeParams.srcStride = curMAlign;
 fixpipeParams.dstStride = curN;
-fixpipeParams.dualDstCtl = 0b01;  // 按M维度拆分到2个AIV的UB
+fixpipeParams.dualDstCtl = 0b01; // 按M维度拆分到2个AIV的UB
 AscendC::Fixpipe<float, float, CFG_ROW_MAJOR_UB>(xUB, cLocal, fixpipeParams);
 ```
 

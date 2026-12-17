@@ -51,7 +51,7 @@ version_changes: []
 以下采用占位符形式说明结构体的命名和成员类型，`<dtype0>`、`<dtype1>`表示类型名称。
 
 ```c
-struct asc_<dtype0>_<dtype1>_pair {
+struct asc_<dtype0> _<dtype1> _pair {
     vector_<dtype0> first;
     vector_<dtype1> second;
 };

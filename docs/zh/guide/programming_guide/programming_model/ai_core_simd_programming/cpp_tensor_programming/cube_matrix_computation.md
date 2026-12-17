@@ -150,7 +150,9 @@ AscendC::GlobalTensor<half> srcGlobal;
 srcGlobal.SetGlobalBuffer((__gm__ half*)src);
 
 // Set parameters for Nd2NzParams
-AscendC::Nd2NzParams intriParams{/*ndNum*/1, /*nValue*/16, /*dValue*/23, /*srcNdMatrixStride*/0, /*srcDValue*/32, /*dstNzC0Stride*/16, /*dstNzNStride*/1, /*dstNzMatrixStride*/0};
+AscendC::Nd2NzParams intriParams{
+    /*ndNum*/ 1,      /*nValue*/ 16,        /*dValue*/ 23,      /*srcNdMatrixStride*/ 0,
+    /*srcDValue*/ 32, /*dstNzC0Stride*/ 16, /*dstNzNStride*/ 1, /*dstNzMatrixStride*/ 0};
 
 // Global Memory -> Local Memory with ND2NZ conversion
 AscendC::DataCopy(dst, srcGlobal, intriParams);
@@ -205,7 +207,7 @@ loadDataParams.srcStride = 1;
 loadDataParams.dstGap = 0;
 loadDataParams.dstFracGap = CeilDivision(k, fractalShape[1]) - 1;
 for (int i = 0; i < CeilDivision(m, fractalShape[1]); ++i) {
-  AscendC::LoadDataWithTranspose(l0aTensor[i * dstOffset], l1aTensor[i * srcOffset], loadDataParams);
+    AscendC::LoadDataWithTranspose(l0aTensor[i * dstOffset], l1aTensor[i * srcOffset], loadDataParams);
 }
 ```
 
@@ -269,10 +271,10 @@ intriParams.mSize = m;
 intriParams.srcStride = CeilAlign(m, CUBE_BLOCK);
 intriParams.dstStride = n;
 intriParams.quantPre = QuantMode_t::DEQF16;
-intriParams.reluPre = 1; // Enable ReLU
+intriParams.reluPre = 1;    // Enable ReLU
 intriParams.nz2ndEn = true; // Enable NZ2ND format conversion
 // Set NZ2ND parameters before enabling NZ2ND in DataCopy
-AscendC::SetFixpipeNz2ndFlag(/*ndNum*/1, /*srcNdStride*/0, /*dstNdStride*/1);
+AscendC::SetFixpipeNz2ndFlag(/*ndNum*/ 1, /*srcNdStride*/ 0, /*dstNdStride*/ 1);
 // Execute data transfer based on configurations in intriParams
 AscendC::DataCopy(cGM, cLocal, intriParams);
 ```
@@ -370,41 +372,39 @@ constexpr uint32_t BLOCK_N = 256;
 __global__ __cube__ void matmul_kernel(__gm__ half* x, __gm__ half* y, __gm__ float* z)
 {
     uint8_t mutex_id = 1;
-    
+
     AscendC::LocalMemAllocator<AscendC::Hardware::L1> l1Allocator;
     AscendC::LocalMemAllocator<AscendC::Hardware::L0A> l0aAllocator;
     AscendC::LocalMemAllocator<AscendC::Hardware::L0B> l0bAllocator;
     AscendC::LocalMemAllocator<AscendC::Hardware::L0C> l0cAllocator;
-    
+
     AscendC::LocalTensor<half> al1ATensor = l1Allocator.Alloc<half, BLOCK_M * BLOCK_K>();
     AscendC::LocalTensor<half> bl1BTensor = l1Allocator.Alloc<half, BLOCK_K * BLOCK_N>();
     AscendC::LocalTensor<half> l0aTensor = l0aAllocator.Alloc<half, BLOCK_M * BLOCK_K>();
     AscendC::LocalTensor<half> l0bTensor = l0bAllocator.Alloc<half, BLOCK_K * BLOCK_N>();
     AscendC::LocalTensor<float> l0cTensor = l0cAllocator.Alloc<float, BLOCK_M * BLOCK_N>();
-    
+
     AscendC::GlobalTensor<half> aGm, bGm;
     AscendC::GlobalTensor<float> cGm;
     aGm.SetGlobalBuffer(x);
     bGm.SetGlobalBuffer(y);
     cGm.SetGlobalBuffer(z);
-    
+
     // Step 1: Data transfer in (Global Memory → L1 Buffer), pipeline is PIPE_MTE2
     AscendC::Mutex::Lock<PIPE_MTE2>(mutex_id);
-    AscendC::Nd2NzParams nd2nzParamsA{
-        1, BLOCK_M, BLOCK_K, 0, BLOCK_K, (BLOCK_M + 15) / 16 * 16, 1, 0};
+    AscendC::Nd2NzParams nd2nzParamsA{1, BLOCK_M, BLOCK_K, 0, BLOCK_K, (BLOCK_M + 15) / 16 * 16, 1, 0};
     AscendC::DataCopy(al1ATensor, aGm, nd2nzParamsA);
-    AscendC::Nd2NzParams nd2nzParamsB{
-        1, BLOCK_K, BLOCK_N, 0, BLOCK_N, (BLOCK_K + 15) / 16 * 16, 1, 0};
+    AscendC::Nd2NzParams nd2nzParamsB{1, BLOCK_K, BLOCK_N, 0, BLOCK_N, (BLOCK_K + 15) / 16 * 16, 1, 0};
     AscendC::DataCopy(bl1BTensor, bGm, nd2nzParamsB);
     AscendC::Mutex::Unlock<PIPE_MTE2>(mutex_id);
-    
+
     // Step 2: Data transfer in (L1 Buffer → L0A/B Buffer), pipeline is PIPE_MTE1
     AscendC::Mutex::Lock<PIPE_MTE1>(mutex_id);
     ...
     AscendC::LoadData(l0aTensor, al1ATensor, loadParams);
     AscendC::LoadData(l0bTensor, bl1BTensor, loadParams);
     AscendC::Mutex::Unlock<PIPE_MTE1>(mutex_id);
-    
+
     // Step 3: Matrix computation (L0A/B Buffer → L0C Buffer), pipeline is PIPE_M
     AscendC::Mutex::Lock<PIPE_M>(mutex_id);
     AscendC::MmadParams mmadParams;
@@ -416,7 +416,7 @@ __global__ __cube__ void matmul_kernel(__gm__ half* x, __gm__ half* y, __gm__ fl
     mmadParams.cmatrixInitVal = true;
     AscendC::Mmad(l0cTensor, l0aTensor, l0bTensor, mmadParams);
     AscendC::Mutex::Unlock<PIPE_M>(mutex_id);
-    
+
     // Step 4: Data transfer out (L0C Buffer → Global Memory), pipeline is PIPE_FIX
     AscendC::Mutex::Lock<PIPE_FIX>(mutex_id);
     ...
@@ -495,8 +495,7 @@ auto three_dim_layout = asc::te::make_layout(asc::te::make_shape(128, 256, 128))
 
 ```cpp
 // Define Nz fractal with shape (128, 256), its 4D representation is: ((16, 128 / 16), (16, 256 / 16))
-auto nz_layout = asc::te::make_layout(
-    asc::te::make_shape(asc::te::make_shape(16, 8), asc::te::make_shape(16, 16)));
+auto nz_layout = asc::te::make_layout(asc::te::make_shape(asc::te::make_shape(16, 8), asc::te::make_shape(16, 16)));
 ```
 
 Cube矩阵计算中对于不同的内部存储都有着自己独特的分形结构，为了简化用户的编写，C++ Tensor编程提供了`make_frame_layout`来简化用户编写生成如上的四维Layout定义：
@@ -512,7 +511,7 @@ auto nz_layout = asc::te::make_frame_layout<asc::te::nz_layout_ptn, half>(128, 2
 C++ Tensor提供了`make_tensor`函数，用于构造带有Layout的扩展Tensor结构。例如，定义一个形状为（128，256）、数据类型为`half`的Global Memory数据块，以及一个同等大小的L1 Buffer数据块（Nz分形布局），可表达为：
 
 ```cpp
-// Construct Layout for Global Memory & L1 Buffer 
+// Construct Layout for Global Memory & L1 Buffer
 auto global_layout = asc::te::make_layout(asc::te::make_shape(128, 256));
 auto l1_layout = asc::te::make_frame_layout<asc::te::nz_layout_ptn, half>(128, 256);
 
@@ -545,8 +544,8 @@ auto atom = asc::te::make_copy(asc::te::copy_gm_to_l1{}, asc::te::gm_to_l1_trait
 asc::te::copy(atom, l1_tensor, global_tensor);
 
 // Specify Global Tensor offset to copy a slice from Global Tensor
-asc::te::copy(atom, l1_bias_tensor,
-    global_bias.slice(asc::te::make_coord(0, j * base_n), asc::te::make_shape(1, cur_n)));
+asc::te::copy(
+    atom, l1_bias_tensor, global_bias.slice(asc::te::make_coord(0, j * base_n), asc::te::make_shape(1, cur_n)));
 ```
 
 - **L0C2GM搬出**：基于`copy_traits`定制随路处理（如Fixpipe量化），将L0C Buffer计算结果搬出至GM。
@@ -555,8 +554,8 @@ asc::te::copy(atom, l1_bias_tensor,
 // Fixpipe inline quantization example
 float quant_value = 0.5f;
 uint64_t quant_scalar = static_cast<uint64_t>(*reinterpret_cast<int32_t*>(&quant_value));
-auto atom = asc::te::make_copy(asc::te::copy_l0c_to_gm{}, asc::te::l0c_to_gm_trait_default{})
-                .with(asc::te::l0c_to_gm_params{});
+auto atom =
+    asc::te::make_copy(asc::te::copy_l0c_to_gm{}, asc::te::l0c_to_gm_trait_default{}).with(asc::te::l0c_to_gm_params{});
 asc::te::copy(atom, global_c, l0c_tensor, quant_scalar);
 ```
 

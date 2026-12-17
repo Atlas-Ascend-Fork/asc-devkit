@@ -23,18 +23,19 @@ Tensor本质是基于数组的编程抽象，而非简单的内存地址封装�
 - 基础Tensor（不带Layout）仅封装数据指针与大小信息，无法表达数据的物理排布方式。开发者在执行搬运和计算时必须手动传入size/count参数、自行计算偏移与步长，面对高维张量时易出错且代码冗长。
 
     ```cpp
-    __global__ __vector__ void add_custom(__gm__ float* x, __gm__ float* y, __gm__ float* z) {
-      AscendC::GlobalTensor<float> xGm;
-      xGm.SetGlobalBuffer(x + block_idx * blockLength, blockLength);
+    __global__ __vector__ void add_custom(__gm__ float* x, __gm__ float* y, __gm__ float* z)
+    {
+        AscendC::GlobalTensor<float> xGm;
+        xGm.SetGlobalBuffer(x + block_idx * blockLength, blockLength);
 
-      AscendC::LocalMemAllocator<AscendC::Hardware::UB> ubAllocator;
-      AscendC::LocalTensor<float> xLocal = ubAllocator.Alloc<float, blockLength>();
+        AscendC::LocalMemAllocator<AscendC::Hardware::UB> ubAllocator;
+        AscendC::LocalTensor<float> xLocal = ubAllocator.Alloc<float, blockLength>();
 
-      // Data copy and computation require manual size parameter
-      AscendC::DataCopy(xLocal, xGm, blockLength);
-      // yLocal, zLocal的定义、搬运等跟xLocal保持一致，此处省略
-      ...
-      AscendC::Add(zLocal, xLocal, yLocal, blockLength);
+        // Data copy and computation require manual size parameter
+        AscendC::DataCopy(xLocal, xGm, blockLength);
+        // yLocal, zLocal的定义、搬运等跟xLocal保持一致，此处省略
+        ...
+        AscendC::Add(zLocal, xLocal, yLocal, blockLength);
     }
     ```
 
@@ -45,7 +46,8 @@ Tensor本质是基于数组的编程抽象，而非简单的内存地址封装�
 
     using namespace asc::te;
 
-    __global__ __cube__ void matmul_custom(__gm__ half* a, __gm__ half* b, __gm__ half* c) {
+    __global__ __cube__ void matmul_custom(__gm__ half* a, __gm__ half* b, __gm__ half* c)
+    {
         // 实现代码示例，其中m, n, k为单核上GM上左右矩阵的大小, (base_m, k), (k, base_n)为搬运到L1上左右矩阵的大小
         // 扩展Tensor（Tensor API）携带Layout信息，搬运接口自动推导参数
         auto gm_a_tensor = make_tensor(make_mem_ptr(a), make_frame_layout<nd_ext_layout_ptn>(m, k));
@@ -82,15 +84,16 @@ __global__ __vector__ void add_custom(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm
 }
 
 // Host side: allocate Device memory, copy data, launch kernel function
-std::vector<float> kernel_add(std::vector<float> &x, std::vector<float> &y) {
+std::vector<float> kernel_add(std::vector<float>& x, std::vector<float>& y)
+{
     uint32_t totalLength = x.size();
     uint32_t byteSize = totalLength * sizeof(float);
-    uint8_t *xHost = reinterpret_cast<uint8_t *>(x.data());
-    uint8_t *yHost = reinterpret_cast<uint8_t *>(y.data());
+    uint8_t* xHost = reinterpret_cast<uint8_t*>(x.data());
+    uint8_t* yHost = reinterpret_cast<uint8_t*>(y.data());
 
-    void *xDevice = nullptr;
-    void *yDevice = nullptr;
-    void *zDevice = nullptr;
+    void* xDevice = nullptr;
+    void* yDevice = nullptr;
+    void* zDevice = nullptr;
     aclrtStream stream = nullptr;
 
     // Allocate Device memory
@@ -148,15 +151,15 @@ __global__ __vector__ void add_custom(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm
 ```cpp
 __global__ __vector__ void add_custom(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z)
 {
-  // 开发者手动指定x, y, z的地址
-  uint64_t xAddrPing = 0;
-  uint64_t yAddrPing = 1024;
-  uint64_t zAddrPing = 2048;
+    // 开发者手动指定x, y, z的地址
+    uint64_t xAddrPing = 0;
+    uint64_t yAddrPing = 1024;
+    uint64_t zAddrPing = 2048;
 
-  // 通过构造函数指定物理存储位置和地址、大小等构造LocalTensor
-  AscendC::LocalTensor<float> xLocalPing(AscendC::TPosition::VECCALC, xAddrPing, 256);
-  AscendC::LocalTensor<float> yLocalPing(AscendC::TPosition::VECCALC, yAddrPing, 256);
-  AscendC::LocalTensor<float> zLocalPing(AscendC::TPosition::VECCALC, zAddrPing, 256);
+    // 通过构造函数指定物理存储位置和地址、大小等构造LocalTensor
+    AscendC::LocalTensor<float> xLocalPing(AscendC::TPosition::VECCALC, xAddrPing, 256);
+    AscendC::LocalTensor<float> yLocalPing(AscendC::TPosition::VECCALC, yAddrPing, 256);
+    AscendC::LocalTensor<float> zLocalPing(AscendC::TPosition::VECCALC, zAddrPing, 256);
 }
 ```
 

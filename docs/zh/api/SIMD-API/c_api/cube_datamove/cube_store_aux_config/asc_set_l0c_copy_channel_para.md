@@ -133,9 +133,13 @@ __global__ __cube__ void asc_set_l0c_copy_channel_para_kernel(
     __cc__ float c_l0[C_ELEMENTS];
 
     asc_set_gm2l1_nz_para(1, 1, 16, 0);
-    asc_copy_gm2l1_nd2nz(a_l1, reinterpret_cast<__gm__ half*>(a), K * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
+    asc_copy_gm2l1_nd2nz(
+        a_l1, reinterpret_cast<__gm__ half*>(a), K * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0,
+        false);
     asc_set_gm2l1_nz_para(1, 1, 16, 0);
-    asc_copy_gm2l1_nd2nz(b_l1, reinterpret_cast<__gm__ half*>(b), N * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, K, N, 0, false);
+    asc_copy_gm2l1_nd2nz(
+        b_l1, reinterpret_cast<__gm__ half*>(b), N * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, K, N, 0,
+        false);
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_copy_l12l0a(a_l0, a_l1, 0, 0, 1, 1, 1, 1);
@@ -148,15 +152,17 @@ __global__ __cube__ void asc_set_l0c_copy_channel_para_kernel(
 
     asc_set_l0c_copy_channel_para(1);
     asc_set_l0c_copy_nz_para(1, 0, 0);
-    asc_copy_l0c2gm(output, c_l0, N, M, M, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-        asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, false, true, false);
+    asc_copy_l0c2gm(
+        output, c_l0, N, M, M, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, false, true, false);
     asc_sync();
 }
 
 void print_row(const char* label, const std::vector<float>& data, uint32_t offset)
 {
     std::cout << label << ':';
-    for (uint32_t i = 0; i < 8; ++i) std::cout << ' ' << data[offset + i];
+    for (uint32_t i = 0; i < 8; ++i)
+        std::cout << ' ' << data[offset + i];
     std::cout << " ..." << std::endl;
 }
 } // namespace
@@ -185,18 +191,22 @@ int main()
     aclrtMalloc(reinterpret_cast<void**>(&a_device), a.size() * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&b_device), b.size() * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&output_device), output.size() * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(a_device, a.size() * sizeof(uint16_t), a.data(), a.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(b_device, b.size() * sizeof(uint16_t), b.data(), b.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        a_device, a.size() * sizeof(uint16_t), a.data(), a.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        b_device, b.size() * sizeof(uint16_t), b.data(), b.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
     asc_set_l0c_copy_channel_para_kernel<<<1, 0>>>(a_device, b_device, output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_row("Input B row 0", input_b, 0);
     print_row("DN output row 0", output, 0);
     print_row("DN output row 16", output, 16 * M);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_set_l0c_copy_channel_para passed."
-                         : "[Failed] asc_set_l0c_copy_channel_para failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_set_l0c_copy_channel_para passed." :
+                           "[Failed] asc_set_l0c_copy_channel_para failed.")
+              << std::endl;
     aclrtFree(a_device);
     aclrtFree(b_device);
     aclrtFree(output_device);

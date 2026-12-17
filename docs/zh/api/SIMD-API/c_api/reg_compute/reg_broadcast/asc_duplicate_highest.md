@@ -132,15 +132,15 @@ constexpr uint32_t DATA_BYTES = 133 * sizeof(float);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t ACTIVE_COUNT = 16;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(float);
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(float);
 
-__simd_vf__ inline void duplicate_highest(__ubuf__ float* dst, __ubuf__ float* src, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void duplicate_highest(
+    __ubuf__ float* dst, __ubuf__ float* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_float src_reg;
     vector_float dst_reg;
@@ -191,7 +191,8 @@ int main()
     std::vector<float> output(TOTAL_LENGTH);
     std::vector<float> golden_register_highest(TOTAL_LENGTH, 0.0f);
     std::vector<float> golden_valid_highest(TOTAL_LENGTH, 0.0f);
-    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) src[i] = static_cast<float>(i + 1);
+    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i)
+        src[i] = static_cast<float>(i + 1);
     for (uint32_t i = TOTAL_LENGTH; i < PADDED_ELEMENT_COUNT; ++i) {
         src[i] = -1000.0f - static_cast<float>(i);
     }
@@ -218,14 +219,15 @@ int main()
     aclrtMemcpy(src_device, PADDED_BUFFER_BYTES, src.data(), PADDED_BUFFER_BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
     asc_duplicate_highest_kernel<<<1, 0>>>(dst_device, src_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(float), dst_device, output.size() * sizeof(float),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(float), dst_device, output.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool match_register_highest = output == golden_register_highest;
     const bool match_valid_highest = output == golden_valid_highest;
     const bool passed = match_register_highest && !match_valid_highest;
-    std::cout << (passed ? "[Success] asc_duplicate_highest passed."
-                        : "[Failed] asc_duplicate_highest failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_duplicate_highest passed." : "[Failed] asc_duplicate_highest failed.")
+              << std::endl;
     aclrtFree(dst_device);
     aclrtFree(src_device);
     aclrtResetDevice(0);

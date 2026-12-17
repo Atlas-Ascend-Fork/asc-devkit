@@ -134,8 +134,7 @@ constexpr uint16_t BLOCK_STRIDE = 2;
 constexpr uint16_t REPEAT_STRIDE = 0;
 constexpr uint32_t START_BLOCK = 1;
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (DATABLOCK_COUNT + DATABLOCKS_PER_REGISTER - 1) / DATABLOCKS_PER_REGISTER;
+constexpr uint32_t REPEAT_COUNT = (DATABLOCK_COUNT + DATABLOCKS_PER_REGISTER - 1) / DATABLOCKS_PER_REGISTER;
 constexpr uint32_t INPUT_BYTES_PER_REPEAT = 16 * DATABLOCK_BYTES;
 constexpr uint32_t OUTPUT_BYTES_PER_REPEAT = DATABLOCKS_PER_REGISTER * DATABLOCK_BYTES;
 constexpr uint32_t INPUT_BYTES = INPUT_BYTES_PER_REPEAT * REPEAT_COUNT;
@@ -156,13 +155,13 @@ __simd_vf__ inline void asc_loadalign_datablock_strided_vf(
         const uint32_t input_offset = i * INPUT_BYTES_PER_REPEAT;
         const uint32_t output_offset = i * OUTPUT_BYTES_PER_REPEAT;
         // 起始块偏移通过指针指定，repeat_stride不是本次读取的起始偏移。
-        vector_uint8_t dst = asc_loadalign_datablock_strided(input + input_offset + START_BLOCK * DATABLOCK_BYTES, BLOCK_STRIDE, REPEAT_STRIDE, mask);
+        vector_uint8_t dst = asc_loadalign_datablock_strided(
+            input + input_offset + START_BLOCK * DATABLOCK_BYTES, BLOCK_STRIDE, REPEAT_STRIDE, mask);
         asc_storealign(output + output_offset, dst, mask);
     }
 }
 
-__global__ __vector__ void asc_loadalign_datablock_strided_kernel(
-    __gm__ uint8_t* output, __gm__ uint8_t* input)
+__global__ __vector__ void asc_loadalign_datablock_strided_kernel(__gm__ uint8_t* output, __gm__ uint8_t* input)
 {
     asc_init();
     __ubuf__ uint8_t input_local[INPUT_BYTES];
@@ -190,12 +189,13 @@ int main()
     std::vector<uint8_t> input(INPUT_BYTES);
     std::vector<uint8_t> output(OUTPUT_BYTES, 0);
     std::vector<uint8_t> golden(OUTPUT_BYTES, 0);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i % 251 + 1);
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i % 251 + 1);
     for (uint32_t repeat = 0; repeat < REPEAT_COUNT; ++repeat) {
         const uint32_t input_base = repeat * INPUT_BYTES_PER_REPEAT;
         const uint32_t output_base = repeat * OUTPUT_BYTES_PER_REPEAT;
-        const uint32_t valid_blocks = repeat + 1 == REPEAT_COUNT ?
-            DATABLOCK_COUNT - repeat * DATABLOCKS_PER_REGISTER : DATABLOCKS_PER_REGISTER;
+        const uint32_t valid_blocks =
+            repeat + 1 == REPEAT_COUNT ? DATABLOCK_COUNT - repeat * DATABLOCKS_PER_REGISTER : DATABLOCKS_PER_REGISTER;
         for (uint32_t block = 0; block < valid_blocks; ++block) {
             const uint32_t src_offset = input_base + (START_BLOCK + block * BLOCK_STRIDE) * DATABLOCK_BYTES;
             const uint32_t dst_offset = output_base + block * DATABLOCK_BYTES;
@@ -218,8 +218,7 @@ int main()
     aclrtMemcpy(output.data(), OUTPUT_BYTES, output_device, OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success]" : "[Failed]")
-              << " asc_loadalign_datablock_strided example." << std::endl;
+    std::cout << (passed ? "[Success]" : "[Failed]") << " asc_loadalign_datablock_strided example." << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

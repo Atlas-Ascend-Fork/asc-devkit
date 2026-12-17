@@ -206,9 +206,8 @@ constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(uint8_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
-__simd_vf__ inline void asc_loadunalign_pre_vf(__ubuf__ uint8_t* dst,
-                                               __ubuf__ uint8_t* src,
-                                               uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void asc_loadunalign_pre_vf(
+    __ubuf__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_load_unalign load_unalign_reg;
     vector_store_unalign store_unalign_reg;
@@ -250,7 +249,8 @@ int main()
 {
     std::vector<uint8_t> input(BUFFER_ELEMENTS);
     std::vector<uint8_t> output(BUFFER_ELEMENTS, 0xff);
-    for (uint16_t i = 0; i < BUFFER_ELEMENTS; ++i) input[i] = static_cast<uint8_t>(i % 251 + 1);
+    for (uint16_t i = 0; i < BUFFER_ELEMENTS; ++i)
+        input[i] = static_cast<uint8_t>(i % 251 + 1);
 
     aclInit(nullptr);
     aclrtSetDevice(0);
@@ -264,7 +264,8 @@ int main()
     aclrtMemcpy(output.data(), BUFFER_BYTES, output_device, BUFFER_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     bool passed = true;
-    for (uint16_t i = 0; i < DATA_ELEMENTS; ++i) passed = passed && output[i + 1] == input[i + 1];
+    for (uint16_t i = 0; i < DATA_ELEMENTS; ++i)
+        passed = passed && output[i + 1] == input[i + 1];
     std::cout << (passed ? "[Success]" : "[Failed]") << " asc_loadunalign_pre example." << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);

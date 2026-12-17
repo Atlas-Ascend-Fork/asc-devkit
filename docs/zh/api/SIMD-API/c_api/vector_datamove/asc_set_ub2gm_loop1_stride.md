@@ -130,8 +130,10 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 {
     std::cout << name << ":";
     const uint32_t count = data.size() < 32 ? data.size() : 32;
-    for (uint32_t i = 0; i < count; ++i) std::cout << ' ' << +data[i];
-    if (data.size() > count) std::cout << " ...";
+    for (uint32_t i = 0; i < count; ++i)
+        std::cout << ' ' << +data[i];
+    if (data.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 } // namespace
@@ -139,10 +141,12 @@ void print_data(const char* name, const std::vector<uint8_t>& data)
 int main()
 {
     std::vector<uint8_t> input(INPUT_BYTES), output(OUTPUT_BYTES, 0), golden(OUTPUT_BYTES, 0);
-    for (uint32_t i = 0; i < INPUT_BYTES; ++i) input[i] = static_cast<uint8_t>(i + 1);
+    for (uint32_t i = 0; i < INPUT_BYTES; ++i)
+        input[i] = static_cast<uint8_t>(i + 1);
     for (uint32_t block = 0; block < 4; ++block) {
         const uint32_t source = (block / 2) * 128 + (block % 2) * 64;
-        for (uint32_t i = 0; i < 32; ++i) golden[block * 32 + i] = input[source + i];
+        for (uint32_t i = 0; i < 32; ++i)
+            golden[block * 32 + i] = input[source + i];
     }
     aclInit(nullptr);
     aclrtSetDevice(0);
@@ -158,7 +162,9 @@ int main()
     print_data("Output", output);
     print_data("Golden", golden);
     const bool passed = output == golden;
-    std::cout << (passed ? "[Success] asc_set_ub2gm_loop1_stride passed." : "[Failed] asc_set_ub2gm_loop1_stride failed.") << std::endl;
+    std::cout << (passed ? "[Success] asc_set_ub2gm_loop1_stride passed." :
+                           "[Failed] asc_set_ub2gm_loop1_stride failed.")
+              << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

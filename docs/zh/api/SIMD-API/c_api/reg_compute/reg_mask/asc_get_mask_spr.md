@@ -113,8 +113,8 @@ constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / E
 constexpr uint32_t BUFFER_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(half);
 
-__simd_vf__ inline void add_vf(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1,
-                                uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void add_vf(
+    __ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_half src0_reg, src1_reg, dst_reg;
     // 读取VF外配置的SPR掩码；half数据使用b16模式。
@@ -151,9 +151,9 @@ __global__ __vector__ void asc_get_mask_spr_kernel(__gm__ half* dst, __gm__ half
     asc_sync();
     asc_set_vector_mask(0, (1ULL << TAIL_ELEMENTS) - 1);
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<add_vf>(dst_local + full_repeat_time * one_repeat_size,
-                        src0_local + full_repeat_time * one_repeat_size,
-                        src1_local + full_repeat_time * one_repeat_size, one_repeat_size, 1);
+    asc_vf_call<add_vf>(
+        dst_local + full_repeat_time * one_repeat_size, src0_local + full_repeat_time * one_repeat_size,
+        src1_local + full_repeat_time * one_repeat_size, one_repeat_size, 1);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -177,7 +177,8 @@ int main()
         expected[i] = half(lhs + rhs);
     }
 
-    if (aclInit(nullptr) != ACL_SUCCESS) return 1;
+    if (aclInit(nullptr) != ACL_SUCCESS)
+        return 1;
     if (aclrtSetDevice(0) != ACL_SUCCESS) {
         aclFinalize();
         return 1;
@@ -203,10 +204,14 @@ int main()
             passed = false;
         }
     }
-    std::cout << (passed ? "[Success] asc_get_mask_spr_b16 passed." : "[Failed] asc_get_mask_spr_b16 failed.") << std::endl;
-    if (src0_device != nullptr) aclrtFree(src0_device);
-    if (src1_device != nullptr) aclrtFree(src1_device);
-    if (dst_device != nullptr) aclrtFree(dst_device);
+    std::cout << (passed ? "[Success] asc_get_mask_spr_b16 passed." : "[Failed] asc_get_mask_spr_b16 failed.")
+              << std::endl;
+    if (src0_device != nullptr)
+        aclrtFree(src0_device);
+    if (src1_device != nullptr)
+        aclrtFree(src1_device);
+    if (dst_device != nullptr)
+        aclrtFree(dst_device);
     aclrtResetDevice(0);
     aclFinalize();
     return passed ? 0 : 1;

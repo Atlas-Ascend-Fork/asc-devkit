@@ -106,13 +106,11 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
-
 constexpr uint32_t MASK_OUTPUT_WORD_COUNT = 11;
 constexpr uint32_t OUTPUT_WORDS_PER_MASK = 8;
 constexpr uint32_t INPUT_WORDS_PER_MASK = 16;
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
-constexpr uint32_t REPEAT_COUNT =
-    (MASK_OUTPUT_WORD_COUNT + OUTPUT_WORDS_PER_MASK - 1) / OUTPUT_WORDS_PER_MASK;
+constexpr uint32_t REPEAT_COUNT = (MASK_OUTPUT_WORD_COUNT + OUTPUT_WORDS_PER_MASK - 1) / OUTPUT_WORDS_PER_MASK;
 constexpr uint32_t MASK_INPUT_WORD_COUNT = REPEAT_COUNT * INPUT_WORDS_PER_MASK;
 constexpr uint32_t MASK_OUTPUT_STORAGE_WORD_COUNT = REPEAT_COUNT * OUTPUT_WORDS_PER_MASK;
 constexpr uint32_t TOTAL_MASK_INPUT_BYTES = MASK_INPUT_WORD_COUNT * sizeof(uint32_t);
@@ -135,8 +133,7 @@ __simd_vf__ inline void asc_loadalign_mask_downsample_vf(
     }
 }
 
-__global__ __vector__ void asc_loadalign_mask_downsample_kernel(
-    __gm__ uint32_t* output, __gm__ uint32_t* mask_input)
+__global__ __vector__ void asc_loadalign_mask_downsample_kernel(__gm__ uint32_t* output, __gm__ uint32_t* mask_input)
 {
     asc_init();
     __ubuf__ uint32_t output_local[MASK_OUTPUT_STORAGE_WORD_COUNT];
@@ -170,17 +167,17 @@ int main()
     uint32_t* mask_device = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&output_device), TOTAL_MASK_OUTPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&mask_device), TOTAL_MASK_INPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(mask_device, TOTAL_MASK_INPUT_BYTES, mask_input.data(), TOTAL_MASK_INPUT_BYTES,
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        mask_device, TOTAL_MASK_INPUT_BYTES, mask_input.data(), TOTAL_MASK_INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
     asc_loadalign_mask_downsample_kernel<<<1, 0>>>(output_device, mask_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), TOTAL_MASK_OUTPUT_BYTES, output_device, TOTAL_MASK_OUTPUT_BYTES,
-        ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        output.data(), TOTAL_MASK_OUTPUT_BYTES, output_device, TOTAL_MASK_OUTPUT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     bool passed = true;
-    for (uint32_t i = 0; i < MASK_OUTPUT_WORD_COUNT; ++i) passed = passed && output[i] == golden[i];
-    std::cout << (passed ? "[Success]" : "[Failed]")
-              << " asc_loadalign_mask_downsample example." << std::endl;
+    for (uint32_t i = 0; i < MASK_OUTPUT_WORD_COUNT; ++i)
+        passed = passed && output[i] == golden[i];
+    std::cout << (passed ? "[Success]" : "[Failed]") << " asc_loadalign_mask_downsample example." << std::endl;
     aclrtFree(output_device);
     aclrtFree(mask_device);
     aclrtResetDevice(0);

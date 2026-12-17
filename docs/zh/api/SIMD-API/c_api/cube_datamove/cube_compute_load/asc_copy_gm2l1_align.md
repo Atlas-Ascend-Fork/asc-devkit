@@ -239,7 +239,7 @@ constexpr uint64_t AIC_TO_AIV_SYNC_ID = 0x2;
 
 enum class PaddingMode : uint32_t { NORMAL, COMPACT, LEFT_RIGHT };
 
-__global__ __mix__(1, 2) void asc_copy_gm2l1_align_modes_kernel(  // __mix__：一个AIC和两个AIV协同执行。
+__global__ __mix__(1, 2) void asc_copy_gm2l1_align_modes_kernel( // __mix__：一个AIC和两个AIV协同执行。
     __gm__ uint8_t* output, __gm__ uint8_t* input, uint32_t mode)
 {
     asc_init();
@@ -260,8 +260,8 @@ __global__ __mix__(1, 2) void asc_copy_gm2l1_align_modes_kernel(  // __mix__：�
         }
         asc_sync_block_arrive(PIPE_MTE3, CROSS_CORE_FLAG_ID);
         if (is_output_core) {
-            output_bytes = mode == static_cast<uint32_t>(PaddingMode::COMPACT) ?
-                COMPACT_OUTPUT_BYTES : NORMAL_OUTPUT_BYTES;
+            output_bytes =
+                mode == static_cast<uint32_t>(PaddingMode::COMPACT) ? COMPACT_OUTPUT_BYTES : NORMAL_OUTPUT_BYTES;
             asc_sync_intra_wait(PIPE_MTE3, AIC_TO_AIV_SYNC_ID);
             asc_copy_ub2gm(output, result_ub, output_bytes);
         }
@@ -274,16 +274,19 @@ __global__ __mix__(1, 2) void asc_copy_gm2l1_align_modes_kernel(  // __mix__：�
         asc_set_gm2l1_pad(*reinterpret_cast<uint8_t*>(&PAD_VALUE));
         if (mode == static_cast<uint32_t>(PaddingMode::NORMAL)) {
             // Normal：dst stride为64B，每个48B burst尾部用该burst首字节填充16B。
-            asc_copy_gm2l1_align(l1, input, BURST_COUNT, BURST_BYTES, 0, 0, false,
-                asc_load_l2_cache_mode::NOTALLOC_KEEP, BURST_BYTES, NORMAL_STRIDE);
+            asc_copy_gm2l1_align(
+                l1, input, BURST_COUNT, BURST_BYTES, 0, 0, false, asc_load_l2_cache_mode::NOTALLOC_KEEP, BURST_BYTES,
+                NORMAL_STRIDE);
         } else if (mode == static_cast<uint32_t>(PaddingMode::COMPACT)) {
             // Compact：dst stride等于48B；仅在144B整体数据末尾用0xA5填充16B。
             output_bytes = COMPACT_OUTPUT_BYTES;
-            asc_copy_gm2l1_align(l1, input, BURST_COUNT, BURST_BYTES, 0, 0, true,
-                asc_load_l2_cache_mode::NOTALLOC_KEEP, BURST_BYTES, BURST_BYTES);
+            asc_copy_gm2l1_align(
+                l1, input, BURST_COUNT, BURST_BYTES, 0, 0, true, asc_load_l2_cache_mode::NOTALLOC_KEEP, BURST_BYTES,
+                BURST_BYTES);
         } else {
             // 左右填充：每个burst为4B左填充 + 48B数据 + 12B右填充，强制使用0xA5。
-            asc_copy_gm2l1_align(l1, input, BURST_COUNT, BURST_BYTES, LEFT_PADDING, RIGHT_PADDING, false,
+            asc_copy_gm2l1_align(
+                l1, input, BURST_COUNT, BURST_BYTES, LEFT_PADDING, RIGHT_PADDING, false,
                 asc_load_l2_cache_mode::NOTALLOC_KEEP, BURST_BYTES, NORMAL_STRIDE);
         }
         // GM到L1在MTE2执行，L1到UB在MTE1执行；通过事件建立跨流水依赖。
@@ -330,18 +333,17 @@ std::vector<uint8_t> MakeGolden(const std::vector<uint8_t>& input, PaddingMode m
 
 const char* ModeName(PaddingMode mode)
 {
-    return mode == PaddingMode::NORMAL ? "normal" :
-        (mode == PaddingMode::COMPACT ? "compact" : "left_right");
+    return mode == PaddingMode::NORMAL ? "normal" : (mode == PaddingMode::COMPACT ? "compact" : "left_right");
 }
 
-bool RunMode(PaddingMode mode, const std::vector<uint8_t>& input,
-    uint8_t* input_device, uint8_t* output_device)
+bool RunMode(PaddingMode mode, const std::vector<uint8_t>& input, uint8_t* input_device, uint8_t* output_device)
 {
     const std::vector<uint8_t> golden = MakeGolden(input, mode);
     std::vector<uint8_t> output(golden.size(), 0);
     asc_copy_gm2l1_align_modes_kernel<<<1, 0>>>(output_device, input_device, static_cast<uint32_t>(mode));
     if (aclrtSynchronizeDevice() != ACL_SUCCESS ||
-        aclrtMemcpy(output.data(), output.size(), output_device, output.size(), ACL_MEMCPY_DEVICE_TO_HOST) != ACL_SUCCESS) {
+        aclrtMemcpy(output.data(), output.size(), output_device, output.size(), ACL_MEMCPY_DEVICE_TO_HOST) !=
+            ACL_SUCCESS) {
         return false;
     }
     const bool passed = output == golden;
@@ -358,13 +360,14 @@ int main()
     uint8_t* output_device = nullptr;
     if (aclInit(nullptr) != ACL_SUCCESS || aclrtSetDevice(0) != ACL_SUCCESS ||
         aclrtMalloc(reinterpret_cast<void**>(&input_device), INPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
-        aclrtMalloc(reinterpret_cast<void**>(&output_device), NORMAL_OUTPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
+        aclrtMalloc(reinterpret_cast<void**>(&output_device), NORMAL_OUTPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) !=
+            ACL_SUCCESS ||
         aclrtMemcpy(input_device, INPUT_BYTES, input.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE) != ACL_SUCCESS) {
         return 1;
     }
     const bool passed = RunMode(PaddingMode::NORMAL, input, input_device, output_device) &&
-        RunMode(PaddingMode::COMPACT, input, input_device, output_device) &&
-        RunMode(PaddingMode::LEFT_RIGHT, input, input_device, output_device);
+                        RunMode(PaddingMode::COMPACT, input, input_device, output_device) &&
+                        RunMode(PaddingMode::LEFT_RIGHT, input, input_device, output_device);
     std::cout << "SUMMARY total=3 passed=" << (passed ? 3 : 0) << std::endl;
     aclrtFree(output_device);
     aclrtFree(input_device);

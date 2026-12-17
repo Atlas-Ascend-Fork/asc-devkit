@@ -139,19 +139,24 @@ void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
 template <typename T>
 bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, double tolerance = 0.0)
 {
-    if (actual.size() != expected.size()) return false;
+    if (actual.size() != expected.size())
+        return false;
     for (size_t i = 0; i < actual.size(); ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
@@ -181,13 +186,14 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     int64_t* output_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&output_device), (ELEMENTS) * sizeof(int64_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(output_device, input.size() * sizeof(int64_t), input.data(), input.size() * sizeof(int64_t),
+    aclrtMalloc(reinterpret_cast<void**>(&output_device), (ELEMENTS) * sizeof(int64_t), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        output_device, input.size() * sizeof(int64_t), input.data(), input.size() * sizeof(int64_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
     asc_atomic_sub_kernel<<<1, 0>>>(output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(int64_t), output_device, output.size() * sizeof(int64_t),
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(int64_t), output_device, output.size() * sizeof(int64_t),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input", input);
     print_data("Output", output);

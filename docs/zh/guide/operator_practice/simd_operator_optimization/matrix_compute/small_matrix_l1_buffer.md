@@ -35,9 +35,9 @@
 ```cpp
 #include "c_api/asc_simd.h"
 template <bool Keep>
-__aicore__ inline void StageMatrixC(__gm__ half* a, __gm__ half* b,
-    __cbuf__ half* al1, __cbuf__ half* bl1, __ca__ half* al0,
-    __cb__ half* bl0, __cc__ float* cl0, __gm__ float* output)
+__aicore__ inline void StageMatrixC(
+    __gm__ half* a, __gm__ half* b, __cbuf__ half* al1, __cbuf__ half* bl1, __ca__ half* al0, __cb__ half* bl0,
+    __cc__ float* cl0, __gm__ float* output)
 {
     constexpr auto cache = asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
     if constexpr (Keep) {
@@ -59,14 +59,12 @@ __aicore__ inline void StageMatrixC(__gm__ half* a, __gm__ half* b,
                 asc_copy_l12l0a(al0, al1, row / 16, 0, rows / 16, 16, 62, rows / 16);
                 asc_copy_l12l0b_transpose(bl0, tile, 0, 0, 16, 1, 16, 1);
                 asc_sync();
-                asc_mmad(cl0, al0, bl0, rows, 256, 16,
-                    asc_unit_flag_mode::DISABLE, true, false, true);
+                asc_mmad(cl0, al0, bl0, rows, 256, 16, asc_unit_flag_mode::DISABLE, true, false, true);
                 asc_sync();
                 asc_set_l0c_copy_nz_para(1, 0, 0);
-                asc_copy_l0c2gm(output + (i * 992 + row) * 32 + j * 16,
-                    cl0, 16, rows, 32, rows,
-                    asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-                    asc_unit_flag_mode::DISABLE, asc_quant_mode::NoQuant,
+                asc_copy_l0c2gm(
+                    output + (i * 992 + row) * 32 + j * 16, cl0, 16, rows, 32, rows,
+                    asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE, asc_quant_mode::NoQuant,
                     asc_relu_pre_mode::NONE, false, true, false, false);
                 asc_sync();
             }
@@ -102,11 +100,11 @@ __aicore__ inline KernelSample()
     bSize = baseK * baseN;
     cSize = m * n;
 }
-__aicore__ inline void Init(__gm__ uint8_t *a, __gm__ uint8_t *b, __gm__ uint8_t *c)
+__aicore__ inline void Init(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
 {
-    aGM.SetGlobalBuffer((__gm__ half *)a);
-    bGM.SetGlobalBuffer((__gm__ half *)b);
-    cGM.SetGlobalBuffer((__gm__ float *)c);
+    aGM.SetGlobalBuffer((__gm__ half*)a);
+    bGM.SetGlobalBuffer((__gm__ half*)b);
+    cGM.SetGlobalBuffer((__gm__ float*)c);
     pipe.InitBuffer(inQueueA1, 1, aSize * sizeof(half));
     pipe.InitBuffer(inQueueA2, 1, aSize * sizeof(half));
     pipe.InitBuffer(inQueueB1, 1, bSize * sizeof(half));
@@ -126,6 +124,7 @@ __aicore__ inline void Process()
     }
     CopyOut();
 }
+
 private:
 __aicore__ inline void CopyInA1(uint32_t i)
 {
@@ -204,6 +203,7 @@ __aicore__ inline void CopyOut()
 {
     ...
 }
+
 private:
 TPipe pipe;
 TQue<TPosition::A1, 1> inQueueA1;
@@ -233,11 +233,11 @@ __aicore__ inline KernelSample()
     bSize = baseK * n;
     cSize = m * n;
 }
-__aicore__ inline void Init(__gm__ uint8_t *a, __gm__ uint8_t *b, __gm__ uint8_t *c)
+__aicore__ inline void Init(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
 {
-    aGM.SetGlobalBuffer((__gm__ half *)a);
-    bGM.SetGlobalBuffer((__gm__ half *)b);
-    cGM.SetGlobalBuffer((__gm__ float *)c);
+    aGM.SetGlobalBuffer((__gm__ half*)a);
+    bGM.SetGlobalBuffer((__gm__ half*)b);
+    cGM.SetGlobalBuffer((__gm__ float*)c);
     pipe.InitBuffer(inQueueA1, 1, aSize * sizeof(half));
     pipe.InitBuffer(inQueueA2, 1, aSize * sizeof(half));
     pipe.InitBuffer(inQueueB1, 1, bSize * sizeof(half));
@@ -257,6 +257,7 @@ __aicore__ inline void Process()
     }
     CopyOut();
 }
+
 private:
 __aicore__ inline void CopyInB1()
 {
@@ -285,7 +286,8 @@ __aicore__ inline void SplitB()
     loadL0BParams.srcStride = 1;
     loadL0BParams.dstGap = 1;
     for (int blockNum = 0; blockNum < (n / nBlockSize); blockNum++) {
-        LoadDataWithTranspose(b2Local[blockNum * 16 * nBlockSize], b1Local[blockNum * baseK * nBlockSize], loadL0BParams);
+        LoadDataWithTranspose(
+            b2Local[blockNum * 16 * nBlockSize], b1Local[blockNum * baseK * nBlockSize], loadL0BParams);
     }
     inQueueB2.EnQue(b2Local);
     inQueueB1.FreeTensor(b1Local);
@@ -337,6 +339,7 @@ __aicore__ inline void CopyOut()
 {
     ...
 }
+
 private:
 TPipe pipe;
 TQue<TPosition::A1, 1> inQueueA1;

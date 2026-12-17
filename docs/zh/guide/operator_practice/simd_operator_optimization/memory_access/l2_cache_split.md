@@ -124,10 +124,7 @@ L2 Cache切分正例将单个循环需要处理的数据量限制在96MB。单�
 两种实现都使用同一份`data` Buffer，并将结果写回搬入时的同一GM地址。差异在于传给公共处理函数的连续数据范围不同：反例传入完整384MB范围，正例传入单个96MB L2 Batch范围。以下代码仅展示实际样例采用的32字节DataBlock分核公式和正反例传入范围差异，不展开单核内部搬运和计算细节。
 
 ```cpp
-__aicore__ inline void ProcessWholeData()
-{
-    ProcessDataRange(0, TOTAL_DATA_ELEMENTS);
-}
+__aicore__ inline void ProcessWholeData() { ProcessDataRange(0, TOTAL_DATA_ELEMENTS); }
 
 __aicore__ inline void ProcessL2Batch(uint32_t l2BatchIdx)
 {
@@ -140,12 +137,9 @@ __aicore__ inline void ProcessDataRange(int64_t rangeOffsetInData, uint32_t rang
     const uint32_t rangeDataBlockNum = rangeElementNum / ELEMENTS_PER_DATA_BLOCK;
     const uint32_t baseDataBlocksPerCore = rangeDataBlockNum / VECTOR_CORE_NUM;
     const uint32_t coresWithExtraDataBlock = rangeDataBlockNum % VECTOR_CORE_NUM;
-    const uint32_t extraDataBlockNumBeforeCore =
-        coreIdx < coresWithExtraDataBlock ? coreIdx : coresWithExtraDataBlock;
-    const uint32_t coreDataBlockNum =
-        baseDataBlocksPerCore + (coreIdx < coresWithExtraDataBlock ? 1U : 0U);
-    const uint32_t coreDataBlockOffset =
-        coreIdx * baseDataBlocksPerCore + extraDataBlockNumBeforeCore;
+    const uint32_t extraDataBlockNumBeforeCore = coreIdx < coresWithExtraDataBlock ? coreIdx : coresWithExtraDataBlock;
+    const uint32_t coreDataBlockNum = baseDataBlocksPerCore + (coreIdx < coresWithExtraDataBlock ? 1U : 0U);
+    const uint32_t coreDataBlockOffset = coreIdx * baseDataBlocksPerCore + extraDataBlockNumBeforeCore;
     const uint32_t coreElementNum = coreDataBlockNum * ELEMENTS_PER_DATA_BLOCK;
     const int64_t coreOffsetInData =
         rangeOffsetInData + static_cast<int64_t>(coreDataBlockOffset) * ELEMENTS_PER_DATA_BLOCK;

@@ -156,27 +156,32 @@ void print_data(const char* label, const std::vector<T>& values)
 {
     std::cout << label << ":";
     const size_t count = values.size() < 8 ? values.size() : 8;
-    for (size_t i = 0; i < count; ++i) std::cout << ' ' << +values[i];
-    if (values.size() > count) std::cout << " ...";
+    for (size_t i = 0; i < count; ++i)
+        std::cout << ' ' << +values[i];
+    if (values.size() > count)
+        std::cout << " ...";
     std::cout << std::endl;
 }
 
 template <typename T>
 bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, double tolerance = 0.0)
 {
-    if (actual.size() != expected.size()) return false;
+    if (actual.size() != expected.size())
+        return false;
     for (size_t i = 0; i < actual.size(); ++i) {
-        if (actual[i] == expected[i]) continue;
+        if (actual[i] == expected[i])
+            continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (!(diff <= tolerance && diff >= -tolerance)) return false;
+        if (!(diff <= tolerance && diff >= -tolerance))
+            return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENT_COUNT = 128;
-__simd_vf__ inline void rearrange(__ubuf__ float* dst0, __ubuf__ float* dst1,
-    __ubuf__ float* src0, __ubuf__ float* src1,
-    uint16_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void rearrange(
+    __ubuf__ float* dst0, __ubuf__ float* dst1, __ubuf__ float* src0, __ubuf__ float* src1, uint16_t one_repeat_size,
+    uint16_t repeat_time)
 {
     vector_float src0_reg;
     vector_float src1_reg;
@@ -189,8 +194,8 @@ __simd_vf__ inline void rearrange(__ubuf__ float* dst0, __ubuf__ float* dst1,
         asc_storealign(dst1 + i * one_repeat_size, result.second, mask);
     }
 }
-__global__ __vector__ void asc_deintlv_kernel(__gm__ float* dst0, __gm__ float* dst1,
-    __gm__ float* src0, __gm__ float* src1)
+__global__ __vector__ void asc_deintlv_kernel(
+    __gm__ float* dst0, __gm__ float* dst1, __gm__ float* src0, __gm__ float* src1)
 {
     asc_init();
     __ubuf__ float dst0_local[ELEMENT_COUNT], dst1_local[ELEMENT_COUNT];
@@ -201,8 +206,7 @@ __global__ __vector__ void asc_deintlv_kernel(__gm__ float* dst0, __gm__ float* 
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
     uint16_t one_repeat_size = asc_get_vf_len() / sizeof(float);
     uint16_t repeat_time = ELEMENT_COUNT / one_repeat_size;
-    asc_vf_call<rearrange>(dst0_local, dst1_local, src0_local, src1_local,
-                           one_repeat_size, repeat_time);
+    asc_vf_call<rearrange>(dst0_local, dst1_local, src0_local, src1_local, one_repeat_size, repeat_time);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(dst0, dst0_local, ELEMENT_COUNT * sizeof(float));
@@ -233,26 +237,24 @@ int main()
     aclInit(nullptr);
     aclrtSetDevice(0);
     float* src0_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src0_device), (ELEMENT_COUNT) * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src0_device), (ELEMENT_COUNT) * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     float* src1_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&src1_device), (ELEMENT_COUNT) * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&src1_device), (ELEMENT_COUNT) * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     float* dst0_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst0_device), (ELEMENT_COUNT) * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&dst0_device), (ELEMENT_COUNT) * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     float* dst1_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&dst1_device), (ELEMENT_COUNT) * sizeof(float),
-        ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(src0_device, src0.size() * sizeof(float), src0.data(), src0.size() * sizeof(float),
-        ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(src1_device, src1.size() * sizeof(float), src1.data(), src1.size() * sizeof(float),
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMalloc(reinterpret_cast<void**>(&dst1_device), (ELEMENT_COUNT) * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMemcpy(
+        src0_device, src0.size() * sizeof(float), src0.data(), src0.size() * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        src1_device, src1.size() * sizeof(float), src1.data(), src1.size() * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
     asc_deintlv_kernel<<<1, 0>>>(dst0_device, dst1_device, src0_device, src1_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output0.data(), output0.size() * sizeof(float), dst0_device, output0.size() * sizeof(float),
+    aclrtMemcpy(
+        output0.data(), output0.size() * sizeof(float), dst0_device, output0.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(output1.data(), output1.size() * sizeof(float), dst1_device, output1.size() * sizeof(float),
+    aclrtMemcpy(
+        output1.data(), output1.size() * sizeof(float), dst1_device, output1.size() * sizeof(float),
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input 0", src0);
     print_data("Input 1", src1);

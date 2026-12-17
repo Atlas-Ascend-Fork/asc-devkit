@@ -13,10 +13,7 @@
     后缀名为`*.asc`的代码文件包含Host端与Device端代码，其Device端部分示例如下：
 
     ```cpp
-    __global__ __vector__ void hello_world()
-    {
-        printf("Hello World!!!\n");
-    }
+    __global__ __vector__ void hello_world() { printf("Hello World!!!\n"); }
     ```
 
     > [!NOTE]说明

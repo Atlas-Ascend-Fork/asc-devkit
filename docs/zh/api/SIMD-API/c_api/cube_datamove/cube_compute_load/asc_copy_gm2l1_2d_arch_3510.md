@@ -178,8 +178,7 @@ constexpr uint16_t M_FRACTALS = M / CUBE;
 constexpr uint16_t K_FRACTALS = K / CUBE;
 constexpr uint16_t N_FRACTALS = N / CUBE;
 
-__global__ __cube__ void AscCopyGm2l1TwoDimNzKernel(
-    __gm__ half* a, __gm__ half* b, __gm__ float* output)
+__global__ __cube__ void AscCopyGm2l1TwoDimNzKernel(__gm__ half* a, __gm__ half* b, __gm__ float* output)
 {
     asc_init();
     __cbuf__ half a_l1[M * K], b_l1[K * N];
@@ -190,21 +189,20 @@ __global__ __cube__ void AscCopyGm2l1TwoDimNzKernel(
     // A、B在GM中已按Nz格式排布，2D搬运过程中不进行格式转换。
     for (uint16_t k_block = 0; k_block < K_FRACTALS; ++k_block) {
         const uint32_t offset = k_block * M * CUBE;
-        asc_copy_gm2l1(a_l1 + offset, a + offset, 0, 0, M_FRACTALS, M_FRACTALS, 1,
-            asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
+        asc_copy_gm2l1(
+            a_l1 + offset, a + offset, 0, 0, M_FRACTALS, M_FRACTALS, 1, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
     }
     for (uint16_t n_block = 0; n_block < N_FRACTALS; ++n_block) {
         const uint32_t offset = n_block * K * CUBE;
-        asc_copy_gm2l1(b_l1 + offset, b + offset, 0, 0, K_FRACTALS, K_FRACTALS, 1,
-            asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
+        asc_copy_gm2l1(
+            b_l1 + offset, b + offset, 0, 0, K_FRACTALS, K_FRACTALS, 1, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
     }
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
     // A从Nz转换为L0A Buffer所需Zz排布，B从Nz转换为L0B Buffer所需Zn排布。
     asc_copy_l12l0a(a_l0, a_l1, 0, 0, M_FRACTALS, K_FRACTALS, M_FRACTALS, M_FRACTALS);
-    asc_copy_l12l0b_transpose(
-        b_l0, b_l1, 0, 0, K_FRACTALS, N_FRACTALS, K_FRACTALS, N_FRACTALS);
+    asc_copy_l12l0b_transpose(b_l0, b_l1, 0, 0, K_FRACTALS, N_FRACTALS, K_FRACTALS, N_FRACTALS);
     asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 
@@ -213,15 +211,13 @@ __global__ __cube__ void AscCopyGm2l1TwoDimNzKernel(
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
 
     // 关闭Nz2ND和Nz2DN，保持L0C Buffer中的Nz排布直接搬出至GM。
-    asc_copy_l0c2gm(output, c_l0, N, M, M * CUBE, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
-        asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, false, false, false);
+    asc_copy_l0c2gm(
+        output, c_l0, N, M, M * CUBE, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, false, false, false);
     asc_sync();
 }
 
-uint16_t ToHalfBits(int32_t value)
-{
-    return value > 0 ? HALF_ONE : (value < 0 ? HALF_NEG_ONE : 0);
-}
+uint16_t ToHalfBits(int32_t value) { return value > 0 ? HALF_ONE : (value < 0 ? HALF_NEG_ONE : 0); }
 
 size_t NzIndex(uint32_t row, uint32_t col, uint32_t rows)
 {
@@ -273,23 +269,24 @@ int main()
     aclrtMalloc(reinterpret_cast<void**>(&a_device), a.size() * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&b_device), b.size() * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&output_device), output.size() * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(a_device, a.size() * sizeof(uint16_t), a.data(), a.size() * sizeof(uint16_t),
-        ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(b_device, b.size() * sizeof(uint16_t), b.data(), b.size() * sizeof(uint16_t),
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        a_device, a.size() * sizeof(uint16_t), a.data(), a.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(
+        b_device, b.size() * sizeof(uint16_t), b.data(), b.size() * sizeof(uint16_t), ACL_MEMCPY_HOST_TO_DEVICE);
 
     AscCopyGm2l1TwoDimNzKernel<<<1, 0>>>(a_device, b_device, output_device);
     aclrtSynchronizeDevice();
-    aclrtMemcpy(output.data(), output.size() * sizeof(float), output_device,
-        output.size() * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(
+        output.data(), output.size() * sizeof(float), output_device, output.size() * sizeof(float),
+        ACL_MEMCPY_DEVICE_TO_HOST);
 
     PrintNzBlock("Output Nz first block", output);
     PrintNzBlock("Golden Nz first block", golden);
     bool passed = true;
     for (size_t i = 0; i < output.size(); ++i) {
         if (output[i] != golden[i]) {
-            std::cerr << "Mismatch at Nz offset " << i << ": output=" << output[i]
-                      << ", golden=" << golden[i] << std::endl;
+            std::cerr << "Mismatch at Nz offset " << i << ": output=" << output[i] << ", golden=" << golden[i]
+                      << std::endl;
             passed = false;
             break;
         }

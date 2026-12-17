@@ -75,7 +75,8 @@ workspace是设备侧Global Memory上的临时内存，供核函数（Kernel）�
         if (sysWorkspaceSize == std::numeric_limits<uint32_t>::max()) {
             return ge::GRAPH_FAILED;
         }
-        size_t *currentWorkspace = context->GetWorkspaceSizes(1); // 通过框架获取workspace的指针，GetWorkspaceSizes入参为所需workspace的块数
+        size_t* currentWorkspace =
+            context->GetWorkspaceSizes(1); // 通过框架获取workspace的指针，GetWorkspaceSizes入参为所需workspace的块数
         currentWorkspace[0] = usrSize + sysWorkspaceSize;
         ...
     }
@@ -88,7 +89,6 @@ workspace是设备侧Global Memory上的临时内存，供核函数（Kernel）�
     extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         ...
-
     }
     ```
 
@@ -209,8 +209,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 Tiling函数写好后，需要在算子原型定义中通过`AICore().SetTiling(...)`完成关联。AddCustom样例中的原型代码如下：
 
 ```cpp
-this->AICore()
-    .SetTiling(optiling::TilingFunc);
+this->AICore().SetTiling(optiling::TilingFunc);
 ```
 
 > [!NOTE]说明
@@ -232,8 +231,8 @@ struct AddCustomTilingData {
     uint32_t totalLength;
     uint32_t tileNum;
 
-    __aicore__ void Init() { } // Host侧编译会受到__aicore__修饰影响
-    void Reset() { }           // 核函数（Kernel）侧使用时缺少__aicore__修饰
+    __aicore__ void Init() {} // Host侧编译会受到__aicore__修饰影响
+    void Reset() {}           // 核函数（Kernel）侧使用时缺少__aicore__修饰
 };
 ```
 
@@ -280,7 +279,7 @@ tiling->tileNum = TILE_NUM;
 如果`TilingData`使用多个模板参数，核函数（Kernel）侧注册宏会把模板参数中的逗号识别成宏入参分隔符。此类场景先用`using`定义别名，再把别名传给注册宏。
 
 ```cpp
-template<int32_t sizeA, int32_t sizeB>
+template <int32_t sizeA, int32_t sizeB>
 struct AddCustomTilingData {
     uint32_t totalLength;
     uint32_t dataArray[sizeA][sizeB];

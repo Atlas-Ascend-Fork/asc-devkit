@@ -19,11 +19,7 @@
   ```cpp
   template <typename type_data, typename type_idx>
   __global__ __launch_bounds__(MAX_THREAD_COUNT) void gather_custom(
-      type_data* input,
-      type_idx* index,
-      type_data* gather_output,
-      uint32_t in_width,
-      uint32_t index_total_length)
+      type_data* input, type_idx* index, type_data* gather_output, uint32_t in_width, uint32_t index_total_length)
   {
       int32_t out_row = blockIdx.x * blockDim.x + threadIdx.x;
 
@@ -55,11 +51,7 @@
   ```cpp
   template <typename type_data, typename type_idx>
   __global__ __launch_bounds__(MAX_THREAD_COUNT) void gather_custom(
-      type_data* input,
-      type_idx* index,
-      type_data* gather_output,
-      uint32_t in_width,
-      uint32_t output_total_size)
+      type_data* input, type_idx* index, type_data* gather_output, uint32_t in_width, uint32_t output_total_size)
   {
       uint32_t start = blockIdx.x * blockDim.x + threadIdx.x;
       uint32_t stride = blockDim.x * gridDim.x;
@@ -81,7 +73,7 @@
   配套的Thread Block切分也从按`index_total_length`切分调整为按`output_total_size`切分，使线程数量覆盖真实输出元素规模：
 
   ```cpp
-  bool block_split(uint32_t output_total_size, uint32_t &blocks_per_grid, uint32_t &threads_per_block)
+  bool block_split(uint32_t output_total_size, uint32_t& blocks_per_grid, uint32_t& threads_per_block)
   {
       uint32_t real_core_num = 0;
       const auto& platformInfoMgr = platform_ascendc::PlatformAscendCManager::GetInstance();
@@ -133,7 +125,7 @@
   ```cpp
   __ubuf__ float tile[TILES_PER_BLOCK][TILE_DIM][TILE_DIM];
   ...
-  uint32_t local_tile = threadIdx.y >> 5;       // 0或1，区分Thread Block内两个tile
+  uint32_t local_tile = threadIdx.y >> 5; // 0或1，区分Thread Block内两个tile
   uint32_t ty = threadIdx.y & (TILE_DIM - 1);
   uint32_t tx = threadIdx.x;
   ...

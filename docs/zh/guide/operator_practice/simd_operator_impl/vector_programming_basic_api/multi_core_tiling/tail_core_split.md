@@ -59,8 +59,8 @@ Host侧Tiling沿用[尾块均分](tail_block_even_split.md)中的DataBlock对齐
     ```cpp
     if (tailBlockNumEachCore == 0U) {
         uint32_t formerLastTileLength = alignNum;
-        MainTileWithTailCoreTiling tiling{
-            formerNum, formerLength, formerTileNum, formerLastTileLength, tailLength, tailTileNum};
+        MainTileWithTailCoreTiling tiling{formerNum,  formerLength, formerTileNum, formerLastTileLength,
+                                          tailLength, tailTileNum};
         add_custom<MainTileWithTailCoreTiling><<<numBlocks, 0, stream>>>(xDevice, yDevice, zDevice, tiling);
     }
     ```
@@ -99,8 +99,7 @@ InitGm(x, y, z, offset, tiling.tailLength);
 完整的`Init`函数实现代码如下：
 
 ```cpp
-__aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z,
-                            MainTileWithTailCoreTiling tiling)
+__aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, MainTileWithTailCoreTiling tiling)
 {
     uint32_t blockIdx = AscendC::GetBlockIdx();
     if (blockIdx < tiling.formerNum) {
@@ -109,8 +108,7 @@ __aicore__ inline void Init(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t
         this->tileNum = tiling.formerTileNum;
         this->lastTileLength = tiling.formerLastTileLength;
     } else {
-        uint32_t offset =
-            tiling.formerLength * tiling.formerNum + tiling.tailLength * (blockIdx - tiling.formerNum);
+        uint32_t offset = tiling.formerLength * tiling.formerNum + tiling.tailLength * (blockIdx - tiling.formerNum);
         InitGm(x, y, z, offset, tiling.tailLength);
         this->tileNum = tiling.tailTileNum;
         this->lastTileLength = 0U;
