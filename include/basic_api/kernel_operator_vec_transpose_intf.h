@@ -27,6 +27,7 @@
 
 #include "../../impl/basic_api/kernel_macros.h"
 #include "kernel_tensor.h"
+#include "../../impl/basic_api/utils/kernel_vector_operand.h"
 #include "kernel_struct_transpose.h"
 #include "../../impl/basic_api/utils/kernel_utils_constants.h"
 
@@ -49,6 +50,11 @@ namespace AscendC {
 template <typename T>
 __aicore__ inline void Transpose(const LocalTensor<T>& dst, const LocalTensor<T>& src);
 
+template <
+    typename T = Detail::VecDefault, typename Operand0, typename Operand1,
+    Detail::EnableVecSame<T, Operand0, Operand1> = 0>
+__aicore__ inline void Transpose(Operand0 dst, Operand1 src);
+
 /* **************************************************************************************************
  * TransDataTo5HD                                            *
  * ************************************************************************************************* */
@@ -68,6 +74,13 @@ __aicore__ inline __check_sync_alias__ void TransDataTo5HD(
     const LocalTensor<T> (&dstList)[NCHW_CONV_ADDR_LIST_SIZE],
     const LocalTensor<T> (&srcList)[NCHW_CONV_ADDR_LIST_SIZE], const TransDataTo5HDParams& nchwconvParams);
 
+template <
+    typename T = Detail::VecDefault, typename Operand0, typename Operand1,
+    Detail::EnableVecSame<T, Operand0, Operand1> = 0>
+__aicore__ inline __check_sync_alias__ void TransDataTo5HD(
+    const Operand0 (&dstList)[NCHW_CONV_ADDR_LIST_SIZE], const Operand1 (&srcList)[NCHW_CONV_ADDR_LIST_SIZE],
+    const TransDataTo5HDParams& nchwconvParams);
+
 template <typename T>
 __aicore__ inline __check_sync_alias__ void TransDataTo5HD(
     uint64_t dstList[NCHW_CONV_ADDR_LIST_SIZE], uint64_t srcList[NCHW_CONV_ADDR_LIST_SIZE],
@@ -77,10 +90,20 @@ template <typename T>
 __aicore__ inline void Transpose(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<uint8_t>& sharedTmpBuffer,
     const TransposeParamsExt& transposeParams);
+
+template <
+    typename T = Detail::VecDefault, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, uint8_t, Operand2, true> = 0>
+__aicore__ inline void Transpose(
+    Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const TransposeParamsExt& transposeParams);
 #pragma end_pipe
 template <typename T>
 __aicore__ inline __check_sync_alias__ __in_pipe__(S) __out_pipe__(V) void TransDataTo5HD(
     const LocalTensor<uint64_t>& dst, const LocalTensor<uint64_t>& src, const TransDataTo5HDParams& nchwconvParams);
+
+template <typename T, typename Operand0, typename Operand1, Detail::EnableVecSameOut2<uint64_t, Operand0, Operand1> = 0>
+__aicore__ inline __check_sync_alias__ __in_pipe__(S)
+    __out_pipe__(V) void TransDataTo5HD(Operand0 dst, Operand1 src, const TransDataTo5HDParams& nchwconvParams);
 } // namespace AscendC
 
 #if defined(__NPU_ARCH__)

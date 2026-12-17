@@ -680,6 +680,25 @@ __aicore__ inline __inout_pipe__(V) void Copy(
         (__ubuf__ PrimType*)dst.GetPhyAddr(), (__ubuf__ PrimType*)src.GetPhyAddr(), mask, repeatTime, repeatParams);
 }
 
+template <
+    typename T, bool isSetMask, typename Operand0, typename Operand1, Detail::EnableVecSame<T, Operand0, Operand1>>
+__aicore__ inline __inout_pipe__(V) void Copy(
+    Operand0 dst, Operand1 src, const uint64_t mask[], const uint8_t repeatTime, const CopyRepeatParams& repeatParams)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    return AscendC::Copy<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, isSetMask>(
+        debugDst, debugSrc, mask, repeatTime, repeatParams);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    CopyImpl<PrimType, isSetMask>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src), mask,
+        repeatTime, repeatParams);
+#endif
+}
+
 // Copy::Level 0 - mask count mode
 template <typename T, bool IsSetMask>
 __aicore__ inline __inout_pipe__(V) void Copy(
@@ -698,6 +717,25 @@ __aicore__ inline __inout_pipe__(V) void Copy(
 #endif
     CopyImpl<PrimType, IsSetMask>(
         (__ubuf__ PrimType*)dst.GetPhyAddr(), (__ubuf__ PrimType*)src.GetPhyAddr(), mask, repeatTime, repeatParams);
+}
+
+template <
+    typename T, bool isSetMask, typename Operand0, typename Operand1, Detail::EnableVecSame<T, Operand0, Operand1>>
+__aicore__ inline __inout_pipe__(V) void Copy(
+    Operand0 dst, Operand1 src, const uint64_t mask, const uint8_t repeatTime, const CopyRepeatParams& repeatParams)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    return AscendC::Copy<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, isSetMask>(
+        debugDst, debugSrc, mask, repeatTime, repeatParams);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    CopyImpl<PrimType, isSetMask>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src), mask,
+        repeatTime, repeatParams);
+#endif
 }
 
 /*
@@ -720,6 +758,22 @@ __aicore__ inline __inout_pipe__(V) void Copy(
     }
 #endif
     CopyImpl<PrimType>((__ubuf__ PrimType*)dst.GetPhyAddr(), (__ubuf__ PrimType*)src.GetPhyAddr(), count);
+}
+
+template <
+    typename T, bool isSetMask, typename Operand0, typename Operand1, Detail::EnableVecSame<T, Operand0, Operand1>>
+__aicore__ inline __inout_pipe__(V) void Copy(Operand0 dst, Operand1 src, const uint32_t count)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    return AscendC::Copy<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, isSetMask>(debugDst, debugSrc, count);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    CopyImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src), count);
+#endif
 }
 #endif
 

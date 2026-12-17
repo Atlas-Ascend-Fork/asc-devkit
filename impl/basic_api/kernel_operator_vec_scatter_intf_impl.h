@@ -116,6 +116,33 @@ __aicore__ inline void Scatter(
         (__ubuf__ uint32_t*)dstOffset.GetPhyAddr(), dstLength, dstBaseAddr, mask, repeatTime, srcRepStride);
 }
 
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, uint32_t, Operand2, true>>
+__aicore__ inline void Scatter(
+    Operand0 dst, Operand1 src, Operand2 dstOffset, const uint32_t dstBaseAddr, const uint64_t mask,
+    const uint8_t repeatTime, const uint8_t srcRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugDstOffset = Detail::VectorOperand::ToDebugTensor<uint32_t>(dstOffset);
+    return AscendC::Scatter<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugDstOffset, dstBaseAddr, mask, repeatTime, srcRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    ScatterCheck<VectorElementT>();
+    constexpr uint32_t dstLength = 0; // Unused by the 3510 backend.
+    ScatterImpl(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ uint32_t*)Detail::GetUnderlyingPtr(dstOffset), dstLength, dstBaseAddr, mask, repeatTime,
+        srcRepStride);
+#endif
+}
+#endif
+
 /*
  * @ingroup scatter Level 0
  * @brief scatter element from dst according to dstOffset
@@ -144,6 +171,33 @@ __aicore__ inline void Scatter(
         (__ubuf__ PrimType*)dst.GetPhyAddr(), (__ubuf__ PrimType*)src.GetPhyAddr(),
         (__ubuf__ uint32_t*)dstOffset.GetPhyAddr(), dstLength, dstBaseAddr, mask, repeatTime, srcRepStride);
 }
+
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, uint32_t, Operand2, true>>
+__aicore__ inline void Scatter(
+    Operand0 dst, Operand1 src, Operand2 dstOffset, const uint32_t dstBaseAddr, const uint64_t mask[],
+    const uint8_t repeatTime, const uint8_t srcRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugDstOffset = Detail::VectorOperand::ToDebugTensor<uint32_t>(dstOffset);
+    return AscendC::Scatter<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugDstOffset, dstBaseAddr, mask, repeatTime, srcRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    ScatterCheck<VectorElementT>();
+    constexpr uint32_t dstLength = 0; // Unused by the 3510 backend.
+    ScatterImpl(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ uint32_t*)Detail::GetUnderlyingPtr(dstOffset), dstLength, dstBaseAddr, mask, repeatTime,
+        srcRepStride);
+#endif
+}
+#endif
 
 /*
  * @ingroup scatter Level 2
@@ -237,6 +291,29 @@ __aicore__ inline void ScatterDataCopy(
     ScatterToGlobalImpl(
         (__gm__ T*)dstGlobal.GetPhyAddr(), (__ubuf__ T*)srcLocal.GetPhyAddr(), (__ubuf__ U*)offsetLocal.GetPhyAddr(),
         scatterParams, cacheMode);
+}
+#endif
+
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, uint32_t, Operand2, true>>
+__aicore__ inline void Scatter(
+    Operand0 dst, Operand1 src, Operand2 dstOffset, const uint32_t dstBaseAddr, const uint32_t count)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugDstOffset = Detail::VectorOperand::ToDebugTensor<uint32_t>(dstOffset);
+    return AscendC::Scatter<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugDstOffset, dstBaseAddr, count);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    ScatterImpl(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ uint32_t*)Detail::GetUnderlyingPtr(dstOffset), dstBaseAddr, count);
+#endif
 }
 #endif
 } // namespace AscendC

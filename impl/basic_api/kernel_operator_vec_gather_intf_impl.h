@@ -88,6 +88,36 @@ __aicore__ inline void Gatherb(
 #endif
 }
 
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, uint32_t, Operand2>>
+__aicore__ inline void Gatherb(
+    Operand0 dst, Operand1 src, Operand2 offset, const uint8_t repeatTime, const GatherRepeatParams& repeatParams)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugOffset = Detail::VectorOperand::ToDebugTensor<uint32_t>(offset);
+    return AscendC::Gatherb<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugOffset, repeatTime, repeatParams);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    constexpr uint32_t srcLength = 0; // Unused by the 3510 backend.
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113))
+    GatherImpl(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ uint32_t*)Detail::GetUnderlyingPtr(offset), srcLength, repeatTime, repeatParams);
+#else
+    GatherbImpl(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ uint32_t*)Detail::GetUnderlyingPtr(offset), srcLength, repeatTime, repeatParams);
+#endif
+#endif
+}
+#endif
+
 /*
  * @ingroup gather Level 0
  * @brief gather element from src according to srcOffset
@@ -130,6 +160,32 @@ __aicore__ inline void Gather(
         (__ubuf__ uint32_t*)srcOffset.GetPhyAddr(), srcLength, srcBaseOffset, mask, repeatTime, dstRepStride);
 }
 
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, uint32_t, Operand2>>
+__aicore__ inline void Gather(
+    Operand0 dst, Operand1 src, Operand2 srcOffset, const uint32_t srcBaseOffset, const uint64_t mask,
+    const uint8_t repeatTime, const uint16_t dstRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSrcOffset = Detail::VectorOperand::ToDebugTensor<uint32_t>(srcOffset);
+    return AscendC::Gather<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSrcOffset, srcBaseOffset, mask, repeatTime, dstRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    constexpr uint32_t srcLength = 0; // Unused by the 3510 backend.
+    GatherImpl(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ uint32_t*)Detail::GetUnderlyingPtr(srcOffset), srcLength, srcBaseOffset, mask, repeatTime,
+        dstRepStride);
+#endif
+}
+#endif
+
 /*
  * @ingroup gather Level 0
  * @brief gather element from src according to srcOffset
@@ -171,6 +227,32 @@ __aicore__ inline void Gather(
         (__ubuf__ PrimType*)dst.GetPhyAddr(), (__ubuf__ PrimType*)src.GetPhyAddr(),
         (__ubuf__ uint32_t*)srcOffset.GetPhyAddr(), srcLength, srcBaseOffset, mask, repeatTime, dstRepStride);
 }
+
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, uint32_t, Operand2>>
+__aicore__ inline void Gather(
+    Operand0 dst, Operand1 src, Operand2 srcOffset, const uint32_t srcBaseOffset, const uint64_t mask[],
+    const uint8_t repeatTime, const uint16_t dstRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSrcOffset = Detail::VectorOperand::ToDebugTensor<uint32_t>(srcOffset);
+    return AscendC::Gather<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSrcOffset, srcBaseOffset, mask, repeatTime, dstRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    constexpr uint32_t srcLength = 0; // Unused by the 3510 backend.
+    GatherImpl(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ uint32_t*)Detail::GetUnderlyingPtr(srcOffset), srcLength, srcBaseOffset, mask, repeatTime,
+        dstRepStride);
+#endif
+}
+#endif
 
 /*
  * @ingroup gather Level 2
@@ -285,6 +367,29 @@ __aicore__ inline void GatherDataCopy(
     GatherFromGlobalImpl(
         (__ubuf__ T*)dstLocal.GetPhyAddr(), (__gm__ T*)srcGlobal.GetPhyAddr(), (__ubuf__ U*)offsetLocal.GetPhyAddr(),
         gatherParam, gatherPadParam, cacheMode);
+}
+#endif
+
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, uint32_t, Operand2>>
+__aicore__ inline void Gather(
+    Operand0 dst, Operand1 src, Operand2 srcOffset, const uint32_t srcBaseOffset, const uint32_t count)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSrcOffset = Detail::VectorOperand::ToDebugTensor<uint32_t>(srcOffset);
+    return AscendC::Gather<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSrcOffset, srcBaseOffset, count);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    GatherImpl(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ uint32_t*)Detail::GetUnderlyingPtr(srcOffset), srcBaseOffset, count);
+#endif
 }
 #endif
 } // namespace AscendC

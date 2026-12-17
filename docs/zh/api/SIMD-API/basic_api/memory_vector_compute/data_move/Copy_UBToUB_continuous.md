@@ -57,21 +57,34 @@ template <typename T, bool isSetMask = true>
 __aicore__ inline void Copy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
 ```
 
+<!-- npu="950" id20 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。`dst`和`src`可独立传入`__ubuf__ T*`或`LocalTensor`，至少一个操作数为指针。
+
+```cpp
+template <
+    typename T = Detail::VecDefault, bool isSetMask = true, typename Operand0, typename Operand1,
+    Detail::EnableVecSame<T, Operand0, Operand1> = 0>
+__aicore__ inline __inout_pipe__(V) void Copy(Operand0 dst, Operand1 src, const uint32_t count);
+```
+
+其中`Operand0`、`Operand1`由实参自动推导（最后一个未命名模板参数仅用于类型与可写性检查，用户无需指定）。使用约束请参见[SIMD计算说明中的指针与LocalTensor操作数](../SIMD_compute/overview.md#指针与localtensor操作数)。
+<!-- end id20 -->
+
 ## 参数说明<a name="zh-cn_topic_0000002567699435_section16128134420472"></a>
 
 **表1**  模板参数说明
 
 | 参数名 | 描述 |
 | --- | --- |
-| T | 源操作数或者目的操作数的数据类型。支持的数据类型请参考[数据类型](#zh-cn_topic_0000002567699435_section42191353048181)。 |
+| T | 源操作数或者目的操作数的数据类型。<!-- npu="950" id21 -->硬件指针入参时默认从`Operand0`推导；显式指定时须与源、目的元素类型一致。<!-- end id21 -->支持的数据类型请参考[数据类型](#zh-cn_topic_0000002567699435_section42191353048181)。 |
 | isSetMask | 参数不生效，保持默认值true即可。 |
 
 **表2**  参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| dst | 输出 | 目的操作数。<br>类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)，支持的TPosition为VECIN/VECCALC/VECOUT。起始地址需要保证32字节对齐。 |
-| src | 输入 | 源操作数。<br>类型为LocalTensor，支持的TPosition为VECIN/VECCALC/VECOUT。起始地址需要保证32字节对齐。<br>源操作数的数据类型需要与目的操作数保持一致。 |
+| dst | 输出 | 目的操作数。<br>类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)，支持的TPosition为VECIN/VECCALC/VECOUT。起始地址需要保证32字节对齐。<!-- npu="950" id22 --><br>硬件指针入参时，`dst`为可写的`__ubuf__ T*`，存储位置及对齐要求与LocalTensor相同。<!-- end id22 --> |
+| src | 输入 | 源操作数。<br>类型为LocalTensor，支持的TPosition为VECIN/VECCALC/VECOUT。起始地址需要保证32字节对齐。<br>源操作数的数据类型需要与目的操作数保持一致。<!-- npu="950" id23 --><br>硬件指针入参时，`src`为`__ubuf__ T*`，存储位置及对齐要求与LocalTensor相同。<!-- end id23 --> |
 | count | 输入 | 参与搬运的元素个数。 |
 
 ## 数据类型<a name="zh-cn_topic_0000002567699435_section42191353048181"></a>
@@ -96,6 +109,24 @@ Ascend 950PR&950DT系列产品，支持的数据类型为：int8_t、uint8_t、f
 ```cpp
 AscendC::Copy(dstLocal, srcLocal, 512);
 ```
+
+<!-- npu="950" id24 -->
+### 指针调用示例
+
+以下示例仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+// dstLocal/srcLocal为按本页要求分配并同步的UB缓冲区，容量至少为64个float。
+__ubuf__ float* dstPtr = (__ubuf__ float*)dstLocal.GetPhyAddr();
+__ubuf__ float* srcPtr = (__ubuf__ float*)srcLocal.GetPhyAddr();
+// 三种组合为可选的独立调用示例。
+AscendC::Copy(dstPtr, srcLocal, uint32_t(64));
+AscendC::PipeBarrier<PIPE_V>();
+AscendC::Copy(dstLocal, srcPtr, uint32_t(64));
+AscendC::PipeBarrier<PIPE_V>();
+AscendC::Copy<float>(dstPtr, srcPtr, uint32_t(64));
+```
+<!-- end id24 -->
 
 ## 另见
 

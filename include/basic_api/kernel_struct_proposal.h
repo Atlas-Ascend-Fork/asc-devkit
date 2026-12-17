@@ -56,25 +56,35 @@ struct MrgSort4Info {
     uint8_t repeatTimes = 1;
 };
 
-template <typename T>
+template <
+    typename T, typename Src1T = LocalTensor<T>, typename Src2T = LocalTensor<T>, typename Src3T = LocalTensor<T>,
+    typename Src4T = LocalTensor<T>>
 struct MrgSortSrcList {
     __aicore__ MrgSortSrcList() {}
 
-    __aicore__ MrgSortSrcList(
-        const LocalTensor<T>& src1In, const LocalTensor<T>& src2In, const LocalTensor<T>& src3In,
-        const LocalTensor<T>& src4In)
+    __aicore__ MrgSortSrcList(const Src1T& src1In, const Src2T& src2In, const Src3T& src3In, const Src4T& src4In)
     {
-        src1 = src1In[0];
-        src2 = src2In[0];
-        src3 = src3In[0];
-        src4 = src4In[0];
+        src1 = src1In;
+        src2 = src2In;
+        src3 = src3In;
+        src4 = src4In;
     }
 
-    LocalTensor<T> src1;
-    LocalTensor<T> src2;
-    LocalTensor<T> src3;
-    LocalTensor<T> src4;
+    Src1T src1;
+    Src2T src2;
+    Src3T src3;
+    Src4T src4;
 };
+} // namespace AscendC
+
+// CPU_DEBUG tensor checks require the proposal types to be declared first.
+#include "kernel_tensor.h"
+#include "../../impl/basic_api/utils/kernel_vector_operand.h"
+
+namespace AscendC {
+template <typename Src1T, typename Src2T, typename Src3T, typename Src4T>
+__aicore__ MrgSortSrcList(Src1T, Src2T, Src3T, Src4T)
+    -> MrgSortSrcList<Detail::VecElement<Src1T>, Src1T, Src2T, Src3T, Src4T>;
 } // namespace AscendC
 #endif // ASCENDC_MODULE_STRUCT_PROPOSAL_H
 

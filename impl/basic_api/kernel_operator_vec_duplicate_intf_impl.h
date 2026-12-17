@@ -99,6 +99,24 @@ __aicore__ inline void Duplicate(
         (__ubuf__ T*)dst.GetPhyAddr(), scalarValue, mask, repeatTime, dstBlockStride, dstRepeatStride);
 }
 
+template <typename T, bool isSetMask, typename Operand0, Detail::EnableVecSame<T, Operand0>>
+__aicore__ inline void Duplicate(
+    Operand0 dst, const T& scalarValue, uint64_t mask, const uint8_t repeatTime, const uint16_t dstBlockStride,
+    const uint8_t dstRepeatStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    return AscendC::Duplicate<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, isSetMask>(
+        debugDst, scalarValue, mask, repeatTime, dstBlockStride, dstRepeatStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    CheckDuplicateSupportedType<VectorElementT>();
+    DuplicateImpl<VectorElementT, isSetMask>(
+        (__ubuf__ VectorElementT*)Detail::GetUnderlyingPtr(dst), scalarValue, mask, repeatTime, dstBlockStride,
+        dstRepeatStride);
+#endif
+}
+
 template <typename T, bool isSetMask>
 __aicore__ inline void Duplicate(
     const LocalTensor<T>& dst, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime,
@@ -121,6 +139,24 @@ __aicore__ inline void Duplicate(
 #endif
     DuplicateImpl<T, isSetMask>(
         (__ubuf__ T*)dst.GetPhyAddr(), scalarValue, mask, repeatTime, dstBlockStride, dstRepeatStride);
+}
+
+template <typename T, bool isSetMask, typename Operand0, Detail::EnableVecSame<T, Operand0>>
+__aicore__ inline void Duplicate(
+    Operand0 dst, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime, const uint16_t dstBlockStride,
+    const uint8_t dstRepeatStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    return AscendC::Duplicate<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, isSetMask>(
+        debugDst, scalarValue, mask, repeatTime, dstBlockStride, dstRepeatStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    CheckDuplicateSupportedType<VectorElementT>();
+    DuplicateImpl<VectorElementT, isSetMask>(
+        (__ubuf__ VectorElementT*)Detail::GetUnderlyingPtr(dst), scalarValue, mask, repeatTime, dstBlockStride,
+        dstRepeatStride);
+#endif
 }
 
 /*
@@ -149,6 +185,19 @@ __aicore__ inline void Duplicate(const LocalTensor<T>& dst, const T& scalarValue
     DuplicateImpl<T>((__ubuf__ T*)dst.GetPhyAddr(), scalarValue, count);
 }
 
+template <typename T, typename Operand0, Detail::EnableVecSame<T, Operand0>>
+__aicore__ inline void Duplicate(Operand0 dst, const T& scalarValue, const int32_t& count)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    return AscendC::Duplicate<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(debugDst, scalarValue, count);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    CheckDuplicateSupportedType<VectorElementT>();
+    DuplicateImpl<VectorElementT>((__ubuf__ VectorElementT*)Detail::GetUnderlyingPtr(dst), scalarValue, count);
+#endif
+}
+
 #if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
     (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
 /*
@@ -174,6 +223,22 @@ __aicore__ inline void Duplicate(const LocalTensor<T>& dst, const LocalTensor<T>
     DuplicateImpl<PrimType>((__ubuf__ PrimType*)dst.GetPhyAddr(), (__ubuf__ PrimType*)src.GetPhyAddr(), count);
 }
 
+template <typename T, typename Operand0, typename Operand1, Detail::EnableVecSame<T, Operand0, Operand1>>
+__aicore__ inline void Duplicate(Operand0 dst, Operand1 src, const int32_t& count)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    return AscendC::Duplicate<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(debugDst, debugSrc, count);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    CheckDuplicateSupportedType<PrimType>();
+    DuplicateImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src), count);
+#endif
+}
+
 /* **************************************************************************************************
  * Interleave                                            *
  * ************************************************************************************************* */
@@ -195,6 +260,27 @@ __aicore__ inline void Interleave(
     InterleaveImpl<PrimType>(
         (__ubuf__ PrimType*)dst0.GetPhyAddr(), (__ubuf__ PrimType*)dst1.GetPhyAddr(),
         (__ubuf__ PrimType*)src0.GetPhyAddr(), (__ubuf__ PrimType*)src1.GetPhyAddr(), count);
+}
+
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2, typename Operand3,
+    Detail::EnableVecSameOut2<T, Operand0, Operand1, Operand2, Operand3>>
+__aicore__ inline void Interleave(Operand0 dst0, Operand1 dst1, Operand2 src0, Operand3 src1, const int32_t count)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst0 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst0);
+    auto debugDst1 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst1);
+    auto debugSrc0 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src0);
+    auto debugSrc1 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src1);
+    return AscendC::Interleave<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst0, debugDst1, debugSrc0, debugSrc1, count);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    InterleaveImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst0), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst1),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src0), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src1), count);
+#endif
 }
 
 /* **************************************************************************************************
@@ -220,6 +306,27 @@ __aicore__ inline void DeInterleave(
         (__ubuf__ PrimType*)src0.GetPhyAddr(), (__ubuf__ PrimType*)src1.GetPhyAddr(), count);
 }
 
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2, typename Operand3,
+    Detail::EnableVecSameOut2<T, Operand0, Operand1, Operand2, Operand3>>
+__aicore__ inline void DeInterleave(Operand0 dst0, Operand1 dst1, Operand2 src0, Operand3 src1, const int32_t count)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst0 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst0);
+    auto debugDst1 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst1);
+    auto debugSrc0 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src0);
+    auto debugSrc1 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src1);
+    return AscendC::DeInterleave<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst0, debugDst1, debugSrc0, debugSrc1, count);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    DeInterleaveImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst0), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst1),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src0), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src1), count);
+#endif
+}
+
 /*
  * @ingroup DeInterleave Level 2
  * @brief DeInterleave src to dst0 and dst1
@@ -236,6 +343,26 @@ __aicore__ inline void DeInterleave(
     DeInterleaveImpl<PrimType>(
         (__ubuf__ PrimType*)dst0.GetPhyAddr(), (__ubuf__ PrimType*)dst1.GetPhyAddr(),
         (__ubuf__ PrimType*)src.GetPhyAddr(), srcCount);
+}
+
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand1, Operand2>>
+__aicore__ inline void DeInterleave(Operand0 dst0, Operand1 dst1, Operand2 src, const int32_t srcCount)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst0 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst0);
+    auto debugDst1 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst1);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    return AscendC::DeInterleave<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst0, debugDst1, debugSrc, srcCount);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    DeInterleaveImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst0), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst1),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src), srcCount);
+#endif
 }
 #endif
 } // namespace AscendC

@@ -27,6 +27,7 @@
 
 #include "../../impl/basic_api/kernel_macros.h"
 #include "kernel_tensor.h"
+#include "../../impl/basic_api/utils/kernel_vector_operand.h"
 #include "kernel_struct_binary.h"
 #include "kernel_struct_unary.h"
 #include "../../impl/basic_api/utils/kernel_utils_mode.h"
@@ -62,10 +63,24 @@ __aicore__ inline void Compare(
     const LocalTensor<U>& dst, const LocalTensor<T>& src0, const LocalTensor<T>& src1, CMPMODE cmpMode,
     const uint64_t mask[], uint8_t repeatTime, const BinaryRepeatParams& repeatParams);
 
+template <
+    typename T = Detail::VecDefault, typename U = Detail::VecDefault, bool isSetMask = true, typename Operand0,
+    typename Operand1, typename Operand2, Detail::EnableVecMixed<U, T, Operand0, Operand1, Operand2> = 0>
+__aicore__ inline void Compare(
+    Operand0 dst, Operand1 src0, Operand2 src1, CMPMODE cmpMode, const uint64_t mask[], uint8_t repeatTime,
+    const BinaryRepeatParams& repeatParams);
+
 template <typename T, typename U, bool isSetMask = true>
 __aicore__ inline void Compare(
     const LocalTensor<U>& dst, const LocalTensor<T>& src0, const LocalTensor<T>& src1, CMPMODE cmpMode,
     const uint64_t mask, uint8_t repeatTime, const BinaryRepeatParams& repeatParams);
+
+template <
+    typename T = Detail::VecDefault, typename U = Detail::VecDefault, bool isSetMask = true, typename Operand0,
+    typename Operand1, typename Operand2, Detail::EnableVecMixed<U, T, Operand0, Operand1, Operand2> = 0>
+__aicore__ inline void Compare(
+    Operand0 dst, Operand1 src0, Operand2 src1, CMPMODE cmpMode, const uint64_t mask, uint8_t repeatTime,
+    const BinaryRepeatParams& repeatParams);
 
 template <typename T, bool isSetMask = true>
 __ASC_USE_RESERVED_UBUF__(3510, "Compare is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
@@ -73,11 +88,25 @@ __aicore__ inline void Compare(
     const LocalTensor<T>& src0, const LocalTensor<T>& src1, CMPMODE cmpMode, const uint64_t mask[],
     const BinaryRepeatParams& repeatParams);
 
+template <
+    typename T = Detail::VecDefault, bool isSetMask = true, typename Operand0, typename Operand1,
+    Detail::EnableVecReadOnly<T, Operand0, Operand1> = 0>
+__ASC_USE_RESERVED_UBUF__(3510, "Compare is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__aicore__ inline void Compare(
+    Operand0 src0, Operand1 src1, CMPMODE cmpMode, const uint64_t mask[], const BinaryRepeatParams& repeatParams);
+
 template <typename T, bool isSetMask = true>
 __ASC_USE_RESERVED_UBUF__(3510, "Compare is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 __aicore__ inline void Compare(
     const LocalTensor<T>& src0, const LocalTensor<T>& src1, CMPMODE cmpMode, const uint64_t mask,
     const BinaryRepeatParams& repeatParams);
+
+template <
+    typename T = Detail::VecDefault, bool isSetMask = true, typename Operand0, typename Operand1,
+    Detail::EnableVecReadOnly<T, Operand0, Operand1> = 0>
+__ASC_USE_RESERVED_UBUF__(3510, "Compare is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__aicore__ inline void Compare(
+    Operand0 src0, Operand1 src1, CMPMODE cmpMode, const uint64_t mask, const BinaryRepeatParams& repeatParams);
 
 /*
  * @ingroup Compare Level 2
@@ -92,11 +121,22 @@ template <typename T, typename U>
 __aicore__ inline void Compare(
     const LocalTensor<U>& dst, const LocalTensor<T>& src0, const LocalTensor<T>& src1, CMPMODE cmpMode, uint32_t count);
 
+template <
+    typename T = Detail::VecDefault, typename U = Detail::VecDefault, typename Operand0, typename Operand1,
+    typename Operand2, Detail::EnableVecMixed<U, T, Operand0, Operand1, Operand2> = 0>
+__aicore__ inline void Compare(Operand0 dst, Operand1 src0, Operand2 src1, CMPMODE cmpMode, uint32_t count);
+
 template <typename T>
 __aicore__ inline void GetCmpMask(const LocalTensor<T>& dst);
 
+template <typename T = Detail::VecDefault, typename Operand0, Detail::EnableVecSame<T, Operand0> = 0>
+__aicore__ inline void GetCmpMask(Operand0 dst);
+
 template <typename T>
 __aicore__ inline void SetCmpMask(const LocalTensor<T>& src);
+
+template <typename T = Detail::VecDefault, typename Operand0, Detail::EnableVecReadOnly<T, Operand0> = 0>
+__aicore__ inline void SetCmpMask(Operand0 src);
 
 /* **************************************************************************************************
  * Compares                                           *
@@ -205,12 +245,28 @@ __aicore__ inline void Select(
     const LocalTensor<T>& dst, const LocalTensor<T>& src0, const LocalTensor<T>& src1, uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams);
 
+template <
+    typename T = Detail::VecDefault, SELMODE selMode, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSame<T, Operand0, Operand1, Operand2> = 0>
+__ASC_USE_RESERVED_UBUF__(
+    2201, 3510, "Select is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__aicore__ inline void Select(
+    Operand0 dst, Operand1 src0, Operand2 src1, uint8_t repeatTime, const BinaryRepeatParams& repeatParams);
+
 template <typename T, typename U>
 __ASC_USE_RESERVED_UBUF__(
     2201, 3510, "Select is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 __aicore__ inline void Select(
     const LocalTensor<T>& dst, const LocalTensor<U>& selMask, const LocalTensor<T>& src0, uint8_t repeatTime,
     const BinaryRepeatParams& repeatParams);
+
+template <
+    typename T = Detail::VecDefault, typename U = Detail::VecDefault, typename Operand0, typename Operand1,
+    typename Operand2, Detail::EnableVecExtra<T, Operand0, Operand2, U, Operand1> = 0>
+__ASC_USE_RESERVED_UBUF__(
+    2201, 3510, "Select is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__aicore__ inline void Select(
+    Operand0 dst, Operand1 selMask, Operand2 src0, uint8_t repeatTime, const BinaryRepeatParams& repeatParams);
 
 /*
  * @ingroup Select Level 2
@@ -345,6 +401,12 @@ template <
 __aicore__ inline void Select(
     const T2& dst, const LocalTensor<T1>& selMask, const T3& src0, const T4& src1, SELMODE selMode, uint64_t mask[],
     uint8_t repeatTime, const BinaryRepeatParams& repeatParams);
+template <
+    typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true,
+    const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
+__aicore__ inline void Select(
+    const T2& dst, __ubuf__ T1* selMask, const T3& src0, const T4& src1, SELMODE selMode, uint64_t mask[],
+    uint8_t repeatTime, const BinaryRepeatParams& repeatParams);
 
 template <
     typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true,
@@ -352,12 +414,23 @@ template <
 __aicore__ inline void Select(
     const T2& dst, const LocalTensor<T1>& selMask, const T3& src0, const T4& src1, SELMODE selMode, uint64_t mask,
     uint8_t repeatTime, const BinaryRepeatParams& repeatParams);
+template <
+    typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true,
+    const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
+__aicore__ inline void Select(
+    const T2& dst, __ubuf__ T1* selMask, const T3& src0, const T4& src1, SELMODE selMode, uint64_t mask,
+    uint8_t repeatTime, const BinaryRepeatParams& repeatParams);
 
 template <
     typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType,
     const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
 __aicore__ inline void Select(
     const T2& dst, const LocalTensor<T1>& selMask, const T3& src0, const T4& src1, SELMODE selMode, uint32_t count);
+template <
+    typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType,
+    const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
+__aicore__ inline void Select(
+    const T2& dst, __ubuf__ T1* selMask, const T3& src0, const T4& src1, SELMODE selMode, uint32_t count);
 #endif
 
 } // namespace AscendC

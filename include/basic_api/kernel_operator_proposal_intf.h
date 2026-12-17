@@ -27,6 +27,7 @@
 
 #include "../../impl/basic_api/kernel_macros.h"
 #include "kernel_tensor.h"
+#include "../../impl/basic_api/utils/kernel_vector_operand.h"
 #include "kernel_struct_proposal.h"
 
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
@@ -76,6 +77,11 @@ __aicore__ inline void RpSort16(const LocalTensor<T>& dst, const LocalTensor<T>&
  */
 template <typename T>
 __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T>& src, const MrgSort4Info& params);
+
+template <
+    typename T = Detail::VecDefault, typename Operand0, typename SrcList,
+    Detail::EnableMrgSort<T, Operand0, SrcList> = 0>
+__aicore__ inline void MrgSort(Operand0 dst, const SrcList& src, const MrgSort4Info& params);
 
 /* **************************************** Sort32 ****************************************** */
 /*
@@ -159,6 +165,13 @@ __aicore__ inline void MrgSort(
     const LocalTensor<T>& dst, const MrgSortSrcList<T>& sortList, const uint16_t elementCountList[4],
     uint32_t sortedNum[4], uint16_t validBit, const int32_t repeatTime);
 
+template <
+    typename T = Detail::VecDefault, bool isExhaustedSuspension = false, typename Operand0, typename SrcList,
+    Detail::EnableMrgSort<T, Operand0, SrcList> = 0>
+__aicore__ inline void MrgSort(
+    Operand0 dst, const SrcList& sortList, const uint16_t elementCountList[4], uint32_t sortedNum[4], uint16_t validBit,
+    const int32_t repeatTime);
+
 /* ***************************************** Sort ****************************************** */
 /*
  * @ingroup Sort
@@ -173,6 +186,11 @@ template <typename T, bool isFullSort>
 __aicore__ inline void Sort(
     const LocalTensor<T>& dst, const LocalTensor<T>& concat, const LocalTensor<uint32_t>& index, LocalTensor<T>& tmp,
     const int32_t repeatTime);
+
+template <
+    typename T = Detail::VecDefault, bool isFullSort, typename Operand0, typename Operand1, typename Operand2,
+    typename Operand3, Detail::EnableVecSort<T, Operand0, Operand1, Operand2, Operand3> = 0>
+__aicore__ inline void Sort(Operand0 dst, Operand1 concat, Operand2 index, Operand3 tmp, const int32_t repeatTime);
 
 /* **************************************** GetSortOffset ****************************************** */
 /*

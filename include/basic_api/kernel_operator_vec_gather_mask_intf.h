@@ -27,6 +27,7 @@
 
 #include "../../impl/basic_api/kernel_macros.h"
 #include "kernel_tensor.h"
+#include "../../impl/basic_api/utils/kernel_vector_operand.h"
 #include "kernel_struct_gather.h"
 
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
@@ -41,12 +42,29 @@ __aicore__ inline void GatherMask(
     const LocalTensor<T>& dst, const LocalTensor<T>& src0, const LocalTensor<U>& src1Pattern, const bool reduceMode,
     const uint32_t mask, const GatherMaskParams& gatherMaskParams, uint64_t& rsvdCnt);
 
+template <
+    typename T = Detail::VecDefault, typename U = Detail::VecDefault, GatherMaskMode mode = defaultGatherMaskMode,
+    typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, U, Operand2> = 0>
+__aicore__ inline void GatherMask(
+    Operand0 dst, Operand1 src0, Operand2 src1Pattern, const bool reduceMode, const uint32_t mask,
+    const GatherMaskParams& gatherMaskParams, uint64_t& rsvdCnt);
+
 template <typename T, GatherMaskMode mode = defaultGatherMaskMode>
 __ASC_USE_RESERVED_UBUF__(
     3510, "GatherMask is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 __aicore__ inline void GatherMask(
     const LocalTensor<T>& dst, const LocalTensor<T>& src0, const uint8_t src1Pattern, const bool reduceMode,
     const uint32_t mask, const GatherMaskParams& gatherMaskParams, uint64_t& rsvdCnt);
+
+template <
+    typename T = Detail::VecDefault, GatherMaskMode mode = defaultGatherMaskMode, typename Operand0, typename Operand1,
+    Detail::EnableVecSame<T, Operand0, Operand1> = 0>
+__ASC_USE_RESERVED_UBUF__(
+    3510, "GatherMask is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
+__aicore__ inline void GatherMask(
+    Operand0 dst, Operand1 src0, const uint8_t src1Pattern, const bool reduceMode, const uint32_t mask,
+    const GatherMaskParams& gatherMaskParams, uint64_t& rsvdCnt);
 #pragma end_pipe
 } // namespace AscendC
 #if defined(__NPU_ARCH__)

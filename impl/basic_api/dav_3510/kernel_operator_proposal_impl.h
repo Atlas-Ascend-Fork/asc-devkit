@@ -37,8 +37,10 @@
 #endif // ASCENDC_CPU_DEBUG
 
 namespace AscendC {
+
 constexpr uint32_t singleSortElementCountArch3510 = 32;
 constexpr uint32_t regionProposalDataSize = 8;
+
 template <typename T>
 [[deprecated("NOTICE: MrgSort4 is not deprecated. Currently, MrgSort4 is an unsupported API on current device."
              "Please check your code!")]] __aicore__ inline void
@@ -93,36 +95,6 @@ VextractCal(__ubuf__ T* dstLocal, __ubuf__ T* srcLocal, const ProposalIntriParam
     ASCENDC_REPORT_NOT_SUPPORT(false, "ProposalExtract");
 }
 
-template <typename T>
-__aicore__ inline void MrgSortCal(
-    const LocalTensor<T>& dstLocal, const MrgSortSrcList<T>& sortList, const uint16_t elementCountList[4],
-    uint32_t sortedNum[4], uint16_t validBit, const int32_t repeatTime)
-{
-    static_assert(SupportType<T, float, half>(), "MrgSort only support half / float.");
-    MrgSort4Info mrgSortInfo(elementCountList, false, validBit, static_cast<uint16_t>(repeatTime));
-#if ASCENDC_CPU_DEBUG
-    if (!CheckFunProposal(dstLocal, sortList, mrgSortInfo, Internal::REGION_PROPOSAL_ELEMENT_NUM, "MrgSort")) {
-        ASSERT(false && "check MrgSort instr failed");
-    }
-#endif
-    uint64_t config = 0;
-    config |= (mrgSortInfo.repeatTimes & 0xFF);
-    config |= (uint64_t(mrgSortInfo.validBit & 0xF) << 8);
-    config |= (uint64_t(mrgSortInfo.ifExhaustedSuspension & 0x1) << 12);
-
-    uint64_t src1 = 0;
-    src1 |= (uint64_t(mrgSortInfo.elementLengths[0] & 0xFFFF));
-    src1 |= (uint64_t(mrgSortInfo.elementLengths[1] & 0xFFFF) << 16);
-    src1 |= (uint64_t(mrgSortInfo.elementLengths[2] & 0xFFFF) << 32);
-    src1 |= (uint64_t(mrgSortInfo.elementLengths[3] & 0xFFFF) << 48);
-
-    __ubuf__ T* addrArray[MRG_SORT_ELEMENT_LEN] = {
-        (__ubuf__ T*)sortList.src1.GetPhyAddr(), (__ubuf__ T*)sortList.src2.GetPhyAddr(),
-        (__ubuf__ T*)sortList.src3.GetPhyAddr(), (__ubuf__ T*)sortList.src4.GetPhyAddr()};
-
-    Vmrgsort4Cal((__ubuf__ T*)dstLocal.GetPhyAddr(), addrArray, src1, config);
-}
-
 __aicore__ inline void GetMrgSortResultImpl(
     uint16_t& mrgSortList1, uint16_t& mrgSortList2, uint16_t& mrgSortList3, uint16_t& mrgSortList4)
 {
@@ -143,28 +115,98 @@ __aicore__ inline void GetMrgSortResultImpl(
     }
 }
 
-template <typename T>
+__aicore__ inline uint32_t GetFullSortInnerLoopTimes(const int32_t repeatTime)
+{
+    uint32_t loopTimes = 0;
+    int32_t queNum = repeatTime;
+    while (queNum > 1) {
+        queNum = DivCeil(queNum, MRG_SORT_ELEMENT_LEN);
+        loopTimes++;
+    }
+    return loopTimes;
+}
+
+namespace Detail {
+
+template <typename Destination, typename Source>
+__aicore__ inline void VectorSortCopy(const Destination& dst, const Source& src, uint32_t count)
+{
+    if constexpr (Detail::VectorOperand::HasPointer<Destination, Source>()) {
+        using T = Detail::VectorOperand::Primitive<Destination>;
+        DataCopyParams params;
+        params.blockLen = static_cast<uint16_t>(count * sizeof(T) / ONE_BLK_SIZE);
+        DataCopyUB2UBImpl(Detail::GetUnderlyingPtr(dst), Detail::GetUnderlyingPtr(src), params);
+    } else {
+        DataCopy(dst, src, count);
+    }
+}
+
+template <typename T, typename DstT, typename Src1T, typename Src2T, typename Src3T, typename Src4T>
+__aicore__ inline void MrgSortCal(
+    const DstT& dstLocal, const MrgSortSrcList<T, Src1T, Src2T, Src3T, Src4T>& sortList,
+    const uint16_t elementCountList[4], uint32_t sortedNum[4], uint16_t validBit, const int32_t repeatTime)
+{
+    static_assert(SupportType<T, float, half>(), "MrgSort only support half / float.");
+    MrgSort4Info mrgSortInfo(elementCountList, false, validBit, static_cast<uint16_t>(repeatTime));
+#if ASCENDC_CPU_DEBUG
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<T>(dstLocal);
+    MrgSortSrcList<T> debugList;
+    debugList.src1 = Detail::VectorOperand::ToDebugTensor<T>(sortList.src1);
+    debugList.src2 = Detail::VectorOperand::ToDebugTensor<T>(sortList.src2);
+    if (validBit & 0x4) {
+        debugList.src3 = Detail::VectorOperand::ToDebugTensor<T>(sortList.src3);
+    }
+    if (validBit & 0x8) {
+        debugList.src4 = Detail::VectorOperand::ToDebugTensor<T>(sortList.src4);
+    }
+    if (!CheckFunProposal(debugDst, debugList, mrgSortInfo, Internal::REGION_PROPOSAL_ELEMENT_NUM, "MrgSort")) {
+        ASSERT(false && "check MrgSort instr failed");
+    }
+#endif
+    uint64_t config = 0;
+    config |= (mrgSortInfo.repeatTimes & 0xFF);
+    config |= (uint64_t(mrgSortInfo.validBit & 0xF) << 8);
+    config |= (uint64_t(mrgSortInfo.ifExhaustedSuspension & 0x1) << 12);
+
+    uint64_t src1 = 0;
+    src1 |= (uint64_t(mrgSortInfo.elementLengths[0] & 0xFFFF));
+    src1 |= (uint64_t(mrgSortInfo.elementLengths[1] & 0xFFFF) << 16);
+    src1 |= (uint64_t(mrgSortInfo.elementLengths[2] & 0xFFFF) << 32);
+    src1 |= (uint64_t(mrgSortInfo.elementLengths[3] & 0xFFFF) << 48);
+
+    __ubuf__ T* addrArray[MRG_SORT_ELEMENT_LEN] = {
+        (__ubuf__ T*)Detail::GetUnderlyingPtr(sortList.src1), (__ubuf__ T*)Detail::GetUnderlyingPtr(sortList.src2),
+        (__ubuf__ T*)Detail::GetUnderlyingPtr(sortList.src3), (__ubuf__ T*)Detail::GetUnderlyingPtr(sortList.src4)};
+
+    Vmrgsort4Cal((__ubuf__ T*)Detail::GetUnderlyingPtr(dstLocal), addrArray, src1, config);
+}
+
+template <typename Destination, typename Temporary>
 __aicore__ inline void FullSortInnerLoop(
-    const LocalTensor<T>& dstLocal, const LocalTensor<T>& tmpLocal, const uint32_t baseOffset,
+    const Destination& dstLocal, const Temporary& tmpLocal, const uint32_t baseOffset,
     const uint16_t singleMergeTmpElementCount, const int32_t mergeTmpRepeatTimes)
 {
+    using T = Detail::VectorOperand::Primitive<Destination>;
     if (mergeTmpRepeatTimes <= 0) {
         return;
     }
-    MrgSortSrcList sortList =
-        MrgSortSrcList(tmpLocal[0], tmpLocal[baseOffset], tmpLocal[2 * baseOffset], tmpLocal[3 * baseOffset]);
+    MrgSortSrcList sortList = MrgSortSrcList(
+        Detail::VectorOperand::Offset(tmpLocal, 0), Detail::VectorOperand::Offset(tmpLocal, baseOffset),
+        Detail::VectorOperand::Offset(tmpLocal, 2 * baseOffset),
+        Detail::VectorOperand::Offset(tmpLocal, 3 * baseOffset));
     const uint16_t elementCountList[MRG_SORT_ELEMENT_LEN] = {
         singleMergeTmpElementCount, singleMergeTmpElementCount, singleMergeTmpElementCount, singleMergeTmpElementCount};
     uint32_t sortedNum[MRG_SORT_ELEMENT_LEN];
-    MrgSortCal<T>(dstLocal, sortList, elementCountList, sortedNum, 0b1111, mergeTmpRepeatTimes);
+    Detail::MrgSortCal<T>(dstLocal, sortList, elementCountList, sortedNum, 0b1111, mergeTmpRepeatTimes);
 }
 
-template <typename T>
+template <typename Destination, typename Temporary>
 __aicore__ inline void FullSortInnerLoopTail(
-    const LocalTensor<T>& dstLocal, const LocalTensor<T>& tmpLocal, const uint32_t baseOffset,
+    const Destination& dstLocal, const Temporary& tmpLocal, const uint32_t baseOffset,
     const uint16_t singleMergeTmpElementCount, const uint32_t elementCountTail, const int32_t mergeTmpRepeatTimes,
     int32_t mergeTmpTailQueNum)
 {
+    using T = Detail::VectorOperand::Primitive<Destination>;
     if (mergeTmpTailQueNum <= 0) {
         return;
     }
@@ -195,35 +237,32 @@ __aicore__ inline void FullSortInnerLoopTail(
         validBitTail = 0b1111;
     }
     if (mergeTmpTailQueNum > 1) {
-        MrgSortSrcList sortListTail =
-            MrgSortSrcList(tmpLocal[offset0Tail], tmpLocal[offset1Tail], tmpLocal[offset2Tail], tmpLocal[offset3Tail]);
+        MrgSortSrcList sortListTail = MrgSortSrcList(
+            Detail::VectorOperand::Offset(tmpLocal, offset0Tail), Detail::VectorOperand::Offset(tmpLocal, offset1Tail),
+            Detail::VectorOperand::Offset(tmpLocal, offset2Tail), Detail::VectorOperand::Offset(tmpLocal, offset3Tail));
         uint32_t sortedNumTail[MRG_SORT_ELEMENT_LEN];
-        MrgSortCal<T>(dstLocal[offset0Tail], sortListTail, elementCountListTail, sortedNumTail, validBitTail, 1);
+        Detail::MrgSortCal<T>(
+            Detail::VectorOperand::Offset(dstLocal, offset0Tail), sortListTail, elementCountListTail, sortedNumTail,
+            validBitTail, 1);
     } else {
         if constexpr (IsSameType<T, half>::value) {
-            DataCopy(dstLocal[offset0Tail], tmpLocal[offset0Tail], elementCountTail * 4);
+            Detail::VectorSortCopy(
+                Detail::VectorOperand::Offset(dstLocal, offset0Tail),
+                Detail::VectorOperand::Offset(tmpLocal, offset0Tail), elementCountTail * 4);
         } else {
-            DataCopy(dstLocal[offset0Tail], tmpLocal[offset0Tail], elementCountTail * 2);
+            Detail::VectorSortCopy(
+                Detail::VectorOperand::Offset(dstLocal, offset0Tail),
+                Detail::VectorOperand::Offset(tmpLocal, offset0Tail), elementCountTail * 2);
         }
     }
 }
 
-__aicore__ inline uint32_t GetFullSortInnerLoopTimes(const int32_t repeatTime)
-{
-    uint32_t loopTimes = 0;
-    int32_t queNum = repeatTime;
-    while (queNum > 1) {
-        queNum = DivCeil(queNum, MRG_SORT_ELEMENT_LEN);
-        loopTimes++;
-    }
-    return loopTimes;
-}
-
-template <typename T>
+template <typename Destination, typename Source, typename Index, typename Temporary>
 __aicore__ inline void DoFullSort(
-    const LocalTensor<T>& dstLocal, const LocalTensor<T>& concatLocal, const LocalTensor<uint32_t>& indexLocal,
-    LocalTensor<T>& tmpLocal, const int32_t repeatTime)
+    const Destination& dstLocal, const Source& concatLocal, const Index& indexLocal, const Temporary& tmpLocal,
+    const int32_t repeatTime)
 {
+    using T = Detail::VectorOperand::Primitive<Destination>;
     uint32_t singleMergeElementCount = singleSortElementCountArch3510;
     uint32_t loopTimes = GetFullSortInnerLoopTimes(repeatTime);
     uint16_t singleMergeTmpElementCount = singleMergeElementCount;
@@ -233,20 +272,20 @@ __aicore__ inline void DoFullSort(
     int32_t mergeTmpTailQueNum = repeatTime % MRG_SORT_ELEMENT_LEN;
     int32_t mergeTmpQueNum = mergeTmpTotalQueNum - mergeTmpTailQueNum;
     int32_t mergeTmpRepeatTimes = repeatTime / MRG_SORT_ELEMENT_LEN;
-    DataCopy(tmpLocal, dstLocal, dstElementCount);
+    Detail::VectorSortCopy(tmpLocal, dstLocal, dstElementCount);
     PipeBarrier<PIPE_V>();
     for (int i = 0; i < loopTimes; i++) {
         uint32_t baseOffset = singleMergeTmpElementCount * regionProposalDataSize / sizeof(T);
-        FullSortInnerLoop(dstLocal, tmpLocal, baseOffset, singleMergeTmpElementCount, mergeTmpRepeatTimes);
+        Detail::FullSortInnerLoop(dstLocal, tmpLocal, baseOffset, singleMergeTmpElementCount, mergeTmpRepeatTimes);
         PipeBarrier<PIPE_V>();
         uint16_t elementCountTail = ((srcElementCount % singleMergeTmpElementCount) != 0) ?
                                         srcElementCount % singleMergeTmpElementCount :
                                         singleMergeTmpElementCount;
-        FullSortInnerLoopTail(
+        Detail::FullSortInnerLoopTail(
             dstLocal, tmpLocal, baseOffset, singleMergeTmpElementCount, elementCountTail, mergeTmpRepeatTimes,
             mergeTmpTailQueNum);
         PipeBarrier<PIPE_V>();
-        DataCopy(tmpLocal, dstLocal, dstElementCount);
+        Detail::VectorSortCopy(tmpLocal, dstLocal, dstElementCount);
         PipeBarrier<PIPE_V>();
         singleMergeTmpElementCount *= MRG_SORT_ELEMENT_LEN;
         mergeTmpTotalQueNum = mergeTmpTotalQueNum % MRG_SORT_ELEMENT_LEN ?
@@ -260,6 +299,44 @@ __aicore__ inline void DoFullSort(
         mergeTmpRepeatTimes = mergeTmpQueNum / MRG_SORT_ELEMENT_LEN;
     }
 }
+
+} // namespace Detail
+
+template <typename T>
+__aicore__ inline void MrgSortCal(
+    const LocalTensor<T>& dstLocal, const MrgSortSrcList<T>& sortList, const uint16_t elementCountList[4],
+    uint32_t sortedNum[4], uint16_t validBit, const int32_t repeatTime)
+{
+    Detail::MrgSortCal<T>(dstLocal, sortList, elementCountList, sortedNum, validBit, repeatTime);
+}
+
+template <typename T>
+__aicore__ inline void FullSortInnerLoop(
+    const LocalTensor<T>& dstLocal, const LocalTensor<T>& tmpLocal, const uint32_t baseOffset,
+    const uint16_t singleMergeTmpElementCount, const int32_t mergeTmpRepeatTimes)
+{
+    Detail::FullSortInnerLoop(dstLocal, tmpLocal, baseOffset, singleMergeTmpElementCount, mergeTmpRepeatTimes);
+}
+
+template <typename T>
+__aicore__ inline void FullSortInnerLoopTail(
+    const LocalTensor<T>& dstLocal, const LocalTensor<T>& tmpLocal, const uint32_t baseOffset,
+    const uint16_t singleMergeTmpElementCount, const uint32_t elementCountTail, const int32_t mergeTmpRepeatTimes,
+    int32_t mergeTmpTailQueNum)
+{
+    Detail::FullSortInnerLoopTail(
+        dstLocal, tmpLocal, baseOffset, singleMergeTmpElementCount, elementCountTail, mergeTmpRepeatTimes,
+        mergeTmpTailQueNum);
+}
+
+template <typename T>
+__aicore__ inline void DoFullSort(
+    const LocalTensor<T>& dstLocal, const LocalTensor<T>& concatLocal, const LocalTensor<uint32_t>& indexLocal,
+    LocalTensor<T>& tmpLocal, const int32_t repeatTime)
+{
+    Detail::DoFullSort(dstLocal, concatLocal, indexLocal, tmpLocal, repeatTime);
+}
+
 } // namespace AscendC
 #endif // ASCENDC_MODULE_OPERATOR_PROPOSAL_IMPL_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_OPERATOR_PROPOSAL_IMPL_H__)

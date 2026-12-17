@@ -90,6 +90,42 @@ __aicore__ inline void GatherMask(
 #endif
 }
 
+template <
+    typename T, typename U, GatherMaskMode mode, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecExtra<T, Operand0, Operand1, U, Operand2>>
+__aicore__ inline void GatherMask(
+    Operand0 dst, Operand1 src0, Operand2 src1Pattern, const bool reduceMode, const uint32_t mask,
+    const GatherMaskParams& gatherMaskParams, uint64_t& rsvdCnt)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc0 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src0);
+    auto debugSrc1Pattern =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<U, Operand2>>>(src1Pattern);
+    return AscendC::GatherMask<
+        PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, PrimT<Detail::VectorOperand::ElementT<U, Operand2>>, mode>(
+        debugDst, debugSrc0, debugSrc1Pattern, reduceMode, mask, gatherMaskParams, rsvdCnt);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand2>;
+    using DstPrimType = PrimT<VectorElementT>;
+    using Src1PrimType = PrimT<VectorElementU>;
+
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
+     (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 3510) || \
+     (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    GatherMaskCal(
+        (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(src0),
+        (__ubuf__ Src1PrimType*)Detail::GetUnderlyingPtr(src1Pattern), reduceMode, mask, gatherMaskParams, rsvdCnt);
+#else
+    GatherMaskCal<DstPrimType, Src1PrimType, mode>(
+        (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(src0),
+        (__ubuf__ Src1PrimType*)Detail::GetUnderlyingPtr(src1Pattern), reduceMode, mask, gatherMaskParams, rsvdCnt);
+#endif
+#endif
+}
+
 template <typename T, GatherMaskMode mode>
 __aicore__ inline void GatherMask(
     const LocalTensor<T>& dst, const LocalTensor<T>& src0, const uint8_t src1Pattern, const bool reduceMode,
@@ -119,6 +155,36 @@ __aicore__ inline void GatherMask(
     GatherMaskCal<PrimType, mode>(
         (__ubuf__ PrimType*)dst.GetPhyAddr(), (__ubuf__ PrimType*)src0.GetPhyAddr(), src1Pattern, reduceMode, mask,
         gatherMaskParams, rsvdCnt);
+#endif
+}
+
+template <
+    typename T, GatherMaskMode mode, typename Operand0, typename Operand1, Detail::EnableVecSame<T, Operand0, Operand1>>
+__aicore__ inline void GatherMask(
+    Operand0 dst, Operand1 src0, const uint8_t src1Pattern, const bool reduceMode, const uint32_t mask,
+    const GatherMaskParams& gatherMaskParams, uint64_t& rsvdCnt)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc0 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src0);
+    return AscendC::GatherMask<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, mode>(
+        debugDst, debugSrc0, src1Pattern, reduceMode, mask, gatherMaskParams, rsvdCnt);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
+     (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 3510) || \
+     (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    GatherMaskCal(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src0),
+        src1Pattern, reduceMode, mask, gatherMaskParams, rsvdCnt);
+#else
+    GatherMaskCal<PrimType, mode>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src0),
+        src1Pattern, reduceMode, mask, gatherMaskParams, rsvdCnt);
+#endif
 #endif
 }
 

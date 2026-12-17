@@ -368,6 +368,130 @@ __aicore__ inline constexpr const __gm__ char* GetReduceRepeatApiName()
 }
 
 } // namespace Internal
+namespace Detail {
+template <
+    ReduceType reduceType, typename T = Detail::VecDefault, typename U = Detail::VecDefault, bool isSetMask,
+    typename MaskType, typename Operand0, typename Operand1, Detail::EnableVecMixed<T, U, Operand0, Operand1> = 0>
+__aicore__ inline void ReduceDataBlockCommon(
+    Operand0 dst, Operand1 src, const MaskType mask, const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride);
+
+template <
+    ReduceType reduceType, typename T, typename U, bool isSetMask, typename MaskType, typename Operand0,
+    typename Operand1, Detail::EnableVecMixed<T, U, Operand0, Operand1>>
+__aicore__ inline void ReduceDataBlockCommon(
+    Operand0 dst, Operand1 src, const MaskType mask, const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride)
+{
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand1>;
+    using DstPrimType = PrimT<VectorElementT>;
+    using SrcPrimType = PrimT<VectorElementU>;
+    static_assert(
+        (SupportEnum<reduceType, ReduceType::SUM, ReduceType::MAX, ReduceType::MIN>()),
+        "Invalid reduceType for ReduceDataBlock, only ReduceType::SUM, ReduceType::MAX and ReduceType::MIN are "
+        "supported.");
+    static_assert(
+        Std::is_same_v<SrcPrimType, DstPrimType>,
+        "ReduceDataBlock only supports identical src type and dst type for current NPU_ARCH.");
+    if constexpr (reduceType == ReduceType::SUM) {
+        BlockReduceSumImpl<SrcPrimType, isSetMask>(
+            (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ SrcPrimType*)Detail::GetUnderlyingPtr(src),
+            repeatTime, mask, dstRepStride, srcBlkStride, srcRepStride);
+    } else if constexpr (reduceType == ReduceType::MAX) {
+        BlockReduceMaxImpl<SrcPrimType, isSetMask>(
+            (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ SrcPrimType*)Detail::GetUnderlyingPtr(src),
+            repeatTime, mask, dstRepStride, srcBlkStride, srcRepStride);
+    } else {
+        BlockReduceMinImpl<SrcPrimType, isSetMask>(
+            (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ SrcPrimType*)Detail::GetUnderlyingPtr(src),
+            repeatTime, mask, dstRepStride, srcBlkStride, srcRepStride);
+    }
+}
+
+template <
+    ReduceType reduceType, typename T = Detail::VecDefault, typename U = Detail::VecDefault, bool isSetMask,
+    typename MaskType, typename Operand0, typename Operand1, Detail::EnableVecMixed<T, U, Operand0, Operand1> = 0>
+__aicore__ inline void ReducePairElemCommon(
+    Operand0 dst, Operand1 src, const MaskType mask, const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride);
+
+template <
+    ReduceType reduceType, typename T, typename U, bool isSetMask, typename MaskType, typename Operand0,
+    typename Operand1, Detail::EnableVecMixed<T, U, Operand0, Operand1>>
+__aicore__ inline void ReducePairElemCommon(
+    Operand0 dst, Operand1 src, const MaskType mask, const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride)
+{
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand1>;
+    using DstPrimType = PrimT<VectorElementT>;
+    using SrcPrimType = PrimT<VectorElementU>;
+    static_assert(
+        (SupportEnum<reduceType, ReduceType::SUM>()),
+        "Invalid reduceType for ReducePairElem, only ReduceType::SUM is supported.");
+    static_assert(
+        Std::is_same_v<SrcPrimType, DstPrimType>,
+        "ReducePairElem only supports identical src type and dst type for current NPU_ARCH.");
+    PairReduceSumImpl<SrcPrimType, isSetMask>(
+        (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ SrcPrimType*)Detail::GetUnderlyingPtr(src),
+        repeatTime, mask, dstRepStride, srcBlkStride, srcRepStride);
+}
+
+template <
+    ReduceType reduceType, typename T = Detail::VecDefault, typename U = Detail::VecDefault, bool isSetMask,
+    typename MaskType, typename Operand0, typename Operand1, Detail::EnableVecMixed<T, U, Operand0, Operand1> = 0>
+__aicore__ inline void ReduceRepeatCommon(
+    Operand0 dst, Operand1 src, const MaskType mask, const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride, ReduceOrder order = ReduceOrder::ORDER_VALUE_INDEX);
+
+template <
+    ReduceType reduceType, typename T, typename U, bool isSetMask, typename MaskType, typename Operand0,
+    typename Operand1, Detail::EnableVecMixed<T, U, Operand0, Operand1>>
+__aicore__ inline void ReduceRepeatCommon(
+    Operand0 dst, Operand1 src, const MaskType mask, const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride, ReduceOrder order)
+{
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand1>;
+    using DstPrimType = PrimT<VectorElementT>;
+    using SrcPrimType = PrimT<VectorElementU>;
+    static_assert(
+        (SupportEnum<reduceType, ReduceType::SUM, ReduceType::MAX, ReduceType::MIN>()),
+        "Invalid reduceType for ReduceRepeat, only ReduceType::SUM, ReduceType::MAX and ReduceType::MIN are "
+        "supported.");
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+     (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    static_assert(
+        (reduceType == ReduceType::SUM || Std::is_same_v<SrcPrimType, DstPrimType>),
+        "ReduceRepeat for MAX/MIN only supports identical dst type (VectorElementT) and src type (VectorElementU) for "
+        "current NPU_ARCH.");
+#else
+    static_assert(
+        Std::is_same_v<SrcPrimType, DstPrimType>, "ReduceRepeat only supports identical dst type (VectorElementT) and "
+                                                  "src type (VectorElementU) for current NPU_ARCH.");
+#endif
+    if constexpr (reduceType == ReduceType::SUM) {
+        // DstPrimType is auto derived when __NPU_ARCH__ is 3510 / 5102 / 3003 / 3113
+        WholeReduceSumImpl<SrcPrimType, isSetMask>(
+            (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ SrcPrimType*)Detail::GetUnderlyingPtr(src),
+            mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+    } else {
+        if constexpr (reduceType == ReduceType::MAX) {
+            WholeReduceMaxImpl<SrcPrimType, isSetMask>(
+                (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(dst),
+                (__ubuf__ SrcPrimType*)Detail::GetUnderlyingPtr(src), mask, repeatTime, dstRepStride, srcBlkStride,
+                srcRepStride, order);
+        } else {
+            WholeReduceMinImpl<SrcPrimType, isSetMask>(
+                (__ubuf__ DstPrimType*)Detail::GetUnderlyingPtr(dst),
+                (__ubuf__ SrcPrimType*)Detail::GetUnderlyingPtr(src), mask, repeatTime, dstRepStride, srcBlkStride,
+                srcRepStride, order);
+        }
+    }
+}
+} // namespace Detail
 
 /* *************** BlockReduceMax /BlockReduceMin /BlockReduceSum PairReduceSum ********************* */
 /*
@@ -939,6 +1063,28 @@ __aicore__ inline void ReduceDataBlock(
         dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
 }
 
+template <
+    ReduceType reduceType, typename T, typename U, bool isSetMask, typename Operand0, typename Operand1,
+    Detail::EnableVecMixed<T, U, Operand0, Operand1>>
+__aicore__ inline void ReduceDataBlock(
+    Operand0 dst, Operand1 src, const int32_t mask, const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<U, Operand1>>>(src);
+    return AscendC::ReduceDataBlock<
+        reduceType, PrimT<Detail::VectorOperand::ElementT<T, Operand0>>,
+        PrimT<Detail::VectorOperand::ElementT<U, Operand1>>, isSetMask>(
+        debugDst, debugSrc, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand1>;
+    Detail::ReduceDataBlockCommon<reduceType, VectorElementT, VectorElementU, isSetMask>(
+        dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+#endif
+}
+
 template <ReduceType reduceType, typename T, typename U, bool isSetMask>
 __aicore__ inline void ReduceDataBlock(
     const LocalTensor<T>& dst, const LocalTensor<U>& src, const uint64_t mask[], const int32_t repeatTime,
@@ -955,6 +1101,28 @@ __aicore__ inline void ReduceDataBlock(
 #endif
     Internal::ReduceDataBlockCommon<reduceType, T, U, isSetMask>(
         dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+}
+
+template <
+    ReduceType reduceType, typename T, typename U, bool isSetMask, typename Operand0, typename Operand1,
+    Detail::EnableVecMixed<T, U, Operand0, Operand1>>
+__aicore__ inline void ReduceDataBlock(
+    Operand0 dst, Operand1 src, const uint64_t mask[], const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<U, Operand1>>>(src);
+    return AscendC::ReduceDataBlock<
+        reduceType, PrimT<Detail::VectorOperand::ElementT<T, Operand0>>,
+        PrimT<Detail::VectorOperand::ElementT<U, Operand1>>, isSetMask>(
+        debugDst, debugSrc, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand1>;
+    Detail::ReduceDataBlockCommon<reduceType, VectorElementT, VectorElementU, isSetMask>(
+        dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+#endif
 }
 
 template <ReduceType reduceType, typename T, typename U, bool isSetMask>
@@ -974,6 +1142,28 @@ __aicore__ inline void ReducePairElem(
         dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
 }
 
+template <
+    ReduceType reduceType, typename T, typename U, bool isSetMask, typename Operand0, typename Operand1,
+    Detail::EnableVecMixed<T, U, Operand0, Operand1>>
+__aicore__ inline void ReducePairElem(
+    Operand0 dst, Operand1 src, const int32_t mask, const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<U, Operand1>>>(src);
+    return AscendC::ReducePairElem<
+        reduceType, PrimT<Detail::VectorOperand::ElementT<T, Operand0>>,
+        PrimT<Detail::VectorOperand::ElementT<U, Operand1>>, isSetMask>(
+        debugDst, debugSrc, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand1>;
+    Detail::ReducePairElemCommon<reduceType, VectorElementT, VectorElementU, isSetMask>(
+        dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+#endif
+}
+
 template <ReduceType reduceType, typename T, typename U, bool isSetMask>
 __aicore__ inline void ReducePairElem(
     const LocalTensor<T>& dst, const LocalTensor<U>& src, const uint64_t mask[], const int32_t repeatTime,
@@ -989,6 +1179,28 @@ __aicore__ inline void ReducePairElem(
 #endif
     Internal::ReducePairElemCommon<reduceType, T, U, isSetMask>(
         dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+}
+
+template <
+    ReduceType reduceType, typename T, typename U, bool isSetMask, typename Operand0, typename Operand1,
+    Detail::EnableVecMixed<T, U, Operand0, Operand1>>
+__aicore__ inline void ReducePairElem(
+    Operand0 dst, Operand1 src, const uint64_t mask[], const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<U, Operand1>>>(src);
+    return AscendC::ReducePairElem<
+        reduceType, PrimT<Detail::VectorOperand::ElementT<T, Operand0>>,
+        PrimT<Detail::VectorOperand::ElementT<U, Operand1>>, isSetMask>(
+        debugDst, debugSrc, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand1>;
+    Detail::ReducePairElemCommon<reduceType, VectorElementT, VectorElementU, isSetMask>(
+        dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride);
+#endif
 }
 
 template <ReduceType reduceType, typename T, typename U, bool isSetMask>
@@ -1009,6 +1221,28 @@ __aicore__ inline void ReduceRepeat(
         dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride, order);
 }
 
+template <
+    ReduceType reduceType, typename T, typename U, bool isSetMask, typename Operand0, typename Operand1,
+    Detail::EnableVecMixed<T, U, Operand0, Operand1>>
+__aicore__ inline void ReduceRepeat(
+    Operand0 dst, Operand1 src, const int32_t mask, const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride, ReduceOrder order)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<U, Operand1>>>(src);
+    return AscendC::ReduceRepeat<
+        reduceType, PrimT<Detail::VectorOperand::ElementT<T, Operand0>>,
+        PrimT<Detail::VectorOperand::ElementT<U, Operand1>>, isSetMask>(
+        debugDst, debugSrc, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride, order);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand1>;
+    Detail::ReduceRepeatCommon<reduceType, VectorElementT, VectorElementU, isSetMask>(
+        dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride, order);
+#endif
+}
+
 template <ReduceType reduceType, typename T, typename U, bool isSetMask>
 __aicore__ inline void ReduceRepeat(
     const LocalTensor<T>& dst, const LocalTensor<U>& src, const uint64_t mask[], const int32_t repeatTime,
@@ -1025,6 +1259,28 @@ __aicore__ inline void ReduceRepeat(
 #endif
     Internal::ReduceRepeatCommon<reduceType, T, U, isSetMask>(
         dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride, order);
+}
+
+template <
+    ReduceType reduceType, typename T, typename U, bool isSetMask, typename Operand0, typename Operand1,
+    Detail::EnableVecMixed<T, U, Operand0, Operand1>>
+__aicore__ inline void ReduceRepeat(
+    Operand0 dst, Operand1 src, const uint64_t mask[], const int32_t repeatTime, const int32_t dstRepStride,
+    const int32_t srcBlkStride, const int32_t srcRepStride, ReduceOrder order)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<U, Operand1>>>(src);
+    return AscendC::ReduceRepeat<
+        reduceType, PrimT<Detail::VectorOperand::ElementT<T, Operand0>>,
+        PrimT<Detail::VectorOperand::ElementT<U, Operand1>>, isSetMask>(
+        debugDst, debugSrc, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride, order);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using VectorElementU = Detail::VectorOperand::ElementT<U, Operand1>;
+    Detail::ReduceRepeatCommon<reduceType, VectorElementT, VectorElementU, isSetMask>(
+        dst, src, mask, repeatTime, dstRepStride, srcBlkStride, srcRepStride, order);
+#endif
 }
 
 /* **************************************** Reduce Interface ****************************************** */
@@ -1076,6 +1332,47 @@ __aicore__ inline void ReduceMax(
 #endif
 }
 
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand2, Operand1>>
+__aicore__ inline void ReduceMax(
+    Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const int32_t mask, const int32_t repeatTime,
+    const int32_t srcRepStride, bool calIndex)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSharedTmpBuffer =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sharedTmpBuffer);
+    return AscendC::ReduceMax<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSharedTmpBuffer, mask, repeatTime, srcRepStride, calIndex);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+     (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    ReduceMaxImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), mask, repeatTime, srcRepStride, calIndex);
+#else
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in ReduceMax, "
+                          "current api support dtype combination is src and dst both: half / float");
+    });
+    if (mask == 0) {
+        return;
+    }
+    ReduceRepeatParams params(mask, repeatTime, DEFAULT_REDUCE_DST_REP_STRIDE, DEFAULT_BLK_STRIDE, srcRepStride);
+
+    ReduceImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), params, calIndex, ReduceMode::REDUCE_MAX);
+#endif
+#endif
+}
+
 /*
  * @ingroup ReduceMin
  * @brief Index of the minimum value of all input elements
@@ -1120,6 +1417,46 @@ __aicore__ inline void ReduceMin(
     ReduceImpl<PrimType>(
         (__ubuf__ PrimType*)dst.GetPhyAddr(), (__ubuf__ PrimType*)src.GetPhyAddr(),
         (__ubuf__ PrimType*)sharedTmpBuffer.GetPhyAddr(), params, calIndex, ReduceMode::REDUCE_MIN);
+#endif
+}
+
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand2, Operand1>>
+__aicore__ inline void ReduceMin(
+    Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const int32_t mask, const int32_t repeatTime,
+    const int32_t srcRepStride, bool calIndex)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSharedTmpBuffer =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sharedTmpBuffer);
+    return AscendC::ReduceMin<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSharedTmpBuffer, mask, repeatTime, srcRepStride, calIndex);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+    ReduceMinImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), mask, repeatTime, srcRepStride, calIndex);
+#else
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in ReduceMin, "
+                          "current api support dtype combination is src and dst both: half / float");
+    });
+    if (mask == 0) {
+        return;
+    }
+    struct ReduceRepeatParams params(mask, repeatTime, DEFAULT_REDUCE_DST_REP_STRIDE, DEFAULT_BLK_STRIDE, srcRepStride);
+
+    ReduceImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), params, calIndex, ReduceMode::REDUCE_MIN);
+#endif
 #endif
 }
 
@@ -1169,6 +1506,48 @@ __aicore__ inline void ReduceSum(
 #endif
 }
 
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand2, Operand1>>
+__aicore__ inline void ReduceSum(
+    Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const int32_t mask, const int32_t repeatTime,
+    const int32_t srcRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSharedTmpBuffer =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sharedTmpBuffer);
+    return AscendC::ReduceSum<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSharedTmpBuffer, mask, repeatTime, srcRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+    ReduceSumImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), mask, repeatTime, srcRepStride);
+#else
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in ReduceSum, "
+                          "current api support dtype combination is src and dst both: half / float");
+    });
+    if (mask == 0) {
+        return;
+    }
+    ReduceRepeatParams params(mask, repeatTime, DEFAULT_REDUCE_DST_REP_STRIDE, DEFAULT_BLK_STRIDE, srcRepStride);
+
+    ReduceImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), params, 0, ReduceMode::REDUCE_SUM);
+#endif
+#endif
+}
+#endif
+
 template <typename T>
 __aicore__ inline void ReduceMax(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const uint64_t mask[],
@@ -1204,6 +1583,47 @@ __aicore__ inline void ReduceMax(
     ReduceImpl<PrimType>(
         (__ubuf__ PrimType*)dst.GetPhyAddr(), (__ubuf__ PrimType*)src.GetPhyAddr(),
         (__ubuf__ PrimType*)sharedTmpBuffer.GetPhyAddr(), params, calIndex, ReduceMode::REDUCE_MAX);
+#endif
+}
+
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand2, Operand1>>
+__aicore__ inline void ReduceMax(
+    Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const uint64_t mask[], const int32_t repeatTime,
+    const int32_t srcRepStride, bool calIndex)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSharedTmpBuffer =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sharedTmpBuffer);
+    return AscendC::ReduceMax<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSharedTmpBuffer, mask, repeatTime, srcRepStride, calIndex);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+     (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    ReduceMaxImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), mask, repeatTime, srcRepStride, calIndex);
+#else
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in ReduceMax, "
+                          "current api support dtype combination is src and dst both: half / float");
+    });
+    if (mask[0] == 0 && mask[1] == 0) {
+        return;
+    }
+    struct ReduceRepeatParams params(mask, repeatTime, DEFAULT_REDUCE_DST_REP_STRIDE, DEFAULT_BLK_STRIDE, srcRepStride);
+
+    ReduceImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), params, calIndex, ReduceMode::REDUCE_MAX);
+#endif
 #endif
 }
 
@@ -1244,6 +1664,46 @@ __aicore__ inline void ReduceMin(
 #endif
 }
 
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand2, Operand1>>
+__aicore__ inline void ReduceMin(
+    Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const uint64_t mask[], const int32_t repeatTime,
+    const int32_t srcRepStride, bool calIndex)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSharedTmpBuffer =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sharedTmpBuffer);
+    return AscendC::ReduceMin<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSharedTmpBuffer, mask, repeatTime, srcRepStride, calIndex);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+    ReduceMinImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), mask, repeatTime, srcRepStride, calIndex);
+#else
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in ReduceMin, "
+                          "current api support dtype combination is src and dst both: half / float");
+    });
+    if (mask[0] == 0 && mask[1] == 0) {
+        return;
+    }
+    struct ReduceRepeatParams params(mask, repeatTime, DEFAULT_REDUCE_DST_REP_STRIDE, DEFAULT_BLK_STRIDE, srcRepStride);
+
+    ReduceImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), params, calIndex, ReduceMode::REDUCE_MIN);
+#endif
+#endif
+}
+
 template <typename T>
 __aicore__ inline void ReduceSum(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const uint64_t mask[],
@@ -1280,6 +1740,48 @@ __aicore__ inline void ReduceSum(
         (__ubuf__ PrimType*)sharedTmpBuffer.GetPhyAddr(), params, 0, ReduceMode::REDUCE_SUM);
 #endif
 }
+
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand2, Operand1>>
+__aicore__ inline void ReduceSum(
+    Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const uint64_t mask[], const int32_t repeatTime,
+    const int32_t srcRepStride)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSharedTmpBuffer =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sharedTmpBuffer);
+    return AscendC::ReduceSum<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSharedTmpBuffer, mask, repeatTime, srcRepStride);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+    ReduceSumImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), mask, repeatTime, srcRepStride);
+#else
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in ReduceSum, "
+                          "current api support dtype combination is src and dst both: half / float");
+    });
+    if (mask[0] == 0 && mask[1] == 0) {
+        return;
+    }
+    struct ReduceRepeatParams params(mask, repeatTime, DEFAULT_REDUCE_DST_REP_STRIDE, DEFAULT_BLK_STRIDE, srcRepStride);
+
+    ReduceImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), params, 0, ReduceMode::REDUCE_SUM);
+#endif
+#endif
+}
+#endif
 
 /*
  * @ingroup ReduceMin Level 2
@@ -1349,6 +1851,61 @@ __aicore__ inline void ReduceMin(
 #endif
 }
 
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand2, Operand1>>
+__aicore__ inline void ReduceMin(
+    Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const int32_t count, bool calIndex)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSharedTmpBuffer =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sharedTmpBuffer);
+    return AscendC::ReduceMin<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSharedTmpBuffer, count, calIndex);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+     (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    ReduceMinImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), count, calIndex);
+#else
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in ReduceMin, "
+                          "current api support dtype combination is src and dst both: half / float");
+    });
+    ASCENDC_CHECK_VALUE_RANGE(count, 1, TOTAL_UB_SIZE / sizeof(PrimType), "count", "ReduceMin");
+    int32_t elementNumPerRep = ONE_REPEAT_BYTE_SIZE / sizeof(PrimType); // fp16=128 , fp32=64
+    int32_t repeatTime = count / elementNumPerRep;
+    int32_t tailCount = count % elementNumPerRep; // tailCount  <= 128/64 repeatTime=1
+    int32_t bodyCount = elementNumPerRep;
+
+    if (repeatTime == 0) { // if count < elementNumPerRep ,repeatTime will be 0
+        repeatTime = 1;
+        bodyCount = count;
+        tailCount = 0;
+    }
+    if (count == 0) {
+        return;
+    }
+    struct ReduceRepeatParams params(
+        bodyCount, repeatTime, DEFAULT_REDUCE_DST_REP_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REPEAT_STRIDE);
+    ReduceImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), params, calIndex, ReduceMode::REDUCE_MIN);
+
+    if (tailCount != 0) {
+        ReduceTailCompute(dst, src, sharedTmpBuffer, count, calIndex, ReduceMode::REDUCE_MIN);
+    }
+#endif
+#endif
+}
+
 /*
  * @ingroup ReduceMax Level 2
  * @brief Index of the maximum value of all input elements
@@ -1415,6 +1972,62 @@ __aicore__ inline void ReduceMax(
     if (tailCount != 0) {
         ReduceTailCompute(dst, src, sharedTmpBuffer, count, calIndex, ReduceMode::REDUCE_MAX);
     }
+#endif
+}
+
+template <
+    typename T, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand2, Operand1>>
+__aicore__ inline void ReduceMax(
+    Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const int32_t count, bool calIndex)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSharedTmpBuffer =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sharedTmpBuffer);
+    return AscendC::ReduceMax<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(
+        debugDst, debugSrc, debugSharedTmpBuffer, count, calIndex);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
+     (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    ReduceMaxImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), count, calIndex);
+#else
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in ReduceMax, "
+                          "current api support dtype combination is src and dst both: half / float");
+    });
+    ASCENDC_CHECK_VALUE_RANGE(count, 1, TOTAL_UB_SIZE / sizeof(PrimType), "count", "ReduceMax");
+    int32_t elementNumPerRep = ONE_REPEAT_BYTE_SIZE / sizeof(PrimType); // fp16=128 , fp32=64
+    int32_t repeatTime = count / elementNumPerRep;
+    int32_t tailCount = count % elementNumPerRep; // tailCount  <= 128/64 repeatTime=1
+    int32_t bodyCount = elementNumPerRep;
+
+    if (repeatTime == 0) { // if count < elementNumPerRep ,repeatTime will be 0
+        repeatTime = 1;
+        bodyCount = count;
+        tailCount = 0;
+    }
+    if (count == 0) {
+        return;
+    }
+
+    struct ReduceRepeatParams params(
+        bodyCount, repeatTime, DEFAULT_REDUCE_DST_REP_STRIDE, DEFAULT_BLK_STRIDE, DEFAULT_REPEAT_STRIDE);
+    ReduceImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), params, calIndex, ReduceMode::REDUCE_MAX);
+
+    if (tailCount != 0) {
+        ReduceTailCompute(dst, src, sharedTmpBuffer, count, calIndex, ReduceMode::REDUCE_MAX);
+    }
+#endif
 #endif
 }
 
@@ -1527,6 +2140,29 @@ __aicore__ inline void ReduceSum(
     }
 #endif
 }
+
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, bool isSetMask, typename Operand0, typename Operand1, typename Operand2,
+    Detail::EnableVecSameOut2<T, Operand0, Operand2, Operand1>>
+__aicore__ inline void ReduceSum(Operand0 dst, Operand1 src, Operand2 sharedTmpBuffer, const int32_t count)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugSrc = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src);
+    auto debugSharedTmpBuffer =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sharedTmpBuffer);
+    return AscendC::ReduceSum<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, isSetMask>(
+        debugDst, debugSrc, debugSharedTmpBuffer, count);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    ReduceSumImpl<PrimType>(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(sharedTmpBuffer), count);
+#endif
+}
+#endif
 #endif
 #pragma end_pipe
 

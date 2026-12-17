@@ -224,6 +224,61 @@ __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T
     Vmrgsort4Cal((__ubuf__ PrimType*)dst.GetPhyAddr(), addrArray, src1, config);
 }
 
+#if __NPU_ARCH__ == 3510
+template <typename T, typename Operand0, typename SrcList, Detail::EnableMrgSort<T, Operand0, SrcList>>
+__aicore__ inline void MrgSort(Operand0 dst, const SrcList& src, const MrgSort4Info& params)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    MrgSortSrcList<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>> debugSrc;
+    debugSrc.src1 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src.src1);
+    debugSrc.src2 = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src.src2);
+    if (params.validBit & 0x4) {
+        debugSrc.src3 =
+            Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src.src3);
+    }
+    if (params.validBit & 0x8) {
+        debugSrc.src4 =
+            Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(src.src4);
+    }
+    return AscendC::MrgSort<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(debugDst, debugSrc, params);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in MrgSort, current api support dtype combination is "
+                          "src and dst both: half / float");
+    });
+    for (int8_t i = 0; i < MRG_SORT_ELEMENT_LEN; ++i) {
+        ASCENDC_CHECK_VALUE_RANGE(params.elementLengths[i], 0, 4095, "elementLengths", "MrgSort");
+    }
+    ASCENDC_ASSERT((params.validBit == 3 || params.validBit == 7 || params.validBit == 15), {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Failed to check validBit value in MrgSort, its valid value is 3 / 7 / 15, current value is %u.",
+            static_cast<uint32_t>(params.validBit));
+    });
+    uint64_t config = 0;
+    config |= (params.repeatTimes & 0xFF);                          // Xt[7:0]: repeat time
+    config |= (uint64_t(params.validBit & 0xF) << 8);               // Xt[11:8]: 4-bit mask signal
+    config |= (uint64_t(params.ifExhaustedSuspension & 0x1) << 12); // Xt[12]: 1-enable input list exhausted suspension
+
+    uint64_t src1 = 0;
+    src1 |= (uint64_t(params.elementLengths[0] & 0xFFFF));
+    src1 |= (uint64_t(params.elementLengths[1] & 0xFFFF) << 16);
+    src1 |= (uint64_t(params.elementLengths[2] & 0xFFFF) << 32);
+    src1 |= (uint64_t(params.elementLengths[3] & 0xFFFF) << 48);
+
+    __ubuf__ PrimType* addrArray[MRG_SORT_ELEMENT_LEN] = {
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src.src1), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src.src2),
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src.src3), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(src.src4)};
+
+    Vmrgsort4Cal((__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), addrArray, src1, config);
+#endif
+}
+#endif
+
 /* **************************************** Sort32 ****************************************** */
 /*
  * @ingroup Sort32
@@ -510,6 +565,76 @@ __aicore__ inline void MrgSort(
     }
 }
 
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, bool isExhaustedSuspension, typename Operand0, typename SrcList,
+    Detail::EnableMrgSort<T, Operand0, SrcList>>
+__aicore__ inline void MrgSort(
+    Operand0 dst, const SrcList& sortList, const uint16_t elementCountList[4], uint32_t sortedNum[4], uint16_t validBit,
+    const int32_t repeatTime)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    MrgSortSrcList<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>> debugSortList;
+    debugSortList.src1 =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sortList.src1);
+    debugSortList.src2 =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sortList.src2);
+    if (validBit & 0x4) {
+        debugSortList.src3 =
+            Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sortList.src3);
+    }
+    if (validBit & 0x8) {
+        debugSortList.src4 =
+            Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(sortList.src4);
+    }
+    return AscendC::MrgSort<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, isExhaustedSuspension>(
+        debugDst, debugSortList, elementCountList, sortedNum, validBit, repeatTime);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+#if (__NPU_ARCH__ != 5102 && __NPU_ARCH__ != 5162)
+    if ASCEND_IS_AIC {
+        return;
+    }
+#endif
+    ASCENDC_ASSERT((SupportType<PrimType, half, float>()), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Failed to check dtype in MrgSort, current api support dtype combination is "
+                          "src and dst both: half / float");
+    });
+    MrgSort4Info mrgSortInfo(elementCountList, isExhaustedSuspension, validBit, (uint16_t)repeatTime);
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 5102) || \
+     (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || \
+     (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+    MrgSort(dst, sortList, mrgSortInfo);
+#elif (__NPU_ARCH__ == 1001) || (__NPU_ARCH__ == 2002)
+    MrgSort4(dst, sortList, mrgSortInfo);
+#endif
+    if (isExhaustedSuspension) {
+#if __NPU_ARCH__ == 2201 || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) ||   \
+    (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || \
+    (__NPU_ARCH__ == 9202)
+        constexpr uint32_t validBitMask = 0xFFFF;
+        constexpr uint32_t shiftBase = 16; // register is 16 bit per num
+#elif __NPU_ARCH__ == 2002
+        constexpr uint32_t validBitMask = 0x1FFF;
+        constexpr uint32_t shiftBase = 13; // register is 13 bit per num
+#else
+        constexpr uint32_t validBitMask = 0;
+        constexpr uint32_t shiftBase = 0; // not support
+#endif
+        auto res = get_vms4_sr();
+        sortedNum[0] = res & validBitMask;
+        sortedNum[1] = (res >> shiftBase) & validBitMask;
+        sortedNum[2] = (res >> (2 * shiftBase)) & validBitMask;
+        sortedNum[3] = (res >> (3 * shiftBase)) & validBitMask;
+    }
+#endif
+}
+#endif
+
 /* **************************************** Sort ****************************************** */
 /*
  * @ingroup Sort
@@ -579,6 +704,38 @@ __aicore__ inline void Sort(
         DoFullSort(dst, concat, index, tmp, repeatTime);
     }
 }
+
+#if __NPU_ARCH__ == 3510
+template <
+    typename T, bool isFullSort, typename Operand0, typename Operand1, typename Operand2, typename Operand3,
+    Detail::EnableVecSort<T, Operand0, Operand1, Operand2, Operand3>>
+__aicore__ inline void Sort(Operand0 dst, Operand1 concat, Operand2 index, Operand3 tmp, const int32_t repeatTime)
+{
+#if defined(ASCENDC_DEBUG) || defined(ASCENDC_CPU_DEBUG) || defined(__MSTX_DFX_REPORT__)
+    auto debugDst = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(dst);
+    auto debugConcat =
+        Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(concat);
+    auto debugIndex = Detail::VectorOperand::ToDebugTensor<uint32_t>(index);
+    auto debugTmp = Detail::VectorOperand::ToDebugTensor<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>>(tmp);
+    return AscendC::Sort<PrimT<Detail::VectorOperand::ElementT<T, Operand0>>, isFullSort>(
+        debugDst, debugConcat, debugIndex, debugTmp, repeatTime);
+#else
+    using VectorElementT = Detail::VectorOperand::ElementT<T, Operand0>;
+    using PrimType = PrimT<VectorElementT>;
+    ProposalIntriParams params;
+    params.repeat = repeatTime;
+    VbitsortCal(
+        (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ PrimType*)Detail::GetUnderlyingPtr(concat),
+        (__ubuf__ uint32_t*)Detail::GetUnderlyingPtr(index), params);
+    if constexpr (isFullSort) {
+        PipeBarrier<PIPE_V>();
+        Detail::DoFullSort(
+            Detail::GetUnderlyingPtr(dst), Detail::GetUnderlyingPtr(concat), Detail::GetUnderlyingPtr(index),
+            Detail::GetUnderlyingPtr(tmp), repeatTime);
+    }
+#endif
+}
+#endif
 
 constexpr uint32_t halfSortedDataSize = 4;
 constexpr uint32_t floatSortedDataSize = 2;

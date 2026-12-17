@@ -27,6 +27,7 @@
 
 #include "../../impl/basic_api/kernel_macros.h"
 #include "kernel_tensor.h"
+#include "../../impl/basic_api/utils/kernel_vector_operand.h"
 
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
 #include <cstdint>
@@ -40,14 +41,26 @@ __aicore__ inline __in_pipe__(S) __out_pipe__(V) void CreateVecIndex(
     LocalTensor<T>& dst, const T& firstValue, uint64_t mask, uint8_t repeatTime, uint16_t dstBlkStride,
     uint8_t dstRepStride);
 
+template <typename T = Detail::VecDefault, typename Operand0, Detail::EnableVecSame<T, Operand0> = 0>
+__aicore__ inline __in_pipe__(S) __out_pipe__(V) void CreateVecIndex(
+    Operand0 dst, const T& firstValue, uint64_t mask, uint8_t repeatTime, uint16_t dstBlkStride, uint8_t dstRepStride);
+
 template <typename T>
 __aicore__ inline __in_pipe__(S) __out_pipe__(V) void CreateVecIndex(
     LocalTensor<T>& dst, const T& firstValue, uint64_t mask[], uint8_t repeatTime, uint16_t dstBlkStride,
     uint8_t dstRepStride);
 
+template <typename T = Detail::VecDefault, typename Operand0, Detail::EnableVecSame<T, Operand0> = 0>
+__aicore__ inline __in_pipe__(S) __out_pipe__(V) void CreateVecIndex(
+    Operand0 dst, const T& firstValue, uint64_t mask[], uint8_t repeatTime, uint16_t dstBlkStride,
+    uint8_t dstRepStride);
+
 template <typename T>
 __aicore__ inline __in_pipe__(S)
     __out_pipe__(V) void CreateVecIndex(LocalTensor<T> dst, const T& firstValue, uint32_t count);
+
+template <typename T = Detail::VecDefault, typename Operand0, Detail::EnableVecSame<T, Operand0> = 0>
+__aicore__ inline __in_pipe__(S) __out_pipe__(V) void CreateVecIndex(Operand0 dst, const T& firstValue, uint32_t count);
 } // namespace AscendC
 
 #if defined(__NPU_ARCH__)
