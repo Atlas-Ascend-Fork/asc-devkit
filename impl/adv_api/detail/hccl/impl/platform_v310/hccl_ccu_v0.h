@@ -490,8 +490,8 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, conf
 
     const bool invalidHandleId = (handleId >= HCCL_MAX_HANDLE_ID);
     ascendc_assert(
-        !invalidHandleId, "Call Prepare failed, handleId[%u] is out of range, maxHandleNum[%u]", handleId,
-        HCCL_MAX_HANDLE_ID);
+        !invalidHandleId, "Call Prepare failed, handleId[%u] is out of range, maxHandleNum[%u]",
+        static_cast<uint32_t>(handleId), static_cast<uint32_t>(HCCL_MAX_HANDLE_ID));
 
     // Return early for invalid type, oversized payload, or handle overflow.
     if (unlikely(invalidPrepareParam || invalidHandleId)) {
