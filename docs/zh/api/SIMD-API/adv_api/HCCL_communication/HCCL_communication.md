@@ -10,7 +10,7 @@
   - [ReduceScatter](HCCL_Kernel/ReduceScatter.md)
   - [AlltoAll](HCCL_Kernel/AlltoAll.md)
   - [AlltoAllV](HCCL_Kernel/AlltoAllV.md)
-  - [AlltoAllvWrite](HCCL_Kernel/AlltoAllvWrite.md)
+  - [AlltoAllvWrite（废弃）](HCCL_Kernel/AlltoAllvWrite.md)
   - [BatchWrite](HCCL_Kernel/BatchWrite.md)
   - [Commit](HCCL_Kernel/Commit.md)
   - [Wait](HCCL_Kernel/Wait.md)

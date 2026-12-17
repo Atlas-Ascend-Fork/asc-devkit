@@ -1,4 +1,7 @@
-# AlltoAllvWrite
+# AlltoAllvWrite（废弃）
+
+> [!NOTE]说明
+>该接口已废弃。
 
 ## 产品支持情况
 
@@ -67,6 +70,7 @@ __aicore__ inline HcclHandle AlltoAllvWrite(GM_ADDR usrIn, GM_ADDR sendOffsets, 
 -   一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
 <!-- npu="950" id7 -->
 -   对于Ascend 950PR&950DT系列产品，在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
+-   对于Ascend 950PR&950DT系列产品，在通信服务端为CCU的场景下，AlltoAllvWrite仅支持rankSize不超过8的通信域，即通信域内的卡数不能超过8。
 <!-- end id7 -->
 
 ## 调用示例

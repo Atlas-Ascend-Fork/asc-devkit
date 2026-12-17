@@ -47,8 +47,9 @@ SelectorStatus HalfAlltoAllVAutoSelector::SelectCcuScheduleAlgo(
         return SelectorStatus::NOT_MATCH;
     }
     if (topoInfo->userRankSize > HALF_A2AV_MAX_RANK_SIZE) {
-        HCCL_WARNING(
-            "[HalfAlltoAllVAutoSelector][%s] rankSize[%u] exceeds source-ordering limit[%u], reset to default.",
+        HCCL_ERROR(
+            "[HalfAlltoAllVAutoSelector][%s] AlltoAllvWrite does not support rankSize[%u] greater than %u. "
+            "AlltoAllvWrite has only one algorithm and cannot fall back to another one.",
             __func__, topoInfo->userRankSize, HALF_A2AV_MAX_RANK_SIZE);
         return SelectorStatus::NOT_MATCH;
     }
