@@ -27,22 +27,10 @@
 #include "transport_pub.h"
 #include "hccl_common.h"
 #include "aicpu_operator_pub.h"
-#include "peterson_lock.h"
-#include "aicpu_hdc.h"
-#include "aicpu_zero_copy_exchanger.h"
-#include "cann_error_reporter.h"
-#include "hccl_trace_info.h"
-#include "aicpu_share_data_manager.h"
 #include "read_write_lock.h"
 #include "hccl/hccl_res.h"
-#include "channel_param.h"
 #include "aicpu_launch_manager.h"
 #include "aicpu_ts_thread.h"
-#include "new/hccl_dispatcher_ctx.h"
-#include "aicpu_init_param.h"
-#include "task_exception.h"
-#include "ub_transport_lite_impl.h"
-#include "aicpu_cache_manager.h"
 
 namespace hccl {
 

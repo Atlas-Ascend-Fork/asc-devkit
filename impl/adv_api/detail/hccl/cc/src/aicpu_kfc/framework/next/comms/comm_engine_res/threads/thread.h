@@ -19,11 +19,8 @@
 #include "local_notify.h"
 #include "stream_pub.h"
 #include "acl/acl_rt.h"
-#include "adapter_hal_pub.h"
-#include "device_capacity.h"
 #include "task_param.h"
 #include "sal_pub.h"
-#include "stream_lite.h"
 #include "task_info.h"
 #include "adapter_prof.h"
 

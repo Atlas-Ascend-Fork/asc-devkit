@@ -15,9 +15,7 @@
 #include "aicpu_operator_pub.h"
 #include "thread.h"
 #include "hccl/hccl_res.h"
-#include "hccl_independent_common.h"
 #include "local_notify.h"
-#include "aicpu_init_param.h"
 
 constexpr uint32_t THREAD_UNIQUE_ID_MAX_SIZE = 1024;
 constexpr uint32_t NOTIFY_UNIQUE_ID_MAX_SIZE = THREAD_UNIQUE_ID_MAX_SIZE * hccl::HCCL_THREAD_NOTIFY_MAX_NUM;

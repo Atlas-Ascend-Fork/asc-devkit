@@ -18,7 +18,6 @@
 #include "data_type.h"
 #include "reduce_op.h"
 #include "buffer_type.h"
-#include "buffer.h"
 namespace Hccl {
 using BaseCollOperator = struct BaseCollOperatorDef {
     OpMode opMode{OpMode::INVALID};

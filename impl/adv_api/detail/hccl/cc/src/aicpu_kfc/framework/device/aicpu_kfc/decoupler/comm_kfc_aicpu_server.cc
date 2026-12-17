@@ -26,7 +26,6 @@
 #include "hccl_mc2_ex.h"
 #include "framework/aicpu_communicator.h"
 #include "framework/aicpu_hccl_process.h"
-#include "sqe_build_a5.h"
 #endif
 #include "asccomm_primitives_internal.h"
 #include "asccomm_profiling_internal.h"
