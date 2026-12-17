@@ -25,7 +25,7 @@ OpAICoreConfig &operator=(const OpAICoreConfig &aicore_config)
 </td>
 <td class="cellrowborder" valign="top" width="15.340000000000002%" headers="mcps1.1.4.1.2 "><p id="zh-cn_topic_0000001921572893_p1464218131118"><a name="zh-cn_topic_0000001921572893_p1464218131118"></a><a name="zh-cn_topic_0000001921572893_p1464218131118"></a>输入</p>
 </td>
-<td class="cellrowborder" valign="top" width="67.44%" headers="mcps1.1.4.1.3 "><p id="zh-cn_topic_0000001921572893_p362131813114"><a name="zh-cn_topic_0000001921572893_p362131813114"></a><a name="zh-cn_topic_0000001921572893_p362131813114"></a>被拷贝的OpAICoreConfig的对象</p>
+<td class="cellrowborder" valign="top" width="67.44%" headers="mcps1.1.4.1.3 "><p id="zh-cn_topic_0000001921572893_p362131813114"><a name="zh-cn_topic_0000001921572893_p362131813114"></a><a name="zh-cn_topic_0000001921572893_p362131813114"></a>被拷贝的OpAICoreConfig对象</p>
 </td>
 </tr>
 </tbody>

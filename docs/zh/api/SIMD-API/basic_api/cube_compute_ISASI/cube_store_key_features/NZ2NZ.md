@@ -12,7 +12,7 @@ Atlas A3系列产品
 <!-- npu="910b" id3 -->
 Atlas A2系列产品
 <!-- end id3 -->
-NZ2NZ转化过程可以参考以下伪代码：
+NZ2NZ转换过程可以参考以下伪代码：
 
 ```cpp
 for (j = 0; j < mSize; j++) {
@@ -41,7 +41,7 @@ for (j = 0; j < mSize; j++) {
 <!-- end id1 -->
 
 <!-- npu="950" id4 -->
-以Ascend 950PR&950DT系列产品为例，NZ2NZ转化过程可以参考以下伪代码：
+以Ascend 950PR&950DT系列产品为例，NZ2NZ转换过程可以参考以下伪代码：
 
 ```cpp
 for (j = 0; j < mSize; j++) {

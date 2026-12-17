@@ -40,7 +40,7 @@ __gm__ float* xGm = x + blockIdx * blockLength;
 ### 迁移说明
 
 - 在非Mix场景下，可直接使用内置变量`block_idx`，其值等于`asc_get_block_idx()`的返回值。
-- 在Mix场景（使用`__mix__`函数执行空间限定符）下，内置变量`block_idx`仅标识当前组合在整个grid中的位置，逻辑核索引需结合子块信息计算：`logic_idx = block_idx * sub_block_num + sub_block_id`，即`block_idx * asc_get_sub_block_num() + asc_get_sub_block_id()`；该表达式的值与原接口返回值一致。
+- 在Mix场景（使用`__mix__`函数执行空间限定符）下，内置变量`block_idx`仅标识当前组合在整个grid中的位置，逻辑核索引需结合子块信息计算：`logic_idx = block_idx * sub_block_num + sub_block_idx`，即`block_idx * asc_get_sub_block_num() + asc_get_sub_block_id()`；该表达式的值与原接口返回值一致。
 - 使用前请参考[内置变量说明](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#内置变量)确认适用场景。
 
 ## 函数原型

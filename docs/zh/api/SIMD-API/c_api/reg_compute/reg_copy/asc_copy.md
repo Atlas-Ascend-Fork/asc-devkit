@@ -144,13 +144,13 @@ __simd_callee__ inline void asc_copy(vector_bool& dst,
 - 当操作数类型为uint16_t时，矢量数据寄存器的一个数据块大小为16B，每个bit经过broadcast成2bit后变为32B，即一个MaskReg（32B）。此外，一个矢量数据寄存器有256B/16B = 16个数据块，偏移量part取值范围为[0, 15]。
 - 当操作数类型为uint32_t时，矢量数据寄存器的一个数据块大小为8B，每个bit经过broadcast成4bit后变为32B，即一个MaskReg（32B）。此外，一个矢量数据寄存器有256B/8B = 32个数据块，偏移量part取值范围为[0, 31]。
 
-**图1** 矢量寄存器复制到掩码寄存器（uint16_t）<a id="fig-maskgen-b16"></a>
+**图1** 矢量数据寄存器复制到掩码寄存器（uint16_t）<a id="fig-maskgen-b16"></a>
 
-![矢量寄存器复制到掩码寄存器（uint16_t）](../../../../figures/capi_copy_reg2mask_b16.png)
+![矢量数据寄存器复制到掩码寄存器（uint16_t）](../../../../figures/capi_copy_reg2mask_b16.png)
 
-**图2** 矢量寄存器复制到掩码寄存器（uint32_t）<a id="fig-maskgen-b32"></a>
+**图2** 矢量数据寄存器复制到掩码寄存器（uint32_t）<a id="fig-maskgen-b32"></a>
 
-![矢量寄存器复制到掩码寄存器（uint32_t）](../../../../figures/capi_copy_reg2mask_b32.png)
+![矢量数据寄存器复制到掩码寄存器（uint32_t）](../../../../figures/capi_copy_reg2mask_b32.png)
 
 ## 调用示例
 

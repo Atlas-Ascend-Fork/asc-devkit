@@ -110,7 +110,6 @@ __aicore__ inline void GetMrgSortResult(uint16_t &mrgSortList1, uint16_t &mrgSor
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/GetMrgSortResult_res.md#id2 -->
 
-
 ## 调用示例<a name="section837496171220"></a>
 
 <!-- npu="950,A3,910b,310b" id16 -->

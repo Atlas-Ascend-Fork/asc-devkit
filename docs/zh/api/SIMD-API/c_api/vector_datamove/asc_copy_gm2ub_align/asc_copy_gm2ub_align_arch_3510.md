@@ -184,7 +184,7 @@ PIPE_MTE2
 
 ### 高维切分数据搬运约束
 
-- `len_burst`需满足dtype字节对齐：dtype为b16时需为2的倍数，dtype为b32时需为4的倍数。
+- `burst_len`需满足dtype字节对齐：dtype为b16时需为2的倍数，dtype为b32时需为4的倍数。
 - 当`left_padding_num`或`right_padding_num`非0时，`enable_constant_pad`不生效，必须在搬运前调用`asc_set_copy_pad_val`配置填充值。`left_padding_num`、`right_padding_num`对应的填充数据大小均不能超过32字节。
 - 当`dst_stride`不等于`burst_len`时，`dst_stride`要求32字节对齐。
 

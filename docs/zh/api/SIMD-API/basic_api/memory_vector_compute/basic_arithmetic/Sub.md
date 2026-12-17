@@ -105,7 +105,6 @@ $dst_i = src0_i - src1_i$
 <!-- end id15 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Sub_res.md#id2 -->
 
-
 ## 返回值说明<a name="section640mcpsimp"></a>
 
 无

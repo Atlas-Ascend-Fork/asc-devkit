@@ -55,7 +55,7 @@ __aicore__ inline int64_t CountBitsCntSameAsSignBit(int64_t valueIn)
 
 | 参数名称 | 输入/输出 | 描述 |
 | ------ | ------ | ------ |
-| valueIn | 输入 | 被统计的二进制数字。 |
+| valueIn | 输入 | 被统计的二进制数。 |
 
 ## 返回值说明
 

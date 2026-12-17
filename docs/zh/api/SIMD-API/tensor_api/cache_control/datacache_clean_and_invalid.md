@@ -78,7 +78,7 @@ __aicore__ inline void datacache_clean_and_invalid(clean_target target)
 
 constexpr int32_t dirty_value = 101;
 
-__global__ __vector__ void cache_clean_and_invild_kernel(__gm__ int32_t* data)
+__global__ __vector__ void cache_clean_and_invalid_kernel(__gm__ int32_t* data)
 {
     using namespace asc::te;
     volatile __gm__ int32_t* data_gm = data;

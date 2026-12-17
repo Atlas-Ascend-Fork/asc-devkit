@@ -112,19 +112,19 @@ hRepeat = 2；vRepeat = 2；mask = 128；vROffset = 128。
         每次迭代，src0（数据存放位置为sharedTmpBuffer\[0:511\]）读取8个DataBlock，每个DataBlock分别与src1（存放位置为sharedTmpBuffer\[512:1024\]）的1个数值相乘，即src0的8个DataBlock分别对应src1的8个数值。
 
         - 整个处理过程如下：
-            - 迭代0计算过程：第1个DataBlock（sharedTmpBuffer\[0:15\]）与src1的2相乘，第2个DataBlock（sharedTmpBuffer\[16:31\]）与src1的3相乘；...依次类推，第8个DataBlock（sharedTmpBuffer\[112:127\]）与src1的9相乘。
+            - 迭代0计算过程：第1个DataBlock（sharedTmpBuffer\[0:15\]）与src1的2相乘，第2个DataBlock（sharedTmpBuffer\[16:31\]）与src1的3相乘；...以此类推，第8个DataBlock（sharedTmpBuffer\[112:127\]）与src1的9相乘。
 
                 即sharedTmpBuffer\[0:127\] = \[1 \* 2, ..., 16 \* 2, 17 \* 3, ..., 128 \* 9\]；
 
-            - 迭代1计算过程：第1个DataBlock（sharedTmpBuffer\[128:143\]）与src1的10相乘，第2个DataBlock（sharedTmpBuffer\[144:159\]）与src1的11相乘；...依次类推，第8个DataBlock（sharedTmpBuffer\[240:255\]）与src1的17相乘。
+            - 迭代1计算过程：第1个DataBlock（sharedTmpBuffer\[128:143\]）与src1的10相乘，第2个DataBlock（sharedTmpBuffer\[144:159\]）与src1的11相乘；...以此类推，第8个DataBlock（sharedTmpBuffer\[240:255\]）与src1的17相乘。
 
                 即sharedTmpBuffer\[128:255\] = \[129 \* 10, ..., 144 \* 10, 145 \* 11, ..., 256 \* 17\]；
 
-            - 迭代2计算过程：第1个DataBlock（sharedTmpBuffer\[256:271\]）与src1的18相乘，第2个DataBlock（sharedTmpBuffer\[272:287\]）与src1的19相乘；...依次类推，第8个DataBlock（sharedTmpBuffer\[368:383\]）与src1的25相乘。
+            - 迭代2计算过程：第1个DataBlock（sharedTmpBuffer\[256:271\]）与src1的18相乘，第2个DataBlock（sharedTmpBuffer\[272:287\]）与src1的19相乘；...以此类推，第8个DataBlock（sharedTmpBuffer\[368:383\]）与src1的25相乘。
 
                 即sharedTmpBuffer\[256:383\] = \[257 \* 18, ..., 272 \* 18, 273 \* 19, ..., 384 \* 25\]；
 
-            - 迭代3计算过程：第1个DataBlock（sharedTmpBuffer\[384:399\]）与src1的26相乘，第2个DataBlock（sharedTmpBuffer\[400:415\]）与src1的27相乘；...依次类推，第8个DataBlock（sharedTmpBuffer\[496:511\]）与src1的33相乘。
+            - 迭代3计算过程：第1个DataBlock（sharedTmpBuffer\[384:399\]）与src1的26相乘，第2个DataBlock（sharedTmpBuffer\[400:415\]）与src1的27相乘；...以此类推，第8个DataBlock（sharedTmpBuffer\[496:511\]）与src1的33相乘。
 
                 即sharedTmpBuffer\[384:511\] = \[385 \* 26, ..., 400 \* 26, 401 \* 27, ..., 512 \* 33\]。
 

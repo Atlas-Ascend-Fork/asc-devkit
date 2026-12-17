@@ -39,7 +39,7 @@
 | 模式 | 比特位数 | 变量名 | 含义 |
 | :--- | :------- | :----- | :--- |
 | [AddDeqRelu](../composite_compute/AddDeqRelu.md)、[Cast](../type_conversion/Cast.md)、[CastDequant](../composite_compute/CastDequant.md)的s322fp16场景 | 0~15 | scale | 一个half类型数据。 |
-| CastDequant不开启向量量化的s162b8场景 | 0~31 | scale | 一个float类型数据M（硬件在计算时将其视为(1,8,10)格式，即1个符号位、8个指数位和10个尾数位）。 |
+| CastDequant不开启向量量化的s162b8场景 | 0~31 | scale | 一个float类型数据（硬件在计算时将其视为(1,8,10)格式，即1个符号位、8个指数位和10个尾数位）。 |
 | CastDequant不开启向量量化的s162b8场景 | 37~45 | offset | 一个有符号的9位整数。 |
 | CastDequant不开启向量量化的s162b8场景 | 46 | signMode | 用于指示量化结果是否有符号（其中0表示无符号，1表示有符号）。 |
 | CastDequant开启向量量化的s162b8场景 | 0~13 | vdeqAddr | 被硬件视为一个地址，指向Unified Buffer（UB）中的一块空间，该空间大小为128B。空间被切分为16个64bit，每64bit可用于1次量化计算。 |
@@ -77,7 +77,7 @@
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :--- | :--- |
-| scale | 输入 | scale量化参数。<br>AddDeqRelu、Cast、CastDequant的s322fp16场景下数据类型为half。<br>CastDequant（isVecDeq=false）场景设置下数据类型为float。 |
+| scale | 输入 | scale量化参数。<br>AddDeqRelu、Cast、CastDequant的s322fp16场景下数据类型为half。<br>CastDequant（isVecDeq=false）场景下数据类型为float。 |
 | offset | 输入 | offset量化参数，int16_t类型，只有前9位有效。<br>用于CastDequant（isVecDeq=false）的场景，设置offset。 |
 | signMode | 输入 | bool类型，表示量化结果是否带符号。<br>用于CastDequant（isVecDeq=false）的场景，设置signMode。 |
 | vdeq | 输入 | 类型为LocalTensor，支持的TPosition为VECIN/VECCALC/VECOUT。<br>用于CastDequant（isVecDeq=true）的场景，输入量化tensor，大小为128Byte。 |

@@ -41,7 +41,7 @@ VF融合的性能优化详细内容请参考[算子实践参考-VF融合优化](
 
 ## 数据搬运优化
 
-Reg向量计算C API提供了下表所示多种搬运指令，合理选择搬运接口并利用接口能力进行优化。连续非对齐场景优化的性能优化详细内容请参考[算子实践参考-连续非对齐场景优化](../../../../guide/operator_practice/simd_operator_optimization/vector_compute/vf_optimization/continuous_unaligned_optimization.md)。
+Reg矢量计算C API提供了下表所示多种搬运指令，合理选择搬运接口并利用接口能力进行优化。连续非对齐场景优化的性能优化详细内容请参考[算子实践参考-连续非对齐场景优化](../../../../guide/operator_practice/simd_operator_optimization/vector_compute/vf_optimization/continuous_unaligned_optimization.md)。
 
 | 场景 | C API接口 | 描述 |
 | :-- | :-- | :-- |

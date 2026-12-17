@@ -50,7 +50,6 @@
 | 基础算术 | Prelu | AIV | PIPE_V |
 | 基础算术 | LeakyRelu | AIV | PIPE_V |
 | 基础算术 | BilinearInterpolation | AIV | PIPE_V |
-| 基础算术 | Reciprocal | AIV | PIPE_V |
 | 逻辑计算 | Not | AIV | PIPE_V |
 | 逻辑计算 | And | AIV | PIPE_V |
 | 逻辑计算 | Or | AIV | PIPE_V |

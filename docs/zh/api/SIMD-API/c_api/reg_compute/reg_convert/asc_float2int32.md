@@ -64,12 +64,12 @@ __simd_callee__ inline vector_int32_t asc_float2int32_<round_mode><sat_mode>(vec
 ### 函数原型典型示例
 
 ```c
-// 示例：向最近且偶数舍入（rn）非饱和模式，通过引用参数输出结果
+// 示例：向最近偶数舍入（rn）非饱和模式，通过引用参数输出结果
 __simd_callee__ inline void asc_float2int32_rn(vector_int32_t& dst,
                                                vector_float src,
                                                vector_bool mask)
 
-// 示例：向最近且偶数舍入（rn）非饱和模式，通过函数返回值返回结果
+// 示例：向最近偶数舍入（rn）非饱和模式，通过函数返回值返回结果
 __simd_callee__ inline vector_int32_t asc_float2int32_rn(vector_float src,
                                                          vector_bool mask)
 ```

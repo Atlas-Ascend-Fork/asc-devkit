@@ -75,7 +75,7 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>
 | srcDnMatrixStride | 源操作数相邻DN矩阵起始地址间的偏移，取值范围：srcDnMatrixStride∈[0, 2^40-1]，单位为元素。<br>&nbsp;&nbsp;&bull; dnNum = 1时，srcDnMatrixStride无意义，设置为0即可。<br>&nbsp;&nbsp;&bull; dnNum ≠ 1时，当srcDnMatrixStride = 0时，表示源矩阵中搬入的每个DN矩阵都从第一个DN矩阵读取。 |
 | srcDValue | 源操作数同一DN矩阵的相邻行起始地址间的偏移，取值范围：srcDValue∈[1, 2^40-1]，单位为元素。 |
 | dstNzC0Stride | DN转换到NZ格式后，源操作数中的一列会转换为目的操作数的多行。dstNzC0Stride表示，目的NZ矩阵中，来自源操作数同一列的多行数据相邻行起始地址间的偏移，取值范围：dstNzC0Stride∈[1, 16384]，单位：C0_SIZE（32字节）。 |
-| dstNzNStride | 目的NZ矩阵中，Z型矩阵相邻行起始地址之间的偏移。取值范围：dstNzNStride∈[1, 16384]，单位：C0_SIZE（32字节）。 |
+| dstNzNStride | 目的NZ矩阵中，Z矩阵相邻行起始地址之间的偏移。取值范围：dstNzNStride∈[1, 16384]，单位：C0_SIZE（32字节）。 |
 | dstNzMatrixStride | 目的NZ矩阵中，相邻NZ矩阵起始地址的偏移，取值范围：dstNzMatrixStride∈[0, 16384]，单位为元素个数。<br>&nbsp;&nbsp;&bull; dnNum = 1时，dstNzMatrixStride无意义，设置为0即可。<br>&nbsp;&nbsp;&bull; dnNum ≠ 1时，当dstNzMatrixStride = 0时，表示目的矩阵中搬入的每个NZ矩阵都会覆盖第一个NZ矩阵。 |
 
 **连续搬运**
@@ -86,7 +86,7 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>
 - nValue = 16，一个DN矩阵的列数。
 - dValue = 23，一个DN矩阵的行数。当dValue \* sizeof\(T\)不满足32字节对齐时，在目的矩阵中会补0对齐到32字节。
 - srcDnMatrixStride = 0，只有一个DN矩阵，该值为0。
-- srcDValue = 16，表示源矩阵一行的所含元素个数，即16个half数据类型的元素。
+- srcDValue = 16，表示源矩阵一行所含元素个数，即16个half数据类型的元素。
 - dstNzC0Stride = 16，NZ矩阵中相邻Z矩阵起始地址的偏移，偏移为16个C0\_SIZE，也就是16 \* 32字节。
 - dstNzNStride = 1，表示NZ矩阵中相邻行起始地址的偏移。
 - dstNzMatrixStride = 0，输入只有一个DN矩阵，该值为0。
@@ -103,7 +103,7 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>
 - nValue = 8，一个DN矩阵的列数。
 - dValue = 23，一个DN矩阵的行数。当dValue \* sizeof\(T\)不满足32字节对齐时，在目的矩阵中会补0对齐到32字节。
 - srcDnMatrixStride = 400，表示相邻DN矩阵起始地址的偏移，每行16个元素，共25行，偏移为16 \* 25= 400个元素。
-- srcDValue = 16，表示源矩阵一行的所含元素个数，即16个half数据类型的元素。
+- srcDValue = 16，表示源矩阵一行所含元素个数，即16个half数据类型的元素。
 - dstNzC0Stride = 37，NZ矩阵中相邻Z矩阵起始地址的偏移，偏移为37个C0\_SIZE。
 - dstNzNStride = 2，表示NZ矩阵中相邻行起始地址的偏移。
 - dstNzMatrixStride = 320，相邻NZ矩阵起始地址的偏移，每行16个元素，共20行，偏移为16 \* 20 = 320个元素。

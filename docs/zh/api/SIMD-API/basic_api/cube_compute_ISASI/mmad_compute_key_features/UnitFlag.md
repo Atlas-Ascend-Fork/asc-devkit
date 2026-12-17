@@ -9,23 +9,23 @@ Mmad和Fixpipe接口设置unitFlag值为2/3后，系统会启动单元标志位�
 当mmadParams.unitFlag == 2（0b10），开启unitFlag功能，在硬件执行完指令后，不改变单元标志位；
 
 - 对于写操作（Mmad接口），如果单元标志位0，则硬件直接写入L0C Buffer；否则，如果单元标志位为1，则写操作会等待直到单元标志变为0；执行完成后将单元标志位保持为0；
-- 对于读操作（Fixpipe接口），如果单元标志位1，则硬件直接读取L0C Buffer；否则，如果单元标志位为0，则读操作为等待直到单元标志变为1；执行完成后将单元标志位保持为1；
+- 对于读操作（Fixpipe接口），如果单元标志位1，则硬件直接读取L0C Buffer；否则，如果单元标志位为0，则读操作会等待直到单元标志变为1；执行完成后将单元标志位保持为1；
 
 当mmadParams.unitFlag == 3（0b11），开启unitFlag功能，在硬件执行完指令后，改变单元标志位；
 
 - 对于写操作（Mmad接口），如果单元标志位0，则硬件直接写入L0C Buffer；否则，如果单元标志位为1，则写操作会等待直到单元标志变为0；执行完成后将单元标志位设置成1；
-- 对于读操作（Fixpipe接口），如果单元标志位1，则硬件直接读取L0C Buffer；否则，如果单元标志位为0，则读操作为等待直到单元标志变为1；执行完成后将单元标志位设置成0；
+- 对于读操作（Fixpipe接口），如果单元标志位1，则硬件直接读取L0C Buffer；否则，如果单元标志位为0，则读操作会等待直到单元标志变为1；执行完成后将单元标志位设置成0；
 
 根据上述特性，如果用户在进行A矩阵\[128, 1024\]、B矩阵为\[1024, 128\]的矩阵乘计算时，需要沿着K轴进行迭代循环，假设每次迭代K长度为128，则需要迭代8次，此时8次Mmad对应1次Fixpipe操作；
 
-- 前7次Mmad的unitFlag都设置成2，写入后将单元标记位始终为0，保证后续Mmad可以写入L0C Buffer；
+- 前7次Mmad的unitFlag都设置成2，写入后将单元标志位始终为0，保证后续Mmad可以写入L0C Buffer；
 - 最后1次Mmad设置成3，写入后将单元标志位设置成1，保证Fixpipe可以读取L0C Buffer；
-- Fixpipe的unitFlag设置为3，读取后将单元标记位设置为0，保证后续Mmad接口可以顺利写入L0C Buffer数据；
+- Fixpipe的unitFlag设置为3，读取后将单元标志位设置为0，保证后续Mmad接口可以顺利写入L0C Buffer数据；
 
 如果用户需要单次Mmad的结果分多次搬出时，譬如Mmad计算结果的L0C Buffer为M\(128\) x N\(256\)，沿N轴分两次搬出；这样一次Mmad会对应两次Fixpipe；
 
 - Mmad的时候需要设置unitFlag = 3，保证Fixpipe可以读取L0C Buffer数据；
-- 每一次Fixpipe的unitFlag都设置为3，读取后将单元标记位设置为0，保证后续其他Mmad接口在复用这块L0C Buffer地址时可以顺利写入数据；
+- 每一次Fixpipe的unitFlag都设置为3，读取后将单元标志位设置为0，保证后续其他Mmad接口在复用这块L0C Buffer地址时可以顺利写入数据；
 
 当开启unitFlag后，Mmad和Fixpipe会对同一块分形的L0C Buffer进行读写操作，因此Mmad计算和Fixpipe保持一致的读写顺序，有助于获得更优的性能表现。
 
@@ -59,7 +59,7 @@ for (auto kIndex = 0; kIndex < kRound; ++kIndex) {
     }
 }
 // Fixpipe一次搬出
-// Fixpipe的unitFlag设置为3，读取后将单元标记位设置为0，保证后续Mmad接口可以顺利写入L0C Buffer数据
+// Fixpipe的unitFlag设置为3，读取后将单元标志位设置为0，保证后续Mmad接口可以顺利写入L0C Buffer数据
 fixpipeParams.unitFlag = 3;
 AscendC::Fixpipe(cGM, c, fixpipeParams);
 ```

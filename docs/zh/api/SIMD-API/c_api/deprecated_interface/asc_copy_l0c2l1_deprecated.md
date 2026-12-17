@@ -176,7 +176,7 @@ PIPE_FIX
 constexpr uint64_t total_length = 128 * 64;
 __cbuf__ int32_t dst[total_length];
 __cc__ int32_t src[total_length];
-// 其余入参均已默认数值传入
+// 其余入参均以默认数值传入
 uint16_t n_size = 64;
 uint16_t m_size = 128;
 uint32_t dst_stride = 2048;

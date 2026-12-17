@@ -128,11 +128,11 @@ constexpr uint64_t SYNC_ID = 8;
 
 /*
  * 本示例说明：
- * - 采用__mix__(1, 2)标识核函数（Kernel），核函数（Kernel）启动1个AI Core，共包含1个AIC和2个AIV。
+ * - 采用__mix__(1, 2)标识核函数（Kernel），该核函数启动1个AI Core，共包含1个AIC和2个AIV。
  * - AIV0将矩阵从GM搬入UB。
  * - AIV0将矩阵从UB搬运至L1 Buffer（PIPE_MTE3）操作执行完后，才能执行asc_sync_intra_arrive向调度模块发送通知。
  * - AIC中从L1 Buffer搬运数据到L0A Buffer、L0B Buffer（PIPE_MTE1）的操作被asc_sync_intra_wait阻塞，直到AIV0执行了asc_sync_intra_arrive后才能执行。
- * - 通过asc_get_sub_block_id区分不同的AIV，仅AIV0参与该次同步，AIV1不参与该次同步。
+ * - 通过asc_get_sub_block_id区分不同的AIV，仅AIV0参与该次同步。
  */
 __global__ __mix__(1, 2) void asc_sync_intra_kernel(__gm__ half* input, __gm__ float* output)
 {

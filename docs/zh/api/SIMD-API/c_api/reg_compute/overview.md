@@ -213,7 +213,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
-| [asc_update_addr_reg](reg_addr_reg/asc_update_addr_reg.md) | 地址寄存器通过该接口初始化，然后在循环之中使用地址寄存器存储地址偏移量。 | `c_api/reg_compute/compute/reg_addr_reg.h` |
+| [asc_update_addr_reg](reg_addr_reg/asc_update_addr_reg.md) | 地址寄存器通过该接口初始化，然后在循环中使用地址寄存器存储地址偏移量。 | `c_api/reg_compute/compute/reg_addr_reg.h` |
 
 ### 类型转换
 

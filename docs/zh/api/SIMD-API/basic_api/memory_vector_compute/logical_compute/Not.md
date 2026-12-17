@@ -100,7 +100,6 @@ $dst_i = \sim src_i$
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/Not_res.md#id2 -->
 
-
 ## 返回值说明<a name="section640mcpsimp"></a>
 
 无

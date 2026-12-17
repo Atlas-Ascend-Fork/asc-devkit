@@ -52,7 +52,7 @@ __aicore__ inline void SetSize(const uint32_t size)
 </td>
 <td class="cellrowborder" valign="top" width="12.98%" headers="mcps1.2.4.1.2 "><p id="p158449584436"><a name="p158449584436"></a><a name="p158449584436"></a>输入</p>
 </td>
-<td class="cellrowborder" valign="top" width="73.08%" headers="mcps1.2.4.1.3 "><p id="p358962315587"><a name="p358962315587"></a><a name="p358962315587"></a>元素个数，单位为元素。</p>
+<td class="cellrowborder" valign="top" width="73.08%" headers="mcps1.2.4.1.3 "><p id="p358962315587"><a name="p358962315587"></a><a name="p358962315587"></a>元素个数。</p>
 </td>
 </tr>
 </tbody>
@@ -69,7 +69,7 @@ __aicore__ inline void SetSize(const uint32_t size)
 ## 调用示例<a name="section17531157161314"></a>
 
 ```cpp
-// 示例1 SetSize如下示例将申请的Tensor长度修改为256(单位为元素)
+// 如下示例将申请的Tensor长度修改为256(单位为元素)
 AscendC::LocalTensor<float> tmpBuffer3 = tempBmm2Queue.AllocTensor<float>();
 tmpBuffer3.SetSize(256);
 ```

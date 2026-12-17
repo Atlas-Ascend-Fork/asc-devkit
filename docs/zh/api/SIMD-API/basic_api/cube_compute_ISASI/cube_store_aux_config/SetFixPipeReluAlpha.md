@@ -51,9 +51,9 @@ __aicore__ inline void SetFixPipeReluAlpha(const FixPipeReluAlphaParams& params)
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| params | 输入 | 激活相关参数，类型为FixPipeReluAlphaParams或FixPipeReluAlphaBitModeParams。<br>FixPipeReluAlphaParams的具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_macro.h`，FixPipeReluAlphaBitModeParams的具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_operator_macro_bitmode_intf.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>FixPipeReluAlphaParams参数说明请参考[表2](#table2fixpipereulalpha)，FixPipeReluAlphaBitModeParams参数说明请参考[表3](#table3fixpipereulalpha)。 |
+| params | 输入 | 激活相关参数，类型为FixPipeReluAlphaParams或FixPipeReluAlphaBitModeParams。<br>FixPipeReluAlphaParams的具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_macro.h`，FixPipeReluAlphaBitModeParams的具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_operator_macro_bitmode_intf.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>FixPipeReluAlphaParams参数说明请参考[表2](#table2fixpiperelualpha)，FixPipeReluAlphaBitModeParams参数说明请参考[表3](#table3fixpipereulalpha)。 |
 
-<a name="table2fixpipereulalpha"></a>
+<a name="table2fixpiperelualpha"></a>
 **表2** FixPipeReluAlphaParams结构体内参数说明
 
 | 参数名称 | 含义 |

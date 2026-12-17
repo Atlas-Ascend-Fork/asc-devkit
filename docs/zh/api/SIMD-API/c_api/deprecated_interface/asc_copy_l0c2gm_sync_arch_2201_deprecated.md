@@ -96,7 +96,7 @@ PIPE_MTE1
 constexpr uint64_t total_length = 128;
 // dst src分别对应目的操作数的输出地址和源操作数的输入地址，dst是外部输入的int32_t类型的GM地址。
 __cc__ int32_t src[total_length];
-// 其余入参均已默认数值传入
+// 其余入参均以默认数值传入
 uint16_t n_size = 16;
 uint16_t m_size = 16;
 uint32_t dst_stride_dst_d = 0;

@@ -130,7 +130,7 @@ Ascend 950PR&950DT系列产品支持的数据类型为：bool、int8_t、uint8_t
 
 - 一条指令所能获取的所有数据的地址范围宽度不能超过40位（1TB），即：
 
-    源操作数的每一次循环的大小为：\(loopLpSize + loopSize + loopRpSize -1 \) \* loopSrcSize，目的操作数的每一次循环的大小为：\(loopLpSize + loopSize + loopRpSize -1 \) \* loopDstSize，所有的循环的大小加起来不超过2的40次方位。
+    源操作数的每一次循环的大小为：\(loopLpSize + loopSize + loopRpSize -1 \) \* loopSrcSize，目的操作数的每一次循环的大小为：\(loopLpSize + loopSize + loopRpSize -1 \) \* loopDstSize，所有的循环的大小加起来不超过2的40次方。
 
 - 当每层循环的dstStride为升序序列，则不同循环间的地址空间不能交织或者重叠。以一个2D Padding场景为例，loopSrcStride、loopDstStride第二个维度的stride值最小是3，数据3不能落在维度1的循环中。
 

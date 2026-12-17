@@ -6,14 +6,14 @@
 
 > [!CAUTION]注意 
 >
->-   使用该功能需要包含"tiling/platform/platform\_ascendc.h"头文件，并在编译脚本中链接tiling\_api、platform动态库。
->    -   包含头文件的样例如下：
+> -   使用该功能需要包含"tiling/platform/platform\_ascendc.h"头文件，并在编译脚本中链接tiling\_api、platform动态库。
+> -   包含头文件的样例如下：
 >
 >        ```
 >        #include "tiling/platform/platform_ascendc.h"
 >        ```
 >
->    -   链接动态库的样例如下:
+> -   链接动态库的样例如下:
 >
 >        ```
 >        add_executable(main main.cpp)

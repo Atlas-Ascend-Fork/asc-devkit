@@ -24,5 +24,5 @@
         // 使用add_ops_compile_options关闭所有算子的打印功能
         ascendc_compile_definitions(ALL OPTIONS -DASCENDC_DUMP=0)
         // 使用npu_op_kernel_options关闭所有算子的打印功能
-        ascendc_compile_definitions(ascendc_kernels ALL OPTIONS -DASENDC_DUMP=0)
+        ascendc_compile_definitions(ascendc_kernels ALL OPTIONS -DASCENDC_DUMP=0)
         ```

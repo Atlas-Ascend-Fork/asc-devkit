@@ -23,7 +23,7 @@ explicit PlatformAscendC(fe::PlatFormInfos *platformInfo): platformInfo_(platfor
 </th>
 </tr>
 </thead>
-<tbody><tr id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_row152234713443"><td class="cellrowborder" valign="top" width="17.22%" headers="mcps1.1.4.1.1 "><p id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"></a><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"></a>platformlnfo</p>
+<tbody><tr id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_row152234713443"><td class="cellrowborder" valign="top" width="17.22%" headers="mcps1.1.4.1.1 "><p id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"></a><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"></a>platformInfo</p>
 </td>
 <td class="cellrowborder" valign="top" width="15.340000000000002%" headers="mcps1.1.4.1.2 "><p id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p167701536957"><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p167701536957"></a><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p167701536957"></a>输入</p>
 </td>

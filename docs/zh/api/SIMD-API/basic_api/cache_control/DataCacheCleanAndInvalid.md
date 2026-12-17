@@ -129,7 +129,7 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
     for( int i = 0; i < 8; i++) {
         global.SetValue(i, AscendC::GetBlockIdx());
     }
-    // 由于首地址非64B对齐，调用1条指令，只会刷新起始地址至64B字节对齐的部分，即前4个数。
+    // 由于首地址非64B对齐，调用1条指令，只会刷新起始地址至64B对齐的部分，即前4个数。
     AscendC::DataCacheCleanAndInvalid<uint64_t, AscendC::CacheLine::SINGLE_CACHE_LINE, AscendC::DcciDst::CACHELINE_OUT>(global);
     // 需要再次调用DataCacheCleanAndInvalid指令，刷新后4个数。
     AscendC::DataCacheCleanAndInvalid<uint64_t, AscendC::CacheLine::SINGLE_CACHE_LINE, AscendC::DcciDst::CACHELINE_OUT>(global[4]);

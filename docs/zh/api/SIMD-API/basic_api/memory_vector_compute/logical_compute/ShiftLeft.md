@@ -140,7 +140,6 @@ dst和src使用[TensorTrait](../../aux_data_structures/TensorTrait/TensorTrait.m
 <!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftLeft_res.md#id2 -->
 
-
 ## 返回值说明<a name="section194321251175110"></a>
 
 无

@@ -44,7 +44,7 @@ __aicore__ inline void SetLoadDataPaddingValue(const T padValue)
 
 | 参数名称 | 输入/输出 | 含义 |
 | ------ | ------ | ------ |
-| padValue | 输入 | Pad填充值的数值。 |
+| padValue | 输入 | Pad填充值。 |
 
 ## 数据类型
 
@@ -75,7 +75,7 @@ __aicore__ inline void SetLoadDataPaddingValue(const T padValue)
 AscendC::LoadData3DParamsV2<T> loadDataParams;
 // 设置loadDataParams相关参数
 ...
-// 设置不在LoadData（卷积数据搬运）接口内部设置相关属性，通过外部接口显式调用设置
+// 不在LoadData（卷积数据搬运）接口内部设置相关属性，通过外部接口显式调用设置
 static constexpr AscendC::IsResetLoad3dConfig LOAD3D_CONFIG = {false, false};
 
 // 使用SetLoadDataPaddingValue接口，设置LoadData（卷积数据搬运）接口的padValue参数

@@ -109,7 +109,7 @@ dst和src使用[TensorTrait](../../aux_data_structures/TensorTrait/TensorTrait.m
 | mask[]/mask | 输入 | mask用于控制每次迭代内参与计算的元素。详细设置参考[掩码](../SIMD_compute/mask.md)。 |
 | repeatTime | 输入 | 重复迭代次数。矢量计算单元，每次读取连续的256Bytes数据进行计算，为完成对输入数据的处理，必须通过多次迭代（repeat）才能完成所有数据的读取与计算。repeatTime表示迭代的次数。<br>关于该参数的具体说明请参考[高维切分](../SIMD_compute/high_dim_split.md)。 |
 | repeatParams | 输入 | 控制操作数地址步长的参数。[UnaryRepeatParams](../../aux_data_structures/UnaryRepeatParams.md)类型，包含操作数相邻迭代间相同DataBlock的地址步长，操作数同一迭代内不同DataBlock的地址步长等参数。<br>相邻迭代间的地址步长参数说明请参考[repeatStride](../SIMD_compute/high_dim_split.md)；同一迭代内DataBlock的地址步长参数说明请参考[dataBlockStride](../SIMD_compute/high_dim_split.md)。 |
-| roundEn | 输入 | 舍入功能开启开关，支持数据类型：bool，true为开启，false为不开启。仅当src为int16\_t/int32\_t类型时开启有效。<br>例：开启舍入功能，src数据类型为int16\_t，将src算术右移5位，如果src\_ele二进制数中的第5位为1，则dst\_ele值为对src\_ele算术右移5后加1。<br>src\_ele = 17 = 0b00000000000**1**0001第五位为1<br>dst\_ele = arithmetic\_right\_shift(src\_ele, 5) + 1 = 0b00000000000**00000** + 1 = 0b00000000000**00001**<br><!-- npu="310b" id11 -->针对Atlas 200I/500 A2推理产品，不支持开启舍入功能，仅支持传入false。<!-- end id11 --><br><!-- npu="950" id12 -->针对Ascend 950PR&950DT系列产品，不支持开启舍入功能，仅支持传入false。<!-- end id12 --> |
+| roundEn | 输入 | 舍入功能开关，支持数据类型：bool，true为开启，false为不开启。仅当src为int16\_t/int32\_t类型时开启有效。<br>例：开启舍入功能，src数据类型为int16\_t，将src算术右移5位，如果src\_ele二进制数中的第5位为1，则dst\_ele值为对src\_ele算术右移5后加1。<br>src\_ele = 17 = 0b00000000000**1**0001第五位为1<br>dst\_ele = arithmetic\_right\_shift(src\_ele, 5) + 1 = 0b00000000000**00000** + 1 = 0b00000000000**00001**<br><!-- npu="310b" id11 -->针对Atlas 200I/500 A2推理产品，不支持开启舍入功能，仅支持传入false。<!-- end id11 --><br><!-- npu="950" id12 -->针对Ascend 950PR&950DT系列产品，不支持开启舍入功能，仅支持传入false。<!-- end id12 --> |
 
 ### scalarValue取值说明
 
@@ -142,7 +142,6 @@ dst和src使用[TensorTrait](../../aux_data_structures/TensorTrait/TensorTrait.m
 <!-- end id20 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftRight_res.md#id2 -->
-
 
 ## 返回值说明<a name="section194321251175110"></a>
 

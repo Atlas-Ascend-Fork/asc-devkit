@@ -125,7 +125,7 @@ __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>
 
 ```cpp
 constexpr uint32_t copyCount = 128;
-// 源操作数：GM上连续存放的128个half。
+// 源操作数：GM上连续存放128个half。
 AscendC::GlobalTensor<half> srcGm;
 srcGm.SetGlobalBuffer((__gm__ half *)src, copyCount);
 // 目的操作数：L1 Buffer。

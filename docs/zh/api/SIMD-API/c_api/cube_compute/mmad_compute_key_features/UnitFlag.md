@@ -20,12 +20,12 @@ asc_mmad通过`asc_unit_flag_mode::ENABLE_KEEP`或`ENABLE_UPDATE`启用单元标
 
 - 前7次asc_mmad都设置成`asc_unit_flag_mode::ENABLE_KEEP`，写入后将单元标志位保持为0，保证后续asc_mmad可以写入L0C Buffer；
 - 最后1次asc_mmad设置成`asc_unit_flag_mode::ENABLE_UPDATE`，写入后将单元标志位设置成1，保证Fixpipe可以读取L0C Buffer；
-- 搬出接口设置为`asc_unit_flag_mode::ENABLE_UPDATE`，读取后将单元标记位设置为0，保证后续asc_mmad接口可以顺利写入L0C Buffer数据；
+- 搬出接口设置为`asc_unit_flag_mode::ENABLE_UPDATE`，读取后将单元标志位设置为0，保证后续asc_mmad接口可以顺利写入L0C Buffer数据；
 
 如果用户需要单次asc_mmad的结果分多次搬出时，譬如asc_mmad计算结果的L0C Buffer为M\(128\) x N\(256\)，沿N轴分两次搬出；这样一次asc_mmad会对应两次搬出操作；
 
 - asc_mmad的时候需要设置`asc_unit_flag_mode::ENABLE_UPDATE`，保证搬出时可以读取L0C Buffer数据；
-- 每一次搬出接口都设置为`asc_unit_flag_mode::ENABLE_UPDATE`，读取后将单元标记位设置为0，保证后续其他asc_mmad接口在复用这块L0C Buffer地址时可以顺利写入数据；
+- 每一次搬出接口都设置为`asc_unit_flag_mode::ENABLE_UPDATE`，读取后将单元标志位设置为0，保证后续其他asc_mmad接口在复用这块L0C Buffer地址时可以顺利写入数据；
 
 当开启unitFlag后，asc_mmad和L0C Buffer搬出接口会对同一块分形的L0C Buffer进行读写操作，因此asc_mmad计算和L0C Buffer搬出接口保持一致的读写顺序，有助于获得更优的性能表现。
 

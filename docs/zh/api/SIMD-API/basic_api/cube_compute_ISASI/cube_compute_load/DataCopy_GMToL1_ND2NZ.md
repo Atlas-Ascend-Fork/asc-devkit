@@ -211,7 +211,7 @@ nd2nzA1Params.dValue = k;
 nd2nzA1Params.srcNdMatrixStride = 0;
 // 源矩阵一行中包含的元素个数
 nd2nzA1Params.srcDValue = k;
-// 以下这个参数取A矩阵在L1 Buffer上，高度方向的对齐后的长度
+// 以下这个参数取A矩阵在L1 Buffer上，高度方向对齐后的长度
 nd2nzA1Params.dstNzC0Stride = CeilAlign(m, fractalShape[0]);
 nd2nzA1Params.dstNzNStride = 1;
 nd2nzA1Params.dstNzMatrixStride = 0;
