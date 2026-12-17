@@ -184,6 +184,8 @@
         -   [show_kernel_debug_data工具](programming_guide/appendix/show_kernel_debug_data_tool.md)
         -   [msobjdump工具](programming_guide/appendix/msobjdump_tool.md)
         -   [optype_collector工具](programming_guide/appendix/optype_collector_tool.md)
+        -   [npu-check工具](https://gitcode.com/cann/asc-tools/blob/9.3.0/docs/zh/02_npu_check.md)
+        -   [npu-compute工具](https://gitcode.com/cann/asc-tools/blob/9.3.0/docs/zh/06_npu_compute.md)
         -   [基于样例工程完成核函数（Kernel）直调](programming_guide/appendix/kernel_direct_call_from_sample.md)
         -   [常用操作](programming_guide/appendix/common_operations/common_operations.md)
             -   [如何开发动态输入算子](programming_guide/appendix/common_operations/develop_dynamic_input_operator.md)
