@@ -66,7 +66,7 @@
         }
         ```
 
-        以下为上述代码在CPU域调试时输出的执行结果。以下示例中的路径请以实际情况为准。
+        以下为上述代码在CPU域调试时输出的执行结果，以下示例中的路径请以实际情况为准：
 
         ```
         [ASSERT] $HOME/Ascend/xxxxx/include/ascendc/highlevel_api/lib/matmul/matmul_client.h:268: Assertion `isTransposeB <= B_TYPE::isTrans && "It is not allowed to do B transpose when matmul B transpose is not defined."'

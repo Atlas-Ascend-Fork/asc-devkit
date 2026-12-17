@@ -4,7 +4,7 @@
 
 ## Symptoms<a name="section151611254194612"></a>
 
-When the kernel function is verified on an NPU, the system hangs. When it is verified on a CPU, an AllocTensor/FreeTensor failure is reported. The error log and call stack are as follows:
+When the kernel function is verified on an NPU, the system hangs. When it is verified on a CPU, an AllocTensor/FreeTensor failure is reported. The error log and call stack are as follows. The printed information may vary slightly depending on the software version, so the actual output prevails:
 
 ```
 [ERROR][Core_0][/usr/local/Ascend/cann/x86_64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:730][AllocEventID][321678] current size is 4, max buffer number in same queue position is 4

@@ -18,7 +18,7 @@ Ascend C provides the twin debugging feature, which locates logic issues in the 
 
     Refer to the [kernel direct call based on the sample project](../kernel_direct_call_from_sample.md) section, write the running verification code on the CPU side, and perform running verification. You will find that the precision comparison in the CPU domain is also inconsistent.
 
-    Check the console log for error messages. You can search for the keyword "failed". For example, the error example in the following figure indicates that the error occurs where the **LeakyRelu** API is called in the code.
+    Check the console log for error messages. You can search for the keyword "failed". For example, the error example in the following figure indicates that the error occurs where the **LeakyRelu** API is called in the code. The printed information may vary slightly depending on the software version, so the actual output prevails:
 
     ```
     leakyrelu_custom_cpu: /usr/local/Ascend/CANN-7.0/x86_64-linux/tikcpp/tikcfw/interface/kernel_operator_vec_binary_scalar_intf.h:447: void AscendC::LeakyRelu(const AscendC::LocalTensor<T>&, const AscendC::LocalTensor<T>&, const T&, const int32_t&) [with T = float16::Fp16T; int32_t = int]: Assertion `false && "check vlrelu instr failed"' failed
