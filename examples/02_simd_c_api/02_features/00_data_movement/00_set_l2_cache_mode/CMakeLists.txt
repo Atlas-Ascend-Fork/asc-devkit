@@ -12,7 +12,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 set(CMAKE_ASC_RUN_MODE "npu" CACHE STRING "Run mode: npu, cpu, sim")
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510 (dav-2201 not supported)")
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510 or dav-9201")
 set(SCENARIO_NUM "1" CACHE STRING "Scenario number: 1-4")
 
 find_package(ASC REQUIRED)
@@ -23,11 +23,11 @@ if(NOT SCENARIO_NUM MATCHES "^[1-4]$")
     message(FATAL_ERROR "SCENARIO_NUM must be 1 to 4, but got ${SCENARIO_NUM}")
 endif()
 
-if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
-    message(FATAL_ERROR "Only dav-3510 is supported (l2_cache_mode only available on dav-3510)")
+if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510" AND NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    message(FATAL_ERROR "Only dav-3510 or dav-9201 is supported")
 endif()
 
-set(NPU_ARCH_ID 3510)
+string(REPLACE "dav-" "" NPU_ARCH_ID "${CMAKE_ASC_ARCHITECTURES}")
 
 add_executable(demo
     set_l2_cache_mode.asc

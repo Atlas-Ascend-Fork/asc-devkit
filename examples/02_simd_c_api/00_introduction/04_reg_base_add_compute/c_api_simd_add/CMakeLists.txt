@@ -20,8 +20,8 @@ add_executable(c_api_add_example
     c_api_add.asc
 )
 
-if(CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
-    message(STATUS "Building for dav-3510")
+if(CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510" OR CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    message(STATUS "Building for ${CMAKE_ASC_ARCHITECTURES}")
 else()
     message(FATAL_ERROR "${CMAKE_ASC_ARCHITECTURES} is not yet supported for this example")
 endif()

@@ -21,8 +21,8 @@ endif()
 
 project(c_api_reg_load_store_mask LANGUAGES ASC CXX)
 
-if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
-    message(FATAL_ERROR "This C API example only supports CMAKE_ASC_ARCHITECTURES=dav-3510.")
+if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510" AND NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    message(FATAL_ERROR "This C API example only supports CMAKE_ASC_ARCHITECTURES=dav-3510 or dav-9201.")
 endif()
 
 if(NOT CMAKE_ASC_RUN_MODE MATCHES "^(npu|sim)$")

@@ -23,8 +23,8 @@ add_executable(demo
     add_double_buffer.asc
 )
 
-if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
-    message(FATAL_ERROR "This sample only supports CMAKE_ASC_ARCHITECTURES=dav-3510")
+if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510" AND NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    message(FATAL_ERROR "This sample only supports CMAKE_ASC_ARCHITECTURES=dav-3510 or dav-9201")
 endif()
 
 if(NOT CMAKE_ASC_RUN_MODE MATCHES "^(npu|sim)$")
