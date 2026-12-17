@@ -50,7 +50,7 @@ constexpr uint32_t L0C_BUF_BLOCK_NUM = 8;
 constexpr int8_t N_BUFFER_33_FACTOR = 3;
 constexpr uint32_t CV_SYNC_AIV_ID0 = 0;
 constexpr uint32_t CV_SYNC_AIV_ID1 = 1;
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
 // WAIT_FIXP is special because the cube and vector use different event types.
 constexpr uint8_t WAIT_FIXP_FOR_AIV = static_cast<uint8_t>(1U);
 constexpr uint8_t WAIT_FIXP_FOR_CUBE = static_cast<uint8_t>(2U);
@@ -357,7 +357,7 @@ __aicore__ __inline__ void SyncCubeWithVec(uint8_t instID)
     if ASCEND_IS_AIC {
         if constexpr (AShare && BShare) {
             constexpr uint16_t eventID = 9U;
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_FIX>(GetIntraFlagId(instID, WAIT_FIXP_FOR_CUBE, 0U));
             CrossCoreWaitFlag<INTRA_MODE, PIPE_FIX>(GetIntraFlagId(instID, WAIT_FIXP_FOR_CUBE, 1U));
 #else
@@ -370,7 +370,7 @@ __aicore__ __inline__ void SyncCubeWithVec(uint8_t instID)
     if ASCEND_IS_AIV {
         if constexpr (AShare && BShare) {
             constexpr uint16_t eventID = 9U;
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreSetFlag<INTRA_MODE, PIPE_V>(GetIntraFlagId(instID, WAIT_FIXP_FOR_CUBE, GetSubBlockIdxImpl()));
 #else
             NotifyEvent<PIPE_MTE3>(eventID);

@@ -789,7 +789,7 @@ public:
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(waitFixpId);
         }
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
         if constexpr (GetPhyType(C_TYPE::pos) == Hardware::UB) {
             CrossCoreWaitFlag<INTRA_MODE, PIPE_V>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
@@ -820,7 +820,7 @@ public:
 #if defined(USE_SSBUF)
         CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(waitFixpId);
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
         CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
             GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -982,7 +982,7 @@ public:
         PostMessage<KFC_Enum::MMFUN_ITERATE_ALL, sync>();
         SyncCubeWithVec<A_TYPE::ibShare, B_TYPE::ibShare>(static_cast<uint8_t>(this->instIdx));
         if constexpr (sync) {
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1032,7 +1032,7 @@ public:
         PostMessage<KFC_Enum::MMFUN_ITERATE_ALL, sync>();
 
         if constexpr (sync) {
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1081,7 +1081,7 @@ public:
 #if defined(USE_SSBUF)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(waitFixpId);
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1139,7 +1139,7 @@ public:
                 CrossCoreWaitFlag<INTRA_MODE, PIPE_V>(waitFixpId);
             }
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1198,7 +1198,7 @@ public:
 #if defined(USE_SSBUF)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(waitFixpId);
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1343,7 +1343,7 @@ public:
         PostMessage<KFC_Enum::MMFUN_GET_TENSOR_C, sync>();
 
         if constexpr (sync) {
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1372,7 +1372,7 @@ public:
 
             if (curProcess < INC_PROCESS_CHECK) {
                 ++curProcess;
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
                 CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                     GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1406,7 +1406,7 @@ public:
         GM_ADDR gmDataAddr = reinterpret_cast<GM_ADDR>(kfcMsg_.body.cAddr);
         PostMessage<KFC_Enum::MMFUN_GET_TENSOR_C, true>();
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
         CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
             GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1449,7 +1449,7 @@ public:
 #if defined(USE_SSBUF)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(waitFixpId);
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1478,7 +1478,7 @@ public:
 #if defined(USE_SSBUF)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(waitFixpId);
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1529,7 +1529,7 @@ public:
 #if defined(USE_SSBUF)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(waitFixpId);
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1577,7 +1577,7 @@ public:
 #if defined(USE_SSBUF)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(waitFixpId); // GM to UB
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_MTE2>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
@@ -1621,7 +1621,7 @@ public:
 #if defined(USE_SSBUF)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_V>(waitFixpId);
 #else
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (__MIX_CORE_AIC_RATION__ != 1)
             CrossCoreWaitFlag<INTRA_MODE, PIPE_V>(
                 GetIntraFlagId(static_cast<uint8_t>(this->instIdx), WAIT_FIXP_FOR_AIV, GetSubBlockIdxImpl()));
 #else
