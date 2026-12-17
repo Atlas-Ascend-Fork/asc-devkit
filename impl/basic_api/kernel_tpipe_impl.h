@@ -474,13 +474,13 @@ __aicore__ inline bool TPipe::InitBufPool(T& bufPool, uint32_t len)
 #if defined(ASCENDC_CPU_DEBUG) && (ASCENDC_CPU_DEBUG == 1)
     ASCENDC_DEBUG_ASSERT(
         (curPoolAddr <= bufferInitLen.at(pool)),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "curPoolAddr is %d, limits is %d", curPoolAddr, bufferInitLen.at(pool)));
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "curPoolAddr is %d, limit is %d", curPoolAddr, bufferInitLen.at(pool)));
 #endif
     this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(pool)].maxAddr = curPoolAddr;
     ASCENDC_DEBUG_ASSERT(
         (this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr <= this->g_tpipeImpl.tscmBufferPtr_),
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "tscm addr is %d, limits is %d", this->g_tpipeImpl.tscmBufferPtr_,
+            KERNEL_ERROR, "tscm addr is %d, limit is %d", this->g_tpipeImpl.tscmBufferPtr_,
             this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(Hardware::L1)].maxAddr));
     return true;
 }
@@ -585,7 +585,10 @@ template <TPosition pos>
 __aicore__ inline uint64_t TPipe::GetQueueEndAddress()
 {
     Hardware hardType = GetPhyType(pos);
-    ASCENDC_DEBUG_ASSERT((hardType == Hardware::UB), KERNEL_LOG_INTERNAL(KERNEL_ERROR, "hardType should be UB"));
+    ASCENDC_DEBUG_ASSERT(
+        (hardType == Hardware::UB), KERNEL_LOG_INTERNAL(
+                                        KERNEL_ERROR, "hardType is %d, which should be UB(%d)",
+                                        static_cast<int32_t>(hardType), static_cast<int32_t>(Hardware::UB)));
     return this->g_tpipeImpl.bufPool_[static_cast<uint8_t>(hardType)].maxAddr;
 }
 

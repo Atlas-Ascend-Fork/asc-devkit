@@ -213,7 +213,7 @@ __aicore__ inline MEM_ADDR GetTilingAddr(int subblockID)
 __aicore__ inline MEM_ADDR GetMsgHead(int subblockID)
 {
     ASCENDC_ASSERT((subblockID >= 0 && subblockID < MIX_NUM), {
-        KERNEL_LOG(KERNEL_ERROR, "input i is %d, which should be in range [0, %d)", subblockID, MIX_NUM);
+        KERNEL_LOG(KERNEL_ERROR, "input subblockID is %d, which should be in range [0, %d)", subblockID, MIX_NUM);
     });
 #if ASCENDC_CPU_DEBUG
     auto ptr = reinterpret_cast<__ssbuf__ struct SsbufWorkspaceDesc*>(ConstDefiner::Instance().cpuSSbuf);
@@ -226,7 +226,7 @@ __aicore__ inline MEM_ADDR GetMsgHead(int subblockID)
 __aicore__ inline MEM_ADDR GetMatmulL1AddrMsg(int subblockID, uint16_t instID)
 {
     ASCENDC_ASSERT((subblockID >= 0 && subblockID < MIX_NUM), {
-        KERNEL_LOG(KERNEL_ERROR, "input i is %d, which should be in range [0, %d)", subblockID, MIX_NUM);
+        KERNEL_LOG(KERNEL_ERROR, "input subblockID is %d, which should be in range [0, %d)", subblockID, MIX_NUM);
     });
     ASCENDC_ASSERT((instID < MAX_MATMUL_OBJ), {
         KERNEL_LOG(KERNEL_ERROR, "input instID is %d, which should be in range [0, %d)", instID, MAX_MATMUL_OBJ);

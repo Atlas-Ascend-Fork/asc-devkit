@@ -93,8 +93,10 @@ __aicore__ inline bool TBufPool<pos, bufIDSize>::InitBuffer(T& que, uint8_t num,
     ASCENDC_DEBUG_ASSERT(
         (this->tBufPoolImpl.maxAddr_ + num * len <= this->tBufPoolImpl.startAddr_ + this->tBufPoolImpl.maxLen_),
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "Buffer Init length exceeds limit of BufPool. Max Length of BufPool is %u",
-            this->tBufPoolImpl.maxLen_));
+            KERNEL_ERROR,
+            "Buffer Init length exceeds limit of BufPool. Max Length of BufPool is %u, current required length is %u",
+            this->tBufPoolImpl.maxLen_,
+            static_cast<uint32_t>(this->tBufPoolImpl.maxAddr_ - this->tBufPoolImpl.startAddr_ + num * len)));
     auto curPoolAddr = this->tBufPoolImpl.maxAddr_;
     auto ptr = que.bufStart;
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
@@ -150,7 +152,10 @@ __aicore__ inline bool TBufPool<pos, bufIDSize>::InitBuffer(TBuf<bufPos>& buf, u
     ASCENDC_DEBUG_ASSERT(
         (this->tBufPoolImpl.maxAddr_ + len <= this->tBufPoolImpl.startAddr_ + this->tBufPoolImpl.maxLen_),
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "Buffer Init length exceeds limit of BufPool. Max Length of BufPool is %u",
+            KERNEL_ERROR,
+            "Buffer init length exceeds BufPool limit: "
+            "current used %u bytes, requested %u bytes, buffer limit %u bytes",
+            static_cast<uint32_t>(this->tBufPoolImpl.maxAddr_ - this->tBufPoolImpl.startAddr_), len,
             this->tBufPoolImpl.maxLen_));
     constexpr auto pool = GetPhyType(bufPos);
     ASCENDC_DEBUG_ASSERT(
@@ -210,7 +215,10 @@ __aicore__ inline bool TBufPool<pos, bufIDSize>::InitBufPool(T& bufPool, uint32_
     ASCENDC_DEBUG_ASSERT(
         (this->tBufPoolImpl.maxAddr_ + len <= this->tBufPoolImpl.startAddr_ + this->tBufPoolImpl.maxLen_),
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "Buffer Init length exceeds limit of BufPool. Max Length of BufPool is %u",
+            KERNEL_ERROR,
+            "Buffer init length exceeds BufPool limit: "
+            "current used %u bytes, requested %u bytes, buffer limit %u bytes",
+            static_cast<uint32_t>(this->tBufPoolImpl.maxAddr_ - this->tBufPoolImpl.startAddr_), len,
             this->tBufPoolImpl.maxLen_));
     auto curPoolAddr = this->tBufPoolImpl.maxAddr_;
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1

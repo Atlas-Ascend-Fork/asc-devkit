@@ -47,7 +47,7 @@ __aicore__ inline __sync_alias__ LocalTensor<T> TBuf<pos>::Get(uint32_t len)
         (len > 0), KERNEL_LOG_INTERNAL(KERNEL_ERROR, "buffer length is %u, which should be larger than 0", len));
     ASCENDC_DEBUG_ASSERT(
         (dataLen % ONE_BLK_SIZE == 0),
-        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "buffer length is %u, which should be times of 32 Bytes \n", len));
+        KERNEL_LOG_INTERNAL(KERNEL_ERROR, "buffer length is %u, which should be a multiple of 32 Bytes", dataLen));
     ASCENDC_DEBUG_ASSERT(
         (dataLen <= bufLen), KERNEL_LOG_INTERNAL(KERNEL_ERROR, "len is %u, max buffer len is %u", dataLen, bufLen));
 #endif

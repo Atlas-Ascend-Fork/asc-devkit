@@ -438,7 +438,7 @@ __aicore__ inline GM_ADDR GetMatmulIncAddr(GM_ADDR workspace, uint32_t flatBlock
 {
     // Maximum MAX_MATMUL_OBJ Matmul objects can be created
     ASCENDC_ASSERT((instID < MAX_MATMUL_OBJ), {
-        KERNEL_LOG(KERNEL_ERROR, "instID i is %d, max matmul num is %d", instID, MAX_MATMUL_OBJ);
+        KERNEL_LOG(KERNEL_ERROR, "instID is %d, max matmul num is %d", instID, MAX_MATMUL_OBJ);
     });
     ASCENDC_ASSERT((workspace != nullptr), { KERNEL_LOG(KERNEL_ERROR, "workspace can not be nullptr"); });
     auto ptr = reinterpret_cast<__gm__ struct SysWorkspaceDesc*>(workspace);

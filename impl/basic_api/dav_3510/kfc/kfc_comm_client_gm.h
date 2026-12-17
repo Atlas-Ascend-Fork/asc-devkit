@@ -261,7 +261,7 @@ __aicore__ inline AscendC::KfcCommClient* GetKfcClient()
     return nullptr;
 #endif
 #else
-    ASSERT(g_coreType == AscendC::AIV && "not supported on current device");
+    ASSERT(g_coreType == AscendC::AIV && "not supported on current device: g_coreType must be AscendC::AIV");
     return nullptr;
 #endif
 }

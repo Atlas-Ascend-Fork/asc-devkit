@@ -649,8 +649,11 @@ __aicore__ inline TBufHandle TQueBind<src, dst, depth, mask>::AllocBuffer()
                             ret->freeBufEvtID = INVALID_TEVENTID;
                         } else {
                             ASCENDC_DEBUG_ASSERT(
-                                false,
-                                KERNEL_LOG_INTERNAL(KERNEL_ERROR, "there is something wrong with free buf event"));
+                                false, KERNEL_LOG_INTERNAL(
+                                           KERNEL_ERROR,
+                                           "unsupported free buffer event transition: current event is %d, requested "
+                                           "event is %d",
+                                           static_cast<int32_t>(ret->freeBufEvt), static_cast<int32_t>(freeBufEvt)));
                         }
                     } else {
                         WaitFlag<freeBufEvt>(ret->freeBufEvtID);
