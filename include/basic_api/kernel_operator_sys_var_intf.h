@@ -126,9 +126,13 @@ __aicore__ inline uint32_t GetRuntimeUBSize()
 #endif
 }
 
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+[[deprecated("NOTICE: GetSsbufBaseAddr is deprecated and unsupported on Ascend 960.")]]
+__aicore__ inline __ssbuf__ void* GetSsbufBaseAddr() = delete;
+#else
 __aicore__ inline __ssbuf__ void* GetSsbufBaseAddr()
 {
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 #if ASCENDC_CPU_DEBUG
     return reinterpret_cast<__ssbuf__ void*>(ConstDefiner::Instance().cpuSSbuf);
 #else
@@ -138,6 +142,7 @@ __aicore__ inline __ssbuf__ void* GetSsbufBaseAddr()
     return (__ssbuf__ void*)0;
 #endif
 }
+#endif
 } // namespace AscendC
 
 #if __NPU_ARCH__ == 2201 || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 9201) || \

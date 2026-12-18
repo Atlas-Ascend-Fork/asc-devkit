@@ -628,7 +628,11 @@ __aicore__ inline void DataCopy(
 }
 
 template <typename T, uint8_t subBlockId>
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+__aicore__ inline void DataCopyL1ToUBInternal(
+#else
 __aicore__ inline void DataCopyL1ToUB(
+#endif
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
 {
 #if (                                                                                                        \
@@ -647,6 +651,15 @@ __aicore__ inline void DataCopyL1ToUB(
         (__ubuf__ PrimType*)dst.GetPhyAddr(), (__cbuf__ PrimType*)src.GetPhyAddr(), repeatParams);
 #endif
 }
+
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+template <typename T, uint8_t subBlockId>
+__aicore__ inline void DataCopyL1ToUB(
+    const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
+{
+    DataCopyL1ToUBInternal<T, subBlockId>(dst, src, repeatParams);
+}
+#endif
 
 /*
  * @ingroup Copy Level 0
@@ -1194,7 +1207,11 @@ __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTens
     ASCENDC_REPORT_OVERFLOW_MEM((CheckDataCopyTensorSizeOverflow(dst, src, count)));
     struct DataCopyParams repeatParams;
     repeatParams.blockLen = count / AscendCUtils::GetC0Count(sizeof(PrimType));
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+    DataCopyL1ToUBInternal<T, subBlockId>(dst, src, repeatParams);
+#else
     DataCopyL1ToUB<T, subBlockId>(dst, src, repeatParams);
+#endif
 #endif
 }
 

@@ -510,9 +510,15 @@ template <typename T, TPosition pos = TPosition::MAX>
 __aicore__ inline void SetPadValue(T paddingValue);
 
 template <typename T, uint8_t subBlockId = 0>
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+[[deprecated("NOTICE: DataCopyL1ToUB has been deprecated. Please do not use it!")]]
+#endif
 __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count);
 
 template <typename T, uint8_t subBlockId = 0>
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+[[deprecated("NOTICE: DataCopyL1ToUB has been deprecated. Please do not use it!")]]
+#endif
 __aicore__ inline void DataCopyL1ToUB(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams);
 
@@ -710,9 +716,15 @@ __aicore__ inline __inout_pipe__(MTE3) void DataCopy(
     const uint32_t dimValue = 1);
 
 template <typename T, uint8_t subBlockId = 0>
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+[[deprecated("NOTICE: DataCopyL1ToUB has been deprecated. Please do not use it!")]]
+#endif
 __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams);
 
 template <typename T, uint8_t subBlockId = 0>
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+[[deprecated("NOTICE: DataCopyL1ToUB has been deprecated. Please do not use it!")]]
+#endif
 __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const uint32_t count);
 
 #if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102)

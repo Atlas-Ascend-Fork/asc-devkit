@@ -266,15 +266,37 @@ __aicore__ inline void SyncAll()
 }
 #endif
 
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+template <uint8_t modeId>
+[[deprecated("NOTICE: Mode 2 of CrossCoreSetFlag and CrossCoreWaitFlag is deprecated. Use mode 4 instead.")]]
+__aicore__ inline void WarnDeprecatedCrossCoreMode()
+{}
+
+template <uint8_t modeId>
+__aicore__ inline void CheckCrossCoreFlagMode()
+{
+    constexpr uint8_t deprecatedMode = 2;
+    if constexpr (modeId == deprecatedMode) {
+        WarnDeprecatedCrossCoreMode<modeId>();
+    }
+}
+#endif
+
 template <uint8_t modeId, pipe_t pipe>
 __aicore__ inline void CrossCoreSetFlag(uint16_t flagId)
 {
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+    CheckCrossCoreFlagMode<modeId>();
+#endif
     NotifyEventImpl<modeId, pipe>(flagId);
 }
 
 template <uint8_t modeId, pipe_t pipe>
 __aicore__ inline void CrossCoreWaitFlag(uint16_t flagId)
 {
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+    CheckCrossCoreFlagMode<modeId>();
+#endif
     WaitEventImpl<modeId, pipe>(flagId);
 }
 
