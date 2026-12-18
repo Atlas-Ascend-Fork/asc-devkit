@@ -33,18 +33,18 @@
 
 临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式，因此UnPad接口的函数原型有两种：
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void UnPad(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, UnPadParams& unPadParams, LocalTensor<uint8_t>& sharedTmpBuffer, UnPadTiling& tiling)
     ```
 
     该方式下开发者需自行申请并管理临时内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void UnPad(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, UnPadParams& unPadParams, UnPadTiling& tiling)
     ```
@@ -69,7 +69,7 @@
 | sharedTmpBuffer | 输入 | 共享缓冲区，用于存放API内部计算产生的临时数据。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。共享缓冲区大小的获取方式请参考[UnPad Tiling](UnPad-Tiling.md)。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。 |
 | tiling | 输入 | 计算所需tiling信息，Tiling信息的获取请参考[UnPad Tiling](UnPad-Tiling.md)。 |
 
-```
+```cpp
 struct UnPadParams {
     uint16_t leftPad = 0;
     uint16_t rightPad = 0;
@@ -82,13 +82,13 @@ struct UnPadParams {
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
 
 ## 调用示例
 
 本样例：Tensor的width已32B对齐，以half为例，如16\*16，进行UnPad，变成16\*15。输入数据类型均为half。
 
-```
+```cpp
 // dstLocal：输出Tensor
 // srcLocal：输入Tensor
 // unPadParams：控制去除填充的参数

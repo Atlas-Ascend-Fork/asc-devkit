@@ -33,28 +33,28 @@
 
 ![](../../../figures/formulaimage_0000002356028741.png)
 
--   场景1：NCDHW -\> NDC1HWC0
+- 场景1：NCDHW -\> NDC1HWC0
 
     输入Tensor \{shape:\[N, C, D, H, W\]\}，输出Tensor \{shape:\[N, D, C/16, H, W, 16\]\}。请注意，C0实际上等于16，为便于展示，下图中C0被设定为2。
 
     **图1**  NCDHW格式转为NDC1HWC0格式示意图
     ![](../../../figures/ncdhw_to_ndc1hwc0.png "NCDHW格式转为NDC1HWC0格式示意图")
 
--   场景2：NDC1HWC0 -\> NCDHW
+- 场景2：NDC1HWC0 -\> NCDHW
 
     输入Tensor \{shape:\[N, D, C/16, H, W, 16\]\}，输出Tensor \{shape:\[N, C, D, H, W\]\}。请注意，C0实际上等于16，为便于展示，下图中C0被设定为2。
 
     **图2**  NDC1HWC0格式转为NCDHW格式示意图
     ![](../../../figures/ndc1hwc0_to_ncdhw.png "NDC1HWC0格式转为NCDHW格式示意图")
 
--   场景3：NCDHW -\> FRACTAL\_Z\_3D
+- 场景3：NCDHW -\> FRACTAL\_Z\_3D
 
     输入Tensor \{shape:\[N, C, D, H, W\]\}，输出Tensor \{shape:\[D, C/16, H, W, N/16, 16, 16\]\}。请注意，C0和N0实际上等于16，为便于展示，下图中C0和N0被设定为2。
 
     **图3**  NCDHW格式转为FRACTAL\_Z\_3D格式示意图
     ![](../../../figures/ncdhw_to_fractal_z_3d.png "NCDHW格式转为FRACTAL_Z_3D格式示意图")
 
--   场景4：FRACTAL\_Z\_3D -\> NCDHW
+- 场景4：FRACTAL\_Z\_3D -\> NCDHW
 
     输入Tensor \{shape:\[D, C/16, H, W, N/16, 16, 16\]\}，输出Tensor \{shape:\[N, C, D, H, W\]\}。请注意，C0和N0实际上等于16，为便于展示，下图中C0和N0被设定为2。
 
@@ -63,24 +63,24 @@
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <const TransDataConfig& config, typename T, typename U, typename S>
     __aicore__ inline void TransData(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const TransDataParams<U, S>& params)
     ```
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <const TransDataConfig& config, typename T, typename U, typename S>
     __aicore__ inline void TransData(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const TransDataParams<U, S>& params)
     ```
 
 由于该接口的内部实现中，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持开发者**通过sharedTmpBuffer入参传入**和**接口框架申请**两种方式。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
 通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间；接口框架申请的方式，开发者需要预留临时空间。临时空间大小BufferSize的获取方式如下：通过[GetTransDataMaxMinTmpSize](GetTransDataMaxMinTmpSize.md)中提供的接口获取需要预留空间范围的大小。
 
@@ -95,7 +95,7 @@
 | U | 源操作数的Shape信息，[Layout](../../basic_api/aux_data_structures/Layout/Layout.md)类型。<br>AscendC::Layout ncdhwLayout = AscendC::MakeLayout(AscendC::MakeShape(n, c, d, h, w), AscendC::MakeStride()); |
 | S | 目的操作数的Shape信息，[Layout](../../basic_api/aux_data_structures/Layout/Layout.md)类型。<br>AscendC::Layout fractalzLayout = AscendC::MakeLayout(AscendC::MakeShape(d, c1, h, w, n1, n0, c0), AscendC::MakeStride()); |
 
-```
+```cpp
 struct TransDataConfig {
     DataFormat srcFormat;
     DataFormat dstFormat;
@@ -122,7 +122,7 @@ enum class DataFormat : uint8_t {
 | sharedTmpBuffer | 输入 | 临时缓存。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br><br>用于TransData内部复杂计算时存储中间变量，由开发者提供。<br><br>临时空间大小BufferSize的获取方式请参考[GetTransDataMaxMinTmpSize](GetTransDataMaxMinTmpSize.md)。 |
 | params | 输入 | 源操作数和目的操作数的Shape信息。该参数为TransDataParams数据类型，具体定义及配置示例如下，其中模板参数T、U必须为[Layout](../../basic_api/aux_data_structures/Layout/Layout.md)类型。该参数指定的Shape维度必须与config中Format对应维度保持一致。|
 
-```
+```cpp
 template <typename T, typename U>
 struct TransDataParams {
     T srcLayout;
@@ -143,17 +143,17 @@ params = {ncdhwLayout, fractalzLayout};
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
--   不支持源操作数与目的操作数地址重叠。
--   不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
--   对于NCDHW格式的输入，如果H轴和W轴合并后的轴不是32字节对齐，则在调用此接口前，用户需要在合并后的轴上填充数据，使其达到32字节对齐。调用此接口时，在指定Shape信息的参数处，应传入原始Shape，即合轴前的Shape。例如，如果输入的原始Shape是\[1, 16, 2, 3, 5\]，则用户需要将输入数据填充至Shape \[1, 16, 2, 16\]，填充的数据为无效数据。
--   对于NCDHW格式的输出，接口实现将H轴和W轴合并，并在合并后的轴上填充数据以达到32字节对齐；调用此接口时，在指定Shape信息的参数处，应传入原始Shape，即合并轴前的Shape。例如，如果原始NCDHW格式的目标Shape为\[1, 16, 2, 3, 5\]，则实际输出Shape为\[1, 16, 2, 16\]的数据，其中接口填充的数据为无效数据。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 不支持源操作数与目的操作数地址重叠。
+- 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
+- 对于NCDHW格式的输入，如果H轴和W轴合并后的轴不是32字节对齐，则在调用此接口前，用户需要在合并后的轴上填充数据，使其达到32字节对齐。调用此接口时，在指定Shape信息的参数处，应传入原始Shape，即合轴前的Shape。例如，如果输入的原始Shape是\[1, 16, 2, 3, 5\]，则用户需要将输入数据填充至Shape \[1, 16, 2, 16\]，填充的数据为无效数据。
+- 对于NCDHW格式的输出，接口实现将H轴和W轴合并，并在合并后的轴上填充数据以达到32字节对齐；调用此接口时，在指定Shape信息的参数处，应传入原始Shape，即合并轴前的Shape。例如，如果原始NCDHW格式的目标Shape为\[1, 16, 2, 3, 5\]，则实际输出Shape为\[1, 16, 2, 16\]的数据，其中接口填充的数据为无效数据。
 
 ## 调用示例
 
 更多样例可参考[TransData样例](../../../../../../examples/01_simd_cpp_api/04_advanced_api/08_transpose/transdata)。
 
-```
+```cpp
 // dstLocal：输出Tensor
 // srcLocal：输入Tensor
 // tmp：临时空间
@@ -168,7 +168,7 @@ AscendC::TransData<config>(dstLocal, srcLocal, tmp, params);
 
 结果示例如下：
 
-```
+```text
 输入、输出的数据类型为half
 输入数据(src):
 [[[[[  0   1   2   3   4   5   6   7]

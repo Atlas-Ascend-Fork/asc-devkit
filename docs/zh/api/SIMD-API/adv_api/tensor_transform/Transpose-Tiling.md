@@ -9,39 +9,39 @@
 > [!NOTE]说明
 >GetConfusionTransposeMaxMinTmpSize、GetConfusionTransposeTilingInfo、GetConfusionTransposeOnlyTilingInfo接口废弃，并将在后续版本移除，请不要使用该接口。请使用GetTransposeMaxMinTmpSize、GetTransposeTilingInfo接口。
 
--   获取最小临时空间大小
+- 获取最小临时空间大小
 
-    ```
+    ```cpp
     void GetTransposeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const uint32_t transposeTypeIn, uint32_t& maxValue, uint32_t& minValue)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const uint32_t transposeTypeIn, uint32_t& maxValue, uint32_t& minValue)
     ```
 
--   获取Transpose Tiling
+- 获取Transpose Tiling
 
-    ```
+    ```cpp
     void GetTransposeTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const uint32_t transposeTypeIn, optiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetTransposeTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const uint32_t transposeTypeIn, AscendC::tiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeOnlyTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, optiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeOnlyTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, AscendC::tiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const uint32_t transposeTypeIn, optiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const uint32_t transposeTypeIn, AscendC::tiling::ConfusionTransposeTiling& tiling)
     ```
 
@@ -79,9 +79,9 @@
 
 如下样例介绍了使用Transpose高阶API时host侧获取Tiling参数的流程以及该参数如何在核函数（Kernel）侧使用。样例中为场景1，输入Tensor的shape大小为\[1, 2, 64, 32\]，输入的数据类型为half。
 
-1.  将ConfusionTransposeTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
+1. 将ConfusionTransposeTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)         // 注册一个tiling的类，以tiling的名字作为入参
         TILING_DATA_FIELD_DEF(uint32_t, tileNum); // 添加tiling字段，每个核上总计算数据分块个数
         ...                                       // 添加其他tiling字段
@@ -91,9 +91,9 @@
     END_TILING_DATA_DEF;
     ```
 
-2.  Tiling实现函数中，首先调用**GetTransposeMaxMinTmpSize**接口获取Transpose接口能完成计算所需最大和最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小；然后根据输入shape、剩余的可供计算的空间大小等信息获取Transpose核函数（Kernel）侧接口所需Tiling参数。
+2. Tiling实现函数中，首先调用**GetTransposeMaxMinTmpSize**接口获取Transpose接口能完成计算所需最大和最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小；然后根据输入shape、剩余的可供计算的空间大小等信息获取Transpose核函数（Kernel）侧接口所需Tiling参数。
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -127,9 +127,9 @@
     } // namespace optiling
     ```
 
-3.  对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的ConfusionTransposeTiling信息传入Transpose接口参与计算。完整的核函数（Kernel）侧样例请参考[Transpose](Transpose.md)。
+3. 对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的ConfusionTransposeTiling信息传入Transpose接口参与计算。完整的核函数（Kernel）侧样例请参考[Transpose](Transpose.md)。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(GM_ADDR src_gm, GM_ADDR dst_gm, GM_ADDR workspace, GM_ADDR tiling)
     {
         GET_TILING_DATA(TilingData, tiling);

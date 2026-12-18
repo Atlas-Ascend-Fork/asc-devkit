@@ -1,5 +1,5 @@
 # 索引计算
 
--   **[Arange](Arange.md)**
+- **[Arange](Arange.md)**
 
--   **[GetArangeMaxMinTmpSize](GetArangeMaxMinTmpSize.md)**
+- **[GetArangeMaxMinTmpSize](GetArangeMaxMinTmpSize.md)**

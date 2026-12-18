@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline void GetTensorC(const AscendC::GlobalTensor<DstT>& output, uint8_t enAtomic = 1, bool enSequentialWrite = false)
 ```
@@ -58,7 +58,7 @@ __aicore__ inline void GetTensorC(const AscendC::GlobalTensor<DstT>& output, uin
 
 GetTensorC接口必须在Iterate后进行调用，完成卷积反向实现，调用顺序如下。
 
-```
+```cpp
 while (Iterate()) {
     GetTensorC();
 }
@@ -66,7 +66,7 @@ while (Iterate()) {
 
 ## 调用示例
 
-```
+```cpp
 while (gradWeight_.Iterate()) {
     gradWeight_.GetTensorC(gradWeightGm_[offsetC_]);
 }

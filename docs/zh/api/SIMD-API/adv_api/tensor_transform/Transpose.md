@@ -139,8 +139,8 @@
 
 先后沿H/N方向，N方向，B方向循环处理：
 
-1.  第1次TransDataTo5HD步骤：沿S方向转置S/16个连续的16\*16的方形到temp中，在temp中每个方形与方形之间连续存储；
-2.  第2次TransDataTo5HD步骤：将temp中S/16个16\*16的方形转置到dst中，在dst中是ND格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移\(H/N\)\*N个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移16个元素。
+1. 第1次TransDataTo5HD步骤：沿S方向转置S/16个连续的16\*16的方形到temp中，在temp中每个方形与方形之间连续存储；
+2. 第2次TransDataTo5HD步骤：将temp中S/16个16\*16的方形转置到dst中，在dst中是ND格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移\(H/N\)\*N个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移16个元素。
 
 **图13**  场景2：NZ2NZ，1、2轴互换  
 ![](../../../figures/scenario2_nz2nz_axis12_swap.png "场景2-NZ2NZ-1-2轴互换")
@@ -149,8 +149,8 @@
 
 先后沿H/N方向，N方向，B方向循环处理：
 
-1.  第1次TransDataTo5HD步骤：沿S方向分别取S/16个连续的16\*16的方形到temp中，在temp中每个方形与方形之间连续存储；
-2.  第2次TransDataTo5HD步骤：将temp中S/16个16\*16的方形转置到dst中，在dst中是NZ格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移\(H/N\)\*N个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移N\*16个元素。
+1. 第1次TransDataTo5HD步骤：沿S方向分别取S/16个连续的16\*16的方形到temp中，在temp中每个方形与方形之间连续存储；
+2. 第2次TransDataTo5HD步骤：将temp中S/16个16\*16的方形转置到dst中，在dst中是NZ格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移\(H/N\)\*N个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移N\*16个元素。
 
 **图14**  场景3：NZ2NZ，尾轴切分  
 ![](../../../figures/scenario3_nz2nz_tail_split.png "场景3-NZ2NZ-尾轴切分")
@@ -159,9 +159,9 @@
 
 先后沿H方向，B方向循环处理：
 
-1.  第1次TransDataTo5HD步骤：每次转置S/16个连续的16\*16的方形到temp1中；
-2.  DataCopy步骤：当H/N<=16时，每次搬运H/N\*S个元素到temp2中；当H/N\>16时，前H/N/16次搬运16\*S个元素到temp2中，最后一次搬运H/N%16\*S个元素到temp2中；
-3.  第2次TransDataTo5HD步骤：将temp2中的16\*S的方形转置到dst中，在dst中是NZ格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移16个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移S\*16个元素。
+1. 第1次TransDataTo5HD步骤：每次转置S/16个连续的16\*16的方形到temp1中；
+2. DataCopy步骤：当H/N<=16时，每次搬运H/N\*S个元素到temp2中；当H/N\>16时，前H/N/16次搬运16\*S个元素到temp2中，最后一次搬运H/N%16\*S个元素到temp2中；
+3. 第2次TransDataTo5HD步骤：将temp2中的16\*S的方形转置到dst中，在dst中是NZ格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移16个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移S\*16个元素。
 
 **图15**  场景4：NZ2ND，尾轴切分  
 ![](../../../figures/scenario4_nz2nd_tail_split.png "场景4-NZ2ND-尾轴切分")
@@ -170,9 +170,9 @@
 
 先后沿H方向，B方向循环处理：
 
-1.  第1次TransDataTo5HD步骤：每次转置S/16个连续的16\*16的方形到temp1中；
-2.  DataCopy步骤：当H/N<=16时，每次搬运H/N\*S个元素到temp2中；当H/N\>16时，前H/N/16次搬运16\*S个元素到temp2中，最后一次搬运H/N%16\*S个元素到temp2中；
-3.  第2次TransDataTo5HD步骤：将temp2中的数据转置到dst中，在dst中是ND格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移\(H/N+16-1\)/16\*16个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移\(H/N+16-1\)/16\*16\*S个元素。
+1. 第1次TransDataTo5HD步骤：每次转置S/16个连续的16\*16的方形到temp1中；
+2. DataCopy步骤：当H/N<=16时，每次搬运H/N\*S个元素到temp2中；当H/N\>16时，前H/N/16次搬运16\*S个元素到temp2中，最后一次搬运H/N%16\*S个元素到temp2中；
+3. 第2次TransDataTo5HD步骤：将temp2中的数据转置到dst中，在dst中是ND格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移\(H/N+16-1\)/16\*16个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移\(H/N+16-1\)/16\*16\*S个元素。
 
 **图16**  场景5：NZ2ND，尾轴合并  
 ![](../../../figures/scenario5_nz2nd_tail_merge.png "场景5-NZ2ND-尾轴合并")
@@ -181,9 +181,9 @@
 
 先后沿H方向，B方向循环处理：
 
-1.  第1次TransDataTo5HD步骤：每次转置一个S\*16的方形到temp1中；
-2.  DataCopy步骤：当H/N<=16时，每次搬运H/N\*S个元素到temp2中；当H/N\>16时，前H/N/16次搬运16\*S个元素到temp2中，最后一次搬运H/N%16\*S个元素到temp2中；
-3.  第2次TransDataTo5HD步骤：将temp2中的16\*S的方形转置到dst中，在dst中是ND格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移\(H+16-1\)/16\*16个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移H/N\*S个元素。
+1. 第1次TransDataTo5HD步骤：每次转置一个S\*16的方形到temp1中；
+2. DataCopy步骤：当H/N<=16时，每次搬运H/N\*S个元素到temp2中；当H/N\>16时，前H/N/16次搬运16\*S个元素到temp2中，最后一次搬运H/N%16\*S个元素到temp2中；
+3. 第2次TransDataTo5HD步骤：将temp2中的16\*S的方形转置到dst中，在dst中是ND格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移\(H+16-1\)/16\*16个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移H/N\*S个元素。
 
 **图17**  场景6：NZ2NZ，尾轴合并  
 ![](../../../figures/scenario6_nz2nz_tail_merge.png "场景6-NZ2NZ-尾轴合并")
@@ -192,23 +192,23 @@
 
 先后沿H方向，B方向循环处理：
 
-1.  第1次TransDataTo5HD步骤：每次转置一个S\*16的方形到temp1中；
-2.  DataCopy步骤：当H/N<=16时，每次搬运H/N\*S个元素到temp2中；当H/N\>16时，前H/N/16次搬运16\*S个元素到temp2中，最后一次搬运H/N%16\*S个元素到temp2中；
-3.  第2次TransDataTo5HD步骤：将temp2中的16\*S的方形转置到dst中，在dst中是NZ格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移16个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移S\*16个元素。
+1. 第1次TransDataTo5HD步骤：每次转置一个S\*16的方形到temp1中；
+2. DataCopy步骤：当H/N<=16时，每次搬运H/N\*S个元素到temp2中；当H/N\>16时，前H/N/16次搬运16\*S个元素到temp2中，最后一次搬运H/N%16\*S个元素到temp2中；
+3. 第2次TransDataTo5HD步骤：将temp2中的16\*S的方形转置到dst中，在dst中是NZ格式，来自同一个方形的连续2行数据在目的操作数上的地址偏移16个元素，沿H方向的每2个方形的同一行数据在目的操作数上的地址偏移S\*16个元素。
 
 **图18**  场景7：二维转置  
 ![](../../../figures/scenario7_2d_transpose.png "场景7-二维转置")
 
 计算过程如下：
 
-1.  调用TransDataTo5HD，通过设置不同的源操作数地址序列和目的操作数地址序列，将\[H, W\]转置为\[W, H\]，src和dst均是ND格式。
+1. 调用TransDataTo5HD，通过设置不同的源操作数地址序列和目的操作数地址序列，将\[H, W\]转置为\[W, H\]，src和dst均是ND格式。
 
 **图19**  场景13 : 二维转置或者三维的后两维转置  
 ![](../../../figures/scenario13_2d_3d_transpose.png "场景13-二维转置或者三维的后两维转置")
 
 计算过程如下：
 
-1.  调用内部计算逻辑，通过设置不同的源操作数地址序列，连续写入目的操作数地址中，将\[H, W\]转置为\[W, H\]，或者将\[N, H, W\]转置为\[N, W, H\]，src和dst均是ND格式。
+1. 调用内部计算逻辑，通过设置不同的源操作数地址序列，连续写入目的操作数地址中，将\[H, W\]转置为\[W, H\]，或者将\[N, H, W\]转置为\[N, W, H\]，src和dst均是ND格式。
 
 场景14、场景15的转换过程和上述场景13中三维转置的转换过程基本一致，只是指定转置的维度不同。
 
@@ -217,7 +217,7 @@
 
 计算过程如下：
 
-1.  调用内部计算逻辑，通过设置不同的源操作数地址序列，连续写入目的操作数地址中，将\[H, W\] ND格式转置为\[W1,H1,H0,W0\] NZ格式，H = H1 \* H0，W = W1 \* W0，H0=16，W0=2，src是ND格式，dst是NZ格式。
+1. 调用内部计算逻辑，通过设置不同的源操作数地址序列，连续写入目的操作数地址中，将\[H, W\] ND格式转置为\[W1,H1,H0,W0\] NZ格式，H = H1 \* H0，W = W1 \* W0，H0=16，W0=2，src是ND格式，dst是NZ格式。
 
 ## 函数原型
 
@@ -225,18 +225,18 @@
 
 临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式，因此Transpose接口的函数原型有两种：
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void Transpose(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<uint8_t>& sharedTmpBuffer, TransposeType transposeType, ConfusionTransposeTiling& tiling)
     ```
 
     该方式下开发者需自行申请并管理临时内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void Transpose(const LocalTensor<T>& dst, const LocalTensor<T>& src, TransposeType transposeType, ConfusionTransposeTiling& tiling)
     ```
@@ -261,7 +261,7 @@
 | transposeType | 输入 | 数据排布及reshape的类型，类型为TransposeType枚举类，TransposeType的定义如下方代码所示。 |
 | tiling | 输入 | 计算所需tiling信息，Tiling信息的获取请参考[Transpose Tiling](Transpose-Tiling.md)。 |
 
-```
+```cpp
 enum class TransposeType : uint8_t {
     TRANSPOSE_TYPE_NONE,           // default value
     TRANSPOSE_NZ2ND_0213,          // 场景1：NZ2ND，1、2轴互换
@@ -289,10 +289,10 @@ enum class TransposeType : uint8_t {
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
 <!-- npu="950" id11 -->
--   场景13到场景16仅在Ascend 950PR&950DT系列产品上支持。
--   Ascend 950PR&950DT系列产品，场景13到场景16不支持dst和src空间复用。
+- 场景13到场景16仅在Ascend 950PR&950DT系列产品上支持。
+- Ascend 950PR&950DT系列产品，场景13到场景16不支持dst和src空间复用。
 <!-- end id11 -->
 
 ## 调用示例
@@ -305,7 +305,7 @@ enum class TransposeType : uint8_t {
 
 B=1，N=2, S=64, H/N=32，输入数据类型均为half。更多完整样例请参考[Transpose样例](../../../../../../examples/01_simd_cpp_api/04_advanced_api/08_transpose/transpose)。
 
-```
+```cpp
 // dst：输出Tensor
 // src：输入Tensor
 // NZ2ND，1、2轴互换

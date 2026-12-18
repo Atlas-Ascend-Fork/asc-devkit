@@ -4,13 +4,13 @@ Ascend C提供一组Conv3DBackpropFilter Tiling API，方便用户获取Conv3DBa
 
 Conv3DBackpropFilter Tiling API提供一个GetTiling接口获取Tiling参数，获取Tiling参数的流程如下：
 
-1.  创建一个单核Tiling对象。
-2.  设置Input、GradOutput、GradWeight的参数类型信息以及Shape信息，如果存在Padding、Stride参数，通过[SetPadding](SetPadding.md)、[SetStride](SetStride.md)接口设置。
-3.  调用[GetTiling](GetTiling.md)接口，获取Tiling信息。
+1. 创建一个单核Tiling对象。
+2. 设置Input、GradOutput、GradWeight的参数类型信息以及Shape信息，如果存在Padding、Stride参数，通过[SetPadding](SetPadding.md)、[SetStride](SetStride.md)接口设置。
+3. 调用[GetTiling](GetTiling.md)接口，获取Tiling信息。
 
 使用Conv3DBackpropFilter Tiling接口获取Tiling参数的样例如下：
 
-```
+```cpp
 #include "tiling/conv_backprop/conv3d_bp_filter_tiling.h"
 
 optiling::Conv3DBackpropFilterTilingData tilingData;
@@ -34,6 +34,6 @@ int ret = conv3dBpDwTiling.GetTiling(tilingData); // 如果ret = -1,获取tiling
 
 ## 需要包含的头文件
 
-```
+```cpp
 #include "lib/conv_backprop/conv3d_bp_filter_tiling.h"
 ```

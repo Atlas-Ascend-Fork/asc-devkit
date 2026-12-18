@@ -41,34 +41,34 @@ I0(x) = Σ_{k=0}^{+∞} (1 / (k!)^2) * (x/2)^{2k}
 ## 函数原型
 
 - 通过sharedTmpBuffer入参传入临时空间
-    - 源操作数Tensor全部/部分参与计算
+  - 源操作数Tensor全部/部分参与计算
 
-        ```cpp
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+      ```
 
-    - 源操作数Tensor全部参与计算
+  - 源操作数Tensor全部参与计算
 
-        ```cpp
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+      ```
 
 - 接口框架申请临时空间
-    - 源操作数Tensor全部/部分参与计算
+  - 源操作数Tensor全部/部分参与计算
 
-        ```cpp
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+      ```
 
-    - 源操作数Tensor全部参与计算
+  - 源操作数Tensor全部参与计算
 
-        ```cpp
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
+      ```
 
 该接口的计算不需要临时空间，通过sharedTmpBuffer入参传入临时空间的重载中，sharedTmpBuffer可传入任意合法 `LocalTensor<uint8_t>`。临时空间大小BufferSize的获取方式请参考[GetBesselI0MaxMinTmpSize](GetBesselI0MaxMinTmpSize.md)。
 

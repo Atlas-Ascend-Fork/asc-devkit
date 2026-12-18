@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 void End()
 ```
 
@@ -47,6 +47,6 @@ End接口必须在IterateAll接口后调用。
 
 ## 调用示例
 
-```
+```cpp
 conv3dApi.End();
 ```

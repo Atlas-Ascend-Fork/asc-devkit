@@ -29,8 +29,8 @@
 
 **该接口支持多维Shape，需满足maskTensor和源操作数Tensor的前轴（非尾轴）元素个数相同，且maskTensor尾轴元素个数大于等于源操作数尾轴元素个数，maskTensor多余部分丢弃不参与计算。**
 
--   **maskTensor尾轴需32字节对齐且元素个数为16的倍数。**
--   **源操作数Tensor尾轴需32字节对齐。**
+- **maskTensor尾轴需32字节对齐且元素个数为16的倍数。**
+- **源操作数Tensor尾轴需32字节对齐。**
 
 如下图样例，源操作数src0为Tensor，shape为\(2,16\)，数据类型为half，尾轴长度满足32字节对齐；源操作数src1为scalar，数据类型为half；maskTensor的数据类型为bool，为满足对齐要求shape为\(2,32\)，仅有图中蓝色部分的mask掩码生效，灰色部分不参与计算。输出目的操作数dstTensor如下图所示。
 
@@ -45,31 +45,31 @@
 
 计算过程分为如下几步，均在Vector上进行：
 
-1.  GatherMask步骤：如果k1, k2不相等，则根据src的shape\[m, k1\]，对输入mask\[m, k2\]通过GatherMask进行reduce计算，使得mask的k轴多余部分被舍去，shape转换为\[m, k1\]；
-2.  Cast步骤：将上一步的mask结果cast成half类型；
-3.  Compare步骤：使用Compare接口将上一步的mask结果与0进行比较，得到cmpmask结果；
-4.  Select步骤：根据cmpmask的结果，选择srcTensor相应位置的值或者scalar值，输出Output。
+1. GatherMask步骤：如果k1, k2不相等，则根据src的shape\[m, k1\]，对输入mask\[m, k2\]通过GatherMask进行reduce计算，使得mask的k轴多余部分被舍去，shape转换为\[m, k1\]；
+2. Cast步骤：将上一步的mask结果cast成half类型；
+3. Compare步骤：使用Compare接口将上一步的mask结果与0进行比较，得到cmpmask结果；
+4. Select步骤：根据cmpmask的结果，选择srcTensor相应位置的值或者scalar值，输出Output。
 
 **图2**  Select算法框图  
 ![](../../../figures/select_diagram_1.png "Select算法框图-54")
 
 计算过程在Vector上进行，循环m次，每次对k1个元素进行如下操作：
 
-1.  Compare步骤：使用Compare接口将mask值与0进行比较，得到cmpmask结果；
-2.  Select步骤：根据cmpmask的结果，选择srcTensor相应位置的值或者scalar值，输出Output。
+1. Compare步骤：使用Compare接口将mask值与0进行比较，得到cmpmask结果；
+2. Select步骤：根据cmpmask的结果，选择srcTensor相应位置的值或者scalar值，输出Output。
 
 ## 函数原型
 
--   src0为srcTensor（tensor类型），src1为srcScalar（scalar类型）
+- src0为srcTensor（tensor类型），src1为srcScalar（scalar类型）
 
-    ```
+    ```cpp
     template <typename T, typename U, bool isReuseMask = true>
     __aicore__ inline void Select(const LocalTensor<T>& dst, const LocalTensor<T>& src0, T src1, const LocalTensor<U>& mask, const LocalTensor<uint8_t>& sharedTmpBuffer, const SelectWithBytesMaskShapeInfo& info)
     ```
 
--   src0为srcScalar（scalar类型），src1为srcTensor（tensor类型）
+- src0为srcScalar（scalar类型），src1为srcTensor（tensor类型）
 
-    ```
+    ```cpp
     template <typename T, typename U, bool isReuseMask = true>
     __aicore__ inline void Select(const LocalTensor<T>& dst, T src0, const LocalTensor<T>& src1, const LocalTensor<U>& mask, const LocalTensor<uint8_t>& sharedTmpBuffer, const SelectWithBytesMaskShapeInfo& info)
     ```
@@ -112,15 +112,15 @@ struct SelectWithBytesMaskShapeInfo {
 
 ## 约束说明
 
--   源操作数与目的操作数可以复用。
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
--   maskTensor尾轴元素个数和源操作数尾轴元素个数不同的情况下， maskTensor的数据有可能被接口改写。
+- 源操作数与目的操作数可以复用。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- maskTensor尾轴元素个数和源操作数尾轴元素个数不同的情况下， maskTensor的数据有可能被接口改写。
 
 ## 调用示例
 
 完整示例可以参考[Select样例](../../../../../../examples/01_simd_cpp_api/04_advanced_api/07_filter/select)。
 
-```
+```cpp
 // dstLocal：结果数据
 // srcLocal1：输入张量
 // scalar：待比较标量
@@ -133,7 +133,7 @@ AscendC::Select(dstLocal, srcLocal1, scalar, maskLocal, tmpBuffer, info);
 
 结果示例如下：
 
-```
+```text
 输入数据srcLocal1:
 [-84.6    -24.38    30.97   -30.25    22.28   -92.56    90.44   -58.72  -86.56     5.74     6.754  -86.3    -96.7    -37.38   -81.9     46.9
  -99.4     94.2    -41.78   -60.3    -14.43    78.6      8.93   -65.2    79.94   -46.88     4.516   20.03   -25.56    24.73     0.3223  21.98

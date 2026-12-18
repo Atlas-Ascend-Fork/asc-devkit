@@ -35,7 +35,7 @@
 
 比如A的shape为\(2,1\)，广播的目标shape为\(2,16\)，则会将原来的一列扩展为相同的16列。
 
-```
+```text
 输入数据：
 [[ 1]
  [ 2]]
@@ -53,53 +53,53 @@
 
 计算过程分为如下几步，均在Vector上进行：
 
-1.  brcb步骤：将每个元素广播为一个datablock；
-2.  Copy步骤：将每个datablock均复制为多个datablock，k对齐场景下即为结果y；
-3.  对于k非对齐的场景，再使用GatherMask截取\[m, k\]个元素，其中k'表示k向上对齐32B的大小。
+1. brcb步骤：将每个元素广播为一个datablock；
+2. Copy步骤：将每个datablock均复制为多个datablock，k对齐场景下即为结果y；
+3. 对于k非对齐的场景，再使用GatherMask截取\[m, k\]个元素，其中k'表示k向上对齐32B的大小。
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T, int32_t dim, int32_t axis, bool isReuseSource = false>
     __aicore__ inline void Broadcast(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const uint32_t dstShape[dim], const uint32_t srcShape[dim], LocalTensor<uint8_t>& sharedTmpBuffer)
     ```
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <typename T, int32_t dim, int32_t axis, bool isReuseSource = false>
     __aicore__ inline void Broadcast(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const uint32_t dstShape[dim], const uint32_t srcShape[dim])
     ```
 
--   支持动态shape
+- 支持动态shape
 
     <!-- npu="950" id11 -->
     仅在Ascend 950PR&950DT系列产品上支持。
     <!-- end id11 -->
 
-    ```
+    ```cpp
     template<class T, int constRank=-1, uint32_t* constDstShape = nullptr, uint32_t* constSrcShape = nullptr, bool constSrcInnerPad = false>
     __aicore__ inline void Broadcast(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t* dstShape, const uint32_t* srcShape, BroadcastTiling* tiling)
     ```
 
 该接口在部分计算场景下需要额外的临时空间来存储中间变量。临时空间支持开发者**通过sharedTmpBuffer入参传入**和**接口框架申请**两种方式。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
 通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间；接口框架申请的方式，开发者需要预留临时空间。临时空间大小BufferSize的获取方式如下：通过[GetBroadCastMaxMinTmpSize](GetBroadCastMaxMinTmpSize.md)获取需要预留空间范围的大小。
 
 另外，提供了一个核函数（Kernel）侧计算Tiling的接口，针对Broadcast的实现计算Tiling，获取Tiling结果。该接口的模板参数功能与支持动态shape的Broadcast接口模板参数相同，其余参数说明请参见[表5](#table5458981523)。
 
--   **核函数（Kernel）侧tiling计算接口**
+- **核函数（Kernel）侧tiling计算接口**
 
     <!-- npu="950" id12 -->
     仅在Ascend 950PR&950DT系列产品上支持。
     <!-- end id12 -->
 
-    ```
+    ```cpp
     template<class T, int constRank=-1, uint32_t* constDstShape = nullptr, uint32_t* constSrcShape = nullptr>
     __aicore__ inline void GetBroadcastTilingInfo(uint32_t rank, const uint32_t* dstShape, const uint32_t* srcShape, bool srcInnerPad, BroadcastTiling& tiling)
     ```
@@ -163,22 +163,22 @@
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
--   **不支持源操作数与目的操作数地址重叠。**
--   当前仅支持ND格式的输入，不支持其他格式。
--   dim目前仅支持1或者2， axis目前仅支持0或者1。
--   采用接口框架申请临时空间的方式时，须先构造[TPipe](../../basic_api/resource_management/TPipe/TPipe_constructor.md)，并通过[InitBuffer](../../basic_api/resource_management/TPipe/InitBuffer.md)等接口管理已占用的UB空间，避免接口申请的临时空间与其他数据重叠。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- **不支持源操作数与目的操作数地址重叠。**
+- 当前仅支持ND格式的输入，不支持其他格式。
+- dim目前仅支持1或者2， axis目前仅支持0或者1。
+- 采用接口框架申请临时空间的方式时，须先构造[TPipe](../../basic_api/resource_management/TPipe/TPipe_constructor.md)，并通过[InitBuffer](../../basic_api/resource_management/TPipe/InitBuffer.md)等接口管理已占用的UB空间，避免接口申请的临时空间与其他数据重叠。
 <!-- npu="950" id19 -->
--   对于Ascend 950PR&950DT系列产品，使用dim、axis模板参数的接口并显式传入sharedTmpBuffer时，二维广播使用该临时空间，不依赖TPipe申请临时空间或事件。未构造TPipe时，调用前须调用[InitSocState](../../basic_api/tool_interface/system_init/InitSocState.md)初始化AI Core的全局状态，并由调用者保证输入、输出及临时空间访问的同步。
+- 对于Ascend 950PR&950DT系列产品，使用dim、axis模板参数的接口并显式传入sharedTmpBuffer时，二维广播使用该临时空间，不依赖TPipe申请临时空间或事件。未构造TPipe时，调用前须调用[InitSocState](../../basic_api/tool_interface/system_init/InitSocState.md)初始化AI Core的全局状态，并由调用者保证输入、输出及临时空间访问的同步。
 <!-- end id19 -->
 <!-- npu="310p" id13 -->
--   对于Atlas推理系列产品AI Core，在dim=2且axis=1时，srcShape\[0\]必须为32B对齐，即当输入/输出Tensor的维度为2维，且广播的维度为1时，输入Tensor的第0维数据需为32字节的倍数。
+- 对于Atlas推理系列产品AI Core，在dim=2且axis=1时，srcShape\[0\]必须为32B对齐，即当输入/输出Tensor的维度为2维，且广播的维度为1时，输入Tensor的第0维数据需为32字节的倍数。
 <!-- end id13 -->
--   在dim=2，axis=0时，要求srcShape\[1\]必须32B对齐。
+- 在dim=2，axis=0时，要求srcShape\[1\]必须32B对齐。
 <!-- npu="950" id14 -->
--   对于Ascend 950PR&950DT系列产品，输入/输出tensor支持的维度数目，即rank支持的取值范围为\[1, 9\]。
+- 对于Ascend 950PR&950DT系列产品，输入/输出tensor支持的维度数目，即rank支持的取值范围为\[1, 9\]。
 <!-- end id14 -->
--   支持的数据类型<a id="li12616155731718"></a>
+- 支持的数据类型<a id="li12616155731718"></a>
 
     <!-- npu="950" id15 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：b8、b16、b32、b64位宽对应的数据类型，具体数据类型请参考[不同位宽对应的数据类型](../../basic_api/data_structures/builtin_data_types.md#section16395539499)。
@@ -201,7 +201,7 @@
 
 ## 调用示例
 
-```
+```cpp
 // dstLocal：输出Tensor
 // srcLocal：输入Tensor
 const uint32_t srcShape[2] = {16, 1};  // 源数据shape
@@ -212,7 +212,7 @@ AscendC::Broadcast<float, 2, 1>(
 
 结果示例如下：
 
-```
+```text
 输入数据（srcLocal）:
 [[ 1]
  [ 2]

@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline bool Iterate(bool enPartialSum = false)
 ```
@@ -50,9 +50,9 @@ true：数据仍在迭代计算中。
 
 ## 约束说明
 
--   Iterate接口必须在初始化接口及输入输出配置接口之后进行调用，完成卷积反向计算，调用顺序如下。
+- Iterate接口必须在初始化接口及输入输出配置接口之后进行调用，完成卷积反向计算，调用顺序如下。
 
-    ```
+    ```cpp
     Init(...);
     ... // 输入输出配置
     while (Iterate()) {
@@ -61,11 +61,11 @@ true：数据仍在迭代计算中。
     End();
     ```
 
--   在多轮循环计算的场景中，在单次循环里计算单核SetSingleShape设置的数据大小。每次单核计算完成后，必须将Conv3DBackpropInput对象的ctx.isFirstIter\_设置为true，以确保下一轮循环中的单核计算能够正确进行。
+- 在多轮循环计算的场景中，在单次循环里计算单核SetSingleShape设置的数据大小。每次单核计算完成后，必须将Conv3DBackpropInput对象的ctx.isFirstIter\_设置为true，以确保下一轮循环中的单核计算能够正确进行。
 
 ## 调用示例
 
-```
+```cpp
 while (gradInput_.Iterate()) {
     gradInput_.GetTensorC(gradInputGm_[offsetC_]);
 }

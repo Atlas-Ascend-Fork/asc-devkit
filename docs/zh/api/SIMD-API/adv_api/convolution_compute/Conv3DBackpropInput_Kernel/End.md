@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void End()
 ```
 
@@ -47,7 +47,7 @@ End接口必须在Iterate和GetTensorC接口后调用。
 
 ## 调用示例
 
-```
+```cpp
 const Conv3DBackpropInputTilingData* tilingData;
 // ...初始化tilingData
 ConvBackpropApi::Conv3DBackpropInput<weightDxType, inputSizeDxType, gradOutputDxType, gradInputDxType> gradInput_;

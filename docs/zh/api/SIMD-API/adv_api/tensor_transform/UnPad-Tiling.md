@@ -6,15 +6,15 @@
 
 ## 函数原型
 
-```
+```cpp
 void GetUnPadMaxMinTmpSize(const platform_ascendc::PlatformAscendC& ascendcPlatform, const AscendC::TensorShape& srcShape, const uint32_t typeSize, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 void UnPadTilingFunc(const AscendC::TensorShape srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, optiling::UnPadTiling& tiling)
 ```
 
-```
+```cpp
 void UnPadTilingFunc(const AscendC::TensorShape srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, AscendC::tiling::UnPadTiling& tiling)
 ```
 
@@ -51,9 +51,9 @@ void UnPadTilingFunc(const AscendC::TensorShape srcShape, const uint32_t stackBu
 
 如下样例介绍了使用UnPad高阶API时host侧获取Tiling参数的流程以及该参数如何在核函数（Kernel）侧使用。样例中原始shape的大小为\[320, 64\]，unpad后的目标shape大小为\[320, 63\]，输入的数据类型为half。
 
-1.  将UnPadTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
+1. 将UnPadTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)             // 注册一个tiling的类，以tiling的名字作为入参
         TILING_DATA_FIELD_DEF(uint32_t, totalLength); // 添加tiling字段，总计算数据量
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);     // 添加tiling字段，每个核上总计算数据分块个数
@@ -62,9 +62,9 @@ void UnPadTilingFunc(const AscendC::TensorShape srcShape, const uint32_t stackBu
     END_TILING_DATA_DEF;
     ```
 
-2.  Tiling实现函数中，首先调用**GetUnPadMaxMinTmpSize**接口获取UnPad接口能完成计算所需最大和最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小；然后根据输入shape、剩余的可供计算的空间大小等信息获取UnPad核函数（Kernel）侧接口所需tiling参数。
+2. Tiling实现函数中，首先调用**GetUnPadMaxMinTmpSize**接口获取UnPad接口能完成计算所需最大和最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小；然后根据输入shape、剩余的可供计算的空间大小等信息获取UnPad核函数（Kernel）侧接口所需tiling参数。
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -96,9 +96,9 @@ void UnPadTilingFunc(const AscendC::TensorShape srcShape, const uint32_t stackBu
     } // namespace optiling
     ```
 
-3.  对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的UnPad Tiling信息传入UnPad接口参与计算。完整的核函数（Kernel）侧样例请参考[调用示例](UnPad.md#调用示例)。
+3. 对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的UnPad Tiling信息传入UnPad接口参与计算。完整的核函数（Kernel）侧样例请参考[调用示例](UnPad.md#调用示例)。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         GET_TILING_DATA(tilingData, tiling);

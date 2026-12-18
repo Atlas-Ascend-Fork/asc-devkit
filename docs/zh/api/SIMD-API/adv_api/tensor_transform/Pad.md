@@ -27,11 +27,11 @@
 
 对height \* width的二维Tensor在width方向上pad到32B对齐，如果Tensor的width已32B对齐，且全部为有效数据，则不支持调用本接口对齐。本接口具体功能场景如下：
 
--   场景1
+- 场景1
 
     Tensor的width非32B对齐，以half为例，如16\*15，进行Pad，右边补1列，变成16\*16。
 
--   场景2
+- 场景2
 
     Tensor的width已32B对齐，但是有部分冗余数据，以half为例，如16\*16（最后两列为冗余数据），进行Pad，仍为16\*16，但是最后两列冗余数据可以被填充成设定的值。
 
@@ -41,18 +41,18 @@
 
 临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式，因此Pad接口的函数原型有两种：
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void Pad(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, PadParams& padParams, const LocalTensor<uint8_t>& sharedTmpBuffer, PadTiling& tiling)
     ```
 
     该方式下开发者需自行申请并管理临时内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void Pad(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, PadParams& padParams, PadTiling& tiling)
     ```
@@ -77,7 +77,7 @@
 | sharedTmpBuffer | 输入 | 共享缓冲区，用于存放API内部计算产生的临时数据。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。共享缓冲区大小的获取方式请参考[Pad Tiling](Pad-Tiling.md)。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。 |
 | tiling | 输入 | 计算所需tiling信息，Tiling信息的获取请参考[Pad Tiling](Pad-Tiling.md)。 |
 
-```
+```cpp
 struct PadParams {
     uint16_t leftPad = 0;
     uint16_t rightPad = 0;
@@ -91,18 +91,18 @@ struct PadParams {
 
 ## 约束说明
 
--   对于场景1，支持同时在左边、右边进行pad。
--   对于场景2，只支持在右边进行pad。
--   pad之后的总width不超过原width向最近32B对齐后的宽度。
--   源操作数的数据量必须32B对齐。
+- 对于场景1，支持同时在左边、右边进行pad。
+- 对于场景2，只支持在右边进行pad。
+- pad之后的总width不超过原width向最近32B对齐后的宽度。
+- 源操作数的数据量必须32B对齐。
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
 
 ## 调用示例
 
 本样例为场景1样例：Tensor的width非32B对齐，以half为例，如16\*15，进行Pad，右边补1列，变成16\*16。输入数据类型均为half。
 
-```
+```cpp
 // dstLocal：输出Tensor
 // srcLocal：输入Tensor
 // padParams：控制填充的参数
@@ -110,7 +110,7 @@ AscendC::PadParams padParams{0, 1, 321}; // 左边填充0列，右边填充1列�
 AscendC::Pad(dstLocal, srcLocal, padParams, tilingData.padTilingData);
 ```
 
-```
+```text
 输入数据：
 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14
 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29

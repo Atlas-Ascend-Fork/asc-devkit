@@ -31,16 +31,16 @@ Philox随机数生成的核心算法是一个基于计数的伪随机数生成�
 
 ## 函数原型
 
--   连续模式
+- 连续模式
 
-    ```
+    ```cpp
     template <uint16_t Rounds = 7, typename T>
     __aicore__ inline void PhiloxRandom(const LocalTensor<T>& dstLocal, const PhiloxKey& philoxKey, const PhiloxCounter& philoxCounter, uint16_t count)
     ```
 
--   stride模式
+- stride模式
 
-    ```
+    ```cpp
     template <uint16_t Rounds = 7, typename T>
     __aicore__ inline void PhiloxRandom(const LocalTensor<T>& dstLocal, const PhiloxKey& philoxKey, const PhiloxCounter& philoxCounter, const PhiloxRandomParams& params)
     ```
@@ -64,7 +64,7 @@ Philox随机数生成的核心算法是一个基于计数的伪随机数生成�
 | count | 输入 | 生成目的操作数的元素个数。 |
 | params | 输入 | stride模式计算所需的参数信息。PhiloxRandomParams类型，定义如下方代码所示，其中参数的含义为：<br>stride：两行元素之间的间隔。<br>row：表示生成的行数。<br>column：表示生成的每一行的元素个数。<br>请注意：<br>row * column大于0，不大于LocalTensor的大小。<br>column % 4 == 0，stride % 4 == 0，stride >= column。 |
 
-```
+```cpp
 struct PhiloxRandomParams {
     uint32_t stride;
     uint32_t row;
@@ -77,8 +77,8 @@ struct PhiloxRandomParams {
 
 上图是一个生成随机数的示意图。
 
--   连续模式下使用philoxCounter=\{0, 0, 0, 0\}，count=32来生成32个随机数。
--   stride模式下可按列分两次生成，调用两次接口。第一次调用参数为philoxCounter=\{0, 0, 0, 0\}，stride=8，row=4，column=4；第二次调用参数为philoxCounter=\{1, 0, 0, 0\}（每次计数器C自增会生成128bit的随机数），stride=8，row=4，column=4。
+- 连续模式下使用philoxCounter=\{0, 0, 0, 0\}，count=32来生成32个随机数。
+- stride模式下可按列分两次生成，调用两次接口。第一次调用参数为philoxCounter=\{0, 0, 0, 0\}，stride=8，row=4，column=4；第二次调用参数为philoxCounter=\{1, 0, 0, 0\}（每次计数器C自增会生成128bit的随机数），stride=8，row=4，column=4。
 
 ## 返回值说明
 
@@ -92,7 +92,7 @@ struct PhiloxRandomParams {
 
 完整算子样例请参考[philoxrandom样例](../../../../../../examples/01_simd_cpp_api/04_advanced_api/09_random/philoxrandom)。
 
-```
+```cpp
 // dstLocal：存放计算结果的Tensor
 // philoxKey={0,0}, philoxCounter={0,0,0,0}
 
@@ -104,6 +104,6 @@ PhiloxRandom<10>(dstLocal, philoxKey, philoxCounter, 1024);
 
 结果示例如下：
 
-```
+```text
 [0.31179297 0.8263413  0.6849456 ... 0.10521233 0.29894042 0.96700084]
 ```

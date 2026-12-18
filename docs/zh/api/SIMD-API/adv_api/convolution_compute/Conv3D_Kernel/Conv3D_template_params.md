@@ -27,12 +27,12 @@
 
 创建Conv3D对象时需要传入：
 
--   Input、Weight、Output和Bias（可选）的参数类型信息，类型信息通过[ConvType](Conv3D_usage.md#table19081115275)来定义，包括：内存逻辑位置、数据格式、数据类型。
--   Conv3dParam信息（可选），用于开启不同场景的性能优化模板。**当前暂不支持使用。**
+- Input、Weight、Output和Bias（可选）的参数类型信息，类型信息通过[ConvType](Conv3D_usage.md#table19081115275)来定义，包括：内存逻辑位置、数据格式、数据类型。
+- Conv3dParam信息（可选），用于开启不同场景的性能优化模板。**当前暂不支持使用。**
 
 ## 函数原型
 
-```
+```cpp
 template <class INPUT_TYPE, class WEIGHT_TYPE, class OUTPUT_TYPE, class BIAS_TYPE = biasType, class CONV_CFG = Conv3dParam>
 using Conv3D = Conv3dIntfExt<Config<ConvApi::ConvDataType<INPUT_TYPE, WEIGHT_TYPE, OUTPUT_TYPE, BIAS_TYPE, CONV_CFG>>, Impl, Intf>
 ```
@@ -59,7 +59,7 @@ using Conv3D = Conv3dIntfExt<Config<ConvApi::ConvDataType<INPUT_TYPE, WEIGHT_TYP
 
 ## 调用示例
 
-```
+```cpp
 #include "lib/conv/conv3d/conv3d_api.h"
 
 using inputType = ConvApi::ConvType<AscendC::TPosition::GM, ConvFormat::NDC1HWC0, bfloat16_t>;

@@ -6,15 +6,15 @@
 
 ## 函数原型
 
-```
+```cpp
 uint32_t GetDropOutMaxTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource)
 ```
 
-```
+```cpp
 uint32_t GetDropOutMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource)
 ```
 
-```
+```cpp
 void GetDropOutMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -46,7 +46,7 @@ GetDropOutMaxMinTmpSize无返回值。
 
 下文呈现了一个host侧调用**GetDropOutMaxMinTmpSize**接口的使用示例，通过该接口获取DropOut计算所需的最大最小临时空间大小，开发者基于此范围选择合适的空间大小作为Tiling参数传递到核函数（Kernel）侧使用。配套的核函数（Kernel）侧使用样例请参考[调用示例](DropOut.md#section642mcpsimp)。
 
-```
+```cpp
 #include <vector>
 
 #include "register/op_def_registry.h"

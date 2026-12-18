@@ -35,7 +35,7 @@
 
 该过滤功能包括两种模式，**字节模式**和**比特模式**。
 
--   **字节模式**
+- **字节模式**
 
     MaskTensor中存储的数值为布尔类型，每个布尔数值代表是否取用SrcTensor对应位置的数值：如果是，则选取SrcTensor中的数值存入DstTensor；否则，对DstTensor中的对应位置赋值为零。DstTensor，SrcTensor和MaskTensor的shape相同。示例如下：
 
@@ -45,7 +45,7 @@
 
     **DstTensor=\[1，0，3，0，5，0，0，8，9，0\]**
 
--   **比特模式**
+- **比特模式**
 
     MaskTensor的每个bit数值，代表是否取用SrcTensor对应位置的数值：如果是，则选取SrcTensor中的数值存入DstTensor；否则，对DstTensor中的对应位置赋值为零。SrcTensor和DstTensor的shape相同，假设均为\[height ， width\]，MaskTensor的shape为\[height ，\(width / 8\)\]。示例如下：
 
@@ -55,21 +55,21 @@
 
     **DstTensor=\[1，0，3，0，5，0，0，8\]**
 
-    -   特殊情况1：当MaskTensor有效数据非连续存放时，MaskTensor的width轴，为了满足32B对齐，需要填充无效数值，SrcTensor的width轴，需满足32Byte对齐。示例如下：
+  - 特殊情况1：当MaskTensor有效数据非连续存放时，MaskTensor的width轴，为了满足32B对齐，需要填充无效数值，SrcTensor的width轴，需满足32Byte对齐。示例如下：
 
-        SrcTensor=\[1，2，3，4，5，6，7，8，11，12，13，14，15，16，17，18\]
+      SrcTensor=\[1，2，3，4，5，6，7，8，11，12，13，14，15，16，17，18\]
 
-        MaskTensor=\[1，0，1，0，1，0，0，1，X，X，1，0，1，0，1，0，0，1，X，X\]（X为无效数值，假设数据已满足对齐要求，示例数值为二进制形式表示）
+      MaskTensor=\[1，0，1，0，1，0，0，1，X，X，1，0，1，0，1，0，0，1，X，X\]（X为无效数值，假设数据已满足对齐要求，示例数值为二进制形式表示）
 
-        DstTensor=\[1，0，3，0，5，0，0，8，11，0， 13， 0， 15， 0， 0，18\]
+      DstTensor=\[1，0，3，0，5，0，0，8，11，0， 13， 0， 15， 0， 0，18\]
 
-    -   特殊情况2：当MaskTensor有效数据连续存放，maskTensor\_size不满足32B对齐时，需要在MaskTensor的尾部补齐32B对齐，对应SrcTensor的尾部也需要补充无效数据，使得srcTensor\_size满足32B对齐。示例如下：
+  - 特殊情况2：当MaskTensor有效数据连续存放，maskTensor\_size不满足32B对齐时，需要在MaskTensor的尾部补齐32B对齐，对应SrcTensor的尾部也需要补充无效数据，使得srcTensor\_size满足32B对齐。示例如下：
 
-        SrcTensor=\[1，2，3，4，5，6，7，8，11，12，13，14，15，16，17，18\]
+      SrcTensor=\[1，2，3，4，5，6，7，8，11，12，13，14，15，16，17，18\]
 
-        MaskTensor=\[1，0，1，0，1，0，0，1， 1，  0，  1，  0，  1，  0，  0，  1，X，X，X，X\]（X为无效数值，假设数据已满足对齐要求，示例数值为二进制形式表示）
+      MaskTensor=\[1，0，1，0，1，0，0，1， 1，  0，  1，  0，  1，  0，  0，  1，X，X，X，X\]（X为无效数值，假设数据已满足对齐要求，示例数值为二进制形式表示）
 
-        DstTensor= \[1，0，3，0，5，0，0，8， 11， 0， 13， 0， 15， 0， 0， 18\]
+      DstTensor= \[1，0，3，0，5，0，0，8， 11， 0， 13， 0， 15， 0， 0， 18\]
 
 ## 实现原理
 
@@ -80,26 +80,26 @@
 
 计算过程分为如下几步，均在Vector上进行：
 
-1.  GatherMask步骤：对输入的MaskTensor做脏数据清理，使得MaskTensor中只保留有效数据；
-2.  Select步骤：根据输入的MaskTensor对SrcTensor做数据选择，被选中的数据位置，保留原始数据，对舍弃的数据位置，设置为0；
-3.  Muls步骤：将输出数据每个元素除以keepProb。
+1. GatherMask步骤：对输入的MaskTensor做脏数据清理，使得MaskTensor中只保留有效数据；
+2. Select步骤：根据输入的MaskTensor对SrcTensor做数据选择，被选中的数据位置，保留原始数据，对舍弃的数据位置，设置为0；
+3. Muls步骤：将输出数据每个元素除以keepProb。
 
 **图2**  Dropout算法框图  
 ![](../../../figures/dropout_algorithm_diagram_1.png "Dropout算法框图-55")
 
 计算过程在Vector上进行，循环srcM次，每次对srcN个元素进行如下操作：
 
-1.  Select步骤：根据输入的MaskTensor对SrcTensor做数据选择，被选中的数据位置，保留原始数据，对舍弃的数据位置，设置为0；
-2.  Muls步骤：将输出数据每个元素除以keepProb。
+1. Select步骤：根据输入的MaskTensor对SrcTensor做数据选择，被选中的数据位置，保留原始数据，对舍弃的数据位置，设置为0；
+2. Muls步骤：将输出数据每个元素除以keepProb。
 
 ## 函数原型
 
-```
+```cpp
 template <typename T, bool isInitBitMode = false, uint32_t dropOutMode = 0>
 __aicore__ inline void DropOut(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const LocalTensor<uint8_t>& maskLocal, const float keepProb, const DropOutShapeInfo& info)
 ```
 
-```
+```cpp
 template <typename T, bool isInitBitMode = false, uint32_t dropOutMode = 0>
 __aicore__ inline void DropOut(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const LocalTensor<uint8_t>& maskLocal, const LocalTensor<uint8_t>& sharedTmpBuffer, const float keepProb, const DropOutShapeInfo& info)
 ```
@@ -125,7 +125,7 @@ __aicore__ inline void DropOut(const LocalTensor<T>& dstLocal, const LocalTensor
 | keepProb | 输入 | 权重系数，数据类型为float，srcLocal中数据被保留的概率，过滤后的结果会除以权重系数，存放至dstLocal中。<br><br>keepProb∈(0，1) |
 | info | 输入 | DropOutShapeInfo类型，DropOutShapeInfo结构定义如下方代码所示，其中参数的含义为：<br>firstAxis：srcLocal/maskTensor的height轴元素个数。<br>srcLastAxis：srcLocal的width轴元素个数。<br>maskLastAxis：maskTensor的width轴元素个数（如有数据补齐场景，则为带有脏数据的长度，注意，所有模式的元素个数均为对应Tensor类型下的个数，取值需要大于0，如uint8类型Tensor对应Uint8类型元素个数）。|
 
-```
+```cpp
 struct DropOutShapeInfo {
     __aicore__ DropOutShapeInfo() {};
     uint32_t firstAxis = 0;
@@ -140,12 +140,12 @@ struct DropOutShapeInfo {
 
 ## 约束说明
 
--   srcTensor和dstTensor的Tensor空间可以复用。
--   srcLocal和dstLocal地址对齐要求请见：[通用说明和约束](../../general_description_and_constraints.md)。
--   仅支持输入shape为ND格式。
--   maskLocal含有脏数据的场景，要求info.maskLastAxis中有效数值的个数，应为2的整数倍。
--   maskLocal含有脏数据的场景，maskLocal中的数据可能会被修改，脏数据可能会被舍弃。
--   支持的数据类型<a id="li15391852101816"></a>
+- srcTensor和dstTensor的Tensor空间可以复用。
+- srcLocal和dstLocal地址对齐要求请见：[通用说明和约束](../../general_description_and_constraints.md)。
+- 仅支持输入shape为ND格式。
+- maskLocal含有脏数据的场景，要求info.maskLastAxis中有效数值的个数，应为2的整数倍。
+- maskLocal含有脏数据的场景，maskLocal中的数据可能会被修改，脏数据可能会被舍弃。
+- 支持的数据类型<a id="li15391852101816"></a>
 
     <!-- npu="950" id11 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16\_t、float。
@@ -170,7 +170,7 @@ struct DropOutShapeInfo {
 
 ## 调用示例<a name="section642mcpsimp"></a>
 
-```
+```cpp
 // yLocal：DropOut结果
 // xLocal：输入数据
 // maskLocal：过滤掩码
@@ -187,7 +187,7 @@ AscendC::DropOut(yLocal, xLocal, maskLocal, sharedTmpBuffer, probValue, info);
 
 示例结果如下：
 
-```
+```text
 输入数据(xLocal):
 [  0.  1.  2.  3.  4.  5.  6.  7.  8.  9. 10. 11. 12. 13. 14. 15.
   16. 17. 18. 19. 20. 21. 22. 23. 24. 25. 26. 27. 28. 29. 30. 31. ]

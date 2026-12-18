@@ -4,41 +4,41 @@
 
 核函数（Kernel）侧Select接口的计算需要开发者申请临时空间，本接口用于在host侧获取申请的最大最小临时空间大小，开发者基于此范围选择合适的空间大小作为Tiling参数传递到核函数（Kernel）侧使用。
 
--   为保证功能正确，申请的临时空间大小不能小于最小临时空间大小；
--   在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间申请。
+- 为保证功能正确，申请的临时空间大小不能小于最小临时空间大小；
+- 在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间申请。
 
 ## 函数原型
 
 > [!NOTE]说明
 >GetSelectWithBytesMaskMinTmpSize、GetSelectWithBytesMaskMaxTmpSize、GetSelectWithBytesMaskMaxMinTmpSize接口废弃，并将在后续版本移除，请不要使用该接口。请使用GetSelectMinTmpSize、GetSelectMaxTmpSize、GetSelectMaxMinTmpSize接口。
 
--   获取最小临时空间大小
+- 获取最小临时空间大小
 
-    ```
+    ```cpp
     uint32_t GetSelectMinTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask)
     ```
 
-    ```
+    ```cpp
     uint32_t GetSelectWithBytesMaskMinTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask)
     ```
 
--   获取最大临时空间大小
+- 获取最大临时空间大小
 
-    ```
+    ```cpp
     uint32_t GetSelectMaxTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask)
     ```
 
-    ```
+    ```cpp
     uint32_t GetSelectWithBytesMaskMaxTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask)
     ```
 
--   获取最大和最小临时空间大小
+- 获取最大和最小临时空间大小
 
-    ```
+    ```cpp
     void GetSelectMaxMinTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask, uint32_t& maxValue, uint32_t& minValue)
     ```
 
-    ```
+    ```cpp
     void GetSelectWithBytesMaskMaxMinTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask, uint32_t& maxValue, uint32_t& minValue)
     ```
 
@@ -71,7 +71,7 @@ GetSelectMaxMinTmpSize无返回值。
 
 ## 调用示例
 
-```
+```cpp
 std::vector<int64_t> shape0Vec = {64, 128};
 std::vector<int64_t> shape1Vec = {1};
 std::vector<int64_t> mask1Vec = {64, 128};

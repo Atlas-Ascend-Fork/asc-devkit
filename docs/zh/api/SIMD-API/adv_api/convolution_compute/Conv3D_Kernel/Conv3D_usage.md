@@ -4,10 +4,10 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
 
 ![](../../../../figures/formulaimage_0000002359552057.png)
 
--   X为Conv3D卷积的特征矩阵Input。
--   W为Conv3D卷积的权重矩阵Weight。
--   B为Conv3D卷积的偏置矩阵Bias。
--   Y为完成卷积及偏置操作之后的结果矩阵Output。
+- X为Conv3D卷积的特征矩阵Input。
+- W为Conv3D卷积的权重矩阵Weight。
+- B为Conv3D卷积的偏置矩阵Bias。
+- Y为完成卷积及偏置操作之后的结果矩阵Output。
 
 **图1**  3维正向卷积示意图<a name="fig198021635102613"></a>  
 ![](../../../../figures/conv3d_forward_diagram.png "3维正向卷积示意图")
@@ -18,9 +18,9 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
 
 除上述基础运算外，在Conv3D计算中可以设置参数Padding、Stride和Dilation，具体含义如下。
 
--   Padding代表在输入矩阵的三个维度上填充0，见[图2](#fig16852164019363)。
--   Stride代表卷积核三个维度上滑动的距离，见[图3](#fig137769564018)。
--   Dilation代表卷积核三个维度上每个数据的间距，见[图4](#fig1015315044111)。
+- Padding代表在输入矩阵的三个维度上填充0，见[图2](#fig16852164019363)。
+- Stride代表卷积核三个维度上滑动的距离，见[图3](#fig137769564018)。
+- Dilation代表卷积核三个维度上每个数据的间距，见[图4](#fig1015315044111)。
 
 **图2**  卷积3D正向Padding示意图<a name="fig16852164019363"></a>  
 ![](../../../../figures/conv3d_padding.png "卷积3D正向Padding示意图")
@@ -33,17 +33,17 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
 
 核函数（Kernel）侧实现Conv3D运算的步骤概括为：
 
-1.  创建Conv3D对象。
-2.  初始化操作。
-3.  设置3D卷积输入Input、Weight、Bias和输出Output。
-4.  完成3D卷积操作。
-5.  结束3D卷积操作。
+1. 创建Conv3D对象。
+2. 初始化操作。
+3. 设置3D卷积输入Input、Weight、Bias和输出Output。
+4. 完成3D卷积操作。
+5. 结束3D卷积操作。
 
 使用Conv3D高阶API实现卷积正向的具体步骤如下：
 
-1.  创建Conv3D对象。
+1. 创建Conv3D对象。
 
-    ```
+    ```cpp
     #include "lib/conv/conv3d/conv3d_api.h"
 
     using inputType = ConvApi::ConvType<AscendC::TPosition::GM, ConvFormat::NDC1HWC0, bfloat16_t>;
@@ -56,7 +56,7 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
 
     创建对象时需要传入Input、Weight和Output参数类型信息；Bias的参数类型为可选参数，不带Bias输入的卷积计算场景，不传入该参数。类型信息通过ConvType来定义，包括：内存逻辑位置、数据格式、数据类型。
 
-    ```
+    ```cpp
     template <TPosition POSITION, ConvFormat FORMAT, typename TYPE>
     struct ConvType {
         constexpr static TPosition pos = POSITION;   // Conv3d输入或输出在内存上的位置
@@ -67,7 +67,7 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
 
     下面简要介绍在创建对象时使用到的相关数据结构，开发者可选择性地了解这些内容。用于创建Conv3D对象的数据结构定义如下：
 
-    ```
+    ```cpp
     template <
         class INPUT_TYPE, class WEIGHT_TYPE, class OUTPUT_TYPE, class BIAS_TYPE = biasType, class CONV_CFG = Conv3dParam>
     using Conv3D =
@@ -76,7 +76,7 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
 
     其中，Conv3dIntfExt和Conv3dParam数据结构定义如下：
 
-    ```
+    ```cpp
     template <
         class Conv3dCfg, template <typename, class, bool> class Impl = Conv3dApiImpl,
         template <class, template <typename, class, bool> class> class Intf = Conv3dIntf>
@@ -90,7 +90,7 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
 
     这里的Conv3dIntf是Conv3dIntfExt的基类，Conv3dCfg是Conv3dIntf模板入参，数据结构定义如下：
 
-    ```
+    ```cpp
     template <class Config, template <typename, class, bool> class Impl>
     struct Conv3dIntf {
         using InputT = typename Config::SrcAT;
@@ -130,17 +130,17 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
 
     <!-- end id5 -->
 
-2.  初始化操作。
+2. 初始化操作。
 
-    ```
+    ```cpp
     Conv3dApi::Conv3D<inputType, weightType, outputType, biasType> conv3dApi;
     TPipe pipe;                                                        // 初始化TPipe
     conv3dApi.Init(&tiling);                                           // 初始化conv3dApi
     ```
 
-3.  设置3D卷积的输入Input、Weight、Bias和输出Output。
+3. 设置3D卷积的输入Input、Weight、Bias和输出Output。
 
-    ```
+    ```cpp
     conv3dApi.SetWeight(weightGm);               // 设置当前核的输入weight在gm上的地址
     if (biasFlag) {
         conv3dApi.SetBias(biasGm);               // 设置当前核的输入bias在gm上的地址
@@ -156,11 +156,11 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
     }
     ```
 
-4.  完成3D卷积操作。
+4. 完成3D卷积操作。
 
     调用[IterateAll](IterateAll.md)完成单核上所有数据的计算。
 
-    ```
+    ```cpp
     for (uint64_t batchIter = 0; batchIter < singleCoreBatch; ++batchIter) {
         ...
         conv3dApi.IterateAll(outputGm[batchIter * outputOneBatchSize]);    // 调用IterateAll完成Conv3D计算
@@ -168,9 +168,9 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
     }
     ```
 
-5.  结束3D卷积操作。
+5. 结束3D卷积操作。
 
-    ```
+    ```cpp
     for (uint64_t batchIter = 0; batchIter < singleCoreBatch; ++batchIter) {
         ...
         conv3dApi.End();    //清除EventID和释放内部申请的临时内存
@@ -179,6 +179,6 @@ Ascend C提供一组Conv3D高阶API，方便用户快速实现3维卷积正向�
 
 ## 需要包含的头文件
 
-```
+```cpp
 #include "lib/conv/conv3d/conv3d_api.h"
 ```

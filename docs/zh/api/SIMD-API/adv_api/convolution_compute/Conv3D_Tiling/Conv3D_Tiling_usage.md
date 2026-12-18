@@ -4,13 +4,13 @@ Ascend C提供一组Conv3D Tiling API，方便用户获取Conv3D正向算子核�
 
 Conv3D Tiling API提供Conv3D单核Tiling接口，用于Conv3D单核计算场景，获取Tiling参数的流程如下：
 
-1.  创建一个单核Tiling对象。
-2.  设置Input、Weight、Bias、Output的参数类型信息以及Shape信息，如果存在Padding、Stride、Dilation参数，通过[SetPadding](SetPadding.md)、[SetStride](SetStride.md)、[SetDilation](SetDilation.md)接口进行相关设置。
-3.  调用[GetTiling](GetTiling.md)接口，获取Tiling信息。
+1. 创建一个单核Tiling对象。
+2. 设置Input、Weight、Bias、Output的参数类型信息以及Shape信息，如果存在Padding、Stride、Dilation参数，通过[SetPadding](SetPadding.md)、[SetStride](SetStride.md)、[SetDilation](SetDilation.md)接口进行相关设置。
+3. 调用[GetTiling](GetTiling.md)接口，获取Tiling信息。
 
 使用Conv3D Tiling接口获取Tiling参数的样例如下：
 
-```
+```cpp
 // 实例化Conv3D Api
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 Conv3dTilingApi::Conv3dTiling conv3dApiTiling(ascendcPlatform);
@@ -38,6 +38,6 @@ if (conv3dApiTiling.GetTiling(tilingData.conv3dApiTilingData) == -1) {
 
 ## 需要包含的头文件
 
-```
+```cpp
 #include "lib/conv/conv3d/conv3d_tiling.h"
 ```
