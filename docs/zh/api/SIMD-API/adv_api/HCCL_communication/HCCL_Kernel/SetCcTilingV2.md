@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline int32_t SetCcTilingV2(uint64_t offset)
 ```
 
@@ -43,24 +43,24 @@ __aicore__ inline int32_t SetCcTilingV2(uint64_t offset)
 
 ## 返回值说明
 
--   HCCL\_SUCCESS，表示成功。
--   HCCL\_FAILED，表示失败。
+- HCCL\_SUCCESS，表示成功。
+- HCCL\_FAILED，表示失败。
 
 ## 约束说明
 
--   若调用本接口，必须保证[InitV2](InitV2.md)在本接口前被调用。
--   Tiling参数相同的同一种通信算法在调用Prepare接口前，只需要调用一次本接口，请参考调用示例：[类型不同、Tiling参数不同的通信](#li71505119260)。
--   对于同一种通信算法，如果Tiling参数不同，重复调用本接口会覆盖之前的Tiling参数地址，因此需要在调用Prepare接口后再调用本接口设置新的Tiling参数。请参考调用示例：[类型相同、Tiling参数不同的通信](#li1163031215116)。
--   若调用本接口，必须使用标准C++语法定义TilingData结构体的开发方式。
+- 若调用本接口，必须保证[InitV2](InitV2.md)在本接口前被调用。
+- Tiling参数相同的同一种通信算法在调用Prepare接口前，只需要调用一次本接口，请参考调用示例：[类型不同、Tiling参数不同的通信](#li71505119260)。
+- 对于同一种通信算法，如果Tiling参数不同，重复调用本接口会覆盖之前的Tiling参数地址，因此需要在调用Prepare接口后再调用本接口设置新的Tiling参数。请参考调用示例：[类型相同、Tiling参数不同的通信](#li1163031215116)。
+- 若调用本接口，必须使用标准C++语法定义TilingData结构体的开发方式。
 <!-- npu="950" id7 -->
--   对于Ascend 950PR&950DT系列产品：使用CCU通信引擎时，若通过多次调用本接口配置多组Tiling参数，则不允许配置多域的通信算法，目前只支持sole编排方式的算法。
+- 对于Ascend 950PR&950DT系列产品：使用CCU通信引擎时，若通过多次调用本接口配置多组Tiling参数，则不允许配置多域的通信算法，目前只支持sole编排方式的算法。
 <!-- end id7 -->
 
 ## 调用示例
 
--   用户自定义TilingData结构体：
+- 用户自定义TilingData结构体：
 
-    ```
+    ```cpp
     class UserCustomTilingData {
         AscendC::tiling::Mc2InitTiling initTiling;
         AscendC::tiling::Mc2CcTiling allGatherTiling;
@@ -70,9 +70,9 @@ __aicore__ inline int32_t SetCcTilingV2(uint64_t offset)
     };
     ```
 
--   <a name="li71505119260"></a>类型不同、Tiling参数不同的通信
+- <a name="li71505119260"></a>类型不同、Tiling参数不同的通信
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void userKernel(GM_ADDR aGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         REGISTER_TILING_DEFAULT(UserCustomTilingData);
@@ -98,9 +98,9 @@ __aicore__ inline int32_t SetCcTilingV2(uint64_t offset)
     }
     ```
 
--   <a name="li1163031215116"></a>类型相同、Tiling参数不同的通信
+- <a name="li1163031215116"></a>类型相同、Tiling参数不同的通信
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void userKernel(GM_ADDR aGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         REGISTER_TILING_DEFAULT(UserCustomTilingData);

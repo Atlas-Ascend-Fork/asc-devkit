@@ -35,13 +35,13 @@
 
 查询结果格式固定为三字段JSON，成功与失败通过error_msg字段是否为空区分：
 
--   查询成功：`{"count":N,"alg_list":["算法名",...],"error_msg":[]}`，N为算法个数。示例：
+- 查询成功：`{"count":N,"alg_list":["算法名",...],"error_msg":[]}`，N为算法个数。示例：
 
     ```text
     {"count":2,"alg_list":["sole[mesh]","sole[nhr]"],"error_msg":[]}
     ```
 
--   查询失败：`{"count":0,"alg_list":[],"error_msg":["失败原因"]}`。示例：
+- 查询失败：`{"count":0,"alg_list":[],"error_msg":["失败原因"]}`。示例：
 
     ```text
     {"count":0,"alg_list":[],"error_msg":["alg list buffer insufficient: need[2110] len[2048], recommended 16K"]}
@@ -84,9 +84,9 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2GetSupportAlgList(
 
 ## 约束说明
 
--   查询成功时写入完整的结果JSON；结果超出缓冲区容量时写入完整的失败JSON（含所需的缓冲区大小），不写入截断的JSON。
--   缓冲区不足以容纳失败JSON时仅写入一个结束符'\0'；len为0时不写入任何内容。
--   通信引擎仅支持`CCU_SCHED`（对应CCU路径）和`AICPU_TS`（对应AI CPU路径），其他取值（含`CCU_MS`）不支持本接口查询。
+- 查询成功时写入完整的结果JSON；结果超出缓冲区容量时写入完整的失败JSON（含所需的缓冲区大小），不写入截断的JSON。
+- 缓冲区不足以容纳失败JSON时仅写入一个结束符'\0'；len为0时不写入任何内容。
+- 通信引擎仅支持`CCU_SCHED`（对应CCU路径）和`AICPU_TS`（对应AI CPU路径），其他取值（含`CCU_MS`）不支持本接口查询。
 
 ## 调用示例
 

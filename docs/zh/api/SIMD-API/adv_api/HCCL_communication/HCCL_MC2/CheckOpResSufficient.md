@@ -61,10 +61,10 @@ extern HcclResult __attribute__((visibility("default"))) CheckOpResSufficient(
 
 ## 约束说明
 
--   ccArgs必须由[Mc2GetCcArgs](Mc2GetCcArgs.md)创建。
--   仅当通信域rank数大于1且通信引擎为CCU_SCHED时执行真实资源探测；其他场景直接返回HCCL_SUCCESS。
--   AICPU_TS和CCU_MS路径当前不执行真实资源探测。
--   本接口不替代[Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md)，资源预检查通过后仍需正式申请通信资源上下文。
+- ccArgs必须由[Mc2GetCcArgs](Mc2GetCcArgs.md)创建。
+- 仅当通信域rank数大于1且通信引擎为CCU_SCHED时执行真实资源探测；其他场景直接返回HCCL_SUCCESS。
+- AICPU_TS和CCU_MS路径当前不执行真实资源探测。
+- 本接口不替代[Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md)，资源预检查通过后仍需正式申请通信资源上下文。
 
 ## 调用示例
 

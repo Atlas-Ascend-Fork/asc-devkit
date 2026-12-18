@@ -6,11 +6,11 @@
 
 ## 函数原型
 
-```
+```cpp
 uint32_t GetTiling(::Mc2InitTiling& tiling)
 ```
 
-```
+```cpp
 uint32_t GetTiling(::Mc2CcTiling& tiling)
 ```
 
@@ -24,8 +24,8 @@ uint32_t GetTiling(::Mc2CcTiling& tiling)
 
 ## 返回值说明
 
--   返回值为0，则tiling计算成功，该Tiling结构体的值可以用于后续计算。
--   返回值非0，则tiling计算失败，该Tiling结果无法使用。
+- 返回值为0，则tiling计算成功，该Tiling结构体的值可以用于后续计算。
+- 返回值非0，则tiling计算失败，该Tiling结果无法使用。
 
 ## 约束说明
 
@@ -33,7 +33,7 @@ uint32_t GetTiling(::Mc2CcTiling& tiling)
 
 ## 调用示例
 
-```
+```cpp
 const char* groupName = "testGroup";
 uint32_t opType = HCCL_CMD_REDUCE_SCATTER;
 std::string algConfig = "ReduceScatter=level0:doublering";

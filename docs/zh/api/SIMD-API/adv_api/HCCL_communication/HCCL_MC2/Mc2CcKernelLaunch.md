@@ -46,16 +46,16 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2CcKernelLaunch(
 
 ## 返回值说明
 
--   0表示通信服务端启动成功。
--   非0表示通信服务端启动失败，例如参数非法、通信资源上下文非法或设备类型不支持。
+- 0表示通信服务端启动成功。
+- 非0表示通信服务端启动失败，例如参数非法、通信资源上下文非法或设备类型不支持。
 
 ## 约束说明
 
--   AI CPU路径的stream必须与AI Core任务所在stream不同。AI CPU Server会阻塞等待AI Core客户端消息，若共用stream会导致任务无法完成。
--   AI CPU路径建议先同步AI Core任务流、再同步AI CPU任务流。
--   CCU路径的启动stream由通信资源上下文内部携带，stream参数不参与CCU服务端启动。
--   本接口必须与[Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md)返回的同一个ccResCtx和ccResCtxSize配合使用。
--   AI Core侧调用Finalize后，AI CPU Server才能正常退出。
+- AI CPU路径的stream必须与AI Core任务所在stream不同。AI CPU Server会阻塞等待AI Core客户端消息，若共用stream会导致任务无法完成。
+- AI CPU路径建议先同步AI Core任务流、再同步AI CPU任务流。
+- CCU路径的启动stream由通信资源上下文内部携带，stream参数不参与CCU服务端启动。
+- 本接口必须与[Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md)返回的同一个ccResCtx和ccResCtxSize配合使用。
+- AI Core侧调用Finalize后，AI CPU Server才能正常退出。
 
 ## 调用示例
 

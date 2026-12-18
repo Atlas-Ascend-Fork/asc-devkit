@@ -46,14 +46,14 @@ AI CPU启动下发通信任务前，需获取固定的通信配置，如[表1](#
 
 ## 约束说明
 
--   如果需要使用v2版本的Tiling结构体，必须设置Tiling结构体的第一个参数version=2。
--   算子的TilingData结构需要完整包含[v2版本HCCL TilingData参数](#table4835205712588)，其中各参数需要严格按照对应参数的结构来定义。
+- 如果需要使用v2版本的Tiling结构体，必须设置Tiling结构体的第一个参数version=2。
+- 算子的TilingData结构需要完整包含[v2版本HCCL TilingData参数](#table4835205712588)，其中各参数需要严格按照对应参数的结构来定义。
 
 ## 调用示例
 
 如下为自定义算子AlltoallvDoubleCommCustom的算子原型。该算子有两对输入输出，其中x1、y1是ep通信域的AlltoAllV任务的输入输出，x2、y2是tp通信域的AlltoAllV任务的输入输出。
 
-```
+```cpp
 namespace ops {
 class AlltoallvDoubleCommCustom : public OpDef {
 public:
@@ -97,7 +97,7 @@ OP_ADD(AlltoallvDoubleCommCustom);
 
 该自定义算子TilingData的声明中：首先定义version字段，设置为2，表明为v2版本的通信算子Tiling结构体。其次，定义mc2HcommCnt字段，本例AlltoallvDoubleCommCustom算子的核函数（Kernel）实现中，共2个AlltoAllV通信任务，该参数取值为2。然后定义server通用参数配置，Mc2ServerCfg。最后，定义2个Mc2HcommCfg结构体，表示各通信域中的每个通信任务参数配置。
 
-```
+```cpp
 // HCCL TilingData声明
 BEGIN_TILING_DATA_DEF(AlltoallvDoubleCommCustomTilingData)
     TILING_DATA_FIELD_DEF(uint32_t, version); // HCCL tiling结构体的版本，设为2
@@ -112,7 +112,7 @@ END_TILING_DATA_DEF;
 REGISTER_TILING_DATA_CLASS(AlltoallvDoubleCommCustom, AlltoallvDoubleCommCustomTilingData);
 ```
 
-```
+```cpp
 // HCCL TilingData配置片段
 static ge::graphStatus AlltoAllVDoubleCommCustomTilingFunc(gert::TilingContext* context)
 {

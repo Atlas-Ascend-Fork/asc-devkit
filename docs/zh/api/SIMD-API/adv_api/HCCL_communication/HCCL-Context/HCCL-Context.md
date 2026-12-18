@@ -1,7 +1,7 @@
 # HCCL Context
 
--   **[HCCL Context简介](HCCL_Context_intro.md)**
+- **[HCCL Context简介](HCCL_Context_intro.md)**
 
--   **[SetHcclContext](SetHcclContext.md)**
+- **[SetHcclContext](SetHcclContext.md)**
 
--   **[GetHcclContext](GetHcclContext.md)**
+- **[GetHcclContext](GetHcclContext.md)**

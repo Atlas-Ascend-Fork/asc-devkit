@@ -6,7 +6,7 @@
 
 ## 函数原型
 
-```
+```cpp
 uint32_t SetCommEngine(uint8_t commEngine)
 ```
 
@@ -20,8 +20,8 @@ uint32_t SetCommEngine(uint8_t commEngine)
 
 ## 返回值说明
 
--   0表示设置成功。
--   非0表示设置失败。
+- 0表示设置成功。
+- 非0表示设置失败。
 
 ## 约束说明
 
@@ -29,7 +29,7 @@ uint32_t SetCommEngine(uint8_t commEngine)
 
 ## 调用示例
 
-```
+```cpp
 static ge::graphStatus AllToAllVCustomTilingFunc(gert::TilingContext* context)
 {
     AllToAllVCustomV3TilingData* tiling = context->GetTilingData<AllToAllVCustomV3TilingData>();

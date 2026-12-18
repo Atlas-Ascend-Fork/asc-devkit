@@ -44,13 +44,13 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2SetCcAlgConfig(void* 
 
 ## 返回值说明
 
--   0表示设置成功。
--   非0表示设置失败，例如参数为空指针或算法配置长度非法。
+- 0表示设置成功。
+- 非0表示设置失败，例如参数为空指针或算法配置长度非法。
 
 ## 约束说明
 
--   算法配置长度必须小于128字节。
--   使用本接口设置的通信算法必须与指定的通信任务类型匹配，具体配置请参考[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)中`algConfig`参数的说明。
+- 算法配置长度必须小于128字节。
+- 使用本接口设置的通信算法必须与指定的通信任务类型匹配，具体配置请参考[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)中`algConfig`参数的说明。
 
 ## 调用示例
 

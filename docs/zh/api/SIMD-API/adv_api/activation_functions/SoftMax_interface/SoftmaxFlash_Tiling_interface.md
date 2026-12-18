@@ -8,28 +8,28 @@
 
 ## 函数原型
 
--   获取核函数（Kernel）接口计算所需最小/最大临时空间的接口
+- 获取核函数（Kernel）接口计算所需最小/最大临时空间的接口
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxFlashMaxTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isUpdate, const bool isReuseSource)
     ```
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxFlashMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isUpdate, const bool isReuseSource)
     ```
 
--   Tiling计算接口
-    -   AscendC::optiling命名空间下的计算接口
+- Tiling计算接口
+  - AscendC::optiling命名空间下的计算接口
 
-        ```
-        void SoftMaxFlashTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxFlashTiling, const bool isUpdate = false)
-        ```
+      ```cpp
+      void SoftMaxFlashTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxFlashTiling, const bool isUpdate = false)
+      ```
 
-    -   AscendC命名空间下的计算接口
+  - AscendC命名空间下的计算接口
 
-        ```
-        void SoftMaxFlashTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxFlashTiling, const bool isUpdate = false)
-        ```
+      ```cpp
+      void SoftMaxFlashTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxFlashTiling, const bool isUpdate = false)
+      ```
 
 ## 参数说明
 

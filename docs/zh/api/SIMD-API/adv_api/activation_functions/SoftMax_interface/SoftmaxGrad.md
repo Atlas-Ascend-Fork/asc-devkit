@@ -33,7 +33,7 @@
 
 为方便理解，通过Python脚本实现的方式，表达其计算公式如下，其中src、grad、isFront是源操作数（输入），dst为目的操作数（输出）。
 
-```
+```python
 def softmax_grad(grad, src, isFront = None):
     dst = grad * src
     dst = np.sum(dst, axis=-1, keepdims=True)
@@ -52,35 +52,35 @@ def softmax_grad(grad, src, isFront = None):
 
 计算过程分为如下几步，均在Vector上进行：
 
-1.  mul步骤：对输入x和y所有数据相乘，计算结果会保存到一个临时空间temp中；
-2.  reducesum步骤：对temp数据\(\[m, k\]\)每一行求和得到\[m, 1\]，计算结果会保存到临时空间中；
-3.  broadcast步骤：对reducesum结果\[m, 1\]的数据做一个按datablock为单位的填充，比如float类型下，把\[m, 1\]扩展成\[m, 8\]；
-4.  判断是否isFront模式，如果是，则输出broadcast后的结果，计算结束；如果不是，则继续执行后续步骤；
-5.  broadcast步骤：对\[m, 8\]做一个扩维，扩展成\[m, k\]，计算结果会保存到临时空间中；
-6.  sub步骤：输入x的所有数据减去上一步broadcast后的结果；
-7.  mul步骤：sub后的所有数据和输入y相乘，输出结果z。
+1. mul步骤：对输入x和y所有数据相乘，计算结果会保存到一个临时空间temp中；
+2. reducesum步骤：对temp数据\(\[m, k\]\)每一行求和得到\[m, 1\]，计算结果会保存到临时空间中；
+3. broadcast步骤：对reducesum结果\[m, 1\]的数据做一个按datablock为单位的填充，比如float类型下，把\[m, 1\]扩展成\[m, 8\]；
+4. 判断是否isFront模式，如果是，则输出broadcast后的结果，计算结束；如果不是，则继续执行后续步骤；
+5. broadcast步骤：对\[m, 8\]做一个扩维，扩展成\[m, k\]，计算结果会保存到临时空间中；
+6. sub步骤：输入x的所有数据减去上一步broadcast后的结果；
+7. mul步骤：sub后的所有数据和输入y相乘，输出结果z。
 
 ## 函数原型
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isDataFormatNZ = false>
     __aicore__ inline void SoftmaxGrad(const LocalTensor<T>& dstTensor, const LocalTensor<T>& gradTensor, const LocalTensor<T>& srcTensor, const SoftMaxTiling& tiling, bool isFront = false, const SoftMaxShapeInfo& softmaxShapeInfo = {})
     ```
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isDataFormatNZ = false>
     __aicore__ inline void SoftmaxGrad(const LocalTensor<T>& dstTensor, const LocalTensor<T>& gradTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, bool isFront = false, const SoftMaxShapeInfo& softmaxShapeInfo = {})
     ```
 
 由于该接口的内部实现中涉及复杂的计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式。
 
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
 接口框架申请的方式，开发者需要预留临时空间；通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间。临时空间大小BufferSize的获取方式如下：通过[SoftmaxGrad Tiling接口](SoftmaxGrad_Tiling_interface.md)中提供的GetSoftMaxGradMaxTmpSize/GetSoftMaxGradMinTmpSize接口获取所需最大和最小临时空间大小，最小空间可以保证功能正确，最大空间用于提升性能。
 
@@ -106,7 +106,7 @@ def softmax_grad(grad, src, isFront = None):
 | tiling | 输入 | softmaxgrad计算所需tiling信息，Tiling信息的获取请参考[SoftmaxGrad Tiling接口](SoftmaxGrad_Tiling_interface.md)。 |
 | isFront | 输入 | 是否开启isFront计算，若为True，dstTensor的last轴长度必须固定32Byte。 |
 
-```
+```cpp
 struct SoftMaxShapeInfo {
     uint32_t srcM;
     uint32_t srcK;
@@ -121,16 +121,16 @@ struct SoftMaxShapeInfo {
 
 ## 约束说明
 
--   srcTensor和dstTensor的Tensor空间可以复用。
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
--   不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
+- srcTensor和dstTensor的Tensor空间可以复用。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
 <!-- npu="A3,910b,310p" id8 -->
--   当参数softmaxShapeInfo中srcM != oriSrcM或者srcK != oriSrcK时，开发者需要对GM上的原始输入\(oriSrcM, oriSrcK\)在M或K方向补齐数据到\(srcM, srcK\)，补齐的数据会参与部分运算，在输入输出复用的场景下，API的计算结果会覆盖srcTensor中补齐的原始数据，在输入输出不复用的场景下，API的计算结果会覆盖dstTensor中对应srcTensor补齐位置的数据。
+- 当参数softmaxShapeInfo中srcM != oriSrcM或者srcK != oriSrcK时，开发者需要对GM上的原始输入\(oriSrcM, oriSrcK\)在M或K方向补齐数据到\(srcM, srcK\)，补齐的数据会参与部分运算，在输入输出复用的场景下，API的计算结果会覆盖srcTensor中补齐的原始数据，在输入输出不复用的场景下，API的计算结果会覆盖dstTensor中对应srcTensor补齐位置的数据。
 <!-- end id8 -->
 
 ## 调用示例
 
-```
+```cpp
 // dstLocal: 存放SoftmaxGrad计算结果的Tensor
 // gradLocal：存放SoftmaxGrad计算的输入Tensor
 // srcLocal：存放SoftmaxGrad计算的输入Tensor
@@ -152,7 +152,7 @@ AscendC::SoftmaxGrad<T>(dstLocal, gradLocal, srcLocal, softmaxTiling, isFront, s
 
 结果示例如下：
 
-```
+```text
 输入数据(gradLocal)：
 [[-100.     -80.     -60.     -50.     -30.     -20.     -15.     -10.   ]
  [  -9.      -8.      -7.      -6.      -5.      -4.      -3.      -2.   ]

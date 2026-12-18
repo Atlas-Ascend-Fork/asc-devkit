@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void Commit(HcclHandle handleId)
 ```
 
@@ -47,14 +47,14 @@ __aicore__ inline void Commit(HcclHandle handleId)
 
 ## 约束说明
 
--   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
--   入参handleId只能使用Prepare原语对应接口的返回值。
--   非[细粒度通信](Iterate.md)时，本接口的调用次数应该与Prepare的repeat次数一致。[细粒度通信](Iterate.md)时，本接口的调用次数应该与通信任务的总步骤数/步长\*Prepare的repeat次数一致。
--   本接口在AIC核或者AIV核上调用必须与对应的Prepare接口的调用核保持一致。
+- 调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+- 入参handleId只能使用Prepare原语对应接口的返回值。
+- 非[细粒度通信](Iterate.md)时，本接口的调用次数应该与Prepare的repeat次数一致。[细粒度通信](Iterate.md)时，本接口的调用次数应该与通信任务的总步骤数/步长\*Prepare的repeat次数一致。
+- 本接口在AIC核或者AIV核上调用必须与对应的Prepare接口的调用核保持一致。
 
 ## 调用示例
 
-```
+```cpp
 REGISTER_TILING_DEFAULT(ReduceScatterCustomTilingData); // ReduceScatterCustomTilingData为对应算子头文件定义的结构体
 GET_TILING_DATA_WITH_STRUCT(ReduceScatterCustomTilingData, tilingData, tilingGM);
 Hccl hccl;

@@ -6,7 +6,7 @@
 
 ## 函数原型
 
-```
+```cpp
 uint32_t SetQueueNum(uint16_t num)
 ```
 
@@ -20,8 +20,8 @@ uint32_t SetQueueNum(uint16_t num)
 
 ## 返回值说明
 
--   0表示设置成功。
--   非0表示设置失败。
+- 0表示设置成功。
+- 非0表示设置失败。
 
 ## 约束说明
 
@@ -31,7 +31,7 @@ uint32_t SetQueueNum(uint16_t num)
 
 ## 调用示例
 
-```
+```cpp
 const char* groupName = "testGroup";
 uint32_t opType = HCCL_CMD_BATCH_WRITE;
 std::string algConfig = "BatchWrite=level0:fullmesh";

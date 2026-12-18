@@ -31,7 +31,7 @@
 
 Hccl类定义如下，模板参数说明见[表1 Hccl类模板参数说明](#hccl-template-params)。
 
-```
+```cpp
 template <HcclServerType serverType = HcclServerType::HCCL_SERVER_TYPE_AICPU, const auto& config = DEFAULT_CFG>
 class Hccl;
 ```
@@ -47,7 +47,7 @@ class Hccl;
 | serverType | 支持的服务端类型。HcclServerType枚举类型，取值如下。<br>HCCL_SERVER_TYPE_AICPU：AI CPU服务端。<br>HCCL_SERVER_TYPE_CCU：CCU服务端。<br>HCCL_SERVER_TYPE_END：预留参数，不支持使用。<!-- npu="950" id7 --><br><br>对于Ascend 950PR&950DT系列产品，支持HCCL_SERVER_TYPE_AICPU和HCCL_SERVER_TYPE_CCU。服务端类型须与Host侧配置的通信引擎保持一致，各通信任务的支持情况及约束请参见对应接口。<!-- end id7 --><!-- npu="A3" id8 --><br><br>对于Atlas A3系列产品，当前仅支持HCCL_SERVER_TYPE_AICPU。<!-- end id8 --><!-- npu="910b" id9 --><br><br>对于Atlas A2系列产品，当前仅支持HCCL_SERVER_TYPE_AICPU。<!-- end id9 --> |
 | config | 用于指定向服务端下发任务的核。HcclServerConfig类型，定义如下代码所示，含义如下。<br><br>type：向服务端下发任务的核的类型。CoreType类型，可取值为：<br>DEFAULT：表示不指定AIC核或者AIV核。<br>ON_AIV：表示指定为AIV核。<br>ON_AIC：表示指定为AIC核。<br><br>blockId：向服务端下发任务的核的ID。<br><br>默认值DEFAULT_CFG = {CoreType::DEFAULT, 0}。 |
 
-```
+```cpp
 enum HcclServerType {
     HCCL_SERVER_TYPE_AICPU = 0,
     HCCL_SERVER_TYPE_CCU,
@@ -74,7 +74,7 @@ enum class CoreType : uint8_t { DEFAULT, ON_AIV, ON_AIC };
 
 通过如下传入模板参数config的方式创建Hccl类对象，指定HCCL客户端仅在AIV的10号核上发送通信消息给服务端，替代通过调用[GetBlockIdx](../../../basic_api/tool_interface/system_resources_and_variables/GetBlockIdx.md)接口的方式指定运行的核。
 
-```
+```cpp
 static constexpr HcclServerConfig HCCL_CFG = {CoreType::ON_AIV, 10};
 // 选择AICPU作为服务端
 Hccl<HcclServerType::HCCL_SERVER_TYPE_AICPU, HCCL_CFG> hccl;

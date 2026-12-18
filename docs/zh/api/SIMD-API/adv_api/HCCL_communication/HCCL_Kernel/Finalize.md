@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline void Finalize()
 ```
@@ -46,14 +46,14 @@ __aicore__ inline void Finalize()
 
 ## 约束说明
 
--   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
--   本接口在AIC核或者AIV核上调用必须与对应的Prepare接口的调用核保持一致。
--   调用Finalize\<false\>()前，若需要保证通信任务完成，必须先完成同步；否则客户端直接退出后，无法保证数据传输完成。多队列[BatchWrite](BatchWrite.md)场景需先对所有队列调用[QueueBarrier](QueueBarrier.md)接口，等待队列上的BatchWrite任务完成后再调用Finalize\<false\>()，请参见[BatchWrite的多个队列的点对点通信调用示例](BatchWrite.md#batchwrite_multi_queue)。
--   Finalize为终止接口，调用后服务端开始退出，当前Hccl对象不可再次用于通信。如需继续通信，需重新创建Hccl对象并调用[InitV2](InitV2.md)接口初始化。
+- 调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+- 本接口在AIC核或者AIV核上调用必须与对应的Prepare接口的调用核保持一致。
+- 调用Finalize\<false\>()前，若需要保证通信任务完成，必须先完成同步；否则客户端直接退出后，无法保证数据传输完成。多队列[BatchWrite](BatchWrite.md)场景需先对所有队列调用[QueueBarrier](QueueBarrier.md)接口，等待队列上的BatchWrite任务完成后再调用Finalize\<false\>()，请参见[BatchWrite的多个队列的点对点通信调用示例](BatchWrite.md#batchwrite_multi_queue)。
+- Finalize为终止接口，调用后服务端开始退出，当前Hccl对象不可再次用于通信。如需继续通信，需重新创建Hccl对象并调用[InitV2](InitV2.md)接口初始化。
 
 ## 调用示例
 
-```
+```cpp
 REGISTER_TILING_DEFAULT(ReduceScatterCustomTilingData); // ReduceScatterCustomTilingData为对应算子头文件定义的结构体
 GET_TILING_DATA_WITH_STRUCT(ReduceScatterCustomTilingData, tilingData, tilingGM);
 Hccl hccl;

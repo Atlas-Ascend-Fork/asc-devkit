@@ -6,7 +6,7 @@
 
 ## 函数原型
 
-```
+```cpp
 uint32_t SetReduceType(uint32_t reduceType, uint8_t dstDataType = 0, uint8_t srcDataType = 0)
 ```
 
@@ -22,8 +22,8 @@ uint32_t SetReduceType(uint32_t reduceType, uint8_t dstDataType = 0, uint8_t src
 
 ## 返回值说明
 
--   0表示设置成功。
--   非0表示设置失败。
+- 0表示设置成功。
+- 非0表示设置失败。
 
 ## 约束说明
 

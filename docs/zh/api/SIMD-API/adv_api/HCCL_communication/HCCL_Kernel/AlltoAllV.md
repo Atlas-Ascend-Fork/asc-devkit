@@ -33,7 +33,7 @@ AlltoAllV的功能为：通信域内的卡互相发送和接收数据，并且�
 
 ## 函数原型
 
-```
+```cpp
 template <bool commit = false>
 __aicore__ inline HcclHandle AlltoAllV(GM_ADDR sendBuf, void* sendCounts, void* sdispls, HcclDataType sendType, GM_ADDR recvBuf, void* recvCounts, void* rdispls, HcclDataType recvType, uint8_t repeat = 1)
 ```
@@ -66,30 +66,30 @@ __aicore__ inline HcclHandle AlltoAllV(GM_ADDR sendBuf, void* sendCounts, void* 
 
 ## 约束说明
 
--   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
--   本接口不支持原地操作（inplace）。`sendBuf`与`recvBuf`的起始地址须不同，且本次通信读取的源数据与写入的目的数据所占用的内存地址范围不得重叠。
--   若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
--   一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
--   每张卡发送给卡rank\_j的数据量sendCounts\[j\]，与rank\_j接收对应卡rank\_i的数据量recvCounts\[i\]，必须相等。
+- 调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+- 本接口不支持原地操作（inplace）。`sendBuf`与`recvBuf`的起始地址须不同，且本次通信读取的源数据与写入的目的数据所占用的内存地址范围不得重叠。
+- 若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
+- 一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
+- 每张卡发送给卡rank\_j的数据量sendCounts\[j\]，与rank\_j接收对应卡rank\_i的数据量recvCounts\[i\]，必须相等。
 <!-- npu="A3" id7 -->
--   对于Atlas A3系列产品，一个通信域内，最大支持128卡通信。
+- 对于Atlas A3系列产品，一个通信域内，最大支持128卡通信。
 <!-- end id7 -->
 <!-- npu="950" id8 -->
--   对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，通信域内的rank数不得超过64。使用默认算法配置时，单层一维Mesh（MESH_1D）组网最多支持16卡，单层纯CLOS组网最多支持64卡。通信规模和组网拓扑还须满足所选通信算法的要求。算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。
--   对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
--   对于Ascend 950PR&950DT系列产品，在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
+- 对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，通信域内的rank数不得超过64。使用默认算法配置时，单层一维Mesh（MESH_1D）组网最多支持16卡，单层纯CLOS组网最多支持64卡。通信规模和组网拓扑还须满足所选通信算法的要求。算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。
+- 对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
+- 对于Ascend 950PR&950DT系列产品，在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
 <!-- end id8 -->
 
 ## 调用示例
 
--   使用AlltoAllV接口等效实现4卡间的AlltoAll通信
+- 使用AlltoAllV接口等效实现4卡间的AlltoAll通信
 
     4张卡调用AlltoAllV接口。非多轮切分场景下，每张卡上的数据块和数据量一致，如下图中每张卡的A\\B\\C\\D数据块，数据量均为dataCount。
 
     **图1**  非切分场景下4卡AlltoAllV图示  
     ![](../../../../figures/alltoallv_4rank_no_split.png "非切分场景下4卡AlltoAllV图示")
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void alltoallv_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         constexpr uint32_t rankNum = 4U;
@@ -129,14 +129,14 @@ __aicore__ inline HcclHandle AlltoAllV(GM_ADDR sendBuf, void* sendCounts, void* 
     }
     ```
 
--   使用AlltoAllV接口实现4卡间不同数据量的数据收发
+- 使用AlltoAllV接口实现4卡间不同数据量的数据收发
 
     如下图所示，每个rank下的方格中数字表示发送或接收的数据个数，以rank1为例进行说明：rank1分别向rank0、rank1、rank2、rank3发送2、2、3、2个数据，并分别从rank0、rank1、rank2、rank3接收3、2、4、3个数据，对应的代码示例如下。
 
     **图2**  非切分场景下4卡不均匀收发  
     ![](../../../../figures/4rank_unequal_no_split.png "非切分场景下4卡不均匀收发")
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void alltoallv_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         constexpr uint32_t rankNum = 4U;

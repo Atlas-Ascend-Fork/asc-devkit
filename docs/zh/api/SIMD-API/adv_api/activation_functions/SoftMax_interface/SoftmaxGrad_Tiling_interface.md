@@ -6,28 +6,28 @@
 
 ## 函数原型
 
--   获取核函数（Kernel）接口计算所需最小/最大临时空间的接口
+- 获取核函数（Kernel）接口计算所需最小/最大临时空间的接口
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxGradMaxTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isFront, const bool isReuseSource)
     ```
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxGradMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isFront, const bool isReuseSource)
     ```
 
--   Tiling计算接口
-    -   AscendC::optiling命名空间下的计算接口
+- Tiling计算接口
+  - AscendC::optiling命名空间下的计算接口
 
-        ```
-        void SoftMaxGradTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxGradTiling, const bool isFront = false)
-        ```
+      ```cpp
+      void SoftMaxGradTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxGradTiling, const bool isFront = false)
+      ```
 
-    -   AscendC命名空间下的计算接口
+  - AscendC命名空间下的计算接口
 
-        ```
-        void SoftMaxGradTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxGradTiling, const bool isFront = false)
-        ```
+      ```cpp
+      void SoftMaxGradTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxGradTiling, const bool isFront = false)
+      ```
 
 ## 参数说明
 

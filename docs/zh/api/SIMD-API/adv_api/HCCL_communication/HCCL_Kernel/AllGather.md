@@ -31,7 +31,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <bool commit = false>
 __aicore__ inline HcclHandle AllGather(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_t sendCount, HcclDataType dataType, uint64_t strideCount, uint8_t repeat = 1)
 ```
@@ -64,30 +64,30 @@ __aicore__ inline HcclHandle AllGather(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 
 ## 约束说明
 
--   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
--   同一通信域内，参与同一轮AllGather的所有rank须使用相同的sendCount和dataType。
--   若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
+- 调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+- 同一通信域内，参与同一轮AllGather的所有rank须使用相同的sendCount和dataType。
+- 若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
 <!-- npu="910b" id7 -->
--   对于Atlas A2系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
+- 对于Atlas A2系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
 <!-- end id7 -->
 <!-- npu="A3" id8 -->
--   对于Atlas A3系列产品，一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
+- 对于Atlas A3系列产品，一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
 <!-- end id8 -->
 <!-- npu="950" id9 -->
--   对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
--   对于Ascend 950PR&950DT系列产品，在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
+- 对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
+- 对于Ascend 950PR&950DT系列产品，在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
 <!-- end id9 -->
 
 ## 调用示例
 
--   非多轮切分场景
+- 非多轮切分场景
 
     如下图所示，4张卡上均有sendCount=300个float16数据，每张卡从xGM内存中获取到本卡数据，gather处理各卡的数据后，将结果输出到各卡的yGM。
 
     **图2**  非多轮切分场景下4卡AllGather通信  
     ![非多轮切分场景下4卡AllGather通信](../../../../figures/allgather_4rank_no_multisplit.png)
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void all_gather_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         auto sendBuf = xGM;                                 // xGM为AllGather的输入GM地址
@@ -115,7 +115,7 @@ __aicore__ inline HcclHandle AllGather(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
     }
     ```
 
--   多轮切分场景
+- 多轮切分场景
 
     开启多轮切分，等效处理上述非多轮切分示例的通信。如下图所示，每张卡的300个float16数据，被切分为2个首块数据，1个尾块数据。每个首块的数据量tileLen为128个float16数据，尾块的数据量tailLen为44个float16数据。在算子内部实现时，需要对切分后的数据分3轮进行AllGather通信任务，将等效上述非多轮切分的通信结果。
 
@@ -127,7 +127,7 @@ __aicore__ inline HcclHandle AllGather(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
     **图4**  第一轮4卡AllGather示意图  
     ![第一轮4卡AllGather示意图](../../../../figures/first_round_4rank_allgather.png)
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void all_gather_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         constexpr uint32_t tileNum = 2U;                    // 首块数量

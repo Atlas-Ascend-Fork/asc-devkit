@@ -43,14 +43,14 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2FreeCcArgs(void* ccAr
 
 ## 返回值说明
 
--   0表示释放成功。
--   非0表示释放失败，例如参数为空指针。
+- 0表示释放成功。
+- 非0表示释放失败，例如参数为空指针。
 
 ## 约束说明
 
--   本接口仅释放ccArgs，不释放[Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md)返回的ccResCtx。
--   ccResCtx由通信域生命周期管理，不需要用户单独释放。
--   不支持重复释放同一个ccArgs。
+- 本接口仅释放ccArgs，不释放[Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md)返回的ccResCtx。
+- ccResCtx由通信域生命周期管理，不需要用户单独释放。
+- 不支持重复释放同一个ccArgs。
 
 ## 调用示例
 

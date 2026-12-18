@@ -43,16 +43,16 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2GetCcArgs(void** ccAr
 
 ## 返回值说明
 
--   0表示创建成功。
--   非0表示创建失败，例如参数为空指针或内存分配失败。
+- 0表示创建成功。
+- 非0表示创建失败，例如参数为空指针或内存分配失败。
 
 ## 约束说明
 
--   本接口同时适用于AI CPU路径和CCU路径。
--   创建后的默认通信引擎为AICPU_TS，默认输入输出数据类型为HCCL_DATA_TYPE_FP16，默认Reduce操作类型为HCCL_REDUCE_SUM，默认算法名为空。
--   使用CCU路径时，必须调用[Mc2SetCcCommEngine](Mc2SetCcCommEngine.md)设置CCU通信引擎。
--   ccArgs创建后必须调用[Mc2FreeCcArgs](Mc2FreeCcArgs.md)释放。
--   不支持重复释放同一个ccArgs。
+- 本接口同时适用于AI CPU路径和CCU路径。
+- 创建后的默认通信引擎为AICPU_TS，默认输入输出数据类型为HCCL_DATA_TYPE_FP16，默认Reduce操作类型为HCCL_REDUCE_SUM，默认算法名为空。
+- 使用CCU路径时，必须调用[Mc2SetCcCommEngine](Mc2SetCcCommEngine.md)设置CCU通信引擎。
+- ccArgs创建后必须调用[Mc2FreeCcArgs](Mc2FreeCcArgs.md)释放。
+- 不支持重复释放同一个ccArgs。
 
 ## 调用示例
 

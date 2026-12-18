@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline int32_t Query(HcclHandle handleId)
 ```
 
@@ -43,18 +43,18 @@ __aicore__ inline int32_t Query(HcclHandle handleId)
 
 ## 返回值说明
 
--   返回handleId对应的通信任务已执行的次数，最大值为repeat。
--   当执行异常时，返回-1。
+- 返回handleId对应的通信任务已执行的次数，最大值为repeat。
+- 当执行异常时，返回-1。
 
 ## 约束说明
 
--   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
--   入参handleId只能使用Prepare原语对应接口的返回值。
--   本接口在AIC核或者AIV核上调用必须与对应的Prepare接口的调用核保持一致。
+- 调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+- 入参handleId只能使用Prepare原语对应接口的返回值。
+- 本接口在AIC核或者AIV核上调用必须与对应的Prepare接口的调用核保持一致。
 
 ## 调用示例
 
-```
+```cpp
 REGISTER_TILING_DEFAULT(ReduceScatterCustomTilingData); // ReduceScatterCustomTilingData为对应算子头文件定义的结构体
 GET_TILING_DATA_WITH_STRUCT(ReduceScatterCustomTilingData, tilingData, tilingGM);
 Hccl hccl;

@@ -1,51 +1,51 @@
 # HCCL核函数（Kernel）侧接口
 
--   **[HCCL使用说明](HCCL_usage.md)**
+- **[HCCL使用说明](HCCL_usage.md)**
 
--   **[HCCL模板参数](HCCL_template_params.md)**
+- **[HCCL模板参数](HCCL_template_params.md)**
 
--   **[InitV2](InitV2.md)**
+- **[InitV2](InitV2.md)**
 
--   **[SetCcTilingV2](SetCcTilingV2.md)**
+- **[SetCcTilingV2](SetCcTilingV2.md)**
 
--   **[AllReduce](AllReduce.md)**
+- **[AllReduce](AllReduce.md)**
 
--   **[AllGather](AllGather.md)**
+- **[AllGather](AllGather.md)**
 
--   **[ReduceScatter](ReduceScatter.md)**
+- **[ReduceScatter](ReduceScatter.md)**
 
--   **[AlltoAll](AlltoAll.md)**
+- **[AlltoAll](AlltoAll.md)**
 
--   **[AlltoAllV](AlltoAllV.md)**
+- **[AlltoAllV](AlltoAllV.md)**
 
--   **[AlltoAllvWrite](AlltoAllvWrite.md)**
+- **[AlltoAllvWrite](AlltoAllvWrite.md)**
 
--   **[BatchWrite](BatchWrite.md)**
+- **[BatchWrite](BatchWrite.md)**
 
--   **[Commit](Commit.md)**
+- **[Commit](Commit.md)**
 
--   **[Wait](Wait.md)**
+- **[Wait](Wait.md)**
 
--   **[Iterate](Iterate.md)**
+- **[Iterate](Iterate.md)**
 
--   **[Query](Query.md)**
+- **[Query](Query.md)**
 
--   **[InterHcclGroupSync](InterHcclGroupSync.md)**
+- **[InterHcclGroupSync](InterHcclGroupSync.md)**
 
--   **[Finalize](Finalize.md)**
+- **[Finalize](Finalize.md)**
 
--   **[GetWindowsInAddr](GetWindowsInAddr.md)**
+- **[GetWindowsInAddr](GetWindowsInAddr.md)**
 
--   **[GetWindowsOutAddr](GetWindowsOutAddr.md)**
+- **[GetWindowsOutAddr](GetWindowsOutAddr.md)**
 
--   **[GetRankId](GetRankId.md)**
+- **[GetRankId](GetRankId.md)**
 
--   **[GetRankDim](GetRankDim.md)**
+- **[GetRankDim](GetRankDim.md)**
 
--   **[QueueBarrier](QueueBarrier.md)**
+- **[QueueBarrier](QueueBarrier.md)**
 
--   **[GetQueueNum](GetQueueNum.md)**
+- **[GetQueueNum](GetQueueNum.md)**
 
--   **[Init（废弃）](Init_deprecated.md)**
+- **[Init（废弃）](Init_deprecated.md)**
 
--   **[SetCcTiling（废弃）](SetCcTiling_deprecated.md)**
+- **[SetCcTiling（废弃）](SetCcTiling_deprecated.md)**

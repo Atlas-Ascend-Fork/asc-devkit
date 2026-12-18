@@ -1,5 +1,5 @@
 # ReGlu接口
 
--   **[ReGlu](ReGlu.md)**
+- **[ReGlu](ReGlu.md)**
 
--   **[GetReGluMaxMinTmpSize](GetReGluMaxMinTmpSize.md)**
+- **[GetReGluMaxMinTmpSize](GetReGluMaxMinTmpSize.md)**

@@ -31,7 +31,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <bool commit = false>
 __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_t count, HcclDataType dataType, HcclReduceOp op, uint8_t repeat = 1)
 ```
@@ -62,8 +62,8 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 <!-- npu="950" id10 -->
 - 对于Ascend 950PR&950DT系列产品：
 
-    - 通信服务端为AI CPU时，支持int8_t、int16_t、half、bfloat16_t、int32_t、float、int64_t、uint64_t、double。
-    - 通信服务端为CCU时，支持int16_t、half、bfloat16_t、int32_t、float；int8_t的使用须满足[op说明](#op说明)中的操作类型和算法约束。
+  - 通信服务端为AI CPU时，支持int8_t、int16_t、half、bfloat16_t、int32_t、float、int64_t、uint64_t、double。
+  - 通信服务端为CCU时，支持int16_t、half、bfloat16_t、int32_t、float；int8_t的使用须满足[op说明](#op说明)中的操作类型和算法约束。
 <!-- end id10 -->
 
 <!-- npu="A3" id11 -->
@@ -79,8 +79,8 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 <!-- npu="950" id13 -->
 - 对于Ascend 950PR&950DT系列产品：
 
-    - AI CPU服务端：支持sum、prod、max、min操作，其中prod操作不支持int16_t、bfloat16_t数据类型。
-    - CCU服务端：仅支持sum、max、min操作。其中int8_t仅适用于max、min操作，是否支持取决于所选通信算法，可通过[asccomm_api_bench](https://gitcode.com/cann/asc-comm/tree/master/tools/asccomm_api_bench)工具查询当前环境支持的算法，具体用法请参见[使用说明](https://gitcode.com/cann/asc-comm/blob/master/tools/asccomm_api_bench/docs/zh/usage.md)。
+  - AI CPU服务端：支持sum、prod、max、min操作，其中prod操作不支持int16_t、bfloat16_t数据类型。
+  - CCU服务端：仅支持sum、max、min操作。其中int8_t仅适用于max、min操作，是否支持取决于所选通信算法，可通过[asccomm_api_bench](https://gitcode.com/cann/asc-comm/tree/master/tools/asccomm_api_bench)工具查询当前环境支持的算法，具体用法请参见[使用说明](https://gitcode.com/cann/asc-comm/blob/master/tools/asccomm_api_bench/docs/zh/usage.md)。
 <!-- end id13 -->
 
 <!-- npu="A3" id14 -->
@@ -101,23 +101,23 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 
 ## 约束说明
 
--   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
--   同一通信域内，参与同一轮AllReduce的所有rank须使用相同的count、dataType和op。
--   若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
+- 调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+- 同一通信域内，参与同一轮AllReduce的所有rank须使用相同的count、dataType和op。
+- 若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
 <!-- npu="910b" id7 -->
--   对于Atlas A2系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
+- 对于Atlas A2系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
 <!-- end id7 -->
 <!-- npu="A3" id8 -->
--   对于Atlas A3系列产品，一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
+- 对于Atlas A3系列产品，一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
 <!-- end id8 -->
 <!-- npu="950" id9 -->
--   对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
--   对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，通信规模和组网拓扑须满足所选通信算法及通信资源的要求，算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。每个rank单轮参与AllReduce的数据量不得超过256MiB（268435456字节）。
+- 对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
+- 对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，通信规模和组网拓扑须满足所选通信算法及通信资源的要求，算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。每个rank单轮参与AllReduce的数据量不得超过256MiB（268435456字节）。
 <!-- end id9 -->
 
 ## 调用示例
 
--   非多轮切分场景
+- 非多轮切分场景
 
     如下图所示，4张卡上均有count=300个float16数据，每张卡从xGM内存中获取到本卡数据，各卡的数据进行reduce sum计算后，将结果输出到各卡的yGM。
 
@@ -125,7 +125,7 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 
     ![](../../../../figures/250902140829537_gai.png)
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void all_reduce_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         auto sendBuf = xGM;       // xGM为AllReduce的输入GM地址
@@ -153,7 +153,7 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
     }
     ```
 
--   多轮切分场景
+- 多轮切分场景
 
     开启多轮切分，等效处理上述非多轮切分示例的通信。如下图所示，每张卡的300个float16数据，被切分为2个首块数据，1个尾块数据。每个首块的数据量tileLen为128个float16数据，尾块的数据量tailLen为44个float16数据。在算子内部实现时，需要对切分后的数据分3轮进行AllReduce通信任务，将等效上述非多轮切分的通信结果。
 
@@ -165,7 +165,7 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
     **图4**  4卡AllReduce示意图  
     ![4卡AllReduce示意图](../../../../figures/allreduce_4rank_diagram.png)
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void all_reduce_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         constexpr uint32_t tileNum = 2U;   // 首块数量

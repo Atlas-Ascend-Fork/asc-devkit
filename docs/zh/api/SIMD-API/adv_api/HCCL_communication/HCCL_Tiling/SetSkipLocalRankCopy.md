@@ -6,7 +6,7 @@
 
 ## 函数原型
 
-```
+```cpp
 uint32_t SetSkipLocalRankCopy(uint8_t skipLocalRankCopy)
 ```
 
@@ -20,8 +20,8 @@ uint32_t SetSkipLocalRankCopy(uint8_t skipLocalRankCopy)
 
 ## 返回值说明
 
--   0表示设置成功。
--   非0表示设置失败。
+- 0表示设置成功。
+- 非0表示设置失败。
 
 ## 约束说明
 

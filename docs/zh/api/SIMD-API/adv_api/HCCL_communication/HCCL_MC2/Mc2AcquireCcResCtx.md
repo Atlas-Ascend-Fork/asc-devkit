@@ -48,15 +48,15 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2AcquireCcResCtx(
 
 ## 返回值说明
 
--   0表示通信资源申请成功。
--   非0表示通信资源申请失败，例如参数非法、通信任务类型不支持、算法不支持或资源不足。
+- 0表示通信资源申请成功。
+- 非0表示通信资源申请失败，例如参数非法、通信任务类型不支持、算法不支持或资源不足。
 
 ## 约束说明
 
--   AI CPU路径和CCU路径均要求通信域内rank数大于1。
--   ccResCtx由通信域生命周期管理，用户不需要单独释放。
--   AI CPU路径使用AICPU_TS；CCU路径使用CCU_MS或CCU_SCHED。
--   返回的ccResCtx需要同时传给[Mc2CcKernelLaunch](Mc2CcKernelLaunch.md)和AI Core侧[InitV2](../HCCL_Kernel/InitV2.md)接口。
+- AI CPU路径和CCU路径均要求通信域内rank数大于1。
+- ccResCtx由通信域生命周期管理，用户不需要单独释放。
+- AI CPU路径使用AICPU_TS；CCU路径使用CCU_MS或CCU_SCHED。
+- 返回的ccResCtx需要同时传给[Mc2CcKernelLaunch](Mc2CcKernelLaunch.md)和AI Core侧[InitV2](../HCCL_Kernel/InitV2.md)接口。
 
 ## 调用示例
 

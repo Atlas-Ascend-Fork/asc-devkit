@@ -35,7 +35,7 @@
 
 为方便理解，通过Python脚本实现的方式，表达其计算公式如下，其中res是输入也是输出，max\\from\\to\\res\_shape都为输入。
 
-```
+```python
 def adjust_softmax_res(res, max, from, to, res_shape):
     for i in range(res_shape[0]):
         if max[i] == from:
@@ -46,7 +46,7 @@ def adjust_softmax_res(res, max, from, to, res_shape):
 
 ## 函数原型
 
-```
+```cpp
 template <typename T1, typename T2, bool isDataFormatNZ = false, uint8_t stepSizeMode = 0>
 __aicore__ inline bool AdjustSoftMaxRes(const LocalTensor<T1>& softMaxRes, const LocalTensor<T2>& maxTensor, const uint32_t from, const T1 to, const SoftMaxShapeInfo& softmaxShapeInfo)
 ```
@@ -72,7 +72,7 @@ __aicore__ inline bool AdjustSoftMaxRes(const LocalTensor<T1>& softMaxRes, const
 | to | 输入 | 源操作数，类型和softMaxRes的数据类型保持一致。<br><br>需要往softMaxRes中填充的值。 |
 | softmaxShapeInfo | 输入 | softMaxRes的shape信息，具体定义如下方代码所示，其中参数的含义为：<br>srcM：非尾轴长度的乘积。<br>srcK：尾轴长度，必须32Byte对齐。<br>oriSrcM：原始非尾轴长度的乘积。<br>oriSrcK：原始尾轴长度。<br><br>需要注意，目前仅支持ND输入。 |
 
-```
+```cpp
 struct SoftMaxShapeInfo {
     uint32_t srcM;
     uint32_t srcK;
@@ -87,16 +87,16 @@ bool类型，当返回true时，表示maxTensor中存在需要判断的值，若
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 <!-- npu="A3,910b,310p" id9 -->
--   当参数softmaxShapeInfo中srcM != oriSrcM或者srcK != oriSrcK时，开发者需要对GM上的原始输入\(oriSrcM, oriSrcK\)在M或K方向补齐数据到\(srcM, srcK\)，补齐的数据会参与部分运算，在输入输出复用的场景下，API的计算结果会覆盖srcTensor中补齐的原始数据，在输入输出不复用的场景下，API的计算结果会覆盖dstTensor中对应srcTensor补齐位置的数据。
+- 当参数softmaxShapeInfo中srcM != oriSrcM或者srcK != oriSrcK时，开发者需要对GM上的原始输入\(oriSrcM, oriSrcK\)在M或K方向补齐数据到\(srcM, srcK\)，补齐的数据会参与部分运算，在输入输出复用的场景下，API的计算结果会覆盖srcTensor中补齐的原始数据，在输入输出不复用的场景下，API的计算结果会覆盖dstTensor中对应srcTensor补齐位置的数据。
 <!-- end id9 -->
 
 ## 调用示例
 
 本样例中需要对SoftMax计算结果做后处理，判断maxTensor中是否存在0xFF7FFFFF，如果存在刷新对应结果为0。本样例中实现的是固定shape为输入x\[32, 8\]，输出y\[32, 32\]的AdjustSoftMaxResCustom算子。输入softMaxRes的shape大小为\[32, 8\]，maxTensor的shape大小为\[32,8\]，数据类型均为float。
 
-```
+```cpp
 // srcLocal：softmax计算结果
 AscendC::SoftMax(srcLocal, ...)
 // maxLocal：softmax中间结果，reducemax的结果
@@ -110,7 +110,7 @@ AscendC::AdjustSoftMaxRes<float, float>(srcLocal, maxLocal, FROM, TO, srcShape);
 
 结果示例如下：
 
-```
+```text
 输入数据(srcLocal)：
 [ 0.0005766128 0.001567396 0.004260624 0.011581578 0.031481992 0.08557693 0.23262219 0.63233274
   0.0005766128 0.001567396 0.004260624 0.011581578 0.031481992 0.08557693 0.23262219 0.63233274

@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void InterHcclGroupSync(int8_t srcGroupID, HcclHandle srcHandleID)
 ```
 
@@ -46,15 +46,15 @@ __aicore__ inline void InterHcclGroupSync(int8_t srcGroupID, HcclHandle srcHandl
 
 ## 约束说明
 
--   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
--   本接口在AIC核或者AIV核上调用必须与对应的Prepare接口的调用核保持一致。
--   一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
+- 调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+- 本接口在AIC核或者AIV核上调用必须与对应的Prepare接口的调用核保持一致。
+- 一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
 
 ## 调用示例
 
 本示例构造一个通信融合算子，该算子有1个输入xGM，2个输出alltoallGM和allgatherGM，另有tilingGM传入tiling数据。算子内有2个通信域，首先通信域0对输入进行AlltoAll通信，将结果输出至alltoallGM。当结果数据输出到alltoallGM完成后，通信域1将该结果alltoallGM作为AllGather通信的输入，并将通信结果输出至allgatherGM。
 
-```
+```cpp
 extern "C" __global__ __aicore__ void alltoall_allgather_custom(GM_ADDR xGM, GM_ADDR alltoallGM, GM_ADDR allgatherGM, GM_ADDR tilingGM)
 {
     REGISTER_TILING_DEFAULT(

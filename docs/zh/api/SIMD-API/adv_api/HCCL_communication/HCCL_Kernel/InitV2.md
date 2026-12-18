@@ -29,7 +29,7 @@ HCCL客户端初始化接口。该接口默认在所有核上工作，用户也�
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void InitV2(GM_ADDR context, const void* initTiling)
 ```
 
@@ -48,16 +48,16 @@ __aicore__ inline void InitV2(GM_ADDR context, const void* initTiling)
 
 ## 约束说明
 
--   本接口必须与[SetCcTilingV2](SetCcTilingV2.md)接口配合使用。
--   调用本接口时，必须使用标准C++语法定义TilingData结构体的开发方式。
--   调用本接口传入的initTiling参数，不能使用Global Memory地址，建议通过[GET\_TILING\_DATA\_WITH\_STRUCT](../../../basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA_WITH_STRUCT.md)接口获取TilingData的栈地址。
--   本接口不支持使用相同的context初始化多个HCCL对象。
+- 本接口必须与[SetCcTilingV2](SetCcTilingV2.md)接口配合使用。
+- 调用本接口时，必须使用标准C++语法定义TilingData结构体的开发方式。
+- 调用本接口传入的initTiling参数，不能使用Global Memory地址，建议通过[GET\_TILING\_DATA\_WITH\_STRUCT](../../../basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA_WITH_STRUCT.md)接口获取TilingData的栈地址。
+- 本接口不支持使用相同的context初始化多个HCCL对象。
 
 ## 调用示例
 
 用户自定义TilingData结构体：
 
-```
+```cpp
 class UserCustomTilingData {
     AscendC::tiling::Mc2InitTiling initTiling;
     AscendC::tiling::Mc2CcTiling tiling;
@@ -67,7 +67,7 @@ class UserCustomTilingData {
 
 在所有核上创建HCCL对象，并调用InitV2接口初始化：
 
-```
+```cpp
 extern "C" __global__ __aicore__ void userKernel(GM_ADDR aGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
 {
     REGISTER_TILING_DEFAULT(UserCustomTilingData);

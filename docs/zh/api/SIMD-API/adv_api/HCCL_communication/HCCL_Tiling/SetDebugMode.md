@@ -6,7 +6,7 @@
 
 ## 函数原型
 
-```
+```cpp
 uint32_t SetDebugMode(uint8_t debugMode)
 ```
 
@@ -20,8 +20,8 @@ uint32_t SetDebugMode(uint8_t debugMode)
 
 ## 返回值说明
 
--   0表示设置成功。
--   非0表示设置失败。
+- 0表示设置成功。
+- 非0表示设置失败。
 
 ## 约束说明
 
@@ -31,7 +31,7 @@ uint32_t SetDebugMode(uint8_t debugMode)
 
 ## 调用示例
 
-```
+```cpp
 const char* groupName = "testGroup";
 uint32_t opType = HCCL_CMD_REDUCE_SCATTER;
 std::string algConfig = "ReduceScatter=level0:doublering";

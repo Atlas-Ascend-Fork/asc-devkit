@@ -1,9 +1,9 @@
 # Gelu接口
 
--   **[Gelu](Gelu.md)**
+- **[Gelu](Gelu.md)**
 
--   **[FasterGelu](FasterGelu.md)**
+- **[FasterGelu](FasterGelu.md)**
 
--   **[FasterGeluV2](FasterGeluV2.md)**
+- **[FasterGeluV2](FasterGeluV2.md)**
 
--   **[GetGeluMaxMinTmpSize](GetGeluMaxMinTmpSize.md)**
+- **[GetGeluMaxMinTmpSize](GetGeluMaxMinTmpSize.md)**

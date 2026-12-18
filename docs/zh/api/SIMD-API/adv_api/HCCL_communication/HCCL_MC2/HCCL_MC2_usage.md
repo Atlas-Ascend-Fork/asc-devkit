@@ -16,24 +16,24 @@ HCCL MC2接口由Host侧参数配置、资源上下文申请和通信服务端�
 
 典型流程如下：
 
-1.  调用[Mc2GetCcArgs](Mc2GetCcArgs.md)创建通信参数对象。
+1. 调用[Mc2GetCcArgs](Mc2GetCcArgs.md)创建通信参数对象。
 
-2.  调用配置接口填充通信参数。
+2. 调用配置接口填充通信参数。
 
-    -   [Mc2SetCcCommEngine](Mc2SetCcCommEngine.md)：设置通信引擎。
-    -   [Mc2SetCcSrcDataType](Mc2SetCcSrcDataType.md)：设置输入数据类型。
-    -   [Mc2SetCcDstDataType](Mc2SetCcDstDataType.md)：设置输出数据类型。
-    -   [Mc2SetCcReduceType](Mc2SetCcReduceType.md)：设置Reduce操作类型，仅AllReduce、ReduceScatter等归约类任务需要配置。
-    -   [Mc2SetCcAlgConfig](Mc2SetCcAlgConfig.md)：设置通信算法。
-    -   [Mc2SetCcDataLenRange](Mc2SetCcDataLenRange.md)：设置单卡数据长度窗口，单位字节，可选配置，仅影响[Mc2GetSupportAlgList](Mc2GetSupportAlgList.md)的查询结果。
+   - [Mc2SetCcCommEngine](Mc2SetCcCommEngine.md)：设置通信引擎。
+   - [Mc2SetCcSrcDataType](Mc2SetCcSrcDataType.md)：设置输入数据类型。
+   - [Mc2SetCcDstDataType](Mc2SetCcDstDataType.md)：设置输出数据类型。
+   - [Mc2SetCcReduceType](Mc2SetCcReduceType.md)：设置Reduce操作类型，仅AllReduce、ReduceScatter等归约类任务需要配置。
+   - [Mc2SetCcAlgConfig](Mc2SetCcAlgConfig.md)：设置通信算法。
+   - [Mc2SetCcDataLenRange](Mc2SetCcDataLenRange.md)：设置单卡数据长度窗口，单位字节，可选配置，仅影响[Mc2GetSupportAlgList](Mc2GetSupportAlgList.md)的查询结果。
 
-3.  调用[Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md)申请通信资源上下文，获得设备侧资源上下文地址和大小。
+3. 调用[Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md)申请通信资源上下文，获得设备侧资源上下文地址和大小。
 
-4.  调用[Mc2CcKernelLaunch](Mc2CcKernelLaunch.md)启动通信服务端。AI CPU路径传入独立于AI Core任务的AI CPU任务流；CCU路径可传入nullptr。
+4. 调用[Mc2CcKernelLaunch](Mc2CcKernelLaunch.md)启动通信服务端。AI CPU路径传入独立于AI Core任务的AI CPU任务流；CCU路径可传入nullptr。
 
-5.  在AI Core核函数中，将步骤3返回的资源上下文传入[InitV2](../HCCL_Kernel/InitV2.md)，再调用AllGather、AllReduce、AlltoAll等HCCL高阶API下发客户端通信任务。
+5. 在AI Core核函数中，将步骤3返回的资源上下文传入[InitV2](../HCCL_Kernel/InitV2.md)，再调用AllGather、AllReduce、AlltoAll等HCCL高阶API下发客户端通信任务。
 
-6.  参数对象不再使用后，调用[Mc2FreeCcArgs](Mc2FreeCcArgs.md)释放。
+6. 参数对象不再使用后，调用[Mc2FreeCcArgs](Mc2FreeCcArgs.md)释放。
 
 上述流程中的第3步与第5步必须使用同一个资源上下文。ccResCtx是[Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md)返回的设备侧通信资源上下文地址，包含通信算法和通信资源相关信息；该资源由通信域生命周期管理，用户不需要调用单独的接口释放。
 

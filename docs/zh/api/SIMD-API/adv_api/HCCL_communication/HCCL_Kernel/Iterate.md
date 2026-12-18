@@ -34,7 +34,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline int32_t Iterate(HcclHandle handleId, uint16_t* seqSlices, uint16_t seqSliceLen)
 ```
@@ -57,21 +57,21 @@ __aicore__ inline int32_t Iterate(HcclHandle handleId, uint16_t* seqSlices, uint
 
 ## 返回值说明
 
--   当通信任务未结束时：
-    -   在先计算后通信场景，返回值为当前通信步骤需要的输入数据块数量，与参数seqSliceLen数值相同。
-    -   在先通信后计算场景，返回值为当前通信步骤产生的输出数据块数量，与参数seqSliceLen数值相同。
+- 当通信任务未结束时：
+  - 在先计算后通信场景，返回值为当前通信步骤需要的输入数据块数量，与参数seqSliceLen数值相同。
+  - 在先通信后计算场景，返回值为当前通信步骤产生的输出数据块数量，与参数seqSliceLen数值相同。
 
--   当通信任务结束后，返回值为0。
+- 当通信任务结束后，返回值为0。
 
 ## 约束说明
 
--   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
--   入参handleId只能使用Prepare原语对应接口的返回值。
--   本接口当前支持的通信算法为"AlltoAll=level0:fullmesh;level1:pairwise"。
+- 调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+- 入参handleId只能使用Prepare原语对应接口的返回值。
+- 本接口当前支持的通信算法为"AlltoAll=level0:fullmesh;level1:pairwise"。
 
 ## 调用示例
 
-```
+```cpp
 extern "C" __global__ __aicore__ void alltoallv_custom(
     GM_ADDR sendBuf, GM_ADDR recvBuf, GM_ADDR workspaceGM, GM_ADDR tilingGM)
 {

@@ -6,7 +6,7 @@
 
 ## 函数原型
 
-```
+```cpp
 extern HcclResult __attribute__((visibility("default"))) CheckOpResSufficient(
     HcclComm comm, void* stream, void* mc2Tiling)
 ```
@@ -38,12 +38,12 @@ extern HcclResult __attribute__((visibility("default"))) CheckOpResSufficient(
 
 ## 约束说明
 
--   仅支持CCU通信引擎。
--   仅支持rank数量大于1的场景。
+- 仅支持CCU通信引擎。
+- 仅支持rank数量大于1的场景。
 
 ## 调用示例
 
-```
+```cpp
 #include "adv_api/hccl/hccl_mc2.h"
 
 extern "C" void NnopbaseGetTilingData(void *executor, void **tilingData, uint64_t *dataLen);

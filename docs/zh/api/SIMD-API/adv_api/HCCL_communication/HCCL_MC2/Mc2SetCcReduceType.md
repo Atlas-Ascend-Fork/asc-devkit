@@ -44,13 +44,13 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2SetCcReduceType(void*
 
 ## 返回值说明
 
--   0表示设置成功。
--   非0表示设置失败，例如参数为空指针或Reduce操作类型不支持。
+- 0表示设置成功。
+- 非0表示设置失败，例如参数为空指针或Reduce操作类型不支持。
 
 ## 约束说明
 
--   仅归约类通信任务需要配置本接口。
--   未调用本接口时，默认Reduce操作类型为HCCL_REDUCE_SUM。
+- 仅归约类通信任务需要配置本接口。
+- 未调用本接口时，默认Reduce操作类型为HCCL_REDUCE_SUM。
 
 ## 调用示例
 

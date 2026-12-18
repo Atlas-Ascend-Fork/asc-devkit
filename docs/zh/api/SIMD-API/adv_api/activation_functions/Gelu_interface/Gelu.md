@@ -39,16 +39,16 @@
 
 ## 函数原型
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <typename T, bool highPrecision = false, bool highPerformance = false>
     __aicore__ inline void Gelu(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const uint32_t dataSize)
     ```
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T, bool highPrecision = false, bool highPerformance = false>
     __aicore__ inline void Gelu(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t dataSize)
     ```
@@ -78,20 +78,20 @@
 
 ## 约束说明
 
--   源操作数和目的操作数的Tensor空间可以复用。
--   不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
--   仅支持输入shape为ND格式。
+- 源操作数和目的操作数的Tensor空间可以复用。
+- 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- 仅支持输入shape为ND格式。
 
 <!-- npu="950" id10 -->
--   针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
-    -   配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
-    -   配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
+- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+  - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
+  - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
 <!-- end id10 -->
 
 ## 调用示例
 
-```
+```cpp
 // dstLocal: 存放Gelu计算结果的Tensor
 // srcLocal: 存放Gelu的输入Tensor
 // sharedTmpBuffer: 存放Gelu计算过程中临时缓存的Tensor
@@ -105,7 +105,7 @@ AscendC::Gelu<srcType, false>(dstLocal, srcLocal, sharedTmpBuffer, 32);
 
 结果示例如下：
 
-```
+```text
 输入数据(srcLocal):
 [-2.56   -2.395  -2.23   -2.066  -1.9    -1.735  -1.571  -1.406
  -1.241  -1.076  -0.9116 -0.7466 -0.582  -0.417  -0.2522 -0.0874

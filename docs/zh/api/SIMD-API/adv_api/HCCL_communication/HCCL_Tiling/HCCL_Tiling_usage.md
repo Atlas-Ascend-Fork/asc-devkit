@@ -8,9 +8,9 @@ Ascend C提供一组HCCL Tiling API，方便用户获取HCCL核函数（Kernel�
 
 HCCL Tiling API获取Tiling参数的流程如下：
 
-1.  创建一个[Mc2CcTilingConfig](HCCL_Tiling_constructor.md)类对象。
+1. 创建一个[Mc2CcTilingConfig](HCCL_Tiling_constructor.md)类对象。
 
-    ```
+    ```cpp
     const char* groupName = "testGroup";
     uint32_t opType = HCCL_CMD_REDUCE_SCATTER;
     std::string algConfig = "ReduceScatter=level0:doublering";
@@ -18,9 +18,9 @@ HCCL Tiling API获取Tiling参数的流程如下：
     AscendC::Mc2CcTilingConfig mc2CcTilingConfig(groupName, opType, algConfig, reduceType);
     ```
 
-2.  通过配置接口设置通信信息（可选）。
+2. 通过配置接口设置通信信息（可选）。
 
-    ```
+    ```cpp
     mc2CcTilingConfig.SetSkipLocalRankCopy(0);
     mc2CcTilingConfig.SetSkipBufferWindowCopy(1);
     ```
@@ -40,9 +40,9 @@ HCCL Tiling API获取Tiling参数的流程如下：
     | [SetSkipBufferWindowCopy](SetSkipBufferWindowCopy.md) | 设置通信算法获取输入数据的位置。 |
     | [SetDebugMode](SetDebugMode.md) | 设置调测模式。 |
 
-3.  调用[GetTiling](GetTiling.md)接口，获取Tiling信息。
+3. 调用[GetTiling](GetTiling.md)接口，获取Tiling信息。
 
-    ```
+    ```cpp
     mc2CcTilingConfig.GetTiling(tiling->mc2InitTiling); // tiling为算子组装的TilingData结构体
     mc2CcTilingConfig.GetTiling(tiling->reduceScatterTiling);
     ```

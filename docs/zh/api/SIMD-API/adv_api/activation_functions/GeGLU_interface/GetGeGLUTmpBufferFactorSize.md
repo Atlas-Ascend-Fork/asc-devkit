@@ -18,7 +18,7 @@
 
 ## 函数原型
 
-```
+```cpp
 void GetGeGLUTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -42,7 +42,7 @@ void GetGeGLUTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeC
 
 ## 调用示例
 
-```
+```cpp
 uint32_t typeSize = sizeof(half);
 uint32_t maxLiveNodeCount = 0;
 uint32_t extraBuf = 0;

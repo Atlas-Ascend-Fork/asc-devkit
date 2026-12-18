@@ -40,7 +40,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <bool commit = false>
 __aicore__ inline HcclHandle BatchWrite(GM_ADDR batchWriteInfo, uint32_t itemNum, uint16_t queueID = 0U)
 ```
@@ -62,7 +62,7 @@ __aicore__ inline HcclHandle BatchWrite(GM_ADDR batchWriteInfo, uint32_t itemNum
 | queueID | 输入 | 指定当前通信所在的队列ID，默认值为0。<!-- npu="910b" id12 --><br><br>Atlas A2系列产品，该参数仅支持取值为0。<!-- end id12 --> |
 
 <!-- npu="A3" id14 -->
-```
+```cpp
 // Atlas A3系列产品
 struct BatchWriteItem {
     uint64_t type;
@@ -78,7 +78,7 @@ struct BatchWriteItem {
 <!-- end id14 -->
 
 <!-- npu="910b" id15 -->
-```
+```cpp
 // Atlas A2系列产品
 struct BatchWriteItem {
     uint64_t localBuf;
@@ -96,23 +96,23 @@ struct BatchWriteItem {
 
 ## 约束说明
 
--   调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
--   若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
--   一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
+- 调用本接口前确保已调用过[InitV2](InitV2.md)和[SetCcTilingV2](SetCcTilingV2.md)接口。
+- 若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)未指定下发通信任务的核，该接口只能在AIC核或者AIV核两者之一上调用。若HCCL对象的[config模板参数](HCCL_template_params.md#hccl-template-params)中指定了下发通信任务的核，则该接口可以在AIC核和AIV核上同时调用，接口内部会根据指定的核的类型，只在AIC核、AIV核二者之一下发该通信任务。
+- 一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
 <!-- npu="910b" id13 -->
--   对于Atlas A2系列产品，当前接口仅支持不同AI Server间的通信，同时通信任务信息中指定的目的卡号不能是本卡号。
+- 对于Atlas A2系列产品，当前接口仅支持不同AI Server间的通信，同时通信任务信息中指定的目的卡号不能是本卡号。
 <!-- end id13 -->
--   batchWriteInfo指向的描述符区域不能与本次通信的源数据、目的数据区域重叠，否则写入描述符字段时会覆盖待发送的数据。建议将描述符存放在独立预留的区域（例如workspace）中，并保证描述符区域按64字节对齐。
--   通信任务信息写入batchWriteInfo后，必须通过调用[DataCacheCleanAndInvalid](../../../basic_api/cache_control/DataCacheCleanAndInvalid.md)接口，保证预期的数据成功刷新到Global Memory上。SINGLE_CACHE_LINE模式每次只刷新传入地址所在的Cache Line，不会随itemNum自动扩展，需逐条刷新以覆盖所有描述符。
+- batchWriteInfo指向的描述符区域不能与本次通信的源数据、目的数据区域重叠，否则写入描述符字段时会覆盖待发送的数据。建议将描述符存放在独立预留的区域（例如workspace）中，并保证描述符区域按64字节对齐。
+- 通信任务信息写入batchWriteInfo后，必须通过调用[DataCacheCleanAndInvalid](../../../basic_api/cache_control/DataCacheCleanAndInvalid.md)接口，保证预期的数据成功刷新到Global Memory上。SINGLE_CACHE_LINE模式每次只刷新传入地址所在的Cache Line，不会随itemNum自动扩展，需逐条刷新以覆盖所有描述符。
 
 ## 调用示例
 
 <!-- npu="910b" id16 -->
--   不同AI Server之间的点对点通信
+- 不同AI Server之间的点对点通信
 
     在Atlas A2系列产品上，假设本卡要将不同的数据分别发送到其它AI Server的2卡、3卡的指定位置，通过调用一次BatchWrite接口，实现批量点对点通信。
 
-    ```
+    ```cpp
     struct BatchWriteItem {
         uint64_t localBuf;     // 本端发送数据的window地址
         uint64_t remoteBuf;    // 对端接收数据的window地址
@@ -165,7 +165,7 @@ struct BatchWriteItem {
 
     当通信数据量较大时，可以在Tiling流程中调用SetAicpuBlockDim接口来设置AI CPU的核数。算子内部将自动在多个AI CPU核中选择最优的核进行通信，以实现更优的性能。建议将可调度的AI CPU核数设置为5。
 
-    ```
+    ```cpp
     static ge::graphStatus BatchWriteTilingFunc(gert::TilingContext* context)
     {
         // 省略无关代码
@@ -187,11 +187,11 @@ struct BatchWriteItem {
 <!-- end id16 -->
 
 <!-- npu="A3" id17 -->
--   <a name="batchwrite_multi_queue"></a>多个队列的点对点通信
+- <a name="batchwrite_multi_queue"></a>多个队列的点对点通信
 
     在Atlas A3系列产品上，假设要将一段数据分别拷贝到两个不同的Global Memory上，可以将两条通信任务分别下发到不同的通信队列上并行执行。
 
-    ```
+    ```cpp
     struct BatchWriteItem {
         uint64_t type;
         uint32_t res1[5];
@@ -263,7 +263,7 @@ struct BatchWriteItem {
 
     在如下示例代码中，参与BatchWrite通信的核数为24，通信队列的数量为2，总的队列数=24\*2，即48；与此同时，服务端AI CPU的核数为4，这样每个AI CPU核只需要负责编排48/4即12个通信队列上的任务即可，提升了通信效率。
 
-    ```
+    ```cpp
     static ge::graphStatus BatchWriteTilingFunc(gert::TilingContext* context)
     {
         // 省略无关代码
