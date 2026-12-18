@@ -33758,7 +33758,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2bfloat16_rn)
  * infinities (non-saturating); deprecated in favour of the explicit-position overload.
  *
  * @override_id asc_float2bfloat16_rn_v2__Rvbf16_vf32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector data register of type vector_bfloat16_t; this overload writes converted values
  * into the odd indices and zeroes the even indices.
  * @param [in] src Source vector data register of type vector_float holding the float values to convert; read-only.

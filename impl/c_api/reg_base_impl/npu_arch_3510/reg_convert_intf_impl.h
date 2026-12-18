@@ -2360,14 +2360,6 @@ __simd_callee__ inline void asc_float2bfloat16_rn_sat(vector_bfloat16_t& dst, ve
     }
 }
 
-ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2bfloat16_rn)
-__simd_callee__ inline void asc_float2bfloat16_rn_v2(vector_bfloat16_t& dst, vector_float src, vector_bool mask)
-{
-    if ASC_IS_AIV {
-        vcvt(dst, src, mask, ROUND_R, RS_DISABLE, PART_ODD, MODE_ZEROING);
-    }
-}
-
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_float2bfloat16_rn_sat)
 __simd_callee__ inline void asc_float2bfloat16_rn_sat_v2(vector_bfloat16_t& dst, vector_float src, vector_bool mask)
 {
