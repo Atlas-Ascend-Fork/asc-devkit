@@ -31,7 +31,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename T, typename U, typename S, typename V>
 __aicore__ inline void Where(const LocalTensor<T>& dst, const U& src0, const S& src1, const LocalTensor<V>& condition, const uint32_t count)
 ```
@@ -62,12 +62,12 @@ __aicore__ inline void Where(const LocalTensor<T>& dst, const U& src0, const S& 
 
 ## 约束说明
 
--   **不支持源操作数与目的操作数地址重叠。**
--   操作数地址偏移对齐要求请参见[通用说明和约束](../../../general_description_and_constraints.md)。
+- **不支持源操作数与目的操作数地址重叠。**
+- 操作数地址偏移对齐要求请参见[通用说明和约束](../../../general_description_and_constraints.md)。
 
 ## 调用示例
 
-```
+```cpp
 AscendC::LocalTensor<half> dst, src0, src1;
 AscendC::LocalTensor<bool> condition;
 uint32_t count = 512; // 参与计算的元素个数
@@ -76,7 +76,7 @@ AscendC::Where(dst, src0, src1, condition, count);
 
 结果示例如下：
 
-```
+```text
 输入数据（src0）:
 [1, 2, 3, ... 511, 512]
 输入数据（src1）:

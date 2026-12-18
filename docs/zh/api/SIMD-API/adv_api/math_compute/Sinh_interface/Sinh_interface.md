@@ -1,7 +1,7 @@
 # Sinh接口
 
--   **[Sinh](Sinh.md)**
+- **[Sinh](Sinh.md)**
 
--   **[GetSinhMaxMinTmpSize](GetSinhMaxMinTmpSize.md)**
+- **[GetSinhMaxMinTmpSize](GetSinhMaxMinTmpSize.md)**
 
--   **[GetSinhTmpBufferFactorSize](GetSinhTmpBufferFactorSize.md)**
+- **[GetSinhTmpBufferFactorSize](GetSinhTmpBufferFactorSize.md)**

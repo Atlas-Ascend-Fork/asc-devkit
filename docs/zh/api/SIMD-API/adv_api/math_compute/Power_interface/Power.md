@@ -33,104 +33,104 @@
 
 ## 函数原型
 
--   Power\(dstTensor, src0Tensor, src1Tensor\)
-    -   通过sharedTmpBuffer入参传入临时空间
-        -   源操作数Tensor全部/部分参与计算
+- Power\(dstTensor, src0Tensor, src1Tensor\)
+  - 通过sharedTmpBuffer入参传入临时空间
+    - 源操作数Tensor全部/部分参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
+        ```
 
-        -   源操作数Tensor全部参与计算
+    - 源操作数Tensor全部参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+        ```
 
-    -   接口框架申请临时空间
-        -   源操作数Tensor全部/部分参与计算
+  - 接口框架申请临时空间
+    - 源操作数Tensor全部/部分参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, uint32_t calCount)
+        ```
 
-        -   源操作数Tensor全部参与计算
+    - 源操作数Tensor全部参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor)
+        ```
 
--   Power\(dstTensor, src0Tensor, src1Scalar\)
-    -   通过sharedTmpBuffer入参传入临时空间
-        -   源操作数Tensor全部/部分参与计算
+- Power\(dstTensor, src0Tensor, src1Scalar\)
+  - 通过sharedTmpBuffer入参传入临时空间
+    - 源操作数Tensor全部/部分参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
+        ```
 
-        -   源操作数Tensor全部参与计算
+    - 源操作数Tensor全部参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, const LocalTensor<uint8_t>& sharedTmpBuffer)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, const LocalTensor<uint8_t>& sharedTmpBuffer)
+        ```
 
-    -   接口框架申请临时空间
-        -   源操作数Tensor全部/部分参与计算
+  - 接口框架申请临时空间
+    - 源操作数Tensor全部/部分参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, uint32_t calCount)
+        ```
 
-        -   源操作数Tensor全部参与计算
+    - 源操作数Tensor全部参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar)
+        ```
 
--   Power\(dstTensor, src0Scalar, src1Tensor\)
-    -   通过sharedTmpBuffer入参传入临时空间
-        -   源操作数Tensor全部/部分参与计算
+- Power\(dstTensor, src0Scalar, src1Tensor\)
+  - 通过sharedTmpBuffer入参传入临时空间
+    - 源操作数Tensor全部/部分参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
+        ```
 
-        -   源操作数Tensor全部参与计算
+    - 源操作数Tensor全部参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+        ```
 
-    -   接口框架申请临时空间
-        -   源操作数Tensor全部/部分参与计算
+  - 接口框架申请临时空间
+    - 源操作数Tensor全部/部分参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, uint32_t calCount)
+        ```
 
-        -   源操作数Tensor全部参与计算
+    - 源操作数Tensor全部参与计算
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor)
+        ```
 
 由于该接口的内部实现中涉及复杂的数学计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式。
 
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
 接口框架申请的方式，开发者需要预留临时空间；通过sharedTmpBuffer传入的情况，开发者需要为sharedTmpBuffer申请空间。临时空间大小BufferSize的获取方式如下：通过[GetPowerMaxMinTmpSize](GetPowerMaxMinTmpSize.md)中提供的GetPowerMaxMinTmpSize接口获取需要预留空间的范围大小。
 
@@ -144,7 +144,7 @@
 | isReuseSource | 是否允许修改源操作数。该参数预留，传入默认值false即可。 |
 | config | <!-- npu="950" id7 -->该参数仅支持Ascend 950PR&950DT系列产品。<br><br><!-- end id7 -->Power计算的相关配置。此参数可选配，PowerConfig类型，具体定义如下方代码所示，其中参数的含义为：<br>algo：不同的数据类型支持的不同Power算法。该参数支持的取值如下：INTRINSIC：默认值。如果数据类型是整型，INTRINSIC算法使用快速幂算法实现Power计算，支持的数据类型为uint8_t、int8_t、uint16_t、int16_t、uint32_t、int32_t。如果数据类型是浮点数类型，INTRINSIC算法按照公式Power(x, y) = exp(y \* ln(x))进行Power计算，支持的数据类型为half、float。DOUBLE_FLOAT_TECH：DOUBLE_FLOAT_TECH算法是高精度浮点数算法，将源操作数的精度提升后，按照公式Power(x, y) = exp(y \* ln(x))进行Power计算，减少计算过程中的精度损失，支持的数据类型为bfloat16_t、half、float。 |
 
-```
+```cpp
 enum class PowerAlgo {
     INTRINSIC = 0,
     DOUBLE_FLOAT_TECH,
@@ -174,10 +174,10 @@ struct PowerConfig {
 
 - **不支持源操作数与目的操作数地址重叠。**
 <!-- npu="310p" id8 -->
--   对于Atlas推理系列产品AI Core，幂运算的指数必须小于2<sup>31</sup>-1。
+- 对于Atlas推理系列产品AI Core，幂运算的指数必须小于2<sup>31</sup>-1。
 <!-- end id8 -->
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
--   支持的数据类型<a id="li559613463410"></a>
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- 支持的数据类型<a id="li559613463410"></a>
 
     <!-- npu="950" id9 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：uint8\_t、int8\_t、uint16\_t、int16\_t、uint32\_t、int32\_t、half、bfloat16\_t、float。
@@ -193,16 +193,16 @@ struct PowerConfig {
     <!-- end id12 -->
 
 <!-- npu="950" id13 -->
--   针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
-    -   配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
-    -   配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
+- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+  - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
+  - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
 <!-- end id13 -->
 
 ## 调用示例
 
 完整的调用样例请参考[Power样例](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/10_math/power)。
 
-```
+```cpp
 // dstLocal: 存放计算结果的Tensor
 // srcLocalExp: Power计算使用的指数Tensor
 // srcLocalBase: Power计算使用的底数Tensor
@@ -226,7 +226,7 @@ AscendC::Power<T, false>(dstLocal, srcLocalBase, scalarValueExp);
 
 AscendC::Power<T, false\>\(dstLocal, srcLocalBase, srcLocalExp\)示例数据如下：
 
-```
+```text
 输入数据(srcLocalBase): [2 3 4 5 6 7 8 9]
 输入数据(srcLocalExp): [4 3 2 1 4 3 2 1]
 输出数据(dstLocal): [16 27 16 5 1296 343 64 9]
@@ -234,7 +234,7 @@ AscendC::Power<T, false\>\(dstLocal, srcLocalBase, srcLocalExp\)示例数据如�
 
 AscendC::Power<T, false\>\(dstLocal, scalarValueBase, srcLocalExp\)示例数据如下：
 
-```
+```text
 输入数据(scalarValueBase): 2
 输入数据(srcLocalExp): [4 3 2 1 4 3 2 1]
 输出数据(dstLocal): [16 8 4 2 16 8 4 2]
@@ -242,7 +242,7 @@ AscendC::Power<T, false\>\(dstLocal, scalarValueBase, srcLocalExp\)示例数据�
 
 AscendC::Power<T, false\>\(dstLocal, srcLocalBase, scalarValueExp\)示例数据如下：
 
-```
+```text
 输入数据(srcLocalBase): [2 3 4 5 6 7 8 9]
 输入数据(scalarValueExp): 4
 输出数据(dstLocal): [16 81 256 625 1296 2401 4096 6561]

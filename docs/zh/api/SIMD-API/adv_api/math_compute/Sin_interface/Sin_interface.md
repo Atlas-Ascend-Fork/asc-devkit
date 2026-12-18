@@ -1,7 +1,7 @@
 # Sin接口
 
--   **[Sin](Sin.md)**
+- **[Sin](Sin.md)**
 
--   **[GetSinMaxMinTmpSize](GetSinMaxMinTmpSize.md)**
+- **[GetSinMaxMinTmpSize](GetSinMaxMinTmpSize.md)**
 
--   **[GetSinTmpBufferFactorSize](GetSinTmpBufferFactorSize.md)**
+- **[GetSinTmpBufferFactorSize](GetSinTmpBufferFactorSize.md)**

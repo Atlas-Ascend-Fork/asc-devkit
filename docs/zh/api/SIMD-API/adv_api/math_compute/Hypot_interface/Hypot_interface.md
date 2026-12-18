@@ -1,7 +1,7 @@
 # Hypot接口
 
--   **[Hypot](Hypot.md)**
+- **[Hypot](Hypot.md)**
 
--   **[GetHypotMaxMinTmpSize](GetHypotMaxMinTmpSize.md)**
+- **[GetHypotMaxMinTmpSize](GetHypotMaxMinTmpSize.md)**
 
--   **[GetHypotTmpBufferFactorSize](GetHypotTmpBufferFactorSize.md)**
+- **[GetHypotTmpBufferFactorSize](GetHypotTmpBufferFactorSize.md)**

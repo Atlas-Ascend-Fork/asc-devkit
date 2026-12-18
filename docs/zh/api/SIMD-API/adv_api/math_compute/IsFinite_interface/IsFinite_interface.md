@@ -1,3 +1,3 @@
 # IsFinite接口
 
--   **[IsFinite](IsFinite.md)**
+- **[IsFinite](IsFinite.md)**

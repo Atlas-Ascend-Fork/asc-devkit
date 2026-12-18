@@ -1,7 +1,7 @@
 # LogicalNot接口
 
--   **[LogicalNot](LogicalNot.md)**
+- **[LogicalNot](LogicalNot.md)**
 
--   **[GetLogicalNotMaxMinTmpSize](GetLogicalNotMaxMinTmpSize.md)**
+- **[GetLogicalNotMaxMinTmpSize](GetLogicalNotMaxMinTmpSize.md)**
 
--   **[GetLogicalNotTmpBufferFactorSize](GetLogicalNotTmpBufferFactorSize.md)**
+- **[GetLogicalNotTmpBufferFactorSize](GetLogicalNotTmpBufferFactorSize.md)**

@@ -1,7 +1,7 @@
 # LogicalOr接口
 
--   **[LogicalOr](LogicalOr.md)**
+- **[LogicalOr](LogicalOr.md)**
 
--   **[GetLogicalOrMaxMinTmpSize](GetLogicalOrMaxMinTmpSize.md)**
+- **[GetLogicalOrMaxMinTmpSize](GetLogicalOrMaxMinTmpSize.md)**
 
--   **[GetLogicalOrTmpBufferFactorSize](GetLogicalOrTmpBufferFactorSize.md)**
+- **[GetLogicalOrTmpBufferFactorSize](GetLogicalOrTmpBufferFactorSize.md)**

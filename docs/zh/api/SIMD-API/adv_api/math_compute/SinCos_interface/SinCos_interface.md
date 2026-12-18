@@ -1,7 +1,7 @@
 # SinCos接口
 
--   **[SinCos](SinCos.md)**
+- **[SinCos](SinCos.md)**
 
--   **[GetSinCosMaxMinTmpSize](GetSinCosMaxMinTmpSize.md)**
+- **[GetSinCosMaxMinTmpSize](GetSinCosMaxMinTmpSize.md)**
 
--   **[GetSinCosTmpBufferFactorSize](GetSinCosTmpBufferFactorSize.md)**
+- **[GetSinCosTmpBufferFactorSize](GetSinCosTmpBufferFactorSize.md)**

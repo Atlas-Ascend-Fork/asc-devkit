@@ -1,7 +1,7 @@
 # Tan接口
 
--   **[Tan](Tan.md)**
+- **[Tan](Tan.md)**
 
--   **[GetTanMaxMinTmpSize](GetTanMaxMinTmpSize.md)**
+- **[GetTanMaxMinTmpSize](GetTanMaxMinTmpSize.md)**
 
--   **[GetTanTmpBufferFactorSize](GetTanTmpBufferFactorSize.md)**
+- **[GetTanTmpBufferFactorSize](GetTanTmpBufferFactorSize.md)**

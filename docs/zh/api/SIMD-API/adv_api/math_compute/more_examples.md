@@ -8,7 +8,7 @@ Host侧调用Tiling接口，获取所需临时空间的大小，并将其写入t
 
 Host侧Tiling API使用[AscendC::TensorShape](../data_structures/TensorShape.md)描述输入数据的Tensor形状，使用样例如下：
 
-```
+```cpp
 #include <vector>
 
 #include "register/op_def_registry.h"
@@ -60,7 +60,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 
 核函数（Kernel）侧读取tiling data，获取相应的临时空间大小，并根据此分配临时空间：
 
-```
+```cpp
 #include "kernel_operator.h"
 
 template <typename srcType>
@@ -139,7 +139,7 @@ Host侧调用ReserveLocalMemory接口预留Unified Buffer（UB）内存空间，
 
 Host侧Tiling API使用样例：
 
-```
+```cpp
 #include <vector>
 
 #include "register/op_def_registry.h"
@@ -174,7 +174,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 
 核函数（Kernel）侧通过读取TilingData，获取相应的计算规模参数。随后，核函数（Kernel）调用数学库提供的不带临时空间的API，执行多种数学运算：
 
-```
+```cpp
 #include "kernel_operator.h"
 
 template <typename srcType>
@@ -255,7 +255,7 @@ Host侧调用Tiling接口，获取maxLiveNodeCount和extraBuf，并推算算子�
 
 Host侧Tiling API使用样例:
 
-```
+```cpp
 #include <vector>
 #include <cassert>
 #include "register/op_def_registry.h"
@@ -328,7 +328,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 
 核函数（Kernel）侧样例:
 
-```
+```cpp
 #include "kernel_operator.h"
 template <typename srcType>
 class KernelAsin {
@@ -414,9 +414,9 @@ extern "C" __global__ __aicore__ void kernel_asin_operator(
 
 模板参数isReuseSource为bool类型；若isReuseSource为false，则接口内部计算时不复用源操作数的内存空间；若isReuseSource为true，接口内部计算时会复用源操作数的内存空间，存放一些中间结果，节省内存空间，开发者需要注意接口执行完成后，源操作数的内存空间不再是原始值。
 
--   isReuseSource = false
+- isReuseSource = false
 
-    ```
+    ```cpp
     // 调用Exp前dstLocal、srcLocal数值
     // dstLocal: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     // srcLocal: [-7.5, -6.5, -5.5, -4.5, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]
@@ -429,9 +429,9 @@ extern "C" __global__ __aicore__ void kernel_asin_operator(
     // -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]
     ```
 
--   isReuseSource = true
+- isReuseSource = true
 
-    ```
+    ```cpp
     // 调用Exp前dstLocal、srcLocal数值
     // dstLocal: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     // srcLocal: [-7.5, -6.5, -5.5, -4.5, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]

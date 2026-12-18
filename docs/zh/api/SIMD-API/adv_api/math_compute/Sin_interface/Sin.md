@@ -43,41 +43,41 @@ Sin\(x\)的泰勒展开式为：
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
-    -   源操作数Tensor全部/部分参与计算
+- 通过sharedTmpBuffer入参传入临时空间
+  - 源操作数Tensor全部/部分参与计算
 
-        ```
-        template<typename T, bool isReuseSource = false, const SinConfig& config = defaultSinConfig>
-        __aicore__ inline void Sin(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-        ```
+      ```cpp
+      template<typename T, bool isReuseSource = false, const SinConfig& config = defaultSinConfig>
+      __aicore__ inline void Sin(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+      ```
 
-    -   源操作数Tensor全部参与计算
+  - 源操作数Tensor全部参与计算
 
-        ```
-        template<typename T, bool isReuseSource = false, const SinConfig& config = defaultSinConfig>
-        __aicore__ inline void Sin(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-        ```
+      ```cpp
+      template<typename T, bool isReuseSource = false, const SinConfig& config = defaultSinConfig>
+      __aicore__ inline void Sin(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+      ```
 
--   接口框架申请临时空间
-    -   源操作数Tensor全部/部分参与计算
+- 接口框架申请临时空间
+  - 源操作数Tensor全部/部分参与计算
 
-        ```
-        template<typename T, bool isReuseSource = false, const SinConfig& config = defaultSinConfig>
-        __aicore__ inline void Sin(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-        ```
+      ```cpp
+      template<typename T, bool isReuseSource = false, const SinConfig& config = defaultSinConfig>
+      __aicore__ inline void Sin(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+      ```
 
-    -   源操作数Tensor全部参与计算
+  - 源操作数Tensor全部参与计算
 
-        ```
-        template<typename T, bool isReuseSource = false, const SinConfig& config = defaultSinConfig>
-        __aicore__ inline void Sin(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
-        ```
+      ```cpp
+      template<typename T, bool isReuseSource = false, const SinConfig& config = defaultSinConfig>
+      __aicore__ inline void Sin(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
+      ```
 
 由于该接口的内部实现中涉及复杂的数学计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持开发者**通过sharedTmpBuffer入参传入**和**接口框架申请**两种方式。
 
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
 接口框架申请的方式，开发者需要预留临时空间；通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间。临时空间大小BufferSize的获取方式，通过[GetSinMaxMinTmpSize](GetSinMaxMinTmpSize.md)接口获取需要预留空间的范围大小。
 
@@ -91,7 +91,7 @@ Sin\(x\)的泰勒展开式为：
 | isReuseSource | 是否允许修改源操作数，默认值为false。该参数仅在输入的数据类型为float时生效。<br>true：开发者允许源操作数被改写，可以设置该参数取值为true开启，开启后本接口内部计算时复用srcTensor的内存空间，节省部分内存空间；false：本接口内部计算时不复用srcTensor的内存空间。 |
 | config | <!-- npu="950" id10 -->该参数仅支持Ascend 950PR&950DT系列产品。<br><br><!-- end id10 -->Sin算法的相关配置。此参数可选配，SinConfig类型，具体定义如下方代码所示，其中参数的含义为：<br>algo：Sin内部实现使用的算法。SinAlgo类型，支持的取值如下：POLYNOMIAL_APPROXIMATION：默认值。该算法通过简单的多项式逼近实现Sin接口，支持的输入值域范围为[-65504.0, 65504.0]，支持的数据类型为half、float。RADIAN_REDUCTION：该算法通过完整的周期约减实现Sin接口，支持输入全值域，支持的数据类型为half、float。 |
 
-```
+```cpp
 struct SinConfig {
     SinAlgo algo = SinAlgo::POLYNOMIAL_APPROXIMATION;
 };
@@ -114,26 +114,26 @@ enum class SinAlgo { POLYNOMIAL_APPROXIMATION = 0, RADIAN_REDUCTION };
 ## 约束说明
 
 <!-- npu="950" id11 -->
--   对于Ascend 950PR&950DT系列产品，模板参数config中使用多项式拟合算法POLYNOMIAL\_APPROXIMATION时，必须保证输入源数据的值域在\[-65504.0, 65504.0\]范围内。
+- 对于Ascend 950PR&950DT系列产品，模板参数config中使用多项式拟合算法POLYNOMIAL\_APPROXIMATION时，必须保证输入源数据的值域在\[-65504.0, 65504.0\]范围内。
 <!-- end id11 -->
--   对于以下产品，输入源数据必须保持值域在\[-65504.0, 65504.0\]范围内。
-        <!-- npu="A3" id12 -->
-    -   Atlas A3系列产品
-        <!-- end id12 -->
-        <!-- npu="910b" id13 -->
-    -   Atlas A2系列产品
-        <!-- end id13 -->
-        <!-- npu="310p" id14 -->
-    -   Atlas推理系列产品AI Core
-        <!-- end id14 -->
+- 对于以下产品，输入源数据必须保持值域在\[-65504.0, 65504.0\]范围内。
+  <!-- npu="A3" id12 -->
+  - Atlas A3系列产品
+  <!-- end id12 -->
+  <!-- npu="910b" id13 -->
+  - Atlas A2系列产品
+  <!-- end id13 -->
+  <!-- npu="310p" id14 -->
+  - Atlas推理系列产品AI Core
+  <!-- end id14 -->
 
--   **不支持源操作数与目的操作数地址重叠。**
--   不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- **不支持源操作数与目的操作数地址重叠。**
+- 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 
 ## 调用示例
 
-```
+```cpp
 // dstLocal: 存放Sin计算结果的Tensor
 // srcLocal: 存放Sin计算输入的Tensor
 // sharedTmpBuffer: 存放Sin计算过程中临时缓存的Tensor
@@ -154,7 +154,7 @@ AscendC::Sin<half, false, config>(dstLocal, srcLocal, sharedTmpBuffer, 512);
 
 结果示例如下：
 
-```
+```text
 输入数据(srcLocal):
 [-2.56 -2.55 -2.54 ... 0. ... 2.53  2.54  2.55]
 输出数据(dstLocal):

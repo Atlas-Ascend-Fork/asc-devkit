@@ -33,7 +33,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <const LogicalOrsConfig& config = DEFAULT_LOGICAL_ORS_CONFIG, typename T, typename U, typename S>
 __aicore__ inline void LogicalOrs(const LocalTensor<T>& dst, const U& src0, const S& src1, const uint32_t count)
 ```
@@ -49,7 +49,7 @@ __aicore__ inline void LogicalOrs(const LocalTensor<T>& dst, const U& src0, cons
 | U | LocalTensor类型或标量类型。根据输入参数src0自动推导类型，开发者无需配置该参数，保证src0满足数据类型的约束即可。<br><br>支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。 |
 | S | LocalTensor类型或标量类型。根据输入参数src1自动推导类型，开发者无需配置该参数，保证src1满足数据类型的约束即可。<br><br>支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。 |
 
-```
+```cpp
 struct LogicalOrsConfig {
     bool isReuseSource;
     int8_t scalarTensorIndex;
@@ -70,15 +70,15 @@ struct LogicalOrsConfig {
 
 ## 约束说明
 
--   本接口或操作的左操作数及右操作数中必须有一个为矢量，当前不支持左右操作数同时为标量。
--   当传入LocalTensor的单点数据作为标量时，scalarTensorIndex参数需要传入编译期已知的常量，如果传入变量，则需要将该变量声明为constexpr。
+- 本接口或操作的左操作数及右操作数中必须有一个为矢量，当前不支持左右操作数同时为标量。
+- 当传入LocalTensor的单点数据作为标量时，scalarTensorIndex参数需要传入编译期已知的常量，如果传入变量，则需要将该变量声明为constexpr。
 
--   **不支持源操作数与目的操作数地址重叠。**
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- **不支持源操作数与目的操作数地址重叠。**
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 
 ## 调用示例
 
-```
+```cpp
 AscendC::LocalTensor<bool> dst;
 AscendC::LocalTensor<half> src0, src1;
 uint32_t count = 512; // 参与计算的元素个数
@@ -91,7 +91,7 @@ AscendC::LogicalOrs<config>(dst, src0, src1, count);
 
 结果示例如下：
 
-```
+```text
 // 标量在后
 输入数据（src0）:
 [1, 2, 0, -1, -2, 0, 3, 4, 0, -3, -4, 0, 5, 6, 0, -5, -6, 0, ... 0]

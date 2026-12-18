@@ -37,40 +37,40 @@ Hypot\(3.0, 4.0\) = 5.0
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
-    -   源操作数Tensor全部/部分参与计算
+- 通过sharedTmpBuffer入参传入临时空间
+  - 源操作数Tensor全部/部分参与计算
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Hypot(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Hypot(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+      ```
 
-    -   源操作数Tensor全部参与计算
+  - 源操作数Tensor全部参与计算
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Hypot(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Hypot(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+      ```
 
--   接口框架申请临时空间
-    -   源操作数Tensor全部/部分参与计算
+- 接口框架申请临时空间
+  - 源操作数Tensor全部/部分参与计算
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Hypot(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Hypot(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const uint32_t calCount)
+      ```
 
-    -   源操作数Tensor全部参与计算
+  - 源操作数Tensor全部参与计算
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Hypot(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Hypot(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor)
+      ```
 
 由于该接口的内部实现中涉及精度转换。需要额外的临时空间来存储计算过程中的中间变量。临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
 接口框架申请的方式，开发者需要预留临时空间；通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间。临时空间大小BufferSize的获取方式如下：通过[GetHypotMaxMinTmpSize](GetHypotMaxMinTmpSize.md)中提供的接口获取需要预留空间的大小。
 
@@ -98,16 +98,16 @@ Hypot\(3.0, 4.0\) = 5.0
 
 ## 约束说明
 
--   源操作数src0Tensor与src1Tensor的数据长度必须保持一致。
--   **不支持源操作数与目的操作数地址重叠。**
--   不支持sharedTmpBuffer与源操作数、目的操作数地址重叠。
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
--   当源操作数src0Tensor与src1Tensor的输入数据中任意一个或多个为inf，对应位置的目的操作数输出为inf。
--   当源操作数src0Tensor与src1Tensor的输入数据中任意一个或多个为nan，且该位置上的输入都不是inf，对应位置的目的操作数输出为nan。
+- 源操作数src0Tensor与src1Tensor的数据长度必须保持一致。
+- **不支持源操作数与目的操作数地址重叠。**
+- 不支持sharedTmpBuffer与源操作数、目的操作数地址重叠。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- 当源操作数src0Tensor与src1Tensor的输入数据中任意一个或多个为inf，对应位置的目的操作数输出为inf。
+- 当源操作数src0Tensor与src1Tensor的输入数据中任意一个或多个为nan，且该位置上的输入都不是inf，对应位置的目的操作数输出为nan。
 
 ## 调用示例
 
-```
+```cpp
 AscendC::TPipe pipe;
 AscendC::TQue<AscendC::TPosition::VECCALC, 1> tmpQue;
 pipe.InitBuffer(tmpQue, 1, bufferSize); // bufferSize通过Host侧tiling参数获取
@@ -119,7 +119,7 @@ AscendC::Hypot(
 
 结果示例如下：
 
-```
+```text
 输入数据(src0Local): [ 0.5317103  -6.37912032  5.53408647 ... 11.11059642 -11.67860335 ]
 输入数据(src1Local): [ 2.12526834  3.09347812  -0.327234  ...  5.64334232 5.97345923]
 输出数据(dstLocal): [ 2.1907718 7.08962502  5.5437528 ...  12.461647  13.1176214]

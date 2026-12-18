@@ -1,7 +1,7 @@
 # IsInf接口
 
--   **[IsInf](IsInf.md)**
+- **[IsInf](IsInf.md)**
 
--   **[GetIsInfMaxMinTmpSize](GetIsInfMaxMinTmpSize.md)**
+- **[GetIsInfMaxMinTmpSize](GetIsInfMaxMinTmpSize.md)**
 
--   **[GetIsInfTmpBufferFactorSize](GetIsInfTmpBufferFactorSize.md)**
+- **[GetIsInfTmpBufferFactorSize](GetIsInfTmpBufferFactorSize.md)**

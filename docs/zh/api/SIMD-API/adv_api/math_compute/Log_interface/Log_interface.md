@@ -1,7 +1,7 @@
 # Log接口
 
--   **[Log](Log.md)**
+- **[Log](Log.md)**
 
--   **[GetLogMaxMinTmpSize](GetLogMaxMinTmpSize.md)**
+- **[GetLogMaxMinTmpSize](GetLogMaxMinTmpSize.md)**
 
--   **[GetLogTmpBufferFactorSize](GetLogTmpBufferFactorSize.md)**
+- **[GetLogTmpBufferFactorSize](GetLogTmpBufferFactorSize.md)**

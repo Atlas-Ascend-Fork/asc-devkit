@@ -1,7 +1,7 @@
 # Lgamma接口
 
--   **[Lgamma](Lgamma.md)**
+- **[Lgamma](Lgamma.md)**
 
--   **[GetLgammaMaxMinTmpSize](GetLgammaMaxMinTmpSize.md)**
+- **[GetLgammaMaxMinTmpSize](GetLgammaMaxMinTmpSize.md)**
 
--   **[GetLgammaTmpBufferFactorSize](GetLgammaTmpBufferFactorSize.md)**
+- **[GetLgammaTmpBufferFactorSize](GetLgammaTmpBufferFactorSize.md)**

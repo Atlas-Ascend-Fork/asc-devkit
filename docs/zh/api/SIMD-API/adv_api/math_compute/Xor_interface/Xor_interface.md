@@ -1,7 +1,7 @@
 # Xor接口
 
--   **[Xor](Xor.md)**
+- **[Xor](Xor.md)**
 
--   **[GetXorMaxMinTmpSize](GetXorMaxMinTmpSize.md)**
+- **[GetXorMaxMinTmpSize](GetXorMaxMinTmpSize.md)**
 
--   **[GetXorTmpBufferFactorSize](GetXorTmpBufferFactorSize.md)**
+- **[GetXorTmpBufferFactorSize](GetXorTmpBufferFactorSize.md)**

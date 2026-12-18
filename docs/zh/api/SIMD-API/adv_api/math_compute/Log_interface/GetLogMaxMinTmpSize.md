@@ -6,15 +6,15 @@ Host侧接口，用于获取Log接口能完成计算所需最小的临时空间�
 
 ## 函数原型
 
-```
+```cpp
 void GetLogMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 void GetLog10MaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 void GetLog2MaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -42,9 +42,9 @@ void GetLog2MaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t t
 
 完整的调用样例请参考[更多样例](../more_examples.md)。
 
--   GetLogMaxMinTmpSize接口样例：
+- GetLogMaxMinTmpSize接口样例：
 
-    ```
+    ```cpp
     // 输入shape信息为1024;算子输入的数据类型为half;不允许修改源操作数
     std::vector<int64_t> shape_vec = {1024};
     AscendC::TensorShape shape(shape_vec);
@@ -53,9 +53,9 @@ void GetLog2MaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t t
     AscendC::GetLogMaxMinTmpSize(shape, 2, false, maxValue, minValue);
     ```
 
--   GetLog10MaxMinTmpSize接口样例：
+- GetLog10MaxMinTmpSize接口样例：
 
-    ```
+    ```cpp
     // 输入shape信息为1024;算子输入的数据类型为half;不允许修改源操作数
     std::vector<int64_t> shape_vec = {1024};
     AscendC::TensorShape shape(shape_vec);
@@ -64,9 +64,9 @@ void GetLog2MaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t t
     AscendC::GetLog10MaxMinTmpSize(shape, 2, false, maxValue, minValue);
     ```
 
--   GetLog2MaxMinTmpSize接口样例：
+- GetLog2MaxMinTmpSize接口样例：
 
-    ```
+    ```cpp
     // 输入shape信息为1024;算子输入的数据类型为half;不允许修改源操作数
     std::vector<int64_t> shape_vec = {1024};
     AscendC::TensorShape shape(shape_vec);

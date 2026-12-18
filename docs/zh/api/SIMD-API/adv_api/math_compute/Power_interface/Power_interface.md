@@ -1,7 +1,7 @@
 # Power接口
 
--   **[Power](Power.md)**
+- **[Power](Power.md)**
 
--   **[GetPowerMaxMinTmpSize](GetPowerMaxMinTmpSize.md)**
+- **[GetPowerMaxMinTmpSize](GetPowerMaxMinTmpSize.md)**
 
--   **[GetPowerTmpBufferFactorSize](GetPowerTmpBufferFactorSize.md)**
+- **[GetPowerTmpBufferFactorSize](GetPowerTmpBufferFactorSize.md)**

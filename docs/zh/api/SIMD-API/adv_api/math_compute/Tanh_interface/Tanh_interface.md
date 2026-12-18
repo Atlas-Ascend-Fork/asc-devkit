@@ -1,7 +1,7 @@
 # Tanh接口
 
--   **[Tanh](Tanh.md)**
+- **[Tanh](Tanh.md)**
 
--   **[GetTanhMaxMinTmpSize](GetTanhMaxMinTmpSize.md)**
+- **[GetTanhMaxMinTmpSize](GetTanhMaxMinTmpSize.md)**
 
--   **[GetTanhTmpBufferFactorSize](GetTanhTmpBufferFactorSize.md)**
+- **[GetTanhTmpBufferFactorSize](GetTanhTmpBufferFactorSize.md)**

@@ -6,11 +6,11 @@
 
 推算示例如下：
 
--   算子实现需要调用Log接口，开发者为其预留currBuff大小的空间，利用GetLogTmpBufferFactorSize接口得到maxLiveNodeCount、extraBuf输出值，可推导算子单次最大计算元素数量为：
+- 算子实现需要调用Log接口，开发者为其预留currBuff大小的空间，利用GetLogTmpBufferFactorSize接口得到maxLiveNodeCount、extraBuf输出值，可推导算子单次最大计算元素数量为：
 
     **currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCount / typeSize**
 
--   算子实现需要调用两个核函数（Kernel）侧API KernelIntf1、KernelIntf2，利用两个GetXxxTmpBufferFactorSize（其中Xxx为需要调用的两个高阶API）接口的两组输出值\(maxLiveNodeCount、extraBuf\)以及现有的临时空间，推导单次最大计算元素数量currentShapeSize为：
+- 算子实现需要调用两个核函数（Kernel）侧API KernelIntf1、KernelIntf2，利用两个GetXxxTmpBufferFactorSize（其中Xxx为需要调用的两个高阶API）接口的两组输出值\(maxLiveNodeCount、extraBuf\)以及现有的临时空间，推导单次最大计算元素数量currentShapeSize为：
 
     **currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCount1 / typeSize**
 
@@ -22,15 +22,15 @@
 
 ## 函数原型
 
-```
+```cpp
 void GetLogTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
-```
+```cpp
 void GetLog2TmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
-```
+```cpp
 void GetLog10TmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -50,14 +50,14 @@ void GetLog10TmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeC
 
 ## 约束说明
 
--   当前Log接口（包括Log2/Log10）不需要extraBuf。maxLiveNodeCount当前仅Log2接口src类型为half时需要。
--   当extraBuf反推出的currentShapeSize \* typeSize < 256B时，currentShapeSize按照256B/typeSize的值向上取整。
+- 当前Log接口（包括Log2/Log10）不需要extraBuf。maxLiveNodeCount当前仅Log2接口src类型为half时需要。
+- 当extraBuf反推出的currentShapeSize \* typeSize < 256B时，currentShapeSize按照256B/typeSize的值向上取整。
 
 ## 调用示例
 
 完整的调用样例请参考[更多样例](../more_examples.md)。
 
-```
+```cpp
 uint32_t maxLiveNodeCount = 0;
 uint32_t extraBuf = 0;
 uint32_t typeSize = sizeof(half);

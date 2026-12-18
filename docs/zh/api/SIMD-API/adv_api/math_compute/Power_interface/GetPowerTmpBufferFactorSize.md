@@ -14,7 +14,7 @@
 
 ## 函数原型
 
-```
+```cpp
 void GetPowerTmpBufferFactorSize(const bool baseIsTensor, const bool expIsTensor, const bool typeIsInt, const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuffer)
 ```
 
@@ -43,7 +43,7 @@ void GetPowerTmpBufferFactorSize(const bool baseIsTensor, const bool expIsTensor
 
 完整的调用样例请参考[更多样例](../more_examples.md)。
 
-```
+```cpp
 uint32_t maxLiveNodeCount = 0;
 uint32_t extraBuf = 0;
 AscendC::GetPowerTmpBufferFactorSize(true, true, true, 4, maxLiveNodeCount, extraBuf);

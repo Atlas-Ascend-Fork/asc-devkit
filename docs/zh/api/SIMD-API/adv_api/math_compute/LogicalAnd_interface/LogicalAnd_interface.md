@@ -1,7 +1,7 @@
 # LogicalAnd接口
 
--   **[LogicalAnd](LogicalAnd.md)**
+- **[LogicalAnd](LogicalAnd.md)**
 
--   **[GetLogicalAndMaxMinTmpSize](GetLogicalAndMaxMinTmpSize.md)**
+- **[GetLogicalAndMaxMinTmpSize](GetLogicalAndMaxMinTmpSize.md)**
 
--   **[GetLogicalAndTmpBufferFactorSize](GetLogicalAndTmpBufferFactorSize.md)**
+- **[GetLogicalAndTmpBufferFactorSize](GetLogicalAndTmpBufferFactorSize.md)**

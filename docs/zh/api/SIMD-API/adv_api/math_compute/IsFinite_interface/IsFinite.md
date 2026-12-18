@@ -31,17 +31,17 @@
 
 ![](../../../../figures/formulaimage_0000002218496437.png)
 
--   当输出为浮点类型时：
+- 当输出为浮点类型时：
 
     ![](../../../../figures/formulaimage_0000002224017961.png)
 
--   当输出为bool类型时：
+- 当输出为bool类型时：
 
     ![](../../../../figures/formulaimage_0000002224061861.png)
 
 ## 函数原型
 
-```
+```cpp
 template<typename T, typename U>
 __aicore__ inline void IsFinite(const LocalTensor<U>& dst, const LocalTensor<T>& src, uint32_t calCount)
 ```
@@ -80,14 +80,14 @@ __aicore__ inline void IsFinite(const LocalTensor<U>& dst, const LocalTensor<T>&
 
 ## 约束说明
 
--   **不支持源操作数与目的操作数地址重叠。**
--   操作数地址偏移对齐要求请参见[通用说明和约束](../../../general_description_and_constraints.md)。
+- **不支持源操作数与目的操作数地址重叠。**
+- 操作数地址偏移对齐要求请参见[通用说明和约束](../../../general_description_and_constraints.md)。
 
 ## 调用示例
 
 完整算子样例请参考[isfinite算子样例](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/10_math/isfinite)。
 
-```
+```cpp
 // dstLocal: 存放IsFinite计算结果的Tensor
 // srcLocal：存放IsFinite计算的输入Tensor
 // 需要参与计算的元素个数为8
@@ -96,7 +96,7 @@ AscendC::IsFinite(dstLocal, srcLocal, 8);
 
 结果示例如下：
 
-```
+```text
 输入的数据类型为float，输出的数据类型为bool
 输入数据(src):
 [1.0,+inf,3.0,4.0,nan,6.0,-inf,8.0]

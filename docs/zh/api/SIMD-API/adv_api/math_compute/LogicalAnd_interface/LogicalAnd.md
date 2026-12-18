@@ -31,7 +31,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <const LogicalAndConfig& config = DEFAULT_LOGICAL_AND_CONFIG, typename T, typename U>
 __aicore__ inline void LogicalAnd(const LocalTensor<T>& dst, const LocalTensor<U>& src0, const LocalTensor<U>& src1, const uint32_t count)
 ```
@@ -46,7 +46,7 @@ __aicore__ inline void LogicalAnd(const LocalTensor<T>& dst, const LocalTensor<U
 | T | 目的操作数的数据类型。支持的数据类型为：bool。 |
 | U | 源操作数的数据类型。支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。 |
 
-```
+```cpp
 struct LogicalAndConfig {
     bool isReuseSource;
 };
@@ -66,12 +66,12 @@ struct LogicalAndConfig {
 
 ## 约束说明
 
--   **不支持源操作数与目的操作数地址重叠。**
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- **不支持源操作数与目的操作数地址重叠。**
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 
 ## 调用示例
 
-```
+```cpp
 AscendC::LocalTensor<bool> dst;
 AscendC::LocalTensor<half> src0, src1;
 uint32_t count = 512; // 参与计算的元素个数
@@ -80,7 +80,7 @@ AscendC::LogicalAnd(dst, src0, src1, count);
 
 结果示例如下：
 
-```
+```text
 输入数据（src0）:
 [1, 2, 0, -1, -2, 0, 3, 4, 0, -3, -4, 0, 5, 6, 0, -5, -6, 0, ... 0]
 输入数据（src1）:
