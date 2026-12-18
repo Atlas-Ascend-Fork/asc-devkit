@@ -32,11 +32,11 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void SetBias(const GlobalTensor<BiasT>& biasGlobal)
 ```
 
-```
+```cpp
 __aicore__ inline void SetBias(const LocalTensor<BiasT>& inputBias)
 ```
 
@@ -55,13 +55,13 @@ __aicore__ inline void SetBias(const LocalTensor<BiasT>& inputBias)
 
 ## 约束说明
 
--   在Matmul Tiling计算中，必须配置TCubeTiling结构中的[isBias](../Matmul_Tiling/TCubeTiling_struct.md#p2051215216314)参数为1，即启用Bias后，才能调用本接口设置Bias矩阵。
--   传入的Bias地址空间大小需要保证不小于singleN。
+- 在Matmul Tiling计算中，必须配置TCubeTiling结构中的[isBias](../Matmul_Tiling/TCubeTiling_struct.md#p2051215216314)参数为1，即启用Bias后，才能调用本接口设置Bias矩阵。
+- 传入的Bias地址空间大小需要保证不小于singleN。
 <!-- npu="950" id13 -->
--   对于Ascend 950PR&950DT系列产品，Bias矩阵的内存逻辑位置为TSCM且数据类型为float或int32\_t时，Bias矩阵的LocalTensor空间必须64字节对齐。
+- 对于Ascend 950PR&950DT系列产品，Bias矩阵的内存逻辑位置为TSCM且数据类型为float或int32\_t时，Bias矩阵的LocalTensor空间必须64字节对齐。
 <!-- end id13 -->
 <!-- npu="950,A3,910b,310p,310b,x90" id14 -->
--   支持的数据类型<a id="li12616155731720"></a>
+- 支持的数据类型<a id="li12616155731720"></a>
 
     <!-- npu="950" id8 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16_t、float、int32_t，其中仅在A、B的数据类型为int8_t时，Bias的数据类型可以设置为int32_t。
@@ -93,7 +93,7 @@ __aicore__ inline void SetBias(const LocalTensor<BiasT>& inputBias)
 
 ## 调用示例
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 mm.SetTensorA(gm_a);
 mm.SetTensorB(gm_b);

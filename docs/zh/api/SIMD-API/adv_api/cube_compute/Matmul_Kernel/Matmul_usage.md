@@ -4,9 +4,9 @@ Ascend C提供一组Matmul高阶API，方便用户快速实现Matmul矩阵乘法
 
 Matmul的计算公式为：C = A \* B + Bias，其示意图如下。
 
--   A、B为源操作数，A为左矩阵，形状为\[M, K\]；B为右矩阵，形状为\[K, N\]。
--   C为目的操作数，存放矩阵乘结果的矩阵，形状为\[M, N\]。
--   Bias为矩阵乘偏置，形状为\[1, N\]。对A\*B结果矩阵的每一行都采用该Bias进行偏置。
+- A、B为源操作数，A为左矩阵，形状为\[M, K\]；B为右矩阵，形状为\[K, N\]。
+- C为目的操作数，存放矩阵乘结果的矩阵，形状为\[M, N\]。
+- Bias为矩阵乘偏置，形状为\[1, N\]。对A\*B结果矩阵的每一行都采用该Bias进行偏置。
 
 **图1**  Matmul矩阵乘示意图  
 ![](../../../../figures/matmul_matrix_diagram.png "Matmul矩阵乘示意图")
@@ -16,22 +16,22 @@ Matmul的计算公式为：C = A \* B + Bias，其示意图如下。
 
 核函数（Kernel）侧实现Matmul矩阵乘运算的步骤概括为：
 
-1.  创建Matmul对象。
-2.  初始化操作。
-3.  设置左矩阵A、右矩阵B、Bias。
-4.  完成矩阵乘操作。
-5.  结束矩阵乘操作。
+1. 创建Matmul对象。
+2. 初始化操作。
+3. 设置左矩阵A、右矩阵B、Bias。
+4. 完成矩阵乘操作。
+5. 结束矩阵乘操作。
 
 使用Matmul API实现矩阵乘运算的具体步骤如下：
 
-1.  创建Matmul对象。
+1. 创建Matmul对象。
 
     创建Matmul对象的示例如下：
 
-    -   默认为MIX模式（包含矩阵计算和矢量计算），该场景下通常不定义ASCENDC\_CUBE\_ONLY宏，如果在程序中使用了ASCENDC\_CUBE\_ONLY宏，则必须使用ASCEND\_IS\_AIC宏和ASCEND\_IS\_AIV宏将Cube计算和Vector计算隔离开。
-    -   纯Cube模式（只有矩阵计算）场景下，建议在代码中定义ASCENDC\_CUBE\_ONLY宏，避免额外的性能开销。
+   - 默认为MIX模式（包含矩阵计算和矢量计算），该场景下通常不定义ASCENDC\_CUBE\_ONLY宏，如果在程序中使用了ASCENDC\_CUBE\_ONLY宏，则必须使用ASCEND\_IS\_AIC宏和ASCEND\_IS\_AIV宏将Cube计算和Vector计算隔离开。
+   - 纯Cube模式（只有矩阵计算）场景下，建议在代码中定义ASCENDC\_CUBE\_ONLY宏，避免额外的性能开销。
 
-    ```
+    ```cpp
     // 纯cube模式（只有矩阵计算）场景下，需要设置该代码宏，并且必须在#include "lib/matmul_intf.h"之前设置
     // #define ASCENDC_CUBE_ONLY
     #include "lib/matmul_intf.h"
@@ -45,7 +45,7 @@ Matmul的计算公式为：C = A \* B + Bias，其示意图如下。
 
     创建对象时需要传入A、B、C、Bias的参数类型信息，类型信息通过[MatmulType](#table1188045714378)来定义，包括：内存逻辑位置、数据格式、数据类型、数据来源的内存逻辑位置。
 
-    ```
+    ```cpp
     template <
         AscendC::TPosition POSITION, CubeFormat FORMAT, typename TYPE, bool ISTRANS = false,
         LayoutMode LAYOUT = LayoutMode::NONE, bool IBSHARE = false, TPosition SRCPOS = TPosition::GM>
@@ -108,16 +108,16 @@ Matmul的计算公式为：C = A \* B + Bias，其示意图如下。
 
     <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage_res.md#id6 -->
 
-2.  初始化操作。
+2. 初始化操作。
 <a name="li5878185413338"></a>
 
-    ```
+    ```cpp
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // 初始化matmul对象，参数含义请参考REGIST_MATMUL_OBJ章节
     ```
 
-3.  设置左矩阵A、右矩阵B、Bias。
+3. 设置左矩阵A、右矩阵B、Bias。
 
-    ```
+    ```cpp
     mm.SetTensorA(gm_a);    // 设置左矩阵A
     mm.SetTensorB(gm_b);    // 设置右矩阵B
     mm.SetBias(gm_bias);    // 设置Bias
@@ -126,82 +126,82 @@ Matmul的计算公式为：C = A \* B + Bias，其示意图如下。
     <!-- npu="310p" id86 -->
     Atlas推理系列产品AI Core上需要额外调用[SetLocalWorkspace](SetLocalWorkspace.md)接口设置计算所需的UB空间。
 
-    ```
+    ```cpp
     mm.SetLocalWorkspace(usedUbBufLen);
     ```
     <!-- end id86 -->
 
-4.  完成矩阵乘操作。
+4. 完成矩阵乘操作。
 
     用户可以选择以下三种调用方式之一。
 
-    -   调用[Iterate](Iterate.md#li135771283591)完成单次迭代计算，叠加while循环完成单核全量数据的计算。Iterate方式，可以自行控制迭代次数，完成所需数据量的计算，方式比较灵活。
+   - 调用[Iterate](Iterate.md#li135771283591)完成单次迭代计算，叠加while循环完成单核全量数据的计算。Iterate方式，可以自行控制迭代次数，完成所需数据量的计算，方式比较灵活。
 
-        ```
-        // API接口内部会进行循环结束条件判断处理
-        while (mm.Iterate()) {
-            mm.GetTensorC(gm_c);
-        }
-        ```
+       ```cpp
+       // API接口内部会进行循环结束条件判断处理
+       while (mm.Iterate()) {
+           mm.GetTensorC(gm_c);
+       }
+       ```
 
-    -   调用[IterateAll](IterateAll.md)完成单核上所有数据的计算。IterateAll方式，无需循环迭代，使用比较简单。
+   - 调用[IterateAll](IterateAll.md)完成单核上所有数据的计算。IterateAll方式，无需循环迭代，使用比较简单。
 
-        ```
-        mm.IterateAll(gm_c);
-        ```
+       ```cpp
+       mm.IterateAll(gm_c);
+       ```
 
     <a id="user-managed-co1"></a>
     
-    -   用户申请用于存放矩阵乘结果的L0C Buffer（CO1）内存，调用一次或多次[Iterate](Iterate.md#li4843165185812)完成单次或多次迭代计算，在需要搬出计算结果时，调用[Fixpipe](../../../basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)接口完成L0C Buffer（CO1）上计算结果的搬运，然后释放申请的L0C Buffer（CO1）内存。该方式下，用户可以灵活控制计算和搬运的节奏，根据实际需要，一次计算对应一次结果的搬出，或者将多次计算结果缓存在L0C Buffer（CO1）内存中，再一次性搬出计算结果。
+   - 用户申请用于存放矩阵乘结果的L0C Buffer（CO1）内存，调用一次或多次[Iterate](Iterate.md#li4843165185812)完成单次或多次迭代计算，在需要搬出计算结果时，调用[Fixpipe](../../../basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)接口完成L0C Buffer（CO1）上计算结果的搬运，然后释放申请的L0C Buffer（CO1）内存。该方式下，用户可以灵活控制计算和搬运的节奏，根据实际需要，一次计算对应一次结果的搬出，或者将多次计算结果缓存在L0C Buffer（CO1）内存中，再一次性搬出计算结果。
 
-        在此种调用方式下，创建Matmul对象时，必须定义C矩阵的内存逻辑位置为TPosition::CO1、数据排布格式为CubeFormat::NZ、数据类型为float或int32\_t。
+       在此种调用方式下，创建Matmul对象时，必须定义C矩阵的内存逻辑位置为TPosition::CO1、数据排布格式为CubeFormat::NZ、数据类型为float或int32\_t。
 
-          <!-- npu="950" id87 -->
-        - Ascend 950PR&950DT系列产品暂不支持该方式。
-          <!-- end id87 -->
-          <!-- npu="310p" id88 -->
-        - Atlas推理系列产品AI Core暂不支持该方式。
-          <!-- end id88 -->
-          <!-- npu="310b" id89 -->
-        - Atlas 200I/500 A2推理产品暂不支持该方式。
-          <!-- end id89 -->
-        <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage_res.md#id7 -->
+     <!-- npu="950" id87 -->
+     - Ascend 950PR&950DT系列产品暂不支持该方式。
+     <!-- end id87 -->
+     <!-- npu="310p" id88 -->
+     - Atlas推理系列产品AI Core暂不支持该方式。
+     <!-- end id88 -->
+     <!-- npu="310b" id89 -->
+     - Atlas 200I/500 A2推理产品暂不支持该方式。
+     <!-- end id89 -->
+     <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage_res.md#id7 -->
 
-        ```
-        // 定义C矩阵的类型信息
-        typedef AscendC::MatmulType<AscendC::TPosition::CO1, CubeFormat::NZ, float> cType;
-        // 创建Matmul对象
-        AscendC::Matmul<aType, bType, cType, biasType> mm;
+       ```cpp
+       // 定义C矩阵的类型信息
+       typedef AscendC::MatmulType<AscendC::TPosition::CO1, CubeFormat::NZ, float> cType;
+       // 创建Matmul对象
+       AscendC::Matmul<aType, bType, cType, biasType> mm;
 
-        // 用户提前申请L0C Buffer（CO1）的内存l0cTensor
-        TQue<TPosition::CO1, 1> CO1_;
-        // 128 * 1024为申请的L0C Buffer（CO1）内存大小
-        GetTPipePtr()->InitBuffer(CO1_, 1, 128 * 1024);
-        // L0cT为C矩阵的数据类型。
-        // A矩阵数据类型是int8_t或int4b_t时，C矩阵的数据类型是int32_t。
-        // A矩阵数据类型是half、float或bfloat16_t时，C矩阵的数据类型是float。
-        LocalTensor<L0cT> l0cTensor = CO1_.template AllocTensor<L0cT>();
+       // 用户提前申请L0C Buffer（CO1）的内存l0cTensor
+       TQue<TPosition::CO1, 1> CO1_;
+       // 128 * 1024为申请的L0C Buffer（CO1）内存大小
+       GetTPipePtr()->InitBuffer(CO1_, 1, 128 * 1024);
+       // L0cT为C矩阵的数据类型。
+       // A矩阵数据类型是int8_t或int4b_t时，C矩阵的数据类型是int32_t。
+       // A矩阵数据类型是half、float或bfloat16_t时，C矩阵的数据类型是float。
+       LocalTensor<L0cT> l0cTensor = CO1_.template AllocTensor<L0cT>();
 
-        // 将l0cTensor作为入参传入Iterate，矩阵乘结果输出到用户申请的l0cTensor上
-        mm.Iterate(false, l0cTensor);
+       // 将l0cTensor作为入参传入Iterate，矩阵乘结果输出到用户申请的l0cTensor上
+       mm.Iterate(false, l0cTensor);
 
-        // 调用Fixpipe接口将L0C Buffer（CO1）上的计算结果搬运到GM
-        FixpipeParamsV220 params;
-        params.nSize = nSize;
-        params.mSize = mSize;
-        params.srcStride = srcStride;
-        params.dstStride = dstStride;
-        CO1_.EnQue(l0cTensor);
-        CO1_.template DeQue<L0cT>();
-        Fixpipe<cType, L0cT, CFG_ROW_MAJOR>(gm[dstOffset], l0cTensor, params);
+       // 调用Fixpipe接口将L0C Buffer（CO1）上的计算结果搬运到GM
+       FixpipeParamsV220 params;
+       params.nSize = nSize;
+       params.mSize = mSize;
+       params.srcStride = srcStride;
+       params.dstStride = dstStride;
+       CO1_.EnQue(l0cTensor);
+       CO1_.template DeQue<L0cT>();
+       Fixpipe<cType, L0cT, CFG_ROW_MAJOR>(gm[dstOffset], l0cTensor, params);
 
-        // 释放L0C Buffer（CO1）内存
-        CO1_.FreeTensor(l0cTensor);
-        ```
+       // 释放L0C Buffer（CO1）内存
+       CO1_.FreeTensor(l0cTensor);
+       ```
 
-5.  结束矩阵乘操作。
+5. 结束矩阵乘操作。
 
-    ```
+    ```cpp
     mm.End();
     ```
 
@@ -239,12 +239,12 @@ CubeFormat::NZ格式的矩阵对齐要求为：
 
 上述参数和概念的补充说明如下：
 
--   float/int32\_t数据类型的C0\_size为8，half/bfloat16\_t数据类型的C0\_size为16，int8\_t/fp8\_e4m3fn\_t/fp8\_e5m2\_t/hifloat8\_t数据类型的C0\_size为32，int4b\_t/fp4x2\_e2m1\_t/fp4x2\_e1m2\_t数据类型的C0\_size为64。
--   channel\_split功能通过[MatmulConfig](MatmulConfig.md#matmulconfig-params)中的isEnableChannelSplit参数配置，具体内容请参考[MatmulConfig](MatmulConfig.md#matmulconfig-params)。
+- float/int32\_t数据类型的C0\_size为8，half/bfloat16\_t数据类型的C0\_size为16，int8\_t/fp8\_e4m3fn\_t/fp8\_e5m2\_t/hifloat8\_t数据类型的C0\_size为32，int4b\_t/fp4x2\_e2m1\_t/fp4x2\_e1m2\_t数据类型的C0\_size为64。
+- channel\_split功能通过[MatmulConfig](MatmulConfig.md#matmulconfig-params)中的isEnableChannelSplit参数配置，具体内容请参考[MatmulConfig](MatmulConfig.md#matmulconfig-params)。
 
 ## 需要包含的头文件
 
-```
+```cpp
 #include "lib/matmul/matmul_intf.h"
 ```
 
@@ -257,10 +257,10 @@ CubeFormat::NZ格式的矩阵对齐要求为：
 
 计算过程分为如下几步：
 
-1.  数据从GM搬到L1 Buffer（A1）：DataCopy每次从矩阵A中搬出一个stepM\*baseM\*stepKa\*baseK的矩阵块a1，循环多次完成矩阵A的搬运；数据从GM搬到L1 Buffer（B1）：DataCopy每次从矩阵B中搬出一个stepKb\*baseK\*stepN\*baseN的矩阵块b1，循环多次完成矩阵B的搬运；
-2.  数据从L1 Buffer（A1）搬到L0A Buffer（A2）：LoadData每次从矩阵块a1，搬出一个baseM \* baseK的矩阵块a0；数据从L1 Buffer（B1）搬到L0B Buffer（B2），并完成转置：LoadData每次从矩阵块b1，搬出一个baseK \* baseN的矩阵块，并将其转置为baseN \* baseK的矩阵块b0；
-3.  矩阵乘：每次完成一个矩阵块a0 \* b0的计算，得到baseM \* baseN的矩阵块co1；
-4.  数据从矩阵块co1搬到矩阵块co2:DataCopy每次搬运一块baseM \* baseN的矩阵块co1到singleCoreM \* singleCoreN的矩阵块co2中；
-5.  重复2-4步骤，完成矩阵块a1 \* b1的计算；
-6.  数据从矩阵块co2搬到矩阵块C：DataCopy每次搬运一块singleCoreM \* singleCoreN的矩阵块co2到矩阵块C中；
-7.  重复1-6步骤，完成矩阵A \* B = C的计算。
+1. 数据从GM搬到L1 Buffer（A1）：DataCopy每次从矩阵A中搬出一个stepM\*baseM\*stepKa\*baseK的矩阵块a1，循环多次完成矩阵A的搬运；数据从GM搬到L1 Buffer（B1）：DataCopy每次从矩阵B中搬出一个stepKb\*baseK\*stepN\*baseN的矩阵块b1，循环多次完成矩阵B的搬运；
+2. 数据从L1 Buffer（A1）搬到L0A Buffer（A2）：LoadData每次从矩阵块a1，搬出一个baseM \* baseK的矩阵块a0；数据从L1 Buffer（B1）搬到L0B Buffer（B2），并完成转置：LoadData每次从矩阵块b1，搬出一个baseK \* baseN的矩阵块，并将其转置为baseN \* baseK的矩阵块b0；
+3. 矩阵乘：每次完成一个矩阵块a0 \* b0的计算，得到baseM \* baseN的矩阵块co1；
+4. 数据从矩阵块co1搬到矩阵块co2:DataCopy每次搬运一块baseM \* baseN的矩阵块co1到singleCoreM \* singleCoreN的矩阵块co2中；
+5. 重复2-4步骤，完成矩阵块a1 \* b1的计算；
+6. 数据从矩阵块co2搬到矩阵块C：DataCopy每次搬运一块singleCoreM \* singleCoreN的矩阵块co2到矩阵块C中；
+7. 重复1-6步骤，完成矩阵A \* B = C的计算。

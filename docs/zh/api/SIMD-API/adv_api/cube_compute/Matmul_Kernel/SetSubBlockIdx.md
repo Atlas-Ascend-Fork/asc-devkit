@@ -35,7 +35,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void SetSubBlockIdx(uint8_t subBlockIdx)
 ```
 
@@ -53,12 +53,12 @@ __aicore__ inline void SetSubBlockIdx(uint8_t subBlockIdx)
 
 ## 约束说明
 
--   该接口仅支持在分离架构下使用。
--   在分离架构中，AIV核的ID会在[REGIST\_MATMUL\_OBJ\(\)](REGIST_MATMUL_OBJ.md)接口内部自动初始化和赋值。如果在算子程序中使用了REGIST\_MATMUL\_OBJ\(\)接口，则不建议调用此接口；若未使用REGIST\_MATMUL\_OBJ\(\)接口，则请调用此接口并将子核ID设置为0。
+- 该接口仅支持在分离架构下使用。
+- 在分离架构中，AIV核的ID会在[REGIST\_MATMUL\_OBJ\(\)](REGIST_MATMUL_OBJ.md)接口内部自动初始化和赋值。如果在算子程序中使用了REGIST\_MATMUL\_OBJ\(\)接口，则不建议调用此接口；若未使用REGIST\_MATMUL\_OBJ\(\)接口，则请调用此接口并将子核ID设置为0。
 
 ## 调用示例
 
-```
+```cpp
 #define ASCENDC_CUBE_ONLY
 #include "lib/matmul_intf.h"
 

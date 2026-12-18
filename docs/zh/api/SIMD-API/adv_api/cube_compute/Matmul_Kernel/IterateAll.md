@@ -32,11 +32,11 @@
 
 ## 函数原型
 
-```
+```cpp
 template <bool sync = true> __aicore__ inline void IterateAll(const GlobalTensor<DstT>& gm, uint8_t enAtomic = 0, bool enSequentialWrite = false, bool waitIterateAll = false, bool fakeMsg = false)
 ```
 
-```
+```cpp
 template <bool sync = true> __aicore__ inline void IterateAll(const LocalTensor<DstT>& ubCmatrix, uint8_t enAtomic = 0)
 ```
 
@@ -65,9 +65,9 @@ template <bool sync = true> __aicore__ inline void IterateAll(const LocalTensor<
 
 ## 约束说明
 
--   传入的C矩阵地址空间大小需要保证不小于singleCoreM \* singleCoreN个元素。
+- 传入的C矩阵地址空间大小需要保证不小于singleCoreM \* singleCoreN个元素。
 <!-- npu="950,A3,910b,310p,310b,x90" id18 -->
--   支持的数据类型<a id="li12616155731720"></a>
+- 支持的数据类型<a id="li12616155731720"></a>
 
     <!-- npu="950" id9 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、float、bfloat16_t、int32_t、int8_t、fp8_e4m3fn_t、hifloat8_t。
@@ -101,7 +101,7 @@ template <bool sync = true> __aicore__ inline void IterateAll(const LocalTensor<
 
 IterateAll接口的调用示例如下。
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 mm.SetTensorA(gm_a);
 mm.SetTensorB(gm_b);

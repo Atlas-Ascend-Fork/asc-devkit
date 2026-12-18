@@ -32,7 +32,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void WaitIterateAll()
 ```
 
@@ -46,12 +46,12 @@ __aicore__ inline void WaitIterateAll()
 
 ## 约束说明
 
--   配套[IterateAll](IterateAll.md)异步接口使用。
--   仅支持连续输出至Global Memory。
+- 配套[IterateAll](IterateAll.md)异步接口使用。
+- 仅支持连续输出至Global Memory。
 
 ## 调用示例
 
-```
+```cpp
 AscendC::Matmul<aType, bType, cType, biasType> mm;
 mm.SetTensorA(gm_a[offsetA]);
 mm.SetTensorB(gm_b[offsetB]);

@@ -35,11 +35,11 @@ MxMatmul场景，设置矩阵乘中右矩阵的量化系数矩阵scaleB。
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void SetTensorScaleB(const GlobalTensor<ScaleT>& gm, bool isTransposeScaleB = true);
 ```
 
-```
+```cpp
 __aicore__ inline void SetTensorScaleB(const LocalTensor<ScaleT>& rightMatrix, bool isTransposeScaleB = true);
 ```
 
@@ -59,12 +59,12 @@ __aicore__ inline void SetTensorScaleB(const LocalTensor<ScaleT>& rightMatrix, b
 
 ## 约束说明
 
--   传入的scaleB地址空间大小必须不小于[singleCoreK](../Matmul_Tiling/TCubeTiling_struct.md)\*[singleCoreN](../Matmul_Tiling/TCubeTiling_struct.md)/32。
--   当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
+- 传入的scaleB地址空间大小必须不小于[singleCoreK](../Matmul_Tiling/TCubeTiling_struct.md)\*[singleCoreN](../Matmul_Tiling/TCubeTiling_struct.md)/32。
+- 当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
 
 ## 调用示例
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 mm.SetTensorA(gm_a);
 mm.SetTensorB(gm_b);

@@ -35,29 +35,29 @@
 
 一次Iterate矩阵乘的结果C矩阵存放在L0C Buffer（CO1）中，对于L0C Buffer（CO1）中计算结果的获取，当前支持如下两种方式：
 
--   用户无需自行管理存放矩阵乘结果的L0C Buffer（CO1）内存的申请和释放，由Matmul API内部实现管理。调用[接口内部管理CO1](#li135771283591)的Iterate函数原型后，调用[GetTensorC](GetTensorC.md)接口完成L0C Buffer（CO1）上计算结果的搬出。
--   用户可以灵活自主地控制矩阵乘计算结果的搬运，例如将多次Iterate计算的矩阵乘结果缓存在L0C Buffer（CO1）内存中，在需要搬出该结果时，一次性搬出多块baseM \* baseN的C矩阵。这种灵活搬运场景下，用户需要提前申请L0C Buffer（CO1）的内存，调用[用户自主管理CO1](#li4843165185812)的Iterate函数原型后，一次Iterate的计算结果会输出到用户申请的L0C Buffer（CO1）内存上。在需要搬出计算结果时，调用[Fixpipe](../../../basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)接口搬运L0C Buffer（CO1）上的结果，完成后释放申请的L0C Buffer（CO1）内存。具体示例请参考[用户自主管理CO1的矩阵乘场景](Matmul_usage.md#user-managed-co1)。
+- 用户无需自行管理存放矩阵乘结果的L0C Buffer（CO1）内存的申请和释放，由Matmul API内部实现管理。调用[接口内部管理CO1](#li135771283591)的Iterate函数原型后，调用[GetTensorC](GetTensorC.md)接口完成L0C Buffer（CO1）上计算结果的搬出。
+- 用户可以灵活自主地控制矩阵乘计算结果的搬运，例如将多次Iterate计算的矩阵乘结果缓存在L0C Buffer（CO1）内存中，在需要搬出该结果时，一次性搬出多块baseM \* baseN的C矩阵。这种灵活搬运场景下，用户需要提前申请L0C Buffer（CO1）的内存，调用[用户自主管理CO1](#li4843165185812)的Iterate函数原型后，一次Iterate的计算结果会输出到用户申请的L0C Buffer（CO1）内存上。在需要搬出计算结果时，调用[Fixpipe](../../../basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)接口搬运L0C Buffer（CO1）上的结果，完成后释放申请的L0C Buffer（CO1）内存。具体示例请参考[用户自主管理CO1的矩阵乘场景](Matmul_usage.md#user-managed-co1)。
 
 ## 函数原型
 
--   <a name="li135771283591"></a>接口内部管理L0C Buffer（CO1）
+- <a name="li135771283591"></a>接口内部管理L0C Buffer（CO1）
 
-    ```
+    ```cpp
     template <bool sync = true> __aicore__ inline bool Iterate(bool enPartialSum = false)
     ```
 
--   <a name="li4843165185812"></a>用户自主管理L0C Buffer（CO1）
+- <a name="li4843165185812"></a>用户自主管理L0C Buffer（CO1）
 
-    ```
+    ```cpp
     template <bool sync = true, typename T> __aicore__ inline bool Iterate(bool enPartialSum, const LocalTensor<T>& localCmatrix)
     ```
 
-    <!-- npu="310p" id9 -->
-    -   Atlas推理系列产品AI Core暂不支持用户自主管理L0C Buffer（CO1）。
-    <!-- end id9 -->
-    <!-- npu="310b" id10 -->
-    -   Atlas 200I/500 A2推理产品暂不支持用户自主管理L0C Buffer（CO1）。
-    <!-- end id10 -->
+  <!-- npu="310p" id9 -->
+  - Atlas推理系列产品AI Core暂不支持用户自主管理L0C Buffer（CO1）。
+  <!-- end id9 -->
+  <!-- npu="310b" id10 -->
+  - Atlas 200I/500 A2推理产品暂不支持用户自主管理L0C Buffer（CO1）。
+  <!-- end id10 -->
 
 ## 参数说明
 
@@ -89,14 +89,14 @@ true：数据仍在迭代计算中。
 
 ## 约束说明
 
--   当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
--   对于用户自主管理CO1的Iterate函数，创建Matmul对象时，必须定义C矩阵的内存逻辑位置为TPosition::CO1、数据排布格式为CubeFormat::NZ、数据类型为float或int32\_t。
+- 当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
+- 对于用户自主管理CO1的Iterate函数，创建Matmul对象时，必须定义C矩阵的内存逻辑位置为TPosition::CO1、数据排布格式为CubeFormat::NZ、数据类型为float或int32\_t。
 
 ## 调用示例
 
 同步模式及异步模式的简单调用示例如下。
 
-```
+```cpp
 // 同步模式样例
 while (mm.Iterate()) {
     mm.GetTensorC(ubCmatrix);

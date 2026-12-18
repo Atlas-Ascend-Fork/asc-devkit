@@ -37,7 +37,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ constexpr MatmulConfig GetBasicConfig(const uint32_t basicM, const uint32_t basicN, const uint32_t basicK, const bool intrinsicsLimit = false, const bool batchLoop = false, const BatchMode bmmMode = BatchMode::BATCH_LESS_THAN_L1)
 ```
 
@@ -62,12 +62,12 @@ __aicore__ constexpr MatmulConfig GetBasicConfig(const uint32_t basicM, const ui
 
 ## 约束说明
 
--   使用本接口时，基本块大小baseM、baseN需满足：singleCoreM能被baseM整除，singleCoreN能被baseN整除。
--   本接口的参数basicM、basicN、basicK应与[TCubeTiling结构体](../Matmul_Tiling/TCubeTiling_struct.md#p17899165811566)的baseM、baseN、baseK设置保持一致。
+- 使用本接口时，基本块大小baseM、baseN需满足：singleCoreM能被baseM整除，singleCoreN能被baseN整除。
+- 本接口的参数basicM、basicN、basicK应与[TCubeTiling结构体](../Matmul_Tiling/TCubeTiling_struct.md#p17899165811566)的baseM、baseN、baseK设置保持一致。
 
 ## 调用示例
 
-```
+```cpp
 // 配置BasicBlock模板的参数，获取自定义BasicBlock模板
 constexpr MatmulConfig MM_CFG = GetBasicConfig(
     /* basicM              */ 128,

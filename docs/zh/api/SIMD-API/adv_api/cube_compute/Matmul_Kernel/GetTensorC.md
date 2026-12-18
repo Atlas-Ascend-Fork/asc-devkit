@@ -37,62 +37,62 @@ Iterate后，获取一块或者两块C矩阵片，可以直接输出到GM tensor
 
 迭代获取C矩阵分片的过程分为同步和异步两种模式：
 
--   **同步**：执行完一次Iterate后执行一次GetTensorC，需要同步等待C矩阵分片获取完成。
+- **同步**：执行完一次Iterate后执行一次GetTensorC，需要同步等待C矩阵分片获取完成。
 <a id="li17508136205415"></a>
--   **异步**：调用Iterate后，无需立即调用GetTensorC同步等待，可以先执行其他逻辑，待需要获取结果时再调用GetTensorC。异步方式可以减少同步等待，提高并行度，开发者对计算性能要求较高时，可以选用该方式。
+- **异步**：调用Iterate后，无需立即调用GetTensorC同步等待，可以先执行其他逻辑，待需要获取结果时再调用GetTensorC。异步方式可以减少同步等待，提高并行度，开发者对计算性能要求较高时，可以选用该方式。
 
 ## 函数原型
 
--   获取C矩阵，输出至UB（VECIN）
+- 获取C矩阵，输出至UB（VECIN）
 
-    ```
+    ```cpp
     template <bool sync = true>
     __aicore__ inline void GetTensorC(const LocalTensor<DstT>& co2Local, uint8_t enAtomic = 0, bool enSequentialWrite = false)
     ```
 
-    -   支持同步模式
-    -   支持异步模式
+  - 支持同步模式
+  - 支持异步模式
 
--   获取C矩阵，输出至GM
+- 获取C矩阵，输出至GM
 
-    ```
+    ```cpp
     template <bool sync = true>
     __aicore__ inline void GetTensorC(const GlobalTensor<DstT>& gm, uint8_t enAtomic = 0, bool enSequentialWrite = false)
     ```
 
-    -   支持同步模式
-    -   支持异步模式
+  - 支持同步模式
+  - 支持异步模式
 
--   获取C矩阵，同时输出至GM和UB（VECIN）
+- 获取C矩阵，同时输出至GM和UB（VECIN）
 
-    ```
+    ```cpp
     template <bool sync = true>
     __aicore__ inline void GetTensorC(const GlobalTensor<DstT>& gm, const LocalTensor<DstT>& co2Local, uint8_t enAtomic = 0, bool enSequentialWrite = false)
     ```
 
-    -   支持同步模式
-    -   支持异步模式
-    -   纯Cube模式（只有矩阵计算）暂不支持该接口
-        <!-- npu="310b" id26 -->
-    -   Atlas 200I/500 A2推理产品暂不支持同时输出至GM和UB（VECIN）
-        <!-- end id26 -->
+  - 支持同步模式
+  - 支持异步模式
+  - 纯Cube模式（只有矩阵计算）暂不支持该接口
+  <!-- npu="310b" id26 -->
+  - Atlas 200I/500 A2推理产品暂不支持同时输出至GM和UB（VECIN）
+  <!-- end id26 -->
 
--   获取异步场景用于缓存结果的Workspace上的C矩阵，后续使用过程由开发者自行控制
+- 获取异步场景用于缓存结果的Workspace上的C矩阵，后续使用过程由开发者自行控制
 
     C矩阵输出到UB（VECIN）时，分配给UB（VECIN）的空间大小会影响Matmul计算的粒度，分配给UB（VECIN）的空间过小时，无法充分利用硬件算力。提供该接口支持返回缓存在Workspace上的C矩阵，由开发者自行控制后续使用过程。
 
     注意，在初始化时，C矩阵的逻辑位置应设置为TPosition::VECIN，调用该接口获取缓存的C矩阵后，自行拷贝到UB。
 
-    ```
+    ```cpp
     template <bool sync = true>
     __aicore__ inline GlobalTensor<DstT> GetTensorC(uint8_t enAtomic = 0, bool enSequentialWrite = false)
     ```
 
-    -   支持异步模式
+  - 支持异步模式
 
 以下接口中的doPad、height、width、srcGap、dstGap参数待废弃，使用过程中无需传入，保持默认值即可；上文介绍的输出至UB（VECIN）的原型实际为不传入默认值的函数原型。
 
-```
+```cpp
 template <bool sync = true, bool doPad = false>
 __aicore__ inline void GetTensorC(const LocalTensor<DstT>& c, uint8_t enAtomic = 0, bool enSequentialWrite = false, uint32_t height = 0, uint32_t width = 0, uint32_t srcGap = 0, uint32_t dstGap = 0)
 ```
@@ -128,11 +128,11 @@ __aicore__ inline void GetTensorC(const LocalTensor<DstT>& c, uint8_t enAtomic =
 
 ## 约束说明
 
--   传入的C矩阵地址空间大小需要保证不小于baseM \* baseN。
--   异步场景时，需要使用一块临时空间来缓存Iterate计算结果，调用GetTensorC时会在该临时空间中获取C的矩阵分片。临时空间通过[SetWorkspace](SetWorkspace.md)接口进行设置。SetWorkspace接口需要在Iterate接口之前调用。
--   当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
+- 传入的C矩阵地址空间大小需要保证不小于baseM \* baseN。
+- 异步场景时，需要使用一块临时空间来缓存Iterate计算结果，调用GetTensorC时会在该临时空间中获取C的矩阵分片。临时空间通过[SetWorkspace](SetWorkspace.md)接口进行设置。SetWorkspace接口需要在Iterate接口之前调用。
+- 当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
 <!-- npu="950,A3,910b,310p,310b,x90,9030" id28 -->
--   支持的数据类型<a id="li12616155731720"></a>
+- 支持的数据类型<a id="li12616155731720"></a>
 
     <!-- npu="950" id14 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、float、bfloat16_t、int32_t、int8_t、fp8_e4m3fn_t、hifloat8_t。
@@ -162,7 +162,7 @@ __aicore__ inline void GetTensorC(const LocalTensor<DstT>& c, uint8_t enAtomic =
     Kirin9030处理器系列产品，支持的数据类型为：half。
     <!-- end id31 -->
 
--   支持的数据格式<a id="li12616155731721"></a>
+- 支持的数据格式<a id="li12616155731721"></a>
 
     <!-- npu="950" id19 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：ND、NZ。
@@ -189,9 +189,9 @@ __aicore__ inline void GetTensorC(const LocalTensor<DstT>& c, uint8_t enAtomic =
 
 ## 调用示例
 
--   获取C矩阵，输出至UB（VECIN）
+- 获取C矩阵，输出至UB（VECIN）
 
-    ```
+    ```cpp
     // 同步模式样例
     while (mm.Iterate()) {
         mm.GetTensorC(ubCmatrix);
@@ -206,25 +206,25 @@ __aicore__ inline void GetTensorC(const LocalTensor<DstT>& c, uint8_t enAtomic =
     }
     ```
 
--   获取C矩阵，输出至GM，同步模式样例
+- 获取C矩阵，输出至GM，同步模式样例
 
-    ```
+    ```cpp
     while (mm.Iterate()) {
         mm.GetTensorC(gm);
     }
     ```
 
--   获取C矩阵，同时输出至GM和UB（VECIN），同步模式样例
+- 获取C矩阵，同时输出至GM和UB（VECIN），同步模式样例
 
-    ```
+    ```cpp
     while (mm.Iterate()) {
         mm.GetTensorC(gm, ubCmatrix);
     }
     ```
 
--   获取API接口返回的GM上的C矩阵，手动拷贝至UB，异步模式样例
+- 获取API接口返回的GM上的C矩阵，手动拷贝至UB，异步模式样例
 
-    ```
+    ```cpp
     // BaseM * BaseN = 128 *256
     mm.SetTensorA(gmA);
     mm.SetTensorB(gmB);

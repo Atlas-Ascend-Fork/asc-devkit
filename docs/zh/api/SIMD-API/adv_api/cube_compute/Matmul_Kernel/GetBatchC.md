@@ -31,12 +31,12 @@
 
 ## 函数原型
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline GlobalTensor<DstT> GetBatchC(uint32_t batchA, uint32_t batchB, bool enSequentialWrite = false)
 ```
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline void GetBatchC(const LocalTensor<DstT>& c, uint32_t batchA, uint32_t batchB, bool enSequentialWrite = false)
 ```
@@ -68,7 +68,7 @@ GlobalTensor<DstT\>，返回计算的矩阵分片。
 
 ## 调用示例
 
-```
+```cpp
 // 计算需要多Batch计算循环次数
 int g_lay = tiling.ALayoutInfoG > tiling.BLayoutInfoG ? tiling.ALayoutInfoG : tiling.BLayoutInfoG;
 int for_extent = tiling.ALayoutInfoB * tiling.ALayoutInfoN * g_lay / tiling.BatchNum;

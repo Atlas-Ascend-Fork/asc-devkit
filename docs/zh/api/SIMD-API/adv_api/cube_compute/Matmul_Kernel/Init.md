@@ -70,15 +70,15 @@ Init主要用于对Matmul对象中的Tiling数据进行初始化，根据Tiling�
 
 ## 函数原型
 
--   Tiling参数传入栈地址
+- Tiling参数传入栈地址
 
-    ```
+    ```cpp
     __aicore__ inline void Init(const TCubeTiling* __restrict cubeTiling, TPipe* tpipe = nullptr)
     ```
 
--   Tiling参数传入GM地址
+- Tiling参数传入GM地址
 
-    ```
+    ```cpp
     __aicore__ inline void Init(const __gm__ TCubeTiling* gmCubeTiling, TPipe* tpipe = nullptr)
     ```
 
@@ -104,44 +104,44 @@ Init主要用于对Matmul对象中的Tiling数据进行初始化，根据Tiling�
 
 ## 约束说明
 
--   Tiling参数传入栈地址的接口：
+- Tiling参数传入栈地址的接口：
 
     无
 
--   Tiling参数传入GM地址的接口：
-    -   仅支持Matmul Tiling参数的[部分常量化](GetMatmulApiTiling.md#功能说明)场景。
-    -   不支持CPU域调试。
+- Tiling参数传入GM地址的接口：
+  - 仅支持Matmul Tiling参数的[部分常量化](GetMatmulApiTiling.md#功能说明)场景。
+  - 不支持CPU域调试。
 
 ## 调用示例
 
--   Tiling参数传入栈地址
+- Tiling参数传入栈地址
 
-    ```
+    ```cpp
     GET_TILING_DATA(tilingData, tiling);
     // ...
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm);
     mm.Init(&(tiling.cubeTilingData));
     ```
 
--   Tiling参数传入GM地址
-    -   纯Cube模式
+- Tiling参数传入GM地址
+  - 纯Cube模式
 
-        ```
-        #define ASCENDC_CUBE_ONLY
+      ```cpp
+      #define ASCENDC_CUBE_ONLY
 
-        GET_TILING_DATA_PTR_WITH_STRUCT(MatmulCustomTilingData, tilingDataPtr, tiling);
-        KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIC_ONLY);
-        // ...
-        REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm);
-        mm.Init(&(tilingDataPtr->cubeTilingData));
-        ```
+      GET_TILING_DATA_PTR_WITH_STRUCT(MatmulCustomTilingData, tilingDataPtr, tiling);
+      KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIC_ONLY);
+      // ...
+      REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm);
+      mm.Init(&(tilingDataPtr->cubeTilingData));
+      ```
 
-    -   MIX模式
+  - MIX模式
 
-        ```
-        GET_TILING_DATA_PTR_WITH_STRUCT(MatmulCustomTilingData, tilingDataPtr, tiling);
-        KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);
-        // ...
-        // MIX模式下，只调用REGIST_MATMUL_OBJ接口，传入Tiling参数的GM地址，不需调用Init接口
-        REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &(tilingDataPtr->cubeTilingData));
-        ```
+      ```cpp
+      GET_TILING_DATA_PTR_WITH_STRUCT(MatmulCustomTilingData, tilingDataPtr, tiling);
+      KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);
+      // ...
+      // MIX模式下，只调用REGIST_MATMUL_OBJ接口，传入Tiling参数的GM地址，不需调用Init接口
+      REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &(tilingDataPtr->cubeTilingData));
+      ```

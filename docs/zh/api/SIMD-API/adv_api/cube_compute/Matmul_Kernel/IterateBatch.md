@@ -32,25 +32,25 @@
 
 在使用该接口前，需要了解一些必备的数据排布格式：
 
--   **通用数据格式（NORMAL）**：BMNK的数据排布格式；B：Batch，批处理的大小；M、N、K为矩阵乘\[M, K\]\*\[K, N\]的矩阵维度；其数据排布格式如下：
+- **通用数据格式（NORMAL）**：BMNK的数据排布格式；B：Batch，批处理的大小；M、N、K为矩阵乘\[M, K\]\*\[K, N\]的矩阵维度；其数据排布格式如下：
 
     ![](../../../../figures/250925154552953.png)
 
--   **BSH/SBH**：B：Batch，批处理的大小； S：sequence length，序列长度；H = N \* D，其中，N为head的数量，D为head的大小。Layout格式如下图所示：
+- **BSH/SBH**：B：Batch，批处理的大小； S：sequence length，序列长度；H = N \* D，其中，N为head的数量，D为head的大小。Layout格式如下图所示：
 
     ![](../../../../figures/skip_write_mode.png)
 
     ![](../../../../figures/skip_write_mode_46.png)
 
--   **BSNGD**：为原始BSH shape做reshape后的shape，S和D为单Batch的矩阵乘的M轴（或N轴）和K轴，一个SD为一个batch的计算数据，Layout格式如下图所示：
+- **BSNGD**：为原始BSH shape做reshape后的shape，S和D为单Batch的矩阵乘的M轴（或N轴）和K轴，一个SD为一个batch的计算数据，Layout格式如下图所示：
 
     ![](../../../../figures/250925161748040.png)
 
--   **SBNGD**：为原始SBH shape做reshape后shape，S和D为矩阵乘的M轴（或N轴）和K轴，一个SD为一个Batch的计算数据，Layout格式如下图所示：
+- **SBNGD**：为原始SBH shape做reshape后shape，S和D为矩阵乘的M轴（或N轴）和K轴，一个SD为一个Batch的计算数据，Layout格式如下图所示：
 
     ![](../../../../figures/SBNGD.png)
 
--   **BNGS1S2**：一般为前两种Layout进行矩阵乘的输出，S1S2数据连续存放，一个S1S2为一个Batch的计算数据，Layout格式如下图所示：
+- **BNGS1S2**：一般为前两种Layout进行矩阵乘的输出，S1S2数据连续存放，一个S1S2为一个Batch的计算数据，Layout格式如下图所示：
 
     ![](../../../../figures/BNGS1S2.png)
 
@@ -64,36 +64,36 @@
 
 ## 函数原型
 
--   mix模式
-    -   输出至GM
+- mix模式
+  - 输出至GM
 
-        ```
-        template <bool sync = true, bool waitIterateBatch = false>
-        __aicore__ inline void IterateBatch(const GlobalTensor<DstT>& gm, uint32_t batchA, uint32_t batchB, bool enSequentialWrite, const uint32_t matrixStrideA = 0, const uint32_t matrixStrideB = 0, const uint32_t matrixStrideC = 0, const bool enPartialSum = false, const uint8_t enAtomic = 0)
-        ```
+      ```cpp
+      template <bool sync = true, bool waitIterateBatch = false>
+      __aicore__ inline void IterateBatch(const GlobalTensor<DstT>& gm, uint32_t batchA, uint32_t batchB, bool enSequentialWrite, const uint32_t matrixStrideA = 0, const uint32_t matrixStrideB = 0, const uint32_t matrixStrideC = 0, const bool enPartialSum = false, const uint8_t enAtomic = 0)
+      ```
 
-    -   输出至Unified Buffer（UB，VECIN）
+  - 输出至Unified Buffer（UB，VECIN）
 
-        ```
-        template <bool sync = true>
-        __aicore__ inline void IterateBatch(const LocalTensor<DstT>& ubCmatrix, uint32_t batchA, uint32_t batchB, bool enSequentialWrite, const uint32_t matrixStrideA = 0, const uint32_t matrixStrideB = 0, const uint32_t matrixStrideC = 0, const bool enPartialSum = false, const uint8_t enAtomic = 0)
-        ```
+      ```cpp
+      template <bool sync = true>
+      __aicore__ inline void IterateBatch(const LocalTensor<DstT>& ubCmatrix, uint32_t batchA, uint32_t batchB, bool enSequentialWrite, const uint32_t matrixStrideA = 0, const uint32_t matrixStrideB = 0, const uint32_t matrixStrideC = 0, const bool enPartialSum = false, const uint8_t enAtomic = 0)
+      ```
 
--   纯cube模式
+- 纯cube模式
 
     使用前需先调用[SetBatchNum](SetBatchNum.md)接口设置batchA和batchB的大小。
 
-    -   输出至GM
+  - 输出至GM
 
-        ```
-        __aicore__ inline void IterateBatch(const GlobalTensor<DstT>& gm, bool enPartialSum, uint8_t enAtomic, bool enSequentialWrite, const uint32_t matrixStrideA = 0, const uint32_t matrixStrideB = 0, const uint32_t matrixStrideC = 0)
-        ```
+      ```cpp
+      __aicore__ inline void IterateBatch(const GlobalTensor<DstT>& gm, bool enPartialSum, uint8_t enAtomic, bool enSequentialWrite, const uint32_t matrixStrideA = 0, const uint32_t matrixStrideB = 0, const uint32_t matrixStrideC = 0)
+      ```
 
-    -   输出至UB（VECIN）
+  - 输出至UB（VECIN）
 
-        ```
-        __aicore__ inline void IterateBatch(const LocalTensor<DstT>& ubCmatrix, bool enPartialSum, uint8_t enAtomic, bool enSequentialWrite, const uint32_t matrixStrideA = 0, const uint32_t matrixStrideB = 0, const uint32_t matrixStrideC = 0)
-        ```
+      ```cpp
+      __aicore__ inline void IterateBatch(const LocalTensor<DstT>& ubCmatrix, bool enPartialSum, uint8_t enAtomic, bool enSequentialWrite, const uint32_t matrixStrideA = 0, const uint32_t matrixStrideB = 0, const uint32_t matrixStrideC = 0)
+      ```
 
 ## 参数说明
 
@@ -125,34 +125,34 @@
 
 ## 约束说明
 
--   该接口只支持Norm模板，即BatchMatmul只支持Norm模板。
--   使用该接口时，A、B矩阵的Layout格式必须相同。
--   对于BSNGD、SBNGD、BNGS1S2 Layout格式，输入A、B矩阵按分形对齐后的多Batch数据总和应小于L1 Buffer的大小；对于NORMAL  Layout格式没有这种限制，但需通过MatmulConfig配置输入A、B矩阵多Batch数据大小与L1 Buffer的大小关系；
--   对于BSNGD、SBNGD、BNGS1S2 Layout格式，称左矩阵、右矩阵的G轴分别为ALayoutInfoG、BLayoutInfoG，则ALayoutInfoG / batchA = BLayoutInfoG / batchB；对于NORMAL  Layout格式，batchA、batchB必须满足倍数关系。
--   如果接口输出到UB上，输出C矩阵大小BaseM\*BaseN应小于分配的UB内存大小。
--   如果接口输出到UB上，且单核计算的N方向大小singleCoreN非32字节对齐，C矩阵的CubeFormat仅支持ND\_ALIGN格式，输出C矩阵片时，自动将singleCoreN方向上的数据补齐至32字节。
--   对于BSNGD、SBNGD Layout格式，输入输出只支持ND格式数据。对于BNGS1S2、NORMAL  Layout格式，输入支持ND/NZ格式数据。
--   对于BSNGD、SBNGD Layout格式，不支持连续写模式。
--   该接口不支持量化模式，即不支持SetQuantScalar、SetQuantVector接口。
--   BSNGD场景，不支持一次计算多行SD，需要算子程序中循环计算，即\(ALayoutInfoN \* ALayoutInfoG\) / batchA、\(BLayoutInfoN \* BLayoutInfoG\) / batchB均为整数。
--   **异步模式**不支持IterateBatch搬运到UB上。
--   当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
+- 该接口只支持Norm模板，即BatchMatmul只支持Norm模板。
+- 使用该接口时，A、B矩阵的Layout格式必须相同。
+- 对于BSNGD、SBNGD、BNGS1S2 Layout格式，输入A、B矩阵按分形对齐后的多Batch数据总和应小于L1 Buffer的大小；对于NORMAL  Layout格式没有这种限制，但需通过MatmulConfig配置输入A、B矩阵多Batch数据大小与L1 Buffer的大小关系；
+- 对于BSNGD、SBNGD、BNGS1S2 Layout格式，称左矩阵、右矩阵的G轴分别为ALayoutInfoG、BLayoutInfoG，则ALayoutInfoG / batchA = BLayoutInfoG / batchB；对于NORMAL  Layout格式，batchA、batchB必须满足倍数关系。
+- 如果接口输出到UB上，输出C矩阵大小BaseM\*BaseN应小于分配的UB内存大小。
+- 如果接口输出到UB上，且单核计算的N方向大小singleCoreN非32字节对齐，C矩阵的CubeFormat仅支持ND\_ALIGN格式，输出C矩阵片时，自动将singleCoreN方向上的数据补齐至32字节。
+- 对于BSNGD、SBNGD Layout格式，输入输出只支持ND格式数据。对于BNGS1S2、NORMAL  Layout格式，输入支持ND/NZ格式数据。
+- 对于BSNGD、SBNGD Layout格式，不支持连续写模式。
+- 该接口不支持量化模式，即不支持SetQuantScalar、SetQuantVector接口。
+- BSNGD场景，不支持一次计算多行SD，需要算子程序中循环计算，即\(ALayoutInfoN \* ALayoutInfoG\) / batchA、\(BLayoutInfoN \* BLayoutInfoG\) / batchB均为整数。
+- **异步模式**不支持IterateBatch搬运到UB上。
+- 当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
 <!-- npu="950" id9 -->
--   Ascend 950PR&950DT系列产品上，不支持A、B矩阵内存逻辑位置为TPosition::VECOUT的输入；输出至VECIN的函数原型当前只支持BSNGD Layout格式。
+- Ascend 950PR&950DT系列产品上，不支持A、B矩阵内存逻辑位置为TPosition::VECOUT的输入；输出至VECIN的函数原型当前只支持BSNGD Layout格式。
 <!-- end id9 -->
 <!-- npu="310p" id10 -->
--   Atlas推理系列产品AI Core上，只支持NORMAL  Layout格式。
--   Atlas推理系列产品AI Core上，不支持A、B矩阵内存逻辑位置为TPosition::TSCM的输入。
+- Atlas推理系列产品AI Core上，只支持NORMAL  Layout格式。
+- Atlas推理系列产品AI Core上，不支持A、B矩阵内存逻辑位置为TPosition::TSCM的输入。
 <!-- end id10 -->
 <!-- npu="950" id11 -->
--   Ascend 950PR&950DT系列产品上，A、B矩阵内存逻辑位置为TPosition::TSCM时，只支持NORMAL  Layout格式。
+- Ascend 950PR&950DT系列产品上，A、B矩阵内存逻辑位置为TPosition::TSCM时，只支持NORMAL  Layout格式。
 <!-- end id11 -->
 <!-- npu="310p" id12 -->
--   Atlas推理系列产品AI Core上，Bias不支持复用，Bias的shape大小必须为Batch \* N。
+- Atlas推理系列产品AI Core上，Bias不支持复用，Bias的shape大小必须为Batch \* N。
 <!-- end id12 -->
--   使用该接口时，A矩阵、B矩阵不支持int4b\_t类型的输入，即BatchMatmul不支持int4b\_t类型的矩阵输入。
+- 使用该接口时，A矩阵、B矩阵不支持int4b\_t类型的输入，即BatchMatmul不支持int4b\_t类型的矩阵输入。
 <!-- npu="950,A3,910b,310p,x90" id17 -->
--   支持的数据类型<a id="li12616155731722"></a>
+- 支持的数据类型<a id="li12616155731722"></a>
 
     <!-- npu="950" id13 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16_t、int32_t、float。
@@ -179,10 +179,10 @@
 
 ## 调用示例
 
--   纯cube模式的函数调用示例请参考[调用示例](SetBatchNum.md#调用示例)。
--   该示例完成aGM、bGM矩阵乘，结果保存到cGm上，其中aGM、bGM、cGM数据的layout格式均为NORMAL，左矩阵每次计算batchA个MK数据，右矩阵每次计算batchB个KN数据。
+- 纯cube模式的函数调用示例请参考[调用示例](SetBatchNum.md#调用示例)。
+- 该示例完成aGM、bGM矩阵乘，结果保存到cGm上，其中aGM、bGM、cGM数据的layout格式均为NORMAL，左矩阵每次计算batchA个MK数据，右矩阵每次计算batchB个KN数据。
 
-    ```
+    ```cpp
     // 定义matmul type
     typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NORMAL> aType;
     typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, true, LayoutMode::NORMAL> bType;
@@ -202,9 +202,9 @@
     mm1.IterateBatch(gm_c, batchA, batchB, false);
     ```
 
--   该示例完成aGM、bGM矩阵乘，结果保存到cGm上，其中aGM数据的layout格式为BSNGD，bGM数据的layout格式为BSNGD，cGM的layout格式为BNGS1S2，左矩阵每次计算batchA个SD数据，右矩阵每次计算batchB个SD数据。
+- 该示例完成aGM、bGM矩阵乘，结果保存到cGm上，其中aGM数据的layout格式为BSNGD，bGM数据的layout格式为BSNGD，cGM的layout格式为BNGS1S2，左矩阵每次计算batchA个SD数据，右矩阵每次计算batchB个SD数据。
 
-    ```
+    ```cpp
     // 定义matmul type
     typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::BSNGD> aType;
     typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, true, LayoutMode::BSNGD> bType;

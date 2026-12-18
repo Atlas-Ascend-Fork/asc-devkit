@@ -6,11 +6,11 @@
 
 ## 函数原型
 
-```
+```cpp
 void SetMatmulConfigParams(int32_t mmConfigTypeIn = 1, bool enableL1CacheUBIn = false, ScheduleType scheduleTypeIn = ScheduleType::INNER_PRODUCT, MatrixTraverse traverseIn = MatrixTraverse::NOSET, bool enVecND2NZIn = false)
 ```
 
-```
+```cpp
 void SetMatmulConfigParams(const MatmulConfigParams& configParams)
 ```
 
@@ -29,7 +29,7 @@ void SetMatmulConfigParams(const MatmulConfigParams& configParams)
 | enVecND2NZIn | 输入 | 是否开启ND2NZ。 |
 | configParams | 输入 | config相关参数，类型为MatmulConfigParams，结构体具体定义如下方代码所示。其中的参数说明请参考[表2](#table15780447181917)。 |
 
-```
+```cpp
 struct MatmulConfigParams {
     int32_t mmConfigType;
     bool enableL1CacheUB;
@@ -68,12 +68,12 @@ struct MatmulConfigParams {
 
 ## 约束说明
 
--   本接口必须在[GetTiling](GetTiling.md)接口前调用。
--   若Matmul对象使用NBuffer33模板策略，即MatmulPolicy为[NBuffer33MatmulPolicy](../Matmul_Kernel/MatmulPolicy.md#li194081238103913)，则在调用[GetTiling](GetTiling.md)接口生成Tiling参数前，必须通过本接口将scheduleTypeIn参数设置为ScheduleType::N\_BUFFER\_33，以启用NBuffer33模板策略的Tiling生成逻辑。
+- 本接口必须在[GetTiling](GetTiling.md)接口前调用。
+- 若Matmul对象使用NBuffer33模板策略，即MatmulPolicy为[NBuffer33MatmulPolicy](../Matmul_Kernel/MatmulPolicy.md#li194081238103913)，则在调用[GetTiling](GetTiling.md)接口生成Tiling参数前，必须通过本接口将scheduleTypeIn参数设置为ScheduleType::N\_BUFFER\_33，以启用NBuffer33模板策略的Tiling生成逻辑。
 
 ## 调用示例
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);

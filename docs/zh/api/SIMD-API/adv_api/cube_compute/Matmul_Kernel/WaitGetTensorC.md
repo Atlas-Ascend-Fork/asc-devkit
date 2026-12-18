@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void WaitGetTensorC()
 ```
 
@@ -47,7 +47,7 @@ __aicore__ inline void WaitGetTensorC()
 
 ## 调用示例
 
-```
+```cpp
 // 异步模式样例
 mm.template Iterate<false>();
 // 其他操作

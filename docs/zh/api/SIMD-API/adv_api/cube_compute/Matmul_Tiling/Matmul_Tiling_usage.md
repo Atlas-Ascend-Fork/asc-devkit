@@ -4,15 +4,15 @@ Ascend C提供一组Matmul Tiling API，方便用户获取[Matmul kernel计算](
 
 Matmul Tiling API分为Matmul单核Tiling接口、多核Tiling接口和BatchMatmul Tiling接口，分别用于Matmul单核计算、多核计算和BatchMatmul计算场景。获取Tiling参数的流程如下：
 
-1.  创建一个单核Tiling对象，或多核Tiling对象，或BatchMatmul Tiling对象。
-2.  设置A、B、C、Bias的参数类型信息；M、N、Ka、Kb形状信息等。
-3.  调用[GetTiling](GetTiling.md)接口，获取Tiling信息。
+1. 创建一个单核Tiling对象，或多核Tiling对象，或BatchMatmul Tiling对象。
+2. 设置A、B、C、Bias的参数类型信息；M、N、Ka、Kb形状信息等。
+3. 调用[GetTiling](GetTiling.md)接口，获取Tiling信息。
 
 使用Matmul单核Tiling接口、多核Tiling接口和BatchMatmul Tiling接口获取Tiling参数的样例如下：
 
--   Matmul单核Tiling
+- Matmul单核Tiling
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
     // 设置A、B、C、Bias矩阵Position、Format、DType信息
@@ -29,9 +29,9 @@ Matmul Tiling API分为Matmul单核Tiling接口、多核Tiling接口和BatchMatm
     int64_t ret = tiling.GetTiling(tilingData); // if ret = -1, get tiling failed
     ```
 
--   Matmul多核Tiling
+- Matmul多核Tiling
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
     tiling.SetDim(1); // 设置参与计算的核数为1
@@ -48,9 +48,9 @@ Matmul Tiling API分为Matmul单核Tiling接口、多核Tiling接口和BatchMatm
     int64_t ret = tiling.GetTiling(tilingData); // if ret = -1, get tiling failed
     ```
 
--   BatchMatmul Tiling
+- BatchMatmul Tiling
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::BatchMatmulTiling bmmTiling(ascendcPlatform);
 
@@ -127,20 +127,20 @@ Matmul Tiling API分为Matmul单核Tiling接口、多核Tiling接口和BatchMatm
 
 ## 需要包含的头文件
 
--   Matmul单核Tiling
+- Matmul单核Tiling
 
-    ```
+    ```cpp
     #include "lib/matmul/matmul_tiling.h"
     ```
 
--   Matmul多核Tiling
+- Matmul多核Tiling
 
-    ```
+    ```cpp
     #include "lib/matmul/bmm_tiling.h"
     ```
 
--   BatchMatmul Tiling
+- BatchMatmul Tiling
 
-    ```
+    ```cpp
     #include "lib/matmul/bmm_tiling.h"
     ```

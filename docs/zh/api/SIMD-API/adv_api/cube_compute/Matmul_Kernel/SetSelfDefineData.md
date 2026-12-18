@@ -32,11 +32,11 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void SetSelfDefineData(const uint64_t dataPtr)
 ```
 
-```
+```cpp
 __aicore__ inline void SetSelfDefineData(T dataPtr)
 ```
 
@@ -66,13 +66,13 @@ KirinX90处理器系列产品不支持SetSelfDefineData\(T dataPtr\)接口原型
 
 ## 约束说明
 
--   若回调函数中需要使用dataPtr参数时，必须调用此接口；若回调函数不使用dataPtr参数，无需调用此接口。
--   当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
--   本接口必须在SetTensorA接口、SetTensorB接口之前调用。
+- 若回调函数中需要使用dataPtr参数时，必须调用此接口；若回调函数不使用dataPtr参数，无需调用此接口。
+- 当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
+- 本接口必须在SetTensorA接口、SetTensorB接口之前调用。
 
 ## 调用示例
 
-```
+```cpp
 // 用户自定义回调函数
 void DataCopyOut(
     const __gm__ void* gm, const LocalTensor<int8_t>& co1Local, const void* dataCopyOutParams, const uint64_t tilingPtr,

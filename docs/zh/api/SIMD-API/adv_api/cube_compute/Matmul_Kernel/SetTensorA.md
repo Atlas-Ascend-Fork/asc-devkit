@@ -35,15 +35,15 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void SetTensorA(const GlobalTensor<SrcAT>& gm, bool isTransposeA = false)
 ```
 
-```
+```cpp
 __aicore__ inline void SetTensorA(const LocalTensor<SrcAT>& leftMatrix, bool isTransposeA = false)
 ```
 
-```
+```cpp
 __aicore__ inline void SetTensorA(SrcAT aScalar)
 ```
 
@@ -72,9 +72,9 @@ Atlas 200I/500 A2推理产品，不支持SetTensorA\(SrcAT aScalar\)接口原型
 
 ## 约束说明
 
--   传入的TensorA地址空间大小需要保证不小于singleM \* singleK。
+- 传入的TensorA地址空间大小需要保证不小于singleM \* singleK。
 <!-- npu="950,A3,910b,310p,310b,x90,9030" id24 -->
--   gm和leftMatrix支持的数据类型<a id="li12616155731720"></a>
+- gm和leftMatrix支持的数据类型<a id="li12616155731720"></a>
 
     <!-- npu="950" id9 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16_t、int8_t、float、fp8_e4m3fn_t、fp8_e5m2_t、hifloat8_t。
@@ -104,7 +104,7 @@ Atlas 200I/500 A2推理产品，不支持SetTensorA\(SrcAT aScalar\)接口原型
     Kirin9030处理器系列产品，支持的数据类型为：half。
     <!-- end id26 -->
 
--   aScalar支持的数据类型<a id="li12616155731723"></a>
+- aScalar支持的数据类型<a id="li12616155731723"></a>
 
     <!-- npu="950" id14 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、float。
@@ -140,7 +140,7 @@ Atlas 200I/500 A2推理产品，不支持SetTensorA\(SrcAT aScalar\)接口原型
 
 ## 调用示例
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 // 示例一：左矩阵在Global Memory
 mm.SetTensorA(gm_a, isTransposeA);

@@ -36,11 +36,11 @@
 
 建议用户使用GlobalTensor类型传入：
 
-```
+```cpp
 template <class T> __aicore__ inline void SetWorkspace(GlobalTensor<T>& addr)
 ```
 
-```
+```cpp
 template <class T> __aicore__ inline void SetWorkspace(__gm__ const T* addr, int size)
 ```
 
@@ -62,7 +62,7 @@ template <class T> __aicore__ inline void SetWorkspace(__gm__ const T* addr, int
 
 ## 调用示例
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 mm.SetWorkspace(workspaceGM);    //设置异步时使用的临时空间
 mm.SetTensorA(gm_a);

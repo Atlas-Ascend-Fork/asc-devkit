@@ -35,7 +35,7 @@ End用于释放Matmul计算资源，防止多个Matmul对象的计算资源冲�
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void End()
 ```
 
@@ -53,7 +53,7 @@ __aicore__ inline void End()
 
 ## 调用示例
 
-```
+```cpp
 mm1.IterateAll(gm_c1);
 mm1.End();
 mm2.IterateAll(gm_c2);

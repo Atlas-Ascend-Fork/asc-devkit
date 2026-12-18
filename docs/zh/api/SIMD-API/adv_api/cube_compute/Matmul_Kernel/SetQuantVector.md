@@ -36,27 +36,27 @@ Matmul量化场景：在Matmul计算时，左、右矩阵的输入为half或bflo
 
 ## 函数原型
 
--   量化参数的存储位置为GM
+- 量化参数的存储位置为GM
 
-    ```
+    ```cpp
     __aicore__ inline void SetQuantVector(const GlobalTensor<uint64_t>& quantTensor)
     ```
 
--   量化参数的存储位置为L1 Buffer
+- 量化参数的存储位置为L1 Buffer
 
-    ```
+    ```cpp
     __aicore__ inline void SetQuantVector(const LocalTensor<uint64_t>& quantTensor)
     ```
 
-    <!-- npu="310b" id8 -->
-    -   Atlas 200I/500 A2推理产品暂不支持量化参数的存储位置为L1 Buffer。
-    <!-- end id8 -->
-    <!-- npu="310p" id9 -->
-    -   Atlas推理系列产品AI Core暂不支持量化参数的存储位置为L1 Buffer。
-    <!-- end id9 -->
-    <!-- npu="x90" id10 -->
-    -   KirinX90处理器系列产品暂不支持量化参数的存储位置为L1 Buffer。
-    <!-- end id10 -->
+  <!-- npu="310b" id8 -->
+  - Atlas 200I/500 A2推理产品暂不支持量化参数的存储位置为L1 Buffer。
+  <!-- end id8 -->
+  <!-- npu="310p" id9 -->
+  - Atlas推理系列产品AI Core暂不支持量化参数的存储位置为L1 Buffer。
+  <!-- end id9 -->
+  <!-- npu="x90" id10 -->
+  - KirinX90处理器系列产品暂不支持量化参数的存储位置为L1 Buffer。
+  <!-- end id10 -->
 
 ## 参数说明
 
@@ -66,21 +66,21 @@ Matmul量化场景：在Matmul计算时，左、右矩阵的输入为half或bflo
 
 将float数据类型的量化计算参数scale、offset转换为uint64类型的入参的计算公式如下：
 
-1.  quantTensor为64位格式，初始为0。
-2.  scale按bit位取高19位截断，存储于quantTensor的bit位32位处，并将46位修改为1。
+1. quantTensor为64位格式，初始为0。
+2. scale按bit位取高19位截断，存储于quantTensor的bit位32位处，并将46位修改为1。
 
     quantTensor = quantTensor ∣ \(scale & 0xFFFFE000\) ∣ \(1 ≪ 46\)
 
-3.  根据offset取值进行后续计算：
-    -   若offset不存在，不再进行后续计算。
-    -   若offset存在：
-        1.  将offset值处理为int，范围为\[-256, 255\]。
+3. 根据offset取值进行后续计算：
+   - 若offset不存在，不再进行后续计算。
+   - 若offset存在：
+     1. 将offset值处理为int，范围为\[-256, 255\]。
 
-            offset = Max\(Min\(INT\(Round\(offset\)\), 255\), −256\)
+         offset = Max\(Min\(INT\(Round\(offset\)\), 255\), −256\)
 
-        2.  再将offset按bit位保留9位并存储于quantTensor的37到45位。
+     2. 再将offset按bit位保留9位并存储于quantTensor的37到45位。
 
-            quantTensor = \(quantTensor & 0x4000FFFFFFFF\) ∣ \(\(offset & 0x1FF\) ≪ 37\)
+         quantTensor = \(quantTensor & 0x4000FFFFFFFF\) ∣ \(\(offset & 0x1FF\) ≪ 37\)
 
 ## 返回值说明
 
@@ -96,7 +96,7 @@ Matmul量化场景：在Matmul计算时，左、右矩阵的输入为half或bflo
 
 ## 调用示例
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 
 // quantTensor：量化或反量化运算时的Tensor，支持的存储位置为GM和L1

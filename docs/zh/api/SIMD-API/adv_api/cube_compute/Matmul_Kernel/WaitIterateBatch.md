@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void WaitIterateBatch()
 ```
 
@@ -43,13 +43,13 @@ __aicore__ inline void WaitIterateBatch()
 
 ## 约束说明
 
--   配套[IterateBatch](IterateBatch.md)或[IterateNBatch](IterateNBatch.md)异步接口使用。
--   仅支持连续输出至Global Memory。
--   当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
+- 配套[IterateBatch](IterateBatch.md)或[IterateNBatch](IterateNBatch.md)异步接口使用。
+- 仅支持连续输出至Global Memory。
+- 当开启MixDualMaster（双主模式）场景时，即模板参数[enableMixDualMaster](MatmulConfig.md#matmulconfig-params)设置为true，不支持使用该接口。
 
 ## 调用示例
 
-```
+```cpp
 AscendC::Matmul<aType, bType, cType, biasType> mm;
 mm.SetTensorA(gm_a[offsetA]);
 mm.SetTensorB(gm_b[offsetB]);

@@ -36,7 +36,7 @@ Matmul量化场景：在Matmul计算时，左、右矩阵的输入为half或bflo
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void SetQuantScalar(const uint64_t quantScalar)
 ```
 
@@ -62,7 +62,7 @@ __aicore__ inline void SetQuantScalar(const uint64_t quantScalar)
 
 以下示例按位模式传递量化或反量化系数：通过`reinterpret_cast`读取`float`变量的32位位模式，再转换为`uint64_t`类型并传入`quantScalar`。
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 float tmp = 0.1; // 输出gm时会乘以0.1
 // 将浮点值的量化或反量化系数，转换为uint64_t类型

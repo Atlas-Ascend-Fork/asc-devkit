@@ -32,7 +32,7 @@ TCubeTiling结构体包含Matmul Tiling切分算法的相关参数，被传递�
 
 多数情况下，用户通过调用[GetTiling](GetTiling.md)接口获取TCubeTiling结构体，具体流程请参考[使用说明](Matmul_Tiling_usage.md)。如果用户自定义TCubeTiling参数，各个参数的取值需要满足[表1](#tcubetiling-struct)和[表2](#table1275812182115)中的对应参数的约束条件。如果用户通过调用[GetTiling](GetTiling.md)接口获取TCubeTiling结构体后，需要修改调整Tiling，请参考如下TCubeTiling参数约束和性能调优推荐取值，进行参数的设置。
 
--   TCubeTiling参数约束
+- TCubeTiling参数约束
 
     一组合法的TCubeTiling参数需要同时满足[表2](#table1275812182115)中的所有约束条件。若Matmul对象的MatmulConfig模板为[MDL模板](../Matmul_Kernel/MatmulConfig.md#template-features)，除[表2](#table1275812182115)外，还同时需要满足[表3 MDL模板补充约束条件](#table1094616401179)。
 
@@ -63,12 +63,12 @@ TCubeTiling结构体包含Matmul Tiling切分算法的相关参数，被传递�
     | Kb不全载时，即Kb / baseK > stepKb，stepN = 1 | K方向非全载时，N方向只能逐块搬运 |
     | kaStepIter\_ % kbStepIter\_ = 0或者kbStepIter\_ % kaStepIter\_ = 0<br>    <br>kaStepIter\_ = CeilDiv(tiling_->singleCoreK_, tiling_->baseK \* tiling_->stepKa)<br>    <br>kbStepIter\_ = CeilDiv(tiling_->singleCoreK_, tiling_->baseK \* tiling_->stepKb) | MDL模板K方向循环搬运要求Ka和Kb方向迭代次数为倍数关系<br>    <br>kaStepIter_：Ka方向循环搬运迭代次数<br>    <br>kbStepIter_：Kb方向循环搬运迭代次数 |
 
--   性能调优推荐取值
+- 性能调优推荐取值
 
     根据Tiling调优经验，部分TCubeTiling参数值或取值方式推荐如下：
 
-    -   base块推荐\(baseM, baseN, baseK\)：\(128, 256, 64\)
-    -   dbL0A / dbL0B = 2
-    -   depthA1 / \(stepM \* stepKa\) = 2
-    -   depthB1 / \(stepN \* stepKb\) = 2
-    -   优先设置参数stepKa/stepKb，使得K方向全载，再考虑M方向或N方向全载
+  - base块推荐\(baseM, baseN, baseK\)：\(128, 256, 64\)
+  - dbL0A / dbL0B = 2
+  - depthA1 / \(stepM \* stepKa\) = 2
+  - depthB1 / \(stepN \* stepKb\) = 2
+  - 优先设置参数stepKa/stepKb，使得K方向全载，再考虑M方向或N方向全载

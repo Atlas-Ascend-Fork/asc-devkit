@@ -6,45 +6,45 @@
 
 ## 函数原型
 
--   带参构造函数，需要传入硬件平台信息，推荐使用这类构造函数来获得更好的兼容性。
-    -   使用PlatformAscendC类传入信息
+- 带参构造函数，需要传入硬件平台信息，推荐使用这类构造函数来获得更好的兼容性。
+  - 使用PlatformAscendC类传入信息
 
-        ```
-        explicit MatmulApiTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
-        ```
+      ```cpp
+      explicit MatmulApiTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
+      ```
 
-        ```
-        explicit MultiCoreMatmulTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
-        ```
+      ```cpp
+      explicit MultiCoreMatmulTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
+      ```
 
-        ```
-        explicit BatchMatmulTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
-        ```
+      ```cpp
+      explicit BatchMatmulTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
+      ```
 
-    -   使用PlatformInfo传入信息
+  - 使用PlatformInfo传入信息
 
-        当platform\_ascendc::PlatformAscendC无法在Tiling运行时获取时，需要用户自行构造PlatformInfo结构体，透传给MatmulApiTiling构造函数。
+      当platform\_ascendc::PlatformAscendC无法在Tiling运行时获取时，需要用户自行构造PlatformInfo结构体，透传给MatmulApiTiling构造函数。
 
-        ```
-        explicit MatmulApiTiling(const PlatformInfo& platform)
-        ```
+      ```cpp
+      explicit MatmulApiTiling(const PlatformInfo& platform)
+      ```
 
-        ```
-        explicit MultiCoreMatmulTiling(const PlatformInfo& platform)
-        ```
+      ```cpp
+      explicit MultiCoreMatmulTiling(const PlatformInfo& platform)
+      ```
 
 <!-- npu="A3,910b" id3 -->
--   无参构造函数
+- 无参构造函数
 
-    ```
+    ```cpp
     MatmulApiTiling()
     ```
 
-    ```
+    ```cpp
     MultiCoreMatmulTiling()
     ```
 
-    ```
+    ```cpp
     BatchMatmulTiling()
     ```
 
@@ -59,19 +59,19 @@
     <!-- end id2 -->
 <!-- end id3 -->
 
--   基类构造函数
+- 基类构造函数
 
     MatmulApiTiling、MultiCoreMatmulTiling和BatchMatmulTiling都继承自基类MatmulApiTilingBase，其构造函数如下：
 
-    ```
+    ```cpp
     MatmulApiTilingBase()
     ```
 
-    ```
+    ```cpp
     explicit MatmulApiTilingBase(const platform_ascendc::PlatformAscendC& ascendcPlatform)
     ```
 
-    ```
+    ```cpp
     explicit MatmulApiTilingBase(const PlatformInfo& platform)
     ```
 
@@ -84,7 +84,7 @@
 | ascendcPlatform | 输入 | 传入硬件平台的信息，PlatformAscendC定义请参见[构造及析构函数](../../../../Utils-API/platform_info/PlatformAscendC/constructor_and_destructor.md)。 |
 | platform | 输入 | 传入硬件版本以及AI Core中各个硬件单元提供的内存大小。PlatformInfo构造时通过[构造及析构函数](../../../../Utils-API/platform_info/PlatformAscendC/constructor_and_destructor.md)获取。<br><br>PlatformInfo结构定义如下代码所示，socVersion通过[GetSocVersion](../../../../Utils-API/platform_info/PlatformAscendC/GetSocVersion.md)获取并透传，各类硬件存储空间大小通过[GetCoreMemSize](../../../../Utils-API/platform_info/PlatformAscendC/GetCoreMemSize.md)获取并透传。<br><br>不推荐通过直接填值构造PlatformInfo的方式调用构造函数，例如PlatformInfo(socVersion, 1024, 1024, ..); |
 
-```
+```cpp
 struct PlatformInfo {
     platform_ascendc::SocVersion socVersion;
     uint64_t l1Size = 0;
@@ -105,9 +105,9 @@ struct PlatformInfo {
 
 ## 使用样例
 
--   无参构造函数
+- 无参构造函数
 
-    ```
+    ```cpp
     // 单核Tiling
     matmul_tiling::MatmulApiTiling tiling;
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
@@ -121,9 +121,9 @@ struct PlatformInfo {
     bmmTiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
     ```
 
--   带参构造函数
+- 带参构造函数
 
-    ```
+    ```cpp
     // 单核Tiling
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
