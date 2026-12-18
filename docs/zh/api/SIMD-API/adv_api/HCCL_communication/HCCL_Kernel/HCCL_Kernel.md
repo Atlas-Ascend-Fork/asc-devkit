@@ -18,7 +18,7 @@
 
 - **[AlltoAllV](AlltoAllV.md)**
 
-- **[AlltoAllvWrite](AlltoAllvWrite.md)**
+- **[AlltoAllvWrite（废弃）](AlltoAllvWrite.md)**
 
 - **[BatchWrite](BatchWrite.md)**
 

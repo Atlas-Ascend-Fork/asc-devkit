@@ -248,8 +248,10 @@ public:
      * @note 1) This func is used when the size of sendOffsets and sendSizes are large;
      *       2) The size of sendSizes is rankDim, and sendSizes[localRank] is not used.
      *          Use localDataSize instead for performance.
+     * @deprecated It will soon be marked as deprecated in CANN 9.3.0 and removed one year later.
      */
     template <bool commit = false>
+    [[deprecated("Deprecated since 9.3.0, will be removed after 2027/12/31")]]
     __aicore__ inline HcclHandle AlltoAllvWrite(
         GM_ADDR usrIn, GM_ADDR sendOffsets, GM_ADDR sendSizes, uint64_t remoteWinOffset, uint64_t localDataSize);
 
