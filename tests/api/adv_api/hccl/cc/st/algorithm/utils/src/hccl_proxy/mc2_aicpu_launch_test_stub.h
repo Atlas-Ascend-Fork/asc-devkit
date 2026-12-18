@@ -16,6 +16,9 @@
 // Records the AICPU launch arguments intercepted by aclrt_stub.cc so that tests can assert on the
 // MC2 simple-ctx protocol without a real runtime.
 struct Mc2AicpuLaunchStubState {
+    // Stop at the device-side acquire boundary before resource deserialization.
+    bool failAcquireComm = false;
+    uint32_t acquireCommFailures = 0U;
     // aclrtGetOpExecuteTimeout
     uint32_t opExecuteTimeoutMs = 0U;
     bool opExecuteTimeoutFail = false;

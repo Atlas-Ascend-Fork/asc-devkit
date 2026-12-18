@@ -179,6 +179,12 @@ aclError aclrtCreateStream(aclrtStream* stream)
 }
 
 int rtModelFake = 0;
+aclError aclmdlRIDestroyRegisterCallback(aclmdlRI, aclrtCallback, void*)
+{
+    // The proxy does not own a runtime model or dispatch its destruction callbacks.
+    return ACL_ERROR_RT_FEATURE_NOT_SUPPORT;
+}
+
 aclError aclmdlRICaptureGetInfo(aclrtStream stream, aclmdlRICaptureStatus* status, aclmdlRI* modelRI)
 {
     auto& state = GetCcuResourceTestStubState();

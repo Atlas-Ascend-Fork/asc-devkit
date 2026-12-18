@@ -15,8 +15,39 @@
 
 #include "aicpu_fixture.h"
 #include "alg_param.h"
+#include "mc2_aicpu_launch_test_stub.h"
 
 using namespace HcclSim::AicpuSt;
+
+extern "C" unsigned int HcclLaunchAicpuKernel(OpParam* param);
+
+TEST(AicpuKernelLaunch, DeviceFilterRunsBeforeCommAcquire)
+{
+    ResetMc2AicpuLaunchStubState();
+    auto& state = GetMc2AicpuLaunchStubState();
+    state.failAcquireComm = true;
+    OpParam param{};
+    EXPECT_NE(HcclLaunchAicpuKernel(nullptr), 0U);
+    param.deviceType = DevType::DEV_TYPE_COUNT;
+    EXPECT_NE(HcclLaunchAicpuKernel(&param), 0U);
+    EXPECT_EQ(state.acquireCommFailures, 0U);
+#ifdef MACRO_DEV_TYPE_NEW
+    param.deviceType = DevType::DEV_TYPE_MC62;
+    EXPECT_NE(HcclLaunchAicpuKernel(&param), 0U);
+    EXPECT_EQ(state.acquireCommFailures, 0U);
+    param.deviceType = DevType::DEV_TYPE_950;
+    EXPECT_NE(HcclLaunchAicpuKernel(&param), 0U);
+    EXPECT_EQ(state.acquireCommFailures, 1U);
+    param.deviceType = DevType::DEV_TYPE_960;
+    EXPECT_NE(HcclLaunchAicpuKernel(&param), 0U);
+    EXPECT_EQ(state.acquireCommFailures, 2U);
+#else
+    param.deviceType = DevType::DEV_TYPE_910_95;
+    EXPECT_NE(HcclLaunchAicpuKernel(&param), 0U);
+    EXPECT_EQ(state.acquireCommFailures, 1U);
+#endif
+    ResetMc2AicpuLaunchStubState();
+}
 
 namespace {
 // 链路级冒烟：验证 fixture 全链（selector→资源→AicpuStKernelRunner→Orchestrate→任务图非空）

@@ -67,8 +67,10 @@ else()
     )
 endif()
 
+# Keep log helpers and TLS local to each compatibility DSO without hiding its exported weak stubs.
+set_property(SOURCE ../log.cc APPEND PROPERTY COMPILE_OPTIONS -fvisibility=hidden)
 if(PRODUCT_SIDE STREQUAL "host")
-    add_library(mc2_compat SHARED)
+    add_library(mc2_compat SHARED ../log.cc)
 
     if(BUILD_OPEN_PROJECT)
         target_compile_definitions(mc2_compat PRIVATE
@@ -145,6 +147,7 @@ endif()
 
 if((DEVICE_MODE AND BUILD_OPEN_PROJECT) OR (NOT BUILD_OPEN_PROJECT))
     add_library(mc2_kernel_compat SHARED
+        ../log.cc
         hcomm_device_dlsym.cc
         hcomm_primitives_dl.cc
         hcomm_diag_dl.cc

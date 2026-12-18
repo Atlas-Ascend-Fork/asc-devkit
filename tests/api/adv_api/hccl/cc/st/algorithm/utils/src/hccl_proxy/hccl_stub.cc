@@ -32,6 +32,7 @@
 #include "hcomm_primitives_dl.h"
 #include "asccomm_primitives.h"
 #include "task_cache_test_stub.h"
+#include "mc2_aicpu_launch_test_stub.h"
 #include "ccu_resource_test_stub.h"
 
 using namespace mc2_ops_hccl;
@@ -929,7 +930,15 @@ int32_t asccomm_batch_mode_end(const char* batchTag)
     return state.batchEndRet;
 }
 
-int32_t HcommAcquireComm(const char* commId) { return 0; }
+int32_t HcommAcquireComm(const char* commId)
+{
+    auto& state = GetMc2AicpuLaunchStubState();
+    if (state.failAcquireComm) {
+        ++state.acquireCommFailures;
+        return HCCL_E_PARA;
+    }
+    return HCCL_SUCCESS;
+}
 
 int32_t HcommReleaseComm(const char* commId) { return 0; }
 

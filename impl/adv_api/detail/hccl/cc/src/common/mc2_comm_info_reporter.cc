@@ -9,6 +9,10 @@
  */
 #include "mc2_comm_info_reporter.h"
 #include "mc2_comm_info_state.h"
+#include "mc2_kernel_profile.h"
+#include "adapter_acl.h"
+#include "alg_env_config.h"
+#include <cstring>
 #include "dlhcomm_function.h"
 #include "mc2_comm_info_format.h"
 #include "rt_external_stream.h"
@@ -20,6 +24,8 @@
 #include <cstddef>
 #include <dlfcn.h>
 #include <limits>
+
+extern "C" HcclWorkflowMode HcomGetWorkflowMode() __attribute__((weak));
 
 namespace mc2_ops_hccl {
 namespace {
@@ -57,21 +63,80 @@ public:
             hash_ = reinterpret_cast<decltype(hash_)>(dlsym(handle_, "MsprofGetHashId"));
             time_ = reinterpret_cast<decltype(time_)>(dlsym(handle_, "MsprofSysCycleTime"));
             report_ = reinterpret_cast<decltype(report_)>(dlsym(handle_, "MsprofReportAdditionalInfo"));
-            if (register_ == nullptr || hash_ == nullptr || time_ == nullptr || report_ == nullptr) {
+            kernel_.Bind(
+                reinterpret_cast<decltype(&MsprofReportApi)>(dlsym(handle_, "MsprofReportApi")),
+                reinterpret_cast<decltype(&MsprofReportCompactInfo)>(dlsym(handle_, "MsprofReportCompactInfo")));
+            if (register_ == nullptr || hash_ == nullptr || time_ == nullptr) {
                 return;
             }
             // Current Host profapi keeps a set of callbacks per module; this adds, never replaces HCOMM's.
             ready_ = register_(HCCL, Callback) == 0;
         });
         if (!ready_) {
-            HCCL_WARNING("[ASC_MC2_COMMINFO] Host profiling callback unavailable; relation not registered");
+            std::call_once(initWarning_, [] { HCCL_WARNING("[MC2] Host profiling callback unavailable"); });
         }
         return ready_;
     }
 
-    void Save(Mc2CommRelation relation) { state_.Save(std::move(relation)); }
+    void Save(Mc2CommRelation relation)
+    {
+        if (report_ != nullptr) {
+            state_.Save(std::move(relation));
+        }
+    }
+
+    uint64_t BeginKernel()
+    {
+        if (!Initialize()) {
+            return 0;
+        }
+        if (!kernel_.Available()) {
+            std::call_once(kernelWarning_, [] { HCCL_WARNING("[MC2] Kernel profiling unavailable"); });
+            return 0;
+        }
+        return time_();
+    }
+
+    bool ReportKernel(aclrtStream stream, uint64_t begin, const char* name)
+    {
+        const uint64_t end = time_();
+        int32_t user = -1;
+        int32_t logic = -1;
+        if (aclrtGetDevice(&user) != ACL_SUCCESS || user < 0 ||
+            aclrtGetLogicDevIdByUserDevId(user, &logic) != ACL_SUCCESS || logic < 0) {
+            return false;
+        }
+        bool graph = HcomGetWorkflowMode != nullptr &&
+                     HcomGetWorkflowMode() == HcclWorkflowMode::HCCL_WORKFLOW_MODE_OPS_KERNEL_INFO_LIB;
+        u64 model = 0;
+        if (!graph) {
+            aclmdlRICaptureStatus status = ACL_MODEL_RI_CAPTURE_STATUS_NONE;
+            if (haclrtGetCaptureInfo(stream, status, model, graph) != HCCL_SUCCESS) {
+                return false;
+            }
+        }
+        const uint64_t id = hash_(name, std::strlen(name));
+        return id != std::numeric_limits<uint64_t>::max() &&
+               kernel_.Launch(
+                   static_cast<uint32_t>(logic), graph, begin, end, static_cast<uint32_t>(syscall(SYS_gettid)), id,
+                   reinterpret_cast<void*>(model), RegisterDestroy);
+    }
 
 private:
+    static void OnGraphDestroy(void* model) noexcept
+    {
+        try {
+            Get().kernel_.DestroyGraph(model);
+        } catch (...) {
+            HCCL_WARNING("[MC2] Failed to release captured kernel metadata");
+        }
+    }
+
+    static bool RegisterDestroy(void* model)
+    {
+        return aclmdlRIDestroyRegisterCallback(model, OnGraphDestroy, model) == ACL_SUCCESS;
+    }
+
     HostReporter()
         : state_([this](const Mc2CommRelation& relation, size_t offset, size_t count) {
               return Report(relation, offset, count);
@@ -85,6 +150,22 @@ private:
                 return 0;
             }
             const auto& command = *static_cast<const MsprofCommandHandle*>(data);
+            auto& reporter = Get();
+            if (command.type == PROF_COMMANDHANDLE_TYPE_FINALIZE) {
+                reporter.kernel_.Finalize();
+                return 0;
+            }
+            uint64_t mask = command.profSwitch;
+            if ((mask & PROF_TASK_TIME_MASK) && !GetExternalInputHcclAicpuUnfold()) {
+                mask &= ~static_cast<uint64_t>(PROF_TASK_TIME_MASK);
+            }
+            if (command.type == PROF_COMMANDHANDLE_TYPE_MODEL_SUBSCRIBE ||
+                command.type == PROF_COMMANDHANDLE_TYPE_MODEL_UNSUBSCRIBE) {
+                if (!reporter.kernel_.Model(command, mask)) {
+                    HCCL_WARNING("[MC2] Model profiling replay failed");
+                }
+                return 0;
+            }
             if (command.type != PROF_COMMANDHANDLE_TYPE_START && command.type != PROF_COMMANDHANDLE_TYPE_STOP) {
                 return 0;
             }
@@ -95,10 +176,14 @@ private:
                 return 0;
             }
             std::vector<uint32_t> devices(command.devIdList, command.devIdList + command.devNums);
-            auto& reporter = Get();
             const bool start = command.type == PROF_COMMANDHANDLE_TYPE_START;
             if (start) {
                 reporter.RegisterCommInfoType();
+            }
+            for (const auto device : devices) {
+                if (!reporter.kernel_.Switch(device, start, mask)) {
+                    HCCL_WARNING("[MC2] Kernel profiling replay failed for device[%u]", device);
+                }
             }
             reporter.state_.Switch(devices, start);
         } catch (...) {
@@ -113,6 +198,10 @@ private:
         if (registerType_ == nullptr) {
             HCCL_WARNING("[ASC_MC2_COMMINFO] MsprofRegTypeInfo unavailable");
             return;
+        }
+        if (kernel_.Available() &&
+            registerType_(MSPROF_REPORT_NODE_LEVEL, MSPROF_REPORT_NODE_BASIC_INFO_TYPE, "node_basic_info") != 0) {
+            HCCL_WARNING("[MC2] Failed to register node_basic_info");
         }
         const auto ret = registerType_(MSPROF_REPORT_NODE_LEVEL, MSPROF_REPORT_NODE_MC2_COMMINFO_TYPE, "mc2_comm_info");
         if (ret != 0) {
@@ -162,6 +251,8 @@ private:
     }
 
     std::once_flag init_;
+    std::once_flag initWarning_;
+    std::once_flag kernelWarning_;
     void* selfHandle_ = nullptr;
     void* handle_ = nullptr;
     decltype(&MsprofRegisterCallback) register_ = nullptr;
@@ -171,6 +262,7 @@ private:
     decltype(&MsprofReportAdditionalInfo) report_ = nullptr;
     bool ready_ = false;
     Mc2CommInfoState state_;
+    Mc2KernelProfile kernel_;
 };
 
 HcclResult CollectRelation(
@@ -226,6 +318,31 @@ HcclResult CollectRelation(
     return HCCL_SUCCESS;
 }
 } // namespace
+
+uint64_t BeginMc2KernelProfiling() noexcept
+{
+    try {
+        return HostReporter::Get().BeginKernel();
+    } catch (...) {
+        HCCL_WARNING("[MC2] Kernel profiling initialization failed");
+        return 0;
+    }
+}
+
+void ReportMc2Kernel(aclrtStream stream, uint64_t begin, const char* name) noexcept
+{
+    if (begin == 0 || name == nullptr) {
+        return;
+    }
+    try {
+        if (HostReporter::Get().ReportKernel(stream, begin, name)) {
+            return;
+        }
+    } catch (...) {
+        // A successful launch must not be retried due to a profiling failure.
+    }
+    HCCL_WARNING("[MC2] Kernel profiling failed for %s", name);
+}
 
 void SaveMc2CommInfoForProfiling(
     HcclComm comm, const OpParam& param, const AlgResourceCtxSerializable& resource) noexcept

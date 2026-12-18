@@ -24,3 +24,12 @@ if(CANN_PREFIX)
     target_include_directories(prof_callback_probe PRIVATE ${CANN_PREFIX}/pkg_inc/profiling)
     target_link_libraries(prof_callback_probe PRIVATE ${CANN_PREFIX}/lib64/libprofapi.so Threads::Threads)
 endif()
+
+if(CANN_PREFIX)
+    add_executable(mc2_kernel_profile_test mc2_kernel_profile_test.cc)
+    target_compile_features(mc2_kernel_profile_test PRIVATE cxx_std_14)
+    target_include_directories(mc2_kernel_profile_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../.. ${CANN_PREFIX}/pkg_inc/profiling)
+    target_link_libraries(mc2_kernel_profile_test PRIVATE Threads::Threads)
+    add_test(NAME mc2_kernel_profile_test COMMAND mc2_kernel_profile_test)
+endif()

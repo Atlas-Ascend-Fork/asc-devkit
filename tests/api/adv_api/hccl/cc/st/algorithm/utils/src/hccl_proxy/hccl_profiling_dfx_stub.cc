@@ -19,6 +19,8 @@
 
 namespace mc2_ops_hccl {
 // Algorithm simulations do not register callbacks with the real host profiler.
+uint64_t BeginMc2KernelProfiling() noexcept { return 0; }
+void ReportMc2Kernel(aclrtStream, uint64_t, const char*) noexcept {}
 void SaveMc2CommInfoForProfiling(HcclComm, const OpParam&, const AlgResourceCtxSerializable&) noexcept {}
 } // namespace mc2_ops_hccl
 
@@ -35,12 +37,6 @@ HcclResult HcommProfilingRegThread(HcomProInfoTmp profInfo, ThreadHandle* thread
 }
 
 HcclResult HcommProfilingUnRegThread(HcomProInfoTmp profInfo, ThreadHandle* threads)
-{
-    HCCL_WARNING("[%s] not support.", __func__);
-    return HCCL_SUCCESS;
-}
-
-HcclResult HcommProfilingReportKernel(uint64_t beginTime, const char* profName)
 {
     HCCL_WARNING("[%s] not support.", __func__);
     return HCCL_SUCCESS;
@@ -100,24 +96,6 @@ HcclResult HcommProfilingReportKernelStartTask(uint64_t thread, const char* grou
 }
 
 HcclResult HcommProfilingReportKernelEndTask(uint64_t thread, const char* groupname)
-{
-    HCCL_WARNING("[%s] not support.", __func__);
-    return HCCL_SUCCESS;
-}
-
-HcclResult HcommProfilingReportMainStreamAndFirstTask(ThreadHandle thread)
-{
-    HCCL_WARNING("[%s] not support.", __func__);
-    return HCCL_SUCCESS;
-}
-
-HcclResult HcommProfilingReportMainStreamAndLastTask(ThreadHandle thread)
-{
-    HCCL_WARNING("[%s] not support.", __func__);
-    return HCCL_SUCCESS;
-}
-
-HcclResult HcommProfilingEnd(ThreadHandle* threads, uint32_t threadNum)
 {
     HCCL_WARNING("[%s] not support.", __func__);
     return HCCL_SUCCESS;

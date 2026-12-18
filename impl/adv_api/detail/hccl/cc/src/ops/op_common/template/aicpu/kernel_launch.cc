@@ -12,14 +12,10 @@
 #include <memory>
 #include "alg_param.h"
 #include "alg_data_trans_wrapper.h"
-#include "executor_base.h"
-#include "coll_alg_exec_registry.h"
 #include "coll_alg_v2_exec_registry.h"
 #include "hcomm_primitives.h"
 #include "asccomm_primitives.h"
-#include "dfx/task_exception_fun.h"
 #include "kernel_launch.h"
-#include "hcomm_diag_dl.h"
 #include "hcomm_device_profiling_dl.h"
 #include <unordered_map>
 #include <shared_mutex>
@@ -235,45 +231,23 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
         HCCL_ERROR("%s param is nullptr", __func__);
         return 1;
     }
-    HCCL_INFO("Entry-%s, commName[%s], tag[%s], algTag[%s]", __func__, param->commName, param->tag, param->algTag);
-    if (HcommAcquireComm(param->commName) != HCCL_SUCCESS) {
-        HCCL_ERROR("%s HcommAcquireComm fail, commName[%s]", __func__, param->commName);
-        return 1;
-    }
 #ifdef MACRO_DEV_TYPE_NEW
     if (param->deviceType != DevType::DEV_TYPE_950 && param->deviceType != DevType::DEV_TYPE_960) {
 #else
     if (param->deviceType != DevType::DEV_TYPE_910_95) {
 #endif
-        ScatterOpInfo opInfo;
-        if (CreateScatter(param, &opInfo) != HCCL_SUCCESS) {
-            HCCL_ERROR("%s CreateScatter fail", __func__);
-            return 1;
-        }
-
-        if (HcommIsSupportHcommRegOpInfo() &&
-            HcommRegOpInfo(param->commName, reinterpret_cast<void*>(&opInfo), sizeof(ScatterOpInfo)) != HCCL_SUCCESS) {
-            HCCL_ERROR(
-                "%s HcommRegOpInfo fail, commName[%s], algTag[%s], size[%zu]", __func__, param->commName, opInfo.algTag,
-                sizeof(ScatterOpInfo));
-            return 1;
-        }
-
-        if (HcommIsSupportHcommRegOpTaskException() &&
-            HcommRegOpTaskException(param->commName, mc2_ops_hccl::GetScatterOpInfo) != HCCL_SUCCESS) {
-            HCCL_ERROR(
-                "%s HcommRegOpTaskException fail, commName[%s], algTag[%s]", __func__, param->commName, param->algTag);
-            return 1;
-        }
+        HCCL_ERROR("%s unsupported device type [%d]", __func__, static_cast<int>(param->deviceType));
+        return 1;
+    }
+    HCCL_INFO("Entry-%s, commName[%s], tag[%s], algTag[%s]", __func__, param->commName, param->tag, param->algTag);
+    if (HcommAcquireComm(param->commName) != HCCL_SUCCESS) {
+        HCCL_ERROR("%s HcommAcquireComm fail, commName[%s]", __func__, param->commName);
+        return 1;
     }
 
-    // 根据算法名字获取executor
-    std::string algName = std::string(param->algName);
-#ifdef MACRO_DEV_TYPE_NEW
-    if (param->deviceType == DevType::DEV_TYPE_950 || param->deviceType == DevType::DEV_TYPE_960) {
-#else
-    if (param->deviceType == DevType::DEV_TYPE_910_95) {
-#endif
+    // 在释放通信域之前销毁执行器和本次调用的资源上下文。
+    {
+        std::string algName(param->algName);
         AlgResourceCtxSerializable resCtx;
 
         // 通过缓存实现反序列化优化
@@ -389,109 +363,6 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
         if (asccomm_batch_mode_end(param->algTag) != HCCL_SUCCESS) {
             HCCL_ERROR("failed to set eager mode, tag is %s.", param->algTag);
             return 1;
-        }
-    } else {
-        std::unique_ptr<ExecutorBase> executor = CollAlgExecRegistry::Instance().GetAlgExec(algName);
-        if (executor.get() == nullptr) {
-            HCCL_ERROR("Fail to find executor for algName[%s]", algName.c_str());
-            return 1;
-        }
-        AlgResourceCtx* resCtx = reinterpret_cast<AlgResourceCtx*>(param->resCtx);
-        // 获取Device测主thread
-        ThreadHandle* threadHandlePtr =
-            reinterpret_cast<ThreadHandle*>(reinterpret_cast<u8*>(resCtx) + sizeof(AlgResourceCtx));
-        ThreadHandle thread = threadHandlePtr[0];
-        ThreadHandle exportedAicpuTsThread = resCtx->opThread;
-        u32 notifyNumOnMainThread = resCtx->notifyNumOnMainThread;
-        if (asccomm_batch_mode_start(param->algTag) != HCCL_SUCCESS) {
-            HCCL_ERROR("failed to set batch mode, tag is %s.", param->algTag);
-            return 1;
-        }
-
-        if (exportedAicpuTsThread != 0) {
-            if (HcommProfilingInit(threadHandlePtr, resCtx->slaveThreadNum + 1) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed to init Profiling");
-                return 1;
-            }
-
-            // 上报主流和第一个task  wait之前
-            if (HcommProfilingReportMainStreamAndFirstTask(thread) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed to report MainStream And FirstTask");
-                return 1;
-            }
-
-            // 主thread等待Host stream的通知
-            HCCL_DEBUG(
-                "[%s]Notify wait on thread[%llu], notifyNumOnMainThread[%u], timeout[%u s]", __func__, thread,
-                notifyNumOnMainThread, CUSTOM_TIMEOUT);
-            CHK_RET(static_cast<HcclResult>(
-                asccomm_thread_notify_wait_on_thread(thread, notifyNumOnMainThread, CUSTOM_TIMEOUT)));
-        } else {
-            // asc-comm 无对应 aclrt C API，回退 hcomm 等价接口（语义相同：dstNotifyId 直入 SQE）。
-            if (HcommAclrtNotifyWaitOnThread(thread, resCtx->notifyIds[0], CUSTOM_TIMEOUT) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed to wait notify[%d] from host main stream", resCtx->notifyIds[0]);
-                return 1;
-            }
-        }
-
-        // 执行算法编排
-        if (executor->Orchestrate(*param, resCtx) != HCCL_SUCCESS) {
-            HCCL_ERROR("orchestrate failed for alg:%s", param->algName);
-            return 1;
-        }
-
-        if (exportedAicpuTsThread != 0) {
-            // 上报device侧的op 附加信息
-            HcomProInfoTmp profInfo;
-            std::string algTypeStr(param->algTypeStr);
-            if (strcpy_s(profInfo.algType, sizeof(profInfo.algType), algTypeStr.c_str()) != EOK) {
-                HCCL_ERROR("failed to copy algType for profiling");
-                return 1;
-            }
-            if (strcpy_s(profInfo.commName, sizeof(profInfo.commName), param->commName) != EOK) {
-                HCCL_ERROR("failed to copy commName for profiling");
-                return 1;
-            }
-            profInfo.commNameLen = strlen(param->commName);
-            profInfo.dataCount = param->DataDes.count;
-            profInfo.dataType = static_cast<uint8_t>(param->DataDes.dataType);
-            profInfo.rankSize = resCtx->topoInfo.userRankSize;
-            HcommProfilingReportDeviceHcclOpInfo(profInfo);
-
-            // 主thread通知Host stream
-            constexpr u32 DEFAULT_NOTIFY_IDX = 0;
-            HCCL_DEBUG(
-                "[%s]Notify record on srcThread[%llu], dstThread[%llu], notifyIdx[%u]", __func__, thread,
-                exportedAicpuTsThread, DEFAULT_NOTIFY_IDX);
-            CHK_RET(static_cast<HcclResult>(
-                asccomm_thread_notify_record_on_thread(thread, exportedAicpuTsThread, DEFAULT_NOTIFY_IDX)));
-
-            // 上报主流和最后一个task 在notify之后
-            if (HcommProfilingReportMainStreamAndLastTask(thread) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed to report MainStream And LastTask");
-                return 1;
-            }
-
-            if (asccomm_batch_mode_end(param->algTag) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed to set eager mode, tag is %s.", param->algTag);
-                return 1;
-            }
-
-            if (HcommProfilingEnd(threadHandlePtr, resCtx->slaveThreadNum + 1) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed to End Profiling");
-                return 1;
-            }
-        } else {
-            // 同上：aclrt 记录走原 hcomm 接口。
-            if (HcommAclrtNotifyRecordOnThread(thread, resCtx->notifyIds[1]) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed to record host main stream");
-                return 1;
-            }
-
-            if (asccomm_batch_mode_end(param->algTag) != HCCL_SUCCESS) {
-                HCCL_ERROR("failed to set eager mode, tag is %s.", param->algTag);
-                return 1;
-            }
         }
     }
 

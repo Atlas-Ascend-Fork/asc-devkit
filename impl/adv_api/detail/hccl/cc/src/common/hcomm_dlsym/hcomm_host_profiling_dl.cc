@@ -15,7 +15,6 @@
 
 DEFINE_WEAK_FUNC(HcclResult, HcommProfilingRegThread, HcomProInfoTmp profInfo, ThreadHandle* threads);
 DEFINE_WEAK_FUNC(HcclResult, HcommProfilingUnRegThread, HcomProInfoTmp profInfo, ThreadHandle* threads);
-DEFINE_WEAK_FUNC(HcclResult, HcommProfilingReportKernel, uint64_t beginTime, const char* profName);
 DEFINE_WEAK_FUNC(HcclResult, HcommProfilingReportOp, HcomProInfoTmp profInfo);
 DEFINE_WEAK_FUNC(uint64_t, HcommGetProfilingSysCycleTime);
 DEFINE_WEAK_FUNC(HcclResult, HcclDfxRegOpInfo, HcclComm comm, void* dfxOpInfo);
@@ -28,7 +27,6 @@ void HcommProfilingDlInit(void* libHcommHandle)
 {
     INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingRegThread);
     INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingUnRegThread);
-    INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingReportKernel);
     INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingReportOp);
     INIT_SUPPORT_FLAG(libHcommHandle, HcommGetProfilingSysCycleTime);
     INIT_SUPPORT_FLAG(libHcommHandle, HcclDfxRegOpInfo);

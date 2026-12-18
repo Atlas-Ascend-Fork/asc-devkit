@@ -13,7 +13,9 @@
 #include "alg_param.h"
 
 namespace mc2_ops_hccl {
+uint64_t BeginMc2KernelProfiling() noexcept;
+void ReportMc2Kernel(aclrtStream stream, uint64_t begin, const char* name) noexcept;
 void SaveMc2CommInfoForProfiling(
     HcclComm comm, const OpParam& param, const AlgResourceCtxSerializable& resource) noexcept;
-}
+} // namespace mc2_ops_hccl
 #endif

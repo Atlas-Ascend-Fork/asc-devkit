@@ -17,32 +17,6 @@
 extern "C" {
 #endif
 
-typedef struct HcomProInfoTmp {
-#define MAX_LENGTH 128
-    uint8_t dataType;
-    uint8_t cmdType;
-    uint64_t dataCount;
-    uint32_t rankSize;
-    uint32_t userRank;
-    uint32_t blockDim = 0;
-    uint64_t beginTime;
-    uint32_t root;
-    uint32_t slaveThreadNum;
-    uint64_t commNameLen;
-    uint64_t algTypeLen;
-    char tag[MAX_LENGTH];
-    char commName[MAX_LENGTH];
-    char algType[MAX_LENGTH];
-    bool isCapture = false;
-    bool isAiv = false;
-    uint8_t reserved[MAX_LENGTH];
-} HcomProInfoTmp;
-
-DECL_WEAK_FUNC(HcclResult, HcommProfilingReportMainStreamAndFirstTask, ThreadHandle thread);
-DECL_WEAK_FUNC(HcclResult, HcommProfilingReportMainStreamAndLastTask, ThreadHandle thread);
-DECL_WEAK_FUNC(HcclResult, HcommProfilingReportDeviceHcclOpInfo, HcomProInfoTmp profInfo);
-DECL_WEAK_FUNC(HcclResult, HcommProfilingInit, ThreadHandle* threads, uint32_t threadNum);
-DECL_WEAK_FUNC(HcclResult, HcommProfilingEnd, ThreadHandle* threads, uint32_t threadNum);
 DECL_WEAK_FUNC(HcclResult, HcommProfilingReportDeviceOp, const char* groupname);
 DECL_WEAK_FUNC(HcclResult, HcommProfilingReportKernelStartTask, uint64_t thread, const char* groupname);
 DECL_WEAK_FUNC(HcclResult, HcommProfilingReportKernelEndTask, uint64_t thread, const char* groupname);

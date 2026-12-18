@@ -30,7 +30,7 @@
 #include "topo_pattern.h"
 #include "coll_alg_v2_exec_registry.h"
 #include <new>
-#include "hcomm_host_profiling_dl.h"
+#include "mc2_comm_info_reporter.h"
 #include "runtime/rt.h"
 #include <cmath>
 #include <cstdlib>
@@ -1346,7 +1346,7 @@ HcclResult LaunchAicpuKernel(aclrtStream stream, void* opResCtx)
     aicpuArgs.timeout = time;
 
     const uint32_t launchBlocks = 1U;
-    const uint64_t launchBeginTime = HcommGetProfilingSysCycleTime();
+    const uint64_t launchBeginTime = BeginMc2KernelProfiling();
     rtError_t rtRet = rtAicpuKernelLaunchExWithArgs(
         KERNEL_TYPE_AICPU_KFC, MC2_AICPU_SERVER_KERNEL_NAME, launchBlocks, &aicpuArgs, nullptr, stream,
         RT_KERNEL_USE_SPECIAL_TIMEOUT);
@@ -1357,12 +1357,7 @@ HcclResult LaunchAicpuKernel(aclrtStream stream, void* opResCtx)
             rtRet, MC2_AICPU_SERVER_KERNEL_NAME, launchBlocks, stream),
         HCCL_E_RUNTIME);
 
-    HcclResult reportRet = HcommProfilingReportKernel(launchBeginTime, MC2_AICPU_SERVER_KERNEL_NAME);
-    if (reportRet != HCCL_SUCCESS) {
-        HCCL_WARNING(
-            "[%s] HcommProfilingReportKernel failed, ret[%d], kernelName[%s].", __func__, reportRet,
-            MC2_AICPU_SERVER_KERNEL_NAME);
-    }
+    ReportMc2Kernel(stream, launchBeginTime, MC2_AICPU_SERVER_KERNEL_NAME);
 
     HCCL_INFO(
         "[LaunchAicpuKernel] %s launch successfully, numBlocks is %u, ctx is %p.", MC2_AICPU_SERVER_KERNEL_NAME,

@@ -12,11 +12,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-DEFINE_WEAK_FUNC(HcclResult, HcommProfilingReportMainStreamAndFirstTask, ThreadHandle thread);
-DEFINE_WEAK_FUNC(HcclResult, HcommProfilingReportMainStreamAndLastTask, ThreadHandle thread);
-DEFINE_WEAK_FUNC(HcclResult, HcommProfilingReportDeviceHcclOpInfo, HcomProInfoTmp profInfo);
-DEFINE_WEAK_FUNC(HcclResult, HcommProfilingInit, ThreadHandle* threads, uint32_t threadNum);
-DEFINE_WEAK_FUNC(HcclResult, HcommProfilingEnd, ThreadHandle* threads, uint32_t threadNum);
 DEFINE_WEAK_FUNC(HcclResult, HcommProfilingReportDeviceOp, const char* groupname);
 DEFINE_WEAK_FUNC(HcclResult, HcommProfilingReportKernelStartTask, uint64_t thread, const char* groupname);
 DEFINE_WEAK_FUNC(HcclResult, HcommProfilingReportKernelEndTask, uint64_t thread, const char* groupname);
@@ -25,11 +20,6 @@ DEFINE_WEAK_FUNC(HcclResult, HcclDfxRegOpInfoByCommId, char* commId, void* hcclD
 // 初始化
 void HcommDeviceProfilingDlInit(void* libHcommHandle)
 {
-    INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingReportMainStreamAndFirstTask);
-    INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingReportMainStreamAndLastTask);
-    INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingReportDeviceHcclOpInfo);
-    INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingInit);
-    INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingEnd);
     INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingReportDeviceOp);
     INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingReportKernelStartTask);
     INIT_SUPPORT_FLAG(libHcommHandle, HcommProfilingReportKernelEndTask);
