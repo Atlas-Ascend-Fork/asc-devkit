@@ -422,12 +422,6 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
         }
         execCtxList_.push_back(execCtx);
         HCCL_INFO(
-            "Group %u: add exec ctx for opParamKey %#llx, commName[%s], resource type %u, "
-            "mainThread %#llx, message area address %#llx.",
-            groupIdx_, static_cast<unsigned long long>(opParamKey), commName.c_str(),
-            static_cast<u32>(execCtx.resourceType), static_cast<unsigned long long>(execCtx.mainThread),
-            static_cast<unsigned long long>(reinterpret_cast<u64>(msgArea_)));
-        HCCL_INFO(
             "[AICPU_ORDER_DFX][HcommApi] AddExecCtx group[%u], opParamKey[%#llx], commName[%s], "
             "resourceType[%u], mainThread[%#llx], msgArea[%p], turnNumsAddr[%#llx].",
             groupIdx_, static_cast<unsigned long long>(opParamKey), commName.c_str(),

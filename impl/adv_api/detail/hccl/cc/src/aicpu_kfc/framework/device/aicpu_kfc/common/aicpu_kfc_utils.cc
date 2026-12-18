@@ -18,6 +18,18 @@
 using namespace HcclApi;
 namespace {
 #define HCCL_DLOG_DEFAULT 0x10
+
+bool IsLogLevelEnabled(s32 logLevel)
+{
+    if (logLevel == DLOG_INFO) {
+        return HcclCheckLogLevel(HCCL_LOG_INFO);
+    }
+    if (logLevel == DLOG_ERROR) {
+        return IsErrorToWarn() ? HcclCheckLogLevel(HCCL_LOG_WARN, HCCL_LOG_MASK) : HcclCheckLogLevel(HCCL_LOG_ERROR);
+    }
+    return HcclCheckLogLevel(HCCL_LOG_INFO, HCCL_LOG_MASK);
+}
+
 #define HCCL_LOG_BY_LEVEL(level, format, ...)         \
     do {                                              \
         switch (level) {                              \
@@ -326,6 +338,9 @@ void AicpuKfcUtils::PrintBuffer(AicpuComContext* ctx, const AivAicpuOpParam& msg
 
 void AicpuKfcUtils::PrintApiStats(HcclMsgArea* hcclMsgArea, const s32 logLevel)
 {
+    if (!IsLogLevelEnabled(logLevel)) {
+        return;
+    }
     const auto& apiStats = hcclMsgArea->apiStats;
     std::stringstream ssCommitStats;
     for (u32 i = 0; i < sizeof(apiStats.commitStats) / sizeof(apiStats.commitStats[0]); ++i) {
@@ -358,26 +373,35 @@ void AicpuKfcUtils::PrintAllHcclMsgArea(HcclMsgArea* hcclMsgArea, u32 rankSize, 
 {
     const s32 logLevel = (errorFlag ? DLOG_ERROR : HCCL_DLOG_DEFAULT);
     HCCL_LOG_BY_LEVEL(logLevel, "********* msgArea %p start print **********", hcclMsgArea);
+    const bool logEnabled = IsLogLevelEnabled(logLevel);
     if (hcclMsgArea == nullptr) {
         return;
     }
+    if (!logEnabled) {
+        return;
+    }
     const SingleQueueMsg& msg = hcclMsgArea->commMsg.singleMsg;
+    std::stringstream ssSendMsg;
     for (uint32_t i = 0; i < HCCL_MSG_CNT; ++i) {
         HcclCMDType type = static_cast<HcclCMDType>(msg.sendMsgs[i].commType.msgType);
         if (type == HcclCMDType::HCCL_CMD_INVALID || type >= HcclCMDType::HCCL_CMD_MAX) {
             continue;
         }
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "[AICPU_ORDER_DFX][Msg] SendMsg[%u]: %s", i, GetMsgSimpleStr(msg.sendMsgs[i]).c_str());
+        ssSendMsg << "SendMsg[" << i << "]: " << GetMsgSimpleStr(msg.sendMsgs[i]) << "; ";
+    }
+    if (ssSendMsg.tellp() > 0) {
+        HCCL_LOG_BY_LEVEL(logLevel, "[AICPU_ORDER_DFX][Msg] %s", ssSendMsg.str().c_str());
     }
     // recvMsgList暂不支持，不处理了
+    std::stringstream ssMsgExt;
     for (uint32_t i = 0; i < HCCL_MSG_CNT; ++i) {
         if (static_cast<HcclCMDType>(msg.sendMsgs[i].commType.msgType) != HcclCMDType::HCCL_CMD_ALLTOALLV) {
             continue;
         }
-        HCCL_LOG_BY_LEVEL(
-            logLevel, "[AICPU_ORDER_DFX][MsgExt] MsgExt[%u]: %s", i,
-            GetMsgSimpleStr(rankSize, msg.paramExtMsgList[i]).c_str());
+        ssMsgExt << "MsgExt[" << i << "]: " << GetMsgSimpleStr(rankSize, msg.paramExtMsgList[i]) << "; ";
+    }
+    if (ssMsgExt.tellp() > 0) {
+        HCCL_LOG_BY_LEVEL(logLevel, "[AICPU_ORDER_DFX][MsgExt] %s", ssMsgExt.str().c_str());
     }
 
     std::stringstream ssCommitCnt;
@@ -395,6 +419,21 @@ void AicpuKfcUtils::PrintAllHcclMsgArea(HcclMsgArea* hcclMsgArea, u32 rankSize, 
     PrintApiStats(hcclMsgArea, logLevel);
 
     HCCL_LOG_BY_LEVEL(logLevel, "********* msgArea %p end print **********", hcclMsgArea);
+}
+
+HcclResult AicpuKfcUtils::TraceProfSubmit()
+{
+#ifdef MC2_SERVER_ONLY
+    return HCCL_SUCCESS;
+#else
+    if (dfx::ProfilingManager::GetProfL1State()) {
+        const HcclResult profRet = dfx::AicpuProfilingManager::ReportTaskInfo();
+        CHK_PRT_RET(
+            profRet != HCCL_SUCCESS, HCCL_ERROR("Report prof task info failed, ret[%d].", static_cast<int>(profRet)),
+            HCCL_E_INTERNAL);
+    }
+    return HCCL_SUCCESS;
+#endif
 }
 
 void AicpuKfcUtils::PrintHcclCommParamDesc(const CommKfcParamDesc& desc)

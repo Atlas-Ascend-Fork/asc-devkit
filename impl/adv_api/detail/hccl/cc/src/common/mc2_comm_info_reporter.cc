@@ -24,6 +24,7 @@
 #include <cstddef>
 #include <dlfcn.h>
 #include <limits>
+#include <sstream>
 
 extern "C" HcclWorkflowMode HcomGetWorkflowMode() __attribute__((weak));
 
@@ -302,6 +303,8 @@ HcclResult CollectRelation(
         return HCCL_E_RUNTIME;
     }
     relation.kfcStream = static_cast<uint32_t>(logicalStream);
+    std::stringstream ssThreads;
+    const bool logEnabled = HcclCheckLogLevel(HCCL_LOG_INFO);
     for (const auto thread : resource.threads) {
         stream = nullptr;
         CHK_RET(api.dlHcclThreadResGetInfo(comm, thread, nullptr, sizeof(void*), &stream));
@@ -310,10 +313,15 @@ HcclResult CollectRelation(
             return HCCL_E_RUNTIME;
         }
         relation.queues.push_back(sq);
+        if (logEnabled) {
+            ssThreads << "thread[0x" << std::hex << thread << "] sq[" << std::dec << sq << "; ";
+        }
+    }
+    if (logEnabled) {
         HCCL_INFO(
-            "[ASC_MC2_COMMINFO] comm[%s] thread[%llu] sq[%u] unfoldThread[%llu] kfcStream[%u]", param.commName,
-            static_cast<unsigned long long>(thread), sq, static_cast<unsigned long long>(resource.unfoldThread),
-            relation.kfcStream);
+            "[ASC_MC2_COMMINFO] comm[%s] threadCount[%zu], unfoldThread[%llu], kfcStream[%u], threads[%s]",
+            param.commName, resource.threads.size(), static_cast<unsigned long long>(resource.unfoldThread),
+            relation.kfcStream, ssThreads.str().c_str());
     }
     return HCCL_SUCCESS;
 }

@@ -70,9 +70,12 @@ HcclResult LoadOpenOpParamData(
     const auto* param = reinterpret_cast<const mc2_ops_hccl::OpParam*>(opParamKey);
     const size_t serializedSize = static_cast<size_t>(opParamSize);
     if (param->varMemSize != serializedSize - sizeof(mc2_ops_hccl::OpParam)) {
+        const size_t expectedSize = serializedSize - sizeof(mc2_ops_hccl::OpParam);
         HCCL_ERROR(
-            "OpParam variable memory size %llu does not match serialized size %zu.",
-            static_cast<unsigned long long>(param->varMemSize), serializedSize);
+            "OpParam variable memory size %llu bytes does not match expected size %zu bytes "
+            "(serialized size %zu bytes, OpParam size %zu bytes).",
+            static_cast<unsigned long long>(param->varMemSize), expectedSize, serializedSize,
+            sizeof(mc2_ops_hccl::OpParam));
         return HCCL_E_PARA;
     }
     const auto* begin = reinterpret_cast<const uint8_t*>(param);
@@ -234,10 +237,23 @@ HcclResult FormatOpenOpParamDataFromMsg(
             const auto input = reinterpret_cast<uintptr_t>(param->inputPtr);
             const auto output = reinterpret_cast<uintptr_t>(param->outputPtr);
             CHK_PRT_RET(
-                rankNum == 0 || sendWidth == 0 || recvWidth == 0 ||
-                    extMsg.sendCounts[0] > (std::numeric_limits<uintptr_t>::max() - input) / sendWidth ||
+                rankNum == 0 || sendWidth == 0 || recvWidth == 0,
+                HCCL_ERROR(
+                    "Invalid All-to-all repeat parameters, rankNum[%u], sendWidth[%llu], recvWidth[%llu], "
+                    "expected rankNum >= 1 and non-zero data type sizes.",
+                    rankNum, static_cast<unsigned long long>(sendWidth), static_cast<unsigned long long>(recvWidth)),
+                HCCL_E_PARA);
+            CHK_PRT_RET(
+                extMsg.sendCounts[0] > (std::numeric_limits<uintptr_t>::max() - input) / sendWidth ||
                     extMsg.recvCounts[0] > (std::numeric_limits<uintptr_t>::max() - output) / recvWidth,
-                HCCL_ERROR("All-to-all repeat base overflows"), HCCL_E_PARA);
+                HCCL_ERROR(
+                    "All-to-all repeat base overflows, input[0x%llx], sendCounts[0][%llu], sendWidth[%llu], "
+                    "output[0x%llx], recvCounts[0][%llu], recvWidth[%llu], max address[0x%llx].",
+                    static_cast<unsigned long long>(input), static_cast<unsigned long long>(extMsg.sendCounts[0]),
+                    static_cast<unsigned long long>(sendWidth), static_cast<unsigned long long>(output),
+                    static_cast<unsigned long long>(extMsg.recvCounts[0]), static_cast<unsigned long long>(recvWidth),
+                    static_cast<unsigned long long>(std::numeric_limits<uintptr_t>::max())),
+                HCCL_E_PARA);
             param->inputPtr = reinterpret_cast<void*>(input + extMsg.sendCounts[0] * sendWidth);
             param->outputPtr = reinterpret_cast<void*>(output + extMsg.recvCounts[0] * recvWidth);
         } else if (param->opType == HCCL_CMD_ALLTOALLV) {

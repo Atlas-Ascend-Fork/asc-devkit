@@ -273,8 +273,8 @@ HcclResult Mc2AcquireCcResCtxCcu(
 
     HCCL_INFO(
         "[Mc2AcquireCcResCtx] built ctx, ctxTag[%s], algConfig[%s], opType[%u], algorithmType[%u], "
-        "isKfc[%u], rank[%llu/%llu], workspace[0x%llx], workspaceSize[%llu], xnAddr[0x%llx], "
-        "ckeAddr[0x%llx], opParam[0x%llx], opParamSize[%llu], opResCtx[%p], ccResCtxSize[%u].",
+        "isKfc[%u], rank[%llu/%llu], workspace[0x%llx], workspaceSize[%llu bytes], xnAddr[0x%llx], "
+        "ckeAddr[0x%llx], opParam[0x%llx], opParamSize[%llu bytes], opResCtx[%p], ccResCtxSize[%u bytes].",
         builtinCtx->ctxTag.c_str(), builtinCtx->ccArgs.algConfig.c_str(), builtinCtx->opResCtx.opType[0],
         builtinCtx->opResCtx.algorithmType[0], static_cast<uint32_t>(builtinCtx->opResCtx.isKfc[0]),
         static_cast<unsigned long long>(builtinCtx->opResCtx.rankId),
@@ -626,7 +626,10 @@ HcclResult HcclAllocComResourceByTilingImpl(
     CHK_RET(hrtGetDeviceType(deviceType));
     // 检查设备类型是否支持新流程，950或960支持新流程，其他设备走老流程
     if (deviceType != DevType::DEV_TYPE_950 && deviceType != DevType::DEV_TYPE_960) {
-        HCCL_ERROR("[%s] invalid deviceType[%u]", __func__, deviceType);
+        HCCL_ERROR(
+            "[%s] invalid deviceType[%u], supported values are DEV_TYPE_950[%u] and DEV_TYPE_960[%u].", __func__,
+            static_cast<uint32_t>(deviceType), static_cast<uint32_t>(DevType::DEV_TYPE_950),
+            static_cast<uint32_t>(DevType::DEV_TYPE_960));
         return HCCL_E_NOT_SUPPORT;
     }
     // 初始化环境变量配置，解析HCCL相关的环境变量
@@ -1072,7 +1075,12 @@ CcuResult LaunchCcuKernel(const HcclComm comm, aclrtStream stream, const OpParam
         }
         const CcuKernelHandle kernelHandle = resourceCtx.ccuKernels[missionIndex];
         CHK_PRT_RET(
-            threadHandle == 0 || kernelHandle == 0, HCCL_ERROR("invalid launch handles for mission[%u]", missionIndex),
+            threadHandle == 0 || kernelHandle == 0,
+            HCCL_ERROR(
+                "invalid launch handles for mission[%u], threadHandle[0x%llx], kernelHandle[0x%llx], expected "
+                "non-zero handles.",
+                missionIndex, static_cast<unsigned long long>(threadHandle),
+                static_cast<unsigned long long>(kernelHandle)),
             CCU_E_PARA);
         LogKernelLaunchArgs(resourceCtx, missionIndex, threadHandle, kernelHandle);
         const void* kfcArgs =
@@ -1147,7 +1155,12 @@ CcuResult LaunchCcuKernel(HcclComm comm, void** streams, size_t streamCount, con
         }
         const CcuKernelHandle kernelHandle = resourceCtx.ccuKernels[missionIndex];
         CHK_PRT_RET(
-            threadHandle == 0 || kernelHandle == 0, HCCL_ERROR("invalid launch handles for mission[%u]", missionIndex),
+            threadHandle == 0 || kernelHandle == 0,
+            HCCL_ERROR(
+                "invalid launch handles for mission[%u], threadHandle[0x%llx], kernelHandle[0x%llx], expected "
+                "non-zero handles.",
+                missionIndex, static_cast<unsigned long long>(threadHandle),
+                static_cast<unsigned long long>(kernelHandle)),
             CCU_E_PARA);
         LogKernelLaunchArgs(resourceCtx, missionIndex, threadHandle, kernelHandle);
         const void* kfcArgs =
@@ -1212,7 +1225,12 @@ CcuResult LaunchCcuKernelCapture(const HcclComm comm, aclrtStream stream, const 
         const ThreadHandle threadHandle = resourceCtx.threads[missionIndex];
         const CcuKernelHandle kernelHandle = resourceCtx.ccuKernels[missionIndex];
         CHK_PRT_RET(
-            threadHandle == 0 || kernelHandle == 0, HCCL_ERROR("invalid launch handles for mission[%u]", missionIndex),
+            threadHandle == 0 || kernelHandle == 0,
+            HCCL_ERROR(
+                "invalid launch handles for mission[%u], threadHandle[0x%llx], kernelHandle[0x%llx], expected "
+                "non-zero handles.",
+                missionIndex, static_cast<unsigned long long>(threadHandle),
+                static_cast<unsigned long long>(kernelHandle)),
             CCU_E_PARA);
         LogKernelLaunchArgs(resourceCtx, missionIndex, threadHandle, kernelHandle);
         const void* kfcArgs =
@@ -1367,9 +1385,10 @@ HcclResult LaunchAicpuKernel(aclrtStream stream, void* opResCtx)
 
 CcuResult CcuGetLaunchThreads(HcclComm comm, const void* opResCtx, uint64_t** threads, uint32_t* threadNum)
 {
-    CHK_PRT_RET(
-        threads == nullptr || threadNum == nullptr || comm == nullptr || opResCtx == nullptr,
-        HCCL_ERROR("[%s] input pointer is nullptr.", __func__), CCU_E_PTR);
+    CHK_PRT_RET(threads == nullptr, HCCL_ERROR("[%s] threads is nullptr.", __func__), CCU_E_PTR);
+    CHK_PRT_RET(threadNum == nullptr, HCCL_ERROR("[%s] threadNum is nullptr.", __func__), CCU_E_PTR);
+    CHK_PRT_RET(comm == nullptr, HCCL_ERROR("[%s] comm is nullptr.", __func__), CCU_E_PTR);
+    CHK_PRT_RET(opResCtx == nullptr, HCCL_ERROR("[%s] opResCtx is nullptr.", __func__), CCU_E_PTR);
     uint32_t rankSize = 0U;
     CHK_PRT_RET(
         HcclGetRankSize(comm, &rankSize) != HCCL_SUCCESS, HCCL_ERROR("[%s] failed to get rank size.", __func__),
@@ -1390,10 +1409,18 @@ CcuResult CcuGetLaunchThreads(HcclComm comm, const void* opResCtx, uint64_t** th
         HCCL_ERROR("[%s] allocate thread array failed, missionNum[%u].", __func__, missionNum), CCU_E_INTERNAL);
     for (uint32_t i = 0; i < missionNum; ++i) {
         launchThreads[i] = resourceCtx.threads[i];
+    }
+    if (HcclCheckLogLevel(HCCL_LOG_INFO)) {
+        std::stringstream ssThreads;
+        for (uint32_t i = 0; i < missionNum; ++i) {
+            if (i > 0) {
+                ssThreads << ",";
+            }
+            ssThreads << "0x" << std::hex << launchThreads[i];
+        }
         HCCL_INFO(
-            "[CCU_STREAM_SYNC][asc] get_thread success, opResCtx[%p], missionIndex[%u], missionNum[%u], "
-            "thread[0x%llx].",
-            opResCtx, i, missionNum, static_cast<unsigned long long>(launchThreads[i]));
+            "[CCU_STREAM_SYNC][asc] get_thread success, opResCtx[%p], missionNum[%u], threads[%s].", opResCtx,
+            missionNum, ssThreads.str().c_str());
     }
     *threads = launchThreads;
     *threadNum = missionNum;
@@ -1664,7 +1691,9 @@ Mc2Result Mc2CcKernelsLaunch(void** streams, size_t streamCount, void* ccResCtx,
             return HCCL_SUCCESS;
         }
         default:
-            HCCL_ERROR("[Mc2CcKernelsLaunch] unsupported commEngine[%d].", static_cast<int>(commEngine));
+            HCCL_ERROR(
+                "[Mc2CcKernelsLaunch] unsupported commEngine[%d], supported values are CCU and AICPU.",
+                static_cast<int>(commEngine));
             return HCCL_E_NOT_SUPPORT;
     }
 }
@@ -1747,7 +1776,10 @@ Mc2Result __attribute__((visibility("default"))) Mc2GetSupportAlgList(
         algs == nullptr && len > 0U, HCCL_ERROR("[Mc2GetSupportAlgList] algs is null with len[%u]", len), HCCL_E_PTR);
     const HcclCMDType opType = static_cast<HcclCMDType>(ccType);
     if (!IsSupportedMc2OpType(opType)) {
-        HCCL_ERROR("[Mc2GetSupportAlgList] unsupported ccType[%u]", ccType);
+        HCCL_ERROR(
+            "[Mc2GetSupportAlgList] unsupported ccType[%u], supported ccTypes: ALLGATHER, ALLREDUCE, "
+            "REDUCE_SCATTER, ALLTOALLV, ALLTOALL, HALF_ALLTOALLV",
+            ccType);
         WriteErrorJson(algs, len, "unsupported ccType[" + std::to_string(ccType) + "]");
         return HCCL_E_NOT_SUPPORT;
     }

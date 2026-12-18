@@ -81,7 +81,9 @@ HcclResult ParseExecTimeout()
 
     if (!IsValidTimeoutFormat(execTimeOutEnv)) {
         HCCL_WARNING(
-            "[ParseExecTimeout] HCCL_EXEC_TIMEOUT[%s] format is invalid, use default.", execTimeOutEnv.c_str());
+            "[ParseExecTimeout] HCCL_EXEC_TIMEOUT[%s] format is invalid, expected a non-negative number of seconds "
+            "with up to 2 decimals, use default.",
+            execTimeOutEnv.c_str());
         g_algEnvConfig.execTimeOutSet = false;
         g_algEnvConfig.execTimeout = 0;
         return HCCL_E_PARA;
@@ -565,7 +567,7 @@ HcclResult CheckAlgoConfigValid(std::vector<std::string>& algos, bool& anyCommon
         }
     }
     if (anyCommonConfig && anySpecificConfig) {
-        HCCL_ERROR("[CheckAlgoConfigValid]should not set both algo config way");
+        HCCL_ERROR("[CheckAlgoConfigValid] common and specific algo config methods cannot be set together.");
         return HCCL_E_PARA;
     }
     if (anyCommonConfig && algos.size() > 1) {
@@ -590,7 +592,9 @@ HcclResult SplitHcclAlgoLevel(const std::string& algoConfig, std::vector<std::st
     algos.push_back(algoConfig.substr(0, found));
 
     if (algos.size() > HCCL_ALGO_LEVEL_NUM) {
-        HCCL_ERROR("[Split][HcclAlgoLevel] algo config is invalid. algo level is more than %u.", HCCL_ALGO_LEVEL_NUM);
+        HCCL_ERROR(
+            "[Split][HcclAlgoLevel] algo config is invalid. algo level %zu is more than %u.", algos.size(),
+            HCCL_ALGO_LEVEL_NUM);
         return HCCL_E_PARA;
     }
     if (!remainAlgoConfig.empty()) {
@@ -612,7 +616,9 @@ HcclResult GetIntraLinkTypeDigit(std::string& intraCommStr, u32& intraCommDig)
     CHK_RET(SalStrToULong(intraCommStr.c_str(), HCCL_BASE_DECIMAL, intraCommDig));
 
     if ((intraCommDig != 0) && (intraCommDig != 1)) { // 判断转换后的数字是否为0或1
-        HCCL_ERROR("[Get][IntraLinkTypeDigit]environmental digit variable error, intraCommDig[%u]", intraCommDig);
+        HCCL_ERROR(
+            "[Get][IntraLinkTypeDigit]environmental digit variable error, intraCommDig[%u], expect 0 or 1.",
+            intraCommDig);
         return HCCL_E_PARA;
     }
     return HCCL_SUCCESS;
@@ -753,8 +759,8 @@ HcclResult ParseEntryLogEnable()
     }
     if (enableEntryLogEnv != "0" && enableEntryLogEnv != "1") {
         HCCL_ERROR(
-            "[Parser][EntryLogEnable]environmental variable HCCL_ENTRY_LOG_ENABLE [%s] is invalid, set by "
-            "default to [0]",
+            "[Parser][EntryLogEnable]environmental variable HCCL_ENTRY_LOG_ENABLE [%s] is invalid, expect 0 or 1, "
+            "set by default to [0]",
             enableEntryLogEnv.c_str());
         return HCCL_E_PARA;
     }
@@ -863,8 +869,8 @@ HcclResult SplitHcclRetryEnable(const std::string& retryConfig, std::vector<std:
 
     if (retryEnables.size() > HCCL_RETRY_ENABLE_LEVEL_NUM) {
         HCCL_ERROR(
-            "[SplitHcclRetryEnable] retryEnable config is invalid. retryEnable level is more than %u.",
-            HCCL_RETRY_ENABLE_LEVEL_NUM);
+            "[SplitHcclRetryEnable] retryEnable config is invalid. retryEnable level %zu is more than %u.",
+            retryEnables.size(), HCCL_RETRY_ENABLE_LEVEL_NUM);
         return HCCL_E_PARA;
     }
     if (!remainRetryConfig.empty()) {

@@ -491,10 +491,15 @@ HcclResult AllocWorkspaceMemory(HcclComm comm, const std::string& ctxTag, CommEn
     }
 
     CHK_PRT_RET(
-        workSpacePtr == nullptr || memSize < msgAreaSize,
+        workSpacePtr == nullptr,
+        HCCL_ERROR("Invalid MC2 workspace, tag[%s], workspace pointer is nullptr.", tagWorkSpace.c_str()),
+        HCCL_E_MEMORY);
+    CHK_PRT_RET(
+        memSize < msgAreaSize,
         HCCL_ERROR(
-            "Invalid MC2 workspace, tag[%s], addr[%p], size[%llu] bytes.", tagWorkSpace.c_str(), workSpacePtr,
-            static_cast<unsigned long long>(memSize)),
+            "Invalid MC2 workspace, tag[%s], addr[%p], size[%llu] bytes, required at least [%llu] bytes.",
+            tagWorkSpace.c_str(), workSpacePtr, static_cast<unsigned long long>(memSize),
+            static_cast<unsigned long long>(msgAreaSize)),
         HCCL_E_MEMORY);
 
     resCtx.workSpace = reinterpret_cast<uint64_t>(workSpacePtr);
@@ -881,8 +886,9 @@ HcclResult PrepareEngineForAlg(OpParam& opParam, const std::string& algName)
     CHK_RET(SetCommEngine(opParam));
     if (GetExternalInputHcclAivOnlyMode() && opParam.engine != COMM_ENGINE_AIV) {
         HCCL_ERROR(
-            "[HcclExecOp] opType[%d] currently do not select aiv mode, aiv only not support.",
-            static_cast<int>(opParam.opType));
+            "[HcclExecOp] opType[%d] does not select AIV mode, engine[%d], expected engine[%d], AIV-only mode is "
+            "enabled but not supported.",
+            static_cast<int>(opParam.opType), static_cast<int>(opParam.engine), static_cast<int>(COMM_ENGINE_AIV));
         return HCCL_E_NOT_SUPPORT;
     }
     if ((opParam.engine == COMM_ENGINE_AICPU_TS) || (opParam.engine == COMM_ENGINE_CPU)) {
