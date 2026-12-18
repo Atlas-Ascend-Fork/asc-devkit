@@ -68,7 +68,7 @@ __aicore__ inline void DumpTensorLocal2GMImpl(
         if constexpr (GetTensorDataType<T>() == Internal::DumpTensorDataType::ACL_MAX) {
             ASCENDC_ASSERT((false), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "dump tensor does not support this data type, detail: %s\n", __PRETTY_FUNCTION__);
+                    KERNEL_ERROR, "dump tensor does not support this data type, detail: %s", __PRETTY_FUNCTION__);
             });
             return;
         }

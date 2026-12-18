@@ -679,7 +679,9 @@ __aicore__ inline void DumpTensorRingBufImpl(
 #if !(defined(ASCENDC_DUMP) && ASCENDC_DUMP == 0)
     EnablePrintf();
     if constexpr (GetTensorDataType<T>() == Internal::DumpTensorDataType::ACL_MAX) {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "dump tensor does not support this data type"); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(KERNEL_ERROR, "dump tensor does not support this data type, detail: %s", __PRETTY_FUNCTION__);
+        });
         return;
     }
     if (dumpSize == 0) {

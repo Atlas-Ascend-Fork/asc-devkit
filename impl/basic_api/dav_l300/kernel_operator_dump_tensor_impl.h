@@ -115,8 +115,8 @@ __aicore__ inline void DumpShapeImpl(const ShapeInfo& shapeInfo)
     if (ptr->dumpOffset < tlvSize) {
         ASCENDC_ASSERT((false), {
             KERNEL_LOG(
-                KERNEL_ERROR, "dumpOffset is %d, which must be less than remained space %d", ptr->dumpOffset,
-                valueSize);
+                KERNEL_ERROR, "dumpOffset is %u, which must not be less than required space %u", ptr->dumpOffset,
+                tlvSize);
         });
         *((__gm__ uint32_t*)ptr + BLOCK_INFO_RSV_POS) = DUMP_EXC_FLAG;
         dcci((__gm__ uint64_t*)ptr, cache_line_t::ENTIRE_DATA_CACHE, dcci_dst_t::CACHELINE_OUT);
@@ -149,7 +149,11 @@ __aicore__ inline void DumpTensorLocal2GMImpl(const LocalTensor<T>& tensor, uint
     T data;
     uint8_t core = GetDumpBlockIdx();
     if (core >= DUMP_CORE_COUNT) {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported DumpTensorLocal2GMImpl!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "core index %u exceeds the max supported count %u for DumpTensorLocal2GM",
+                static_cast<uint32_t>(core), DUMP_CORE_COUNT);
+        });
     }
     uint32_t offset = dumpSize * sizeof(T);
 
@@ -163,7 +167,7 @@ __aicore__ inline void DumpTensorLocal2GMImpl(const LocalTensor<T>& tensor, uint
     if (ptr->dumpOffset < (offset + sizeof(DumpMessageHead))) {
         ASCENDC_ASSERT((false), {
             KERNEL_LOG(
-                KERNEL_ERROR, "dumpOffset is %u, which must be less than remained space %u", ptr->dumpOffset,
+                KERNEL_ERROR, "dumpOffset is %u, which must not be less than required space %u", ptr->dumpOffset,
                 static_cast<uint32_t>(offset + sizeof(DumpMessageHead)));
         });
         *((__gm__ uint32_t*)ptr + BLOCK_INFO_RSV_POS) = DUMP_EXC_FLAG;
@@ -261,7 +265,7 @@ __aicore__ inline bool CheckDumpValid(uint32_t offset)
     __gm__ BlockInfo* ptr = (__gm__ BlockInfo*)(dumpWorkspaceStart + DUMP_UINTSIZE * core);
     if (ptr->dumpOffset < (offset + sizeof(DumpMessageHead) + ONE_DUMP_BACKUP_SIZE)) {
         KERNEL_LOG(
-            KERNEL_ERROR, "dumpOffset is %u, which must be less than remained space %u", ptr->dumpOffset,
+            KERNEL_ERROR, "dumpOffset is %u, which must not be less than required space %u", ptr->dumpOffset,
             static_cast<uint32_t>(offset + sizeof(DumpMessageHead) + ONE_DUMP_BACKUP_SIZE));
         *((__gm__ uint32_t*)ptr + BLOCK_INFO_RSV_POS) = DUMP_EXC_FLAG;
         dcci((__gm__ uint64_t*)ptr, cache_line_t::ENTIRE_DATA_CACHE, dcci_dst_t::CACHELINE_OUT);
