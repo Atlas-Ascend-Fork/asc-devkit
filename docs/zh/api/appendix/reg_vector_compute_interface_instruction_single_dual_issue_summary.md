@@ -89,7 +89,7 @@ Ascend 950PR&950DT系列产品
 | 归约计算 | VCMAX | Reduce（ReduceType::MAX） |
 | 归约计算 | VCMIN | Reduce（ReduceType::MIN） |
 | 归约计算 | VCGADD | ReduceDataBlock（ReduceType::SUM） |
-| 归约计算 | VCCGMAX | ReduceDataBlock（ReduceType::MAX） |
+| 归约计算 | VCGMAX | ReduceDataBlock（ReduceType::MAX） |
 | 归约计算 | VCGMIN | ReduceDataBlock（ReduceType::MIN） |
 | 归约计算 | VCPADD | PairReduceElem |
 | 比较与选择 | VSQZ | Squeeze |

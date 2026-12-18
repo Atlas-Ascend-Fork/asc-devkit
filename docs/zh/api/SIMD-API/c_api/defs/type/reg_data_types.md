@@ -12,7 +12,7 @@ Ascend 950PR&950DT系列产品（NPU架构版本3510）的C API提供矢量数�
 
 | C API类型 | 用途 |
 | --- | --- |
-| `vector_<dtype>`，例如`vector_int8_t`、`vector_half`、`vector_float` | 保存矢量计算的数据操作数和结果。NPU架构版本3510的矢量数据寄存器长度为256字节。 |
+| `vector_<dtype>`，例如`vector_int8_t`、`vector_half`、`vector_float` | 保存矢量计算的操作数和结果。NPU架构版本3510的矢量数据寄存器长度为256字节。 |
 | `vector_bool` | 按元素控制矢量指令是否生效。掩码寄存器长度为256 bit。 |
 | `vector_load_unalign` | 保存UB非对齐加载的中间状态。 |
 | `vector_store_unalign` | 保存UB非对齐存储的中间状态。 |

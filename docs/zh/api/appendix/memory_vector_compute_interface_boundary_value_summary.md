@@ -1187,7 +1187,7 @@ Memory矢量计算接口在边界值输入下，有两类输出结果：
 
 <a name="table1961220798"></a>
 
-| src数据类型/src1数据类型 | cmpMode比较模式 | src0数据类型 | src1数据类型 | dst输出数据（INF/NAN模式） | dst输出数据（饱和模式） |
+| `src0`数据类型/`src1`数据类型 | cmpMode比较模式 | `src0`输入值 | `src1`输入值 | dst输出数据（INF/NAN模式） | dst输出数据（饱和模式） |
 | --- | --- | --- | --- | --- | --- |
 | half/half | CMPMODE::EQ | -65504.0（MIN） | -65504.0（MIN）/65504.0（MAX）/+0/-0/nan/+inf/-inf | 1/0/0/0/0/0/0 | 1/0/0/0/0/0/0 |
 | half/half | CMPMODE::EQ | 65504.0（MAX） | -65504.0（MIN）/65504.0（MAX）/+0/-0/nan/+inf/-inf | 0/1/0/0/0/0/0 | 0/1/0/0/0/0/0 |
@@ -1288,7 +1288,7 @@ Memory矢量计算接口在边界值输入下，有两类输出结果：
 
 <a name="table1126411512176"></a>
 
-| src数据类型/src1数据类型 | cmpMode比较模式 | src0数据类型 | scalar数据类型 | dst输出数据（INF/NAN模式） | dst输出数据（饱和模式） |
+| `src0`数据类型/`src1Scalar`数据类型 | cmpMode比较模式 | `src0`输入值 | `src1Scalar`输入值 | dst输出数据（INF/NAN模式） | dst输出数据（饱和模式） |
 | --- | --- | --- | --- | --- | --- |
 | half/half | CMPMODE::EQ | -65504.0（MIN） | -65504.0（MIN）/65504.0（MAX）/+0/-0/nan/+inf/-inf | 1/0/0/0/0/0/0 | 1/0/0/0/0/0/0 |
 | half/half | CMPMODE::EQ | 65504.0（MAX） | -65504.0（MIN）/65504.0（MAX）/+0/-0/nan/+inf/-inf | 0/1/0/0/0/0/0 | 0/1/0/0/0/0/0 |
