@@ -63,7 +63,7 @@
     示例片段如下：
 
     ```cpp
-    __simd_vf__ inline void MaskMinVF(__ubuf__ half* output, __ubuf__ half* input)
+    __simd_vf__ inline void mask_min_vf(__ubuf__ half* output, __ubuf__ half* input)
     {
         vector_half value, result;
         uint32_t count = 4;
@@ -74,7 +74,7 @@
         asc_storealign(output, result, asc_update_mask_b16(count));
     }
     // 在核函数中调用：
-    asc_vf_call<MaskMinVF>(output, input);
+    asc_vf_call<mask_min_vf>(output, input);
     ```
 
 - **通过asc_duplicate_scalar逐行清零**。计算前，针对每一行数据，调用C API [asc_duplicate_scalar](../../../../api/SIMD-API/c_api/reg_compute/reg_broadcast/asc_duplicate_scalar.md)对冗余数据位置填充0值，通过非对齐存储指定仅后5个元素位置有效，将冗余数据填充为0，如下图所示：
@@ -86,17 +86,17 @@
     示例片段如下：
 
     ```cpp
-    __simd_vf__ inline void ClearRowsVF(__ubuf__ half* input)
+    __simd_vf__ inline void clear_rows_vf(__ubuf__ half* input)
     {
         auto zero = asc_duplicate_scalar(static_cast<half>(0));
-        for (uint32_t row = 0; row < 16; ++row) {
+        for (uint16_t row = 0; row < 16; ++row) {
             vector_store_unalign writer;
             asc_storeunalign(input + row * 16 + 11, writer, zero, 5);
             asc_storeunalign_post(input + row * 16 + 11, writer, 5);
             asc_mem_bar(VST_VST); // 等待本行存储完成，保持逐行清零的执行顺序
         }
     }
-    asc_vf_call<ClearRowsVF>(input);
+    asc_vf_call<clear_rows_vf>(input);
     ```
 
 - **通过asc_duplicate_scalar一次性清零**。计算前，针对多行数据，可以在一次VF调用中组合寄存器加载、asc_duplicate_scalar和非对齐存储，对多行冗余数据进行批量清零，每行保留6个有效half，并将其余10个位置填充为0。
@@ -108,11 +108,11 @@
     示例片段如下：
 
     ```cpp
-    __simd_vf__ inline void ClearPaddingVF(__ubuf__ half* output, __ubuf__ half* input)
+    __simd_vf__ inline void clear_padding_vf(__ubuf__ half* output, __ubuf__ half* input)
     {
         vector_store_unalign writer;
         auto zero = asc_duplicate_scalar(static_cast<half>(0));
-        for (uint32_t row = 0; row < 16; ++row) {
+        for (uint16_t row = 0; row < 16; ++row) {
             vector_half value;
             asc_loadalign(value, input + row * 16);
             asc_storeunalign(output + row * 16, writer, value, 6);
@@ -120,7 +120,7 @@
         }
         asc_storeunalign_post(output, writer, 256);
     }
-    asc_vf_call<ClearPaddingVF>(outputLocal, inputLocal);
+    asc_vf_call<clear_padding_vf>(outputLocal, inputLocal);
     ```
 
 最后，使用asc_copy_ub2gm对齐数据搬运接口进行数据搬出。若主动按32字节补齐搬出长度且满足UB起始地址要求，搬出时可以选择去除冗余数据或者带着冗余数据搬出的方式，有以下几种：
@@ -134,10 +134,10 @@
     示例片段如下：
 
     ```cpp
-    __simd_vf__ inline void CompactRowsVF(__ubuf__ half* output, __ubuf__ half* input)
+    __simd_vf__ inline void compact_rows_vf(__ubuf__ half* output, __ubuf__ half* input)
     {
         vector_store_unalign writer;
-        for (uint32_t row = 0; row < 16; ++row) {
+        for (uint16_t row = 0; row < 16; ++row) {
             vector_half value;
             asc_loadalign(value, input + row * 16);
             asc_storeunalign(output + row * 6, writer, value, 6);
@@ -145,7 +145,7 @@
         asc_storeunalign_post(output, writer, 96);
     }
     // 每行16个half，仅前6个有效；16行合计96个有效half。
-    asc_vf_call<CompactRowsVF>(outputLocal, inputLocal);
+    asc_vf_call<compact_rows_vf>(outputLocal, inputLocal);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm(dstGlobal, outputLocal, 96 * sizeof(half));
@@ -160,7 +160,7 @@
     示例片段如下：
 
     ```cpp
-    __simd_vf__ inline void CollectRangeVF(__ubuf__ half* tail, __ubuf__ half* input)
+    __simd_vf__ inline void collect_range_vf(__ubuf__ half* tail, __ubuf__ half* input)
     {
         vector_load_unalign reader;
         vector_store_unalign writer;
@@ -170,7 +170,7 @@
         asc_storeunalign(tail, writer, value, 16);
         asc_storeunalign_post(tail, writer, 16);
     }
-    asc_vf_call<CollectRangeVF>(tailLocal, outputLocal);
+    asc_vf_call<collect_range_vf>(tailLocal, outputLocal);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm(dstGlobal, outputLocal, 16 * sizeof(half));
@@ -180,8 +180,8 @@
 
 源缓冲区须覆盖整寄存器加载的实际读取范围。Reg寄存器长度为256字节，可容纳128个half，各片段的源缓冲区空间要求如下：
 
-- `MaskMinVF`从索引0开始加载128个half，至少预留128个half。
-- `ClearPaddingVF`和`CompactRowsVF`最后一轮从索引240开始加载128个half，至少预留368个half。
-- `CollectRangeVF`从索引3开始加载128个half；考虑32字节读取边界，源缓冲区至少预留144个half，且起始地址须32字节对齐。
+- `mask_min_vf`从索引0开始加载128个half，至少预留128个half。
+- `clear_padding_vf`和`compact_rows_vf`最后一轮从索引240开始加载128个half，至少预留368个half。
+- `collect_range_vf`从索引3开始加载128个half；考虑32字节读取边界，源缓冲区至少预留144个half，且起始地址须32字节对齐。
 
 通用要求参见[概述](overview.md#c_api_usage)。

@@ -34,7 +34,7 @@ __simd_vf__ inline static void GeluVfMethod2(
     AscendC::Reg::RegTensor<float> xReg;
     AscendC::Reg::RegTensor<float> yReg;
     AscendC::Reg::RegTensor<float> tmpReg;
-    for (uint32_t i = 0; i < loopNum; ++i) {
+    for (uint16_t i = 0; i < loopNum; ++i) {
         mask = AscendC::Reg::UpdateMask<float>(count);
         AscendC::Reg::LoadAlign(xReg, xAddr + i * oneRepeatSize);        // UB → 寄存器
         AscendC::Reg::Mul(yReg, xReg, xReg, mask);                       // x²

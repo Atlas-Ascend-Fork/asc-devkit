@@ -112,7 +112,7 @@
 ```cpp
 #include "c_api/asc_simd.h"
 template <bool PrepareEach>
-__simd_vf__ inline void CopyStreamC(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* src)
+__simd_vf__ inline void copy_stream_c(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* src)
 {
     vector_load_unalign loader;
     vector_store_unalign storer;
@@ -139,13 +139,13 @@ __simd_vf__ inline void CopyStreamC(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* s
 【反例】
 
 ```cpp
-asc_vf_call<CopyStreamC<true>>(dst, src);
+asc_vf_call<copy_stream_c<true>>(dst, src);
 ```
 
 【正例】
 
 ```cpp
-asc_vf_call<CopyStreamC<false>>(dst, src);
+asc_vf_call<copy_stream_c<false>>(dst, src);
 ```
 
 <!-- end id20 -->

@@ -45,11 +45,11 @@
 
 使用[asc_mmad](../../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)的c_matrix_init_val控制是否清零；第二次计算选择L0C Buffer为初始值来源。
 
-四个输入均为32×32的half矩阵，每个输入分别需要2048字节的L1 Buffer和L0A或L0B Buffer；L0C Buffer及每个GM结果需要4096字节。反例Vector阶段的三个UB数组各预留1024个float，满足完整VL读写范围和32字节地址对齐要求。LoadAccumulateInputsC、AccumulateC在Cube核函数中执行，FinishAccumulateC在独立的Vector核函数中执行；Host需保证Cube核函数完成后再启动Vector核函数，例如在同一Stream中依次下发，跨Stream时使用事件建立依赖。核内同步不能替代Cube与Vector核函数之间的依赖。
+四个输入均为32×32的half矩阵，每个输入分别需要2048字节的L1 Buffer和L0A或L0B Buffer；L0C Buffer及每个GM结果需要4096字节。反例Vector阶段的三个UB数组各预留1024个float，满足完整VL读写范围和32字节地址对齐要求。load_accumulate_inputs_c、accumulate_c在Cube核函数中执行，finish_accumulate_c在独立的Vector核函数中执行；Host需保证Cube核函数完成后再启动Vector核函数，例如在同一Stream中依次下发，跨Stream时使用事件建立依赖。核内同步不能替代Cube与Vector核函数之间的依赖。
 
 ```cpp
 #include "c_api/asc_simd.h"
-__aicore__ inline void LoadAccumulateInputsC(
+__aicore__ inline void load_accumulate_inputs_c(
     __gm__ half* a1Gm, __gm__ half* b1Gm, __gm__ half* a2Gm, __gm__ half* b2Gm, __cbuf__ half* a1L1,
     __cbuf__ half* b1L1, __cbuf__ half* a2L1, __cbuf__ half* b2L1, __ca__ half* a1, __cb__ half* b1, __ca__ half* a2,
     __cb__ half* b2)
@@ -70,7 +70,7 @@ __aicore__ inline void LoadAccumulateInputsC(
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 }
 
-__aicore__ inline void StoreMatrixC(__gm__ float* dst, __cc__ float* src, uint16_t m, uint16_t n)
+__aicore__ inline void store_matrix_c(__gm__ float* dst, __cc__ float* src, uint16_t m, uint16_t n)
 {
     asc_set_l0c_copy_nz_para(1, 0, 0);
     asc_copy_l0c2gm(
@@ -78,7 +78,7 @@ __aicore__ inline void StoreMatrixC(__gm__ float* dst, __cc__ float* src, uint16
         asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
 }
 
-__simd_vf__ inline void AddMatrixResultsC(__ubuf__ float* src0, __ubuf__ float* src1, __ubuf__ float* dst)
+__simd_vf__ inline void add_matrix_results_c(__ubuf__ float* src0, __ubuf__ float* src1, __ubuf__ float* dst)
 {
     uint32_t remaining = 64;
     auto mask = asc_update_mask_b32(remaining);
@@ -91,7 +91,7 @@ __simd_vf__ inline void AddMatrixResultsC(__ubuf__ float* src0, __ubuf__ float* 
     }
 }
 
-__aicore__ inline void FinishAccumulateC(
+__aicore__ inline void finish_accumulate_c(
     __gm__ float* first, __gm__ float* second, __gm__ float* output, __ubuf__ float* firstUb, __ubuf__ float* secondUb,
     __ubuf__ float* outputUb)
 {
@@ -99,14 +99,14 @@ __aicore__ inline void FinishAccumulateC(
     asc_copy_gm2ub_align(secondUb, second, 32 * 32 * sizeof(float));
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-    asc_vf_call<AddMatrixResultsC>(firstUb, secondUb, outputUb);
+    asc_vf_call<add_matrix_results_c>(firstUb, secondUb, outputUb);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(output, outputUb, 32 * 32 * sizeof(float));
     asc_sync();
 }
 template <bool KeepL0C>
-__aicore__ inline void AccumulateC(
+__aicore__ inline void accumulate_c(
     __ca__ half* a1, __cb__ half* b1, __ca__ half* a2, __cb__ half* b2, __cc__ float* c, __gm__ float* first,
     __gm__ float* second)
 {
@@ -116,14 +116,14 @@ __aicore__ inline void AccumulateC(
     if constexpr (!KeepL0C) {
         asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
-        StoreMatrixC(first, c, m, n);
+        store_matrix_c(first, c, m, n);
         asc_sync_notify(PIPE_FIX, PIPE_M, EVENT_ID0);
         asc_sync_wait(PIPE_FIX, PIPE_M, EVENT_ID0);
     }
     asc_mmad(c, a2, b2, m, k, n, asc_unit_flag_mode::DISABLE, true, false, !KeepL0C);
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
-    StoreMatrixC(second, c, m, n);
+    store_matrix_c(second, c, m, n);
     asc_sync(); // 等待搬出完成后，调用者才可复用L0C Buffer。
 }
 ```
@@ -131,17 +131,17 @@ __aicore__ inline void AccumulateC(
 【反例】
 
 ```cpp
-LoadAccumulateInputsC(a1Gm, b1Gm, a2Gm, b2Gm, a1L1, b1L1, a2L1, b2L1, a1, b1, a2, b2);
-AccumulateC<false>(a1, b1, a2, b2, c, first, second);
+load_accumulate_inputs_c(a1Gm, b1Gm, a2Gm, b2Gm, a1L1, b1L1, a2L1, b2L1, a1, b1, a2, b2);
+accumulate_c<false>(a1, b1, a2, b2, c, first, second);
 // Cube核函数结束；Host确认其完成后，在Vector核函数中调用：
-FinishAccumulateC(first, second, output, firstUb, secondUb, outputUb);
+finish_accumulate_c(first, second, output, firstUb, secondUb, outputUb);
 ```
 
 【正例】
 
 ```cpp
-LoadAccumulateInputsC(a1Gm, b1Gm, a2Gm, b2Gm, a1L1, b1L1, a2L1, b2L1, a1, b1, a2, b2);
-AccumulateC<true>(a1, b1, a2, b2, c, first, second);
+load_accumulate_inputs_c(a1Gm, b1Gm, a2Gm, b2Gm, a1L1, b1L1, a2L1, b2L1, a1, b1, a2, b2);
+accumulate_c<true>(a1, b1, a2, b2, c, first, second);
 ```
 
 反例将四个输入矩阵从GM依次搬入L1 Buffer和L0A/L0B Buffer，将两次矩阵乘结果分别搬至first和second，再在Vector侧搬入UB相加并写回GM。正例使用相同的输入搬运，第二次矩阵乘直接累加L0C Buffer中的第一次结果，随后搬回GM。

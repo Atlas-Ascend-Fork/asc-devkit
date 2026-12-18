@@ -82,7 +82,7 @@ VF并不是写得越长，把所有运算都放在一个for循环内就好，需
 ```cpp
 #include "c_api/asc_simd.h"
 template <bool Split>
-__simd_vf__ inline void DualIssueC(__ubuf__ float* x, __ubuf__ float* y, __ubuf__ float* z)
+__simd_vf__ inline void dual_issue_c(__ubuf__ float* x, __ubuf__ float* y, __ubuf__ float* z)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < 32; ++i) {
@@ -112,15 +112,15 @@ __simd_vf__ inline void DualIssueC(__ubuf__ float* x, __ubuf__ float* y, __ubuf_
         }
     }
 }
-// 优化前：asc_vf_call<DualIssueC<false>>(x, y, z)。
-// 优化后：asc_vf_call<DualIssueC<true>>(x, y, z)。
+// 优化前：asc_vf_call<dual_issue_c<false>>(x, y, z)。
+// 优化后：asc_vf_call<dual_issue_c<true>>(x, y, z)。
 ```
 
 手动展开对照如下，`Unroll=false`保留单次迭代，`Unroll=true`合并相邻两次迭代。自动展开可在原循环前添加 `#pragma unroll 2`，保持循环体不变。
 
 ```cpp
 template <bool Unroll>
-__simd_vf__ inline void ExpandC(__ubuf__ float* src, __ubuf__ float* dst)
+__simd_vf__ inline void expand_c(__ubuf__ float* src, __ubuf__ float* dst)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     if constexpr (Unroll) {

@@ -5,7 +5,7 @@
 > [!NOTE]注意
 > Broadcast机制通过扩展较小维度的数据，使得不同shape的输入能够进行运算，从而避免了显式的复制操作，提高了计算效率。数据进行Broadcast需满足：两个输入的维度个数相同，并且仅在某一个维度上的长度不同，某一个输入在此维度的长度为1。比如：shape为\(32, 8\)和 \(32, 1\)的两个输入可以进行Broadcast，因为它们都是二维，且第一个维度大小相等，而不相等的维度中第二个输入的维度为1，满足条件。
 
-本节中将组合使用[asc_loadalign_brc_elem](../../../../api/SIMD-API/c_api/reg_compute/load/asc_loadalign_brc_elem.md)和非对齐寄存器存储接口完成Broadcast，因此输入需满足相关C API约束。其中AddVF使用的对齐加载、存储要求UB起始地址32字节对齐；BroadcastVF使用的标量广播加载和非对齐存储按各自接口约束访问。本节以输入维度为2、第二个轴（axis = 1）需要Broadcast为例进行说明。原基础API版本的完整样例代码请参见[输入Broadcast的Add算子样例](../../../../../../examples/01_simd_cpp_api/04_advanced_api/08_transpose/add_broadcast/README.md)。
+本节中将组合使用[asc_loadalign_brc_elem](../../../../api/SIMD-API/c_api/reg_compute/load/asc_loadalign_brc_elem.md)和非对齐寄存器存储接口完成Broadcast，因此输入需满足相关C API约束。其中add_vf使用的对齐加载、存储要求UB起始地址32字节对齐；broadcast_vf使用的标量广播加载和非对齐存储按各自接口约束访问。本节以输入维度为2、第二个轴（axis = 1）需要Broadcast为例进行说明。原基础API版本的完整样例代码请参见[输入Broadcast的Add算子样例](../../../../../../examples/01_simd_cpp_api/04_advanced_api/08_transpose/add_broadcast/README.md)。
 
 ## Tiling实现
 
@@ -161,12 +161,12 @@ __aicore__ inline void CopyOut(int32_t progress)
 ```cpp
 __aicore__ inline void Compute(int32_t progress)
 {
-    asc_vf_call<BroadcastVF<T>>(broadcastTmpTensor, yLocal, currentLength / this->coef, this->coef);
-    asc_vf_call<AddVF<T>>(zLocal, xLocal, broadcastTmpTensor, currentLength);
+    asc_vf_call<broadcast_vf<T>>(broadcastTmpTensor, yLocal, currentLength / this->coef, this->coef);
+    asc_vf_call<add_vf<T>>(zLocal, xLocal, broadcastTmpTensor, currentLength);
 }
 ```
 
-以上代码为同一个算子类中的片段，适用于NPU架构版本3510，包含头文件`"c_api/asc_simd.h"`。本例T仅取half或float，与AddVF的b16/b32掩码分支保持一致。调用者在核函数中声明32字节对齐的xLocal、yLocal、zLocal、broadcastTmpTensor数组，通过Init的xBuffer、yBuffer、zBuffer、broadcastBuffer参数传入并保存为UB指针成员；xLocal、zLocal和broadcastTmpTensor按最大单次处理长度向上取整到完整VL（256字节）预留，yLocal按较短输入长度向上取整到32字节预留。Host须保证分核和分块边界不切断一行，即offset、tileLength和尾块长度均为coef的整数倍。
+以上代码为同一个算子类中的片段，适用于NPU架构版本3510，包含头文件`"c_api/asc_simd.h"`。本例T仅取half或float，与add_vf的b16/b32掩码分支保持一致。调用者在核函数中声明32字节对齐的xLocal、yLocal、zLocal、broadcastTmpTensor数组，通过Init的xBuffer、yBuffer、zBuffer、broadcastBuffer参数传入并保存为UB指针成员；xLocal、zLocal和broadcastTmpTensor按最大单次处理长度向上取整到完整VL（256字节）预留，yLocal按较短输入长度向上取整到32字节预留。Host须保证分核和分块边界不切断一行，即offset、tileLength和尾块长度均为coef的整数倍。
 
 每次先设置currentLength，再依次调用CopyIn、Compute、CopyOut；本例BUFFER_NUM固定为1，tileNum包含最后一个块；主块循环次数为tileNum - 1，最后一个块的currentLength为lastTileLength，且只处理一次。较短输入的核间偏移为offset / coef，搬入长度为currentLength / coef，不能沿用较长输入的长度。这里串行复用UB以说明广播逻辑；DoubleBuffer的两组缓冲区及事件调度参见[DoubleBuffer场景](double_buffer_scenario.md)。本节只实现原文的axis=1示例，不将其宣称为任意轴的广播接口。
 
@@ -193,13 +193,13 @@ __aicore__ inline void Process()
 
 ## Reg矢量函数实现
 
-上述计算调用的矢量函数定义如下，实际源文件中须放在调用位置之前。广播结果通过非对齐存储连续写入，允许coef不满足32字节对齐；AddVF的输入数组按完整VL向上对齐预留。
+上述计算调用的矢量函数定义如下，实际源文件中须放在调用位置之前。广播结果通过非对齐存储连续写入，允许coef不满足32字节对齐；add_vf的输入数组按完整VL向上对齐预留。
 
 ```cpp
 #include "c_api/asc_simd.h"
 
 template <typename T>
-__simd_vf__ inline void BroadcastVF(__ubuf__ T* dst, __ubuf__ T* src, uint32_t rows, uint32_t coef)
+__simd_vf__ inline void broadcast_vf(__ubuf__ T* dst, __ubuf__ T* src, uint32_t rows, uint32_t coef)
 {
     vector_store_unalign writer;
     for (uint32_t row = 0; row < rows; ++row) {
@@ -213,7 +213,7 @@ __simd_vf__ inline void BroadcastVF(__ubuf__ T* dst, __ubuf__ T* src, uint32_t r
 }
 
 template <typename T>
-__simd_vf__ inline void AddVF(__ubuf__ T* dst, __ubuf__ T* x, __ubuf__ T* y, uint32_t count)
+__simd_vf__ inline void add_vf(__ubuf__ T* dst, __ubuf__ T* x, __ubuf__ T* y, uint32_t count)
 {
     uint32_t remain = count;
     for (uint32_t i = 0; i < count; i += 256 / sizeof(T)) {

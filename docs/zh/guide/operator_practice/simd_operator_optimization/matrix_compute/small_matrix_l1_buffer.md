@@ -35,7 +35,7 @@
 ```cpp
 #include "c_api/asc_simd.h"
 template <bool Keep>
-__aicore__ inline void StageMatrixC(
+__aicore__ inline void stage_matrix_c(
     __gm__ half* a, __gm__ half* b, __cbuf__ half* al1, __cbuf__ half* bl1, __ca__ half* al0, __cb__ half* bl0,
     __cc__ float* cl0, __gm__ float* output)
 {
@@ -76,13 +76,13 @@ __aicore__ inline void StageMatrixC(
 【反例】
 
 ```cpp
-StageMatrixC<false>(a, b, al1, bl1, al0, bl0, cl0, output);
+stage_matrix_c<false>(a, b, al1, bl1, al0, bl0, cl0, output);
 ```
 
 【正例】
 
 ```cpp
-StageMatrixC<true>(a, b, al1, bl1, al0, bl0, cl0, output);
+stage_matrix_c<true>(a, b, al1, bl1, al0, bl0, cl0, output);
 ```
 
 <!-- end id50 -->

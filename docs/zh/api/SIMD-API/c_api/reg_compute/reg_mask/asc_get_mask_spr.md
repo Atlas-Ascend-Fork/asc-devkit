@@ -119,7 +119,7 @@ __simd_vf__ inline void add_vf(
     vector_half src0_reg, src1_reg, dst_reg;
     // 读取VF外配置的SPR掩码；half数据使用b16模式。
     vector_bool mask = asc_get_mask_spr_b16();
-    for (uint32_t i = 0; i < repeat_time; ++i) {
+    for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;
         asc_loadalign(src0_reg, src0 + offset);
         asc_loadalign(src1_reg, src1 + offset);

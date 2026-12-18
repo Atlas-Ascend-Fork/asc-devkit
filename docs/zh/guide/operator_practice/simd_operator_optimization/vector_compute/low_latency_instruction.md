@@ -85,7 +85,7 @@
 ```cpp
 #include "c_api/asc_simd.h"
 template <bool Binary>
-__simd_vf__ inline void ReduceLongC(__ubuf__ float* src, __ubuf__ float* dst)
+__simd_vf__ inline void reduce_long_c(__ubuf__ float* src, __ubuf__ float* dst)
 {
     vector_float zero, result;
     asc_duplicate_scalar(zero, 0.0f);
@@ -136,8 +136,8 @@ __simd_vf__ inline void ReduceLongC(__ubuf__ float* src, __ubuf__ float* dst)
     }
     asc_storealign(dst, result, asc_create_mask_b32(PAT_VL1));
 }
-// 二分累加方案：asc_vf_call<ReduceLongC<true>>(src, dst)。
-// 分层归约方案：asc_vf_call<ReduceLongC<false>>(src, dst)。
+// 二分累加方案：asc_vf_call<reduce_long_c<true>>(src, dst)。
+// 分层归约方案：asc_vf_call<reduce_long_c<false>>(src, dst)。
 ```
 
 #### 256个float的归约组合
@@ -147,7 +147,7 @@ __simd_vf__ inline void ReduceLongC(__ubuf__ float* src, __ubuf__ float* dst)
 ```cpp
 #include "c_api/asc_simd.h"
 template <int Mode>
-__simd_vf__ inline void ReduceRowC(__ubuf__ float* src, __ubuf__ float* dst)
+__simd_vf__ inline void reduce_row_c(__ubuf__ float* src, __ubuf__ float* dst)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     vector_float a, b, c, d, result;
@@ -187,7 +187,7 @@ __simd_vf__ inline void ReduceRowC(__ubuf__ float* src, __ubuf__ float* dst)
 
 ```cpp
 template <bool ThreeStages>
-__simd_vf__ inline void BlockStagesC(__ubuf__ float* src, __ubuf__ float* dst, __ubuf__ float* tmp)
+__simd_vf__ inline void block_stages_c(__ubuf__ float* src, __ubuf__ float* dst, __ubuf__ float* tmp)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < 4; ++i) {

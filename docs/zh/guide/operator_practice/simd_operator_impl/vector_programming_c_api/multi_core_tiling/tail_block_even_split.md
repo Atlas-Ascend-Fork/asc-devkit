@@ -84,7 +84,7 @@ __aicore__ inline void Process()
         asc_copy_gm2ub_align(yLocal, yGm + startElement, curLen * sizeof(half));
         asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-        asc_vf_call<AddVF<half>>(zLocal, xLocal, yLocal, curLen);
+        asc_vf_call<add_vf<half>>(zLocal, xLocal, yLocal, curLen);
         asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
         asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
         asc_copy_ub2gm_align(zGm + startElement, zLocal, curLen * sizeof(half));
@@ -102,7 +102,7 @@ __aicore__ inline void Process()
 #include "c_api/asc_simd.h"
 
 template <typename T>
-__simd_vf__ inline void AddVF(__ubuf__ T* dst, __ubuf__ T* x, __ubuf__ T* y, uint32_t count)
+__simd_vf__ inline void add_vf(__ubuf__ T* dst, __ubuf__ T* x, __ubuf__ T* y, uint32_t count)
 {
     uint32_t remain = count;
     for (uint32_t i = 0; i < count; i += 256 / sizeof(T)) {

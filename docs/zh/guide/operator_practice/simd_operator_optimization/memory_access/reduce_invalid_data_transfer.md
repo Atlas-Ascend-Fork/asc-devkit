@@ -67,7 +67,7 @@ Normal模式的目的UB至少预留192B，Compact模式至少预留160B；Compac
 ```cpp
 #include "c_api/asc_simd.h"
 template <bool Compact>
-__aicore__ inline void CopyThreeBlocksC(__ubuf__ float* dst, __gm__ float* src)
+__aicore__ inline void copy_three_blocks_c(__ubuf__ float* dst, __gm__ float* src)
 {
     asc_set_copy_pad_val(0.0f);
     asc_copy_gm2ub_align(
@@ -78,13 +78,13 @@ __aicore__ inline void CopyThreeBlocksC(__ubuf__ float* dst, __gm__ float* src)
 【反例】使用Normal模式搬运数据
 
 ```cpp
-CopyThreeBlocksC<false>(dst, src);
+copy_three_blocks_c<false>(dst, src);
 ```
 
 【正例】改用Compact模式搬运进行优化
 
 ```cpp
-CopyThreeBlocksC<true>(dst, src);
+copy_three_blocks_c<true>(dst, src);
 ```
 
 <!-- end id20 -->

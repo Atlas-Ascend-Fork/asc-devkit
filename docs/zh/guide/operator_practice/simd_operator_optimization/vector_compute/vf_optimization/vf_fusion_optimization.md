@@ -58,7 +58,7 @@ VF融合优化可分为三个阶段：VF浅度融合、VF深度融合和VF内自
 
 ```cpp
 #include "c_api/asc_simd.h"
-__simd_vf__ inline void DivC(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
+__simd_vf__ inline void div_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
@@ -72,7 +72,7 @@ __simd_vf__ inline void DivC(__ubuf__ float* x, __ubuf__ float* y, uint16_t bloc
     }
 }
 
-__simd_vf__ inline void AddC(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
+__simd_vf__ inline void add_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
@@ -85,7 +85,7 @@ __simd_vf__ inline void AddC(__ubuf__ float* x, __ubuf__ float* y, uint16_t bloc
     }
 }
 
-__simd_vf__ inline void DoubleC(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
+__simd_vf__ inline void double_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
@@ -99,7 +99,7 @@ __simd_vf__ inline void DoubleC(__ubuf__ float* x, __ubuf__ float* y, uint16_t b
 }
 
 template <bool Reverse>
-__simd_vf__ inline void MulC(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
+__simd_vf__ inline void mul_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
@@ -115,18 +115,18 @@ __simd_vf__ inline void MulC(__ubuf__ float* x, __ubuf__ float* y, uint16_t bloc
 }
 
 template <bool Reverse>
-__aicore__ inline void FusionC(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks, bool reciprocal)
+__aicore__ inline void fusion_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks, bool reciprocal)
 {
     if (reciprocal) {
-        asc_vf_call<DivC>(x, y, blocks);
-        asc_vf_call<AddC>(y, y, blocks);
+        asc_vf_call<div_c>(x, y, blocks);
+        asc_vf_call<add_c>(y, y, blocks);
     } else {
-        asc_vf_call<DoubleC>(x, y, blocks);
-        asc_vf_call<MulC<Reverse>>(x, y, blocks);
+        asc_vf_call<double_c>(x, y, blocks);
+        asc_vf_call<mul_c<Reverse>>(x, y, blocks);
     }
 }
-// 加乘反例：FusionC<true>(x, y, blocks, false)。
-// 加乘正例：FusionC<false>(x, y, blocks, false)。
+// 加乘反例：fusion_c<true>(x, y, blocks, false)。
+// 加乘正例：fusion_c<false>(x, y, blocks, false)。
 ```
 
 <!-- end id50 -->

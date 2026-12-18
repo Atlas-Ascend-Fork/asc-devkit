@@ -140,7 +140,7 @@ constexpr int64_t PC_ADDRESS_MASK = 0xFFFFFFFFFFFF;
 
 __simd_vf__ inline void ScaleResult(__ubuf__ float* output, __ubuf__ float* input)
 {
-    for (uint32_t i = 0; i < AIV_REPEAT_TIMES; ++i) {
+    for (uint16_t i = 0; i < AIV_REPEAT_TIMES; ++i) {
         vector_float input_reg;
         vector_float output_reg;
         uint32_t count = ELEMENTS_PER_VF;

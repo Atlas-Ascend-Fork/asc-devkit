@@ -188,7 +188,7 @@ __simd_vf__ inline void rearrange(
     __ubuf__ float* dst0, __ubuf__ float* dst1, __ubuf__ float* src0, __ubuf__ float* src1)
 {
     vector_bool full_mask = asc_create_mask_b32(PAT_ALL);
-    for (uint32_t i = 0; i < REPEAT_COUNT; ++i) {
+    for (uint16_t i = 0; i < REPEAT_COUNT; ++i) {
         const uint32_t offset = i * ELEMENTS_PER_REGISTER;
         vector_float dst0_reg, dst1_reg, src0_reg, src1_reg;
         asc_loadalign(src0_reg, src0 + offset);

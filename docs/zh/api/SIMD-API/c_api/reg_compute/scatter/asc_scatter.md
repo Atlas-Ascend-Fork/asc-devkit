@@ -174,7 +174,7 @@ __simd_vf__ inline void scatter_vf(
     vector_uint16_t index;
     asc_loadalign(src, input);
     asc_loadalign(index, indices);
-    for (uint32_t repeat = 0; repeat < REPEAT_TIMES; ++repeat) {
+    for (uint16_t repeat = 0; repeat < REPEAT_TIMES; ++repeat) {
         // 每次重新遍历输入时重置计数，内层循环由asc_update_mask_b16自动更新。
         uint32_t remaining_length = ELEMENT_COUNT;
         for (uint16_t i = 0; i < repeat_time; ++i) {

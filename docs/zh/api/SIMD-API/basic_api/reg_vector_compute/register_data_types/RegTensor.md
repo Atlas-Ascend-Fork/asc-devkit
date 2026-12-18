@@ -135,7 +135,7 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
         AscendC::Reg::RegTensor<uint64_t, AscendC::Reg::RegTraitNumTwo> srcReg1;
         AscendC::Reg::RegTensor<uint64_t, AscendC::Reg::RegTraitNumTwo> dstReg;
         const uint32_t repeatTimes = count / elementsPerRepeat + (count % elementsPerRepeat != 0);
-        for (uint32_t i = 0; i < repeatTimes; ++i) {
+        for (uint16_t i = 0; i < repeatTimes; ++i) {
             auto mask = AscendC::Reg::UpdateMask<uint64_t, AscendC::Reg::RegTraitNumTwo>(count);
             AscendC::Reg::LoadAlign(srcReg0, src0Addr + i * elementsPerRepeat);
             AscendC::Reg::LoadAlign(srcReg1, src1Addr + i * elementsPerRepeat);

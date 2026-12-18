@@ -35,7 +35,7 @@
 #include "c_api/asc_simd.h"
 
 template <bool IsExp>
-__simd_vf__ inline void UnaryC(__ubuf__ float* src, __ubuf__ float* dst)
+__simd_vf__ inline void unary_c(__ubuf__ float* src, __ubuf__ float* dst)
 {
     uint32_t remaining = 1024;
     for (uint32_t i = 0; i < 1024; i += 64) {
@@ -52,17 +52,17 @@ __simd_vf__ inline void UnaryC(__ubuf__ float* src, __ubuf__ float* dst)
 }
 
 template <bool Fused>
-__aicore__ inline void ExpAbsC(__gm__ float* src, __gm__ float* dst)
+__aicore__ inline void exp_abs_c(__gm__ float* src, __gm__ float* dst)
 {
     constexpr uint32_t length = 1024;
     __ubuf__ float input[length], intermediate[length], output[length];
     asc_copy_gm2ub_align(input, src, length * sizeof(float));
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-    asc_vf_call<UnaryC<true>>(input, intermediate);
+    asc_vf_call<unary_c<true>>(input, intermediate);
     if constexpr (Fused) {
         // Exp结果写入UB后，Abs直接读取该UB结果。
-        asc_vf_call<UnaryC<false>>(intermediate, output);
+        asc_vf_call<unary_c<false>>(intermediate, output);
     } else {
         asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
         asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
@@ -72,7 +72,7 @@ __aicore__ inline void ExpAbsC(__gm__ float* src, __gm__ float* dst)
         asc_copy_gm2ub_align(input, dst, length * sizeof(float));
         asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-        asc_vf_call<UnaryC<false>>(input, output);
+        asc_vf_call<unary_c<false>>(input, output);
     }
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
@@ -87,7 +87,7 @@ __aicore__ inline void ExpAbsC(__gm__ float* src, __gm__ float* dst)
 
 ```cpp
 // 由设备函数调用，src、dst分别指向1024个float的GM输入和输出。
-ExpAbsC<false>(src, dst);
+exp_abs_c<false>(src, dst);
 ```
 
 【正例】
@@ -95,7 +95,7 @@ ExpAbsC<false>(src, dst);
 `Fused=true`时，将Exp结果保留在UB中，供Abs直接读取。
 
 ```cpp
-ExpAbsC<true>(src, dst);
+exp_abs_c<true>(src, dst);
 ```
 
 采用该方式时，需要注意以下事项：

@@ -51,7 +51,7 @@ L2 Cache的带宽相比GM的带宽有数倍的提升，因此当数据命中L2 C
 
 ```cpp
 #include "c_api/asc_simd.h"
-__aicore__ inline void CopyInputC(__ubuf__ half* local, __gm__ half* input, bool disable)
+__aicore__ inline void copy_input_c(__ubuf__ half* local, __gm__ half* input, bool disable)
 {
     auto mode = disable ? asc_load_l2_cache_mode::NOTALLOC_KEEP : asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
     asc_copy_gm2ub_align(local, input, 1, 2048, 0, 0, false, mode, 2048, 2048);
@@ -61,15 +61,15 @@ __aicore__ inline void CopyInputC(__ubuf__ half* local, __gm__ half* input, bool
 【反例】
 
 ```cpp
-CopyInputC(xUb, xGm, false);
-CopyInputC(yUb, yGm, false);
+copy_input_c(xUb, xGm, false);
+copy_input_c(yUb, yGm, false);
 ```
 
 【正例】
 
 ```cpp
-CopyInputC(xUb, xGm, true);
-CopyInputC(yUb, yGm, true);
+copy_input_c(xUb, xGm, true);
+copy_input_c(yUb, yGm, true);
 ```
 
 <!-- end id20 -->

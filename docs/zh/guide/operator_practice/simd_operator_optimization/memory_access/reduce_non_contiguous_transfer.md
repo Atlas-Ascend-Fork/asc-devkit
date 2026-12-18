@@ -67,7 +67,7 @@
 ```cpp
 #include "c_api/asc_simd.h"
 template <bool Batch>
-__aicore__ inline void CopyLoopC(__ubuf__ float* dst, __gm__ float* src)
+__aicore__ inline void copy_loop_c(__ubuf__ float* dst, __gm__ float* src)
 {
     constexpr auto cache = asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
     if constexpr (Batch) {
@@ -85,7 +85,7 @@ __aicore__ inline void CopyLoopC(__ubuf__ float* dst, __gm__ float* src)
 }
 
 template <bool Batch>
-__aicore__ inline void CopyPaddedC(__ubuf__ float* dst, __gm__ float* src)
+__aicore__ inline void copy_padded_c(__ubuf__ float* dst, __gm__ float* src)
 {
     constexpr auto cache = asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
     if constexpr (Batch) {
@@ -112,25 +112,25 @@ __aicore__ inline void CopyPaddedC(__ubuf__ float* dst, __gm__ float* src)
 【反例】调用多次搬运接口进行两层循环搬运
 
 ```cpp
-CopyLoopC<false>(dst, src);
+copy_loop_c<false>(dst, src);
 ```
 
 【正例】使用Loop模式进行搬运
 
 ```cpp
-CopyLoopC<true>(dst, src);
+copy_loop_c<true>(dst, src);
 ```
 
 【反例】调用多次搬运接口处理多维填充
 
 ```cpp
-CopyPaddedC<false>(dst, src);
+copy_padded_c<false>(dst, src);
 ```
 
 【正例】使用多维数据搬运
 
 ```cpp
-CopyPaddedC<true>(dst, src);
+copy_padded_c<true>(dst, src);
 ```
 
 读取UB结果前，应等待搬入流水完成。

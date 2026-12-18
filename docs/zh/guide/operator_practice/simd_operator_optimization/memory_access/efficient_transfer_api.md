@@ -38,7 +38,7 @@
 ```cpp
 #include "c_api/asc_simd.h"
 
-__aicore__ inline void CopyRowsCBad(__ubuf__ float* tensorIn, __gm__ float* tensorGM)
+__aicore__ inline void copy_rows_c_bad(__ubuf__ float* tensorIn, __gm__ float* tensorGM)
 {
     constexpr uint32_t copyWidth = 2 * 1024 / sizeof(float);
     constexpr uint32_t imgWidth = 16 * 1024 / sizeof(float);
@@ -55,7 +55,7 @@ __aicore__ inline void CopyRowsCBad(__ubuf__ float* tensorIn, __gm__ float* tens
 一次提交16个数据块，每块2048字节；源行首间距16384字节，目的行首间距2048字节。
 
 ```cpp
-__aicore__ inline void CopyRowsCGood(__ubuf__ float* tensorIn, __gm__ float* tensorGM)
+__aicore__ inline void copy_rows_c_good(__ubuf__ float* tensorIn, __gm__ float* tensorGM)
 {
     constexpr uint32_t copyWidth = 2 * 1024 / sizeof(float);
     constexpr uint32_t imgWidth = 16 * 1024 / sizeof(float);

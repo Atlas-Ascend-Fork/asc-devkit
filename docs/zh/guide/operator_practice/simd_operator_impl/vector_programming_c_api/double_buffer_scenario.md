@@ -142,7 +142,7 @@ __aicore__ inline void Process()
         if (i >= 2) {
             asc_sync_wait(PIPE_MTE3, PIPE_V, event);
         }
-        asc_vf_call<AddVF<dataType>>(zLocal + localOffset, xLocal + localOffset, yLocal + localOffset, count);
+        asc_vf_call<add_vf<dataType>>(zLocal + localOffset, xLocal + localOffset, yLocal + localOffset, count);
         if (i + 2 < loops) {
             asc_sync_notify(PIPE_V, PIPE_MTE2, event);
         }
@@ -162,7 +162,7 @@ __aicore__ inline void Process()
         asc_copy_gm2ub_align(yLocal, yGm + start, count * sizeof(dataType));
         asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-        asc_vf_call<AddVF<dataType>>(zLocal, xLocal, yLocal, count);
+        asc_vf_call<add_vf<dataType>>(zLocal, xLocal, yLocal, count);
         asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
         asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
         asc_copy_ub2gm_align(zGm + start, zLocal, count * sizeof(dataType));
@@ -181,7 +181,7 @@ __aicore__ inline void Process()
 #include "c_api/asc_simd.h"
 
 template <typename T>
-__simd_vf__ inline void AddVF(__ubuf__ T* dst, __ubuf__ T* x, __ubuf__ T* y, uint32_t count)
+__simd_vf__ inline void add_vf(__ubuf__ T* dst, __ubuf__ T* x, __ubuf__ T* y, uint32_t count)
 {
     uint32_t remain = count;
     for (uint32_t i = 0; i < count; i += 256 / sizeof(T)) {

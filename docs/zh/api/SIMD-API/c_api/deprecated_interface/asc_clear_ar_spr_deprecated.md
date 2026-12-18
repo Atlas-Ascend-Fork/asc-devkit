@@ -127,7 +127,7 @@ __simd_vf__ inline void pack_selected(__ubuf__ uint16_t* output, __ubuf__ uint16
     vector_store_unalign unalign;
     vector_bool every_fourth = asc_create_mask_b16(PAT_M4);
     asc_clear_ar_spr();
-    for (uint32_t repeat = 0; repeat < REPEAT_COUNT; ++repeat) {
+    for (uint16_t repeat = 0; repeat < REPEAT_COUNT; ++repeat) {
         asc_loadalign(src, input + repeat * ELEMENTS_PER_REGISTER);
         asc_squeeze_with_status(squeezed, src, every_fourth);
         asc_storeunalign_postupdate(dst, unalign, squeezed);

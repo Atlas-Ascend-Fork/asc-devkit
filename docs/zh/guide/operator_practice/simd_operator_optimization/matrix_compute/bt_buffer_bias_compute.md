@@ -42,7 +42,7 @@
 
 ```cpp
 #include "c_api/asc_simd.h"
-__aicore__ inline void LoadCubeInputsC(
+__aicore__ inline void load_cube_inputs_c(
     __gm__ half* aGm, __gm__ half* bGm, __cbuf__ half* aL1, __cbuf__ half* bL1, __ca__ half* aL0, __cb__ half* bL0)
 {
     constexpr auto cache = asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
@@ -57,7 +57,7 @@ __aicore__ inline void LoadCubeInputsC(
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 }
 
-__aicore__ inline void LoadBiasC(__gm__ float* biasGm, __cbuf__ float* biasL1)
+__aicore__ inline void load_bias_c(__gm__ float* biasGm, __cbuf__ float* biasL1)
 {
     constexpr auto cache = asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
     // bias在BT中按连续float向量存放，不执行ND到NZ转换。
@@ -66,7 +66,7 @@ __aicore__ inline void LoadBiasC(__gm__ float* biasGm, __cbuf__ float* biasL1)
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 }
 
-__aicore__ inline void StoreMatrixC(__gm__ float* dst, __cc__ float* src, uint16_t m, uint16_t n)
+__aicore__ inline void store_matrix_c(__gm__ float* dst, __cc__ float* src, uint16_t m, uint16_t n)
 {
     asc_set_l0c_copy_nz_para(1, 0, 0);
     asc_copy_l0c2gm(
@@ -74,7 +74,7 @@ __aicore__ inline void StoreMatrixC(__gm__ float* dst, __cc__ float* src, uint16
         asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
 }
 template <bool WithBias>
-__aicore__ inline void BiasC(
+__aicore__ inline void bias_c(
     __ca__ half* a, __cb__ half* b, __cc__ float* c, __cbuf__ float* biasL1, __gm__ float* output)
 {
     if constexpr (WithBias) {
@@ -87,10 +87,10 @@ __aicore__ inline void BiasC(
     }
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
-    StoreMatrixC(output, c, 32, 32);
+    store_matrix_c(output, c, 32, 32);
 }
 
-__simd_vf__ inline void AddBiasC(__ubuf__ float* src, __ubuf__ float* bias, __ubuf__ float* dst)
+__simd_vf__ inline void add_bias_c(__ubuf__ float* src, __ubuf__ float* bias, __ubuf__ float* dst)
 {
     uint32_t remaining = 32;
     auto mask = asc_update_mask_b32(remaining);
@@ -104,7 +104,7 @@ __simd_vf__ inline void AddBiasC(__ubuf__ float* src, __ubuf__ float* bias, __ub
     }
 }
 
-__aicore__ inline void FinishBiasC(
+__aicore__ inline void finish_bias_c(
     __gm__ float* workspace, __gm__ float* biasGm, __gm__ float* output, __ubuf__ float* srcUb, __ubuf__ float* biasUb,
     __ubuf__ float* dstUb)
 {
@@ -112,7 +112,7 @@ __aicore__ inline void FinishBiasC(
     asc_copy_gm2ub_align(biasUb, biasGm, 32 * sizeof(float));
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-    asc_vf_call<AddBiasC>(srcUb, biasUb, dstUb);
+    asc_vf_call<add_bias_c>(srcUb, biasUb, dstUb);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(output, dstUb, 32 * 32 * sizeof(float));
@@ -123,20 +123,20 @@ __aicore__ inline void FinishBiasC(
 【反例】
 
 ```cpp
-LoadCubeInputsC(aGm, bGm, aL1, bL1, aL0, bL0);
-BiasC<false>(aL0, bL0, cL0, biasL1, workspace);
-FinishBiasC(workspace, biasGm, output, srcUb, biasUb, dstUb);
+load_cube_inputs_c(aGm, bGm, aL1, bL1, aL0, bL0);
+bias_c<false>(aL0, bL0, cL0, biasL1, workspace);
+finish_bias_c(workspace, biasGm, output, srcUb, biasUb, dstUb);
 ```
 
 【正例】
 
 ```cpp
-LoadCubeInputsC(aGm, bGm, aL1, bL1, aL0, bL0);
-LoadBiasC(biasGm, biasL1);
-BiasC<true>(aL0, bL0, cL0, biasL1, output);
+load_cube_inputs_c(aGm, bGm, aL1, bL1, aL0, bL0);
+load_bias_c(biasGm, biasL1);
+bias_c<true>(aL0, bL0, cL0, biasL1, output);
 ```
 
-反例依次执行A/B矩阵搬入、普通矩阵乘、L0C Buffer到workspace搬出、workspace和bias搬入UB、Vector Add以及UB到GM搬出。正例执行相同的A/B矩阵搬入，并将bias从GM搬入L1 Buffer后，由`BiasC<true>`完成L1 Buffer到BiasTable Buffer搬运、带bias矩阵乘及结果搬出。
+反例依次执行A/B矩阵搬入、普通矩阵乘、L0C Buffer到workspace搬出、workspace和bias搬入UB、Vector Add以及UB到GM搬出。正例执行相同的A/B矩阵搬入，并将bias从GM搬入L1 Buffer后，由`bias_c<true>`完成L1 Buffer到BiasTable Buffer搬运、带bias矩阵乘及结果搬出。
 
 <!-- end id20 -->
 
