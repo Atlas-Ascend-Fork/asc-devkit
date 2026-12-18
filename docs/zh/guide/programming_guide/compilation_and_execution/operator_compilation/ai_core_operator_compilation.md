@@ -306,7 +306,7 @@ add_executable(demo
     <!-- end id10 -->
 <!-- end id8 -->
 
- <!-- npu="950" id11 -->
+<!-- npu="950" id11 -->
 - **ENABLE\_CV\_COMM\_VIA\_SSBUF** 用于控制是否使用SSBuffer以及UB到L1 Buffer的硬通道，在涉及CV通信（AIC和AIV）或使用数据搬运API时需关注此选项。开启该选项可以提高相关API的性能或拓展使用更多功能。默认开关关闭；设置为true后，表示开关打开。示例如下：
 
     ```shell
@@ -318,12 +318,12 @@ add_executable(demo
   - 在该平台新开发的算子，以下场景需要打开：使用矩阵计算Matmul高阶API，且使用SetTensorScaleA等接口，这些接口属于Ascend 950PR&950DT系列产品新增的功能，其内部实现使用了SSBuffer；使用DataCopy接口从UB拷贝数据到L1 Buffer。
 <!-- end id11 -->
 
- <!-- npu="950" id12 -->
+<!-- npu="950" id12 -->
 - **NO\_OVERLAP\_IN\_MULTI\_REPEAT**
  该编译选项用于在没有地址重叠的情况下移除不必要的内存同步指令，以提升性能。针对Ascend 950PR&950DT系列产品，使用基础API的高维切分计算API时，默认会插入内存同步指令以确保在地址重叠等复杂场景下的数据正确性，但这些同步指令会带来性能开销。在追求极致性能的场景下，如果您可以确定代码在任何情况下都不会发生内存重叠，可以使用此选项。
 <!-- end id12 -->
 
- <!-- npu="950" id20 -->
+<!-- npu="950" id20 -->
 - **ASCENDC\_USE\_LEGACY\_PRECISION** 用于控制SIMT API的实现版本，默认开关关闭。针对Ascend 950PR&950DT系列产品，CANN 9.2.0版本对部分SIMT API的实现做了精度提升。如果您的算子对精度不敏感且发现性能发生劣化，可以开启此宏，让相关SIMT API回退到旧版本实现，以恢复原有性能水平，示例如下：
 
     ```shell
@@ -333,7 +333,7 @@ add_executable(demo
     该选项仅在Ascend 950PR&950DT系列产品上支持，且用于保证CANN 9.2.0之前版本开发的算子在SIMT API实现变更后仍保持兼容；在CANN 9.2.0版本之后开发的算子不推荐使用该选项。
 <!-- end id20 -->
 
- <!-- npu="950" id21 -->
+<!-- npu="950" id21 -->
 - **ASC_SIMT_SIMULATION_CHECK** 用于开启SIMT软仿接口提示，默认开关关闭。开启后，编译器会在软仿接口定义处输出提示信息，帮助开发者识别当前接口是否直接映射到单条硬件指令。提示格式如下：
 
     ```text
@@ -348,7 +348,7 @@ add_executable(demo
 
     该选项仅在Ascend 950PR&950DT系列产品上支持，且在CANN 9.3.0后该选项才生效。
      
- <!-- end id21 -->
+<!-- end id21 -->
 
 ### 内置链接库<a name="section57020345148"></a>
 
