@@ -274,6 +274,98 @@ TEST(CompilationManifestParserTest, ChecksUint32CommandStageBoundaries)
     EXPECT_EQ(manifest.commands[0].parallelStage, maxStage);
 }
 
+TEST(CompilationManifestParserTest, EarlyStartFlagsDistinguishMissingFromFalseAndRejectInvalidValues)
+{
+    Json json = CreateManifest();
+    ascendc::aclrtc::CompilationManifest manifest;
+    ASSERT_EQ(
+        ascendc::aclrtc::CompilationManifestParser(json).ParseSelected("add_custom_100000", true, manifest),
+        ascendc::aclrtc::ACLRTC_SUCCESS);
+    EXPECT_FALSE(manifest.skEarlyStart.has_value());
+    auto& kernel = json["kernels"][1];
+    kernel["sk_early_start"] = {{"set", false}, {"wait", false}};
+    ASSERT_EQ(
+        ascendc::aclrtc::CompilationManifestParser(json).ParseSelected("add_custom_100000", true, manifest),
+        ascendc::aclrtc::ACLRTC_SUCCESS);
+    ASSERT_TRUE(manifest.skEarlyStart.has_value());
+    EXPECT_FALSE(manifest.skEarlyStart->set);
+    EXPECT_FALSE(manifest.skEarlyStart->wait);
+    for (const auto& invalid :
+         {Json(nullptr), Json::object(), Json{{"set", true}}, Json{{"set", 1}, {"wait", false}},
+          Json{{"set", true}, {"wait", false}, {"extra", true}}}) {
+        kernel["sk_early_start"] = invalid;
+        EXPECT_EQ(
+            ascendc::aclrtc::CompilationManifestParser(json).ParseSelected("add_custom_100000", true, manifest),
+            ascendc::aclrtc::ACLRTC_ERROR_FAILURE);
+    }
+}
+
+TEST(KernelCompilationPlanBuilderTest, EarlyStartFiltersBothKernelAndBindWithoutChangingOtherOptions)
+{
+    KernelPlanTestWorkspace workspace;
+    ScopedEnvironmentVariable toolchain("ACLRTC_TEST_TOOLCHAIN", workspace.ToolchainPath().string());
+    ScopedEnvironmentVariable skToolchain("ACLRTC_TEST_SK_TOOLCHAIN", workspace.ToolchainPath().string());
+    ScopedEnvironmentVariable ascendHome("ASCEND_HOME_PATH", workspace.ToolchainPath().string());
+    const uint8_t bytes[] = {1, 2};
+    const void* addresses[] = {bytes};
+    const uint64_t sizes[] = {sizeof(bytes)};
+    auto request = CreateRequest(workspace, addresses, sizes);
+    request.enableSuperKernel = true;
+    const std::string v3 = "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3";
+    const std::string set = "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START";
+    const std::string wait = "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END";
+    request.compilerOptions.superKernelOptions = {"--enable-super-kernel", v3, set, wait, "-DKEEP=1"};
+    const auto originalOptions = request.compilerOptions.superKernelOptions;
+    for (bool hasSet : {false, true}) {
+        for (bool hasWait : {false, true}) {
+            SCOPED_TRACE(std::to_string(hasSet) + "/" + std::to_string(hasWait));
+            Json json = CreateManifest();
+            auto& kernel = json["kernels"][1];
+            kernel["sk_early_start"] = {{"set", hasSet}, {"wait", hasWait}};
+            // A second SK compile command represents the recorded SK_BIND compile.
+            auto& commands = kernel["objects"][1]["commands"];
+            commands.push_back(commands[0]);
+            KernelCompilationPlan plan;
+            ASSERT_EQ(
+                BuildPlanFromManifest(request, json, workspace.ResourcePath(), workspace.SourceDirectoryPath(), plan),
+                ascendc::aclrtc::ACLRTC_SUCCESS);
+            size_t skCompiles = 0U;
+            for (const auto& command : plan.compilationCommands) {
+                const auto& args = command.arguments;
+                const auto contains = [&args](const std::string& option) {
+                    return std::find(args.begin(), args.end(), option) != args.end();
+                };
+                if (!contains("--enable-super-kernel")) {
+                    EXPECT_FALSE(contains(v3));
+                    EXPECT_FALSE(contains(set));
+                    EXPECT_FALSE(contains(wait));
+                    continue;
+                }
+                ++skCompiles;
+                EXPECT_EQ(contains(v3), hasSet || hasWait);
+                EXPECT_EQ(contains(set), hasSet);
+                EXPECT_EQ(contains(wait), hasWait);
+                EXPECT_TRUE(contains("-DKEEP=1"));
+                EXPECT_TRUE(std::none_of(
+                    args.begin(), args.end(), [](const std::string& arg) { return arg.compare(0, 2, "-U") == 0; }));
+            }
+            EXPECT_EQ(skCompiles, 2U);
+            EXPECT_EQ(request.compilerOptions.superKernelOptions, originalOptions);
+        }
+    }
+    KernelCompilationPlan plan;
+    EXPECT_EQ(
+        BuildPlanFromManifest(
+            request, CreateManifest(), workspace.ResourcePath(), workspace.SourceDirectoryPath(), plan),
+        ascendc::aclrtc::ACLRTC_ERROR_INVALID_INPUT);
+    EXPECT_TRUE(plan.compilationCommands.empty());
+    request.compilerOptions.superKernelOptions = {"--enable-super-kernel", "-DKEEP=1"};
+    EXPECT_EQ(
+        BuildPlanFromManifest(
+            request, CreateManifest(), workspace.ResourcePath(), workspace.SourceDirectoryPath(), plan),
+        ascendc::aclrtc::ACLRTC_SUCCESS);
+}
+
 TEST(KernelCompilationPlanBuilderTest, BuildsRepeatedPlansWithoutMutatingParsedConstants)
 {
     KernelPlanTestWorkspace workspace;
@@ -331,6 +423,114 @@ protected:
     PreparedKernelCompilationPlan prepared;
     KernelConstantSnapshot constants;
 };
+
+TEST_F(KernelCompilationPreparationTest, EarlyStartOptionsAreFilteredBeforeCacheIdentityAndPreprocessing)
+{
+    const std::string v3 = "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3";
+    const std::string set = "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START";
+    const std::string wait = "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END";
+    request.enableSuperKernel = true;
+    request.compilerOptions.superKernelOptions = {"--enable-super-kernel", v3, set, wait, "-DKEEP=1"};
+    const auto originalOptions = request.compilerOptions.superKernelOptions;
+    auto json = CreateManifest();
+    json["kernels"][1]["sk_early_start"] = {{"set", true}, {"wait", false}};
+    ASSERT_EQ(Prepare(json), ACLRTC_SUCCESS);
+    ASSERT_EQ(CaptureKernelConstants(request, prepared.constants, constants), ACLRTC_SUCCESS);
+    ascendc::specialization_compile::ResourceEntry resource;
+    resource.data.json = json;
+    KernelCompilationCacheInput cacheInput;
+    cacheInput.constants = constants;
+    BuildKernelCompilationCacheIdentity(request, resource, prepared, cacheInput);
+    const auto& commands = cacheInput.description.at("base_inputs").at("plan").at("commands");
+    const std::vector<std::string> expected{"--enable-super-kernel", v3, set, "-DKEEP=1"};
+    bool foundSk = false;
+    for (const auto& command : commands) {
+        const auto options = command.at("compiler_options").get<std::vector<std::string>>();
+        if (!options.empty()) {
+            EXPECT_EQ(options, expected);
+            foundSk = true;
+        }
+    }
+    EXPECT_TRUE(foundSk);
+    KernelCompilationPlan preprocessing;
+    ASSERT_EQ(
+        KernelCompilationPlanBuilder(request, workspace.ResourcePath(), workspace.SourceDirectoryPath())
+            .BuildPreprocessingPlan(prepared, constants, preprocessing),
+        ACLRTC_SUCCESS);
+    foundSk = false;
+    for (const auto& command : preprocessing.compilationCommands) {
+        const auto& args = command.arguments;
+        if (std::find(args.begin(), args.end(), "--enable-super-kernel") != args.end()) {
+            EXPECT_NE(std::find(args.begin(), args.end(), set), args.end());
+            EXPECT_EQ(std::find(args.begin(), args.end(), wait), args.end());
+            foundSk = true;
+        }
+    }
+    EXPECT_TRUE(foundSk);
+    EXPECT_EQ(request.compilerOptions.superKernelOptions, originalOptions);
+}
+
+TEST_F(KernelCompilationPreparationTest, FiltersEarlyStartMacrosForBothKernelAndBind)
+{
+    const std::string v3 = "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3";
+    const std::string set = "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START";
+    const std::string wait = "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END";
+    request.enableSuperKernel = true;
+    request.compilerOptions.superKernelOptions = {v3, set, wait, "-DKEEP=1"};
+    const auto originalOptions = request.compilerOptions.superKernelOptions;
+    for (bool hasSet : {false, true}) {
+        for (bool hasWait : {false, true}) {
+            auto json = CreateManifest();
+            json["kernels"][1]["sk_early_start"] = {{"set", hasSet}, {"wait", hasWait}};
+            auto& commands = json["kernels"][1]["objects"][1]["commands"];
+            commands.push_back(commands[0]);
+            ASSERT_EQ(Prepare(json), ACLRTC_SUCCESS);
+            std::vector<std::string> expected;
+            if (hasSet || hasWait) {
+                expected.push_back(v3);
+            }
+            if (hasSet) {
+                expected.push_back(set);
+            }
+            if (hasWait) {
+                expected.push_back(wait);
+            }
+            expected.push_back("-DKEEP=1");
+            size_t skCompiles = 0U;
+            for (const auto& command : prepared.compilationCommands) {
+                if (command.commandKind == CompilationCommandKind::Compile && !command.compilerOptions.empty()) {
+                    EXPECT_EQ(command.compilerOptions, expected);
+                    ++skCompiles;
+                }
+            }
+            EXPECT_EQ(skCompiles, 2U);
+            EXPECT_EQ(request.compilerOptions.superKernelOptions, originalOptions);
+        }
+    }
+}
+
+TEST_F(KernelCompilationPreparationTest, RejectsEachEarlyStartMacroWithoutCapabilityMetadata)
+{
+    request.enableSuperKernel = true;
+    const char* definitions[] = {
+        "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3", "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START",
+        "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END"};
+    for (const char* definition : definitions) {
+        request.compilerOptions.superKernelOptions = {definition};
+        EXPECT_EQ(Prepare(CreateManifest()), ACLRTC_ERROR_INVALID_INPUT);
+        EXPECT_TRUE(prepared.compilationCommands.empty());
+    }
+}
+
+TEST_F(KernelCompilationPreparationTest, PreservesSimilarMacroNamesWithoutRequiringMetadata)
+{
+    request.enableSuperKernel = true;
+    request.compilerOptions.superKernelOptions = {
+        "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3_EXTRA", "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START_EXTRA",
+        "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END_EXTRA"};
+    ASSERT_EQ(Prepare(CreateManifest()), ACLRTC_SUCCESS);
+    EXPECT_EQ(prepared.compilationCommands[1].compilerOptions, request.compilerOptions.superKernelOptions);
+}
 
 TEST_F(KernelCompilationPreparationTest, CompilesPreprocessedInputsWithoutApplyingConstantsAgain)
 {

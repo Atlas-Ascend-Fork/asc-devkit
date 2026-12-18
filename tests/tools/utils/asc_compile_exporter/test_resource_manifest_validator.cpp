@@ -162,6 +162,25 @@ TEST_F(ResourceManifestValidatorTest, AcceptsCompleteAndMinimalValidManifests)
     EXPECT_TRUE(Validate(defaultStructConstant));
 }
 
+TEST_F(ResourceManifestValidatorTest, SkEarlyStartFlagsAreOptionalAndStrict)
+{
+    auto manifest = MakeValidManifest();
+    Kernel(manifest)["sk_early_start"] = {{"set", true}, {"wait", false}};
+    EXPECT_TRUE(Validate(manifest));
+
+    const Json invalidFlags[] = {
+        Json(nullptr),
+        Json::array(),
+        Json::object(),
+        Json{{"set", true}},
+        Json{{"set", "true"}, {"wait", false}},
+        Json{{"set", true}, {"wait", false}, {"future", true}}};
+    for (const auto& invalid : invalidFlags) {
+        Kernel(manifest)["sk_early_start"] = invalid;
+        EXPECT_FALSE(Validate(manifest));
+    }
+}
+
 TEST_F(ResourceManifestValidatorTest, RejectsInvalidTopLevelFields)
 {
     ExpectInvalid("manifest is not an object", [](Json& manifest) { manifest = Json::array(); });

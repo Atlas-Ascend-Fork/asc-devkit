@@ -23,6 +23,21 @@ constexpr char OPTIONS_PREFIX[] = "${options:";
 
 } // namespace
 
+aclError CompilationManifestParser::ParseSkEarlyStart(const Json& kernel, CompilationManifest& parsedManifest) const
+{
+    const auto flags = kernel.find("sk_early_start");
+    if (flags == kernel.end()) {
+        return ACLRTC_SUCCESS;
+    }
+    if (!flags->is_object() || flags->size() != 2U || !flags->contains("set") || !flags->contains("wait") ||
+        !flags->at("set").is_boolean() || !flags->at("wait").is_boolean()) {
+        ASCENDLOGE("Selected kernel sk_early_start requires exactly two boolean fields: set and wait");
+        return ACLRTC_ERROR_FAILURE;
+    }
+    parsedManifest.skEarlyStart = SkEarlyStartFlags{flags->at("set").get<bool>(), flags->at("wait").get<bool>()};
+    return ACLRTC_SUCCESS;
+}
+
 aclError CompilationManifestParser::ParseConstants(const Json& kernel, std::vector<ManifestConstant>& constants) const
 {
     const auto infos = kernel.find("constant_infos");
@@ -194,7 +209,11 @@ aclError CompilationManifestParser::ParseSelected(
             return ACLRTC_ERROR_FAILURE;
         }
         CompilationManifest spec;
-        aclError result = ParseConstants(*selectedKernel, spec.constants);
+        aclError result = ParseSkEarlyStart(*selectedKernel, spec);
+        if (result != ACLRTC_SUCCESS) {
+            return result;
+        }
+        result = ParseConstants(*selectedKernel, spec.constants);
         if (result != ACLRTC_SUCCESS) {
             return result;
         }

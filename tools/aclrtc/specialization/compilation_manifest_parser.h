@@ -24,6 +24,7 @@ public:
         const std::string& kernelName, bool enableSuperKernel, CompilationManifest& parsedManifest) const;
 
 private:
+    aclError ParseSkEarlyStart(const nlohmann::json& kernel, CompilationManifest& parsedManifest) const;
     aclError ParseConstants(const nlohmann::json& kernel, std::vector<ManifestConstant>& constants) const;
     aclError ExpandOptionsReference(
         const std::string& argument, const std::string& location, std::vector<std::string>& arguments) const;

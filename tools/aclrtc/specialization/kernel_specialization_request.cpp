@@ -17,8 +17,10 @@
 #include <boost/filesystem/operations.hpp>
 #include <boost/filesystem/path.hpp>
 #include <boost/system/error_code.hpp>
+#include <cctype>
 #include <cstring>
 #include <limits.h>
+#include <string_view>
 #include <unistd.h>
 
 namespace ascendc {
@@ -198,6 +200,41 @@ aclError NormalizeBasicCompilerOptions(
         normalizedRequest.compilerOptions.basicOptions, "options");
 }
 
+aclError ValidateSuperKernelMacro(std::string_view option, size_t index)
+{
+    // Device code tests whether these macros are defined, so even =0 enables them.
+    static constexpr std::string_view BARE_ONLY_MACROS[] = {
+        "__ASCENDC_SUPERKERNEL_EARLY_START_V3", "__ASCENDC_ENABLE_SET_NEXT_TASK_START",
+        "__ASCENDC_ENABLE_WAIT_PRE_TASK_END"};
+
+    const bool hasDefine = option.substr(0, 2) == "-D";
+    const auto definition = hasDefine ? option.substr(2) : option;
+    // BiSheng also accepts -D=NAME as a definition of NAME.
+    const auto start = definition.find_first_not_of(" =");
+    if (start == std::string_view::npos) {
+        return ACLRTC_SUCCESS;
+    }
+
+    const auto trimmed = definition.substr(start);
+    for (const auto macro : BARE_ONLY_MACROS) {
+        if (trimmed.substr(0, macro.size()) != macro || (hasDefine && definition == macro)) {
+            continue;
+        }
+        if (trimmed.size() > macro.size()) {
+            const auto next = static_cast<unsigned char>(trimmed[macro.size()]);
+            // These bytes can extend the identifier, so skip macros that only share the early-start prefix.
+            if (next >= 0x80U || std::isalnum(next) || next == '_' || next == '$') {
+                continue;
+            }
+        }
+        ASCENDLOGE(
+            "Invalid skOptions[%zu] '%.*s', expected '-D%s'", index, static_cast<int>(option.size()), option.data(),
+            macro.data());
+        return ACLRTC_ERROR_INVALID_OPTION;
+    }
+    return ACLRTC_SUCCESS;
+}
+
 aclError NormalizeSuperKernelCompilerOptions(
     const aclrtcKernelSpecRequest& apiRequest, NormalizedKernelSpecializationRequest& normalizedRequest,
     size_t& copiedRequestTextByteCount)
@@ -227,6 +264,7 @@ aclError NormalizeSuperKernelCompilerOptions(
     }
 
     normalizedRequest.enableSuperKernel = true;
+    auto& options = normalizedRequest.compilerOptions.superKernelOptions;
     for (size_t optionIndex = 0U; optionIndex < copiedSuperKernelOptions.size(); ++optionIndex) {
         std::string& superKernelOption = copiedSuperKernelOptions[optionIndex];
         if (superKernelOption == SUPER_KERNEL_ENABLE_OPTION) {
@@ -236,7 +274,11 @@ aclError NormalizeSuperKernelCompilerOptions(
         if (result != ACLRTC_SUCCESS) {
             return result;
         }
-        normalizedRequest.compilerOptions.superKernelOptions.emplace_back(std::move(superKernelOption));
+        result = ValidateSuperKernelMacro(superKernelOption, optionIndex);
+        if (result != ACLRTC_SUCCESS) {
+            return result;
+        }
+        options.emplace_back(std::move(superKernelOption));
     }
     return ACLRTC_SUCCESS;
 }

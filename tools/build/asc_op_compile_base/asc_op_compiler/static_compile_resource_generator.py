@@ -734,26 +734,32 @@ class ManifestPackageWriter:
             )
             if sk_records:
                 objects.append(self._build_sk_object(kernel, basic_records, sk_records))
-            manifest_kernels.append(
-                {
-                    "kernel_name": kernel.kernel_name,
-                    "constant_infos": [
-                        {
-                            "name": constant_info.name,
-                            "parameter_index": constant_info.parameter_index,
-                            "arg_type": "pointer",
-                            "byte_size": constant_info.byte_size,
-                            "file": _resource_placeholder(
-                                self._resource_path, self._constant_info_logicals[constant_info.template_path]
-                            ),
-                            "template": constant_info.template,
-                        }
-                        for constant_info in kernel.constant_infos
-                    ],
-                    "link_options": list(kernel.link_options),
-                    "objects": objects,
-                }
-            )
+            manifest_kernel = {
+                "kernel_name": kernel.kernel_name,
+                "constant_infos": [
+                    {
+                        "name": constant_info.name,
+                        "parameter_index": constant_info.parameter_index,
+                        "arg_type": "pointer",
+                        "byte_size": constant_info.byte_size,
+                        "file": _resource_placeholder(
+                            self._resource_path, self._constant_info_logicals[constant_info.template_path]
+                        ),
+                        "template": constant_info.template,
+                    }
+                    for constant_info in kernel.constant_infos
+                ],
+                "link_options": list(kernel.link_options),
+                "objects": objects,
+            }
+            if sk_records and self._snapshot.sk_compile_info is not None:
+                # Source-wide inference is shared by logical Tiling Keys. Do not persist
+                # enabled SK_BIND bits: those are zero when the original early-start is off.
+                set_flag = getattr(self._snapshot.sk_compile_info, "super_kernel_early_start_set_flag", None)
+                wait_flag = getattr(self._snapshot.sk_compile_info, "super_kernel_early_start_wait_flag", None)
+                if isinstance(set_flag, bool) and isinstance(wait_flag, bool):
+                    manifest_kernel["sk_early_start"] = {"set": set_flag, "wait": wait_flag}
+            manifest_kernels.append(manifest_kernel)
 
         common_compile = _factor_common_compile(self._wrapper_commands, self._resource_path)
         return {

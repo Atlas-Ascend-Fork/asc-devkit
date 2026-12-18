@@ -28,12 +28,19 @@ struct ManifestCommand {
     std::vector<std::string> arguments;
 };
 
+struct SkEarlyStartFlags {
+    bool set{false};
+    bool wait{false};
+};
+
 // Owns the selected fields independently of the source JSON.
 struct CompilationManifest {
     std::vector<ManifestConstant> constants;
     std::vector<ManifestCommand> commands;
     std::vector<std::string> linkOptions;
     std::vector<std::string> linkInputs;
+    // Missing means unknown (older resources), distinct from known false/false.
+    std::optional<SkEarlyStartFlags> skEarlyStart;
 };
 
 } // namespace aclrtc

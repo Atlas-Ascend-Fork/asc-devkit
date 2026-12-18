@@ -236,6 +236,70 @@ TEST(KernelSpecializationRequestTest, EnablesSuperKernelAndRemovesControlOption)
     EXPECT_EQ(normalizedRequest.compilerOptions.superKernelOptions, (std::vector<std::string>{"-g", "-DDCCI_OFF"}));
 }
 
+TEST(KernelSpecializationRequestTest, KeepsBareEarlyStartAndUnrelatedDefinitions)
+{
+    const char* skOptions[] = {
+        "--enable-super-kernel",
+        "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3",
+        "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START",
+        "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END",
+        "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START_EXTRA=1",
+        "-D__ASCENDC_ENABLE_SET_NEXT_TASK_STARTXXX",
+        "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END2",
+        "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END$X",
+        "-DOTHER__ASCENDC_ENABLE_SET_NEXT_TASK_START",
+        "-DOTHER=__ASCENDC_ENABLE_SET_NEXT_TASK_START",
+        "-D__SUPER_KERNEL_STATIC_BLOCK_NUM__=7",
+        "-D__ASCENDC_SUPER_KERNEL_DEBUG__=0",
+        "-D__ASCENDC_SUPER_KERNEL_ENABLE_GM_GET_SET_VALUE_DCCI__=1",
+        "-D",
+        "KEEP=0"};
+    auto request = CreateValidRequest();
+    request.skOptions = skOptions;
+    request.skOptionCount = std::size(skOptions);
+    ascendc::aclrtc::NormalizedKernelSpecializationRequest normalized;
+    ASSERT_EQ(ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, "kernel.elf", normalized), 0);
+    const std::vector<std::string> expected(skOptions + 1, std::end(skOptions));
+    EXPECT_EQ(normalized.compilerOptions.superKernelOptions, expected);
+}
+
+TEST(KernelSpecializationRequestTest, RejectsNonBareEarlyStartDefinitions)
+{
+    for (const std::vector<const char*>& skOptions : std::vector<std::vector<const char*>>{
+             {"--enable-super-kernel", "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3=1"},
+             {"--enable-super-kernel", "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START=0"},
+             {"--enable-super-kernel", "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END=TOKEN"},
+             {"--enable-super-kernel", "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3="},
+             {"--enable-super-kernel", "__ASCENDC_ENABLE_SET_NEXT_TASK_START"},
+             {"--enable-super-kernel", "__ASCENDC_ENABLE_WAIT_PRE_TASK_END=true"},
+             {"--enable-super-kernel", "-D __ASCENDC_ENABLE_SET_NEXT_TASK_START"},
+             {"--enable-super-kernel", "-D  __ASCENDC_ENABLE_SET_NEXT_TASK_START"},
+             {"--enable-super-kernel", "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END "},
+             {"--enable-super-kernel", "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END =1"},
+             {"--enable-super-kernel", "-D __ASCENDC_SUPERKERNEL_EARLY_START_V3 = 1"},
+             {"--enable-super-kernel", "-D", " __ASCENDC_ENABLE_SET_NEXT_TASK_START"},
+             {"--enable-super-kernel", "-D", "__ASCENDC_ENABLE_WAIT_PRE_TASK_END = 1"},
+             {"--enable-super-kernel", "-D=__ASCENDC_SUPERKERNEL_EARLY_START_V3"},
+             {"--enable-super-kernel", "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END(x)=x"},
+             {"--enable-super-kernel", "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END-extra"},
+             {"--enable-super-kernel", "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START-extra"},
+             {"--enable-super-kernel", "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3+extra"},
+             {"--enable-super-kernel", "-D", "__ASCENDC_ENABLE_WAIT_PRE_TASK_END.extra"},
+             {"--enable-super-kernel", "-D", "__ASCENDC_ENABLE_WAIT_PRE_TASK_END"},
+             {"--enable-super-kernel", "-D __ASCENDC_ENABLE_SET_NEXT_TASK_START=0"},
+             {"--enable-super-kernel", "-D", "__ASCENDC_ENABLE_WAIT_PRE_TASK_END=1"},
+             {"-D", "--enable-super-kernel", "__ASCENDC_ENABLE_SET_NEXT_TASK_START=0"}}) {
+        SCOPED_TRACE(skOptions.back());
+        auto request = CreateValidRequest();
+        request.skOptions = skOptions.data();
+        request.skOptionCount = std::size(skOptions);
+        ascendc::aclrtc::NormalizedKernelSpecializationRequest normalized;
+        EXPECT_EQ(
+            ascendc::aclrtc::NormalizeKernelSpecializationRequest(request, "kernel.elf", normalized),
+            ACL_ERROR_RTC_INVALID_OPTION);
+    }
+}
+
 TEST(KernelSpecializationRequestTest, IgnoresSuperKernelOptionsWithoutEnable)
 {
     const char* skOptions[] = {"-g", "-oignored"};

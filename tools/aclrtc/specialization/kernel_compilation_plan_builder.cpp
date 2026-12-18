@@ -33,6 +33,56 @@ constexpr std::string_view OUTPUT_REFERENCE = "${output}";
 constexpr std::string_view SOURCE_REFERENCE = "${source_file_path}";
 constexpr std::string_view PLACEHOLDER_PREFIX = "${";
 
+constexpr std::string_view EARLY_START_V3_OPTION = "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3";
+constexpr std::string_view EARLY_START_SET_OPTION = "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START";
+constexpr std::string_view EARLY_START_WAIT_OPTION = "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END";
+
+bool IsEarlyStartOption(const std::string& option)
+{
+    return option == EARLY_START_V3_OPTION || option == EARLY_START_SET_OPTION || option == EARLY_START_WAIT_OPTION;
+}
+
+aclError ValidateSuperKernelOptions(const CompilationManifest& manifest, const std::vector<std::string>& options)
+{
+    if (!std::any_of(options.begin(), options.end(), IsEarlyStartOption)) {
+        return ACLRTC_SUCCESS;
+    }
+    if (!manifest.skEarlyStart.has_value()) {
+        return ACLRTC_ERROR_INVALID_INPUT;
+    }
+    return ACLRTC_SUCCESS;
+}
+
+bool IsUnsupportedEarlyStartOption(const std::string& option, const CompilationManifest& manifest)
+{
+    if (!manifest.skEarlyStart.has_value()) {
+        return false;
+    }
+    const auto& flags = *manifest.skEarlyStart;
+    return (option == EARLY_START_SET_OPTION && !flags.set) || (option == EARLY_START_WAIT_OPTION && !flags.wait) ||
+           (option == EARLY_START_V3_OPTION && !flags.set && !flags.wait);
+}
+
+std::vector<std::string> FilterSuperKernelOptions(
+    const CompilationManifest& manifest, const NormalizedKernelSpecializationRequest& request)
+{
+    auto options = request.compilerOptions.superKernelOptions;
+    options.erase(
+        std::remove_if(
+            options.begin(), options.end(),
+            [&manifest](const std::string& option) { return IsUnsupportedEarlyStartOption(option, manifest); }),
+        options.end());
+    if (options.size() != request.compilerOptions.superKernelOptions.size()) {
+        const auto& flags = *manifest.skEarlyStart;
+        ASCENDLOGI(
+            "Filtered unsupported early-start definitions: kernel='%s' resource_id='%s' "
+            "set=%d wait=%d removed=%zu; continuing specialization with supported options",
+            request.kernelName.c_str(), request.resourceId.c_str(), static_cast<int>(flags.set),
+            static_cast<int>(flags.wait), request.compilerOptions.superKernelOptions.size() - options.size());
+    }
+    return options;
+}
+
 bool CollectEnvironmentVariables(
     const std::string& text, const char* location, std::map<std::string, std::string>& environmentValues)
 {
@@ -365,6 +415,22 @@ KernelCompilationPlanBuilder::KernelCompilationPlanBuilder(
 aclError KernelCompilationPlanBuilder::PrepareCompilationPlan(
     const CompilationManifest& manifest, PreparedKernelCompilationPlan& compilationPlan) const
 {
+    if (specializationRequest_.enableSuperKernel) {
+        const aclError result =
+            ValidateSuperKernelOptions(manifest, specializationRequest_.compilerOptions.superKernelOptions);
+        if (result != ACLRTC_SUCCESS) {
+            ASCENDLOGE(
+                "Early-start was requested via skOptions, but kernel '%s' (resource_id='%s') is missing "
+                "'sk_early_start' in its resource manifest kernels[] entry; expected boolean fields 'set' and 'wait'. "
+                "Regenerate the operator specialization resources with an updated asc_op_compile_base that emits "
+                "this field, using --kernel-spec=SK and --kernel-spec-dir=<output_dir>, then re-export and deploy "
+                "the resource bundle.",
+                specializationRequest_.kernelName.c_str(), specializationRequest_.resourceId.c_str());
+            return result;
+        }
+    }
+    // Resolve once so cache identity, preprocessing and all SK commands use the same effective options.
+    const auto superKernelOptions = FilterSuperKernelOptions(manifest, specializationRequest_);
     PreparedKernelCompilationPlan plan{};
     plan.sourceDirectory = externalSourceDirectoryPath_.string();
     plan.constants = manifest.constants;
@@ -375,8 +441,7 @@ aclError KernelCompilationPlanBuilder::PrepareCompilationPlan(
             spec.commandKind, spec.parallelStage, spec.diagnosticLabel, spec.executable, spec.arguments, {}, {}};
         if (spec.commandKind == CompilationCommandKind::Compile) {
             const bool basic = spec.objectKind == ManifestObjectKind::Basic;
-            command.compilerOptions = basic ? specializationRequest_.compilerOptions.basicOptions :
-                                              specializationRequest_.compilerOptions.superKernelOptions;
+            command.compilerOptions = basic ? specializationRequest_.compilerOptions.basicOptions : superKernelOptions;
             if (basic && !basicCompileCommandIndex.has_value()) {
                 basicCompileCommandIndex = plan.compilationCommands.size();
             }

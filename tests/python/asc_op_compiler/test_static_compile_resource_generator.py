@@ -155,6 +155,8 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
             max_tiling_size=0,
             compiled_tiling_key_data_size_map={},
             compile_command_session=_CommandSession(_RecordingMode.EXECUTE_AND_RECORD),
+            super_kernel_early_start_set_flag=False,
+            super_kernel_early_start_wait_flag=False,
         )
 
     def make_recorded_commands(self, compile_info, options, constant_info_files, chip_version):
@@ -828,6 +830,42 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         )
         self.assertNotIn("uint64_t args_offset", static_sk_wrapper)
 
+    def test_sk_early_start_persists_raw_flags_for_all_combinations(self):
+        for has_set in (False, True):
+            for has_wait in (False, True):
+                with self.subTest(set=has_set, wait=has_wait):
+                    sk_context = self.make_compile_context(wrapper_path=self.sk_wrapper_path)
+                    sk_context.super_kernel_early_start_set_flag = has_set
+                    sk_context.super_kernel_early_start_wait_flag = has_wait
+                    records = self.make_records(sk_context=sk_context)
+                    result = self.generate(self.make_request(records, sk_bind_compile_options=("-O3",)))
+                    kernel = json.loads(Path(result).read_text(encoding="utf-8"))["kernels"][0]
+                    self.assertEqual(kernel["sk_early_start"], {"set": has_set, "wait": has_wait})
+                    for obj in kernel["objects"]:
+                        for command in obj["commands"]:
+                            self.assertFalse(
+                                any(
+                                    "EARLY_START" in arg
+                                    or "__ASCENDC_ENABLE_SET_NEXT_TASK_START" in arg
+                                    or "__ASCENDC_ENABLE_WAIT_PRE_TASK_END" in arg
+                                    for arg in command["cmd"]
+                                )
+                            )
+
+    def test_basic_only_manifest_does_not_claim_known_sk_flags(self):
+        records = self.make_records()
+        result = self.generate(self.make_request(records))
+        kernel = json.loads(Path(result).read_text(encoding="utf-8"))["kernels"][0]
+        self.assertNotIn("sk_early_start", kernel)
+
+    def test_missing_sk_inference_is_not_saved_as_false_flags(self):
+        sk_context = self.make_compile_context(wrapper_path=self.sk_wrapper_path)
+        del sk_context.super_kernel_early_start_set_flag
+        records = self.make_records(sk_context=sk_context)
+        result = self.generate(self.make_request(records, sk_bind_compile_options=("-O3",)))
+        kernel = json.loads(Path(result).read_text(encoding="utf-8"))["kernels"][0]
+        self.assertNotIn("sk_early_start", kernel)
+
     def test_sk_object_uses_static_symbol_bind_and_output_namespace(self):
         dynamic_sk_symbol = "add_custom_abcd1234_100000_tilingkey"
         basic_context = self.make_compile_context(symbols=["add_custom_100000"])
@@ -851,6 +889,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         sk_object = manifest["kernels"][0]["objects"][1]
         self.assertEqual(sk_object["object_name"], "sk")
         self.assertEqual(sk_object["object_type"], "sk")
+        self.assertEqual(manifest["kernels"][0]["sk_early_start"], {"set": False, "wait": False})
         self.assertTrue(all("stage" not in command for command in sk_object["commands"]))
         self.assertEqual(
             sk_object["outputs"],

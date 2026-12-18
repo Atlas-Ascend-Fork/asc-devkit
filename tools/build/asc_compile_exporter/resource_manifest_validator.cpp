@@ -42,7 +42,8 @@ const std::map<std::string, MarkerRequirement> GENERIC_MARKER_REQUIREMENTS = {
 
 using FieldSet = std::set<std::string>;
 const FieldSet MANIFEST_FIELDS = {"resource_id", "soc_version", "source_file", "resource_path", "options", "kernels"};
-const FieldSet KERNEL_FIELDS = {"kernel_name", "constant_infos", "link_options", "objects"};
+const FieldSet KERNEL_FIELDS = {"kernel_name", "constant_infos", "link_options", "objects", "sk_early_start"};
+const FieldSet SK_EARLY_START_FIELDS = {"set", "wait"};
 const FieldSet CONSTANT_FIELDS = {"name", "parameter_index", "arg_type", "byte_size", "file", "template"};
 const FieldSet OBJECT_FIELDS = {"object_name", "object_type", "commands", "outputs"};
 const FieldSet COMMAND_FIELDS = {"type", "cmd", "stage"};
@@ -549,6 +550,18 @@ bool ResourceManifestValidator::ValidateKernel(const Json& kernel, std::set<std:
             !kernel.contains("link_options") || kernel.at("link_options").is_array(), __LINE__,
             "invalid link_options: expected an array")) {
         return false;
+    }
+
+    if (kernel.contains("sk_early_start")) {
+        const Json& flags = kernel.at("sk_early_start");
+        if (!CheckAndLog(flags.is_object(), __LINE__, "invalid sk_early_start: expected an object") ||
+            !ValidateObjectFields(flags, SK_EARLY_START_FIELDS, "sk_early_start") ||
+            !CheckAndLog(flags.contains("set"), __LINE__, "missing sk_early_start field: set") ||
+            !CheckAndLog(flags.contains("wait"), __LINE__, "missing sk_early_start field: wait") ||
+            !CheckAndLog(flags.at("set").is_boolean(), __LINE__, "invalid sk_early_start.set: expected a boolean") ||
+            !CheckAndLog(flags.at("wait").is_boolean(), __LINE__, "invalid sk_early_start.wait: expected a boolean")) {
+            return false;
+        }
     }
 
     if (kernel.contains("link_options")) {
