@@ -12,12 +12,13 @@ CANN基于分层架构设计，实现了上层应用与底层硬件的无缝衔�
 
 大模型时代，算力需求正以前所未有的速度激增。如何开发高性能算子，充分释放硬件每一分潜能，已成为决定AI应用落地的关键。为帮助开发者高效构建可直接运行于NPU的高性能算子，Ascend C应运而生。Ascend C是CANN生态下，面向昇腾AI处理器推出的专用算子开发语言，原生兼容C与C++标准规范。此外，Ascend C秉持**开放芯片完备编程能力，支撑极致性能**的设计理念，构建多层级API体系，满足多场景算子开发诉求，让您能够根据项目需求、团队技能和性能目标，在开发效率与运行性能之间灵活权衡，实现最优平衡。
 
-为满足不同场景的诉求，Ascend C构建了从单指令抽象、单核公共算法到多核算子的多层级API体系，其总体逻辑架构如下：
+为满足不同场景的诉求，Ascend C构建了从单指令抽象、单核公共算法到多核算子的多层级API体系；其中C++ Tensor编程提供基础API（无Layout约束，支持TPipe/TQue自动托管或静态Tensor自主管理）与Tensor API（带Layout语义、arch/atom/algorithm三层解耦、全自主管控）两条路径，其总体逻辑架构如下：
 
 <img src="../figures/architecture_ascendc.png" alt="架构图" width="1000px">
 
 - **语言扩展层C API**：纯C接口，提供数组内存分配、基于指针的计算接口，延续业界熟悉的C编程体验，并完整开放芯片能力。<!-- npu="950" id1 -->Ascend 950PR&950DT系列产品新增SIMT、SIMD/SIMT混合编程能力。<!-- end id1 -->
-- **基础API**：以单指令为抽象的C++类库，一般基于Tensor编程，并逐步通过Layout完善Tensor编程体验。
+- **基础API**：以单指令为抽象的C++类库，基于无Layout约束的Tensor编程，支持TPipe/TQue框架自动管理内存与同步，也支持通过LocalMemoryAllocator等静态Tensor方式自主管理内存与同步，并逐步通过Layout完善Tensor编程体验。
+- **Tensor API**：带Layout语义的C++底层编程接口，通过Tensor+Layout统一描述数据的存储位置、数据类型、尺寸与排布，采用arch/atom/algorithm三层解耦设计，提供数据搬运、矩阵计算、Reg矢量计算（实验性接口）等完备能力；内存与同步由开发者全自主管控（独立于TPipe/TQue框架）。
 - **高阶API**：对单核常见算法进行抽象与封装，提供开箱即用的公共算法实现。
 - **算子模板库**：基于模板提供算子的完整实现参考，降低Tiling开发复杂度，支持用户自定义扩展。
 - **Python前端PyAsc**：基于Python原生接口（参见 [PyAsc](https://gitcode.com/cann/pyasc)），提供芯片底层完备编程能力，并将逐步引入Layout化Tensor编程、SIMT编程等，实现用Python开发高性能算子。
