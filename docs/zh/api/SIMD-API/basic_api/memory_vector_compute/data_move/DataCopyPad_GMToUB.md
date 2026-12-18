@@ -178,7 +178,7 @@
 | blockCount | 搬运的数据块个数，数据类型为uint16_t，取值范围：blockCount∈[0, 65535]，默认值为1。 |
 | blockLen | 搬运的每个数据块长度，数据类型为uint32_t，取值范围：blockLen∈[0, $2^{21}−1$]，单位：1B。<br>**注：blockLen必须是sizeof(T)的整数倍，需要注意不要超过UB空间大小。** |
 | srcStride | 源操作数相邻数据块之间的间隔（即前一个数据块**结束地址**与后一个数据块**起始地址**的差值），数据类型为int64_t，取值范围：srcStride∈[-blockLen, $2^{40}−1$]，单位：1B。当srcStride = -blockLen时，表示每次传输的连续数据块均为同一块，即重复搬运第一个数据块。 |
-| dstStride | 目的操作数相邻数据块之间的间隔（即前一个数据块**结束地址**与后一个数据块**起始地址**的差值），数据类型为int64_t，取值范围：dstStride∈[0, 65535]，单位：dataBlock（32B）。若PaddingMode为Compact模式，该参数无效，默认值为0，取默认值即可。<br>**注：需要注意不要超过UB空间大小**。 |
+| dstStride | 目的操作数相邻数据块之间的间隔（即前一个数据块完成左右填充及32字节对齐后的**结束地址**与后一个数据块**起始地址**的差值），数据类型为int64_t，取值范围：dstStride∈[0, 65535]，单位：dataBlock（32B）。若PaddingMode为Compact模式，该参数无效，默认值为0，取默认值即可。<br>**注：需要注意不要超过UB空间大小**。 |
 | rsv | 预留参数，当前需设置为0。 |
 
 <!-- end id30 -->
@@ -204,7 +204,7 @@
 | blockCount | 搬运的数据块个数，数据类型为uint16_t，取值范围：blockCount∈[0, 4095]，默认值为1。 |
 | blockLen | 搬运的每个数据块长度，数据类型为uint32_t，取值范围：blockLen∈[0, $2^{21}−1$]，单位：1B。<br>**注：blockLen必须是sizeof(T)的整数倍，需要注意不要超过UB空间大小。** |
 | srcStride | 源操作数相邻数据块之间的间隔（即前一个数据块**结束地址**与后一个数据块**起始地址**的差值），数据类型为uint32_t，取值范围：srcStride∈[0, $2^{32}−1$]，单位：1B。 |
-| dstStride | 目的操作数相邻数据块之间的间隔（即前一个数据块**结束地址**与后一个数据块**起始地址**的差值），数据类型为uint32_t，取值范围：dstStride∈[0, $2^{32}−1$]，单位：dataBlock（32B）。若PaddingMode为Compact模式，该参数无效，默认值为0，取默认值即可。<br>**注：需要注意不要超过UB空间大小**。 |
+| dstStride | 目的操作数相邻数据块之间的间隔（即前一个数据块完成左右填充及32字节对齐后的**结束地址**与后一个数据块**起始地址**的差值），数据类型为uint32_t，取值范围：dstStride∈[0, $2^{32}−1$]，单位：dataBlock（32B）。若PaddingMode为Compact模式，该参数无效，默认值为0，取默认值即可。<br>**注：需要注意不要超过UB空间大小**。 |
 | rsv | 预留参数，当前需设置为0。 |
 
 <!-- end id31 -->
@@ -214,16 +214,16 @@
 | 参数名 | 描述 |
 | :--- | :--- |
 | isPad | 是否通过DataCopyPadExtParams结构体中的paddingValue字段设置填充值。<br>true：使用paddingValue字段作为填充值。<br>false：不使用paddingValue字段，填充规则如下：<br>&bull;Normal模式下，若leftPadding和rightPadding至少一项非零，左右填充区域及尾部补齐的dummy使用当前有效的填充值，可通过寄存器配置接口`SetPadValue`配置。没有有效配置时，填充值不保证。<br>&bull;Normal模式下，若leftPadding和rightPadding均为0，需要对齐时，在**每个数据块右侧**使用该数据块的第一个元素值补齐dummy至32字节对齐，不受`SetPadValue`配置影响。<br>&bull;Compact模式下，leftPadding和rightPadding无效，需要对齐时，仅在**连续搬运数据的末尾**使用连续搬运数据的第一个元素值补齐dummy至32字节对齐，不受`SetPadValue`配置影响。 |
-| leftPadding | 连续搬运数据块左侧需要补充的数据范围，单位为元素个数。<br>若PaddingMode为Compact模式，该参数无效，只会在**最后一个数据块右侧**填充数据。<br>**leftPadding、rightPadding所占的字节数均不能超过32字节。** |
-| rightPadding | 连续搬运数据块右侧需要补充的数据范围，单位为元素个数。<br>若PaddingMode为Compact模式，该参数无效，只会在**最后一个数据块右侧**填充数据。<br>**leftPadding、rightPadding所占的字节数均不能超过32字节。** |
+| leftPadding | 连续搬运数据块左侧需要补充的元素个数，对应字节数为`leftPadding * sizeof(T)`。<br>若PaddingMode为Compact模式，该参数无效，只会在**最后一个数据块右侧**填充数据。<br>**左侧填充的字节数不能超过32字节，即`leftPadding * sizeof(T) <= 32`。** |
+| rightPadding | 连续搬运数据块右侧需要补充的元素个数，对应字节数为`rightPadding * sizeof(T)`。<br>若PaddingMode为Compact模式，该参数无效，只会在**最后一个数据块右侧**填充数据。<br>**右侧填充的字节数不能超过32字节，即`rightPadding * sizeof(T) <= 32`。** |
 | paddingValue | 左右两侧需要填充的数据值，需要保证在数据占用字节范围内。<br>数据类型和源操作数保持一致，数据类型为模板参数T。<br>**当数据类型长度为64位时，该参数只能设置为0。** |
 
 - GM -> VECIN/VECOUT配置示例<a name="li73127579197"></a>
 
-    通过如下示例展示DataCopyPad在GM -> VECIN/VECOUT通路上的不同配置场景。示例1演示32字节对齐场景下的数据搬运，示例2演示非32字节对齐时的dummy填充机制<!-- npu="950" id39 -->，示例3（仅Ascend 950PR&950DT系列产品支持）演示负stride实现重复搬运同一数据块的场景<!-- end id39 -->。
+    通过如下示例展示DataCopyPad在GM -> VECIN/VECOUT通路上的不同配置场景。以下示例的数据类型均为uint8_t，每个元素占1字节；图中LP、RP分别表示左右填充区域，B表示字节。示例1演示32字节对齐场景下的数据搬运，示例2演示非32字节对齐时的dummy填充机制<!-- npu="950" id39 -->，示例3（仅Ascend 950PR&950DT系列产品支持）演示负stride实现重复搬运同一数据块的场景<!-- end id39 -->。
 
     - 参数解释
-        - 当blockLen对应的字节数与左右填充的字节数之和不满足32字节对齐时，硬件在数据块右侧补齐dummy。
+        - blockLen的单位为字节，leftPadding和rightPadding的单位为元素个数。Normal模式下，每个数据块在补齐dummy前的长度为`blockLen + (leftPadding + rightPadding) * sizeof(T)`字节；该长度不满足32字节对齐时，硬件在数据块右侧补齐dummy。
         - 若leftPadding和rightPadding均为0且isPad为false，需要对齐时使用待搬运数据块的第一个元素值补齐dummy。
         - 若leftPadding和rightPadding至少一项非零，左右填充区域和尾部dummy使用相同的填充值。isPad为true时使用paddingValue；isPad为false时使用寄存器中已配置的填充值。没有有效配置时，填充值不保证。
 
@@ -233,7 +233,7 @@
 
         leftPadding和rightPadding均为0且isPad为false时，64字节数据块已对齐，无需填充。
 
-        若leftPadding和rightPadding至少一项非零，且加上左右填充后仍不满足32字节对齐，硬件会在右侧继续补齐dummy。左右填充区域和dummy的取值遵循上述规则。
+        若leftPadding和rightPadding至少一项非零，且加上左右填充的字节数后仍不满足32字节对齐，硬件会在右侧继续补齐dummy。左右填充区域及dummy的填充值见[表5](#table_gm2ub_pad_5)中isPad参数说明。
 
         ![](../../../../figures/svg/datacopypad_gm2ub_aligned_ticks.drawio.svg)
 
@@ -243,7 +243,7 @@
 
         leftPadding和rightPadding均为0且isPad为false时，dummy使用待搬运数据块的第一个元素值。
 
-        若leftPadding和rightPadding至少一项非零，左右填充区域和尾部dummy的取值遵循上述规则。
+        若leftPadding和rightPadding至少一项非零，左右填充区域及尾部dummy的填充值见[表5](#table_gm2ub_pad_5)中isPad参数说明。
 
         ![](../../../../figures/svg/datacopypad_gm2ub_unaligned_ticks.drawio.svg)
 
@@ -255,7 +255,7 @@
 
         leftPadding和rightPadding均为0且isPad为false时，dummy使用待搬运数据块的第一个元素值。
 
-        若leftPadding和rightPadding至少一项非零，左右填充区域和尾部dummy的取值遵循上述规则。
+        若leftPadding和rightPadding至少一项非零，左右填充区域及尾部dummy的填充值见[表5](#table_gm2ub_pad_5)中isPad参数说明。
 
         ![](../../../../figures/svg/datacopypad_gm2ub_repeat_ticks.drawio.svg)
 
@@ -264,17 +264,17 @@
 <!-- npu="950" id19 -->
 - 搬运模式的配置示例（仅Ascend 950PR&950DT系列产品支持）
 
-    下面通过两个示例展示Ascend 950PR&950DT系列产品上Normal和Compact两种搬运模式的区别。
+    下面通过两个示例展示Ascend 950PR&950DT系列产品上Normal和Compact两种搬运模式的区别。两个示例的数据类型均为uint8_t，每个元素占1字节；均配置blockCount为3、blockLen为48、srcStride为8、dstStride为1，以展示Compact模式下srcStride生效、dstStride被忽略。
 
     - 示例1：Normal模式
 
-        blockLen为48，每个连续传输数据块包含48字节；srcStride为0，源操作数的逻辑位置为GM，srcStride的单位为字节，即源操作数相邻数据块之间紧密排列；dstStride为0，目的操作数的逻辑位置为VECIN/VECOUT，dstStride的单位为DataBlock（32字节），目的操作数相邻数据块之间无间隔，注意数据块包含leftPadding/rightPadding数据。
+        blockLen为48，每个连续传输数据块包含48字节；srcStride为8，表示GM中相邻数据块之间间隔8字节，三个数据块的起始偏移为0、56、112字节；dstStride为1，表示UB中相邻数据块在完成填充及对齐后，再间隔1个dataBlock（32字节）。
 
-        本例按字节元素计算，leftPadding为0，rightPadding为16，每个48字节数据块的右侧填充16字节后满足32字节对齐，无需补齐dummy。目的操作数的总长度为192字节。填充值由isPad及对应的填充值配置决定。
+        leftPadding为0，表示左侧不填充；rightPadding为16，表示右侧填充16个uint8_t元素，对应`16 * sizeof(uint8_t) = 16`字节。每块有效数据与右侧填充共`48 + 16 = 64`字节，满足32字节对齐，无需补齐dummy。三个数据块在UB中的起始偏移为0、96、192字节，目的UB空间需覆盖256字节，其中两处32字节的块间间隙不写入。填充值由isPad及对应的填充值配置决定。
 
     - 示例2：Compact模式
 
-        blockLen为48，每个连续传输数据块包含48字节；srcStride为0，源操作数相邻数据块之间紧密排列。Compact模式忽略dstStride、leftPadding和rightPadding，目的操作数相邻数据块之间不填充数据。
+        blockLen为48，srcStride为8，GM中三个源数据块的起始偏移仍为0、56、112字节。Compact模式忽略dstStride、leftPadding和rightPadding，即使本例将dstStride设为1，UB中三个有效数据块仍紧密排列，起始偏移为0、48、96字节。
 
         三个数据块共144字节，在连续数据的末尾补齐16字节的dummy后满足32字节对齐。目的操作数的总长度为160字节。
 
@@ -357,7 +357,7 @@
 <!-- end id28 -->
 
 - 位于Global Memory的源地址必须1字节对齐，位于UB的目的地址必须32字节对齐。
-- leftPadding、rightPadding所占字节数均不能超过32B。
+- leftPadding、rightPadding的单位为元素个数，各自与sizeof(T)相乘后的字节数均不能超过32B。
 - blockLen必须是sizeof\(T\)的整数倍。
 - 结构体DataCopyPadExtParams的参数paddingValue数据类型和源操作数保持一致。当数据类型为b64时，paddingValue只能设置为0。
 <!-- npu="950" id29 -->
@@ -401,8 +401,9 @@
 - 场景1：使用SetPadValue进行自定义填充
 
     ```cpp
-    // DataCopyExtParams参数：blockCount=1, blockLen=20*sizeof(half), srcStride=0, dstStride=0, rsv=0
-    // DataCopyPadExtParams参数：isPad=false, leftPadding=0, rightPadding=12
+    // 以T=half、srcCols=20、dstCols=32为例，每个元素占2字节。
+    // DataCopyExtParams参数：blockCount=1, blockLen=20*sizeof(half)=40字节, srcStride=0, dstStride=0, rsv=0
+    // DataCopyPadExtParams参数：isPad=false, leftPadding=0, rightPadding=12个half元素，即24字节。
     // SetPadValue设置填充值为1，配合isPad=false使用。
     AscendC::DataCopyExtParams copyParams{1, srcCols * sizeof(T), 0, 0, 0};
     AscendC::DataCopyPadExtParams<T> padParams;
@@ -417,8 +418,9 @@
 - 场景2：使用rightPadding进行默认填充
 
     ```cpp
-    // DataCopyExtParams参数：blockCount=32, blockLen=59*sizeof(float), srcStride=0, dstStride=0, rsv=0
-    // DataCopyPadExtParams参数：isPad=true, leftPadding=0, rightPadding=5
+    // 以T=float、srcRows=32、srcCols=59、dstCols=64为例，每个元素占4字节。
+    // DataCopyExtParams参数：blockCount=32, blockLen=59*sizeof(float)=236字节, srcStride=0, dstStride=0, rsv=0
+    // DataCopyPadExtParams参数：isPad=true, leftPadding=0, rightPadding=5个float元素，即20字节。
     // isPad=true时填充值为0，不使用SetPadValue。
     AscendC::DataCopyExtParams copyParams{srcRows, srcCols * sizeof(float), 0, 0, 0};
     AscendC::DataCopyPadExtParams<T> padParams;
@@ -433,23 +435,21 @@
 - 场景3：使用Compact模式进行紧凑填充（仅支持Ascend 950PR&950DT系列产品）
 
     ```cpp
-    // DataCopyExtParams参数：blockCount=3, blockLen=24*sizeof(half), srcStride=0, dstStride=0, rsv=0
-    // DataCopyPadExtParams参数：isPad=true, leftPadding=0, rightPadding=16
-    // PaddingMode::Compact：将多行数据紧凑排列到一行，填充区域紧凑放置在数据之后。
-    // 输入[3, 24]紧凑排列为[1, 80]，前72个元素为3行数据，后8个元素为填充区域。
-    AscendC::DataCopyExtParams copyParams{srcRows, srcCols * sizeof(T), 0, 0, 0};
-    AscendC::DataCopyPadExtParams<T> padParams;
-    padParams.isPad = true;
-    padParams.leftPadding = 0;
-    padParams.rightPadding = dstCols - srcCols * srcRows;
+    // srcGlobal为GlobalTensor<uint8_t>，GM源空间至少为160字节。
+    // 三块48字节有效数据分别位于GM偏移0、56、112处，块间间隔8字节。
+    // srcLocal为LocalTensor<uint8_t>，UB基地址32字节对齐，已分配至少160字节。
+    // dstStride=1（1个dataBlock，即32字节）及rightPadding=16（16个uint8_t元素）在Compact模式下被忽略。
+    // UB有效数据位于偏移0、48、96处，整体末尾补16字节dummy，填充值为0。
+    AscendC::DataCopyExtParams copyParams{3, 48, 8, 1, 0};
+    AscendC::DataCopyPadExtParams<uint8_t> padParams{true, 0, 16, 0};
 
-    AscendC::DataCopyPad<T, AscendC::PaddingMode::Compact>(srcLocal, srcGlobal, copyParams, padParams);
+    AscendC::DataCopyPad<uint8_t, AscendC::PaddingMode::Compact>(srcLocal, srcGlobal, copyParams, padParams);
     ```
 
 - 场景4：使用SetLoopModePara使能loop mode进行数据搬运（仅支持Ascend 950PR&950DT系列产品）
 
     ```cpp
-    // Compact模式：每次内层循环搬运80B后填充16B使其96字节对齐。
+    // Compact模式：每次内层循环搬运80字节，末尾补齐16字节dummy，总长96字节，满足32字节对齐。
     // padding值设为-1
     AscendC::DataCopyExtParams copyParams{BLOCK_COUNT, BLOCK_LEN, 0, 0, 0};
     AscendC::DataCopyPadExtParams<T> padParams{true, 0, 0, -1};
@@ -463,7 +463,7 @@
 - 场景5：使用SetLoopModePara使能loop mode进行数据搬运（仅支持Ascend 950PR&950DT系列产品）
 
     ```cpp
-    // Normal模式：每个block搬运40B后填充24B使其64字节对齐。
+    // Normal模式：每个block搬运40字节后补齐24字节dummy，总长64字节，满足32字节对齐。
     // padding值设为-1
     AscendC::DataCopyExtParams copyParams{BLOCK_COUNT, BLOCK_LEN, 0, 0, 0};
     AscendC::DataCopyPadExtParams<T> padParams{true, 0, 0, -1};
