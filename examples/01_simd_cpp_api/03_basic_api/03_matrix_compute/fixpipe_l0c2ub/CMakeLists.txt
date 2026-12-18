@@ -10,10 +10,10 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510")
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510, dav-9201")
 
-if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
-    message(FATAL_ERROR "fixpipe_l0c2ub only supports dav-3510, but got ${CMAKE_ASC_ARCHITECTURES}")
+if(NOT (CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510" OR CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201"))
+    message(FATAL_ERROR "fixpipe_l0c2ub only supports dav-3510/dav-9201, but got ${CMAKE_ASC_ARCHITECTURES}")
 endif()
 
 find_package(ASC REQUIRED)
@@ -35,6 +35,9 @@ target_link_libraries(demo PRIVATE)
 set(SCENARIO_NUM "1" CACHE STRING "Scene number (1-4)")
 if(NOT SCENARIO_NUM MATCHES "^[1-4]$")
     message(FATAL_ERROR "SCENARIO_NUM must be 1, 2, 3 or 4, but got ${SCENARIO_NUM}")
+endif()
+if(SCENARIO_NUM STREQUAL "4" AND NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
+    message(FATAL_ERROR "SCENARIO_NUM=4 requires dav-3510, not ${CMAKE_ASC_ARCHITECTURES}")
 endif()
 
 add_definitions(-DSCENARIO_NUM=${SCENARIO_NUM})

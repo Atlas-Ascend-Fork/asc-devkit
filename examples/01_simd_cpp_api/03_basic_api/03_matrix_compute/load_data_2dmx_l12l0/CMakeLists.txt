@@ -10,10 +10,10 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510")
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510, dav-9201")
 
-if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
-    message(FATAL_ERROR "load_data_2dmx_l12l0 only supports dav-3510, but got ${CMAKE_ASC_ARCHITECTURES}")
+if(NOT (CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510" OR CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201"))
+    message(FATAL_ERROR "load_data_2dmx_l12l0 only supports dav-3510/dav-9201, but got ${CMAKE_ASC_ARCHITECTURES}")
 endif()
 
 find_package(ASC REQUIRED)

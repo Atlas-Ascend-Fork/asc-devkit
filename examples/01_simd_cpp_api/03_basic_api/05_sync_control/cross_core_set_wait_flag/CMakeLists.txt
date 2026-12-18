@@ -11,7 +11,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_ASC_ARCHITECTURES "dav-2201" CACHE STRING "NPU architecture: dav-2201, dav-3510")
+set(CMAKE_ASC_ARCHITECTURES "dav-2201" CACHE STRING "NPU architecture: dav-2201, dav-3510, dav-9201")
 
 find_package(ASC REQUIRED)
 
@@ -26,11 +26,17 @@ if(NOT SCENARIO_NUM MATCHES "^[0-3]$")
     message(FATAL_ERROR "SCENARIO_NUM must be 0, 1, 2 or 3, but got ${SCENARIO_NUM}")
 endif()
 if(SCENARIO_NUM STREQUAL "3" AND NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
-    message(FATAL_ERROR "SCENARIO_NUM=3 uses mode 4 and requires CMAKE_ASC_ARCHITECTURES=dav-3510")
+    message(FATAL_ERROR "SCENARIO_NUM=3 uses mode 4, which is not supported on dav-9201; it requires CMAKE_ASC_ARCHITECTURES=dav-3510")
 endif()
 message(STATUS "[INFO] SCENARIO_NUM is ${SCENARIO_NUM}")
+if(CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    set(_AIV_PER_AIC 1)
+else()
+    set(_AIV_PER_AIC 2)
+endif()
 target_compile_definitions(demo PRIVATE
     SCENARIO_NUM=${SCENARIO_NUM}
+    ASC_AIV_PER_AIC=${_AIV_PER_AIC}
 )
 
 target_compile_options(demo PRIVATE

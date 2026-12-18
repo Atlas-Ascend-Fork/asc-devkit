@@ -34,7 +34,7 @@ def gen_golden_data_simple(npu_arch):
             for j in range(0, N):
                 dst[i][j] = scale[i // groupSize][j] * (src[i][j] + offset[i // groupSize][j])
         dst = dst.astype(np.float16)
-    elif npu_arch == "dav-3510":
+    elif npu_arch in ("dav-3510", "dav-9201"):
         src_fp32 = src.astype(np.float32)
         offset_fp32 = offset.astype(np.float32)
         scale_fp32 = scale.astype(np.float32)

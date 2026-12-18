@@ -69,12 +69,12 @@ constexpr uint16_t SYNC_MODE4_AIV1_OFFSET = 16;
 
 constexpr AscendC::FixpipeConfig CFG_ROW_MAJOR_UB = {AscendC::CO2Layout::ROW_MAJOR, true};
 
-// dav-3510将CrossCoreWaitFlag的pipe模板参数作为硬件指令输入，模式0/1/2不支持默认的PIPE_S；
+// dav-3510和dav-9201将CrossCoreWaitFlag的pipe模板参数作为硬件指令输入，模式0/1/2不支持默认的PIPE_S；
 // dav-2201上该参数不影响硬件指令，保持省略参数可兼容两类架构。
 template <uint8_t modeId, pipe_t pipe>
 __aicore__ inline void CrossCoreWaitFlagForArch(uint16_t flagId)
 {
-#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201))
     AscendC::CrossCoreWaitFlag<modeId, pipe>(flagId);
 #else
     AscendC::CrossCoreWaitFlag<modeId>(flagId);
@@ -84,6 +84,7 @@ __aicore__ inline void CrossCoreWaitFlagForArch(uint16_t flagId)
 /**
  * @brief Cube与Vector融合计算场景的Kernel实现类，实现矩阵乘和LeakyRelu运算
  */
+#if !defined(__NPU_ARCH__) || (__NPU_ARCH__ != 9201)
 class KernelMmad {
 public:
     __aicore__ inline KernelMmad()
@@ -363,6 +364,7 @@ private:
     uint32_t castBAddr = cAddr;
     uint32_t reluCAddr = cAddr + C_AIV_BLOCKS_LENGTH * sizeof(float);
 };
+#endif
 
 /**
  * @brief 纯Vector计算场景的Kernel实现类，实现CrossCoreSetFlag模式0和模式1的核间同步
