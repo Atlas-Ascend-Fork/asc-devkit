@@ -309,9 +309,10 @@ std::vector<uint64_t> CcuKernelAllGatherNHR1DMem2Mem::GeneArgs(const CcuTaskArg&
 
     HCCL_INFO(
         "[CcuKernelAllGatherNHR1DMem2Mem] TaskArgs: inputAddr[%llu], outputAddr[%llu], "
-        "die0Size[%llu], die1Size[%llu], repeatNum[%llu],"
-        "inputSliceStride[%llu], outputSliceStride[%llu], inputRepeatStride[%llu], outputRepeatStride[%llu],"
-        "die0LastSize[%llu], die1LastSize[%llu]",
+        "die0Size[%llu bytes], die1Size[%llu bytes], repeatNum[%llu], "
+        "inputSliceStride[%llu bytes], outputSliceStride[%llu bytes], "
+        "inputRepeatStride[%llu bytes], outputRepeatStride[%llu bytes], "
+        "die0LastSize[%llu bytes], die1LastSize[%llu bytes]",
         inputAddr, outputAddr, die0Size, die1Size, repeatNum, inputSliceStride, outputSliceStride, inputRepeatStride,
         outputRepeatStride, die0LastSize, die1LastSize);
     return {inputAddr,          outputAddr,         token,

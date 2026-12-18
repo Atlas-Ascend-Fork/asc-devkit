@@ -52,7 +52,7 @@ HcclResult InsV2HalfAlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::CalcRes
     CHK_RET(algTemplate->CalcRes(comm, param, topoInfo, resourceRequest));
     myRank_ = topoInfo->userRank;
     HCCL_DEBUG(
-        "[InsV2HalfAlltoAllVSoleExecutor][CalcRes] myRank[%u], slaveThreadNum[%u], channels[%u]", myRank_,
+        "[InsV2HalfAlltoAllVSoleExecutor][CalcRes] myRank[%u], slaveThreadNum[%u], channels[%zu]", myRank_,
         resourceRequest.slaveThreadNum, resourceRequest.channels.size());
     return HCCL_SUCCESS;
 }
@@ -85,7 +85,11 @@ HcclResult InsV2HalfAlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchest
     dataType_ = param.all2AllVDataDes.sendType;
     CHK_PRT_RET(
         !IsValidHalfA2AVDataType(dataType_) || param.all2AllVDataDes.sendType != param.all2AllVDataDes.recvType,
-        HCCL_ERROR("[InsV2HalfAlltoAllVSoleExecutor] invalid or mismatched send/recv datatype."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsV2HalfAlltoAllVSoleExecutor] sendType[%u] and recvType[%u] must match and be below %u.",
+            static_cast<u32>(dataType_), static_cast<u32>(param.all2AllVDataDes.recvType),
+            static_cast<u32>(HCCL_DATA_TYPE_RESERVED)),
+        HCCL_E_PARA);
     dataTypeSize_ = DATATYPE_SIZE_TABLE[dataType_];
     CHK_PRT_RET(
         dataTypeSize_ == 0U, HCCL_ERROR("[InsV2HalfAlltoAllVSoleExecutor] datatype size is zero."), HCCL_E_PARA);
@@ -135,7 +139,7 @@ HcclResult InsV2HalfAlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchest
     CHK_PRT_RET(
         perRankCapacity == 0U,
         HCCL_ERROR(
-            "[InsV2HalfAlltoAllVSoleExecutor] perRankCapacity is zero, inputSize[%llu], rankSize[%u].",
+            "[InsV2HalfAlltoAllVSoleExecutor] perRankCapacity is zero, inputSize[%llu bytes], rankSize[%u].",
             static_cast<unsigned long long>(param.inputSize), rankSize_),
         HCCL_E_PARA);
     tempAlgParams.inputSliceStride = perRankCapacity;

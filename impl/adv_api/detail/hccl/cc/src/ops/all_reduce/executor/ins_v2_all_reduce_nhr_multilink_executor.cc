@@ -163,7 +163,7 @@ HcclResult InsV2AllReduceNHRMultiLinkExecutor<AlgTopoMatch, InsAlgTemplate>::Orc
     u64 maxDataSizePerLoop = 0;
     maxTmpMemSize_ = tempAlgParams.buffInfo.hcclBuff.size;
     u64 transportBoundDataSize = maxTmpMemSize_;
-    HCCL_INFO("[InsV2AllReduceNHRMultiLinkExecutor]maxTmpMemSize_ [%llu]", maxTmpMemSize_);
+    HCCL_INFO("[InsV2AllReduceNHRMultiLinkExecutor]maxTmpMemSize_ [%llu bytes]", maxTmpMemSize_);
     if (templateScratchMultiplier != 0) {
         u64 scratchBoundDataSize =
             maxTmpMemSize_ / templateScratchMultiplier / HCCL_MIN_SLICE_ALIGN * HCCL_MIN_SLICE_ALIGN;
@@ -177,8 +177,8 @@ HcclResult InsV2AllReduceNHRMultiLinkExecutor<AlgTopoMatch, InsAlgTemplate>::Orc
         HCCL_E_INTERNAL);
     u64 maxDataCountPerLoop = maxDataSizePerLoop / dataTypeSize_;
     HCCL_INFO(
-        "[InsV2AllReduceNHRMultiLinkExecutor][OrchestrateOpbase] maxDataCountPerLoop[%llu], maxDataSizePerLoop[%llu], "
-        "transportBoundDataSize[%llu], templateScratchMultiplier[%llu]",
+        "[InsV2AllReduceNHRMultiLinkExecutor][OrchestrateOpbase] maxDataCountPerLoop[%llu], "
+        "maxDataSizePerLoop[%llu bytes], transportBoundDataSize[%llu bytes], templateScratchMultiplier[%llu]",
         maxDataCountPerLoop, maxDataSizePerLoop, transportBoundDataSize, templateScratchMultiplier);
     CHK_PRT_RET(
         maxDataCountPerLoop == 0,
@@ -206,11 +206,11 @@ HcclResult InsV2AllReduceNHRMultiLinkExecutor<AlgTopoMatch, InsAlgTemplate>::Orc
         tempAlgParams.tailSize = tempAlgParams.sliceSize;
         tempAlgParams.inputSliceStride = 0;
         tempAlgParams.outputSliceStride = 0;
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[InsV2AllReduceNHRMultiLinkExecutor] loop [%llu] tempAlgParams.inputSliceStride [%llu],"
             "tempAlgParams.outputSliceStride [%llu] tempAlgParams.sliceSize [%llu]",
             loop, tempAlgParams.inputSliceStride, tempAlgParams.outputSliceStride, tempAlgParams.sliceSize);
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[InsV2AllReduceNHRMultiLinkExecutor] loop [%llu] tempAlgParams.buffInfo.inBuffBaseOff [%llu],"
             "tempAlgParams.buffInfo.outBuffBaseOff [%llu]",
             loop, tempAlgParams.buffInfo.inBuffBaseOff, tempAlgParams.buffInfo.outBuffBaseOff);

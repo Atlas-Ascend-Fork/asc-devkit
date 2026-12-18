@@ -243,7 +243,7 @@ HcclResult InsTempAllGatherNHRDPU::RunNHR(
 
             CHK_PRT_RET(
                 SendRecvWrite(sendRecvInfo),
-                HCCL_ERROR("[InsTempAllGatherNHRDPU] SendRecvWrite failed (step=%u, rpt=%u)", step, rpt),
+                HCCL_ERROR("[InsTempAllGatherNHRDPU] SendRecvWrite failed (step=%u, repeatIndex=%u)", step, rpt),
                 HcclResult::HCCL_E_INTERNAL);
         }
     }

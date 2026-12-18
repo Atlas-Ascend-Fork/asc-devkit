@@ -48,7 +48,7 @@ bool Is8BitDataType(const HcclDataType dataType) { return dataType == HcclDataTy
 bool IsSmallDataCCU(const u64 dataSize, const u64 rankSize)
 {
     if (rankSize == 0) {
-        HCCL_WARNING("the selector is not set RankSize");
+        HCCL_WARNING("[AllReduceAutoSelector] rankSize is zero.");
     }
     return dataSize <= CCU_PARALLEL_MAX_DATA_SIZE;
 }

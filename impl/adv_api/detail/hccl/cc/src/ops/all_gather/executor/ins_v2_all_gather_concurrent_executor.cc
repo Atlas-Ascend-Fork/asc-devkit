@@ -131,7 +131,10 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
     CHK_RET(InitCommInfo(param, topoInfo, algHierarchyInfo));
     CHK_PRT_RET(
         algHierarchyInfo.infos.empty() || algHierarchyInfo.infos[0].size() < 2,
-        HCCL_ERROR("[%s] algHierarchyInfo.infos[0] is invalid (empty or size < 2).", __func__), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[%s] expected at least two groups at level 0, got levels[%zu], level0Groups[%zu].", __func__,
+            algHierarchyInfo.infos.size(), algHierarchyInfo.infos.empty() ? 0 : algHierarchyInfo.infos[0].size()),
+        HCCL_E_PARA);
     // 拆分algHierarchyInfo
     std::vector<std::vector<u32>> temp0HierarchyInfo = {algHierarchyInfo.infos[0][0]};
     std::vector<std::vector<u32>> temp1HierarchyInfo = {algHierarchyInfo.infos[0][1]};
@@ -348,7 +351,10 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
     // 拆分algHierarchyInfo
     CHK_PRT_RET(
         algHierarchyInfo_.infos.empty() || algHierarchyInfo_.infos[0].size() < 2,
-        HCCL_ERROR("[%s] algHierarchyInfo.infos[0] is invalid (empty or size < 2).", __func__), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[%s] expected at least two groups at level 0, got levels[%zu], level0Groups[%zu].", __func__,
+            algHierarchyInfo_.infos.size(), algHierarchyInfo_.infos.empty() ? 0 : algHierarchyInfo_.infos[0].size()),
+        HCCL_E_PARA);
     std::vector<std::vector<u32>> temp0HierarchyInfo = {algHierarchyInfo_.infos[0][0]};
     std::vector<std::vector<u32>> temp1HierarchyInfo = {algHierarchyInfo_.infos[0][1]};
 
@@ -471,7 +477,7 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
     HCCL_INFO(
         "[InsV2AllGatherConcurrentExecutor][OrchestrateLoop] maxCountPerLoopforTemp0[%llu], "
         "maxCountPerLoopforTemp1[%llu], "
-        "transportBoundDataCount[%llu], totalScratchMultiple[%llu], loopTimesforTemp0[%llu], loopTimesforTemp1[%llu], "
+        "transportBoundDataCount[%llu], totalScratchMultiple[%u], loopTimesforTemp0[%llu], loopTimesforTemp1[%llu], "
         "totalCount0[%llu], totalCount1[%llu]",
         maxCountPerLoopforTemp0, maxCountPerLoopforTemp1, maxCountUBLimit, totalScratchMultiple, loopTimesforTemp0,
         loopTimesforTemp1, totalCount0, totalCount1);

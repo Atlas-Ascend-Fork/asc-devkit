@@ -194,7 +194,10 @@ HcclResult InsV2AlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::ValidateAnd
         param.engine != CommEngine::COMM_ENGINE_AIV && param.engine != CommEngine::COMM_ENGINE_CCU) {
         CHK_PRT_RET(
             resCtx.channels.size() != 1U,
-            HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] MESH_1D_CLOS requires one channel group."), HCCL_E_PARA);
+            HCCL_ERROR(
+                "[InsV2AlltoAllVSoleExecutor] MESH_1D_CLOS requires one channel group, got %zu.",
+                resCtx.channels.size()),
+            HCCL_E_PARA);
         remoteRankToChannelInfo_.resize(1U);
         for (const auto& channel : resCtx.channels[0]) {
             remoteRankToChannelInfo_[0][channel.remoteRank].push_back(channel);
@@ -283,7 +286,7 @@ HcclResult InsV2AlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchestrate
             MultiplyOverflows(maxSendOrRecvDataCount, dataTypeSize_),
         HCCL_ERROR(
             "[InsV2AlltoAllVSoleExecutor] slice stride overflows, maxDataCountPerLoop[%llu], "
-            "maxSendOrRecvDataCount[%llu], dataTypeSize[%llu], product must not exceed u64 max.",
+            "maxSendOrRecvDataCount[%llu], dataTypeSize[%llu bytes], product must not exceed u64 max.",
             static_cast<unsigned long long>(maxDataCountPerLoop),
             static_cast<unsigned long long>(maxSendOrRecvDataCount), static_cast<unsigned long long>(dataTypeSize_)),
         HCCL_E_PARA);

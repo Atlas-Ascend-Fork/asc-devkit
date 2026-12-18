@@ -200,7 +200,6 @@ HcclResult InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
     for (auto& temp : tempMap) {
         CHK_RET(CalcResLevel(comm, param, topoInfo, temp.second, resourceRequest));
     }
-    HCCL_INFO("[InInsV2AllGatherOmniPipeExecutor][CalcRes]");
 
     return HCCL_SUCCESS;
 }
@@ -570,7 +569,7 @@ InsV2AllGatherOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, I
                     param, omniPipeSliceInfo, omniPipeSliceLocalcopyInfo, tempAlgParamMap, processedDataCount,
                     level0StepCount));
             } else {
-                HCCL_INFO("ccl->out_localcopy");
+                HCCL_DEBUG("ccl->out_localcopy");
                 for (u32 rank = 0; rank < rankSize_; rank++) {
                     DataSlice dst(
                         param.outputPtr, rank * rankStrideBytes + processedDataCount * dataTypeSize_,

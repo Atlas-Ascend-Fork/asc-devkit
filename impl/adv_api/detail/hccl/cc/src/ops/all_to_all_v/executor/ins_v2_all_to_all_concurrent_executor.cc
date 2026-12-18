@@ -302,7 +302,8 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
                                                                               CLOS_PORT_NUM;
     const u32 totalFactor = meshFactor + closFactor;
     CHK_PRT_RET(
-        totalFactor == 0U, HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] split factor is zero."), HCCL_E_INTERNAL);
+        totalFactor == 0U, HCCL_ERROR("[InsV2AllToAllConcurrentExecutor] split factor must be positive, got 0."),
+        HCCL_E_INTERNAL);
     for (u32 rank = 0U; rank < rankSize_; ++rank) {
         const u64 meshSend = sendCounts[rank] / totalFactor * meshFactor;
         const u64 meshRecv = recvCounts[rank] / totalFactor * meshFactor;
@@ -310,7 +311,7 @@ HcclResult InsV2AllToAllConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlg
             AddOverflows(sdispls[rank], meshSend) || AddOverflows(rdispls[rank], meshRecv),
             HCCL_ERROR(
                 "[InsV2AllToAllConcurrentExecutor] rank[%u] displacement overflow: send overflow[%d] (%llu + %llu), "
-                "recv overflow[%d] (%llu + %llu).",
+                "recv overflow[%d] (%llu + %llu). Each sum must not exceed u64 max.",
                 rank, AddOverflows(sdispls[rank], meshSend), sdispls[rank], meshSend,
                 AddOverflows(rdispls[rank], meshRecv), rdispls[rank], meshRecv),
             HCCL_E_PARA);

@@ -248,8 +248,9 @@ std::vector<uint64_t> CcuKernelAllGatherMesh1DMem2Mem::GeneArgs(const CcuTaskArg
 
     HCCL_INFO(
         "[CcuKernelAllGatherMesh1DMem2Mem] TaskArgs: inputAddr[%llu], outputAddr[%llu], "
-        "currentRankSliceInputOffset[%llu], currentRankSliceOutputOffset[%llu], "
-        "repeatNum[%llu],inputRepeatStride[%llu], outputRepeatStride[%llu], normalSliceSize[%llu], lastSliceSize[%llu]",
+        "currentRankSliceInputOffset[%llu bytes], currentRankSliceOutputOffset[%llu bytes], "
+        "repeatNum[%llu], inputRepeatStride[%llu bytes], outputRepeatStride[%llu bytes], "
+        "normalSliceSize[%llu bytes], lastSliceSize[%llu bytes]",
         inputAddr, outputAddr, currentRankSliceInputOffset, currentRankSliceOutputOffset, tmpRepeatNum,
         inputRepeatStride, outputRepeatStride, normalSliceSize, lastSliceSize);
     return taskArgs;

@@ -144,10 +144,10 @@ HcclResult InsV2AllGatherSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchestrate
     tempAlgParams.inputRepeatStride = 0;
     tempAlgParams.outputRepeatStride = 0;
     HCCL_INFO(
-        "[InsV2AllGatherSoleExecutor][OrchestrateLoop] myRank[%u], inputPtr[%#llx] outputPtr[%#llx], "
-        "cclAddr[%#llx], cclSize[%llu], channelSize[%lu], threadSize[%lu], ",
-        myRank_, param.inputPtr, param.outputPtr, resCtx.cclMem.addr, resCtx.cclMem.size,
-        templateAlgRes.channels.size(), templateAlgRes.threads.size());
+        "[InsV2AllGatherSoleExecutor][OrchestrateLoop] myRank[%u], cclSize[%llu bytes], "
+        "channelSize[%zu], threadSize[%zu]",
+        myRank_, static_cast<unsigned long long>(resCtx.cclMem.size), templateAlgRes.channels.size(),
+        templateAlgRes.threads.size());
     // 构建template
     InsAlgTemplate algTemplate(param, resCtx.topoInfo.userRank, resCtx.algHierarchyInfo.infos[0]);
     if (param.engine == COMM_ENGINE_AICPU_TS &&
@@ -191,16 +191,16 @@ HcclResult InsV2AllGatherSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchestrate
         tempAlgParams.outputSliceStride = (strideCount_ == 0) ? dataSize_ : strideCount_ * dataTypeSize_;
 
         HCCL_DEBUG(
-            "[InsV2AllGatherSoleExecutor] myRank[%u], loop [%llu] tempAlgParams.inputSliceStride [%u], "
-            "tempAlgParams.outputSliceStride [%u] tempAlgParams.sliceSize [%u]",
+            "[InsV2AllGatherSoleExecutor] myRank[%u], loop [%llu] tempAlgParams.inputSliceStride [%llu], "
+            "tempAlgParams.outputSliceStride [%llu] tempAlgParams.sliceSize [%llu]",
             myRank_, loop, tempAlgParams.inputSliceStride, tempAlgParams.outputSliceStride, tempAlgParams.sliceSize);
         HCCL_DEBUG(
-            "[InsV2AllGatherSoleExecutor] myRank[%u], loop [%llu] tempAlgParams.buffInfo.inBuffBaseOff [%u], "
-            "tempAlgParams.buffInfo.outBuffBaseOff [%u]",
+            "[InsV2AllGatherSoleExecutor] myRank[%u], loop [%llu] tempAlgParams.buffInfo.inBuffBaseOff [%llu], "
+            "tempAlgParams.buffInfo.outBuffBaseOff [%llu]",
             myRank_, loop, tempAlgParams.buffInfo.inBuffBaseOff, tempAlgParams.buffInfo.outBuffBaseOff);
 
         HCCL_DEBUG(
-            "[KFCAG_DEBUG][OrchestrateLoop] rank[%u] loop[%llu] dataCount[%llu] dataTypeSize[%llu] "
+            "[InsV2AllGatherSoleExecutor][OrchestrateLoop] rank[%u] loop[%llu] dataCount[%llu] dataTypeSize[%llu] "
             "strideCount[%llu] dataSize[%llu] currDataCount[%llu] sliceSize[%llu] outputSliceStride[%llu] "
             "inBuffBaseOff[%llu] outBuffBaseOff[%llu] repeatNum[%llu]",
             myRank_, loop, dataCount_, dataTypeSize_, strideCount_, dataSize_, currDataCount, tempAlgParams.sliceSize,

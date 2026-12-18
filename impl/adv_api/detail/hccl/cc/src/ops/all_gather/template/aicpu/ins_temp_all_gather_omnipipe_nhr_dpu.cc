@@ -75,8 +75,11 @@ HcclResult InsTempAllGatherOmniPipeNHRDPU::KernelRun(
     // 等待DPU数据传输，然后回写结果回来
     void* recvData = nullptr;
     u32 recvMsgId = 0;
-    if (HcommWaitResponse(reinterpret_cast<uint64_t>(templateResource.dpu2NpuShmemPtr), recvData, 0, &recvMsgId) != 0) {
-        HCCL_ERROR("[InsTempAllGatherOmniPipeNHRDPU] HcommWaitResponse failed");
+    const int32_t waitRet = HcommWaitResponse(
+        static_cast<uint64_t>(reinterpret_cast<uintptr_t>(templateResource.dpu2NpuShmemPtr)), recvData, 0, &recvMsgId);
+    if (waitRet != 0) {
+        HCCL_ERROR(
+            "[InsTempAllGatherOmniPipeNHRDPU] HcommWaitResponse failed, sendMsgId[%u], ret[%d].", sendMsgId, waitRet);
         return HCCL_E_INTERNAL;
     }
     HCCL_INFO("[InsTempAllGatherOmniPipeNHRDPU] HcommWaitResponse run over, recvMsgId[%u]", recvMsgId);

@@ -427,7 +427,7 @@ HcclResult InsV2AllReduceOmniPipeExecutor<
 
     levelThreadsRS_.resize(OMNIPIPE_LEVEL_NUM);
     levelThreadsAG_.resize(OMNIPIPE_LEVEL_NUM);
-    HCCL_DEBUG("[InsV2AllReduceOmniPipeExecutor][InitTemplate] tempMap.size()[%u]", tempMap.size());
+    HCCL_DEBUG("[InsV2AllReduceOmniPipeExecutor][InitTemplate] tempMap.size()[%zu]", tempMap.size());
     controlThread_ = threads_.at(0);
     for (int level = 0; level < OMNIPIPE_AR_LEVEL_NUM; level++) {
         if (tempMap.count(level) > 0) {
@@ -503,8 +503,8 @@ HcclResult InsV2AllReduceOmniPipeExecutor<
     }
 
     HCCL_INFO(
-        "[InsV2AllReduceOmniPipeExecutor][InitSubCommRanks] subCommRanks0.size()[%u], "
-        "subCommRanks1.size()[%u], subCommRanks2.size()[%u]",
+        "[InsV2AllReduceOmniPipeExecutor][InitSubCommRanks] subCommRanks0.size()[%zu], "
+        "subCommRanks1.size()[%zu], subCommRanks2.size()[%zu]",
         subCommRanks0.size(), subCommRanks1.size(), subCommRanks2.size());
     return HCCL_SUCCESS;
 }

@@ -144,7 +144,7 @@ HcclResult InsTempAllReduceNHRMultiLink::KernelRun(
     HCCL_INFO("[InsTempAllReduceNHRMultiLink] KernelRun Start.");
 
     if (tempAlgParams.sliceSize == 0 && tempAlgParams.tailSize == 0) {
-        HCCL_INFO("[InsTempAllReduceNHRMultiLink] Rank [%u], get slicesize zero.", myRank_);
+        HCCL_INFO("[InsTempAllReduceNHRMultiLink] Rank [%u], sliceSize and tailSize are both zero.", myRank_);
         return HCCL_SUCCESS;
     }
 

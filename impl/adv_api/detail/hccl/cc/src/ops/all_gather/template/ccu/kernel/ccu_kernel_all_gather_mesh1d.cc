@@ -150,7 +150,7 @@ std::vector<uint64_t> CcuKernelAllGatherMesh1D::GeneArgs(const CcuTaskArg& arg)
     auto goSize = CalGoSize(sliceSize);
     HCCL_INFO(
         "[CcuKernelAllGatherMesh1D] TaskArgs: inputAddr[%llu], outputAddr[%llu], "
-        "offset[%llu], sliceSize[%llu]",
+        "offset[%llu bytes], sliceSize[%llu bytes]",
         inputAddr, outputAddr, offset, sliceSize);
     return {inputAddr, outputAddr, token, offset, goSize[0], goSize[1], goSize[2], goSize[3]};
 }

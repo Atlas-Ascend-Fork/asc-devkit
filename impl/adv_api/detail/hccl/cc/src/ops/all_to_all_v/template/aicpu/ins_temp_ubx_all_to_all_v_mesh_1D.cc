@@ -513,7 +513,7 @@ HcclResult InsTempUBXAllToAllVMesh1D::RunPairwise(
 
         // 跳过虚拟board 的收发
         if (targetRank >= templateRankSize_) {
-            HCCL_INFO(
+            HCCL_DEBUG(
                 "[InsTempUBXAllToAllVMesh1D] myRank is [%u], targetRank is [%u], "
                 "targetRank is out of rankSize[%u], skip",
                 myAlgRank_, targetRank, templateRankSize_);

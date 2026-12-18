@@ -209,7 +209,11 @@ HcclResult CalcAllReduceNHRMultiLinkChannels(
     CHK_PTR_NULL(topoInfo);
     channels.clear();
     CHK_PRT_RET(
-        subcommInfo.size() != 1 || subcommInfo[0].empty(), HCCL_ERROR("[NHRMultiLink] invalid subcomm"), HCCL_E_PARA);
+        subcommInfo.size() != 1 || subcommInfo[0].empty(),
+        HCCL_ERROR(
+            "[NHRMultiLink] expected one nonempty rank group, got groups[%zu], firstGroupRanks[%zu].",
+            subcommInfo.size(), subcommInfo.empty() ? 0 : subcommInfo[0].size()),
+        HCCL_E_PARA);
     const auto& ranks = subcommInfo[0];
     CHK_PRT_RET(
         ranks.size() > nhrMultiLinkMaxRankSize,

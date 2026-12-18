@@ -139,7 +139,7 @@ InsAllReduceParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, Ins
 
     HCCL_DEBUG(
         "[InsAllReduceParallelExecutor][CalcRes] myRank[%u], notifyNumOnMainThread[%u], slaveThreadNum[%u], "
-        "channels[%u]",
+        "channels[%zu]",
         myRank_, resourceRequest.notifyNumOnMainThread, resourceRequest.slaveThreadNum,
         resourceRequest.channels.size());
     for (auto i = 0; i < resourceRequest.notifyNumPerThread.size(); i++) {
@@ -171,7 +171,7 @@ HcclResult InsAllReduceParallelExecutor<
     myRank_ = resCtx.topoInfo.userRank;
     // 给channels_和threads_赋值
     threads_ = resCtx.threads;
-    HCCL_INFO("[InsAllReduceParallelExecutor][Orchestrate] threads_size[%d]", threads_.size());
+    HCCL_INFO("[InsAllReduceParallelExecutor][Orchestrate] threads_size[%zu]", threads_.size());
     if (param.engine != CommEngine::COMM_ENGINE_AIV && param.engine != CommEngine::COMM_ENGINE_CCU) {
         CHK_RET(RestoreChannelMap(resCtx, remoteRankToChannelInfo_));
         intraLinks_ = remoteRankToChannelInfo_[0];
@@ -364,7 +364,7 @@ InsAllReduceParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, Ins
     for (auto i : intraTempAlgRes.channels) {
         HCCL_DEBUG(
             "[InsAllReduceParallelExecutor][PrepareResForTemplateResource],intraTempAlgRes.channels, myRank_[%u], "
-            "channels[%u]= size[%u] ",
+            "channels[%u]= size[%zu] ",
             myRank_, i.first, i.second.size());
     }
     interTempAlgRes.threads = interThreads_;
@@ -372,12 +372,12 @@ InsAllReduceParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1, Ins
     for (auto i : interTempAlgRes.channels) {
         HCCL_DEBUG(
             "[InsAllReduceParallelExecutor][PrepareResForTemplateResource],interTempAlgRes.channels, myRank_[%u], "
-            "channels[%u]= size[%u] ",
+            "channels[%u]= size[%zu] ",
             myRank_, i.first, i.second.size());
     }
     HCCL_DEBUG(
-        "[InsAllReduceParallelExecutor][PrepareResForTemplateResource] AlgTemplate intraThreads_size[%d] "
-        "interThreads_size[%d]",
+        "[InsAllReduceParallelExecutor][PrepareResForTemplateResource] AlgTemplate intraThreads_size[%zu] "
+        "interThreads_size[%zu]",
         intraThreads_.size(), interThreads_.size());
 
     return HcclResult::HCCL_SUCCESS;
