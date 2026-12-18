@@ -421,21 +421,6 @@ void AicpuKfcUtils::PrintAllHcclMsgArea(HcclMsgArea* hcclMsgArea, u32 rankSize, 
     HCCL_LOG_BY_LEVEL(logLevel, "********* msgArea %p end print **********", hcclMsgArea);
 }
 
-HcclResult AicpuKfcUtils::TraceProfSubmit()
-{
-#ifdef MC2_SERVER_ONLY
-    return HCCL_SUCCESS;
-#else
-    if (dfx::ProfilingManager::GetProfL1State()) {
-        const HcclResult profRet = dfx::AicpuProfilingManager::ReportTaskInfo();
-        CHK_PRT_RET(
-            profRet != HCCL_SUCCESS, HCCL_ERROR("Report prof task info failed, ret[%d].", static_cast<int>(profRet)),
-            HCCL_E_INTERNAL);
-    }
-    return HCCL_SUCCESS;
-#endif
-}
-
 void AicpuKfcUtils::PrintHcclCommParamDesc(const CommKfcParamDesc& desc)
 {
     HCCL_INFO("CommKfcParamDesc.version %lu", desc.version);
