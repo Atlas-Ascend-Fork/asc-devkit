@@ -31,7 +31,7 @@
 
 ## 功能说明
 
--   对应不带模板参数SortConfig的函数原型
+- 对应不带模板参数SortConfig的函数原型
 
     排序函数，按照数值大小进行降序排序。排序后的数据按照如下排布方式进行保存：
 
@@ -59,23 +59,23 @@
     Kirin9030处理器系列产品采用方式一。
     <!-- end id4 -->
 
--   排布方式一：
+- 排布方式一：
 
     一次迭代可以完成32个数的排序，排序好的score与其对应的index一起以（score, index）的结构存储在dst中。不论score为half还是float类型，dst中的（score, index）结构总是占据8Bytes空间。如下所示：
 
-    -   当score为float，index为uint32类型时，计算结果中index存储在高4Bytes，score存储在低4Bytes。
+  - 当score为float，index为uint32类型时，计算结果中index存储在高4Bytes，score存储在低4Bytes。
 
-        ![](../../../figures/image_0000002007005918.png)
+      ![](../../../figures/image_0000002007005918.png)
 
-    -   当score为half，index为uint32类型时，计算结果中index存储在高4Bytes，score存储在低2Bytes，中间的2Bytes保留。
+  - 当score为half，index为uint32类型时，计算结果中index存储在高4Bytes，score存储在低2Bytes，中间的2Bytes保留。
 
-        ![](../../../figures/image_0000002042886661.png)
+      ![](../../../figures/image_0000002042886661.png)
 
--   排布方式二：Region Proposal排布
+- 排布方式二：Region Proposal排布
 
     输入输出数据均为Region Proposal，一次迭代可以完成16个region proposal的排序。每个Region Proposal占用连续8个half/float类型的元素，约定其格式：
 
-    ```
+    ```text
     [x1, y1, x2, y2, score, label, reserved_0, reserved_1]
     ```
 
@@ -91,7 +91,7 @@
 
     ![](../../../figures/image_0000002043797849.png)
 
--   对应带模板参数SortConfig的函数原型
+- 对应带模板参数SortConfig的函数原型
 
     <!-- npu="950" id28 -->
     仅在Ascend 950PR&950DT系列产品上支持。
@@ -109,73 +109,73 @@
 
 ## 函数原型
 
--   不带SortConfig
+- 不带SortConfig
 
-    ```
+    ```cpp
     template <typename T, bool isFullSort>
     __aicore__ inline void Sort(const LocalTensor<T>& dst, const LocalTensor<T>& concat, const LocalTensor<uint32_t>& index, LocalTensor<T>& tmp, const int32_t repeatTime)
     ```
 
--   带SortConfig
+- 带SortConfig
 
     <!-- npu="950" id29 -->
     仅在Ascend 950PR&950DT系列产品上支持。
     <!-- end id29 -->
 
-    -   接口框架申请临时空间
-        -   不带srcIndexTensor和dstIndexTensor参数
+  - 接口框架申请临时空间
+    - 不带srcIndexTensor和dstIndexTensor参数
 
-            ```
-            template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+        ```
 
-        -   不带srcIndexTensor参数，带有dstIndexTensor参数
+    - 不带srcIndexTensor参数，带有dstIndexTensor参数
 
-            ```
-            template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<uint32_t>& dstIndexTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<uint32_t>& dstIndexTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+        ```
 
-        -   带有srcIndexTensor和dstIndexTensor参数
+    - 带有srcIndexTensor和dstIndexTensor参数
 
-            ```
-            template <typename T, typename U, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(const LocalTensor<T>& dstTensor, const LocalTensor<U>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<U>& srcIndexTensor, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, typename U, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(const LocalTensor<T>& dstTensor, const LocalTensor<U>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<U>& srcIndexTensor, const uint32_t calCount)
+        ```
 
-    -   通过sharedTmpBuffer入参传入临时空间
-        -   不带srcIndexTensor和dstIndexTensor参数
+  - 通过sharedTmpBuffer入参传入临时空间
+    - 不带srcIndexTensor和dstIndexTensor参数
 
-            ```
-            template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+        ```
 
-        -   不带srcIndexTensor参数，带有dstIndexTensor参数
+    - 不带srcIndexTensor参数，带有dstIndexTensor参数
 
-            ```
-            template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<uint32_t>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<uint32_t>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+        ```
 
-        -   带有srcIndexTensor和dstIndexTensor参数
+    - 带有srcIndexTensor和dstIndexTensor参数
 
-            ```
-            template <typename T, typename U, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<U>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<U>& srcIndexTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, typename U, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<U>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<U>& srcIndexTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+        ```
 
     由于该接口的内部实现中涉及复杂的数学计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持开发者**通过sharedTmpBuffer入参传入**和**接口框架申请**两种方式。
 
-    -   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
-    -   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+  - 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+  - 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
     通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间；接口框架申请的方式，开发者需要预留临时空间。临时空间大小BufferSize的获取方式如下：通过[GetSortMaxMinTmpSize](GetSortMaxMinTmpSize.md)中提供的接口获取需要预留空间范围的大小。
 
 ## 参数说明
 
--   对应不带SortConfig的函数原型
+- 对应不带SortConfig的函数原型
 
     **表1**  模板参数说明
 
@@ -194,7 +194,7 @@
     | tmp | 输入 | 临时空间。接口内部复杂计算时用于存储中间变量，由开发者提供，临时空间大小BufferSize的获取方式请参考[GetSortTmpSize](GetSortTmpSize.md)。数据类型与源操作数保持一致。<br>    <br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br>    <br>LocalTensor的起始地址需要32字节对齐。 |
     | repeatTime | 输入 | 重复迭代次数，int32_t类型。<!-- npu="950" id17 --><br>    Ascend 950PR&950DT系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id17 --><!-- npu="A3" id18 --><br>    Atlas A3系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id18 --><!-- npu="910b" id19 --><br> Atlas A2系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id19 --><!-- npu="310p" id20 --><br>Atlas推理系列产品AI Core：每次迭代完成16个region proposal的排序，下次迭代concat和dst各跳过16个region proposal。取值范围：repeatTime∈[0,255]。<!-- end id20 --><!-- npu="x90" id7 --><br>KirinX90处理器系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id7 --><!-- npu="9030" id8 --><br>Kirin9030处理器系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id8 --> |
 
--   对应带SortConfig的函数原型
+- 对应带SortConfig的函数原型
 
     **表3**  模板参数说明
 
@@ -205,7 +205,7 @@
     | isReuseSource | 可选参数。是否可以复用输入的Tensor空间。 |
     | config | 可选参数。Sort接口的相应配置：选择的排序算法，排序结果的升降序。数据类型SortConfig，定义如下方代码所示。<br>    <br>Sort提供了两种不同的排序算法，MERGE_SORT归并排序算法和RADIX_SORT基排序算法。两种算法在执行速度、时间复杂度和算法稳定性上表现不同。<br>    MERGE_SORT是一种稳定的排序算法，在所有情况下算法的时间复杂度都是O(nlogn)。<br>RADIX_SORT算法的时间复杂度是O(n)，在处理大量数据时，如果最大数字的位数较少，该算法的效率很高，可以接近线性时间复杂度。但是如果最大数字的位数很大，时间复杂度会接近O(n^2)。<br>    <br>config的默认值DEFAULT_SORT_CONFIG取值如下，使用基排序RADIX_SORT，对排序结果升序排序。<br>    constexpr SortConfig DEFAULT_SORT_CONFIG = {SortType::RADIX_SORT, false}; |
 
-    ```
+    ```cpp
     enum class SortType {
         RADIX_SORT, // 使用基排序算法实现
         MERGE_SORT  // 使用归并排序算法实现
@@ -233,21 +233,21 @@
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
--   不带SortConfig的接口：
-    -   当存在score\[i\]与score\[j\]相同时，如果i\>j，则score\[j\]将首先被选出来，排在前面，即index的顺序与输入顺序一致。
-    -   非全排序模式下，每次迭代内的数据会进行排序，不同迭代间的数据不会进行排序。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 不带SortConfig的接口：
+  - 当存在score\[i\]与score\[j\]相同时，如果i\>j，则score\[j\]将首先被选出来，排在前面，即index的顺序与输入顺序一致。
+  - 非全排序模式下，每次迭代内的数据会进行排序，不同迭代间的数据不会进行排序。
 
--   带SortConfig的接口：
-    -   基排序RadixSort和归并排序MergeSort都为稳定排序，即相同值在排序后的先后顺序保持不变。
-    -   值目的操作数、值源操作数、索引目的操作数、索引源操作数的元素个数相同，且calCount参数值不能超过元素个数。
-    -   不支持源操作数与目的操作数地址重叠。
-    -   不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
-    -   使用MERGE\_SORT算法排序时，待排序的元素个数必须是32的倍数。若不是32的倍数，用户需要手动将数据量补齐到32的倍数。
+- 带SortConfig的接口：
+  - 基排序RadixSort和归并排序MergeSort都为稳定排序，即相同值在排序后的先后顺序保持不变。
+  - 值目的操作数、值源操作数、索引目的操作数、索引源操作数的元素个数相同，且calCount参数值不能超过元素个数。
+  - 不支持源操作数与目的操作数地址重叠。
+  - 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
+  - 使用MERGE\_SORT算法排序时，待排序的元素个数必须是32的倍数。若不是32的倍数，用户需要手动将数据量补齐到32的倍数。
 
 ## 调用示例
 
--   处理128个half类型数据。
+- 处理128个half类型数据。
 
     该样例适用于：
 
@@ -271,7 +271,7 @@
     Kirin9030处理器系列产品
     <!-- end id10 -->
 
-    ```
+    ```cpp
     // sortedLocal：排序结果
     // concatLocal：待排序数据的预处理结果
     // indexLocal：索引数据
@@ -288,7 +288,7 @@
     AscendC::Extract(dstValueLocal, dstIndexLocal, sortedLocal, m_extractRepeatTimes);
     ```
 
-    ```
+    ```text
     示例结果
     输入数据（srcValueGm）: 128个half类型数据
     [31 30 29 ... 2 1 0
@@ -306,7 +306,7 @@
     [127 126 125 ... 2 1 0]
     ```
 
--   处理64个half类型数据。
+- 处理64个half类型数据。
 
     该样例适用于：
 
@@ -314,7 +314,7 @@
     Atlas推理系列产品AI Core
     <!-- end id30 -->
 
-    ```
+    ```cpp
     uint32_t m_elementCount = 64;
     uint32_t m_sortRepeatTimes = m_elementCount / 16;
     uint32_t m_extractRepeatTimes = m_elementCount / 16;
@@ -323,7 +323,7 @@
     AscendC::Extract(dstValueLocal, dstIndexLocal, sortedLocal, m_extractRepeatTimes);
     ```
 
-    ```
+    ```text
     示例结果
     输入数据（srcValueGm）: 64个half类型数据
     [15 14 13 ... 2 1 0
@@ -341,28 +341,28 @@
     [63 62 61 ... 2 1 0]
     ```
 
--   带SortConfig
-    -   处理1024个half类型数据，输入索引和输出索引为1024个uint32\_t类型数据。
+- 带SortConfig
+  - 处理1024个half类型数据，输入索引和输出索引为1024个uint32\_t类型数据。
 
-        该样例适用于：
+      该样例适用于：
 
-        <!-- npu="950" id31 -->
-        Ascend 950PR&950DT系列产品
-        <!-- end id31 -->
+      <!-- npu="950" id31 -->
+      Ascend 950PR&950DT系列产品
+      <!-- end id31 -->
 
-        ```
-        static constexpr AscendC::SortConfig config = {AscendC::SortType::RADIX_SORT, false};
-        Sort<T, false, config>(dstLocal, dstIndexLocal, srcLocal, 1024);
-        ```
+      ```cpp
+      static constexpr AscendC::SortConfig config = {AscendC::SortType::RADIX_SORT, false};
+      Sort<T, false, config>(dstLocal, dstIndexLocal, srcLocal, 1024);
+      ```
 
-        ```
-        示例结果
-        输入数据（srcGm）: 1024个half类型数据
-        [1023 1022 ... 2 1 0]
-        输入数据（srcIndexGm）: 1024个uint32_t类型数据
-        [0 1 2 ... 1022 1023]
-        输出数据（dstGm）:
-        [0 1 2 ... 1022 1023]
-        输出数据（dstIndexGm）:
-        [1023 1022 ... 2 1 0]
-        ```
+      ```cpp
+      示例结果
+      输入数据（srcGm）: 1024个half类型数据
+      [1023 1022 ... 2 1 0]
+      输入数据（srcIndexGm）: 1024个uint32_t类型数据
+      [0 1 2 ... 1022 1023]
+      输出数据（dstGm）:
+      [0 1 2 ... 1022 1023]
+      输出数据（dstIndexGm）:
+      [1023 1022 ... 2 1 0]
+      ```

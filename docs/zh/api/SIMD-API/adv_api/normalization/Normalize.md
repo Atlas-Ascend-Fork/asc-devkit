@@ -53,25 +53,25 @@
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template < typename U, typename T, bool isReuseSource = false, const NormalizeConfig& config = NLCFG_NORM>
     __aicore__ inline void Normalize(const LocalTensor<T>& output, const LocalTensor<float>& outputRstd, const LocalTensor<float>& inputMean, const LocalTensor<float>& inputVariance, const LocalTensor<T>& inputX, const LocalTensor<U>& gamma, const LocalTensor<U>& beta, const LocalTensor<uint8_t>& sharedTmpBuffer, const float epsilon, const NormalizePara& para)
     ```
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template < typename U, typename T, bool isReuseSource = false, const NormalizeConfig& config = NLCFG_NORM>
     __aicore__ inline void Normalize(const LocalTensor<T>& output, const LocalTensor<float>& outputRstd, const LocalTensor<float>& inputMean, const LocalTensor<float>& inputVariance, const LocalTensor<T>& inputX, const LocalTensor<U>& gamma, const LocalTensor<U>& beta, const float epsilon, const NormalizePara& para)
     ```
 
 由于该接口的内部实现中涉及复杂的计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式。
 
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
 接口框架申请的方式，开发者需要预留临时空间；通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间。临时空间大小BufferSize的获取方式如下：通过[Normalize Tiling](Normalize-Tiling.md)中提供的GetNormalizeMaxMinTmpSize接口获取所需最大和最小临时空间大小，最小空间可以保证功能正确，最大空间用于提升性能。
 
@@ -86,7 +86,7 @@
 | isReuseSource | 该参数预留，传入默认值false即可。 |
 | config | 配置Normalize接口中输入输出相关信息。NormalizeConfig类型，定义如下方代码所示，其中参数的含义如下。<br><br>reducePattern：当前仅支持ReducePattern::AR模式，表示输入的内轴R轴为reduce计算轴。<br><br>aLength：用于描述输入的A轴大小。支持的取值如下：<br>-1：默认值。取[接口参数](#table2087718184450)para中的aLength作为A轴大小。<!-- npu="950" id7 --><br>1：支持outputRstd数据非对齐搬出，支持inputMean，inputVariance数据非对齐搬入。aLength为其它取值时，不支持上述三个输入输出的非对齐搬入和非对齐搬出。该取值需要与[接口参数](#table2087718184450)para中的aLength数值一致。请注意，仅在Ascend 950PR&950DT系列产品上支持该取值。<!-- end id7 --><br>其它值：该值需要与[接口参数](#table2087718184450)para中的aLength数值一致。<br><br>isNoBeta：计算时，输入beta是否使用。false：默认值，Normalize计算中使用输入beta。true：Normalize计算中不使用输入beta。此时，公式中与beta相关的计算被省略。<br><br>isNoGamma：可选输入gamma是否使用。false：默认值，Normalize计算中使用可选输入gamma。true：Normalize计算中不使用输入gamma。此时，公式中与gamma相关的计算被省略。<br><br>isOnlyOutput：是否只输出y，不输出标准差的倒数rstd。当前该参数仅支持取值为false，表示y和rstd的结果全部输出。 |
 
-```
+```cpp
 struct NormalizeConfig {
     ReducePattern reducePattern = ReducePattern::AR;
     int32_t aLength = -1;
@@ -113,7 +113,7 @@ struct NormalizeConfig {
 | epsilon | 输入 | 防除零的权重系数。 |
 | para | 输入 | Normalize计算所需的参数信息。NormalizePara类型，定义如下方代码所示，其中参数的含义如下。<br>aLength：指定输入inputX的A轴长度。<br>rLength：指定输入inputX的R轴长度。<br>rLengthWithPadding：指定输入inputX的R轴对齐后的长度，该值是32B对齐的。 |
 
-```
+```cpp
 struct NormalizePara {
     uint32_t aLength;
     uint32_t rLength;
@@ -127,12 +127,12 @@ struct NormalizePara {
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
--   缩放系数gamma和平移系数beta的数据类型精度必须不低于源操作数inputX的数据类型精度。比如，inputX的数据类型是half，gamma、beta的数据类型可以是half或者float，精度不低于inputX。比如，inputX的数据类型是bfloat16\_t，gamma、beta的数据类型可以是bfloat16\_t或者float，精度不低于inputX。
--   src和dst的Tensor空间不可以复用。
--   输入仅支持ND格式。
--   R轴不支持切分。
--   支持的数据类型<a id="li171091334311"></a>
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 缩放系数gamma和平移系数beta的数据类型精度必须不低于源操作数inputX的数据类型精度。比如，inputX的数据类型是half，gamma、beta的数据类型可以是half或者float，精度不低于inputX。比如，inputX的数据类型是bfloat16\_t，gamma、beta的数据类型可以是bfloat16\_t或者float，精度不低于inputX。
+- src和dst的Tensor空间不可以复用。
+- 输入仅支持ND格式。
+- R轴不支持切分。
+- 支持的数据类型<a id="li171091334311"></a>
 
     <!-- npu="950" id8 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16\_t、float。
@@ -151,14 +151,14 @@ struct NormalizePara {
     <!-- end id11 -->
 
 <!-- npu="950" id12 -->
--   针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
-    -   配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
-    -   配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
+- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+  - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
+  - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
 <!-- end id12 -->
 
 ## 调用示例
 
-```
+```cpp
 // yLocal: 输出归一化后的结果y，shape为 [A, R]
 // rstdLocal: 输出标准差的倒数（1 / sqrt(variance + epsilon)），shape为 [A]
 // meanLocal: 输入的均值，shape为 [A]
@@ -193,7 +193,7 @@ AscendC::Normalize<DTYPE_Y, DTYPE_X, false, CONFIG>(
 
 示例结果如下：
 
-```
+```text
 输入数据(srcLocal, shape:[8, 8]):
 [  0.  1.  2.  3.  4.  5.  6.  7.
    8.  9. 10. 11. 12. 13. 14. 15.

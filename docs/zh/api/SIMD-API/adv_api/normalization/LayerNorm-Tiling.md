@@ -6,127 +6,127 @@ Ascend C提供一组LayerNorm Tiling API，方便用户获取LayerNorm核函数�
 
 获取Tiling参数主要分为如下两步：
 
-1.  先通过**GetLayerNormMaxMinTmpSize**获取LayerNorm接口计算所需最大和最小临时空间大小，用于合理分配计算空间。
+1. 先通过**GetLayerNormMaxMinTmpSize**获取LayerNorm接口计算所需最大和最小临时空间大小，用于合理分配计算空间。
 
     核函数（Kernel）侧LayerNorm接口的计算需要开发者预留/申请临时空间，**GetLayerNormMaxMinTmpSize**用于在host侧获取预留/申请的最大最小临时空间大小，开发者基于此范围选择合适的空间大小作为Tiling参数传递到核函数（Kernel）侧使用。
 
-    -   为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
-    -   在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
+   - 为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
+   - 在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
 
-2.  通过**GetLayerNormNDTilingInfo**获取LayerNorm核函数（Kernel）侧接口所需tiling参数，需要传入输入shape，剩余的可供LayerNorm接口计算的空间大小和计算的数据类型。
+2. 通过**GetLayerNormNDTilingInfo**获取LayerNorm核函数（Kernel）侧接口所需tiling参数，需要传入输入shape，剩余的可供LayerNorm接口计算的空间大小和计算的数据类型。
 
     LayerNorm Tiling结构体的定义如下，开发者无需关注该Tiling结构的具体信息，只需要传递到核函数（Kernel）侧，传入LayerNorm高阶API接口，直接进行使用即可。
 
-    -   输出归一化结果、均值和方差的LayerNorm接口所需的Tiling结构体
+   - 输出归一化结果、均值和方差的LayerNorm接口所需的Tiling结构体
 
-        ```
-        struct LayerNormTiling {
-            uint32_t bLength = 0;
-            uint32_t sLength = 0;
-            uint32_t hLength = 0;
-            uint32_t originalHLength = 0;
-            uint32_t inputXSize = 0;
-            uint32_t meanVarSize = 0;
-            uint32_t numberOfTmpBuf = 0;
-            uint32_t meanTmpTensorPos = 0;
-            uint32_t meanTmpTensorSize = 0;
-            uint32_t varianceTmpTensorPos = 0;
-            uint32_t varianceTmpTensorSize = 0;
-            uint32_t tmpBufSize = 0;
-            uint32_t oneTmpSize = 0;
-            uint32_t firstTmpStartPos = 0;
-            uint32_t secondTmpStartPos = 0;
-            uint32_t thirdTmpStartPos = 0;
-            uint32_t loopRound = 0;
-            uint32_t inputRoundSize = 0;
-            uint32_t inputTailSize = 0;
-            uint32_t inputTailPos = 0;
-            uint32_t meanVarRoundSize = 0;
-            uint32_t meanVarTailSize = 0;
-            uint32_t meanVarTailPos = 0;
-            uint32_t bshCurLength = 0;
-            uint32_t bsCurLength = 0;
-            float lastDimValueBack = 0.0;
-        };
-        ```
+       ```cpp
+       struct LayerNormTiling {
+           uint32_t bLength = 0;
+           uint32_t sLength = 0;
+           uint32_t hLength = 0;
+           uint32_t originalHLength = 0;
+           uint32_t inputXSize = 0;
+           uint32_t meanVarSize = 0;
+           uint32_t numberOfTmpBuf = 0;
+           uint32_t meanTmpTensorPos = 0;
+           uint32_t meanTmpTensorSize = 0;
+           uint32_t varianceTmpTensorPos = 0;
+           uint32_t varianceTmpTensorSize = 0;
+           uint32_t tmpBufSize = 0;
+           uint32_t oneTmpSize = 0;
+           uint32_t firstTmpStartPos = 0;
+           uint32_t secondTmpStartPos = 0;
+           uint32_t thirdTmpStartPos = 0;
+           uint32_t loopRound = 0;
+           uint32_t inputRoundSize = 0;
+           uint32_t inputTailSize = 0;
+           uint32_t inputTailPos = 0;
+           uint32_t meanVarRoundSize = 0;
+           uint32_t meanVarTailSize = 0;
+           uint32_t meanVarTailPos = 0;
+           uint32_t bshCurLength = 0;
+           uint32_t bsCurLength = 0;
+           float lastDimValueBack = 0.0;
+       };
+       ```
 
-    -   输出归一化结果、均值和标准差的倒数的LayerNorm接口所需的Tiling结构体
+   - 输出归一化结果、均值和标准差的倒数的LayerNorm接口所需的Tiling结构体
 
-        ```
-        struct LayerNormSeparateTiling {
-            uint32_t aLength = 0;
-            uint32_t rLength = 0;
-            uint32_t halfAddRepeatTimes = 0;
-            uint32_t rHeadLength = 0;
-            float k2Rec = 0;
-            float k2RRec = 0;
-            uint32_t inputXSize = 0;
-            uint32_t meanVarSize = 0;
-            uint32_t numberOfTmpBuf = 0;
-            uint32_t varianceTmpTensorPos = 0;
-            uint32_t varianceTmpTensorSize = 0;
-            uint32_t tmpBufSize = 0;
-            uint32_t oneTmpSize = 0;
-            uint32_t firstTmpStartPos = 0;
-            uint32_t secondTmpStartPos = 0;
-            uint32_t thirdTmpStartPos = 0;
-            uint32_t loopRound = 0;
-            uint32_t inputRoundSize = 0;
-            uint32_t inputTailSize = 0;
-            uint32_t inputTailPos = 0;
-            uint32_t meanVarRoundSize = 0;
-            uint32_t meanVarTailSize = 0;
-            uint32_t meanVarTailPos = 0;
-            uint32_t arCurLength = 0;
-            uint32_t aCurLength = 0;
-            float rValueBack = 0;
-        };
-        ```
+       ```cpp
+       struct LayerNormSeparateTiling {
+           uint32_t aLength = 0;
+           uint32_t rLength = 0;
+           uint32_t halfAddRepeatTimes = 0;
+           uint32_t rHeadLength = 0;
+           float k2Rec = 0;
+           float k2RRec = 0;
+           uint32_t inputXSize = 0;
+           uint32_t meanVarSize = 0;
+           uint32_t numberOfTmpBuf = 0;
+           uint32_t varianceTmpTensorPos = 0;
+           uint32_t varianceTmpTensorSize = 0;
+           uint32_t tmpBufSize = 0;
+           uint32_t oneTmpSize = 0;
+           uint32_t firstTmpStartPos = 0;
+           uint32_t secondTmpStartPos = 0;
+           uint32_t thirdTmpStartPos = 0;
+           uint32_t loopRound = 0;
+           uint32_t inputRoundSize = 0;
+           uint32_t inputTailSize = 0;
+           uint32_t inputTailPos = 0;
+           uint32_t meanVarRoundSize = 0;
+           uint32_t meanVarTailSize = 0;
+           uint32_t meanVarTailPos = 0;
+           uint32_t arCurLength = 0;
+           uint32_t aCurLength = 0;
+           float rValueBack = 0;
+       };
+       ```
 
 ## 函数原型
 
 > [!NOTE]说明
 >GetLayerNormNDTillingInfo接口废弃，并将在后续版本移除，请不要使用该接口。请使用GetLayerNormNDTilingInfo接口。
 
--   GetLayerNormMaxMinTmpSize接口
-    -   输出归一化结果、均值和方差的LayerNorm接口所需的临时空间
+- GetLayerNormMaxMinTmpSize接口
+  - 输出归一化结果、均值和方差的LayerNorm接口所需的临时空间
 
-        ```
-        void GetLayerNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
-        ```
+      ```cpp
+      void GetLayerNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
+      ```
 
-    -   输出归一化结果、均值和标准差的倒数的LayerNorm接口所需的临时空间
+  - 输出归一化结果、均值和标准差的倒数的LayerNorm接口所需的临时空间
 
-        ```
-        void GetLayerNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, const bool isOnlyOutput, uint32_t& maxValue, uint32_t& minValue)
-        ```
+      ```cpp
+      void GetLayerNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, const bool isOnlyOutput, uint32_t& maxValue, uint32_t& minValue)
+      ```
 
--   GetLayerNormNDTilingInfo/GetLayerNormNDTillingInfo接口
-    -   输出归一化结果、均值和方差的LayerNorm接口所需的tiling参数
+- GetLayerNormNDTilingInfo/GetLayerNormNDTillingInfo接口
+  - 输出归一化结果、均值和方差的LayerNorm接口所需的tiling参数
 
-        ```
-        void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormTiling& tiling)
-        ```
+      ```cpp
+      void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormTiling& tiling)
+      ```
 
-        ```
-        void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, AscendC::tiling::LayerNormTiling& tiling)
-        ```
+      ```cpp
+      void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, AscendC::tiling::LayerNormTiling& tiling)
+      ```
 
-    -   输出归一化结果、均值和方差的LayerNorm接口所需的tiling参数（不推荐使用）
+  - 输出归一化结果、均值和方差的LayerNorm接口所需的tiling参数（不推荐使用）
 
-        ```
-        void GetLayerNormNDTillingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormTiling& tilling)
-        ```
+      ```cpp
+      void GetLayerNormNDTillingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormTiling& tilling)
+      ```
 
-    -   输出归一化结果、均值和标准差的倒数的LayerNorm接口所需的tiling参数
+  - 输出归一化结果、均值和标准差的倒数的LayerNorm接口所需的tiling参数
 
-        ```
-        void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, optiling::LayerNormSeparateTiling& tiling)
-        ```
+      ```cpp
+      void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, optiling::LayerNormSeparateTiling& tiling)
+      ```
 
-        ```
-        void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, AscendC::tiling::LayerNormSeparateTiling& tiling)
-        ```
+      ```cpp
+      void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, AscendC::tiling::LayerNormSeparateTiling& tiling)
+      ```
 
 ## 参数说明
 
@@ -165,9 +165,9 @@ Ascend C提供一组LayerNorm Tiling API，方便用户获取LayerNorm核函数�
 
 如下样例介绍了使用输出方差的LayerNorm高阶API时，host侧获取Tiling参数的流程以及该参数如何在核函数（Kernel）侧使用。样例中输入Tensor的shape大小为\[2, 16, 64\]，输入的数据类型为half。
 
-1.  将LayerNormTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
+1. 将LayerNormTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)             // 注册一个tiling的类，以tiling的名字作为入参
         TILING_DATA_FIELD_DEF(uint32_t, totalLength); // 添加tiling字段，总计算数据量
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);     // 添加tiling字段，每个核上总计算数据分块个数
@@ -177,9 +177,9 @@ Ascend C提供一组LayerNorm Tiling API，方便用户获取LayerNorm核函数�
     END_TILING_DATA_DEF;
     ```
 
-2.  Tiling实现函数中，首先调用GetLayerNormMaxMinTmpSize接口获取LayerNorm接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后调用GetLayerNormNDTilingInfo接口根据输入shape、剩余的可供计算的空间大小等信息获取LayerNorm核函数（Kernel）侧接口所需tiling参数。
+2. Tiling实现函数中，首先调用GetLayerNormMaxMinTmpSize接口获取LayerNorm接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后调用GetLayerNormNDTilingInfo接口根据输入shape、剩余的可供计算的空间大小等信息获取LayerNorm核函数（Kernel）侧接口所需tiling参数。
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -210,9 +210,9 @@ Ascend C提供一组LayerNorm Tiling API，方便用户获取LayerNorm核函数�
     } // namespace optiling
     ```
 
-3.  对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的LayerNormTiling信息传入LayerNorm接口参与计算。
+3. 对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的LayerNormTiling信息传入LayerNorm接口参与计算。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         GET_TILING_DATA(tilingData, tiling);
@@ -226,9 +226,9 @@ Ascend C提供一组LayerNorm Tiling API，方便用户获取LayerNorm核函数�
 
 如下样例介绍了使用输出标准差的倒数的LayerNorm高阶API时，host侧获取Tiling参数的流程以及该参数如何在核函数（Kernel）侧使用。样例中输入Tensor的shape大小为\[2, 64\]，输入的数据类型为half。
 
-1.  将LayerNormTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
+1. 将LayerNormTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)                    // 注册一个tiling的类，以tiling的名字作为入参
         TILING_DATA_FIELD_DEF(uint32_t, aLength);            // 添加tiling字段，a轴长度
         TILING_DATA_FIELD_DEF(uint32_t, rLengthWithPadding); // 添加tiling字段，r轴对齐32B后的长度
@@ -238,9 +238,9 @@ Ascend C提供一组LayerNorm Tiling API，方便用户获取LayerNorm核函数�
     END_TILING_DATA_DEF;
     ```
 
-2.  Tiling实现函数中，首先调用GetLayerNormMaxMinTmpSize接口获取LayerNorm接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后调用GetLayerNormNDTilingInfo接口根据输入shape、剩余的可供计算的空间大小等信息获取LayerNorm核函数（Kernel）侧接口所需tiling参数。
+2. Tiling实现函数中，首先调用GetLayerNormMaxMinTmpSize接口获取LayerNorm接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后调用GetLayerNormNDTilingInfo接口根据输入shape、剩余的可供计算的空间大小等信息获取LayerNorm核函数（Kernel）侧接口所需tiling参数。
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 1;
     const uint32_t TILE_NUM = 8;
@@ -276,9 +276,9 @@ Ascend C提供一组LayerNorm Tiling API，方便用户获取LayerNorm核函数�
     } // namespace optiling
     ```
 
-3.  对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的LayerNormTiling信息传入LayerNorm接口参与计算。
+3. 对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的LayerNormTiling信息传入LayerNorm接口参与计算。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(
         GM_ADDR x, GM_ADDR gamma, GM_ADDR beta, GM_ADDR mean, GM_ADDR rstd, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling)
     {

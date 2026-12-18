@@ -1,5 +1,5 @@
 # ReduceMean接口
 
--   **[ReduceMean](ReduceMean.md)**
+- **[ReduceMean](ReduceMean.md)**
 
--   **[GetReduceMeanMaxMinTmpSize](GetReduceMeanMaxMinTmpSize.md)**
+- **[GetReduceMeanMaxMinTmpSize](GetReduceMeanMaxMinTmpSize.md)**

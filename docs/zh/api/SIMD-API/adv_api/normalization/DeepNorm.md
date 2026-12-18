@@ -37,16 +37,16 @@ SubLayer\(X\)通常是指在DeepNorm模型中的一个子层（sub-layer），�
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSrc = false, bool isBasicBlock = false>
     __aicore__ inline void DeepNorm(const LocalTensor<T>& dstLocal, const LocalTensor<T>& meanLocal, const LocalTensor<T>& rstdLocal, const LocalTensor<T>& srcLocal, const LocalTensor<T>& gxLocal, const LocalTensor<T>& betaLocal, const LocalTensor<T>& gammaLocal, const LocalTensor<uint8_t>& sharedTmpBuffer, const T alpha, const T epsilon, DeepNormTiling& tiling)
     ```
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSrc = false, bool isBasicBlock = false>
     __aicore__ inline void DeepNorm(const LocalTensor<T>& dstLocal, const LocalTensor<T>& meanLocal, const LocalTensor<T>& rstdLocal, const LocalTensor<T>& srcLocal, const LocalTensor<T>& gxLocal, const LocalTensor<T>& betaLocal, const LocalTensor<T>& gammaLocal, const T alpha, const T epsilon, DeepNormTiling& tiling)
     ```
@@ -83,21 +83,21 @@ SubLayer\(X\)通常是指在DeepNorm模型中的一个子层（sub-layer），�
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
 
--   isReuseSrc模板参数为false时，srcLocal和dstLocal的Tensor空间不支持复用。
--   仅支持输入shape为ND格式。
--   输入数据不满足对齐要求时，开发者需要进行补齐，补齐的数据应设置为0，防止出现异常值从而影响网络计算。
+- isReuseSrc模板参数为false时，srcLocal和dstLocal的Tensor空间不支持复用。
+- 仅支持输入shape为ND格式。
+- 输入数据不满足对齐要求时，开发者需要进行补齐，补齐的数据应设置为0，防止出现异常值从而影响网络计算。
 
 <!-- npu="950" id7 -->
--   针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
-    -   配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
-    -   配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
+- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+  - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
+  - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
 <!-- end id7 -->
 
 ## 调用示例
 
-```
+```cpp
 // dstLocal: 存放DeepNorm计算结果的Tensor
 // meanLocal: 输出均值Tensor
 // rstdLocal: 输出倒数标准差Tensor
@@ -128,7 +128,7 @@ AscendC::DeepNorm<T, isReuseSrc, isBasicBlock>(
 
 示例结果如下：
 
-```
+```text
 输入数据(srcLocal, shape:[4, 2, 8]):
 [  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
   16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31

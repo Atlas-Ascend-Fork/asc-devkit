@@ -45,24 +45,24 @@
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T, int32_t reduceDim = -1, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void Sum(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SumParams& sumParams)
     ```
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <typename T, int32_t reduceDim = -1, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void Sum(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const SumParams& sumParams)
     ```
 
 由于该接口的内部实现中涉及复杂的数学计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持开发者**通过sharedTmpBuffer入参传入**和**接口框架申请**两种方式。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
 通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间；接口框架申请的方式，开发者需要预留临时空间。临时空间大小BufferSize的获取方式如下：通过[GetSumMaxMinTmpSize](GetSumMaxMinTmpSize.md)中提供的接口获取需要预留空间范围的大小。
 
@@ -86,7 +86,7 @@
 | sharedTmpBuffer | 输入 | 临时缓存。<br><br>类型为[LocalTensor](../../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br><br>用于Sum内部复杂计算时存储中间变量，由开发者提供。<br><br>临时空间大小BufferSize的获取方式请参考[GetSumMaxMinTmpSize](GetSumMaxMinTmpSize.md)。 |
 | sumParams | 输入 | srcTensor的shape信息。SumParams类型，具体定义如下方代码所示，其中参数的含义为：<br>outter：输入数据的外轴长度。<br>inner：输入数据内轴实际元素个数32字节补齐后的元素个数，inner\*sizeof(T)必须是32字节的整数倍。<br>n：输入数据内轴的实际元素个数。<br>请注意：sumParams.inner是sumParams.n向上32字节对齐后的值，inner = (n \*sizeof(T) + 32 - 1) / 32 \* 32 / sizeof(T)，因此sumParams.n的大小应该满足：1 <= sumParams.n <= sumParams.inner。 |
 
-```
+```cpp
 struct SumParams {
     uint32_t outter = 1;
     uint32_t inner;
@@ -100,23 +100,23 @@ struct SumParams {
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
--   **不支持源操作数与目的操作数地址重叠。**
--   不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
--   当前仅支持ND格式的输入，不支持其他格式。
--   一维输入的outter值填为1；二维输入按实际情况填写outter和n，inner计算请按如上公式计算，否则功能不正确。
--   srcTensor需要能够容纳内轴对齐后的数据占用空间大小，dstTensor需要能够容纳outter个结果对齐后的数据占用空间大小。
--   对于Sum，其内部使用的底层相加方式和[ReduceSum](../../../basic_api/memory_vector_compute/reduction_compute/ReduceSum.md)以及[ReduceRepeat](../../../basic_api/memory_vector_compute/reduction_compute/ReduceRepeat.md)内部的相加方式一致，采用二叉树方式，两两相加：
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- **不支持源操作数与目的操作数地址重叠。**
+- 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
+- 当前仅支持ND格式的输入，不支持其他格式。
+- 一维输入的outter值填为1；二维输入按实际情况填写outter和n，inner计算请按如上公式计算，否则功能不正确。
+- srcTensor需要能够容纳内轴对齐后的数据占用空间大小，dstTensor需要能够容纳outter个结果对齐后的数据占用空间大小。
+- 对于Sum，其内部使用的底层相加方式和[ReduceSum](../../../basic_api/memory_vector_compute/reduction_compute/ReduceSum.md)以及[ReduceRepeat](../../../basic_api/memory_vector_compute/reduction_compute/ReduceRepeat.md)内部的相加方式一致，采用二叉树方式，两两相加：
 
     假设源操作数为128个half类型的数据\[data0,data1,data2...data127\]，一个repeat可以计算完，计算过程如下。
 
-    1.  data0和data1相加得到data00，data2和data3相加得到data01...data124和data125相加得到data62，data126和data127相加得到data63；
-    2.  data00和data01相加得到data000，data02和data03相加得到data001...data62和data63相加得到data031；
-    3.  以此类推，得到目的操作数为1个half类型的数据\[data\]。
+  1. data0和data1相加得到data00，data2和data3相加得到data01...data124和data125相加得到data62，data126和data127相加得到data63；
+  2. data00和data01相加得到data000，data02和data03相加得到data001...data62和data63相加得到data031；
+  3. 以此类推，得到目的操作数为1个half类型的数据\[data\]。
 
 ## 调用示例
 
-```
+```cpp
 // 定义srcTensor的shape信息，输入元素类型为half，大小为2*3的二维数据
 AscendC::SumParams params;
 // m为2, outter等于m的值
@@ -136,7 +136,7 @@ AscendC::Sum(yLocal, xLocal, sharedTmpBuffer, params);
 
 结果示例如下。
 
-```
+```text
 输入数据srcLocal: [[1 2 3 0 0 0 0 0 0 0 0 0 0 0 0 0],
                      [4 5 6 0 0 0 0 0 0 0 0 0 0 0 0 0]]
 输出数据dstLocal: [6 15 0 0 0 0 0 0 0 0 0 0 0 0 0 0]

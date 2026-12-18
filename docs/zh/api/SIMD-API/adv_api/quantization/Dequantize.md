@@ -31,48 +31,48 @@ Dequantize与[AscendDequant](AscendDequant.md)的功能类似，本接口在不�
 
 本接口的反量化策略包括PER\_TENSOR，PER\_CHANNEL，PER\_TOKEN，PER\_GROUP四种，反量化系数scale在PER\_TENSOR场景下为标量，其余场景下为矢量，具体计算公式如下：
 
--   PER\_TENSOR场景（按张量反量化）：scale和offset的shape为\[1\]。
+- PER\_TENSOR场景（按张量反量化）：scale和offset的shape为\[1\]。
 
     ![](../../../figures/formulaimage_0000002295238441.png)
 
--   PER\_CHANNEL场景（按通道反量化）：srcTensor的shape为\[m, n\]，每个channel维度对应一个量化参数，scale和offset的shape为\[1, n\]。
+- PER\_CHANNEL场景（按通道反量化）：srcTensor的shape为\[m, n\]，每个channel维度对应一个量化参数，scale和offset的shape为\[1, n\]。
 
     ![](../../../figures/formulaimage_0000002260632216.png)
 
--   PER\_TOKEN场景（按token反量化）：srcTensor的每组token（token为n方向，共有m组token）中的元素共享一个量化参数，srcTensor的shape为\[m, n\]时，scale和offset的shape为\[m, 1\]。
+- PER\_TOKEN场景（按token反量化）：srcTensor的每组token（token为n方向，共有m组token）中的元素共享一个量化参数，srcTensor的shape为\[m, n\]时，scale和offset的shape为\[m, 1\]。
 
     ![](../../../figures/formulaimage_0000002260737926.png)
 
--   PER\_GROUP场景（按组反量化）：定义group的计算方向为k方向，srcTensor在k方向上每groupSize个元素共享一组scale和offset。srcTensor的shape为\[m, n\]时，如果kDim=0，表示k是m方向，scale和offset的shape为\[\(m + groupSize - 1\) / groupSize, n\]；如果kDim=1，表示k是n方向，scale和offset的shape为\[m，\(n + groupSize - 1\) / groupSize\]。
-    -   k为m方向，即公式中i轴为group的计算方向（kDim=0）：
+- PER\_GROUP场景（按组反量化）：定义group的计算方向为k方向，srcTensor在k方向上每groupSize个元素共享一组scale和offset。srcTensor的shape为\[m, n\]时，如果kDim=0，表示k是m方向，scale和offset的shape为\[\(m + groupSize - 1\) / groupSize, n\]；如果kDim=1，表示k是n方向，scale和offset的shape为\[m，\(n + groupSize - 1\) / groupSize\]。
+  - k为m方向，即公式中i轴为group的计算方向（kDim=0）：
 
-        ![](../../../figures/formulaimage_0000002295268473.png)
+      ![](../../../figures/formulaimage_0000002295268473.png)
 
-    -   k为n方向，即公式中j轴为group的计算方向（kDim=1）：
+  - k为n方向，即公式中j轴为group的计算方向（kDim=1）：
 
-        ![](../../../figures/formulaimage_0000002295155733.png)
+      ![](../../../figures/formulaimage_0000002295155733.png)
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <const DequantizeConfig& config, typename DstT, typename SrcT, typename ScaleT, typename OffsetT>
     __aicore__ inline void Dequantize(const LocalTensor<DstT>& dstTensor, const LocalTensor<SrcT>& srcTensor, const ScaleT& scale, const OffsetT& offset, const LocalTensor<uint8_t>& sharedTmpBuffer, const DequantizeParams& params)
     ```
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <const DequantizeConfig& config, typename DstT, typename SrcT, typename ScaleT, typename OffsetT>
     __aicore__ inline void Dequantize(const LocalTensor<DstT>& dstTensor, const LocalTensor<SrcT>& srcTensor, const ScaleT& scale, const OffsetT& offset, const DequantizeParams& params)
     ```
 
     由于该接口的内部实现中涉及复杂的数学计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式。
 
-    -   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+  - 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
-    -   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+  - 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
     接口框架申请的方式，开发者需要预留临时空间；通过sharedTmpBuffer传入的情况，开发者需要为sharedTmpBuffer申请空间。临时空间大小BufferSize的获取方式如下：通过[GetDequantizeMaxMinTmpSize](GetDequantizeMaxMinTmpSize.md)中提供的GetDequantizeMaxMinTmpSize接口获取需要预留空间的范围大小。
 
@@ -88,7 +88,7 @@ Dequantize与[AscendDequant](AscendDequant.md)的功能类似，本接口在不�
 | ScaleT | scale的数据类型。接口内根据入参scale自动推导数据类型，开发者无需配置该参数。ScaleT可以为标量数据类型或LocalTensor类型。<br><br>注意：<br>对于PER_TENSOR场景，scale为标量，ScaleT只能为标量数据类型。<br>对于PER_CHANNEL、PER_TOKEN、PER_GROUP场景，scale为矢量，ScaleT只能为LocalTensor类型。 |
 | OffsetT | offset的数据类型。接口内根据入参offset自动推导数据类型，开发者无需配置该参数。OffsetT可以为标量数据类型或LocalTensor类型。<br><br>注意：<br>对于PER_TENSOR量化策略，offset为标量，OffsetT只能为标量数据类型。<br>对于PER_CHANNEL、PER_TOKEN、PER_GROUP量化策略，offset为矢量，OffsetT只能为LocalTensor类型。 |
 
-```
+```cpp
 struct DequantizeConfig {
     DequantizePolicy policy;
     bool hasOffset = false;
@@ -108,7 +108,7 @@ enum class DequantizePolicy : int32_t { PER_TENSOR, PER_CHANNEL, PER_TOKEN, PER_
 | sharedTmpBuffer | 输入 | 临时缓存。类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br><br>临时空间大小BufferSize的获取方式请参考[GetDequantizeMaxMinTmpSize](GetDequantizeMaxMinTmpSize.md)。 |
 | params | 输入 | 反量化接口的参数，DequantizeParams类型，定义如下方代码所示，其中参数的含义如下。<br>m：m方向元素个数。<br>n：n方向元素个数。n值对应的数据大小需满足32字节对齐的要求，即shape最后一维为n的输入或输出均需要满足该维度上32字节对齐的要求。<br>groupSize：PER_GROUP场景有效，表示groupSize行/列数据共用一个scale。groupSize的取值必须大于0且是32的整倍数。 |
 
-```
+```cpp
 struct DequantizeParams {
     uint32_t m;
     uint32_t n;
@@ -146,15 +146,15 @@ struct DequantizeParams {
 
 ## 约束说明
 
--   **不支持源操作数与目的操作数地址重叠。**
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
--   连续计算方向（即n方向）的数据量要求32字节对齐。
+- **不支持源操作数与目的操作数地址重叠。**
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 连续计算方向（即n方向）的数据量要求32字节对齐。
 
 ## 调用示例
 
--   PER\_CHANNEL、PER\_TOKEN、PER\_GROUP模式
+- PER\_CHANNEL、PER\_TOKEN、PER\_GROUP模式
 
-    ```
+    ```cpp
     constexpr static DequantizePolicy tokenPolicy = DequantizePolicy::PER_TOKEN;
     constexpr static DequantizePolicy channelPolicy = DequantizePolicy::PER_CHANNEL;
     constexpr static DequantizePolicy groupPolicy = DequantizePolicy::PER_GROUP;
@@ -169,9 +169,9 @@ struct DequantizeParams {
     Dequantize<config>(dstLocal, srcLocal, scaleLocal, offsetLocal, params); // offsetLocal为预留参数，可配置为空Tensor;
     ```
 
--   PER\_TENSOR模式
+- PER\_TENSOR模式
 
-    ```
+    ```cpp
     constexpr static DequantizePolicy tensorPolicy = DequantizePolicy::PER_TENSOR;
     // 不启用offset
     constexpr static DequantizeConfig config = {tensorPolicy, false, -1};
@@ -186,7 +186,7 @@ struct DequantizeParams {
 
 结果示例如下：
 
-```
+```text
 输入数据（srcLocal）:
 [-4, 2, -2, -3, -1, -4, 1, 3, 4, 1, -2, 0, ... 1]
 输入数据（scale矢量）:

@@ -6,18 +6,18 @@ Ascend C提供DeepNorm Tiling API，方便用户获取DeepNorm核函数（Kernel
 
 获取Tiling参数主要分为如下两步：
 
-1.  通过**GetDeepNormMaxMinTmpSize**获取DeepNorm接口计算所需最大和最小临时空间大小。
+1. 通过**GetDeepNormMaxMinTmpSize**获取DeepNorm接口计算所需最大和最小临时空间大小。
 
     核函数（Kernel）侧DeepNorm接口的计算需要开发者预留/申请临时空间，**GetDeepNormMaxMinTmpSize**用于在host侧获取预留/申请的最大最小临时空间大小，开发者基于此范围选择合适的空间大小作为Tiling参数传递到核函数（Kernel）侧使用。
 
-    -   为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
-    -   在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
+   - 为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
+   - 在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
 
-2.  通过**GetDeepNormTilingInfo**获取DeepNorm kernel侧接口所需tiling参数。
+2. 通过**GetDeepNormTilingInfo**获取DeepNorm kernel侧接口所需tiling参数。
 
     DeepNormTiling结构体的定义如下，开发者无需关注该tiling结构的具体信息，只需要传递到核函数（Kernel）侧，传入DeepNorm高阶API接口，直接进行使用即可。
 
-    ```
+    ```cpp
     struct DeepNormTiling {
         uint32_t bLength = 0;
         uint32_t sLength = 0;
@@ -50,15 +50,15 @@ Ascend C提供DeepNorm Tiling API，方便用户获取DeepNorm核函数（Kernel
 
 ## 函数原型
 
-```
+```cpp
 bool GetDeepNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, const bool isBasicBlock, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 bool GetDeepNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::TensorShape& originSrcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isBasicBlock, optiling::DeepNormTiling& tiling)
 ```
 
-```
+```cpp
 bool GetDeepNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::TensorShape& originSrcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isBasicBlock, AscendC::tiling::DeepNormTiling& tiling)
 ```
 
@@ -89,8 +89,8 @@ bool GetDeepNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::
 
 ## 返回值说明
 
--   GetDeepNormMaxMinTmpSize返回值为true/false，true表示成功拿到DeepNorm接口内部计算需要的最大和最小临时空间大小；false表示获取失败。
--   GetDeepNormTilingInfo返回类型为true/false，true表示成功拿到DeepNorm的Tiling各项参数值；false表示获取失败。
+- GetDeepNormMaxMinTmpSize返回值为true/false，true表示成功拿到DeepNorm接口内部计算需要的最大和最小临时空间大小；false表示获取失败。
+- GetDeepNormTilingInfo返回类型为true/false，true表示成功拿到DeepNorm的Tiling各项参数值；false表示获取失败。
 
 ## 约束说明
 
@@ -98,9 +98,9 @@ bool GetDeepNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::
 
 ## 调用示例
 
-1.  将DeepNorm Tiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
+1. 将DeepNorm Tiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)             // 注册一个tiling的类，以tiling的名字作为入参
         TILING_DATA_FIELD_DEF(uint32_t, totalLength); // 添加tiling字段，总计算数据量
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);     // 添加tiling字段，每个核上总计算数据分块个数
@@ -110,9 +110,9 @@ bool GetDeepNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::
     END_TILING_DATA_DEF;
     ```
 
-2.  Tiling实现函数中，首先调用**GetDeepNormMaxMinTmpSize**接口获取DeepNorm接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后根据输入shape、剩余的可供计算的空间大小等信息获取DeepNorm核函数（Kernel）侧接口所需tiling参数。
+2. Tiling实现函数中，首先调用**GetDeepNormMaxMinTmpSize**接口获取DeepNorm接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后根据输入shape、剩余的可供计算的空间大小等信息获取DeepNorm核函数（Kernel）侧接口所需tiling参数。
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -147,9 +147,9 @@ bool GetDeepNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::
     } // namespace optiling
     ```
 
-3.  对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的DeepNorm Tiling信息传入DeepNorm接口参与计算。完整的核函数（Kernel）侧样例请参考[DeepNorm](DeepNorm.md)。
+3. 对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的DeepNorm Tiling信息传入DeepNorm接口参与计算。完整的核函数（Kernel）侧样例请参考[DeepNorm](DeepNorm.md)。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void deepnorm_custom(
         GM_ADDR inputX, GM_ADDR inputGx, GM_ADDR beta, GM_ADDR gamma, GM_ADDR output, GM_ADDR outputMean,
         GM_ADDR outputVariance, GM_ADDR tiling)

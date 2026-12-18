@@ -1,7 +1,7 @@
 # Mean接口
 
--   **[Mean](Mean.md)**
+- **[Mean](Mean.md)**
 
--   **[GetMeanMaxMinTmpSize](GetMeanMaxMinTmpSize.md)**
+- **[GetMeanMaxMinTmpSize](GetMeanMaxMinTmpSize.md)**
 
--   **[GetMeanTmpBufferFactorSize](GetMeanTmpBufferFactorSize.md)**
+- **[GetMeanTmpBufferFactorSize](GetMeanTmpBufferFactorSize.md)**

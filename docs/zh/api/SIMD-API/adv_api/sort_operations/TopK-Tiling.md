@@ -8,12 +8,12 @@ Ascend C提供TopK Tiling API，方便用户获取TopK核函数（Kernel）计�
 
 获取Tiling参数主要分为如下两步：
 
-1.  获取TopK接口计算所需最小和最大临时空间大小，注意该步骤不是必须的，只是作为一个参考，供合理分配计算空间。
-2.  获取TopK核函数（Kernel）侧接口所需tiling参数。
+1. 获取TopK接口计算所需最小和最大临时空间大小，注意该步骤不是必须的，只是作为一个参考，供合理分配计算空间。
+2. 获取TopK核函数（Kernel）侧接口所需tiling参数。
 
     TopK Tiling结构体的定义如下，开发者无需关注该tiling结构的具体信息，只需要传递到核函数（Kernel）侧，传入TopK高阶API接口，直接进行使用即可。
 
-    ```
+    ```cpp
     struct TopkTiling {
         int32_t tmpLocalSize = 0;
         int32_t allDataSize = 0;
@@ -52,19 +52,19 @@ Ascend C提供TopK Tiling API，方便用户获取TopK核函数（Kernel）计�
 
 ## 函数原型
 
-```
+```cpp
 bool GetTopKMaxMinTmpSize(const platform_ascendc::PlatformAscendC& ascendcPlatform, const int32_t inner, const int32_t outter, const bool isReuseSource, const bool isInitIndex, enum TopKMode mode, const bool isLargest, const uint32_t dataTypeSize, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 bool GetTopKMaxMinTmpSize(const int32_t inner, const int32_t outter, const int32_t k, const bool isReuseSource, const bool isInitIndex, enum TopKMode mode, const bool isLargest, AscendC::TensorDataType dataType, const TopKConfig& config, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 bool TopKTilingFunc(const platform_ascendc::PlatformAscendC& ascendcPlatform, const int32_t inner, const int32_t outter, const int32_t k, const uint32_t dataTypeSize, const bool isInitIndex, enum TopKMode mode, const bool isLargest, optiling::TopkTiling& topKTiling)
 ```
 
-```
+```cpp
 bool TopKTilingFunc(const platform_ascendc::PlatformAscendC& ascendcPlatform, const int32_t inner, const int32_t outter, const int32_t k, const uint32_t dataTypeSize, const bool isInitIndex, enum TopKMode mode, const bool isLargest, AscendC::tiling::TopkTiling& topKTiling)
 ```
 
@@ -88,7 +88,7 @@ bool TopKTilingFunc(const platform_ascendc::PlatformAscendC& ascendcPlatform, co
 | maxValue | 输出 | TopK接口内部完成计算需要的最大临时空间大小，单位为字节，单位是Byte。<br> 说明：maxValue仅作为参考值，有可能大于UB剩余空间的大小，该场景下，开发者需要根据UB剩余空间的大小来选取合适的临时空间大小。 |
 | minValue | 输出 | TopK接口内部完成计算需要的最小临时空间大小，单位为字节，单位是Byte。 |
 
-```
+```cpp
 struct TopKConfig {
     TopKAlgo algo = TopKAlgo::MERGE_SORT;
     TopKOrder order = TopKOrder::UNSET;
@@ -126,9 +126,9 @@ TopKTilingFunc返回值为true/false，true表示成功拿到TopK的Tiling各项
 
 如下样例介绍了使用TopK高阶API时host侧获取Tiling参数的流程以及该参数如何在核函数（Kernel）侧使用。
 
-1.  将TopK Tiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
+1. 将TopK Tiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
 
-    ```
+    ```cpp
     namespace optiling {
     BEGIN_TILING_DATA_DEF(TilingData)
         TILING_DATA_FIELD_DEF(uint32_t, totalLength);
@@ -151,9 +151,9 @@ TopKTilingFunc返回值为true/false，true表示成功拿到TopK的Tiling各项
     } // namespace optiling
     ```
 
-2.  Tiling实现函数中，首先调用GetTopKMaxMinTmpSize接口获取TopK接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小；然后根据输入shape等信息获取TopK核函数（Kernel）侧接口所需tiling参数。MERGE\_SORT算法参考如下调用示例。
+2. Tiling实现函数中，首先调用GetTopKMaxMinTmpSize接口获取TopK接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小；然后根据输入shape等信息获取TopK核函数（Kernel）侧接口所需tiling参数。MERGE\_SORT算法参考如下调用示例。
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -203,7 +203,7 @@ TopKTilingFunc返回值为true/false，true表示成功拿到TopK的Tiling各项
 
     RADIX\_SELECT算法参考如下调用示例。
 
-    ```
+    ```cpp
     namespace optiling {
     static ge::graphStatus TilingFunc(gert::TilingContext* context)
     {
@@ -273,9 +273,9 @@ TopKTilingFunc返回值为true/false，true表示成功拿到TopK的Tiling各项
     } // namespace optiling
     ```
 
-3.  对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的TopK Tiling信息传入TopK接口参与计算。完整的核函数（Kernel）侧样例请参考[调用示例](TopK.md#section94691236101419)。
+3. 对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的TopK Tiling信息传入TopK接口参与计算。完整的核函数（Kernel）侧样例请参考[调用示例](TopK.md#section94691236101419)。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void topk_custom(
         GM_ADDR srcVal, GM_ADDR srcIdx, GM_ADDR finishLocal, GM_ADDR dstVal, GM_ADDR dstIdx, GM_ADDR tiling)
     {

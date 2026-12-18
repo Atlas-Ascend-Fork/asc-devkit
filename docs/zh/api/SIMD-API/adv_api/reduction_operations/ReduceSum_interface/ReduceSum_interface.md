@@ -1,5 +1,5 @@
 # ReduceSum接口
 
--   **[ReduceSum](ReduceSum.md)**
+- **[ReduceSum](ReduceSum.md)**
 
--   **[GetReduceSumMaxMinTmpSize](GetReduceSumMaxMinTmpSize.md)**
+- **[GetReduceSumMaxMinTmpSize](GetReduceSumMaxMinTmpSize.md)**

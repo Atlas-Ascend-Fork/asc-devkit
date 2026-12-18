@@ -4,18 +4,18 @@
 
 LayerNormGradBeta Tiling的功能如下：
 
--   在host侧获取预留/申请的最大最小临时空间大小：
+- 在host侧获取预留/申请的最大最小临时空间大小：
 
     核函数（Kernel）侧LayerNormGradBeta接口的计算需要开发者预留/申请临时空间，**GetLayerNormGradBetaMaxMinTmpSize**接口用于在host侧获取预留/申请的最大最小临时空间大小，开发者基于此范围选择合适的空间大小作为Tiling参数传递到核函数（Kernel）侧使用。
 
-    -   为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
-    -   在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
+  - 为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
+  - 在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
 
--   通过**GetLayerNormGradBetaNDTilingInfo**获取LayerNormGradBeta核函数（Kernel）侧接口所需tiling参数，需要传入输入shape，剩余的可供LayerNormGradBeta接口计算的空间大小和计算的数据类型。
+- 通过**GetLayerNormGradBetaNDTilingInfo**获取LayerNormGradBeta核函数（Kernel）侧接口所需tiling参数，需要传入输入shape，剩余的可供LayerNormGradBeta接口计算的空间大小和计算的数据类型。
 
     LayerNormGradBeta Tiling结构体的定义如下，开发者无需关注该Tiling结构的具体信息，只需要传递到核函数（Kernel）侧，传入LayerNormGradBeta高阶API接口，直接进行使用即可。
 
-    ```
+    ```cpp
     struct LayerNormGradBetaTiling {
         uint32_t stackBufferSize = 0;
         uint32_t bLength = 0;
@@ -42,15 +42,15 @@ LayerNormGradBeta Tiling的功能如下：
 
 ## 函数原型
 
-```
+```cpp
 void GetLayerNormGradBetaMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 void GetLayerNormGradBetaNDTilingInfo(const AscendC::TensorShape srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormGradBetaTiling& tiling)
 ```
 
-```
+```cpp
 void GetLayerNormGradBetaNDTilingInfo(const AscendC::TensorShape srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, AscendC::tiling::LayerNormGradBetaTiling& tiling)
 ```
 
@@ -88,9 +88,9 @@ void GetLayerNormGradBetaNDTilingInfo(const AscendC::TensorShape srcShape, const
 
 如下样例介绍了使用LayerNormGradBeta高阶API时host侧获取Tiling参数的流程以及该参数如何在核函数（Kernel）侧使用。样例中输入Tensor的shape大小为\[2, 16, 64\]，输入的数据类型为half。
 
-1.  将LayerNormGradBetaTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
+1. 将LayerNormGradBetaTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)             // 注册一个tiling的类，以tiling的名字作为入参
         TILING_DATA_FIELD_DEF(uint32_t, totalLength); // 添加tiling字段，总计算数据量
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);     // 添加tiling字段，每个核上总计算数据分块个数
@@ -101,9 +101,9 @@ void GetLayerNormGradBetaNDTilingInfo(const AscendC::TensorShape srcShape, const
     END_TILING_DATA_DEF;
     ```
 
-2.  Tiling实现函数中，首先调用GetLayerNormGradBetaMaxMinTmpSize接口获取LayerNormGradBeta接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后调用GetLayerNormGradBetaNDTilingInfo接口根据输入shape、剩余的可供计算的空间大小等信息获取LayerNormGradBeta核函数（Kernel）侧接口所需tiling参数。
+2. Tiling实现函数中，首先调用GetLayerNormGradBetaMaxMinTmpSize接口获取LayerNormGradBeta接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后调用GetLayerNormGradBetaNDTilingInfo接口根据输入shape、剩余的可供计算的空间大小等信息获取LayerNormGradBeta核函数（Kernel）侧接口所需tiling参数。
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -134,9 +134,9 @@ void GetLayerNormGradBetaNDTilingInfo(const AscendC::TensorShape srcShape, const
     } // namespace optiling
     ```
 
-3.  对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的LayerNormGradBetaTiling信息传入LayerNormGradBeta接口参与计算。完整的核函数（Kernel）侧样例请参考[LayerNormGradBeta](LayerNormGradBeta.md)。
+3. 对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的LayerNormGradBetaTiling信息传入LayerNormGradBeta接口参与计算。完整的核函数（Kernel）侧样例请参考[LayerNormGradBeta](LayerNormGradBeta.md)。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         GET_TILING_DATA(tilingData, tiling);

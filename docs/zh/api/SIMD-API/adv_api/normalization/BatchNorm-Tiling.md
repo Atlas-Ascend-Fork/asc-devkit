@@ -4,18 +4,18 @@
 
 BatchNorm Tiling API用于获取BatchNorm核函数（Kernel）计算时所需的Tiling参数。获取Tiling参数主要分为如下两步：
 
-1.  通过**GetBatchNormMaxMinTmpSize**获取BatchNorm接口计算所需最大和最小临时空间大小。
+1. 通过**GetBatchNormMaxMinTmpSize**获取BatchNorm接口计算所需最大和最小临时空间大小。
 
     核函数（Kernel）侧BatchNorm接口的计算需要开发者预留/申请临时空间，**GetBatchNormMaxMinTmpSize**用于在host侧获取预留/申请的最大最小临时空间大小，开发者基于此范围选择合适的空间大小作为Tiling参数传递到核函数（Kernel）侧使用。
 
-    -   为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
-    -   在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
+   - 为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
+   - 在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
 
-2.  通过**GetBatchNormNDTilingInfo**获取BatchNorm核函数（Kernel）侧接口所需tiling参数。
+2. 通过**GetBatchNormNDTilingInfo**获取BatchNorm核函数（Kernel）侧接口所需tiling参数。
 
     BatchNorm Tiling结构体的定义如下，开发者无需关注该tiling结构的具体信息，只需要传递到核函数（Kernel）侧，传入BatchNorm高阶API接口，直接进行使用即可。
 
-    ```
+    ```cpp
     struct BatchNormTiling {
         uint32_t originalBLength = 0;
         uint32_t meanVarSize = 0;
@@ -42,15 +42,15 @@ BatchNorm Tiling API用于获取BatchNorm核函数（Kernel）计算时所需的
 
 ## 函数原型
 
-```
+```cpp
 bool GetBatchNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const AscendC::TensorShape& originSrcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue,uint32_t& minValue, const bool isBasicBlock = false)
 ```
 
-```
+```cpp
 bool GetBatchNormNDTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::TensorShape& originSrcShape, const uint32_t stackBufferByteSize, const uint32_t typeSize, const bool isReuseSource, optiling::BatchNormTiling& tilling, const bool isBasicBlock = false)
 ```
 
-```
+```cpp
 bool GetBatchNormNDTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::TensorShape& originSrcShape, const uint32_t stackBufferByteSize, const uint32_t typeSize, const bool isReuseSource, AscendC::tiling::BatchNormTiling& tilling, const bool isBasicBlock = false)
 ```
 
@@ -82,8 +82,8 @@ bool GetBatchNormNDTilingInfo(const AscendC::TensorShape& srcShape, const Ascend
 
 ## 返回值说明
 
--   GetBatchNormMaxMinTmpSize返回值为true/false，true表示成功拿到BatchNorm接口内部计算需要的最大和最小临时空间大小；false表示获取失败。
--   GetBatchNormNDTilingInfo返回类型为true/false，true表示成功拿到BatchNorm的Tiling各项参数值；false表示获取失败。
+- GetBatchNormMaxMinTmpSize返回值为true/false，true表示成功拿到BatchNorm接口内部计算需要的最大和最小临时空间大小；false表示获取失败。
+- GetBatchNormNDTilingInfo返回类型为true/false，true表示成功拿到BatchNorm的Tiling各项参数值；false表示获取失败。
 
 ## 约束说明
 
@@ -93,9 +93,9 @@ bool GetBatchNormNDTilingInfo(const AscendC::TensorShape& srcShape, const Ascend
 
 如下样例介绍了host侧获取Tiling参数的流程以及该参数如何在核函数（Kernel）侧使用。样例中输入Tensor的shape大小为\[16，16，16\]，输入的数据类型为half。
 
-1.  将BatchNormTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
+1. 将BatchNormTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)                 // 注册一个tiling的类，以tiling的名字作为入参
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);         // 添加tiling字段，每个核上总计算数据分块个数
         TILING_DATA_FIELD_DEF(uint32_t, bLength);         // 添加tiling字段，输入shape的b维度长度
@@ -108,9 +108,9 @@ bool GetBatchNormNDTilingInfo(const AscendC::TensorShape& srcShape, const Ascend
     END_TILING_DATA_DEF;
     ```
 
-2.  Tiling实现函数中，首先调用**GetBatchNormMaxMinTmpSize**接口获取BatchNorm接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后根据输入shape、剩余的可供计算的空间大小等信息获取BatchNorm核函数（Kernel）侧接口所需tiling参数。
+2. Tiling实现函数中，首先调用**GetBatchNormMaxMinTmpSize**接口获取BatchNorm接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后根据输入shape、剩余的可供计算的空间大小等信息获取BatchNorm核函数（Kernel）侧接口所需tiling参数。
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -142,9 +142,9 @@ bool GetBatchNormNDTilingInfo(const AscendC::TensorShape& srcShape, const Ascend
     } // namespace optiling
     ```
 
-3.  对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的BatchNormTiling信息传入BatchNorm接口参与计算。完整的核函数（Kernel）侧样例请参考[BatchNorm](BatchNorm.md)。
+3. 对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的BatchNormTiling信息传入BatchNorm接口参与计算。完整的核函数（Kernel）侧样例请参考[BatchNorm](BatchNorm.md)。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(
         GM_ADDR inputX_gm, GM_ADDR gamm_gm, GM_ADDR beta_gm, GM_ADDR output_gm, GM_ADDR outputMean_gm,
         GM_ADDR outputVariance_gm, GM_ADDR tiling)

@@ -43,25 +43,25 @@ Atlas A2系列产品采用方式一。
 Atlas推理系列产品AI Core采用方式二。
 <!-- end id10 -->
 
--   排布方式一：
+- 排布方式一：
 
     MrgSort处理的数据一般是经过Sort处理后的数据，也就是Sort接口的输出，队列的结构如下所示：
 
-    -   数据类型为float，每个结构占据8Bytes。
+  - 数据类型为float，每个结构占据8Bytes。
 
-        ![](../../../figures/image_0000002043076745.png)
+      ![](../../../figures/image_0000002043076745.png)
 
-    -   数据类型为half，每个结构也占据8Bytes，中间有2Bytes保留。
+  - 数据类型为half，每个结构也占据8Bytes，中间有2Bytes保留。
 
-        ![](../../../figures/image_0000002006877740.png)
+      ![](../../../figures/image_0000002006877740.png)
 
--   排布方式二：Region Proposal排布
+- 排布方式二：Region Proposal排布
 
     输入输出数据均为Region Proposal，具体请参见[Sort](Sort.md)中的排布方式二。
 
 ## 函数原型
 
-```
+```cpp
 template <typename T, bool isExhaustedSuspension = false>
 __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T>& sortList, const uint16_t elementCountList[4], uint32_t sortedNum[4], uint16_t validBit, const int32_t repeatTime)
 ```
@@ -86,7 +86,7 @@ __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T
 | validBit | 输入 | 有效队列个数，取值如下：<br>0b11：前两条队列有效<br>0b111：前三条队列有效<br>0b1111：四条队列全部有效 |
 | repeatTime | 输入 | 迭代次数，每一次源操作数和目的操作数跳过四个队列总长度。取值范围：repeatTime∈[1,255]。<br>repeatTime参数生效是有条件的，需要同时满足以下四个条件：<br>srcLocal包含四条队列并且validBit=15。<br>四个源队列的长度一致。<br>四个源队列连续存储。<br>isExhaustedSuspension为false。 |
 
-```
+```cpp
 template <typename T>
 struct MrgSortSrcList {
     LocalTensor<T> src1;
@@ -111,13 +111,13 @@ struct MrgSortSrcList {
 
 ## 约束说明
 
--   当存在score\[i\]与score\[j\]相同时，如果i\>j，则score\[j\]将首先被选出来，排在前面，即index的顺序与输入顺序一致。
--   每次迭代内的数据会进行排序，不同迭代间的数据不会进行排序。
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 当存在score\[i\]与score\[j\]相同时，如果i\>j，则score\[j\]将首先被选出来，排在前面，即index的顺序与输入顺序一致。
+- 每次迭代内的数据会进行排序，不同迭代间的数据不会进行排序。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
 
 ## 调用示例<a name="section642mcpsimp"></a>
 
--   处理128个half类型数据。
+- 处理128个half类型数据。
 
     该样例适用于：
 
@@ -133,7 +133,7 @@ struct MrgSortSrcList {
     Atlas A3系列产品
     <!-- end id13 -->
 
-    ```
+    ```cpp
     uint32_t elementCount = 128;                // 元素个数
     uint32_t calcBufferSize = elementCount * 8; // 每个元素占据8字节
     uint32_t tmpBufferSize = elementCount * 8;
@@ -154,7 +154,7 @@ struct MrgSortSrcList {
     AscendC::MrgSort<half, false>(sortTmpLocal, sortList, elementCountList, sortedNum, 0b1111, 1);
     ```
 
-    ```
+    ```text
     示例结果
     输入数据(srcValueGm): 128个half类型数据
     [31 30 29 ... 2 1 0
@@ -172,7 +172,7 @@ struct MrgSortSrcList {
     [127 126 125 ... 2 1 0]
     ```
 
--   处理64个half类型数据。
+- 处理64个half类型数据。
 
     该样例适用于：
 
@@ -180,7 +180,7 @@ struct MrgSortSrcList {
     Atlas推理系列产品AI Core
     <!-- end id14 -->
 
-    ```
+    ```cpp
     uint32_t elementCount = 64; // 元素个数
     // 单条队列元素个数
     uint32_t singleMergeTmpElementCount = elementCount / 4;
@@ -195,7 +195,7 @@ struct MrgSortSrcList {
     AscendC::MrgSort<half, false>(sortTmpLocal, sortList, elementCountList, sortedNum, 0b1111, 1);
     ```
 
-    ```
+    ```text
     示例结果
     输入数据(srcValueGm): 64个half类型数据
     [15 14 13 ... 2 1 0

@@ -39,17 +39,17 @@
 
 ![](../../../figures/nz_reduce_48.png)
 
--   **必备概念**
+- **必备概念**
 
     基于如上样例，我们引入一些必备概念：行数称之为**外轴长度（outter）**，每行实际的元素个数称之为**内轴的实际长度（n）**。本接口要求输入的内轴长度为32的整数倍，所以当n不是32的整数倍时，需要开发者将其向上补齐到32的整数倍，补齐后的长度称之为**内轴长度（inner）**。比如，如下的样例中，每行的实际长度n为31，不是32的整数倍，向上补齐后得到inner为32，图中的padding代表补齐操作。n和inner的关系如下：当n是32的整数倍时，inner=n；否则，inner \> n。
 
     ![](../../../figures/nz_reduce_49.png)
 
--   **接口模式**
+- **接口模式**
 
     本接口支持两种模式：**Normal模式**和**Small模式**。Normal模式是通用模式；Small模式是为内轴长度固定为32（单位：元素个数）的场景提供的高性能模式。因为Small模式inner固定为32，可以进行更有针对性的处理，所以相关的约束较少，性能较高。内轴长度inner为32时建议使用Small模式。
 
--   **附加功能**：本接口支持开发者指定某些行的排序是无效排序。通过传入finishLocal参数值来控制，finishLocal对应行的值为true时，表示该行排序无效，此时排序后输出的dstIndexLocal的k个索引值会全部被置为无效索引n。
+- **附加功能**：本接口支持开发者指定某些行的排序是无效排序。通过传入finishLocal参数值来控制，finishLocal对应行的值为true时，表示该行排序无效，此时排序后输出的dstIndexLocal的k个索引值会全部被置为无效索引n。
 
     ![](../../../figures/nz_reduce_50.png)
 
@@ -57,7 +57,7 @@
 
 TopK提供了两种不同的排序算法，MERGE\_SORT算法和RADIX\_SELECT算法，两种算法在执行速度、时间复杂度和算法稳定性上表现不同。MERGE\_SORT算法的时间复杂度是O\(![](../../../figures/formulaimage_0000002108561704.png)\)，是一种稳定的排序算法，执行速度相对较慢；RADIX\_SELECT算法的时间复杂度是O\(n\)，通常不关心稳定性，执行速度较快。
 
--   **MERGE\_SORT算法**
+- **MERGE\_SORT算法**
 
     以float类型，ND格式，shape为\[outter,  inner\]的输入Tensor为例，描述TopK高阶API内部算法框图，如下图所示。
 
@@ -69,122 +69,122 @@ TopK提供了两种不同的排序算法，MERGE\_SORT算法和RADIX\_SELECT算�
 
     根据TopKMode不同的模式选择，可分为两个分支。
 
-    -   计算TopK NORMAL模式，过程如下：
+  - 计算TopK NORMAL模式，过程如下：
 
-        1.  模板参数isInitIndex为false，需生成0到inner - 1的索引；
+    1. 模板参数isInitIndex为false，需生成0到inner - 1的索引；
 
-            <!-- npu="950" id29 -->
-            Ascend 950PR&950DT系列产品采用方式一。
-            <!-- end id29 -->
+        <!-- npu="950" id29 -->
+        Ascend 950PR&950DT系列产品采用方式一。
+        <!-- end id29 -->
 
-            <!-- npu="A3" id30 -->
-            Atlas A3系列产品采用方式二。
-            <!-- end id30 -->
+        <!-- npu="A3" id30 -->
+        Atlas A3系列产品采用方式二。
+        <!-- end id30 -->
 
-            <!-- npu="910b" id31 -->
-            Atlas A2系列产品采用方式二。
-            <!-- end id31 -->
+        <!-- npu="910b" id31 -->
+        Atlas A2系列产品采用方式二。
+        <!-- end id31 -->
 
-            <!-- npu="310p" id32 -->
-            Atlas推理系列产品采用方式二。
-            <!-- end id32 -->
+        <!-- npu="310p" id32 -->
+        Atlas推理系列产品采用方式二。
+        <!-- end id32 -->
 
-            <!-- npu="x90" id3 -->
-            KirinX90处理器系列产品采用方式一。
-            <!-- end id3 -->
+        <!-- npu="x90" id3 -->
+        KirinX90处理器系列产品采用方式一。
+        <!-- end id3 -->
 
-            <!-- npu="9030" id4 -->
-            Kirin9030处理器系列产品采用方式一。
-            <!-- end id4 -->
+        <!-- npu="9030" id4 -->
+        Kirin9030处理器系列产品采用方式一。
+        <!-- end id4 -->
 
-            -   方式一：使用CreateVecIndex生成0到inner - 1的索引。
-            -   方式二：使用Arange生成0到inner - 1的索引。
+       - 方式一：使用CreateVecIndex生成0到inner - 1的索引。
+       - 方式二：使用Arange生成0到inner - 1的索引。
 
-        2.  isLargest参数为false，由于Sort32指令默认为降序排序，则给数据乘以-1；
-        3.  对输入数据完成全排序。
+    2. isLargest参数为false，由于Sort32指令默认为降序排序，则给数据乘以-1；
+    3. 对输入数据完成全排序。
 
-            <!-- npu="950" id33 -->
-            Ascend 950PR&950DT系列产品采用方式一。
-            <!-- end id33 -->
+        <!-- npu="950" id33 -->
+        Ascend 950PR&950DT系列产品采用方式一。
+        <!-- end id33 -->
 
-            <!-- npu="A3" id34 -->
-            Atlas A3系列产品采用方式二。
-            <!-- end id34 -->
+        <!-- npu="A3" id34 -->
+        Atlas A3系列产品采用方式二。
+        <!-- end id34 -->
 
-            <!-- npu="910b" id35 -->
-            Atlas A2系列产品采用方式二。
-            <!-- end id35 -->
+        <!-- npu="910b" id35 -->
+        Atlas A2系列产品采用方式二。
+        <!-- end id35 -->
 
-            <!-- npu="310p" id36 -->
-            Atlas推理系列产品采用方式二。
-            <!-- end id36 -->
+        <!-- npu="310p" id36 -->
+        Atlas推理系列产品采用方式二。
+        <!-- end id36 -->
 
-            <!-- npu="x90" id5 -->
-            KirinX90处理器系列产品采用方式一。
-            <!-- end id5 -->
+        <!-- npu="x90" id5 -->
+        KirinX90处理器系列产品采用方式一。
+        <!-- end id5 -->
 
-            <!-- npu="9030" id6 -->
-            Kirin9030处理器系列产品采用方式一。
-            <!-- end id6 -->
+        <!-- npu="9030" id6 -->
+        Kirin9030处理器系列产品采用方式一。
+        <!-- end id6 -->
 
-            方式一：
+        方式一：
 
-            使用高阶API Sort对数据完成全排序。
+        使用高阶API Sort对数据完成全排序。
 
-            方式二：
+        方式二：
 
-            1.  使用Sort32对数据排序，保证每32个数据是有序的。
-            2.  使用MrgSort指令对所有的已排序数据块归并排序。
+       1. 使用Sort32对数据排序，保证每32个数据是有序的。
+       2. 使用MrgSort指令对所有的已排序数据块归并排序。
 
-        4.  使用GatherMask指令提取前k个数据和索引；
-        5.  finishLocal\[i\]为true时，则更新该行对应的排序结果为无效索引n；
-        6.  isLargest参数为false，则给数据乘以-1还原数据。
+    4. 使用GatherMask指令提取前k个数据和索引；
+    5. finishLocal\[i\]为true时，则更新该行对应的排序结果为无效索引n；
+    6. isLargest参数为false，则给数据乘以-1还原数据。
 
-        <!-- npu="310p" id41 -->
-        注意：Atlas推理系列产品上使用ProposalConcat基础API将data和index组合起来后，再使用RpSort16基础API对数据排序；使用MrgSort4进行归并；使用ProposalExtract基础API提取data和index。
-        <!-- end id41 -->
+      <!-- npu="310p" id41 -->
+      注意：Atlas推理系列产品上使用ProposalConcat基础API将data和index组合起来后，再使用RpSort16基础API对数据排序；使用MrgSort4进行归并；使用ProposalExtract基础API提取data和index。
+      <!-- end id41 -->
 
-    -   计算TopK SMALL模式，过程如下：
+  - 计算TopK SMALL模式，过程如下：
 
-        1.  模板参数isInitIndex为false，需生成0到inner - 1的索引，并使用Copy指令将数据复制为outter条；
+    1. 模板参数isInitIndex为false，需生成0到inner - 1的索引，并使用Copy指令将数据复制为outter条；
 
-            <!-- npu="950" id37 -->
-            Ascend 950PR&950DT系列产品采用方式一。
-            <!-- end id37 -->
+        <!-- npu="950" id37 -->
+        Ascend 950PR&950DT系列产品采用方式一。
+        <!-- end id37 -->
 
-            <!-- npu="A3" id38 -->
-            Atlas A3系列产品采用方式二。
-            <!-- end id38 -->
+        <!-- npu="A3" id38 -->
+        Atlas A3系列产品采用方式二。
+        <!-- end id38 -->
 
-            <!-- npu="910b" id39 -->
-            Atlas A2系列产品采用方式二。
-            <!-- end id39 -->
+        <!-- npu="910b" id39 -->
+        Atlas A2系列产品采用方式二。
+        <!-- end id39 -->
 
-            <!-- npu="310p" id40 -->
-            Atlas推理系列产品采用方式二。
-            <!-- end id40 -->
+        <!-- npu="310p" id40 -->
+        Atlas推理系列产品采用方式二。
+        <!-- end id40 -->
 
-            <!-- npu="x90" id7 -->
-            KirinX90处理器系列产品采用方式一。
-            <!-- end id7 -->
+        <!-- npu="x90" id7 -->
+        KirinX90处理器系列产品采用方式一。
+        <!-- end id7 -->
 
-            <!-- npu="9030" id8 -->
-            Kirin9030处理器系列产品采用方式一。
-            <!-- end id8 -->
+        <!-- npu="9030" id8 -->
+        Kirin9030处理器系列产品采用方式一。
+        <!-- end id8 -->
 
-            -   方式一：使用CreateVecIndex生成0到inner - 1的索引。
-            -   方式二：使用Arange生成0到inner - 1的索引。
+       - 方式一：使用CreateVecIndex生成0到inner - 1的索引。
+       - 方式二：使用Arange生成0到inner - 1的索引。
 
-        2.  isLargest参数为false，由于Sort32指令默认为降序排序，则给输入数据乘以-1；
-        3.  使用Sort32对数据排序；
-        4.  使用GatherMask指令提取前k个数据和索引；
-        5.  isLargest参数为false，则给输入数据乘以-1还原数据。
+    2. isLargest参数为false，由于Sort32指令默认为降序排序，则给输入数据乘以-1；
+    3. 使用Sort32对数据排序；
+    4. 使用GatherMask指令提取前k个数据和索引；
+    5. isLargest参数为false，则给输入数据乘以-1还原数据。
 
-        <!-- npu="310p" id42 -->
-        注意：Atlas推理系列产品上使用ProposalConcat基础API将data和index组合起来后，再使用RpSort16基础API对数据排序；由于small模式下inner为32，RpSort16排序后为每16个数据有序，因此在步骤3和步骤4之间，使用MrgSort4基础API进行一次归并排序。
-        <!-- end id42 -->
+      <!-- npu="310p" id42 -->
+      注意：Atlas推理系列产品上使用ProposalConcat基础API将data和index组合起来后，再使用RpSort16基础API对数据排序；由于small模式下inner为32，RpSort16排序后为每16个数据有序，因此在步骤3和步骤4之间，使用MrgSort4基础API进行一次归并排序。
+      <!-- end id42 -->
 
--   **RADIX\_SELECT算法**
+- **RADIX\_SELECT算法**
 
     <!-- npu="950" id43 -->
     该算法仅在Ascend 950PR&950DT系列产品上支持。
@@ -195,48 +195,48 @@ TopK提供了两种不同的排序算法，MERGE\_SORT算法和RADIX\_SELECT算�
 
     计算过程分为如下几步：
 
-    1.  生成索引，根据不同的TopKMode，分为：
-        -   TopK NORMAL模式：模板参数isInitIndex为false，使用CreateVecIndex生成0到inner-1的索引；
-        -   TopK SMALL模式：模板参数isInitIndex为false，使用CreateVecIndex生成0到inner-1的索引，并使用Copy指令将数据复制为outter条；
+  1. 生成索引，根据不同的TopKMode，分为：
+     - TopK NORMAL模式：模板参数isInitIndex为false，使用CreateVecIndex生成0到inner-1的索引；
+     - TopK SMALL模式：模板参数isInitIndex为false，使用CreateVecIndex生成0到inner-1的索引，并使用Copy指令将数据复制为outter条；
 
-    2.  根据模板参数选择是否对数据进行预处理。如果数据类型是浮点类型或者有符号的整数类型，需要执行twiddle in操作（将浮点数或有符号的整数转换成无符号的整数类型）。如果TopK取最小值，对无符号整数类型的数据执行取反操作；
-    3.  寻找第K大的数，并保存到kValue中；
-    4.  取出大于kValue的数据和索引；
-    5.  取出等于kValue的数据和索引；
-    6.  根据模板参数sorted选择是否对k个数进行排序，将排序数据结果存放到临时空间中；
-    7.  根据模板参数，如果TopK取最小值，执行取反操作；如果数据类型是浮点类型或者有符号的整数类型，执行twiddle out操作（将无符号的整数类型转换成浮点数或有符号的整数类型）。
+  2. 根据模板参数选择是否对数据进行预处理。如果数据类型是浮点类型或者有符号的整数类型，需要执行twiddle in操作（将浮点数或有符号的整数转换成无符号的整数类型）。如果TopK取最小值，对无符号整数类型的数据执行取反操作；
+  3. 寻找第K大的数，并保存到kValue中；
+  4. 取出大于kValue的数据和索引；
+  5. 取出等于kValue的数据和索引；
+  6. 根据模板参数sorted选择是否对k个数进行排序，将排序数据结果存放到临时空间中；
+  7. 根据模板参数，如果TopK取最小值，执行取反操作；如果数据类型是浮点类型或者有符号的整数类型，执行twiddle out操作（将无符号的整数类型转换成浮点数或有符号的整数类型）。
 
 ## 函数原型
 
--   API内部申请临时空间
+- API内部申请临时空间
 
-    ```
+    ```cpp
     template <typename T, bool isInitIndex = false, bool isHasfinish = false, bool isReuseSrc = false, enum TopKMode topkMode = TopKMode::TOPK_NORMAL>
     __aicore__ inline void TopK(const LocalTensor<T>& dstValueLocal, const LocalTensor<int32_t>& dstIndexLocal, const LocalTensor<T>& srcLocal, const LocalTensor<int32_t>& srcIndexLocal, const LocalTensor<bool>& finishLocal, const int32_t k, const TopkTiling& tiling, const TopKInfo& topKInfo, const bool isLargest = true)
     ```
 
-    ```
+    ```cpp
     template <typename T, bool isInitIndex = false, bool isHasfinish = false, bool isReuseSrc = false, enum TopKMode topkMode = TopKMode::TOPK_NORMAL, const TopKConfig& config = defaultTopKConfig>
     __aicore__ inline void TopK(const LocalTensor<T>& dstValueLocal, const LocalTensor<int32_t>& dstIndexLocal, const LocalTensor<T>& srcLocal, const LocalTensor<int32_t>& srcIndexLocal, const LocalTensor<bool>& finishLocal, const int32_t k, const TopkTiling& tiling, const TopKInfo& topKInfo, const bool isLargest = true)
     ```
 
--   通过tmpLocal入参传入临时空间
+- 通过tmpLocal入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T, bool isInitIndex = false, bool isHasfinish = false, bool isReuseSrc = false, enum TopKMode topkMode = TopKMode::TOPK_NORMAL>
     __aicore__ inline void TopK(const LocalTensor<T>& dstValueLocal, const LocalTensor<int32_t>& dstIndexLocal, const LocalTensor<T>& srcLocal, const LocalTensor<int32_t>& srcIndexLocal, const LocalTensor<bool>& finishLocal, const LocalTensor<uint8_t>& tmpLocal, const int32_t k, const TopkTiling& tiling, const TopKInfo& topKInfo, const bool isLargest = true)
     ```
 
-    ```
+    ```cpp
     template <typename T, bool isInitIndex = false, bool isHasfinish = false, bool isReuseSrc = false, enum TopKMode topkMode = TopKMode::TOPK_NORMAL, const TopKConfig& config = defaultTopKConfig>
     __aicore__ inline void TopK(const LocalTensor<T>& dstValueLocal, const LocalTensor<int32_t>& dstIndexLocal, const LocalTensor<T>& srcLocal, const LocalTensor<int32_t>& srcIndexLocal, const LocalTensor<bool>& finishLocal, const LocalTensor<uint8_t>& tmpLocal, const int32_t k, const TopkTiling& tiling, const TopKInfo& topKInfo, const bool isLargest = true)
     ```
 
 由于该接口的内部实现中涉及复杂的逻辑计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持**API接口申请**和开发者**通过tmpLocal入参传入**两种方式。
 
--   API接口内部申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- API接口内部申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
--   通过tmpLocal入参传入，使用该tensor作为临时空间进行处理，API接口内部不再申请。该方式开发者可以自行管理tmpLocal内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。临时空间大小tmpLocal的BufferSize的获取方式如下：通过[TopK Tiling](TopK-Tiling.md)中提供的GetTopKMaxMinTmpSize接口获取所需最大和最小临时空间大小。
+- 通过tmpLocal入参传入，使用该tensor作为临时空间进行处理，API接口内部不再申请。该方式开发者可以自行管理tmpLocal内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。临时空间大小tmpLocal的BufferSize的获取方式如下：通过[TopK Tiling](TopK-Tiling.md)中提供的GetTopKMaxMinTmpSize接口获取所需最大和最小临时空间大小。
 
 ## 参数说明
 
@@ -251,7 +251,7 @@ TopK提供了两种不同的排序算法，MERGE\_SORT算法和RADIX\_SELECT算�
 | topkMode | Topk的模式选择，取值如下：<br>TopKMode::TOPK_NORMAL：Normal模式。<br>TopKMode::TOPK_NSMALL：Small模式。 |
 | config | <!-- npu="950" id24 -->该参数仅支持Ascend 950PR&950DT系列产品。<br><br><!-- end id24 -->TopK计算的相关配置，包括算法选择、取最大值或最小值、是否对结果排序。此参数可选配，TopKConfig类型，具体定义如下方代码所示：<br>algo：选择的排序算法。默认为MERGE_SORT算法，当前仅支持RADIX_SELECT算法，用户需要显式指定algo为TopKAlgo::RADIX_SELECT。<br>order：表示获取前k个最大值或者获取前k个最小值，取值如下：UNSET：默认值，按照函数参数isLargest的配置实现。isLargest为true时，取前k个最大值及其对应的索引，isLargest为false，取前k个最小值及其对应的索引。LARGEST：表示取前k个最大值及其对应的索引。取值为LARGEST时，函数参数isLargest的配置不生效。SMALLEST：表示取前k个最小值及其对应的索引。取值为SMALLEST时，函数参数isLargest的配置不生效。<br>sorted：表示是否对输出结果进行排序。取值为true，对输出结果进行排序；取值为false，不对输出结果进行排序。<br><br>该参数的默认值defaultTopKConfig的取值为：TopKAlgo::MERGE_SORT、TopKOrder::UNSET、true。 |
 
-```
+```cpp
 struct TopKConfig {
     TopKAlgo algo = TopKAlgo::MERGE_SORT;
     TopKOrder order = TopKOrder::UNSET;
@@ -276,7 +276,7 @@ enum class TopKOrder { UNSET, LARGEST, SMALLEST };
 | topKInfo | 输入 | srcLocal的shape信息。TopKInfo类型，具体定义如下方代码所示，其中参数的含义为：<br>outter：表示输入待排序数据的外轴长度。<br>inner：表示输入待排序数据的内轴长度，inner必须是32的整数倍。<br>n：表示输入待排序数据的内轴的实际长度。<br>请注意：<br>topKInfo.inner必须是32的整数倍。<br>topKInfo.inner是topKInfo.n进行32的整数倍向上补齐的值，因此topKInfo.n的大小应该满足：1 <= topKInfo.n <= topKInfo.inner。<br>Small模式下，topKInfo.inner必须设置为32。<br>Normal模式下，topKInfo.inner最大值为4096。 |
 | isLargest | 输入 | 类型为bool。取值为true时默认降序排列，获取前k个最大值；取值为false时进行升序排列，获取前k个最小值。 |
 
-```
+```cpp
 struct TopKInfo {
     int32_t outter = 1;
     int32_t inner;
@@ -290,19 +290,19 @@ struct TopKInfo {
 
 ## 约束说明
 
--   操作数地址偏移对齐要求请参见[通用说明和约束](../../general_description_and_constraints.md)。
--   **不支持源操作数与目的操作数地址重叠。**
--   当存在srcLocal\[i\]与srcLocal\[j\]相同时，如果i\>j，则srcLocal\[j\]将首先被选出来，排在前面。
--   inf在Topk中被认为是极大值。
--   nan在topk中排序时无论是降序还是升序，均被排在前面。
+- 操作数地址偏移对齐要求请参见[通用说明和约束](../../general_description_and_constraints.md)。
+- **不支持源操作数与目的操作数地址重叠。**
+- 当存在srcLocal\[i\]与srcLocal\[j\]相同时，如果i\>j，则srcLocal\[j\]将首先被选出来，排在前面。
+- inf在Topk中被认为是极大值。
+- nan在topk中排序时无论是降序还是升序，均被排在前面。
 <!-- npu="310p" id46 -->
--   对于Atlas推理系列产品AI Core：
-    -   输入srcLocal类型是half，模板参数isInitIndex值为false时，传入的topKInfo.inner不能大于2048。
+- 对于Atlas推理系列产品AI Core：
+  - 输入srcLocal类型是half，模板参数isInitIndex值为false时，传入的topKInfo.inner不能大于2048。
 
-    -   输入srcLocal类型是half，模板参数isInitIndex值为true时，传入的srcIndexLocal中的索引值不能大于2048。
+  - 输入srcLocal类型是half，模板参数isInitIndex值为true时，传入的srcIndexLocal中的索引值不能大于2048。
 <!-- end id46 -->
 
--   支持的数据类型<a id="li197551749192811"></a>
+- 支持的数据类型<a id="li197551749192811"></a>
 
     <!-- npu="950" id25 -->
     Ascend 950PR&950DT系列产品，MERGE\_SORT算法当前支持的数据类型为half、float。RADIX\_SELECT算法当前支持的数据类型为uint8\_t、int8\_t、uint16\_t、int16\_t、uint32\_t、int32\_t、bfloat16\_t、half、float、uint64\_t、int64\_t。
@@ -332,7 +332,7 @@ struct TopKInfo {
 
 本样例实现了Normal模式代码逻辑。
 
-```
+```cpp
 // dstLocalValue：保存已排序出的k个值
 // dstLocalIndex：保存已排序出的k个值对应的索引
 // srcLocal：保存待排序的值
@@ -353,7 +353,7 @@ AscendC::TopK<T, isInitIndex, isHasfinish, isReuseSrc, AscendC::TopKMode::TOPK_N
     dstLocalValue, dstLocalIndex, srcLocalValue, srcLocalIndex, srcLocalFinish, k, topKTilingData, topKInfo, isLargest);
 ```
 
-```
+```cpp
 // dstLocalValue：保存已排序出的k个值
 // dstLocalIndex：保存已排序出的k个值对应的索引
 // srcLocal：保存待排序的值
@@ -384,7 +384,7 @@ AscendC::TopK<T, isInitIndex, isHasfinish, isReuseSrc, AscendC::TopKMode::TOPK_N
 
 本样例实现了Small模式的代码逻辑。
 
-```
+```cpp
 // dstLocalValue：保存已排序出的k个值
 // dstLocalIndex：保存已排序出的k个值对应的索引
 // srcLocal：保存待排序的值
@@ -405,7 +405,7 @@ AscendC::TopK<T, isInitIndex, isHasfinish, isReuseSrc, AscendC::TopKMode::TOPK_N
     dstLocalValue, dstLocalIndex, srcLocalValue, srcLocalIndex, srcLocalFinish, k, topKTilingData, topKInfo, isLargest);
 ```
 
-```
+```cpp
 // dstLocalValue：保存已排序出的k个值
 // dstLocalIndex：保存已排序出的k个值对应的索引
 // srcLocal：保存待排序的值

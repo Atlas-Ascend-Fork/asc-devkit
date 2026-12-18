@@ -37,24 +37,24 @@
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <class T, class pattern, bool isReuseSource = false>
     __aicore__ inline void ReduceMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t srcShape[], bool srcInnerPad)
     ```
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <class T, class pattern, bool isReuseSource = false>
     __aicore__ inline void ReduceMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t srcShape[], bool srcInnerPad)
     ```
 
 由于该接口的内部实现中涉及复杂的数学计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持开发者**通过sharedTmpBuffer入参传入**和**接口框架申请**两种方式。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
 通过sharedTmpBuffer传入的情况，开发者需要为tensor申请空间；接口框架申请的方式，开发者需要预留临时空间。临时空间大小BufferSize的获取方式如下：通过[GetReduceMaxMaxMinTmpSize](GetReduceMaxMaxMinTmpSize.md)中提供的接口获取需要预留空间范围的大小。
 
@@ -84,12 +84,12 @@
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
--   当srcInnerPad为True时，输入向量的内轴必须为32字节的整数倍。当原始向量的内轴长度n占据的字节长度不是32的整数倍时，需要开发者将其向上补齐到32的整数倍。开发者自行padding补齐后的内轴大小为inner = \(n \* sizeof\(T\) + 32 - 1\) / 32 \* 32 / sizeof\(T\)。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
+- 当srcInnerPad为True时，输入向量的内轴必须为32字节的整数倍。当原始向量的内轴长度n占据的字节长度不是32的整数倍时，需要开发者将其向上补齐到32的整数倍。开发者自行padding补齐后的内轴大小为inner = \(n \* sizeof\(T\) + 32 - 1\) / 32 \* 32 / sizeof\(T\)。
 
--   **不支持源操作数与目的操作数地址重叠。**
--   不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
--   支持的数据类型<a id="li1946486111510"></a>
+- **不支持源操作数与目的操作数地址重叠。**
+- 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
+- 支持的数据类型<a id="li1946486111510"></a>
 
     <!-- npu="950" id10 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：int8\_t、uint8\_t、int16\_t、uint16\_t、half、bfloat16\_t、int32\_t、uint32\_t、float、int64\_t、uint64\_t。
@@ -103,9 +103,9 @@
 
 ## 调用示例
 
--   内轴32Bytes对齐
+- 内轴32Bytes对齐
 
-    ```
+    ```cpp
     uint32_t shape[] = {2, 8};
     constexpr bool isReuse = true;
     // tmp为传入的临时缓存Tensor，shape为srcLocal输入的shape， true表示地址是否32B对齐
@@ -115,7 +115,7 @@
 
     结果示例如下：
 
-    ```
+    ```text
     输入输出的数据类型为float
     输入数据(src):
     [[ 0.0 4.0 2.0 0.0 -1.0 2.0 -1.0 7.0],
@@ -125,18 +125,18 @@
     输出数据(dst): [7.0 8.0]
     ```
 
--   内轴非32Bytes对齐
+- 内轴非32Bytes对齐
 
     数据类型为half，输入shape是\[2,5\]，输入pattern是AR。
 
-    ```
+    ```cpp
     uint32_t shape[2] = {2, 5};
     ReduceMax<T, AscendC::Pattern::Reduce::AR, false>(dstLocal, srcLocal, tmp, shape, true);
     ```
 
     结果示例如下：
 
-    ```
+    ```text
     原始输入输出的数据类型为half
     原始输入数据(src):
     [[ 0.0 4.0 2.0 0.0 -1.0],

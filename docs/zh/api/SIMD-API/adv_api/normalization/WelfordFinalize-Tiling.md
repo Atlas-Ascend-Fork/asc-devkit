@@ -10,12 +10,12 @@ Ascend C提供WelfordFinalize Tiling API，方便用户获取WelfordFinalize核�
 
 核函数（Kernel）侧WelfordFinalize接口的计算需要开发者预留/申请临时空间，**GetWelfordFinalizeMaxMinTmpSize**用于在host侧获取预留/申请的最大最小临时空间大小，开发者基于此范围选择合适的空间大小作为Tiling参数传递到核函数（Kernel）侧使用。
 
--   为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
--   在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
+- 为保证功能正确，预留/申请的临时空间大小不能小于最小临时空间大小；
+- 在最小临时空间-最大临时空间范围内，随着临时空间增大，核函数（Kernel）侧接口计算性能会有一定程度的优化提升。为了达到更好的性能，开发者可以根据实际的内存使用情况进行空间预留/申请。
 
 ## 函数原型
 
-```
+```cpp
 void GetWelfordFinalizeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -41,9 +41,9 @@ void GetWelfordFinalizeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const
 
 ## 调用示例
 
-1.  将WelfordFinalizeTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
+1. 将WelfordFinalizeTiling结构体参数增加至TilingData结构体，作为TilingData结构体的一个字段。
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(WelfordFinalizeCustomTilingData) // 注册一个tiling的类，以tiling的名字作为入参
         TILING_DATA_FIELD_DEF(uint32_t, isCounts);             // 添加tiling字段
         TILING_DATA_FIELD_DEF(uint32_t, rnLength);
@@ -59,9 +59,9 @@ void GetWelfordFinalizeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const
         WelfordFinalizeCustomTilingData) // 将WelfordFinalizeCustomTilingData结构体参数增加至TilingData结构体
     ```
 
-2.  Tiling实现函数中，首先调用**GetWelfordFinalizeMaxMinTmpSize**接口获取WelfordFinalize接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后根据输入shape、剩余的可供计算的空间大小等信息获取WelfordFinalize核函数（Kernel）侧接口所需tiling参数。
+2. Tiling实现函数中，首先调用**GetWelfordFinalizeMaxMinTmpSize**接口获取WelfordFinalize接口能完成计算所需最大/最小临时空间大小，根据该范围结合实际的内存使用情况设置合适的空间大小，然后根据输入shape、剩余的可供计算的空间大小等信息获取WelfordFinalize核函数（Kernel）侧接口所需tiling参数。
 
-    ```
+    ```cpp
     namespace optiling {
     static ge::graphStatus TilingFunc(gert::TilingContext* context)
     {
@@ -97,9 +97,9 @@ void GetWelfordFinalizeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const
     } // namespace optiling
     ```
 
-3.  对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的WelfordFinalize Tiling信息传入WelfordFinalize接口参与计算。完整的核函数（Kernel）侧样例请参考[WelfordFinalize](WelfordFinalize.md)。
+3. 对应的核函数（Kernel）侧通过在核函数（Kernel）中调用GET\_TILING\_DATA获取TilingData，继而将TilingData中的WelfordFinalize Tiling信息传入WelfordFinalize接口参与计算。完整的核函数（Kernel）侧样例请参考[WelfordFinalize](WelfordFinalize.md)。
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void welford_finalize_custom(
         GM_ADDR inputX_gm, GM_ADDR mean_gm, GM_ADDR var_gm, GM_ADDR outputMean_gm, GM_ADDR outputVariance_gm,
         GM_ADDR workspace, GM_ADDR tiling)

@@ -31,61 +31,61 @@ AntiQuantize与[AscendAntiQuant](AscendAntiQuant.md)的功能类似，本接口�
 
 本接口的伪量化策略包括PER\_TENSOR，PER\_CHANNEL，PER\_TOKEN，PER\_GROUP四种，伪量化系数scale、offset在PER\_TENSOR场景下为标量，其余场景下为矢量，计算公式如下：
 
--   PER\_TENSOR场景（按张量量化）：scale和offset的shape为\[1\]。
+- PER\_TENSOR场景（按张量量化）：scale和offset的shape为\[1\]。
 
     ![](../../../figures/formulaimage_0000002268883076.png)
 
--   PER\_CHANNEL场景（按通道量化）：srcTensor的shape为\[m, n\]，每个channel维度对应一个量化参数，scale和offset的shape为\[1, n\]。
+- PER\_CHANNEL场景（按通道量化）：srcTensor的shape为\[m, n\]，每个channel维度对应一个量化参数，scale和offset的shape为\[1, n\]。
 
     ![](../../../figures/formulaimage_0000002295275093.png)
 
--   PER\_TOKEN场景（按token量化）：srcTensor的每组token（token为n方向，共有m组token）中的元素共享一个量化参数，srcTensor的shape为\[m, n\]时，scale和offset的shape为\[m, 1\]。
+- PER\_TOKEN场景（按token量化）：srcTensor的每组token（token为n方向，共有m组token）中的元素共享一个量化参数，srcTensor的shape为\[m, n\]时，scale和offset的shape为\[m, 1\]。
 
     ![](../../../figures/formulaimage_0000002295277697.png)
 
--   PER\_GROUP场景（按组量化）：定义group的计算方向为k方向，srcTensor在k方向上每groupSize个元素共享一组scale和offset。srcTensor的shape为\[m, n\]时，如果kDim=0，表示k是m方向，scale和offset的shape为\[\(m + groupSize - 1\) / groupSize, n\]；如果kDim=1，表示k是n方向，scale和offset的shape为\[m，\(n + groupSize - 1\) / groupSize\]。
+- PER\_GROUP场景（按组量化）：定义group的计算方向为k方向，srcTensor在k方向上每groupSize个元素共享一组scale和offset。srcTensor的shape为\[m, n\]时，如果kDim=0，表示k是m方向，scale和offset的shape为\[\(m + groupSize - 1\) / groupSize, n\]；如果kDim=1，表示k是n方向，scale和offset的shape为\[m，\(n + groupSize - 1\) / groupSize\]。
 
     根据输入数据类型的不同，PER\_GROUP分为两种场景：fp4x2\_e2m1\_t/fp4x2\_e1m2\_t场景（后续内容中简称为float4场景）和int8\_t/hifloat8\_t/fp8\_e5m2\_t/fp8\_e4m3fn\_t场景（后续内容中简称为b8场景）。
 
-    -   fp4x2\_e2m1\_t/fp4x2\_e1m2\_t场景（float4场景）
-        -   k为m方向，即公式中i轴为group的计算方向（kDim=0）：
+  - fp4x2\_e2m1\_t/fp4x2\_e1m2\_t场景（float4场景）
+    - k为m方向，即公式中i轴为group的计算方向（kDim=0）：
 
-            ![](../../../figures/formulaimage_0000002260652804.png)
+        ![](../../../figures/formulaimage_0000002260652804.png)
 
-        -   k为n方向，即公式中j轴为group的计算方向（kDim=1）：
+    - k为n方向，即公式中j轴为group的计算方向（kDim=1）：
 
-            ![](../../../figures/formulaimage_0000002260755858.png)
+        ![](../../../figures/formulaimage_0000002260755858.png)
 
-    -   int8\_t/hifloat8\_t/fp8\_e5m2\_t/fp8\_e4m3fn\_t场景（b8场景）
-        -   k为m方向，即公式中i轴为group的计算方向（kDim=0）：
+  - int8\_t/hifloat8\_t/fp8\_e5m2\_t/fp8\_e4m3fn\_t场景（b8场景）
+    - k为m方向，即公式中i轴为group的计算方向（kDim=0）：
 
-            ![](../../../figures/formulaimage_0000002295285957.png)
+        ![](../../../figures/formulaimage_0000002295285957.png)
 
-        -   k为n方向，即公式中j轴为group的计算方向（kDim=1）：
+    - k为n方向，即公式中j轴为group的计算方向（kDim=1）：
 
-            ![](../../../figures/formulaimage_0000002260755850.png)
+        ![](../../../figures/formulaimage_0000002260755850.png)
 
 ## 函数原型
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <const AntiQuantizeConfig& config, typename DstT, typename SrcT, typename ScaleT, typename OffsetT>
     __aicore__ inline void AntiQuantize(const LocalTensor<DstT>& dstTensor, const LocalTensor<SrcT>& srcTensor, const ScaleT& scale, const OffsetT& offset, const LocalTensor<uint8_t>& sharedTmpBuffer, const AntiQuantizeParams& params)
     ```
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <const AntiQuantizeConfig& config, typename DstT, typename SrcT, typename ScaleT, typename OffsetT>
     __aicore__ inline void AntiQuantize(const LocalTensor<DstT>& dstTensor, const LocalTensor<SrcT>& srcTensor, const ScaleT& scale, const OffsetT& offset, const AntiQuantizeParams& params)
     ```
 
 由于该接口的内部实现中涉及复杂的数学计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式。
 
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
 接口框架申请的方式，开发者需要预留临时空间；通过sharedTmpBuffer传入的情况，开发者需要为sharedTmpBuffer申请空间。临时空间大小BufferSize的获取方式如下：通过[GetAntiQuantizeMaxMinTmpSize](GetAntiQuantizeMaxMinTmpSize.md)中提供的接口获取需要预留空间的范围大小。
 
@@ -101,7 +101,7 @@ AntiQuantize与[AscendAntiQuant](AscendAntiQuant.md)的功能类似，本接口�
 | ScaleT | scale的数据类型。接口内根据入参scale自动推导数据类型，开发者无需配置该参数。ScaleT可以为标量数据类型或LocalTensor类型。<br><br>注意：<br>对于PER_TENSOR场景，scale为标量，ScaleT只能为标量数据类型。<br>对于PER_CHANNEL、PER_TOKEN、PER_GROUP场景，scale为矢量，ScaleT只能为LocalTensor类型。 |
 | OffsetT | offset的数据类型。接口内根据入参offset自动推导数据类型，开发者无需配置该参数。OffsetT可以为标量数据类型或LocalTensor类型。<br><br>注意：<br>对于PER_TENSOR量化策略，offset为标量，OffsetT只能为标量数据类型。<br>对于PER_CHANNEL、PER_TOKEN、PER_GROUP量化策略，offset为矢量，OffsetT只能为LocalTensor类型。 |
 
-```
+```cpp
 struct AntiQuantizeConfig {
     AntiQuantizePolicy policy;
     bool hasOffset;
@@ -121,7 +121,7 @@ enum class AntiQuantizePolicy : int32_t { PER_TENSOR, PER_CHANNEL, PER_TOKEN, PE
 | sharedTmpBuffer | 输入 | 临时缓存。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br><br>临时空间大小BufferSize的获取方式请参考[GetAntiQuantizeMaxMinTmpSize](GetAntiQuantizeMaxMinTmpSize.md)。 |
 | params | 输入 | 量化接口的参数，AntiQuantizeParams类型，具体定义如下方代码所示，其中参数的含义如下。<br>m：m方向元素个数。<br>n：n方向元素个数。n值对应的数据大小需满足32字节对齐的要求，即shape最后一维为n的输入或输出均需要满足该维度上32字节对齐的要求。<br>groupSize：PER_GROUP场景有效，表示groupSize行/列数据共用一个scale/offset。groupSize的取值必须大于0且是32的整倍数。 |
 
-```
+```cpp
 struct AntiQuantizeParams {
     uint32_t m;
     uint32_t n;
@@ -172,17 +172,17 @@ struct AntiQuantizeParams {
 
 ## 约束说明
 
--   **不支持源操作数与目的操作数地址重叠。**
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
--   输入输出操作数参与计算的数据长度要求32字节对齐。
--   连续计算方向（即n方向）的数据量要求32字节对齐。
--   PER\_GROUP量化的float4场景不支持offset，该场景下模板参数config中的hasOffset参数必须配置为false。
+- **不支持源操作数与目的操作数地址重叠。**
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 输入输出操作数参与计算的数据长度要求32字节对齐。
+- 连续计算方向（即n方向）的数据量要求32字节对齐。
+- PER\_GROUP量化的float4场景不支持offset，该场景下模板参数config中的hasOffset参数必须配置为false。
 
 ## 调用示例
 
--   PER\_CHANNEL、PER\_TOKEN、PER\_GROUP模式
+- PER\_CHANNEL、PER\_TOKEN、PER\_GROUP模式
 
-    ```
+    ```cpp
     constexpr static AntiQuantizePolicy tokenPolicy = AntiQuantizePolicy::PER_TOKEN;
     constexpr static AntiQuantizePolicy channelPolicy = AntiQuantizePolicy::PER_CHANNEL;
     constexpr static AntiQuantizePolicy groupPolicy = AntiQuantizePolicy::PER_GROUP;
@@ -197,9 +197,9 @@ struct AntiQuantizeParams {
     AntiQuantize<config>(dstLocal, srcLocal, scale, offset, params);
     ```
 
--   PER\_TENSOR模式
+- PER\_TENSOR模式
 
-    ```
+    ```cpp
     constexpr static AntiQuantizePolicy tensorPolicy = AntiQuantizePolicy::PER_TENSOR;
     // 启用offset
     constexpr static AntiQuantizeConfig config = {tensorPolicy, true, -1};
@@ -214,7 +214,7 @@ struct AntiQuantizeParams {
 
 结果示例如下：
 
-```
+```text
 输入数据（srcLocal）:
 [-4, 2, -2, -3, -1, -4, 1, 3, 4, 1, -2, 0, ... 1]
 输入数据（scale矢量）:

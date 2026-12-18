@@ -1,5 +1,5 @@
 # ReduceXorSum接口
 
--   **[ReduceXorSum](ReduceXorSum.md)**
+- **[ReduceXorSum](ReduceXorSum.md)**
 
--   **[GetReduceXorSumMaxMinTmpSize](GetReduceXorSumMaxMinTmpSize.md)**
+- **[GetReduceXorSumMaxMinTmpSize](GetReduceXorSumMaxMinTmpSize.md)**

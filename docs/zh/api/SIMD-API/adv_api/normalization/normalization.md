@@ -1,41 +1,41 @@
 # 归一化操作
 
--   **[LayerNorm](LayerNorm.md)**
+- **[LayerNorm](LayerNorm.md)**
 
--   **[LayerNorm Tiling](LayerNorm-Tiling.md)**
+- **[LayerNorm Tiling](LayerNorm-Tiling.md)**
 
--   **[LayerNormGrad](LayerNormGrad.md)**
+- **[LayerNormGrad](LayerNormGrad.md)**
 
--   **[LayerNormGrad Tiling](LayerNormGrad-Tiling.md)**
+- **[LayerNormGrad Tiling](LayerNormGrad-Tiling.md)**
 
--   **[LayerNormGradBeta](LayerNormGradBeta.md)**
+- **[LayerNormGradBeta](LayerNormGradBeta.md)**
 
--   **[LayerNormGradBeta Tiling](LayerNormGradBeta-Tiling.md)**
+- **[LayerNormGradBeta Tiling](LayerNormGradBeta-Tiling.md)**
 
--   **[RmsNorm](RmsNorm.md)**
+- **[RmsNorm](RmsNorm.md)**
 
--   **[RmsNorm Tiling](RmsNorm-Tiling.md)**
+- **[RmsNorm Tiling](RmsNorm-Tiling.md)**
 
--   **[BatchNorm](BatchNorm.md)**
+- **[BatchNorm](BatchNorm.md)**
 
--   **[BatchNorm Tiling](BatchNorm-Tiling.md)**
+- **[BatchNorm Tiling](BatchNorm-Tiling.md)**
 
--   **[DeepNorm](DeepNorm.md)**
+- **[DeepNorm](DeepNorm.md)**
 
--   **[DeepNorm Tiling](DeepNorm-Tiling.md)**
+- **[DeepNorm Tiling](DeepNorm-Tiling.md)**
 
--   **[Normalize](Normalize.md)**
+- **[Normalize](Normalize.md)**
 
--   **[Normalize Tiling](Normalize-Tiling.md)**
+- **[Normalize Tiling](Normalize-Tiling.md)**
 
--   **[WelfordUpdate](WelfordUpdate.md)**
+- **[WelfordUpdate](WelfordUpdate.md)**
 
--   **[WelfordUpdate Tiling](WelfordUpdate-Tiling.md)**
+- **[WelfordUpdate Tiling](WelfordUpdate-Tiling.md)**
 
--   **[WelfordFinalize](WelfordFinalize.md)**
+- **[WelfordFinalize](WelfordFinalize.md)**
 
--   **[WelfordFinalize Tiling](WelfordFinalize-Tiling.md)**
+- **[WelfordFinalize Tiling](WelfordFinalize-Tiling.md)**
 
--   **[GroupNorm](GroupNorm.md)**
+- **[GroupNorm](GroupNorm.md)**
 
--   **[GroupNorm Tiling](GroupNorm-Tiling.md)**
+- **[GroupNorm Tiling](GroupNorm-Tiling.md)**

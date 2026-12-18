@@ -27,30 +27,30 @@
 
 BatchNorm是对于每一层的输入做规范化处理，使得每一层的分布尽可能地相同，从而加速训练过程和提高模型的泛化能力（有效减少梯度消失和梯度爆炸问题）。基本思想是对于每个batch中的样本，对其输入的每个特征在batch的维度上进行归一化。具体来说，对于输入特征x，BatchNorm的计算过程可以表示为：
 
-1.  对输入特征x，在batch维度上计算均值μ和方差σ：
+1. 对输入特征x，在batch维度上计算均值μ和方差σ：
 
     ![](../../../figures/formulaimage_0000001819896105.png)
 
-2.  对于每个特征i，对输入特征x进行归一化：
+2. 对于每个特征i，对输入特征x进行归一化：
 
     ![](../../../figures/formulaimage_0000001819898557.png)
 
-3.  对归一化后的特征进行缩放和平移：
+3. 对归一化后的特征进行缩放和平移：
 
     ![](../../../figures/formulaimage_0000001773144218.png)
 
 ## 函数原型
 
--   接口框架申请临时空间
+- 接口框架申请临时空间
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void BatchNorm(const LocalTensor<T>& output, const LocalTensor<T>& outputMean, const LocalTensor<T>& outputVariance, const LocalTensor<T>& inputX, const LocalTensor<T>& gamm, const LocalTensor<T>& beta, const T epsilon, BatchNormTiling& tiling)
     ```
 
--   通过sharedTmpBuffer入参传入临时空间
+- 通过sharedTmpBuffer入参传入临时空间
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void BatchNorm(const LocalTensor<T>& output, const LocalTensor<T>& outputMean, const LocalTensor<T>& outputVariance, const LocalTensor<T>& inputX, const LocalTensor<T>& gamm, const LocalTensor<T>& beta, const LocalTensor<uint8_t>& sharedTmpBuffer, const T epsilon, BatchNormTiling& tiling)
     ```
@@ -85,19 +85,19 @@ BatchNorm是对于每一层的输入做规范化处理，使得每一层的分�
 
 ## 约束说明
 
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
--   当前仅支持ND格式的输入，不支持其他格式。
--   输入数据的S\*H必须满足32B对齐的要求。
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- 当前仅支持ND格式的输入，不支持其他格式。
+- 输入数据的S\*H必须满足32B对齐的要求。
 
 <!-- npu="950" id7 -->
--   针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
-    -   配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
-    -   配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
+- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+  - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
+  - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
 <!-- end id7 -->
 
 ## 调用示例
 
-```
+```cpp
 // outputLocal：存放BatchNorm计算结果的Tensor
 // meanLocal：存放计算结果均值的Tensor
 // varianceLocal：存放计算结果方差的Tensor
@@ -113,7 +113,7 @@ AscendC::BatchNorm<dataType, isReuseSource, isBasicBlock>(
 
 示例结果如下：
 
-```
+```text
 输入数据(inputXLocal, shape:[8, 4, 2]):
 [  0  1  2  3  4  5  6  7
    8  9 10 11 12 13 14 15

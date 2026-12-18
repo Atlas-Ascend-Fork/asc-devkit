@@ -1,5 +1,5 @@
 # ReduceMin接口
 
--   **[ReduceMin](ReduceMin.md)**
+- **[ReduceMin](ReduceMin.md)**
 
--   **[GetReduceMinMaxMinTmpSize](GetReduceMinMaxMinTmpSize.md)**
+- **[GetReduceMinMaxMinTmpSize](GetReduceMinMaxMinTmpSize.md)**

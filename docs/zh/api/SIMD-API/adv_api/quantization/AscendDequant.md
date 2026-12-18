@@ -33,17 +33,17 @@
 
 按元素做反量化计算，比如将int32\_t数据类型反量化为half/float等数据类型。**本接口最多支持输入为二维数据，不支持更高维度的输入。**
 
--   假设输入srcTensor的shape为**（m, n）**，每行数据（即n个输入数据）所占字节数要求**32字节对齐**，每行中进行反量化的元素个数为**calCount**；
--   反量化系数deqScale可以为标量或者向量，为向量的情况下，calCount <= deqScale的元素个数，只有前CalCount个反量化系数生效；
--   输出dstTensor的shape为**（m, n\_dst）**， n \* sizeof\(dstT\)不满足32字节对齐时，需要**向上补齐为32字节**，n\_dst为向上补齐后的列数。
+- 假设输入srcTensor的shape为**（m, n）**，每行数据（即n个输入数据）所占字节数要求**32字节对齐**，每行中进行反量化的元素个数为**calCount**；
+- 反量化系数deqScale可以为标量或者向量，为向量的情况下，calCount <= deqScale的元素个数，只有前CalCount个反量化系数生效；
+- 输出dstTensor的shape为**（m, n\_dst）**， n \* sizeof\(dstT\)不满足32字节对齐时，需要**向上补齐为32字节**，n\_dst为向上补齐后的列数。
 
 下面通过两个具体的示例来解释参数的配置和计算逻辑（下文中DequantParams类型为存储shape信息的结构体\{m, n, calCount\}）：
 
--   如下图示例中，srcTensor的数据类型为int32\_t，m = 4，n = 8，calCount = 4，表明srcTensor中每行进行反量化的元素个数为4，deqScale中的前4个数生效，后12个数不参与反量化计算；dstTensor的数据类型为bfloat16\_t，m = 4，n\_dst = 16 \(16 \* sizeof\(bfloat16\_t\) % 32 = 0\)。计算逻辑是srcTensor的每n个数为一行，对于每行中的前calCount个元素，该行srcTensor的第i个元素与deqScale的第i个元素进行相乘写入dstTensor对应行的第i个元素，dstTensor对应行的第calCount + 1个元素\~第n\_dst个元素均为不确定的值。
+- 如下图示例中，srcTensor的数据类型为int32\_t，m = 4，n = 8，calCount = 4，表明srcTensor中每行进行反量化的元素个数为4，deqScale中的前4个数生效，后12个数不参与反量化计算；dstTensor的数据类型为bfloat16\_t，m = 4，n\_dst = 16 \(16 \* sizeof\(bfloat16\_t\) % 32 = 0\)。计算逻辑是srcTensor的每n个数为一行，对于每行中的前calCount个元素，该行srcTensor的第i个元素与deqScale的第i个元素进行相乘写入dstTensor对应行的第i个元素，dstTensor对应行的第calCount + 1个元素\~第n\_dst个元素均为不确定的值。
 
     ![](../../../figures/image_0000002155016964.png)
 
--   如下示例中，srcTensor的数据类型为int32\_t，m = 4，n = 8， calCount = 4，表明srcTensor中每行进行反量化的元素个数为4；dstTensor的数据类型为float，m = 4，n\_dst = 8 \(8 \* sizeof\(float\) % 32 = 0\)。对于srcTensor每行中的前4个元素都和标量deqScale相乘并写入dstTensor中每行的对应位置。
+- 如下示例中，srcTensor的数据类型为int32\_t，m = 4，n = 8， calCount = 4，表明srcTensor中每行进行反量化的元素个数为4；dstTensor的数据类型为float，m = 4，n\_dst = 8 \(8 \* sizeof\(float\) % 32 = 0\)。对于srcTensor每行中的前4个元素都和标量deqScale相乘并写入dstTensor中每行的对应位置。
 
     ![](../../../figures/image_0000001819864122.png)
 
@@ -51,9 +51,9 @@
 
 针对DequantParams \{m, n, calCount\}，若同时满足以下3个条件：
 
-1.  m = 1
-2.  calCount为32 / sizeof\(dstT\)的倍数
-3.  n % calCount = 0
+1. m = 1
+2. calCount为32 / sizeof\(dstT\)的倍数
+3. n % calCount = 0
 
 此时 \{1, n, calCount\}会被视作**\{n / calCount, calCount, calCount\}** 进行反量化的计算。
 
@@ -63,18 +63,18 @@
 
 ![](../../../figures/image_0000001866976705.png)
 
--   PER\_TOKEN反量化：srcTensor的每组token（token为n方向，共有m组token）中的元素共享一组deqscale参数，srcTensor为\[m, n\]时，deqscale为\[m, 1\]。
+- PER\_TOKEN反量化：srcTensor的每组token（token为n方向，共有m组token）中的元素共享一组deqscale参数，srcTensor为\[m, n\]时，deqscale为\[m, 1\]。
 
     ![](../../../figures/formulaimage_0000002105578933.png)
 
--   PER\_GROUP反量化：这里定义group的计算方向为k方向，srcTensor在k方向上每groupSize个元素共享一组deqscale参数。srcTensor为\[m, n\]时，如果kDim=0，表示k是m方向，deqscale为\[\(m + groupSize - 1\) / groupSize, n\]；如果kDim=1，表示k是n方向，deqscale的shape为\[m，\(n + groupSize - 1\) / groupSize\]。
-    -   kDim=0：
+- PER\_GROUP反量化：这里定义group的计算方向为k方向，srcTensor在k方向上每groupSize个元素共享一组deqscale参数。srcTensor为\[m, n\]时，如果kDim=0，表示k是m方向，deqscale为\[\(m + groupSize - 1\) / groupSize, n\]；如果kDim=1，表示k是n方向，deqscale的shape为\[m，\(n + groupSize - 1\) / groupSize\]。
+  - kDim=0：
 
-        ![](../../../figures/formulaimage_0000002069815092.png)
+      ![](../../../figures/formulaimage_0000002069815092.png)
 
-    -   kDim=1：
+  - kDim=1：
 
-        ![](../../../figures/formulaimage_0000002105655005.png)
+      ![](../../../figures/formulaimage_0000002105655005.png)
 
 ## 实现原理
 
@@ -85,9 +85,9 @@
 
 计算过程分为如下几步，均在Vector上进行：
 
-1.  精度转换：将srcTensor和deqScale都转换成FP32精度的tensor，分别得到srcFP32和deqScaleFP32；
-2.  Mul计算：srcFP32一共有m行，每行长度为n；通过m次循环，将srcFP32的每行与deqScaleFP32相乘，通过mask控制仅对前dequantParams.calcount个数进行mul计算，图中index的取值范围为 \[0, m\)，对应srcFP32的每一行；计算所得结果为mulRes，shape为\[m, n\]；
-3.  结果数据精度转换：mulRes从FP32转换成dstT类型的tensor，所得结果为dstTensor，shape为\[m, n\]。
+1. 精度转换：将srcTensor和deqScale都转换成FP32精度的tensor，分别得到srcFP32和deqScaleFP32；
+2. Mul计算：srcFP32一共有m行，每行长度为n；通过m次循环，将srcFP32的每行与deqScaleFP32相乘，通过mask控制仅对前dequantParams.calcount个数进行mul计算，图中index的取值范围为 \[0, m\)，对应srcFP32的每一行；计算所得结果为mulRes，shape为\[m, n\]；
+3. 结果数据精度转换：mulRes从FP32转换成dstT类型的tensor，所得结果为dstTensor，shape为\[m, n\]。
 
 PER\_TOKEN/PER\_GROUP场景下，输入srcTensor数据类型是int32\_t/float，此时内部算法框图如下所示。
 
@@ -96,89 +96,89 @@ PER\_TOKEN/PER\_GROUP场景下，输入srcTensor数据类型是int32\_t/float，
 
 PER\_TOKEN/PER\_GROUP场景的计算逻辑如下：
 
-1.  读取数据：连续读取输入srcTensor；根据不同的场景，对输入deqscale，采用不同的读取方式；例如，PER\_TOKEN场景做Broadcast处理，PER\_GROUP场景做Gather处理；
-2.  精度转换：根据不同输入的数据类型组合，对srcTensor/deqscale进行相应的数据类型转换；
-3.  计算：对类型转换后的srcTensor和deqscale数据做乘法；
-4.  精度转换：将上述计算得到的结果转换成dstT类型，得到最终输出。
+1. 读取数据：连续读取输入srcTensor；根据不同的场景，对输入deqscale，采用不同的读取方式；例如，PER\_TOKEN场景做Broadcast处理，PER\_GROUP场景做Gather处理；
+2. 精度转换：根据不同输入的数据类型组合，对srcTensor/deqscale进行相应的数据类型转换；
+3. 计算：对类型转换后的srcTensor和deqscale数据做乘法；
+4. 精度转换：将上述计算得到的结果转换成dstT类型，得到最终输出。
 
 ## 函数原型
 
--   反量化参数deqScale为矢量
-    -   通过sharedTmpBuffer入参传入临时空间
+- 反量化参数deqScale为矢量
+  - 通过sharedTmpBuffer入参传入临时空间
 
-        ```
-        template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
-        __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const LocalTensor<scaleT>& deqScale, const LocalTensor<uint8_t>& sharedTmpBuffer, DequantParams params)
-        ```
+      ```cpp
+      template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
+      __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const LocalTensor<scaleT>& deqScale, const LocalTensor<uint8_t>& sharedTmpBuffer, DequantParams params)
+      ```
 
-    -   接口框架申请临时空间
+  - 接口框架申请临时空间
 
-        ```
-        template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
-        __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const LocalTensor<scaleT>& deqScale, DequantParams params)
-        ```
+      ```cpp
+      template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
+      __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const LocalTensor<scaleT>& deqScale, DequantParams params)
+      ```
 
-    -   PER\_TOKEN/PER\_GROUP量化
+  - PER\_TOKEN/PER\_GROUP量化
 
-        <!-- npu="950" id21 -->
-        仅支持Ascend 950PR&950DT系列产品。
-        <!-- end id21 -->
+      <!-- npu="950" id21 -->
+      仅支持Ascend 950PR&950DT系列产品。
+      <!-- end id21 -->
 
-        -   通过sharedTmpBuffer入参传入临时空间
+    - 通过sharedTmpBuffer入参传入临时空间
 
-            ```
-            template <typename dstT, typename srcT, typename scaleT, const AscendDeQuantConfig& config, const AscendDeQuantPolicy& policy>
-            __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<srcT>& srcTensor, const LocalTensor<scaleT>& scaleTensor, const LocalTensor<scaleT>& offsetTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const AscendDeQuantParam& para)
-            ```
-
-        -   接口框架申请临时空间
-
-            ```
-            template <typename dstT, typename srcT, typename scaleT, const AscendDeQuantConfig& config, const AscendDeQuantPolicy& policy>
-            __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<srcT>& srcTensor, const LocalTensor<scaleT>& scaleTensor, const LocalTensor<scaleT>& offsetTensor, const AscendDeQuantParam& para)
-            ```
-
--   反量化参数deqScale为标量
-    -   通过sharedTmpBuffer入参传入临时空间
-
-        ```
-        template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
-        __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const scaleT deqScale, const LocalTensor<uint8_t>& sharedTmpBuffer, DequantParams params)
+        ```cpp
+        template <typename dstT, typename srcT, typename scaleT, const AscendDeQuantConfig& config, const AscendDeQuantPolicy& policy>
+        __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<srcT>& srcTensor, const LocalTensor<scaleT>& scaleTensor, const LocalTensor<scaleT>& offsetTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const AscendDeQuantParam& para)
         ```
 
-    -   接口框架申请临时空间
+    - 接口框架申请临时空间
 
+        ```cpp
+        template <typename dstT, typename srcT, typename scaleT, const AscendDeQuantConfig& config, const AscendDeQuantPolicy& policy>
+        __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<srcT>& srcTensor, const LocalTensor<scaleT>& scaleTensor, const LocalTensor<scaleT>& offsetTensor, const AscendDeQuantParam& para)
         ```
-        template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
-        __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const scaleT deqScale, DequantParams params)
-        ```
+
+- 反量化参数deqScale为标量
+  - 通过sharedTmpBuffer入参传入临时空间
+
+      ```cpp
+      template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
+      __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const scaleT deqScale, const LocalTensor<uint8_t>& sharedTmpBuffer, DequantParams params)
+      ```
+
+  - 接口框架申请临时空间
+
+      ```cpp
+      template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
+      __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const scaleT deqScale, DequantParams params)
+      ```
 
 由于该接口的内部实现中涉及复杂的数学计算，需要额外的临时空间来存储计算过程中的中间变量。临时空间支持**接口框架申请**和开发者**通过sharedTmpBuffer入参传入**两种方式。
 
--   接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
+- 接口框架申请临时空间，开发者无需申请，但是需要预留临时空间的大小。
 
--   通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
+- 通过sharedTmpBuffer入参传入，使用该tensor作为临时空间进行处理，接口框架不再申请。该方式开发者可以自行管理sharedTmpBuffer内存空间，并在接口调用完成后，复用该部分内存，内存不会反复申请释放，灵活性较高，内存利用率也较高。
 
 接口框架申请的方式，开发者需要预留临时空间；通过sharedTmpBuffer传入的情况，开发者需要为sharedTmpBuffer申请空间。临时空间大小BufferSize的获取方式如下：通过[GetAscendDequantMaxMinTmpSize](GetAscendDequantMaxMinTmpSize.md)中提供的GetAscendDequantMaxMinTmpSize接口获取需要预留空间的范围大小。
 
 以下接口不推荐使用，新开发内容不要使用如下接口：
 
-```
+```cpp
 template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
 __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const LocalTensor<scaleT>& deqScale, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
 ```
 
-```
+```cpp
 template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
 __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const LocalTensor<scaleT>& deqScale, const LocalTensor<uint8_t>& sharedTmpBuffer)
 ```
 
-```
+```cpp
 template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
 __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const LocalTensor<scaleT>& deqScale, const uint32_t calCount)
 ```
 
-```
+```cpp
 template <typename dstT, typename scaleT, DeQuantMode mode = DeQuantMode::DEQUANT_WITH_SINGLE_ROW>
 __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const LocalTensor<int32_t>& srcTensor, const LocalTensor<scaleT>& deqScale)
 ```
@@ -201,7 +201,7 @@ __aicore__ inline void AscendDequant(const LocalTensor<dstT>& dstTensor, const L
 | config | 量化接口配置参数，AscendDeQuantConfig类型，定义如下方代码所示，其中参数的含义如下。<br>hasOffset：量化参数offset是否参与计算。True：表示offset参数参与计算。False：表示offset参数不参与计算。<br>kDim：group的计算方向，即k方向。仅在PER_GROUP场景有效，支持的取值如下。0：k轴是第0轴，即m方向为group的计算方向；1：k轴是第1轴，即n方向为group的计算方向。 |
 | policy | 量化策略配置参数，AscendDeQuantPolicy枚举类型，可取值如下：<br>PER_TOKEN：配置为PER_TOKEN模式。<br>PER_GROUP：配置为PER_GROUP模式。<br>PER_CHANNEL_PER_GROUP：预留参数，暂不支持。<br>PER_TOKEN_PER_GROUP：预留参数，暂不支持。 |
 
-```
+```cpp
 struct AscendDeQuantConfig {
     bool hasOffset;
     int32_t kDim = 1;
@@ -218,7 +218,7 @@ struct AscendDeQuantConfig {
 | sharedTmpBuffer | 输入 | 临时缓存。类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。支持的数据类型为：uint8_t。<br><br>临时空间大小BufferSize的获取方式请参考[GetAscendDequantMaxMinTmpSize](GetAscendDequantMaxMinTmpSize.md)。 |
 | params | 输入 | srcTensor的shape信息。DequantParams类型，定义如下方代码所示，其中参数的含义如下。<br>m：srcTensor的行数。<br>n：srcTensor的列数。<br>calCount：针对srcTensor每一行，前calCount个数为有效数据，与deqScale的前calCount个数或者deqScale标量进行乘法计算。<br><br>请注意：<br>DequantParams.n * sizeof(T)必须是32字节的整数倍，T为srcTensor中元素的数据类型。<br>因为是每n个数中的前calCount个数进行乘法运算，因此DequantParams.n和calCount需要满足以下关系：1 <= DequantParams.calCount <= DequantParams.n。<br>deqScale为矢量时，DequantParams.calCount <= deqScale的元素个数。 |
 
-```
+```cpp
 struct DequantParams {
     uint32_t m;
     uint32_t n;
@@ -237,7 +237,7 @@ struct DequantParams {
 | offsetTensor | 输入 | 量化参数offset。支持的数据类型和scaleTensor保持一致。预留参数，当前暂不支持。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。 |
 | para | 输入 | 反量化接口的参数，定义如下方代码所示，其中参数的含义如下。<br>m：m方向元素个数。<br>n：n方向元素个数。n值对应的数据大小需满足32B对齐的要求，即shape最后一维为n的输入输出均需要满足该维度上32B对齐的要求。<br>calCount：参与计算的元素个数。calCount必须是n的整数倍。<br>groupSize ：PER_GROUP场景有效，表示groupSize行/列数据共用一个scale/offset。groupSize的取值必须大于0且是32的整数倍。 |
 
-```
+```cpp
 struct AscendDeQuantParam {
     uint32_t m;
     uint32_t n;
@@ -286,82 +286,82 @@ struct AscendDeQuantParam {
 
 ## 约束说明
 
--   **不支持源操作数与目的操作数地址重叠。**
--   操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
--   PER\_TOKEN/PER\_GROUP量化场景支持情况如下：
+- **不支持源操作数与目的操作数地址重叠。**
+- 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
+- PER\_TOKEN/PER\_GROUP量化场景支持情况如下：
 
-    <!-- npu="950" id22 -->
-    - Ascend 950PR&950DT系列产品：支持。
-    <!-- end id22 -->
+  <!-- npu="950" id22 -->
+  - Ascend 950PR&950DT系列产品：支持。
+  <!-- end id22 -->
 
-    <!-- npu="A3" id23 -->
-    - Atlas A3系列产品：不支持。
-    <!-- end id23 -->
+  <!-- npu="A3" id23 -->
+  - Atlas A3系列产品：不支持。
+  <!-- end id23 -->
 
-    <!-- npu="910b" id24 -->
-    - Atlas A2系列产品：不支持。
-    <!-- end id24 -->
+  <!-- npu="910b" id24 -->
+  - Atlas A2系列产品：不支持。
+  <!-- end id24 -->
 
-    <!-- npu="310p" id25 -->
-    - Atlas推理系列产品AI Core：不支持。
-    <!-- end id25 -->
+  <!-- npu="310p" id25 -->
+  - Atlas推理系列产品AI Core：不支持。
+  <!-- end id25 -->
 
--   PER\_TOKEN/PER\_GROUP场景，连续计算方向（即n方向）的数据量要求32B对齐。
--   非PER\_TOKEN/PER\_GROUP场景dstTensor支持的数据类型<a id="li17926145114504"></a>
+- PER\_TOKEN/PER\_GROUP场景，连续计算方向（即n方向）的数据量要求32B对齐。
+- 非PER\_TOKEN/PER\_GROUP场景dstTensor支持的数据类型<a id="li17926145114504"></a>
 
-    <!-- npu="950" id13 -->
-    - Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16\_t、float。
-    <!-- end id13 -->
+  <!-- npu="950" id13 -->
+  - Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16\_t、float。
+  <!-- end id13 -->
 
-    <!-- npu="A3" id14 -->
-    - Atlas A3系列产品，支持的数据类型为：half、bfloat16\_t、float。
-    <!-- end id14 -->
+  <!-- npu="A3" id14 -->
+  - Atlas A3系列产品，支持的数据类型为：half、bfloat16\_t、float。
+  <!-- end id14 -->
 
-    <!-- npu="910b" id15 -->
-    - Atlas A2系列产品，支持的数据类型为：half、bfloat16\_t、float。
-    <!-- end id15 -->
+  <!-- npu="910b" id15 -->
+  - Atlas A2系列产品，支持的数据类型为：half、bfloat16\_t、float。
+  <!-- end id15 -->
 
-    <!-- npu="310p" id16 -->
-    - Atlas推理系列产品AI Core，支持的数据类型为：half、float。
-    <!-- end id16 -->
+  <!-- npu="310p" id16 -->
+  - Atlas推理系列产品AI Core，支持的数据类型为：half、float。
+  <!-- end id16 -->
 
-    <!-- npu="x90" id3 -->
-    - KirinX90处理器系列产品，支持的数据类型为：half、float。
-    <!-- end id3 -->
+  <!-- npu="x90" id3 -->
+  - KirinX90处理器系列产品，支持的数据类型为：half、float。
+  <!-- end id3 -->
 
-    <!-- npu="9030" id4 -->
-    - Kirin9030处理器系列产品，支持的数据类型为：half、float。
-    <!-- end id4 -->
+  <!-- npu="9030" id4 -->
+  - Kirin9030处理器系列产品，支持的数据类型为：half、float。
+  <!-- end id4 -->
 
--   非PER\_TOKEN/PER\_GROUP场景deqScale支持的数据类型<a id="li189021550175211"></a>
+- 非PER\_TOKEN/PER\_GROUP场景deqScale支持的数据类型<a id="li189021550175211"></a>
 
-    <!-- npu="950" id17 -->
-    - Ascend 950PR&950DT系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
-    <!-- end id17 -->
+  <!-- npu="950" id17 -->
+  - Ascend 950PR&950DT系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
+  <!-- end id17 -->
 
-    <!-- npu="A3" id18 -->
-    - Atlas A3系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
-    <!-- end id18 -->
+  <!-- npu="A3" id18 -->
+  - Atlas A3系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
+  <!-- end id18 -->
 
-    <!-- npu="910b" id19 -->
-    - Atlas A2系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
-    <!-- end id19 -->
+  <!-- npu="910b" id19 -->
+  - Atlas A2系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
+  <!-- end id19 -->
 
-    <!-- npu="310p" id20 -->
-    - Atlas推理系列产品AI Core，当deqScale为矢量时，支持的数据类型为：uint64\_t、float；当deqScale为标量时，支持的数据类型为float。
-    <!-- end id20 -->
+  <!-- npu="310p" id20 -->
+  - Atlas推理系列产品AI Core，当deqScale为矢量时，支持的数据类型为：uint64\_t、float；当deqScale为标量时，支持的数据类型为float。
+  <!-- end id20 -->
 
-    <!-- npu="x90" id5 -->
-    - KirinX90处理器系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float；当deqScale为标量时，支持的数据类型为float。
-    <!-- end id5 -->
+  <!-- npu="x90" id5 -->
+  - KirinX90处理器系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float；当deqScale为标量时，支持的数据类型为float。
+  <!-- end id5 -->
 
-    <!-- npu="9030" id6 -->
-    - Kirin9030处理器系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float；当deqScale为标量时，支持的数据类型为float。
-    <!-- end id6 -->
+  <!-- npu="9030" id6 -->
+  - Kirin9030处理器系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float；当deqScale为标量时，支持的数据类型为float。
+  <!-- end id6 -->
 
 ## 调用示例
 
-```
+```cpp
 // dstLocal: 存放反量化计算的结果Tensor
 // srcLocal: 存放反量化计算的输入Tensor
 // deqScaleLocal: 存放反量化计算的反量化系数的输入Tensor
@@ -385,7 +385,7 @@ AscendC::AscendDequant(dstLocal, srcLocal, static_cast<float>(2.2), {m, n, calCo
 
 结果示例如下：
 
-```
+```text
 输入数据(srcLocal) int32_t数据类型:
 [[-16 -15 -14 -13 -12 -11 -10  -9]
  [ -8  -7  -6  -5  -4  -3  -2  -1]
@@ -404,7 +404,7 @@ AscendC::AscendDequant(dstLocal, srcLocal, static_cast<float>(2.2), {m, n, calCo
 
 PER\_TOKEN/PER\_GROUP场景调用示例如下。
 
-```
+```cpp
 // 注意m,n需从外部传入
 constexpr static bool isReuseSource = false;
 constexpr static AscendDeQuantConfig config = {has_offset, -1};

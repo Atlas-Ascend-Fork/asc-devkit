@@ -6,11 +6,11 @@
 
 推算示例如下：
 
--   算子实现需要调用Dequantize接口，开发者为其预留currBuff大小的空间，利用GetDequantizeTmpBufferFactorSize接口得到maxLiveNodeCnt、extraBuf输出值，可推导算子单次最大计算元素数量为：
+- 算子实现需要调用Dequantize接口，开发者为其预留currBuff大小的空间，利用GetDequantizeTmpBufferFactorSize接口得到maxLiveNodeCnt、extraBuf输出值，可推导算子单次最大计算元素数量为：
 
     **currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCnt / typeSize**
 
--   算子实现需要调用两个核函数（Kernel）侧API KernelIntf1、KernelIntf2，利用两个GetXxxTmpBufferFactorSize（其中Xxx为需要调用的两个高阶API）接口的两组输出值\(maxLiveNodeCnt、extraBuf\)以及当前现有的临时空间，推导单次最大计算元素数量currentShapeSize为：
+- 算子实现需要调用两个核函数（Kernel）侧API KernelIntf1、KernelIntf2，利用两个GetXxxTmpBufferFactorSize（其中Xxx为需要调用的两个高阶API）接口的两组输出值\(maxLiveNodeCnt、extraBuf\)以及当前现有的临时空间，推导单次最大计算元素数量currentShapeSize为：
 
     **currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCnt1 / typeSize**
 
@@ -22,7 +22,7 @@
 
 ## 函数原型
 
-```
+```cpp
 void GetDequantizeTmpBufferFactorSize(const AscendC::TensorShape& srcShape, uint32_t& maxLiveNodeCnt, uint32_t& extraBuf)
 ```
 
@@ -46,7 +46,7 @@ void GetDequantizeTmpBufferFactorSize(const AscendC::TensorShape& srcShape, uint
 
 ## 调用示例
 
-```
+```cpp
 std::vector<int64_t> shapeVec = {2, 1024};
 AscendC::TensorShape srcShape(shapeVec);
 uint32_t maxLiveNodeCnt = 0;
