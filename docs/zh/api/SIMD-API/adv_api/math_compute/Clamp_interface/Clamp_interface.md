@@ -1,11 +1,11 @@
 # Clamp接口
 
--   **[Clamp](Clamp.md)**
+- **[Clamp](Clamp.md)**
 
--   **[ClampMax](ClampMax.md)**
+- **[ClampMax](ClampMax.md)**
 
--   **[ClampMin](ClampMin.md)**
+- **[ClampMin](ClampMin.md)**
 
--   **[GetClampMaxMinTmpSize](GetClampMaxMinTmpSize.md)**
+- **[GetClampMaxMinTmpSize](GetClampMaxMinTmpSize.md)**
 
--   **[GetClampTmpBufferFactorSize](GetClampTmpBufferFactorSize.md)**
+- **[GetClampTmpBufferFactorSize](GetClampTmpBufferFactorSize.md)**

@@ -1,7 +1,7 @@
 # BitwiseOr接口
 
--   **[BitwiseOr](BitwiseOr.md)**
+- **[BitwiseOr](BitwiseOr.md)**
 
--   **[GetBitwiseOrMaxMinTmpSize](GetBitwiseOrMaxMinTmpSize.md)**
+- **[GetBitwiseOrMaxMinTmpSize](GetBitwiseOrMaxMinTmpSize.md)**
 
--   **[GetBitwiseOrTmpBufferFactorSize](GetBitwiseOrTmpBufferFactorSize.md)**
+- **[GetBitwiseOrTmpBufferFactorSize](GetBitwiseOrTmpBufferFactorSize.md)**

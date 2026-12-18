@@ -18,7 +18,7 @@
 
 ## 函数原型
 
-```
+```cpp
 void GetAsinhTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -42,7 +42,7 @@ void GetAsinhTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeC
 
 ## 调用示例
 
-```
+```cpp
 // 获取输入类型为half的Asinh操作的maxLiveNodeCount和extraBuf
 uint32_t typeSize = sizeof(half);
 uint32_t maxLiveNodeCount = 0;

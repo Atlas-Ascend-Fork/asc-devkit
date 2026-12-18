@@ -1,7 +1,7 @@
 # Acosh接口
 
--   **[Acosh](Acosh.md)**
+- **[Acosh](Acosh.md)**
 
--   **[GetAcoshMaxMinTmpSize](GetAcoshMaxMinTmpSize.md)**
+- **[GetAcoshMaxMinTmpSize](GetAcoshMaxMinTmpSize.md)**
 
--   **[GetAcoshTmpBufferFactorSize](GetAcoshTmpBufferFactorSize.md)**
+- **[GetAcoshTmpBufferFactorSize](GetAcoshTmpBufferFactorSize.md)**

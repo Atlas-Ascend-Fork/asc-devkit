@@ -1,7 +1,7 @@
 # Acos接口
 
--   **[Acos](Acos.md)**
+- **[Acos](Acos.md)**
 
--   **[GetAcosMaxMinTmpSize](GetAcosMaxMinTmpSize.md)**
+- **[GetAcosMaxMinTmpSize](GetAcosMaxMinTmpSize.md)**
 
--   **[GetAcosTmpBufferFactorSize](GetAcosTmpBufferFactorSize.md)**
+- **[GetAcosTmpBufferFactorSize](GetAcosTmpBufferFactorSize.md)**

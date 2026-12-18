@@ -1,7 +1,7 @@
 # Atan接口
 
--   **[Atan](Atan.md)**
+- **[Atan](Atan.md)**
 
--   **[GetAtanMaxMinTmpSize](GetAtanMaxMinTmpSize.md)**
+- **[GetAtanMaxMinTmpSize](GetAtanMaxMinTmpSize.md)**
 
--   **[GetAtanTmpBufferFactorSize](GetAtanTmpBufferFactorSize.md)**
+- **[GetAtanTmpBufferFactorSize](GetAtanTmpBufferFactorSize.md)**

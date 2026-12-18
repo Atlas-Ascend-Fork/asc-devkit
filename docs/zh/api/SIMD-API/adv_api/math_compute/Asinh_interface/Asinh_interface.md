@@ -1,7 +1,7 @@
 # Asinh接口
 
--   **[Asinh](Asinh.md)**
+- **[Asinh](Asinh.md)**
 
--   **[GetAsinhMaxMinTmpSize](GetAsinhMaxMinTmpSize.md)**
+- **[GetAsinhMaxMinTmpSize](GetAsinhMaxMinTmpSize.md)**
 
--   **[GetAsinhTmpBufferFactorSize](GetAsinhTmpBufferFactorSize.md)**
+- **[GetAsinhTmpBufferFactorSize](GetAsinhTmpBufferFactorSize.md)**

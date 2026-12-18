@@ -1,7 +1,7 @@
 # Digamma接口
 
--   **[Digamma](Digamma.md)**
+- **[Digamma](Digamma.md)**
 
--   **[GetDigammaMaxMinTmpSize](GetDigammaMaxMinTmpSize.md)**
+- **[GetDigammaMaxMinTmpSize](GetDigammaMaxMinTmpSize.md)**
 
--   **[GetDigammaTmpBufferFactorSize](GetDigammaTmpBufferFactorSize.md)**
+- **[GetDigammaTmpBufferFactorSize](GetDigammaTmpBufferFactorSize.md)**

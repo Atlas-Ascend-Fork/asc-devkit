@@ -1,7 +1,7 @@
 # BitwiseXor接口
 
--   **[BitwiseXor](BitwiseXor.md)**
+- **[BitwiseXor](BitwiseXor.md)**
 
--   **[GetBitwiseXorMaxMinTmpSize](GetBitwiseXorMaxMinTmpSize.md)**
+- **[GetBitwiseXorMaxMinTmpSize](GetBitwiseXorMaxMinTmpSize.md)**
 
--   **[GetBitwiseXorTmpBufferFactorSize](GetBitwiseXorTmpBufferFactorSize.md)**
+- **[GetBitwiseXorTmpBufferFactorSize](GetBitwiseXorTmpBufferFactorSize.md)**

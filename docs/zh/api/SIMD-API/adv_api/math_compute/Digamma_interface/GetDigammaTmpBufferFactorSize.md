@@ -18,7 +18,7 @@
 
 ## 函数原型
 
-```
+```cpp
 void GetDigammaTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuffer)
 ```
 
@@ -42,7 +42,7 @@ void GetDigammaTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNod
 
 ## 调用示例
 
-```
+```cpp
 // 获取输入类型为half的digamma操作的maxLiveNodeCount和extraBuffer
 uint32_t typeSize = sizeof(half);
 uint32_t maxLiveNodeCount = 0;

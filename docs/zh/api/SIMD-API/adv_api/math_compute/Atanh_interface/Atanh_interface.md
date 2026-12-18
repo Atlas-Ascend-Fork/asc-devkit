@@ -1,7 +1,7 @@
 # Atanh接口
 
--   **[Atanh](Atanh.md)**
+- **[Atanh](Atanh.md)**
 
--   **[GetAtanhMaxMinTmpSize](GetAtanhMaxMinTmpSize.md)**
+- **[GetAtanhMaxMinTmpSize](GetAtanhMaxMinTmpSize.md)**
 
--   **[GetAtanhTmpBufferFactorSize](GetAtanhTmpBufferFactorSize.md)**
+- **[GetAtanhTmpBufferFactorSize](GetAtanhTmpBufferFactorSize.md)**

@@ -1,7 +1,7 @@
 # Erfc接口
 
--   **[Erfc](Erfc.md)**
+- **[Erfc](Erfc.md)**
 
--   **[GetErfcMaxMinTmpSize](GetErfcMaxMinTmpSize.md)**
+- **[GetErfcMaxMinTmpSize](GetErfcMaxMinTmpSize.md)**
 
--   **[GetErfcTmpBufferFactorSize](GetErfcTmpBufferFactorSize.md)**
+- **[GetErfcTmpBufferFactorSize](GetErfcTmpBufferFactorSize.md)**
