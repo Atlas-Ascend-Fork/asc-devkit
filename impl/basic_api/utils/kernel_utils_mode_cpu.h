@@ -180,11 +180,11 @@ public:
     const std::map<Hardware, std::string> hardwareMap = {
         {Hardware::GM, "OUT"},  {Hardware::L1, "L1"},     {Hardware::L0A, "L0A"},
         {Hardware::L0B, "L0B"}, {Hardware::L0C, "L0C"},   {Hardware::UB, "UB"},
-#if defined(__NPU_ARCH__) &&                                                                                 \
-    ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 3510) || \
-     (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || \
-     (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || \
-     (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) &&                                                                                   \
+    ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3102) ||                             \
+     ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 3003) || \
+     (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) ||   \
+     (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5162))
         {Hardware::BIAS, "BT"}, {Hardware::FIXBUF, "FB"},
 #endif
 #if defined(__NPU_ARCH__) && \
@@ -193,7 +193,7 @@ public:
 #endif
     };
 
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510))
+#if defined(__NPU_ARCH__) && (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)))
     const std::map<std::string, uint16_t> dstBurstLenUnitMap = {
         {"L0C16UB", 512},    {"L0C32UB", 1024},    {"UBL0C16", 512},   {"UBL0C32", 1024},
         {"L1L0C16", 512},    {"L1L0C32", 1024},    {"L0CV16UB", 32},   {"L0CV32UB", 64},
@@ -209,7 +209,8 @@ public:
     };
 #endif
 
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && \
+    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
     const std::map<std::string, uint16_t> srcBurstLenUnitMap{
         {"L0C16UB", 512},    {"L0C32UB", 1024},    {"UBL0C16", 512},   {"UBL0C32", 1024},
         {"L1L0C16", 512},    {"L1L0C32", 1024},    {"L0CV16UB", 512},  {"L0CV32UB", 1024},
@@ -239,7 +240,8 @@ public:
         {"L0CDPf32UB", 1024}, {"L1BT", 32},       {"L1FB", 32},
     };
 
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && \
+    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
     const std::map<TPosition, Hardware> positionHardMap = {
         {TPosition::GM, Hardware::GM},      {TPosition::A1, Hardware::L1},
         {TPosition::B1, Hardware::L1},      {TPosition::TSCM, Hardware::L1},
@@ -304,7 +306,8 @@ public:
     };
 #endif
 
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && \
+    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
     const std::map<Hardware, uint32_t> bufferInitLen = {
         {Hardware::GM, 1024 * 1024}, {Hardware::UB, 1024 * 256},    {Hardware::L1, 1024 * 512},
         {Hardware::L0A, 1024 * 64},  {Hardware::L0B, 1024 * 64},    {Hardware::L0C, 1024 * 256},
@@ -375,7 +378,8 @@ public:
     uint8_t* cpuL0C = nullptr;
     uint8_t* cpuBIAS = nullptr;
     uint8_t* cpuFIXBUF = nullptr;
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && \
+    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
     uint8_t* cpuSSbuf = nullptr;
 #endif
 #if defined(__NPU_ARCH__) && \
@@ -421,8 +425,9 @@ private:
 #endif
 
 public:
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || \
-                              (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 3510))
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || \
+     (__NPU_ARCH__ == 3113) || ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)))
     void Allocate()
     {
         cpuGM = new uint8_t[bufferInitLen.at(Hardware::GM)];
@@ -431,7 +436,7 @@ public:
         cpuL0C = new uint8_t[bufferInitLen.at(Hardware::L0C)];
         cpuBIAS = new uint8_t[bufferInitLen.at(Hardware::BIAS)];
         cpuFIXBUF = new uint8_t[bufferInitLen.at(Hardware::FIXBUF)];
-#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162)
+#if ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162)
         cpuSSbuf = nullptr;
         if (g_kernelMode != KernelMode::MIX_MODE) {
             cpuUB = new uint8_t[bufferInitLen.at(Hardware::UB)];
@@ -495,7 +500,8 @@ public:
         };
         safeDelete(cpuGM);
         if (cpuUB != nullptr) {
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && \
+    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
             if (g_kernelMode == KernelMode::MIX_MODE) {
                 if (g_coreType == AscendC::MIX && block_idx == 0 && sub_block_idx == 0) {
                     GmFree(cpuUB);
@@ -509,7 +515,8 @@ public:
             cpuUB = nullptr;
         }
         if (cpuL1 != nullptr) {
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && \
+    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
             if (g_kernelMode == KernelMode::MIX_MODE) {
                 if (g_coreType == AscendC::MIX && block_idx == 0 && sub_block_idx == 0) {
                     GmFree(cpuL1);
@@ -531,7 +538,8 @@ public:
     (__NPU_ARCH__ == 5101 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
         safeDelete(cpuPT);
 #endif
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && \
+    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
         if (cpuSSbuf != nullptr) {
             if (g_kernelMode == KernelMode::MIX_MODE) {
                 if (g_coreType == AscendC::MIX && block_idx == 0 && sub_block_idx == 0) {

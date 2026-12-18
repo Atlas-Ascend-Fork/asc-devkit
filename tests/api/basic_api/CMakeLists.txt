@@ -27,6 +27,9 @@ set(BASIC_UT_PRODUCT_TYPE_LIST_INIT
     ascend950pr_9599_AIC
     ascend950pr_9599_AIV_BASIC
     ascend950pr_9599_AIV_FRAMEWORK
+    ascend960dt_968b7_AIC
+    ascend960dt_968b7_AIV_BASIC
+    ascend960dt_968b7_AIV_FRAMEWORK
     ${KIRIN_PRODUCT_TYPE_LIST}
 )
 set(BASIC_UT_PRODUCT_TYPE_LIST ${BASIC_UT_PRODUCT_TYPE_LIST_INIT} CACHE STRING "Supported product types")
@@ -147,6 +150,26 @@ file(GLOB ASCENDC_TEST_ascend950pr_9599_AIC_CASE_SRC_FILES
     ascendc_case_ascend950pr_9599/ascendc_case_ascend950pr_9599_aic/*.cpp
 )
 
+# ascend960dt_968b7 aic test cases
+file(GLOB ASCENDC_TEST_ascend960dt_968b7_AIC_CASE_SRC_FILES
+    ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aic/*.cpp
+)
+
+# ascend960dt_968b7 aiv framework test cases
+file(GLOB ASCENDC_TEST_ascend960dt_968b7_AIV_FRAMEWORK_CASE_SRC_FILES
+        ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aiv_framework/*.cpp
+)
+
+# Defer this TPipe-first include chain until the native 9201 TPipe routing PR.
+list(REMOVE_ITEM ASCENDC_TEST_ascend960dt_968b7_AIV_FRAMEWORK_CASE_SRC_FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aiv_framework/test_tscm_data_copy.cpp"
+)
+
+# ascend960dt_968b7 aiv test cases
+file(GLOB ASCENDC_TEST_ascend960dt_968b7_AIV_BASIC_CASE_SRC_FILES
+        ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aiv_basic/*.cpp
+)
+
 # mc62cm12aa basic test cases
 file(GLOB ASCENDC_TEST_mc62cm12aa_BASIC_CASE_SRC_FILES
     ascendc_case_common/test_kernel_pop_stack_buffer.cpp
@@ -200,6 +223,38 @@ file(GLOB ASCENDC_TEST_kirindev0003_CASE_SRC_FILES
     ascendc_case_kirindev0003/*.cpp
 )
 
+# Keep simulator backend selection in the UT build and preserve existing device header dispatch.
+if(BASIC_UT_PRODUCT_TYPE_LIST MATCHES "ascend960dt_968b7_")
+    add_library(ascendc_ut_960_cpu_backend INTERFACE)
+    if(TARGET tikicpulib_ascend960DT_968B7 AND
+       EXISTS "${ASCEND_CANN_PACKAGE_PATH}/tools/tikicpulib/lib/Ascend960DT_968B7/libcpudebug.so")
+        target_link_libraries(ascendc_ut_960_cpu_backend INTERFACE tikicpulib::ascend960DT_968B7)
+    else()
+        # A5 contributes only host backend dependencies, never its architecture definitions.
+        get_target_property(_a5_cpu_includes tikicpulib_ascend950pr_9599 INTERFACE_INCLUDE_DIRECTORIES)
+        get_target_property(_a5_cpu_link_dirs tikicpulib_ascend950pr_9599 INTERFACE_LINK_DIRECTORIES)
+        get_target_property(_a5_cpu_link_libs tikicpulib_ascend950pr_9599 INTERFACE_LINK_LIBRARIES)
+        target_include_directories(ascendc_ut_960_cpu_backend SYSTEM INTERFACE ${_a5_cpu_includes})
+        target_link_directories(ascendc_ut_960_cpu_backend INTERFACE ${_a5_cpu_link_dirs})
+        target_link_libraries(ascendc_ut_960_cpu_backend INTERFACE ${_a5_cpu_link_libs})
+        target_compile_definitions(ascendc_ut_960_cpu_backend INTERFACE
+            ASCENDC_CPU_DEBUG=1 ASCENDC_DEBUG=1 __CCE_KT_TEST__=1
+        )
+        set_source_files_properties(
+            ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aiv_framework/test_ffts_debug.cpp
+            ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aiv_framework/test_intra_block.cpp
+            ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aiv_basic/test_fused_mul_add.cpp
+            ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aiv_basic/test_operator_vec_cast_deq.cpp
+            ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aiv_basic/test_operator_vec_compare.cpp
+            ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aiv_basic/test_data_copy_pad.cpp
+            ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aic/test_operator_MM.cpp
+            ascendc_case_ascend960dt_968b7/ascendc_case_ascend960dt_968b7_aic/test_operator_MM_Mx.cpp
+            PROPERTIES COMPILE_DEFINITIONS ASCENDC_UT_A5_SIMULATOR=1
+        )
+        message(STATUS "Ascend960 UT: Ascend950 CPU backend; __NPU_ARCH__=9201")
+    endif()
+endif()
+
 foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
     add_executable(ascendc_ut_basic_api_${product_type}
         ${ASCENDC_DIR}/tests/main_global.cpp
@@ -218,6 +273,9 @@ foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIC>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV_BASIC>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV_FRAMEWORK>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend960dt_968b7_AIC>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend960dt_968b7_AIV_BASIC>:../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend960dt_968b7_AIV_FRAMEWORK>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_BASIC>:../common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_FRAMEWORK>:../common/k3_pvwrap.cpp>
@@ -246,6 +304,9 @@ foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIC>:__NPU_ARCH__=3510;__DAV_C310__;__DAV_C310_CUBE__>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV_BASIC>:__NPU_ARCH__=3510;__DAV_C310__;__DAV_C310_VEC__>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV_FRAMEWORK>:__NPU_ARCH__=3510;__DAV_C310__;__DAV_C310_VEC__>
+        $<$<STREQUAL:${product_type},ascend960dt_968b7_AIC>:__NPU_ARCH__=9201;__DAV_920R1__;__DAV_CUBE__>
+        $<$<STREQUAL:${product_type},ascend960dt_968b7_AIV_BASIC>:__NPU_ARCH__=9201;__DAV_920R1__;__DAV_VEC__>
+        $<$<STREQUAL:${product_type},ascend960dt_968b7_AIV_FRAMEWORK>:__NPU_ARCH__=9201;__DAV_920R1__;__DAV_VEC__>
         $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:__NPU_ARCH__=5102>
         $<$<STREQUAL:${product_type},mc62cm12aa_BASIC>:__NPU_ARCH__=5102>
         $<$<STREQUAL:${product_type},mc62cm12aa_FRAMEWORK>:__NPU_ARCH__=5102>
@@ -293,6 +354,9 @@ foreach(product_type ${BASIC_UT_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIC>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV_BASIC>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV_FRAMEWORK>:tikicpulib::ascend950pr_9599>
+        $<$<STREQUAL:${product_type},ascend960dt_968b7_AIC>:ascendc_ut_960_cpu_backend>
+        $<$<STREQUAL:${product_type},ascend960dt_968b7_AIV_BASIC>:ascendc_ut_960_cpu_backend>
+        $<$<STREQUAL:${product_type},ascend960dt_968b7_AIV_FRAMEWORK>:ascendc_ut_960_cpu_backend>
         $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:tikicpulib::mc62cm12aa>
         $<$<STREQUAL:${product_type},mc62cm12aa_BASIC>:tikicpulib::mc62cm12aa>
         $<$<STREQUAL:${product_type},mc62cm12aa_FRAMEWORK>:tikicpulib::mc62cm12aa>

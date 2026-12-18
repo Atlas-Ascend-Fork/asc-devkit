@@ -111,7 +111,8 @@ struct Nz2DnParams {
     uint16_t srcNzC0Stride = 0;     // loop0SrcStride
 };
 
-#if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1 && defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510
+#if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1 && defined(__NPU_ARCH__) && \
+    (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201)
 namespace Internal {
 inline Nz2DnParams& GetFixpipeNz2dnParams()
 {

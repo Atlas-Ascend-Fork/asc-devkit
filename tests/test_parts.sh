@@ -64,6 +64,7 @@ basic_test_one_targets=(
     ascendc_ut_tiling_utils_ascend950pr_9599_AIV_MICRO
     ascendc_ut_tiling_utils_ascend950pr_9599_AIV_SIMT
     ascendc_ut_basic_api_ascend950pr_9599_AIV_FRAMEWORK
+    ascendc_ut_basic_api_ascend960dt_968b7_AIV_FRAMEWORK
     ascendc_run_all_header_checks_npu
     ascendc_run_all_header_checks_npu_single
 )
@@ -84,6 +85,7 @@ basic_test_two_targets=(
     # ascendc_ut_reg_compute_mc62cm12aa
     # ascendc_ut_simt_api_mc62cm12aa
     ascendc_ut_basic_api_ascend950pr_9599_AIC
+    ascendc_ut_basic_api_ascend960dt_968b7_AIC
     ascendc_ut_basic_api_kirinx90
     ascendc_ut_basic_api_kirin9030
     # ascendc_ut_basic_api_kirin9050
@@ -123,6 +125,7 @@ basic_test_four_targets=(
     asc_opc_unittest
     ascendc_ut_fwk_modules
     ascendc_ut_basic_api_ascend950pr_9599_AIV_BASIC
+    ascendc_ut_basic_api_ascend960dt_968b7_AIV_BASIC
 )
 
 basic_test_five_targets=(

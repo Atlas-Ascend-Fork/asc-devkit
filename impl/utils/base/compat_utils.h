@@ -18,6 +18,44 @@
 #ifndef IMPL_UTILS_BASE_COMPAT_UTILS_H
 #define IMPL_UTILS_BASE_COMPAT_UTILS_H
 
+#include <cstdint>
+
+namespace AscendC {
+struct CompatibleCoreIdInfo {
+    uint8_t cubeCoreId;
+    uint8_t vectorCoreId;
+};
+
+struct CompatibleMetaDataMessage {
+    uint64_t srcGmAddr;
+    uint64_t dstL1Addr;
+    uint32_t srcBlockId;
+    uint32_t dstBlockId;
+    uint32_t blockCount;
+    uint32_t blockLen;
+    uint32_t srcGap;
+    uint32_t dstGap;
+    uint32_t flag;
+};
+
+// Compile-only placeholders for compatibility helpers, not the device workspace layout.
+constexpr uint64_t COMPATIBLE_COREID_MAP_REGION_OFFSET = 0;
+constexpr uint32_t COMPATIBLE_COREID_MAP_SLOT_SIZE = 0;
+constexpr uint64_t COMPATIBLE_L1_REGION_OFFSET = 0;
+constexpr uint64_t COMPATIBLE_L1_SLOT_SIZE = 0;
+constexpr uint64_t COMPATIBLE_METADATA_HEADTAIL_REGION_OFFSET = 0;
+constexpr uint32_t COMPATIBLE_METADATA_HEADTAIL_SLOT_SIZE = 0;
+constexpr uint64_t COMPATIBLE_METADATA_QUEUE_REGION_OFFSET = 0;
+constexpr uint32_t COMPATIBLE_METADATA_QUEUE_DEPTH = 0;
+constexpr uint32_t COMPATIBLE_METADATA_MSG_STRUCT_SIZE = 0;
+constexpr uint64_t COMPATIBLE_SYNC_COUNTER_REGION_OFFSET = 0;
+constexpr uint64_t COMPATIBLE_SYNC_MODE4_COUNTER_REGION_OFFSET = 0;
+constexpr uint32_t COMPATIBLE_SYNC_SLOT_SIZE = 0;
+constexpr uint32_t COMPATIBLE_MAX_PHY_CORE_NUM = 0;
+} // namespace AscendC
+
+inline __gm__ uint8_t* g_sysCV11CompatCV12WorkSpace = nullptr;
+
 #endif // IMPL_UTILS_BASE_COMPAT_UTILS_H
 
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_UTILS_BASE_COMPAT_UTILS_H__)
