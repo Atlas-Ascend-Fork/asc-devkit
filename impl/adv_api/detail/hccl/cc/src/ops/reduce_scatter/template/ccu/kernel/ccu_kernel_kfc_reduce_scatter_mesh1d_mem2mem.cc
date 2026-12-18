@@ -12,7 +12,6 @@
 #include "mc2_type.h"
 
 namespace mc2_ops_hccl {
-using namespace hcomm;
 
 constexpr int INPUT_XN_ID = 0;
 constexpr int SCRATCH_XN_ID = 1;
@@ -70,7 +69,6 @@ struct KfcReduceScatterMesh1DMem2MemContext : CcuKernelCtxBase {
     ccu::local_addr myInput;
     std::vector<ccu::remote_addr> remoteInput;
     std::vector<ccu::local_addr> scratchMem;
-    ccu::event event;
 };
 
 static CcuResult InitResource(KfcReduceScatterMesh1DMem2MemContext& ctx)

@@ -11,8 +11,6 @@
 #include "hccl_res_dl.h"
 #include "ccu_res_dl.h"
 #include "hccl_ccu_res_dl.h"
-#include "ccu_launch_dl.h"
-#include "ccu_primitives_mc2_impl_dl.h"
 #include "hccl_rank_graph_dl.h"
 #include "hcomm_primitives_dl.h"
 #include "hccl_inner_dl.h"
@@ -100,12 +98,7 @@ void Mc2HcommDlInit(void)
     CcuResDlInit(gLibHandle);
     HcclCcuResDlInit(gLibHandle);
 
-    HCCL_INFO("Calling CcuLaunchDlInit...");
-
-    CcuLaunchDlInit(gLibHandle);
-    CcuPrimitivesImplDlInit(gLibHandle);
-
-    HCCL_INFO("Mc2HcommDlInit completed successfully, final gLibHandle=%p", gLibHandle);
+    HCCL_INFO("HcommDlInit completed successfully, final gLibHandle=%p", gLibHandle);
 }
 
 #ifdef __cplusplus

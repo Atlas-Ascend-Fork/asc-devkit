@@ -52,7 +52,7 @@ struct CcuKernelArgKfcServer : CcuKernelArgBase {
     std::vector<std::shared_ptr<CcuKernelArgKfcServer>> tilingArgs;
 };
 
-class CcuTaskArgKfcServer : public hcomm::CcuTaskArg {
+class CcuTaskArgKfcServer {
 public:
     explicit CcuTaskArgKfcServer(
         uint64_t xnAddr, uint64_t ckeAddr, uint64_t dieNum, uint64_t missionNum, uint64_t missionIndex, uint64_t token)
@@ -79,8 +79,6 @@ public:
 };
 
 CcuResult CcuKfcServerKernel(CcuKernelArg arg);
-
-CcuResult CcuKfcServerKernelA6(CcuKernelArg arg);
 
 } // namespace mc2_ops_hccl
 

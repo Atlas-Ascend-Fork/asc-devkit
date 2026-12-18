@@ -111,6 +111,11 @@ inline Result write(
 {
     return Write(channel, remote, local, len, e, mask);
 }
+inline Result write(
+    ChannelHandle channel, remote_addr remote, CcuBuffer local, variable len, event e, uint16_t mask = 1)
+{
+    return Write(channel, remote, local, len, e, mask);
+}
 template <typename DT, typename OP>
 inline Result write_reduce(
     ChannelHandle channel, remote_addr remote, local_addr local, variable len, DT dataType, OP opType, event e,

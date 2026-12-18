@@ -21,7 +21,6 @@
 #include "coll_alg_v2_exec_registry.h"
 #include "hcomm_primitives_dl.h"
 #include "mc2_type.h"
-#include "ccu_assist_pub.h"
 #include "hccl_tiling_msg.h"
 #include "external_alg_parser.h"
 

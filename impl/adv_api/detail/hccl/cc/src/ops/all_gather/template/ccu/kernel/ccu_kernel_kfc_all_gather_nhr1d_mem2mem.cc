@@ -12,7 +12,7 @@
 
 namespace mc2_ops_hccl {
 namespace {
-// 与 hccl ccu_kernel_all_gather_nhr1d_mem2mem.cc 的 XN/CKE 位定义一致。
+// 与 hccl ccu_kernel_all_gather_nhr1d_mem2mem.cc 的 XN/CKE 位定义保持一致。
 constexpr uint16_t AG_NHR_OUTPUT_XN_ID = 1;
 constexpr uint16_t AG_NHR_TOKEN_XN_ID = 2;
 constexpr uint16_t AG_NHR_POST_SYNC_BIT = 1U << 3U;
@@ -211,7 +211,7 @@ CcuResult DoAllGatherGroupCopy(KfcAllGatherNhr1DContext& ctx)
                 ctx.localDst.addr += ctx.outputRepeatStride;
                 ctx.srcMem.addr += ctx.inputRepeatStride;
             }
-            CCU_CHK_RET(GroupCopy(ctx, ctx.localDst, ctx.srcMem, ctx.goSize));
+            CCU_CHK_RET(GroupCopy(ctx, ctx.localDst, ctx.srcMem, ctx.goSize, GetCcuVersion()));
             ctx.repeatTimeflag = 1;
         }
     }

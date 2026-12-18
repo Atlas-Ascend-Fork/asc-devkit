@@ -12,7 +12,6 @@
 #include "mc2_type.h"
 
 namespace mc2_ops_hccl {
-using namespace hcomm;
 
 constexpr int PEER_ONLY_INPUT_XN_ID = 0;
 constexpr int PEER_ONLY_TOKEN_XN_ID = 2;

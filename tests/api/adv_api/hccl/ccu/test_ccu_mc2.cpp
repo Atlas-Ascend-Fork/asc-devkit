@@ -52,11 +52,10 @@ extern HcclResult g_stubCalcTopoInfoResult;
 extern bool g_stubTopoPcieMix;
 extern bool g_stubTopoBigClosRange;
 extern u32 g_stubTopoUserRankSize;
-extern bool g_stubHcommCcuKernelLaunchFail;
-extern uint32_t g_stubHcommCcuKernelLaunchCallCount;
-extern std::vector<std::vector<uint64_t>> g_stubHcommCcuKernelLaunchArgs;
+extern bool g_stubAsccommCcuKernelLaunchFail;
+extern uint32_t g_stubAsccommCcuKernelLaunchCallCount;
+extern std::vector<std::vector<uint64_t>> g_stubAsccommCcuKernelLaunchArgs;
 extern std::vector<aclrtStream> g_stubThreadAcquireStreams;
-extern bool g_stubHcommIsSupportCcuV2;
 } // namespace mc2_ops_hccl
 
 // 夹具：本目标不编 executor 文件（-DAICPU_COMPILE 裁掉产品 CCU sidecar 注册行），
@@ -346,11 +345,10 @@ static void StubCleanup()
     mc2_ops_hccl::g_stubTopoPcieMix = false;
     mc2_ops_hccl::g_stubTopoBigClosRange = false;
     mc2_ops_hccl::g_stubTopoUserRankSize = 0U;
-    mc2_ops_hccl::g_stubHcommCcuKernelLaunchFail = false;
-    mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount = 0U;
-    mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs.clear();
+    mc2_ops_hccl::g_stubAsccommCcuKernelLaunchFail = false;
+    mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount = 0U;
+    mc2_ops_hccl::g_stubAsccommCcuKernelLaunchArgs.clear();
     mc2_ops_hccl::g_stubThreadAcquireStreams.clear();
-    mc2_ops_hccl::g_stubHcommIsSupportCcuV2 = true;
     // hcomm_ccu_stub.cc 内 ccu_dynamic_res_stub.h 的桩态复位（desc 句柄/assignedInsByComm），
     // 与 ST fixture 的 ResetCcuDynResStub 同源：comm 指针跨用例复用会命中陈旧 assigned 条目。
     mc2_ops_hccl::ResetCcuDynResStub();
@@ -1267,11 +1265,11 @@ TEST_F(CcuMc2TestSuite, HcclAllocComResourceByTiling_SingleAndMultiTiling)
             EXPECT_EQ(resources.kfcServerArgs[1], ctx.ckeAddr);
         }
         EXPECT_EQ(ctx.res[1], 1000U);
-        const uint32_t launches = mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount;
+        const uint32_t launches = mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount;
         ASSERT_EQ(CcuKernelLaunch(comm_, opResCtx), CCU_SUCCESS);
-        EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, launches + 1U);
-        ASSERT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs.size(), launches + 1U);
-        EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs.back()[0], ctx.xnAddr);
+        EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, launches + 1U);
+        ASSERT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchArgs.size(), launches + 1U);
+        EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchArgs.back()[0], ctx.xnAddr);
         EXPECT_EQ(Mc2CcKernelLaunch(stream_, opResCtx, sizeof(OpResCtx)), HCCL_SUCCESS);
     }
 }
@@ -2824,7 +2822,7 @@ TEST_F(CcuMc2TestSuite, Mc2CcKernelLaunch_CcuPath)
     EXPECT_EQ(
         GetCcuLaunchTestStubState().memcpyKinds,
         (std::vector<aclrtMemcpyKind>{ACL_MEMCPY_HOST_TO_DEVICE, ACL_MEMCPY_DEVICE_TO_HOST}));
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 1U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 1U);
     EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
 }
 
@@ -2845,7 +2843,7 @@ TEST_F(CcuMc2TestSuite, Mc2CcKernelLaunch_CcuPathLegacyNullStream)
     // Null stream falls back to the legacy path: the pre-allocated thread handles in ccResCtx
     // are used for launching, matching the behavior expected by existing callers.
     EXPECT_EQ(Mc2CcKernelLaunch(nullptr, ccResCtx, ccResCtxSize), HCCL_SUCCESS);
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 1U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 1U);
     EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
 }
 
@@ -2873,25 +2871,25 @@ TEST_F(CcuMc2TestSuite, Mc2CcKernelsLaunch_BindsStreamsInMissionOrder)
     EXPECT_EQ(Mc2CcKernelsLaunch(nullStream, 2U, &opResCtx, sizeof(opResCtx)), HCCL_E_INTERNAL);
     EXPECT_EQ(Mc2CcKernelsLaunch(duplicateStream, 2U, &opResCtx, sizeof(opResCtx)), HCCL_E_INTERNAL);
     EXPECT_TRUE(mc2_ops_hccl::g_stubThreadAcquireStreams.empty());
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 0U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 0U);
 
     ASSERT_EQ(Mc2CcKernelsLaunch(streams, 3U, &opResCtx, sizeof(opResCtx)), HCCL_SUCCESS);
     const std::vector<aclrtStream> expectedStreams = {stream_, &dummyStream_};
     EXPECT_EQ(mc2_ops_hccl::g_stubThreadAcquireStreams, expectedStreams);
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 2U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 2U);
     const std::vector<std::vector<uint64_t>> expectedArgs = {mission0Args, mission1Args};
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs, expectedArgs);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchArgs, expectedArgs);
 
     resources.threads = {1U, 2U};
     serialized = resources.Serialize();
     opParam.resCtx = serialized.data();
     opParam.ctxSize = serialized.size();
-    mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs.clear();
+    mc2_ops_hccl::g_stubAsccommCcuKernelLaunchArgs.clear();
     mc2_ops_hccl::g_stubThreadAcquireStreams.clear();
     ASSERT_EQ(Mc2CcKernelsLaunch(nullptr, 0U, &opResCtx, sizeof(opResCtx)), HCCL_SUCCESS);
     EXPECT_TRUE(mc2_ops_hccl::g_stubThreadAcquireStreams.empty());
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 4U);
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs, expectedArgs);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 4U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchArgs, expectedArgs);
 }
 
 TEST_F(CcuMc2TestSuite, Mc2CcKernelLaunch_PropagatesCcuLaunchFailure)
@@ -2908,9 +2906,9 @@ TEST_F(CcuMc2TestSuite, Mc2CcKernelLaunch_PropagatesCcuLaunchFailure)
         HCCL_SUCCESS);
     ASSERT_NE(ccResCtx, nullptr);
 
-    mc2_ops_hccl::g_stubHcommCcuKernelLaunchFail = true;
+    mc2_ops_hccl::g_stubAsccommCcuKernelLaunchFail = true;
     EXPECT_EQ(Mc2CcKernelLaunch(stream_, ccResCtx, ccResCtxSize), HCCL_E_INTERNAL);
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 1U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 1U);
     EXPECT_EQ(Mc2FreeCcArgs(ccArgs), HCCL_SUCCESS);
 }
 
@@ -2923,7 +2921,7 @@ TEST_F(CcuMc2TestSuite, Mc2CcKernelLaunch_RejectsUnsupportedDevice)
     EXPECT_EQ(Mc2CcKernelLaunch(nullptr, &opResCtx, sizeof(opResCtx)), HCCL_E_NOT_SUPPORT);
 
     EXPECT_EQ(mc2_ops_hccl::g_stubAclrtMemcpyCallCount, 1U);
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 0U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 0U);
 }
 
 TEST_F(CcuMc2TestSuite, CcuKernelLaunch_RejectsNullParameters)
@@ -2964,7 +2962,7 @@ TEST_F(CcuMc2TestSuite, CcuGetLaunchThreads_SingleRankDoesNotReadMissingOpParam)
     EXPECT_EQ(threads, nullptr);
     EXPECT_EQ(count, 0U);
     EXPECT_TRUE(GetCcuLaunchTestStubState().memcpyKinds.empty());
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 0U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 0U);
 }
 
 TEST_F(CcuMc2TestSuite, SingleRankAllocationStillLeavesLaunchToReportMissingOpParam)
@@ -2981,7 +2979,7 @@ TEST_F(CcuMc2TestSuite, SingleRankAllocationStillLeavesLaunchToReportMissingOpPa
     EXPECT_EQ(threads, nullptr);
     EXPECT_EQ(count, 0U);
     EXPECT_EQ(CcuKernelLaunch(comm_, ctx), CCU_E_PARA);
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 0U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 0U);
 }
 
 TEST_F(CcuMc2TestSuite, CcuGetLaunchThreads_MissingHostCacheIsAnErrorForMultiRank)
@@ -3076,7 +3074,7 @@ TEST_F(CcuMc2TestSuite, CcuGetLaunchThreads_ReturnsOwnedArrayInMissionOrder)
     EXPECT_EQ(
         GetCcuLaunchTestStubState().memcpyKinds,
         (std::vector<aclrtMemcpyKind>{ACL_MEMCPY_HOST_TO_HOST, ACL_MEMCPY_HOST_TO_HOST}));
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 0U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 0U);
 }
 
 TEST_F(CcuMc2TestSuite, CcuGetLaunchThreads_SingleMissionIgnoresExtraCachedThreads)
@@ -3182,11 +3180,11 @@ TEST_F(CcuMc2TestSuite, CcuKernelLaunch_CaptureV1UsesEveryMissionStream)
         state.asccommStreams, (std::vector<aclrtStream>{state.threadStreams.at(11U), state.threadStreams.at(12U)}));
     EXPECT_EQ(state.kernelHandles, (std::vector<uint64_t>{21U, 22U}));
     EXPECT_TRUE(state.hcommThreads.empty());
-    ASSERT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs.size(), 2U);
+    ASSERT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchArgs.size(), 2U);
     EXPECT_EQ(
-        mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs[0], (std::vector<uint64_t>{0x100U, 0x200U, 2U, 2U, 0U, 0x55U}));
+        mc2_ops_hccl::g_stubAsccommCcuKernelLaunchArgs[0], (std::vector<uint64_t>{0x100U, 0x200U, 2U, 2U, 0U, 0x55U}));
     EXPECT_EQ(
-        mc2_ops_hccl::g_stubHcommCcuKernelLaunchArgs[1], (std::vector<uint64_t>{0x100U, 0x200U, 2U, 2U, 1U, 0x55U}));
+        mc2_ops_hccl::g_stubAsccommCcuKernelLaunchArgs[1], (std::vector<uint64_t>{0x100U, 0x200U, 2U, 2U, 1U, 0x55U}));
 }
 
 TEST_F(CcuMc2TestSuite, CcuKernelLaunch_CaptureV1SingleMissionStillLaunchesOnThreadZero)
@@ -3200,17 +3198,18 @@ TEST_F(CcuMc2TestSuite, CcuKernelLaunch_CaptureV1SingleMissionStillLaunchesOnThr
     EXPECT_EQ(state.asccommStreams, (std::vector<aclrtStream>{state.threadStreams.at(11U)}));
 }
 
-TEST_F(CcuMc2TestSuite, CcuKernelLaunch_CaptureV2UsesHcommWithPreallocatedThreads)
+TEST_F(CcuMc2TestSuite, CcuKernelLaunch_CaptureV2UsesAsccommWithPreallocatedThreads)
 {
     PrepareLaunchContext(2U);
     mc2_ops_hccl::g_stubDeviceType = DevType::DEV_TYPE_960;
     auto& state = GetCcuLaunchTestStubState();
     state.isCapture = true;
     ASSERT_EQ(CcuKernelLaunch(comm_, launchDeviceCtx_), CCU_SUCCESS);
-    EXPECT_EQ(state.hcommThreads, (std::vector<ThreadHandle>{11U, 12U}));
+    EXPECT_TRUE(state.hcommThreads.empty());
     EXPECT_EQ(state.kernelHandles, (std::vector<uint64_t>{21U, 22U}));
-    EXPECT_TRUE(state.asccommStreams.empty());
-    EXPECT_TRUE(state.resolvedThreads.empty());
+    EXPECT_EQ(state.resolvedThreads, (std::vector<ThreadHandle>{11U, 12U}));
+    EXPECT_EQ(
+        state.asccommStreams, (std::vector<aclrtStream>{state.threadStreams.at(11U), state.threadStreams.at(12U)}));
 }
 
 TEST_F(CcuMc2TestSuite, CcuKernelLaunch_CaptureQueryAndSlaveCaptureFailures)
@@ -3251,7 +3250,7 @@ TEST_F(CcuMc2TestSuite, CcuKernelLaunch_CaptureRejectsZeroThreadOrKernelHandle)
     launchResources_.ccuKernels[0] = 0U;
     RefreshLaunchResources();
     EXPECT_EQ(CcuKernelLaunch(comm_, launchDeviceCtx_), CCU_E_PARA);
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 0U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 0U);
 }
 
 TEST_F(CcuMc2TestSuite, CcuKernelLaunch_CaptureStopsOnFirstLaunchFailure)
@@ -3259,7 +3258,7 @@ TEST_F(CcuMc2TestSuite, CcuKernelLaunch_CaptureStopsOnFirstLaunchFailure)
     PrepareLaunchContext(2U);
     auto& state = GetCcuLaunchTestStubState();
     state.isCapture = true;
-    mc2_ops_hccl::g_stubHcommCcuKernelLaunchFail = true;
+    mc2_ops_hccl::g_stubAsccommCcuKernelLaunchFail = true;
     for (const auto device : {DevType::DEV_TYPE_950, DevType::DEV_TYPE_960}) {
         mc2_ops_hccl::g_stubDeviceType = device;
         state.kernelHandles.clear();
@@ -3275,7 +3274,7 @@ TEST_F(CcuMc2TestSuite, HcclAllocComResourceByTiling_HostCacheCreateFailure)
     auto tiling = BuildMc2Tiling(1U, static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED), types, nullptr);
     void* ctx = nullptr;
     EXPECT_EQ(HcclAllocComResourceByTiling(comm_, stream_, &tiling, &ctx), HCCL_E_INTERNAL);
-    EXPECT_EQ(mc2_ops_hccl::g_stubHcommCcuKernelLaunchCallCount, 0U);
+    EXPECT_EQ(mc2_ops_hccl::g_stubAsccommCcuKernelLaunchCallCount, 0U);
 }
 
 TEST_F(CcuMc2TestSuite, Mc2AcquireCcResCtx_PublishesHostCacheForThreadQueries)

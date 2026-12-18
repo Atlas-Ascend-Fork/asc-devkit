@@ -64,7 +64,7 @@ struct KfcReduceScatterNhr2DieContext : CcuKernelCtxBase {
     ccu::remote_addr remoteDst_;
 };
 
-CcuResult InitResource(KfcReduceScatterNhr2DieContext& ctx)
+CcuResult InitResource(KfcReduceScatterNhr2DieContext& ctx, CcuVersion ccuVersion)
 {
     const bool rank2ChannelIdxNull = (ctx.rank2ChannelIdx == nullptr);
     const size_t rank2ChannelIdxSize = rank2ChannelIdxNull ? 0 : ctx.rank2ChannelIdx->size();
@@ -77,11 +77,26 @@ CcuResult InitResource(KfcReduceScatterNhr2DieContext& ctx)
         return CCU_E_INTERNAL;
     }
     const uint32_t localIdx = ctx.channelCount;
-    ctx.input.resize(localIdx + 1U);
-    ctx.token.resize(localIdx + 1U);
-    for (uint32_t channelIdx = 0; channelIdx < ctx.channelCount; ++channelIdx) {
-        ctx.input[channelIdx] = ccu::get_res_by_channel<ccu::variable>(ctx.channels[channelIdx], INPUT_XN_ID);
-        ctx.token[channelIdx] = ccu::get_res_by_channel<ccu::variable>(ctx.channels[channelIdx], TOKEN_XN_ID);
+    if (ccuVersion == CcuVersion::CCU_V1) {
+        // A5：operator= 会生成本地变量赋值指令，依赖槽位赋值语义。
+        ctx.input.resize(localIdx + 1U);
+        ctx.token.resize(localIdx + 1U);
+        for (uint32_t channelIdx = 0; channelIdx < ctx.channelCount; ++channelIdx) {
+            ctx.input[channelIdx] = ccu::get_res_by_channel<ccu::variable>(ctx.channels[channelIdx], INPUT_XN_ID);
+            ctx.token[channelIdx] = ccu::get_res_by_channel<ccu::variable>(ctx.channels[channelIdx], TOKEN_XN_ID);
+        }
+    } else if (ccuVersion == CcuVersion::CCU_V2) {
+        for (uint32_t channelIdx = 0; channelIdx < ctx.channelCount; ++channelIdx) {
+            // A6：拷贝构造只共享句柄，避免 operator= 在 PreSync 前快照旧槽位值。
+            ctx.input.push_back(ccu::get_res_by_channel<ccu::variable>(ctx.channels[channelIdx], INPUT_XN_ID));
+            ctx.token.push_back(ccu::get_res_by_channel<ccu::variable>(ctx.channels[channelIdx], TOKEN_XN_ID));
+        }
+        // A6 本地槽 [channelCount] 的值由本轮参数帧写入，Load 阶段赋值无竞争。
+        ctx.input.push_back(ccu::variable());
+        ctx.token.push_back(ccu::variable());
+    } else {
+        HCCL_ERROR("[CcuKfcReduceScatterNHR1D2Die] unsupported CCU version.");
+        return CCU_E_NOT_SUPPORT;
     }
     ctx.resourceAllocated = false;
     return CCU_SUCCESS;
@@ -116,7 +131,7 @@ CcuResult PostSync(KfcReduceScatterNhr2DieContext& ctx)
 
 CcuResult DoRepeatWriteReduceSlices(
     KfcReduceScatterNhr2DieContext& ctx, const u32& toRank, ccu::local_addr& src, ccu::remote_addr& dst,
-    const bool islastSlice)
+    const bool islastSlice, CcuVersion ccuVersion)
 {
     ccu::variable repeatNumAdd;
     repeatNumAdd = 1;
@@ -143,8 +158,15 @@ CcuResult DoRepeatWriteReduceSlices(
         CCU_IF(ctx.isRepeatIter == 0)
         {
             if (ctx.axisId == 1) {
-                src.addr += ctx.die0Size;
-                dst.addr += ctx.die0Size;
+                if (ccuVersion == CcuVersion::CCU_V1) {
+                    // A5：die1 起始偏移固定为 die0Size。
+                    src.addr += ctx.die0Size;
+                    dst.addr += ctx.die0Size;
+                } else {
+                    // A6：die1 起始偏移须与长度选择一致：last slice 的 die0 份额为 die0LastSliceSize。
+                    src.addr += (islastSlice ? ctx.die0LastSliceSize : ctx.die0Size);
+                    dst.addr += (islastSlice ? ctx.die0LastSliceSize : ctx.die0Size);
+                }
             }
         }
         ctx.sliceSize = (ctx.axisId == 0) ? (islastSlice ? ctx.die0LastSliceSize : ctx.die0Size) :
@@ -180,7 +202,7 @@ CcuResult IssueReduceSlice2Die(
 
 CcuResult DoRepeatReduceScatterNHRSingleStep(
     KfcReduceScatterNhr2DieContext& ctx, const KfcNhrStepInfo& nhrStepInfo,
-    const std::vector<ccu::variable>& inputSliceOffset)
+    const std::vector<ccu::variable>& inputSliceOffset, CcuVersion ccuVersion)
 {
     auto toRankIt = ctx.rank2ChannelIdx->find(nhrStepInfo.toRank);
     if (toRankIt == ctx.rank2ChannelIdx->end()) {
@@ -217,12 +239,13 @@ CcuResult DoRepeatReduceScatterNHRSingleStep(
     const uint32_t sliceNum = static_cast<uint32_t>(nhrStepInfo.txSliceIdxs.size());
     if (sliceNum != 0U && sliceNum <= RS_NHR_2DIE_EVENT_BIT_BUDGET) {
         const uint16_t waitMask = static_cast<uint16_t>((1U << sliceNum) - 1U);
-        // die1 段起始偏移一次性折叠进 turnOffset（axisId 是 emission 期 kernelArg 常量，普通 if）
+        // A5：die1 段起始偏移一次性折叠进 turnOffset（axisId 是 emission 期 kernelArg 常量，普通 if）；
+        // A6：die1 起始偏移须逐 slice 按长度档位选择。
         ccu::variable turnOffset;
         ccu::variable repeatNumAdd;
         turnOffset = 0;
         repeatNumAdd = 1;
-        if (ctx.axisId == 1) {
+        if (ccuVersion == CcuVersion::CCU_V1 && ctx.axisId == 1) {
             turnOffset += ctx.die0Size;
         }
         ctx.repeatNumVarTemp = ctx.repeatNumVar;
@@ -238,6 +261,11 @@ CcuResult DoRepeatReduceScatterNHRSingleStep(
                 ctx.localSrc_.addr += inputSliceOffset[sendSliceIdx];
                 ctx.localSrc_.addr += turnOffset;
                 islastSlice = (sendSliceIdx + 1 == ctx.rankSize);
+                if (ccuVersion == CcuVersion::CCU_V2 && ctx.axisId == 1) {
+                    // A6：die1 起始偏移须与长度档位一致：last slice 使用 die0LastSliceSize。
+                    ctx.remoteDst_.addr += (islastSlice ? ctx.die0LastSliceSize : ctx.die0Size);
+                    ctx.localSrc_.addr += (islastSlice ? ctx.die0LastSliceSize : ctx.die0Size);
+                }
                 ccu::variable& sliceSizeVar = (ctx.axisId == 0) ? (islastSlice ? ctx.die0LastSliceSize : ctx.die0Size) :
                                                                   (islastSlice ? ctx.die1LastSliceSize : ctx.die1Size);
                 CCU_CHK_RET(
@@ -255,7 +283,8 @@ CcuResult DoRepeatReduceScatterNHRSingleStep(
             ctx.localSrc_.addr += inputSliceOffset[sendSliceIdx];
 
             islastSlice = (sendSliceIdx + 1 == ctx.rankSize);
-            CCU_CHK_RET(DoRepeatWriteReduceSlices(ctx, nhrStepInfo.toRank, ctx.localSrc_, ctx.remoteDst_, islastSlice));
+            CCU_CHK_RET(DoRepeatWriteReduceSlices(
+                ctx, nhrStepInfo.toRank, ctx.localSrc_, ctx.remoteDst_, islastSlice, ccuVersion));
         }
     }
 
@@ -268,7 +297,7 @@ CcuResult DoRepeatReduceScatterNHRSingleStep(
     return CCU_SUCCESS;
 }
 
-CcuResult DoRepeatReduceScatterNHR(KfcReduceScatterNhr2DieContext& ctx)
+CcuResult DoRepeatReduceScatterNHR(KfcReduceScatterNhr2DieContext& ctx, CcuVersion ccuVersion)
 {
     ccu::variable tmpSliceOffset;
     tmpSliceOffset = 0;
@@ -282,7 +311,7 @@ CcuResult DoRepeatReduceScatterNHR(KfcReduceScatterNhr2DieContext& ctx)
     }
 
     for (const auto& nhrStepInfo : *ctx.stepInfoVector) {
-        CCU_CHK_RET(DoRepeatReduceScatterNHRSingleStep(ctx, nhrStepInfo, inputSliceOffset));
+        CCU_CHK_RET(DoRepeatReduceScatterNHRSingleStep(ctx, nhrStepInfo, inputSliceOffset, ccuVersion));
     }
     // 因为所有的修改都是在input上进行的，所以最后需要把input上的数据搬到output上
     const uint32_t localIdx = ctx.channelCount;
@@ -308,8 +337,15 @@ CcuResult DoRepeatReduceScatterNHR(KfcReduceScatterNhr2DieContext& ctx)
         CCU_IF(ctx.isRepeatIter == 0)
         {
             if (ctx.axisId == 1) {
-                ctx.localSrc_.addr += ctx.die0Size;
-                ctx.localDst_.addr += ctx.die0Size;
+                if (ccuVersion == CcuVersion::CCU_V1) {
+                    // A5：die1 起始偏移固定为 die0Size。
+                    ctx.localSrc_.addr += ctx.die0Size;
+                    ctx.localDst_.addr += ctx.die0Size;
+                } else {
+                    // A6：die1 起始偏移须与长度档位一致。
+                    ctx.localSrc_.addr += (islastSlice ? ctx.die0LastSliceSize : ctx.die0Size);
+                    ctx.localDst_.addr += (islastSlice ? ctx.die0LastSliceSize : ctx.die0Size);
+                }
             }
         }
         ccu::variable& localSliceSize = (ctx.axisId == 0) ? (islastSlice ? ctx.die0LastSliceSize : ctx.die0Size) :
@@ -326,7 +362,7 @@ CcuResult DoRepeatReduceScatterNHR(KfcReduceScatterNhr2DieContext& ctx)
                 ccu::local_addr localSrc;
                 localSrc.addr = ctx.localSrc_.addr;
                 localSrc.token = ctx.localSrc_.token;
-                CCU_CHK_RET(GroupCopy(ctx, localDst, localSrc, goSize));
+                CCU_CHK_RET(GroupCopy(ctx, localDst, localSrc, goSize, ccuVersion));
             }
         }
         ctx.isRepeatIter = 1;
@@ -368,7 +404,8 @@ CcuResult CcuKfcReduceScatterNHR1D2DieMem2MemKernel(
     ctx.stepInfoVector = &stepInfoVector;
     ctx.rank2ChannelIdx = &rank2ChannelIdx;
     InitCcuKernelCtxBase(ctx);
-    CCU_CHK_RET(InitResource(ctx));
+    const CcuVersion ccuVersion = GetCcuVersion();
+    CCU_CHK_RET(InitResource(ctx, ccuVersion));
 
     const uint32_t localIdx = channelCount;
     ctx.input[localIdx] = inputAddr;
@@ -405,7 +442,7 @@ CcuResult CcuKfcReduceScatterNHR1D2DieMem2MemKernel(
         "[CcuKfcReduceScatterNHR1D2Die] run, rankId[%u], rankSize[%u], axisId[%u], axisSize[%u], dataType[%d]",
         ctx.rankId, ctx.rankSize, ctx.axisId, ctx.axisSize, ctx.dataType);
     CCU_CHK_RET(PreSync(ctx));
-    CCU_CHK_RET(DoRepeatReduceScatterNHR(ctx));
+    CCU_CHK_RET(DoRepeatReduceScatterNHR(ctx, ccuVersion));
     CCU_CHK_RET(PostSync(ctx));
     HCCL_INFO("[CcuKfcReduceScatterNHR1D2Die] end.");
 

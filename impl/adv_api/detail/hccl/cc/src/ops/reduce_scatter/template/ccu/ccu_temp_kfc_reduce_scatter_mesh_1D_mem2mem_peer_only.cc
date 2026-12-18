@@ -9,7 +9,6 @@
  */
 #include "channel.h"
 #include "hccl_ccu_res.h"
-#include "ccu_assist_pub.h"
 #include "kfc_server_protocol.h"
 #include "ccu_temp_kfc_reduce_scatter_mesh_1D_mem2mem_peer_only.h"
 

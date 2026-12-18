@@ -12,12 +12,10 @@
 
 #include <ios>
 #include "utils.h"
-#include "ccu_kernel.h"
 #include "ccu_kernel_utils.h"
 #include "ccu_kernel_alg_base.h"
 
 namespace mc2_ops_hccl {
-using namespace hcomm;
 
 struct CcuKernelArgAllReduceKfc : CcuKernelArgBase {
     uint64_t rankSize;
@@ -77,5 +75,6 @@ CcuResult CcuKfcAllReduceMesh1DMem2MemKernel(
     const HcclDataType& dataType, const HcclDataType& outputType, const HcclReduceOp& reduceType);
 
 CcuResult ReduceLoopGroupV1(KfcAllReduceMesh1DMem2MemContext& ctx, ccu::local_addr srcOrg);
+CcuResult ReduceLoopGroupV2(KfcAllReduceMesh1DMem2MemContext& ctx, ccu::local_addr srcOrg);
 } // namespace mc2_ops_hccl
 #endif // HCCL_CCU_KERNEL_KFC_ALL_REDUCE_MESH_1D_MEM2MEM_H

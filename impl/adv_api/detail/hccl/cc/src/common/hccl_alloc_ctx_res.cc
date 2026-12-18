@@ -21,6 +21,7 @@
 #include "mc2_comm_info_reporter.h"
 #include "hccl_res.h"
 #include "../ops/kfc_server/template/ccu/kernel/ccu_kernel_kfc_server.h"
+#include "ccu_res_dl.h"
 
 #include <limits>
 #include <map>
@@ -29,7 +30,6 @@
 #include <vector>
 
 using namespace mc2_ops_hccl;
-using namespace hcomm::CcuRep;
 
 HcclResult FillOpParamAlgName(OpParam& opParam, const std::string& algName);
 
@@ -360,7 +360,14 @@ HcclResult AllocCcuOpResCtx(HcclComm comm, const std::string& ctxTag, u32 rankSi
     CHK_RET(GetOrCreateCcuCtx(comm, tagComParam, comParamBufSize, &comParamPtr));
     CHK_RET(GetOrCreateCcuCtx(comm, tagComSync, comSyncBufSize, &comSyncPtr));
 
-    uint64_t ckeTokenInfo = hcomm::CcuRep::GetTokenInfo(reinterpret_cast<uint64_t>(comSyncPtr), comSyncBufSize);
+    uint64_t ckeTokenInfo = 0;
+    CcuResult tokenRet = HcommCcuGetMemToken(reinterpret_cast<uint64_t>(comSyncPtr), comSyncBufSize, &ckeTokenInfo);
+    CHK_PRT_RET(
+        tokenRet != CCU_SUCCESS,
+        HCCL_ERROR(
+            "[%s] get comSync token failed, ret[%d], size[%llu].", __func__, static_cast<int32_t>(tokenRet),
+            static_cast<unsigned long long>(comSyncBufSize)),
+        static_cast<HcclResult>(tokenRet));
     HCCL_INFO(
         "[CcuTokenTrace][ComSync] ckeAddr[0x%llx], size[%llu] bytes, token[0x%llx]",
         reinterpret_cast<unsigned long long>(comSyncPtr), static_cast<unsigned long long>(comSyncBufSize),

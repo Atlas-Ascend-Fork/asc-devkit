@@ -12,12 +12,10 @@
 
 #include <ios>
 #include "utils.h"
-#include "ccu_kernel.h"
 #include "ccu_kernel_utils.h"
 #include "ccu_kernel_alg_base.h"
 
 namespace mc2_ops_hccl {
-using namespace hcomm;
 
 CcuResult CcuReduceScatterMeshMem2Mem1DPeerOnlyKernel(
     ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo,

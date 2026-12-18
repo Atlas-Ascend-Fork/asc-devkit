@@ -8,7 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
-// HcommThreadJoin 的 ST 强符号 stub（独立编译单元，先例见 hcomm_dlsym_stub.cc 的 HcommIsSupportCcuV2）。
+// HcommThreadJoin 的 ST 强符号 stub（独立编译单元）。
 // 为什么必须独立成文件：产品头 hcomm_primitives_dl.h 以 DECL_WEAK_FUNC 声明同名弱符号
 // （__attribute__((weak))），任何 include 该头的编译单元内定义此函数都会继承 weak 属性；
 // 与 hcomm_primitives_dl.cc 的弱兜底体并存时链接器取先链入者（kernel 库在前，选到返回 -1 的

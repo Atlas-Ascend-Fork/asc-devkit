@@ -20,7 +20,6 @@
 #include <functional>
 #include <memory>
 #include <type_traits>
-#include "ccu_datatype_v1.h"
 #include "hccl_comm.h"
 #include "hccl_common.h"
 #include "hccl_types.h"

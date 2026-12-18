@@ -11,7 +11,6 @@
 #include "ccu_kernel_kfc_all_reduce_mesh1d_mem2mem.h"
 
 namespace mc2_ops_hccl {
-using namespace hcomm;
 
 #define MAX_LOOP_NUM 2
 constexpr int INPUT_XN_ID = 0;
@@ -35,7 +34,7 @@ static CcuResult InitResource(KfcAllReduceMesh1DMem2MemContext& ctx)
     uint32_t channelIdx = 0;
 
     if (ctx.channelCount == 0) {
-        HCCL_ERROR("[CcuAllReduceMeshMem2Mem1D] channels are empty!");
+        HCCL_ERROR("[CcuAllReduceMeshMem2Mem1D] No channels available.");
         return CcuResult::CCU_E_INTERNAL;
     }
     HCCL_INFO("[CcuAllReduceMeshMem2Mem1D] channels.size: [%u]", ctx.channelCount);
@@ -133,19 +132,62 @@ static CcuResult CreateReduceLoopV1(
     return CCU_SUCCESS;
 }
 
-// asc-comm 数据面仅支持 CCU_V1（Ascend950）；CCU_V2（Ascend960）由 _a6.cc 的 hcomm 版本承载，
-// 此处不再保留 V2 路径（V2 的 addrOffset 处理在 asc-comm 单变量 loop_cfg 下未验证）。
+static CcuResult CreateReduceLoopV2(
+    KfcAllReduceMesh1DMem2MemContext& ctx, GroupReduceMem2MemVar& var, uint32_t size, HcclDataType dataType,
+    HcclDataType outputDataType, HcclReduceOp opType)
+{
+    constexpr uint32_t LOOP_NUM = 16;
+    AllocGoResource(ctx.moConfig, ctx.moRes, ctx.resourceAllocated, LOOP_NUM, 1, CCU_LOOP_CKE_NUM_REDUCE_LOOP_V2);
+    if (ctx.IsLoopEntityRegistered("reduce_mesh1d_mem2mem")) {
+        return CCU_SUCCESS;
+    }
+    ctx.CreateLoopEntity("reduce_mesh1d_mem2mem");
+    auto& loops = ctx.loopMap["reduce_mesh1d_mem2mem"];
+
+    uint32_t expansionNum = GetReduceExpansionNum(opType, dataType, outputDataType);
+    uint32_t usedBufNum = size > expansionNum ? size : expansionNum;
+
+    for (int32_t index = 0; index < MAX_LOOP_NUM; index++) { // 需要实例化2个Loop
+        var.loopScratch[index].resize(size);
+        uint32_t bufBase = index * ctx.moConfig.msInterleave;
+        ccu::event e0 = ctx.moRes.completedEvent[index * CCU_LOOP_CKE_NUM_REDUCE_LOOP_V2 + 0];
+        ccu::event e1 = ctx.moRes.completedEvent[index * CCU_LOOP_CKE_NUM_REDUCE_LOOP_V2 + 1];
+        ccu::event e2 = ctx.moRes.completedEvent[index * CCU_LOOP_CKE_NUM_REDUCE_LOOP_V2 + 2];
+        loops.body[index].reset(new ccu::func([&ctx, index, bufBase, e0, e1, e2, size, &var, dataType, outputDataType,
+                                               opType]() {
+            for (uint32_t i = 0; i < size; i++) {
+                if (i == ctx.rankId) {
+                    ccu::local_copy(ctx.moRes.ccuBuf[bufBase + i], var.loopSrc[index], var.loopLen[index], e0, 1 << i);
+                } else {
+                    ccu::local_copy(
+                        ctx.moRes.ccuBuf[bufBase + i], var.loopScratch[index][i], var.loopLen[index], e0, 1 << i);
+                }
+            }
+            ccu::event_wait(e0, (1 << size) - 1);
+            if (size > 1) {
+                ccu::local_reduce(
+                    &ctx.moRes.ccuBuf[bufBase], size, dataType, outputDataType, opType, var.loopLen[index], e1, 1);
+                ccu::event_wait(e1, 1);
+            }
+
+            ccu::local_copy(var.loopDst[index], ctx.moRes.ccuBuf[bufBase], var.loopLenExp[index], e2, 1);
+            ccu::event_wait(e2, 1);
+        }));
+
+        loops.loops[index].reset(new ccu::loop(loops.loop_param[index], loops.addr_offset[index], *loops.body[index]));
+    }
+    return CCU_SUCCESS;
+}
 
 static CcuResult ReduceLoopGroup(KfcAllReduceMesh1DMem2MemContext& ctx, ccu::local_addr srcOrg, CcuVersion ccuVersion)
 {
-    if (ccuVersion != CcuVersion::CCU_V1) {
-        HCCL_ERROR(
-            "[CcuKfcAllReduceMesh1DMem2Mem] asc-comm dataplane only supports CCU_V1, ccuVersion[%u]",
-            static_cast<uint32_t>(ccuVersion));
-        return CcuResult::CCU_E_NOT_SUPPORT;
+    if (ccuVersion == CcuVersion::CCU_V1) {
+        HCCL_INFO("select ReduceLoopGroupV1");
+        return ReduceLoopGroupV1(ctx, srcOrg);
     }
-    HCCL_INFO("select ReduceLoopGroupV1");
-    return ReduceLoopGroupV1(ctx, srcOrg);
+
+    HCCL_INFO("select ReduceLoopGroupV2");
+    return ReduceLoopGroupV2(ctx, srcOrg);
 }
 
 CcuResult ReduceLoopGroupV1(KfcAllReduceMesh1DMem2MemContext& ctx, ccu::local_addr srcOrg)
@@ -269,6 +311,129 @@ CcuResult ReduceLoopGroupV1(KfcAllReduceMesh1DMem2MemContext& ctx, ccu::local_ad
         loops.loop_param[1] = loopCfg1;
         std::vector<ccu::loop> grpLoops{*loops.loops[0], *loops.loops[1]};
         ccu::loop_group group(ctx.goSize.parallel_param, offsetCfg, ctx.moConfig.loopCount, grpLoops);
+    }
+    return CCU_SUCCESS;
+}
+
+CcuResult ReduceLoopGroupV2(KfcAllReduceMesh1DMem2MemContext& ctx, ccu::local_addr srcOrg)
+{
+    const uint32_t size = ctx.reduceScatterDst.size();
+
+    ccu::local_addr dst;
+    dst.addr = ctx.localDstMem.addr;
+    dst.token = ctx.localDstMem.token;
+
+    ccu::local_addr src;
+    src.addr = srcOrg.addr;
+    src.token = srcOrg.token;
+
+    std::vector<ccu::local_addr> scratch;
+    scratch.resize(size);
+    for (uint32_t idx = 0; idx < size; idx++) {
+        scratch[idx].addr = ctx.reduceScatterDst[idx].addr;
+        scratch[idx].token = ctx.token[ctx.rankId];
+    }
+
+    GroupReduceMem2MemVar var;
+    ccu::variable tmp;
+    ccu::variable sliceSize;
+    ccu::variable paraCfg;
+    ccu::variable offsetCfg;
+    ccu::variable xnOffsetCfg;
+    CCU_CHK_RET(CreateReduceLoopV2(ctx, var, size, ctx.dataType, ctx.outputDataType, ctx.reduceOp));
+    auto& loops = ctx.loopMap["reduce_mesh1d_mem2mem"];
+
+    uint32_t expansionNum = GetReduceExpansionNum(ctx.reduceOp, ctx.dataType, ctx.outputDataType);
+    ccu::variable sliceSizeExpansion;
+
+    if (expansionNum != 1) {
+        tmp = GetExpansionParam(expansionNum);
+        dst.token = dst.token + tmp;
+    }
+
+    // m部分
+    CCU_IF(ctx.goSize.loop_param != 0) // goSize1
+    {
+        sliceSize = ctx.moConfig.memSlice;
+        sliceSizeExpansion = ctx.moConfig.memSlice * expansionNum;
+
+        for (uint32_t i = 0; i < size; ++i) {
+            var.loopScratch[0][i].addr = scratch[i].addr;
+            var.loopScratch[0][i].token = scratch[i].token;
+        }
+        var.loopSrc[0].addr = src.addr;
+        var.loopSrc[0].token = src.token;
+        var.loopDst[0].addr = dst.addr;
+        var.loopDst[0].token = dst.token;
+        var.loopLen[0] = sliceSize;
+        var.loopLenExp[0] = sliceSizeExpansion;
+
+        paraCfg = GetParallelParam(ctx.moConfig.loopCount - 1, 0, 1, CcuVersion::CCU_V2);
+        offsetCfg = GetOffsetParam(ctx.moConfig.memSlice, ctx.moConfig.msInterleave, CCU_LOOP_CKE_NUM_REDUCE_LOOP_V2);
+        loops.loop_param[0] = ctx.goSize.loop_param;
+        loops.addr_offset[0] = GetLoopGsaOffset(ctx.moConfig.memSlice * ctx.moConfig.loopCount);
+        std::vector<ccu::loop> grpLoops{*loops.loops[0]};
+        xnOffsetCfg = 0;
+        ccu::loop_group group(paraCfg, offsetCfg, xnOffsetCfg, ctx.moConfig.loopCount, grpLoops);
+    }
+
+    CCU_IF(ctx.goSize.parallel_param != 0) // goSize2
+    {
+        // p部分，加m的偏移
+        for (uint32_t i = 0; i < size; i++) {
+            scratch[i].addr += ctx.goSize.addr_offset;
+        }
+        for (uint32_t i = 0; i < expansionNum; i++) {
+            dst.addr += ctx.goSize.addr_offset;
+        }
+        src.addr += ctx.goSize.addr_offset; // goSize0
+
+        sliceSizeExpansion = 0;
+        for (uint32_t i = 0; i < expansionNum; i++) {
+            sliceSizeExpansion += ctx.goSize.residual; // goSize3
+        }
+
+        for (uint32_t i = 0; i < size; ++i) {
+            var.loopScratch[0][i].addr = scratch[i].addr;
+            var.loopScratch[0][i].token = scratch[i].token;
+        }
+        var.loopSrc[0].addr = src.addr;
+        var.loopSrc[0].token = src.token;
+        var.loopDst[0].addr = dst.addr;
+        var.loopDst[0].token = dst.token;
+        var.loopLen[0] = ctx.goSize.residual;
+        var.loopLenExp[0] = sliceSizeExpansion;
+
+        // n部分，再加p的偏移
+        for (uint32_t i = 0; i < size; i++) {
+            scratch[i].addr += ctx.goSize.residual;
+        }
+        src.addr += ctx.goSize.residual;
+        for (uint32_t i = 0; i < expansionNum; i++) {
+            dst.addr += ctx.goSize.residual;
+        }
+        sliceSize = ctx.moConfig.memSlice;
+        sliceSizeExpansion = ctx.moConfig.memSlice * expansionNum;
+
+        for (uint32_t i = 0; i < size; ++i) {
+            var.loopScratch[1][i].addr = scratch[i].addr;
+            var.loopScratch[1][i].token = scratch[i].token;
+        }
+        var.loopSrc[1].addr = src.addr;
+        var.loopSrc[1].token = src.token;
+        var.loopDst[1].addr = dst.addr;
+        var.loopDst[1].token = dst.token;
+        var.loopLen[1] = sliceSize;
+        var.loopLenExp[1] = sliceSizeExpansion;
+
+        offsetCfg = GetOffsetParam(ctx.moConfig.memSlice, ctx.moConfig.msInterleave, CCU_LOOP_CKE_NUM_REDUCE_LOOP_V2);
+        loops.loop_param[0] = 1;
+        loops.loop_param[1] = 1;
+        loops.addr_offset[0] = 0;
+        loops.addr_offset[1] = 0;
+        std::vector<ccu::loop> grpLoops{*loops.loops[0], *loops.loops[1]};
+        xnOffsetCfg = 0;
+        ccu::loop_group group(ctx.goSize.parallel_param, offsetCfg, xnOffsetCfg, ctx.moConfig.loopCount, grpLoops);
     }
     return CCU_SUCCESS;
 }

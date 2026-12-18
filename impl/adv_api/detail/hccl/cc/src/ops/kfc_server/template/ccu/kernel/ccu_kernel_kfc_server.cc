@@ -39,7 +39,6 @@
 
 namespace mc2_ops_hccl {
 
-using namespace hcomm;
 using namespace std;
 
 static bool CcuKfcProbesEnabled()
@@ -215,8 +214,6 @@ constexpr const char* DIE1_START_SIG = "Die1StartSig";
 constexpr const char* DIE1_END_SIG = "Die1EndSig";
 
 namespace {
-// A5 server 上下文（asc-comm snake 类型）：与 A6 版（_a6.cc 匿名 namespace）同名不同成员，
-// TU 内部隔离。
 struct KfcServerContext : CcuKernelCtxBase {
     const CcuKernelArgKfcServer* arg;
 

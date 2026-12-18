@@ -32,9 +32,6 @@ DECL_WEAK_FUNC(
 DECL_WEAK_FUNC(CcuResult, HcommCcuInsDestroy, CcuInsHandle ccuInsHandle);
 DECL_WEAK_FUNC(CcuResult, HcommCcuInsQueryResDesc, CcuInsHandle ccuInsHandle, HcommCcuResDescHandle resDesc);
 DECL_WEAK_FUNC(CcuResult, HcommCcuQueryRemainResDesc, HcommCcuResDescHandle resDesc);
-DECL_WEAK_FUNC(
-    CcuResult, HcommCcuKernelQueryResReq, const void* kernelFunc, const void** kernelArgs, uint32_t argNum,
-    HcommCcuResDescHandle resDesc);
 
 DECL_SUPPORT_FLAG(HcommCcuInsResDescCreate);
 DECL_SUPPORT_FLAG(HcommCcuInsResDescDestroy);
@@ -44,7 +41,6 @@ DECL_SUPPORT_FLAG(HcommCcuInsCreate);
 DECL_SUPPORT_FLAG(HcommCcuInsDestroy);
 DECL_SUPPORT_FLAG(HcommCcuInsQueryResDesc);
 DECL_SUPPORT_FLAG(HcommCcuQueryRemainResDesc);
-DECL_SUPPORT_FLAG(HcommCcuKernelQueryResReq);
 
 void CcuResDlInit(void* libHcommHandle);
 

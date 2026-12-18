@@ -55,10 +55,6 @@ file(GLOB EXT_ALG_TEMPLATES CONFIGURE_DEPENDS
 # 55 行 sidecar 范围，故 GLOB 不收
 list(FILTER EXT_ALG_TEMPLATES EXCLUDE REGEX "kfc_server")
 list(FILTER EXT_ALG_TEMPLATES EXCLUDE REGEX "_a6\.cc$")
-# 与产品构建对齐：all_gather / reduce_scatter 的 Legacy direct-launch ccu 模板产品已停编
-# （对应各 template/ccu/CMakeLists.txt 的注释行，原由：引用已废弃的旧 hcomm::CcuKernelArg
-# API，当前头文件体系下不可编）。55 行 sidecar 的注册行均不引用它们（CCU 注册只引用
-# KFC Mem2Mem 系列与 all_to_all_v direct-launch 系列，后者用现行 CcuKernelArgBase API）。
 # all_reduce / all_to_all_v 的 ccu 模板产品全编，无需排除。
 set(EXT_ALG_EXCLUDED_TEMPLATES
     # 产品 mc2_client（host，SHARED）编入 load_kernel.cc / mc2_aicpu_task_cache_clear.cc，
@@ -67,31 +63,6 @@ set(EXT_ALG_EXCLUDED_TEMPLATES
     # g_binKernelHandle 由 hccl_algorithm_stub.cc 提供 stub 定义（与 AIC 目标做法一致）
     op_common/template/aicpu/load_kernel.cc
     op_common/template/aicpu/mc2_aicpu_task_cache_clear.cc
-    all_gather/template/ccu/ccu_temp_all_gather_mesh_1D_mem2mem.cc
-    all_gather/template/ccu/ccu_temp_all_gather_mesh_1D.cc
-    all_gather/template/ccu/ccu_temp_all_gather_nhr_1D_mem2mem.cc
-    all_gather/template/ccu/ccu_temp_all_gather_2dies_mesh_1d_mem2mem.cc
-    all_gather/template/ccu/ccu_temp_all_gather_2dies_mesh_1D.cc
-    all_gather/template/ccu/ccu_temp_all_gather_nhr_1D_multi_jetty_mem2mem.cc
-    all_gather/template/ccu/kernel/ccu_kernel_all_gather_mesh1d_mem2mem.cc
-    all_gather/template/ccu/kernel/ccu_kernel_all_gather_mesh1d.cc
-    all_gather/template/ccu/kernel/ccu_kernel_kfc_all_gather_mesh1d.cc
-    all_gather/template/ccu/kernel/ccu_kernel_all_gather_nhr1d_mem2mem.cc
-    all_gather/template/ccu/kernel/ccu_kernel_all_gather_2dies_mesh1d_mem2mem.cc
-    all_gather/template/ccu/kernel/ccu_kernel_all_gather_nhr1d_multi_jetty_mem2mem.cc
-    all_gather/template/ccu/kernel/ccu_kernel_all_gather_2dies_mesh_1D.cc
-    reduce_scatter/template/ccu/ccu_temp_reduce_scatter_mesh_1D_mem2mem.cc
-    reduce_scatter/template/ccu/ccu_temp_reduce_scatter_mesh_1D.cc
-    reduce_scatter/template/ccu/ccu_temp_reduce_scatter_nhr_1D_mem2mem.cc
-    reduce_scatter/template/ccu/ccu_temp_reduce_scatter_mesh_1D_2die_mem2mem.cc
-    reduce_scatter/template/ccu/ccu_temp_reduce_scatter_nhr_1D_multi_jetty_mem2mem.cc
-    reduce_scatter/template/ccu/ccu_temp_reduce_scatter_mesh2die.cc
-    reduce_scatter/template/ccu/kernel/ccu_kernel_reduce_scatter_mesh1d_mem2mem.cc
-    reduce_scatter/template/ccu/kernel/ccu_kernel_reduce_scatter_mesh1d.cc
-    reduce_scatter/template/ccu/kernel/ccu_kernel_reduce_scatter_nhr1d_mem2mem.cc
-    reduce_scatter/template/ccu/kernel/ccu_kernel_reduce_scatter_mesh1d_2die_mem2mem.cc
-    reduce_scatter/template/ccu/kernel/ccu_kernel_reduce_scatter_nhr1d_multi_jetty_mem2mem.cc
-    reduce_scatter/template/ccu/kernel/ccu_kernel_reduce_scatter_mesh2die.cc
     all_to_all_v/template/ccu/kernel/ccu_kernel_kfc_all_to_all_mesh1d_multi_jetty.cc
 )
 # 逐项按全路径精确移除（REGEX 片段把文件名当正则用有元字符隐患）
@@ -123,9 +94,6 @@ set(EXT_ALG_FIXED_SOURCES
     # ccu_res_dl.cc / hccl_ccu_res_dl.cc 不编入：其 DEFINE_WEAK_FUNC 兜底（HcommIsSupport* 恒 false）
     # 与 hcomm_ccu_stub.cc 内 ccu_dynamic_res_stub.h 的 ST 桩强定义冲突，且 ST 世界不 dlopen libhcomm；
     # 所需动态资源符号（desc API/InsCreate/Assign/QueryAssigned/支持位）全部由 ST 桩提供。
-    # ccu_primitives_mc2_impl_dl.h（ccu_kernel_utils.h 传递包含）依赖 hcomm_dlsym/ccu/ccu_types_dl.h，
-    # 且 GetCcuVersion() 引用 HcommIsSupportCcuV2()——该符号由 hcomm_dlsym_stub.cc 提供 stub 定义
-    ${EXT_ALG_UTILS_HCCL_PROXY_DIR}/hcomm_dlsym_stub.cc
     # op_common
     ${HCCL_CC_SRC_DIR}/ops/op_common/op_common.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/ccu_log.cc

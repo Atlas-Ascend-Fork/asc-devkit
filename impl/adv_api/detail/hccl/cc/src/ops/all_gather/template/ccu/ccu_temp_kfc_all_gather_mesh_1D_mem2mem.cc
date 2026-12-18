@@ -9,7 +9,6 @@
  */
 #include "channel.h"
 #include "hccl_ccu_res.h"
-#include "ccu_assist_pub.h"
 #include "ccu_kernel_alg_base.h"
 #include "ccu_temp_kfc_all_gather_mesh_1D_mem2mem.h"
 

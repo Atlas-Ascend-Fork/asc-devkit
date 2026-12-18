@@ -13,8 +13,7 @@
 #include <vector>
 #include <queue>
 #include "alg_param.h"
-#include "ccu_kernel.h"
-#include "ccu_primitives_mc2_impl_dl.h"
+#include "ccu_types.h"
 
 namespace mc2_ops_hccl {
 
@@ -31,10 +30,6 @@ inline CcuVersion GetCcuVersion()
     if (deviceType == DevType::DEV_TYPE_950) {
         ccuVersion = CcuVersion::CCU_V1;
     } else if (deviceType == DevType::DEV_TYPE_960) {
-        if (!HcommIsSupportCcuV2()) {
-            HCCL_ERROR("GetCcuVersion: HCOMM does not support complete CCU V2 interfaces");
-            return CcuVersion::INVALID;
-        }
         ccuVersion = CcuVersion::CCU_V2;
     } else {
         HCCL_ERROR(
@@ -69,8 +64,5 @@ std::string GetReduceTypeStr(HcclDataType dataType, HcclReduceOp opType);
 
 uint64_t DataTypeSizeGet(HcclDataType type);
 
-HcclResult GenerateCcuKernelSignature(
-    hcomm::CcuKernelSignature& sig, const std::string& name, const OpParam& opParam,
-    const std::vector<std::vector<uint32_t>>& subCommRanks);
 } // namespace mc2_ops_hccl
 #endif // HCCL_CCU_KERNEL_UTILS_H_

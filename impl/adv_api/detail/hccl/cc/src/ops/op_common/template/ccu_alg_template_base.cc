@@ -9,9 +9,24 @@
  */
 #include "ccu_alg_template_base.h"
 #include "log.h"
-#include "ccu_assist_pub.h"
+#include "ccu_res_dl.h"
 
 namespace mc2_ops_hccl {
+namespace {
+HcclResult GetTokenByAddr(uint64_t addr, uint64_t size, uint64_t& token)
+{
+    CcuResult tokenRet = HcommCcuGetMemToken(addr, size, &token);
+    CHK_PRT_RET(
+        tokenRet != CCU_SUCCESS,
+        HCCL_ERROR(
+            "[GetTokenByAddr] get buffer token failed, ret[%d], addr[%llu], size[%llu].",
+            static_cast<int32_t>(tokenRet), static_cast<unsigned long long>(addr),
+            static_cast<unsigned long long>(size)),
+        static_cast<HcclResult>(tokenRet));
+    return HCCL_SUCCESS;
+}
+} // namespace
+
 CcuAlgTemplateBase::CcuAlgTemplateBase() {}
 
 CcuAlgTemplateBase::CcuAlgTemplateBase(
@@ -239,17 +254,12 @@ HcclResult CcuAlgTemplateBase::SelectChannelToVec(
 HcclResult CcuAlgTemplateBase::GetToken(const BuffInfo& buffinfo, uint64_t& token) const
 {
     if (buffinfo.inputPtr != nullptr) {
-        token =
-            hcomm::CcuRep::GetTokenInfo(PointerToAddr(buffinfo.inputPtr), static_cast<uint64_t>(buffinfo.inputSize));
-        return HCCL_SUCCESS;
+        return GetTokenByAddr(PointerToAddr(buffinfo.inputPtr), static_cast<uint64_t>(buffinfo.inputSize), token);
     } else if (buffinfo.outputPtr != nullptr) {
-        token =
-            hcomm::CcuRep::GetTokenInfo(PointerToAddr(buffinfo.outputPtr), static_cast<uint64_t>(buffinfo.outputSize));
-        return HCCL_SUCCESS;
+        return GetTokenByAddr(PointerToAddr(buffinfo.outputPtr), static_cast<uint64_t>(buffinfo.outputSize), token);
     } else if (buffinfo.hcclBuff.addr != nullptr) {
-        token = hcomm::CcuRep::GetTokenInfo(
-            PointerToAddr(buffinfo.hcclBuff.addr), static_cast<uint64_t>(buffinfo.hcclBuff.size));
-        return HCCL_SUCCESS;
+        return GetTokenByAddr(
+            PointerToAddr(buffinfo.hcclBuff.addr), static_cast<uint64_t>(buffinfo.hcclBuff.size), token);
     }
     HCCL_ERROR(
         "[CcuAlgTemplateBase::GetToken] inputPtr, outputPtr and hcclBuff.addr are all null, "

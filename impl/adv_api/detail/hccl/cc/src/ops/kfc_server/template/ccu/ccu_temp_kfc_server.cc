@@ -9,7 +9,7 @@
  */
 #include "channel.h"
 #include "hccl_ccu_res.h"
-#include "ccu_assist_pub.h"
+#include "ccu_res_dl.h"
 #include "alg_data_trans_wrapper.h"
 #include "ccu_temp_kfc_all_gather_nhr_1D_multi_jetty_mem2mem.h"
 #include "ccu_temp_kfc_all_gather_nhr_1d_mem2mem.h"
@@ -22,7 +22,6 @@
 #include "ccu_temp_kfc_server.h"
 #include "ccu_temp_all_to_all_v_mesh_1D.h"
 #include "ccu_kernel_all_to_all_v_mesh1d_multi_jetty.h"
-#include "ccu_launch_dl.h"
 #include "ccu_temp_kfc_reduce_scatter_nhr_1D_multi_jetty_mem2mem.h"
 
 namespace mc2_ops_hccl {
@@ -287,9 +286,7 @@ HcclResult CcuTempKfcServer::CalcRes(
         CcuKernelInfo kernelInfo{};
         CHK_SAFETY_FUNC_RET(
             strcpy_s(kernelInfo.kernelFuncName, sizeof(kernelInfo.kernelFuncName), "CcuKernelKfcServer"));
-        // 按芯片版本选择 server 入口
-        kernelInfo.kernelFunc =
-            reinterpret_cast<void*>(GetCcuVersion() == CcuVersion::CCU_V1 ? CcuKfcServerKernel : CcuKfcServerKernelA6);
+        kernelInfo.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernel);
         const std::string sourceName(resourceRequest.ccuKernelInfos[kernelIndex].kernelFuncName);
         const bool isAllGather =
             sourceName == "CcuKernelAllGatherMesh1DMem2Mem" && param.opType == HcclCMDType::HCCL_CMD_ALLGATHER;
@@ -373,11 +370,7 @@ HcclResult BuildKfcServer(
         HCCL_E_PARA);
     CcuKernelInfo server{};
     CHK_SAFETY_FUNC_RET(strcpy_s(server.kernelFuncName, sizeof(server.kernelFuncName), "CcuKernelKfcServer"));
-    if (GetCcuVersion() == CcuVersion::CCU_V1) {
-        server.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernel);
-    } else {
-        server.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernelA6);
-    }
+    server.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernel);
     if (param.isMultiTiling) {
         server.dieId = resRequest.ccuKernelInfos.front().dieId;
     }
@@ -426,14 +419,21 @@ HcclResult CcuTempKfcServer::KernelRun(
     uint64_t ckeAddr = templateDataParams.ccuKfcArgs[1];
     uint64_t workSpace = templateDataParams.ccuKfcArgs[2];
     uint64_t workSpaceSize = templateDataParams.ccuKfcArgs[3];
-    uint64_t token = hcomm::CcuRep::GetTokenInfo(workSpace, workSpaceSize);
+    uint64_t token = 0;
+    CcuResult tokenRet = HcommCcuGetMemToken(workSpace, workSpaceSize, &token);
+    CHK_PRT_RET(
+        tokenRet != CCU_SUCCESS,
+        HCCL_ERROR(
+            "[%s] get workspace token failed, ret[%d], size[%llu].", __func__, static_cast<int32_t>(tokenRet),
+            static_cast<unsigned long long>(workSpaceSize)),
+        static_cast<HcclResult>(tokenRet));
 
     // 临时用于参数测试
     uint64_t dieNum = 1;
     uint64_t missionNum = 1;
     uint64_t missionIndex = 0;
 
-    std::unique_ptr<hcomm::CcuTaskArg> taskArg =
+    std::unique_ptr<CcuTaskArgKfcServer> taskArg =
         std::make_unique<CcuTaskArgKfcServer>(xnAddr, ckeAddr, dieNum, missionNum, missionIndex, token);
     void* taskArgPtr = static_cast<void*>(taskArg.get());
 

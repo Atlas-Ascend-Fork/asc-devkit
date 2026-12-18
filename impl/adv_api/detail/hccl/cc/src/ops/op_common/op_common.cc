@@ -44,13 +44,11 @@
 #include "rt.h"
 #include "dlhcomm_function.h"
 #include "ccu/ccu_api/ccu_launch.h"
-#include "ccu_launch_dl.h"
 #include "ccu_kernel_utils.h"
 #include "ccu_res_dl.h"
 #include "hccl_ccu_res_dl.h"
 #include "hccl_res_dl.h"
 #include "ccu_log.h"
-#include "hcomm/ccu/ccu_assist_pub.h"
 #include "kfc_server_protocol.h"
 
 #ifndef MC2_CLIENT_ENABLE_CCU
@@ -147,17 +145,22 @@ HcclResult GetOrCreateCcuHostCtx(HcclComm comm, const std::string& tag, uint64_t
     return HCCL_SUCCESS;
 }
 
-static uint64_t GetTokenFromBuffInfo(void* bufferAddr, uint64_t bufferSize)
+static HcclResult GetTokenFromBuffInfo(void* bufferAddr, uint64_t bufferSize, uint64_t& token)
 {
     if (bufferAddr != nullptr) {
-        uint64_t token = hcomm::CcuRep::GetTokenInfo(reinterpret_cast<uint64_t>(bufferAddr), bufferSize);
-        HCCL_INFO(
-            "[GetTokenFromBuffInfo] Get token from buffer[%p], size[%llu], token[%llu]", bufferAddr, bufferSize, token);
-        return token;
+        CcuResult tokenRet = HcommCcuGetMemToken(reinterpret_cast<uint64_t>(bufferAddr), bufferSize, &token);
+        CHK_PRT_RET(
+            tokenRet != CCU_SUCCESS,
+            HCCL_ERROR(
+                "[%s] get buffer token failed, ret[%d], buffer[%p], size[%llu].", __func__,
+                static_cast<int32_t>(tokenRet), bufferAddr, static_cast<unsigned long long>(bufferSize)),
+            ConvertCcuToHccl(tokenRet));
+        return HCCL_SUCCESS;
     }
 
     HCCL_WARNING("[GetTokenFromBuffInfo] buffer not available, using default token=0");
-    return 0;
+    token = 0;
+    return HCCL_SUCCESS;
 }
 
 static HcclResult UpdateCcuCtxTokenOnReuse(
@@ -196,7 +199,8 @@ static HcclResult UpdateCcuCtxTokenOnReuse(
         HCCL_WARNING("[UpdateCcuCtxTokenOnReuse] HcclGetHcclBuffer failed, host ctx remains unchanged");
         return HCCL_SUCCESS;
     }
-    const uint64_t token = GetTokenFromBuffInfo(cclBufferAddr, cclBufferSize);
+    uint64_t token = 0;
+    CHK_RET(GetTokenFromBuffInfo(cclBufferAddr, cclBufferSize, token));
     for (size_t offset = 0; offset + KFC_SERVER_TOKEN_ARG_INDEX < tempCtx.kfcServerArgs.size();
          offset += KFC_SERVER_ARG_NUM) {
         tempCtx.kfcServerArgs[offset + KFC_SERVER_TOKEN_ARG_INDEX] = token;
@@ -1565,7 +1569,8 @@ HcclResult HcclAllocAlgResourceCcu(
         resCtxHost->cclMem = HcclMem{HCCL_MEM_TYPE_DEVICE, cclBufferAddr, cclBufferSize};
 
         // 在确保 cclMem 可用的前提下，更新所有 mission 的 token 占位符。
-        uint64_t token = GetTokenFromBuffInfo(cclBufferAddr, cclBufferSize);
+        uint64_t token = 0;
+        CHK_RET(GetTokenFromBuffInfo(cclBufferAddr, cclBufferSize, token));
         if (resCtxHost->kfcServerArgs.size() < KFC_SERVER_ARG_NUM) {
             HCCL_WARNING(
                 "[HcclAllocAlgResourceCcu] kfcServerArgs size[%zu] < 6, cannot update token",
@@ -1865,9 +1870,8 @@ static bool IsCcuDynamicResApiSupported()
            HcommIsSupportHcommCcuInsResDescSetNum() && HcommIsSupportHcommCcuInsResDescQueryNum() &&
            HcommIsSupportHcommCcuInsCreate() && HcommIsSupportHcommCcuInsDestroy() &&
            HcommIsSupportHcommCcuInsQueryResDesc() && HcommIsSupportHcommCcuQueryRemainResDesc() &&
-           HcommIsSupportHcommCcuKernelQueryResReq() && HcommIsSupportHcclCommAssignCcuIns() &&
-           HcommIsSupportHcclChannelDestroy() && HcommIsSupportHcclChannelQuery() &&
-           HcommIsSupportHcclCommQueryAssignedCcuIns();
+           HcommIsSupportHcclCommAssignCcuIns() && HcommIsSupportHcclChannelDestroy() &&
+           HcommIsSupportHcclChannelQuery() && HcommIsSupportHcclCommQueryAssignedCcuIns();
 }
 
 // 按 dieId 维护资源描述符集合；HcommCcuInsResDescCreate 接口要求每个 desc 必须绑定一个 dieId，
@@ -1923,8 +1927,8 @@ static HcclResult QueryAssignedCcuInstanceEntity(HcclComm comm, void*& insEntity
     return HCCL_SUCCESS;
 }
 
-// asc-comm 摸底桥接：与 hcomm HcommCcuKernelQueryResReq 同构，内部走 asccomm_ccu_kernel_query_res_req
-// 回放（与注册同数据面），POD 出参逐类写回 hcomm desc，调用方与基线同构。
+// asc-comm 摸底桥接：调用 asccomm_ccu_kernel_query_res_req 重放 kernel 参数，
+// 获取各 CCU 资源需求数量，并逐类写回 hcomm 资源描述符供控制面汇总。
 static HcclResult AsccommKernelQueryResReq(
     void* insEntity, const char* kernelFuncName, const void* kernelFunc, const void** kernelArgs, uint32_t argNum,
     uint32_t dieId, HcommCcuResDescHandle resDesc)
@@ -1953,7 +1957,7 @@ static HcclResult AsccommKernelQueryResReq(
     return HCCL_SUCCESS;
 }
 
-// 摸底公共尾巴（两数据面共用，无版本语义）：从 kernelDesc 逐类型读出资源数并累加进 groupedResMap。
+// 摸底公共尾巴：从 kernelDesc 逐类型读出资源数并累加进 groupedResMap。
 static HcclResult CollectKernelResByType(
     HcommCcuResDescHandle kernelDesc, const CcuKernelInfo& kernelInfo,
     std::map<uint32_t, std::map<u32, std::map<HcommCcuResType, uint32_t>>>& groupedResMap)
@@ -1975,8 +1979,7 @@ static HcclResult CollectKernelResByType(
     return HCCL_SUCCESS;
 }
 
-// 查询单个 kernel 的资源需求（asc-comm/V1 通路）：AsccommKernelQueryResReq 走 asc-comm 回放（与
-// 注册同数据面，hcomm 摸底的回放上下文与 asc-comm kernel 不兼容）。insEntity 为摸底借用的实例快照。
+// 查询单个 kernel 的资源需求：AsccommKernelQueryResReq 走 asc-comm 回放，与注册保持同一实例上下文。
 static HcclResult AccumulateKernelRes(
     const CcuKernelInfo& kernelInfo,
     std::map<uint32_t, std::map<u32, std::map<HcommCcuResType, uint32_t>>>& groupedResMap, void* insEntity)
@@ -1999,32 +2002,6 @@ static HcclResult AccumulateKernelRes(
         HCCL_ERROR("[AccumulateKernelRes] AsccommKernelQueryResReq failed: ret -> %d", queryRet);
         HcommCcuInsResDescDestroy(kernelDesc);
         return queryRet;
-    }
-    return CollectKernelResByType(kernelDesc, kernelInfo, groupedResMap);
-}
-
-// 查询单个 kernel 的资源需求（hcomm/V2 通路）：HcommCcuKernelQueryResReq 原生回放，不依赖实例。
-static HcclResult AccumulateKernelResHcomm(
-    const CcuKernelInfo& kernelInfo,
-    std::map<uint32_t, std::map<u32, std::map<HcommCcuResType, uint32_t>>>& groupedResMap)
-{
-    HcommCcuResDescHandle kernelDesc = 0;
-    CcuResult createRet = HcommCcuInsResDescCreate(kernelInfo.dieId, &kernelDesc);
-    CHK_PRT_RET(
-        createRet != CCU_SUCCESS,
-        HCCL_ERROR(
-            "[AccumulateKernelResHcomm] HcommCcuInsResDescCreate dieId[%u] failed: ccuRet -> %d", kernelInfo.dieId,
-            createRet),
-        ConvertCcuToHccl(createRet));
-
-    const void* kernelArgs[] = {kernelInfo.kernelArg};
-    constexpr uint32_t kernelArgNum = 1;
-    CcuResult queryRet =
-        HcommCcuKernelQueryResReq(reinterpret_cast<void*>(kernelInfo.kernelFunc), kernelArgs, kernelArgNum, kernelDesc);
-    if (queryRet != CCU_SUCCESS) {
-        HCCL_ERROR("[AccumulateKernelResHcomm] HcommCcuKernelQueryResReq failed: ccuRet -> %d", queryRet);
-        HcommCcuInsResDescDestroy(kernelDesc);
-        return ConvertCcuToHccl(queryRet);
     }
     return CollectKernelResByType(kernelDesc, kernelInfo, groupedResMap);
 }
@@ -2097,7 +2074,7 @@ static HcclResult CalcMaxResReqWithDefault(
     return HCCL_SUCCESS;
 }
 
-// asc-comm（V1/A5）注册：insEntity 为 hcomm HcclCommQueryCcuIns 借用的实例实体（不转移所有权）；
+// asc-comm 注册：insEntity 为 hcomm HcclCommQueryCcuIns 借用的实例实体（不转移所有权）；
 // 注册走 asc-comm，资源不足返回 CCU_E_UNAVAIL 并在 asc-comm 内部回滚。
 static HcclResult RegisterCcuKernels(
     void* insEntity, AlgResourceRequest& resRequest, std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost)
@@ -2160,63 +2137,6 @@ static HcclResult RegisterCcuKernels(
     return HCCL_SUCCESS;
 }
 
-// hcomm（V2/A6）通路注册：与 RegisterCcuKernels 同构但走 hcomm 注册链（首参为实例句柄），
-// 由动态流 Hcomm 变体与 legacy 预分配路径直接调用。
-static HcclResult RegisterCcuKernelsHcomm(
-    CcuInsHandle insHandle, AlgResourceRequest& resRequest, std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost)
-{
-    u32 totalKernelNum = std::accumulate(resRequest.ccuKernelNum.begin(), resRequest.ccuKernelNum.end(), 0u);
-    CHK_PRT_RET(
-        totalKernelNum != resRequest.ccuKernelInfos.size(),
-        HCCL_ERROR(
-            "[RegisterCcuKernels]ccuKernel num not match! totalKernelNum[%u], ccuKernelInfos.size[%zu].",
-            totalKernelNum, resRequest.ccuKernelInfos.size()),
-        HCCL_E_INTERNAL);
-    HCCL_INFO("[RegisterCcuKernels] start, totalKernelNum[%u], insHandle[%p].", totalKernelNum, insHandle);
-
-    // 遍历计算最大resGroup号
-    auto maxIt = std::max_element(
-        resRequest.ccuKernelInfos.begin(), resRequest.ccuKernelInfos.end(),
-        [](const CcuKernelInfo& a, const CcuKernelInfo& b) { return a.resGroup < b.resGroup; });
-    u32 maxResGroup = (maxIt != resRequest.ccuKernelInfos.end()) ? maxIt->resGroup : 0;
-    resCtxHost->ccuKernels.resize(totalKernelNum);
-
-    for (u32 currentResGroup = 0; currentResGroup <= maxResGroup; currentResGroup++) {
-        HCCL_DEBUG("[RegisterCcuKernels] register resGroup[%u] start, maxResGroup[%u].", currentResGroup, maxResGroup);
-        CcuResult regStartRet = HcommCcuKernelRegisterStart(insHandle);
-        CHK_PRT_RET(
-            regStartRet != CCU_SUCCESS, HCCL_ERROR("ccu kernel register start failed: ccuRet -> %d", regStartRet),
-            ConvertCcuToHccl(regStartRet));
-        for (u32 i = 0; i < totalKernelNum; i++) {
-            CcuKernelInfo& kernelInfo = resRequest.ccuKernelInfos[i];
-            if (kernelInfo.resGroup != currentResGroup)
-                continue;
-            CcuKernelHandle kernelHandle;
-            const void* kernelArgs[] = {kernelInfo.kernelArg};
-            CcuResult regRet = HcommCcuKernelRegister(
-                insHandle, kernelInfo.dieId, kernelInfo.kernelFuncName, reinterpret_cast<void*>(kernelInfo.kernelFunc),
-                kernelArgs, 1, &kernelHandle);
-            if (regRet == CCU_E_UNAVAIL) {
-                HCCL_WARNING("[RegisterCcuKernels] kernel[%s] unavailable, fallback.", kernelInfo.kernelFuncName);
-                return HCCL_E_UNAVAIL;
-            }
-            CHK_PRT_RET(
-                regRet != CCU_SUCCESS,
-                HCCL_ERROR("ccu kernel register failed: ccuRet -> %d, kernel[%s]", regRet, kernelInfo.kernelFuncName),
-                ConvertCcuToHccl(regRet));
-            resCtxHost->ccuKernels[i] = kernelHandle;
-        }
-        CcuResult regEndRet = HcommCcuKernelRegisterEnd(insHandle);
-        CHK_PRT_RET(
-            regEndRet != CCU_SUCCESS, HCCL_ERROR("ccu kernel register end failed: ccuRet -> %d", regEndRet),
-            ConvertCcuToHccl(regEndRet));
-        HCCL_DEBUG("[RegisterCcuKernels] register resGroup[%u] finish.", currentResGroup);
-    }
-    resCtxHost->ccuKernelNum = resRequest.ccuKernelNum;
-    HCCL_INFO("[RegisterCcuKernels] finish, totalKernelNum[%u] registered.", totalKernelNum);
-    return HCCL_SUCCESS;
-}
-
 // 探测 die 是否使能：调用 HcommCcuQueryRemainResDesc，返回 CCU_E_UNAVAIL 表示未使能。
 // support flag 已在 IsCcuDynamicResApiSupported 中校验，本函数不重复判断。
 static HcclResult IsDieEnabledForPadding(uint32_t dieId, bool& enabled)
@@ -2248,7 +2168,7 @@ static HcclResult IsDieEnabledForPadding(uint32_t dieId, bool& enabled)
     return HCCL_SUCCESS;
 }
 
-// die 补齐（两数据面共用）：kernel 不在但已使能的 die 创建空条目，后续按默认阈值为其申请资源，
+// die 补齐：kernel 不在但已使能的 die 创建空条目，后续按默认阈值为其申请资源，
 // 防止后续算子容量不足触发回退；未使能（单 die 场景）跳过，避免冗余申请。
 static HcclResult PadEnabledDies(std::map<uint32_t, std::map<u32, std::map<HcommCcuResType, uint32_t>>>& groupedResMap)
 {
@@ -2265,7 +2185,7 @@ static HcclResult PadEnabledDies(std::map<uint32_t, std::map<u32, std::map<Hcomm
     return HCCL_SUCCESS;
 }
 
-// 聚合全部 kernel 资源需求（asc-comm/V1 通路）：同 (dieId, resGroup) 相加、同 dieId 跨 resGroup 取最大。
+// 聚合全部 kernel 资源需求（asc-comm 通路）：同 (dieId, resGroup) 相加、同 dieId 跨 resGroup 取最大。
 static HcclResult BuildAggregatedResReq(AlgResourceRequest& resRequest, ResDescByDie& reqDescs, void* insEntity)
 {
     u32 totalKernelNum = resRequest.ccuKernelInfos.size();
@@ -2312,57 +2232,6 @@ static HcclResult BuildAggregatedResReq(AlgResourceRequest& resRequest, ResDescB
         reqDescs[dieId] = reqDesc;
     }
     HCCL_INFO("[BuildAggregatedResReq] finish, dieNum[%zu].", reqDescs.size());
-    return HCCL_SUCCESS;
-}
-
-// 聚合全部 kernel 资源需求（hcomm/V2 通路），聚合规则同上。
-static HcclResult BuildAggregatedResReqHcomm(AlgResourceRequest& resRequest, ResDescByDie& reqDescs)
-{
-    u32 totalKernelNum = resRequest.ccuKernelInfos.size();
-    HCCL_INFO("[BuildAggregatedResReqHcomm] start, kernelNum[%u].", totalKernelNum);
-
-    std::map<uint32_t, std::map<u32, std::map<HcommCcuResType, uint32_t>>> groupedResMap;
-    for (u32 i = 0; i < totalKernelNum; i++) {
-        CHK_RET(AccumulateKernelResHcomm(resRequest.ccuKernelInfos[i], groupedResMap));
-    }
-    CHK_RET(PadEnabledDies(groupedResMap));
-
-    for (auto& dieEntry : groupedResMap) {
-        uint32_t dieId = dieEntry.first;
-        auto& resGroupMap = dieEntry.second;
-        HcommCcuResDescHandle reqDesc = 0;
-        CcuResult createRet = HcommCcuInsResDescCreate(dieId, &reqDesc);
-        if (createRet != CCU_SUCCESS) {
-            HCCL_ERROR(
-                "[BuildAggregatedResReqHcomm] HcommCcuInsResDescCreate dieId[%u] failed: ccuRet -> %d", dieId,
-                createRet);
-            DestroyAllDescs(reqDescs);
-            return ConvertCcuToHccl(createRet);
-        }
-        for (HcommCcuResType resType : GetCcuInsCreateResTypes()) {
-            uint32_t maxNum = 0;
-            for (auto& groupEntry : resGroupMap) {
-                auto it = groupEntry.second.find(resType);
-                if (it != groupEntry.second.end() && it->second > maxNum)
-                    maxNum = it->second;
-            }
-            CcuResult setRet = HcommCcuInsResDescSetNum(reqDesc, resType, maxNum);
-            if (setRet != CCU_SUCCESS) {
-                HCCL_ERROR(
-                    "[BuildAggregatedResReqHcomm] HcommCcuInsResDescSetNum failed: ccuRet -> %d, dieId[%u], "
-                    "resType[%s], maxNum[%u]",
-                    setRet, dieId, GetCcuResTypeName(resType), maxNum);
-                HcommCcuInsResDescDestroy(reqDesc);
-                DestroyAllDescs(reqDescs);
-                return ConvertCcuToHccl(setRet);
-            }
-            HCCL_DEBUG(
-                "[BuildAggregatedResReqHcomm] dieId[%u] resType[%s] aggregated maxNum[%u].", dieId,
-                GetCcuResTypeName(resType), maxNum);
-        }
-        reqDescs[dieId] = reqDesc;
-    }
-    HCCL_INFO("[BuildAggregatedResReqHcomm] finish, dieNum[%zu].", reqDescs.size());
     return HCCL_SUCCESS;
 }
 
@@ -2413,7 +2282,7 @@ static HcclResult CheckInstanceCapacity(
     return HCCL_SUCCESS;
 }
 
-// 复用已有 CcuIns（asc-comm/V1 通路）：容量比对全部充足才注册 kernels；任一 die 不足返回
+// 复用已有 CcuIns（asc-comm 通路）：容量比对全部充足才注册 kernels；任一 die 不足返回
 // HCCL_E_UNAVAIL 触发回退。函数内部销毁 reqDescs。insEntity 为摸底时借用的 Assign 实例
 // entity（调用方保证非空；复用路径下摸底目标与注册目标为同一实例，无需注册前重查），
 // 注册走 asc-comm 注册链。
@@ -2437,31 +2306,6 @@ static HcclResult ReuseExistingCcuIns(
         return HCCL_SUCCESS;
     }
     return RegisterCcuKernels(insEntity, resRequest, resCtxHost);
-}
-
-// 复用已有 CcuIns（hcomm/V2 通路）：容量比对全部充足才注册 kernels；任一 die 不足返回
-// HCCL_E_UNAVAIL 触发回退。函数内部销毁 reqDescs。注册走 hcomm 注册链（实例句柄）。
-static HcclResult ReuseExistingCcuInsHcomm(
-    CcuInsHandle insHandle, ResDescByDie& reqDescs, AlgResourceRequest& resRequest,
-    std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes)
-{
-    HCCL_INFO(
-        "[ReuseExistingCcuInsHcomm] reuse existing CcuIns, insHandle[%p], dieNum[%zu].", insHandle, reqDescs.size());
-    bool allSufficient = false;
-    std::string allDieInsuffSummary;
-    HcclResult capRet = CheckInstanceCapacity(insHandle, reqDescs, allSufficient, allDieInsuffSummary);
-    DestroyAllDescs(reqDescs);
-    CHK_RET(capRet);
-    if (!allSufficient) {
-        HCCL_WARNING("[ReuseExistingCcuInsHcomm] existing CcuIns resource insufficient, try to fallback.");
-        HCCL_RUN_INFO("[ReuseExistingCcuInsHcomm] insufficient res detail: %s", allDieInsuffSummary.c_str());
-        return HCCL_E_UNAVAIL;
-    }
-    if (checkRes) {
-        HCCL_INFO("[ReuseExistingCcuInsHcomm] checkRes only, resource sufficient, skip kernel register.");
-        return HCCL_SUCCESS;
-    }
-    return RegisterCcuKernelsHcomm(insHandle, resRequest, resCtxHost);
 }
 
 // 为每个 die 创建 finalReqDesc = max(reqDesc, 默认阈值)，避免按实际需求申请造成资源碎片。出参由调用方销毁。
@@ -2539,7 +2383,7 @@ static void CollectInsufficientResFromRemain(
     }
 }
 
-// 新建并绑定实例（两数据面共用，无版本语义）：finalReqDesc = max(reqDesc, 默认阈值) → HcommCcuInsCreate
+// 新建并绑定实例：finalReqDesc = max(reqDesc, 默认阈值) → HcommCcuInsCreate
 // → HcommCcuCommAssignCcuIns。reqDescs 由本函数销毁；资源不足返回 HCCL_E_UNAVAIL 触发回退；
 // 成功时输出 newInsHandle（失败路径内部已清理）。
 static HcclResult CreateAndAssignInstance(
@@ -2599,7 +2443,7 @@ static HcclResult CreateAndAssignInstance(
     return HCCL_SUCCESS;
 }
 
-// 新建 CcuIns 并注册（asc-comm/V1 通路）：Assign 后经哨兵模式重查绑定实例 entity（QueryCcuIns
+// 新建 CcuIns 并注册（asc-comm 通路）：Assign 后经哨兵模式重查绑定实例 entity（QueryCcuIns
 // 查的是自有槽位拿不到新实例），走 asc-comm 注册链。函数内部销毁 reqDescs。
 static HcclResult CreateAndAssignNewCcuIns(
     HcclComm comm, OpExecuteConfig opMode, ResDescByDie& reqDescs, AlgResourceRequest& resRequest,
@@ -2616,22 +2460,8 @@ static HcclResult CreateAndAssignNewCcuIns(
     return RegisterCcuKernels(insEntity, resRequest, resCtxHost);
 }
 
-// 新建 CcuIns 并注册（hcomm/V2 通路）：走 hcomm 注册链（实例句柄）。函数内部销毁 reqDescs。
-static HcclResult CreateAndAssignNewCcuInsHcomm(
-    HcclComm comm, OpExecuteConfig opMode, ResDescByDie& reqDescs, AlgResourceRequest& resRequest,
-    std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes)
-{
-    CcuInsHandle newInsHandle = 0;
-    CHK_RET(CreateAndAssignInstance(comm, opMode, reqDescs, newInsHandle));
-    if (checkRes) {
-        HCCL_INFO("[CreateAndAssignNewCcuInsHcomm] checkRes only, resource sufficient, skip kernel register.");
-        return HCCL_SUCCESS;
-    }
-    return RegisterCcuKernelsHcomm(newInsHandle, resRequest, resCtxHost);
-}
-
-// CCU 动态资源申请（asc-comm/V1）：摸底借实例→聚合需求→复用或新建绑定；摸底走 asc-comm 回放
-// （与注册同数据面），聚合/建实例/绑定走 hcomm 控制面，CCU_E_UNAVAIL 触发回退。
+// CCU 动态资源申请：摸底借实例→聚合需求→复用或新建绑定；摸底与注册均走 asc-comm 数据面，
+// 聚合/建实例/绑定走 hcomm 控制面，CCU_E_UNAVAIL 触发回退。
 static HcclResult HcclGetCcuKernelDynamic(
     HcclComm comm, OpExecuteConfig opMode, AlgResourceRequest& resRequest,
     std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes)
@@ -2697,57 +2527,6 @@ static HcclResult HcclGetCcuKernelDynamic(
     return finalRet;
 }
 
-// CCU kernel 动态资源申请主流程（hcomm/V2 通路）：摸底（HcommCcuKernelQueryResReq）不依赖实例，
-// 聚合/建实例/绑定/注册全走 hcomm。链内无版本判断。
-static HcclResult HcclGetCcuKernelDynamicHcomm(
-    HcclComm comm, OpExecuteConfig opMode, AlgResourceRequest& resRequest,
-    std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes)
-{
-    HCCL_INFO(
-        "[HcclGetCcuKernelDynamicHcomm] start, opMode[%u], kernelNum[%zu].", static_cast<uint32_t>(opMode),
-        resRequest.ccuKernelInfos.size());
-
-    // 步骤1：聚合资源需求，按 dieId 分组
-    ResDescByDie reqDescs;
-    HcclResult buildRet = BuildAggregatedResReqHcomm(resRequest, reqDescs);
-    if (buildRet != HCCL_SUCCESS) {
-        // 防御性清理：BuildAggregatedResReqHcomm 失败时契约上已清理，这里再清理一次防止内部契约被破坏
-        DestroyAllDescs(reqDescs);
-        return buildRet;
-    }
-
-    // 步骤2：查询当前 comm 是否已绑定 CcuIns 实例
-    CcuInsHandle insHandle = 0;
-    uint32_t insNum = 0;
-    HcclResult queryRet = HcclCommQueryAssignedCcuIns(comm, &insHandle, &insNum);
-    bool hasReusableIns = false;
-    if (queryRet == HCCL_SUCCESS) {
-        hasReusableIns = (insNum != 0);
-        HCCL_INFO(
-            "[HcclGetCcuKernelDynamicHcomm] HcclCommQueryAssignedCcuIns success, insHandle[%p] insNum[%u].", insHandle,
-            insNum);
-    } else if (queryRet == HCCL_E_UNAVAIL) {
-        HCCL_INFO("[HcclGetCcuKernelDynamicHcomm] HcclCommQueryAssignedCcuIns returns UNAVAIL, no reusable CcuIns, "
-                  "will create new.");
-    } else {
-        HCCL_ERROR("[HcclGetCcuKernelDynamicHcomm] HcclCommQueryAssignedCcuIns failed: ret -> %d", queryRet);
-        DestroyAllDescs(reqDescs);
-        return queryRet;
-    }
-
-    // 步骤3：有可复用实例走复用路径，否则新建
-    HcclResult finalRet = hasReusableIns ?
-                              ReuseExistingCcuInsHcomm(insHandle, reqDescs, resRequest, resCtxHost, checkRes) :
-                              CreateAndAssignNewCcuInsHcomm(comm, opMode, reqDescs, resRequest, resCtxHost, checkRes);
-    if (finalRet == HCCL_E_UNAVAIL) {
-        HCCL_RUN_INFO(
-            "[HcclGetCcuKernelDynamicHcomm] ccu dynamic resource unavailable, fallback to legacy flow, "
-            "hasReusableIns[%d], kernelNum[%zu].",
-            hasReusableIns, resRequest.ccuKernelInfos.size());
-    }
-    HCCL_INFO("[HcclGetCcuKernelDynamicHcomm] finish, finalRet[%d].", finalRet);
-    return finalRet;
-}
 } // namespace
 #endif
 
@@ -2767,43 +2546,15 @@ HcclResult HcclGetCcuKernel(
     CHK_RET(ValidateCcuKernelRequest(resRequest, totalKernelNum));
     CHK_RET(RegisterCcuDfxOpInfo(comm, param));
 
-    // 全流程唯一版本判断：V1(A5) 走 asc-comm 注册链（摸底 asc-comm 回放，聚合/建实例/绑定走 hcomm
-    // 控制面，旧 hcomm 包返回 NOT_SUPPORT 由上层回退）；V2(A6) 走 Hcomm 链（动态资源流优先）。
-    if (GetCcuVersion() == CcuVersion::CCU_V1) {
-        HCCL_RUN_INFO(
-            "[MC2_DATAPLANE] asccomm CCU dataplane branch: dynamic res flow with asccomm probe, opType[%u], "
-            "algName[%s].",
-            static_cast<uint32_t>(param.opType), param.algName);
-        if (!IsCcuDynamicResApiSupported()) {
-            HCCL_ERROR("[HcclGetCcuKernel] asccomm dataplane requires hcomm dynamic res api, not supported.");
-            return HCCL_E_NOT_SUPPORT;
-        }
-        return HcclGetCcuKernelDynamic(comm, param.opExecuteConfig, resRequest, resCtxHost, param.checkRes);
+    HCCL_RUN_INFO(
+        "[MC2_DATAPLANE] asccomm CCU dataplane branch: dynamic res flow with asccomm probe, opType[%u], "
+        "algName[%s].",
+        static_cast<uint32_t>(param.opType), param.algName);
+    if (!IsCcuDynamicResApiSupported()) {
+        HCCL_ERROR("[HcclGetCcuKernel] asccomm dataplane requires hcomm dynamic res api, not supported.");
+        return HCCL_E_NOT_SUPPORT;
     }
-
-    if (IsCcuDynamicResApiSupported()) {
-        HCCL_INFO(
-            "[HcclGetCcuKernel] use dynamic resource apply flow, opMode[%u].",
-            static_cast<uint32_t>(param.opExecuteConfig));
-        return HcclGetCcuKernelDynamicHcomm(comm, param.opExecuteConfig, resRequest, resCtxHost, param.checkRes);
-    }
-
-    // checkRes 仅在IsCcuDynamicResApiSupported为true的情况下生效
-    if (param.checkRes) {
-        HCCL_INFO("[HcclGetCcuKernel] checkRes but dynamic res api unsupported, skip check.");
-        return HCCL_SUCCESS;
-    }
-
-    // 兼容旧 hcomm 包
-    HCCL_INFO("[HcclGetCcuKernel] use legacy pre-allocated resource flow.");
-    CcuInsHandle insHandle{0};
-    uint32_t insNum = 0;
-    CHK_RET(HcclCommQueryCcuIns(comm, &insHandle, &insNum));
-    CHK_PRT_RET(
-        insNum != 1,
-        HCCL_ERROR("[HcclGetCcuKernel] HcclCommQueryCcuIns failed! insNum[%u] is not equal to expected[1]", insNum),
-        HCCL_E_INTERNAL);
-    return RegisterCcuKernelsHcomm(insHandle, resRequest, resCtxHost);
+    return HcclGetCcuKernelDynamic(comm, param.opExecuteConfig, resRequest, resCtxHost, param.checkRes);
 #endif
 }
 

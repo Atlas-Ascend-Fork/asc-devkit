@@ -16,14 +16,12 @@
 #include "hccl_alloc_ctx_res.h"
 #include "external_alg_resolver.h"
 #include "op_common.h"
-#include "ccu_assist_pub.h"
 #include "hccl_ccu_res.h"
 #include "hccl_res.h"
 #include "adapter_acl.h"
 #include "include/adv_api/hccl/internal/hccl_msg.h"
 #include "kfc_server_protocol.h"
 #include "ccu/ccu_api/ccu_launch.h"
-#include "ccu_launch_dl.h"
 #include "ccu_kernel_utils.h"
 #include "ccu_log.h"
 #include "alg_meta_registry.h"
@@ -975,7 +973,7 @@ void LogKernelLaunchArgs(
     const size_t offset = missionIndex * KFC_SERVER_ARG_NUM;
     if (resourceCtx.kfcServerArgs.size() >= offset + KFC_SERVER_ARG_NUM) {
         HCCL_INFO(
-            "[CcuKernelLaunch] HcommCcuKernelLaunch args: "
+            "[CcuKernelLaunch] KFC server args: "
             "mission[%u], threadHandle[0x%llx], kernelHandle[0x%llx], argSize[%u], "
             "xnAddr[0x%llx], ckeAddr[0x%llx], dieNum[%llu], missionNum[%llu], "
             "missionIndex[%llu], token[%llu]",
@@ -988,7 +986,7 @@ void LogKernelLaunchArgs(
             static_cast<unsigned long long>(resourceCtx.kfcServerArgs[offset + 5]));
     } else {
         HCCL_INFO(
-            "[CcuKernelLaunch] HcommCcuKernelLaunch args: "
+            "[CcuKernelLaunch] KFC server args: "
             "threadHandle[0x%llx], kernelHandle[0x%llx], argSize[%u], kfcServerArgsSize[%zu]",
             static_cast<unsigned long long>(threadHandle), static_cast<unsigned long long>(kernelHandle),
             resourceCtx.kfcServerArgSize, resourceCtx.kfcServerArgs.size());
@@ -1038,6 +1036,24 @@ CcuResult ValidateMissionStreams(void** streams, size_t streamCount, uint32_t mi
     return CCU_SUCCESS;
 }
 
+static CcuResult LaunchKfcServerWithAsccomm(
+    HcclComm comm, uint32_t missionIndex, ThreadHandle threadHandle, CcuKernelHandle kernelHandle, const void* kfcArgs,
+    uint32_t kfcServerArgSize, bool isCapture)
+{
+    aclrtStream launchStream = nullptr;
+    CcuResult ret = ResolveStreamFromCcuThread(comm, threadHandle, launchStream);
+    if (ret != CCU_SUCCESS) {
+        return ret;
+    }
+    HCCL_RUN_INFO(
+        "[MC2_DATAPLANE] asccomm ccu kernel %s launch: mission[%u], stream[%p], kernelHandle[0x%llx], argSize[%u].",
+        isCapture ? "capture" : "normal", missionIndex, launchStream, static_cast<unsigned long long>(kernelHandle),
+        kfcServerArgSize);
+    const ccu_result launchRet = asccomm_ccu_kernel_launch(
+        reinterpret_cast<ccu_launch_stream>(launchStream), kernelHandle, kfcArgs, kfcServerArgSize);
+    return static_cast<CcuResult>(launchRet);
+}
+
 CcuResult LaunchCcuKernel(const HcclComm comm, aclrtStream stream, const OpParam& opParamHost)
 {
     CHK_PRT_RET(comm == nullptr, HCCL_ERROR("[%s] comm is nullptr.", __func__), CCU_E_PTR);
@@ -1085,24 +1101,8 @@ CcuResult LaunchCcuKernel(const HcclComm comm, aclrtStream stream, const OpParam
         LogKernelLaunchArgs(resourceCtx, missionIndex, threadHandle, kernelHandle);
         const void* kfcArgs =
             static_cast<const void*>(resourceCtx.kfcServerArgs.data() + missionIndex * KFC_SERVER_ARG_NUM);
-        // 按芯片版本选 launch 通路：Ascend950(CCU_V1)走asc-comm launch；Ascend960(CCU_V2)走hcomm launch。
-        if (GetCcuVersion() == CcuVersion::CCU_V1) {
-            aclrtStream launchStream = nullptr;
-            ret = ResolveStreamFromCcuThread(comm, threadHandle, launchStream);
-            if (ret != CCU_SUCCESS) {
-                return ret;
-            }
-            if (collectLaunchInfo) {
-                ssLaunchInfo << "mission[" << missionIndex << "] stream[" << launchStream << "] kernelHandle[0x"
-                             << std::hex << static_cast<unsigned long long>(kernelHandle) << std::dec << "] argSize["
-                             << resourceCtx.kfcServerArgSize << " bytes]; ";
-            }
-            const ccu_result launchRet = asccomm_ccu_kernel_launch(
-                reinterpret_cast<ccu_launch_stream>(launchStream), kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
-            ret = static_cast<CcuResult>(launchRet);
-        } else {
-            ret = HcommCcuKernelLaunch(threadHandle, kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
-        }
+        ret = LaunchKfcServerWithAsccomm(
+            comm, missionIndex, threadHandle, kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize, false);
         if (ret != CCU_SUCCESS) {
             HCCL_ERROR("[CcuKernelLaunch] mission[%u] launch failed, ret[%d]", missionIndex, ret);
             return ret;
@@ -1165,24 +1165,8 @@ CcuResult LaunchCcuKernel(HcclComm comm, void** streams, size_t streamCount, con
         LogKernelLaunchArgs(resourceCtx, missionIndex, threadHandle, kernelHandle);
         const void* kfcArgs =
             static_cast<const void*>(resourceCtx.kfcServerArgs.data() + missionIndex * KFC_SERVER_ARG_NUM);
-        // 按芯片版本选 launch 通路：Ascend950(CCU_V1)走asc-comm launch；Ascend960(CCU_V2)走hcomm launch。
-        if (GetCcuVersion() == CcuVersion::CCU_V1) {
-            aclrtStream launchStream = nullptr;
-            ret = ResolveStreamFromCcuThread(comm, threadHandle, launchStream);
-            if (ret != CCU_SUCCESS) {
-                return ret;
-            }
-            if (collectLaunchInfo) {
-                ssLaunchInfo << "mission[" << missionIndex << "] stream[" << launchStream << "] kernelHandle[0x"
-                             << std::hex << static_cast<unsigned long long>(kernelHandle) << std::dec << "] argSize["
-                             << resourceCtx.kfcServerArgSize << " bytes]; ";
-            }
-            const ccu_result launchRet = asccomm_ccu_kernel_launch(
-                reinterpret_cast<ccu_launch_stream>(launchStream), kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
-            ret = static_cast<CcuResult>(launchRet);
-        } else {
-            ret = HcommCcuKernelLaunch(threadHandle, kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
-        }
+        ret = LaunchKfcServerWithAsccomm(
+            comm, missionIndex, threadHandle, kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize, false);
         if (ret != CCU_SUCCESS) {
             HCCL_ERROR("[CcuKernelLaunch] mission[%u] launch failed, ret[%d]", missionIndex, ret);
             return ret;
@@ -1235,24 +1219,8 @@ CcuResult LaunchCcuKernelCapture(const HcclComm comm, aclrtStream stream, const 
         LogKernelLaunchArgs(resourceCtx, missionIndex, threadHandle, kernelHandle);
         const void* kfcArgs =
             static_cast<const void*>(resourceCtx.kfcServerArgs.data() + missionIndex * KFC_SERVER_ARG_NUM);
-        // capture与普通launch保持一致，使用注册kernel时对应的数据面。
-        if (GetCcuVersion() == CcuVersion::CCU_V1) {
-            aclrtStream launchStream = nullptr;
-            ret = ResolveStreamFromCcuThread(comm, threadHandle, launchStream);
-            if (ret != CCU_SUCCESS) {
-                return ret;
-            }
-            if (collectLaunchInfo) {
-                ssLaunchInfo << "mission[" << missionIndex << "] stream[" << launchStream << "] kernelHandle[0x"
-                             << std::hex << static_cast<unsigned long long>(kernelHandle) << std::dec << "] argSize["
-                             << resourceCtx.kfcServerArgSize << " bytes]; ";
-            }
-            ret = static_cast<CcuResult>(asccomm_ccu_kernel_launch(
-                reinterpret_cast<ccu_launch_stream>(launchStream), kernelHandle, kfcArgs,
-                resourceCtx.kfcServerArgSize));
-        } else {
-            ret = HcommCcuKernelLaunch(threadHandle, kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize);
-        }
+        ret = LaunchKfcServerWithAsccomm(
+            comm, missionIndex, threadHandle, kernelHandle, kfcArgs, resourceCtx.kfcServerArgSize, true);
         if (ret != CCU_SUCCESS) {
             HCCL_ERROR("[CcuKernelLaunch] mission[%u] launch failed, ret[%d]", missionIndex, ret);
             return ret;

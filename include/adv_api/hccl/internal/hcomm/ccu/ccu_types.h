@@ -44,50 +44,9 @@ typedef enum {
     CCU_E_RESERVED = 9216
 } CcuResult;
 
-/**
- * @brief CCU condition type for conditional jump
- */
-typedef enum {
-    CCU_CONDITION_EQ = 0,
-    CCU_CONDITION_NE = 1,
-    CCU_CONDITION_LT = 2,
-    CCU_CONDITION_LE = 3,
-    CCU_CONDITION_GT = 4,
-    CCU_CONDITION_GE = 5,
-} CcuConditionType;
-
-typedef uint64_t CcuLoop;
-typedef uint64_t CcuLoopGroup;
-typedef uint64_t CcuLoopExecutors;
-
-typedef struct {
-    uint64_t addrOffset;
-    uint64_t iterNum;
-} CcuLoopConfig;
-
-typedef struct {
-    uint32_t cloneNum;
-    uint32_t cloneLoopOffset;
-    uint32_t addrOffset;
-    uint32_t ccuBufferOffset;
-    uint32_t eventOffset;
-} CcuLoopGroupConfig;
-
 typedef uint64_t CcuInsHandle;
 
 typedef uint64_t CcuKernelHandle;
-
-typedef uint64_t CcuVariableHandle;
-
-typedef uint64_t CcuAddressHandle;
-
-typedef uint64_t CcuEventHandle;
-
-typedef uint64_t CcuBufferHandle;
-
-typedef uint64_t CcuLocalAddrHandle;
-
-typedef uint64_t CcuRemoteAddrHandle;
 
 typedef void* CcuKernelArg;
 
