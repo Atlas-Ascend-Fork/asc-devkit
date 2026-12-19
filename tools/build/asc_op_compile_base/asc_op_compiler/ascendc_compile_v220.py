@@ -1157,7 +1157,9 @@ def _generate_section_content(
     return section_content
 
 
-def _resolve_kernel_name_into_cmd(compile_cmd, compile_info, arch, tiling_info, tiling_key, kernel_type):
+def _resolve_kernel_name_into_cmd(
+    compile_cmd, compile_info, arch, tiling_info, tiling_key, kernel_type, *, recorded_symbol=None
+):
     if tiling_info.static_shape_flag:
         if kernel_type.value >= 2:
             current_kernel_name = compile_info.kernel_name
@@ -1173,7 +1175,7 @@ def _resolve_kernel_name_into_cmd(compile_cmd, compile_info, arch, tiling_info, 
             compile_cmd += [f"-Dauto_gen_{compile_info.origin_func_name}_kernel={current_kernel_name}"]
     else:
         core_type = "cube" if arch.endswith("-cube") else "vec"
-        current_kernel_name = get_compile_target_name(compile_info, tiling_key, core_type)
+        current_kernel_name = recorded_symbol or get_compile_target_name(compile_info, tiling_key, core_type)
         compile_cmd += [f"-Dauto_gen_{compile_info.origin_func_name}_kernel={current_kernel_name}"]
         if kernel_type.value >= 2:
             set_dynamic_sub_func_names_of_super_kernel_with_kernel_type_group(
@@ -1187,11 +1189,17 @@ def _resolve_kernel_name_into_cmd(compile_cmd, compile_info, arch, tiling_info, 
 
 
 def _get_compile_cmd_and_section_content(
-    compile_info: CompileInfo, arch: str, compile_option_tuple, tiling_info: TilingInfo, tiling_key: str
+    compile_info: CompileInfo,
+    arch: str,
+    compile_option_tuple,
+    tiling_info: TilingInfo,
+    tiling_key: str,
+    *,
+    basic_command=None,
 ):
     compile_cmd = gen_compile_cmd_v220(
         compile_info.gen_kernel_func_file,
-        compile_info.dst_file,
+        basic_command.output_path if basic_command is not None else compile_info.dst_file,
         compile_option_tuple,
         arch,
         tiling_info.tiling_data_file_path,
@@ -1205,7 +1213,13 @@ def _get_compile_cmd_and_section_content(
     current_kernel_name = ""
     kernel_type = compile_info.tiling_key_kernel_type[str(tiling_key)]
     compile_cmd, current_kernel_name = _resolve_kernel_name_into_cmd(
-        compile_cmd, compile_info, arch, tiling_info, tiling_key, kernel_type
+        compile_cmd,
+        compile_info,
+        arch,
+        tiling_info,
+        tiling_key,
+        kernel_type,
+        recorded_symbol=basic_command.compiled_symbol if basic_command is not None else None,
     )
     compile_cmd.extend(get_compile_target_options(compile_info, tiling_key, CommonUtility.is_c310()))
     compile_cmd += [f"-D{TILING_KEY_MACRO}={tiling_key}UL"]

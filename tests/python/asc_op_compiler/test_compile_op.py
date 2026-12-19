@@ -4245,6 +4245,101 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
 
         self.assertEqual(set_soc_spec_mock.call_args.args[0], "AiCore")
 
+    def test_sk_reuse_sub_compile_info_field_differences(self):
+        parent = CompileInfo()
+        parent.kernel_name = "test_kernel"
+        parent.dst_file = "test_kernel.o"
+        parent.global_kernel_symbols = ["previous_symbol"]
+        # SK recording bypasses _get_sub_compile_info. Review reuse when adding per-target fields.
+        target_fields = {"kernel_name", "dst_file", "sub_core_type", "global_kernel_symbols", "compile_command_session"}
+        for core_type in (CORE_TYPE_CUBE, CORE_TYPE_VEC):
+            with self.subTest(core_type=core_type):
+                child = compile_op_module._get_sub_compile_info(parent, core_type)
+                self.assertEqual(
+                    {k: v for k, v in vars(child).items() if k not in target_fields},
+                    {k: v for k, v in vars(parent).items() if k not in target_fields},
+                )
+
+    def test_dynamic_sk_reuses_matching_basic_targets(self):
+        SetCurrentSocInfo("Ascend910B1")
+        global_var_storage.set_variable("ascendc_compiler_path", "bisheng")
+        tiling_info = TilingInfo()
+        tiling_info.static_shape_flag = False
+        tiling_info.tiling_data = "test tiling data"
+        compile_options = CompileOptionTuple(["-DSK_ONLY"], [])
+        global_var_storage.set_variable("ascendc_enable_super_kernel", True)
+        self.addCleanup(global_var_storage.set_variable, "ascendc_enable_super_kernel", False)
+        global_var_storage.set_variable("ascendc_meta_info", "")
+        with TemporaryDirectory() as temp:
+            wrapper = Path(temp) / "test.cpp"
+            basic_info = CompileInfo()
+            basic_info.kernel_name = basic_info.origin_func_name = "test_kernel"
+            basic_info.dst_file = str(Path(temp) / "test_kernel.o")
+            basic_info.gen_kernel_func_file = str(wrapper)
+            basic_info.no_set_kernel_type = False
+            basic_info.tiling_key_list = ["7", "9", "10", "11"]
+            basic_info.tiling_key_kernel_type = {
+                "7": KernelMetaType.KERNEL_TYPE_AIC_ONLY,
+                "9": KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2,
+                "10": KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2,
+                "11": KernelMetaType.KERNEL_TYPE_AIV_ONLY,
+            }
+            basic_info.raw_tiling_key_kernel_type = dict(basic_info.tiling_key_kernel_type)
+            basic_info.compile_command_session = CompileCommandSession(CompileCommandMode.EXECUTE_AND_RECORD)
+            DFXSectionGenerator().dfx_info_reset(
+                OpInfo(kernel_name="test_kernel", op_type="Test", inputs=[], outputs=[])
+            )
+            with buildcfg.build_config():
+                global_var_storage.set_variable("ascendc_enable_super_kernel", False)
+                wrapper.write_text("#if 1\n#endif\n", encoding="utf-8")
+                with (
+                    mock.patch.object(CommonUtility, "get_kernel_meta_dir", return_value=temp),
+                    mock.patch.object(ascendc_compile_base, "_run_tilingkey_make") as run_make,
+                    mock.patch.object(compile_op_module, "fatbin_objs"),
+                    mock.patch.object(compile_op_module, "_generate_final_json"),
+                ):
+                    compile_op_module._compile_ascendc_cce_v220_with_kernel_type_for_dynamic(
+                        basic_info, CompileOptionTuple(["-DORDINARY_ONLY"], []), tiling_info
+                    )
+                records = basic_info.compile_command_session.records
+                make_batches = [(call.args[1], call.args[2]) for call in run_make.call_args_list]
+                self.assertEqual(
+                    make_batches,
+                    [
+                        (["9", "10", "11"], [list(records[i].argv) for i in (2, 4, 5)]),
+                        (["7", "9", "10"], [list(records[i].argv) for i in (0, 1, 3)]),
+                    ],
+                )
+
+                global_var_storage.set_variable("ascendc_enable_super_kernel", True)
+                wrapper.write_text("#if 1\n#endif\n", encoding="utf-8")
+                original = copy.deepcopy(basic_info)
+                original.compile_command_session = CompileCommandSession(CompileCommandMode.RECORD_ONLY)
+                compile_op_module._compile_ascendc_cce_v220_with_kernel_type_for_dynamic(
+                    original, compile_options, tiling_info
+                )
+                expected_source = wrapper.read_text(encoding="utf-8")
+
+                commands = basic_info.compile_command_session.records
+                for basic_commands, expected_copies in [(commands, 0), (commands[::-1], 4)]:
+                    with self.subTest(expected_copies=expected_copies):
+                        basic_info.compile_command_session = CompileCommandSession(CompileCommandMode.RECORD_ONLY)
+                        basic_info.compile_command_session.extend(basic_commands)
+                        wrapper.write_text("#if 1\n#endif\n", encoding="utf-8")
+                        reused = copy.deepcopy(basic_info)
+                        reused.compile_command_session = CompileCommandSession(CompileCommandMode.RECORD_ONLY)
+                        with mock.patch.object(
+                            compile_op_module, "_get_sub_compile_info", wraps=compile_op_module._get_sub_compile_info
+                        ) as make_sub_info:
+                            compile_op_module._compile_ascendc_cce_v220_with_kernel_type_for_dynamic(
+                                reused, compile_options, tiling_info, basic_compile_info=basic_info
+                            )
+                        self.assertEqual(make_sub_info.call_count, expected_copies)
+                        self.assertEqual(wrapper.read_text(encoding="utf-8"), expected_source)
+                        self.assertEqual(
+                            reused.compile_command_session.records, original.compile_command_session.records
+                        )
+
     def test_call_bisheng_c310(self):
         SetCurrentSocInfo("Ascend950PR_9599")
         cce_file = os.path.join(TOP_PATH, "tests/python/asc_op_compiler/stub_kernels/add_custom_unalign.cpp")

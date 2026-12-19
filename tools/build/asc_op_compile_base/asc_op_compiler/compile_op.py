@@ -849,7 +849,14 @@ def handle_compile_options(compile_info: CompileInfo, compile_option_tuple, tili
         compile_option_tuple.compile_options.append("-DCONST_TILING")
 
 
-def compile_kernel_and_meta(compile_info: CompileInfo, op_info: OpInfo, compile_option_tuple, tiling_info: TilingInfo):
+def compile_kernel_and_meta(
+    compile_info: CompileInfo,
+    op_info: OpInfo,
+    compile_option_tuple,
+    tiling_info: TilingInfo,
+    *,
+    basic_compile_info=None,
+):
     CommonUtility.print_compile_log(op_info.kernel_name, "start to compile cce file...", AscendCLogLevel.LOG_INFO)
     msg_info = "<{}> <{}> compile kernel start".format(compile_info.op_type, compile_info.tiling_key_list)
     LogUtil.detail_log_print(op_info.kernel_name, msg_info, AscendCLogLevel.LOG_INFO)
@@ -859,6 +866,10 @@ def compile_kernel_and_meta(compile_info: CompileInfo, op_info: OpInfo, compile_
     if any((CommonUtility.is_v220(), CommonUtility.is_c310(), CommonUtility.is_920r1(), CommonUtility.is_920r2())):
         if compile_info.no_set_kernel_type is True:
             _compile_ascendc_cce_v220(compile_info, compile_option_tuple, tiling_info)
+        elif basic_compile_info is not None and not tiling_info.static_shape_flag:
+            _compile_ascendc_cce_v220_with_kernel_type_for_dynamic(
+                compile_info, compile_option_tuple, tiling_info, basic_compile_info=basic_compile_info
+            )
         else:
             _compile_ascendc_cce_v220_with_kernel_type(compile_info, compile_option_tuple, tiling_info)
     elif CommonUtility.is_m510():
@@ -1033,7 +1044,7 @@ def _record_kernel_spec_sk_commands(kernel_spec, op_info, infered_info, tiling_i
         compile_info, op_info, compile_options, tiling_info, distinct_tag, kernel_meta_dir
     )
     handle_compile_options(compile_info, compile_options, tiling_info, workspace_idx)
-    compile_kernel_and_meta(compile_info, op_info, compile_options, tiling_info)
+    compile_kernel_and_meta(compile_info, op_info, compile_options, tiling_info, basic_compile_info=basic_compile_info)
     # Use the recorded symbols to build the SK_BIND command and capability bitmap.
     compile_info.global_kernel_symbols = [
         command.compiled_symbol for command in compile_info.compile_command_session.records
@@ -1588,8 +1599,19 @@ def _compile_ascendc_cce_v220_with_kernel_type_for_static(
         _compile_single_core_kernel(compile_info, chip_version, compile_option_tuple, tiling_info, new_sources)
 
 
+def _same_sk_compile_targets(compile_info: CompileInfo, basic_compile_info: CompileInfo, targets, commands):
+    # Grouped tiling keys depend on the original per-core CompileInfo for slave symbol names.
+    return (
+        compile_info.kernel_name == basic_compile_info.kernel_name
+        and compile_info.dst_file == basic_compile_info.dst_file
+        and compile_info.tiling_key_kernel_type == basic_compile_info.tiling_key_kernel_type
+        and not any((compile_info.tiling_key_group_map or {}).values())
+        and tuple(targets) == tuple((command.tiling_key, command.core_type) for command in commands)
+    )
+
+
 def _compile_ascendc_cce_v220_with_kernel_type_for_dynamic(
-    compile_info: CompileInfo, compile_option_tuple, tiling_info: TilingInfo
+    compile_info: CompileInfo, compile_option_tuple, tiling_info: TilingInfo, *, basic_compile_info=None
 ):
     """call cce-c to compile a AscendC.cce file, generate a binary file and a json file
        for dynamic shape
@@ -1606,41 +1628,61 @@ def _compile_ascendc_cce_v220_with_kernel_type_for_dynamic(
     tiling_key_vec = []
     cmds_list_cube = []
     tiling_key_cube = []
-    for tiling_key in compile_info.tiling_key_list:
+    compile_targets = (
+        (tiling_key, core_type)
+        for tiling_key in compile_info.tiling_key_list
+        for core_type in get_compile_core_types(compile_info, tiling_key)
+    )
+    commands = iter(())
+    if basic_compile_info is not None:
+        compile_targets = tuple(compile_targets)
+        basic_commands = basic_compile_info.compile_command_session.records
+        if _same_sk_compile_targets(compile_info, basic_compile_info, compile_targets, basic_commands):
+            commands = iter(basic_commands)
+    for tiling_key, core_type in compile_targets:
         kernel_type = compile_info.tiling_key_kernel_type[tiling_key]
-        for core_type in get_compile_core_types(compile_info, tiling_key):
-            code_type = CORE_TYPE_CUBE if core_type == "cube" else CORE_TYPE_VEC
+        code_type = CORE_TYPE_CUBE if core_type == "cube" else CORE_TYPE_VEC
+        basic_command = next(commands, None)
+        arch = f"dav-{chip_version}-{core_type}"
+        if basic_command is not None:
+            # The SK options and wrapper belong to this pass. The physical target was recorded by Normal.
+            sub_compile_info = compile_info
+            output_path = basic_command.output_path
+            compile_cmd, section_content = _get_compile_cmd_and_section_content(
+                sub_compile_info, arch, compile_option_tuple, tiling_info, tiling_key, basic_command=basic_command
+            )
+        else:
             sub_compile_info = (
                 _get_sub_compile_info(compile_info, code_type)
                 if kernel_type.value >= 2
                 else copy.deepcopy(compile_info)
             )
             sub_compile_info.dst_file = sub_compile_info.dst_file[:-2] + "_%s.o" % tiling_key
-            arch = f"dav-{chip_version}-{core_type}"
+            output_path = sub_compile_info.dst_file
             compile_cmd, section_content = _get_compile_cmd_and_section_content(
                 sub_compile_info, arch, compile_option_tuple, tiling_info, tiling_key
             )
-            # Keep one command per physical core target for later Manifest replay.
-            compile_info.compile_command_session.submit(
-                KernelCompileCommand(
-                    tiling_key=str(tiling_key),
-                    compiled_symbol=sub_compile_info.last_compiled_symbol,
-                    core_type=core_type,
-                    source_path=sub_compile_info.gen_kernel_func_file,
-                    argv=tuple(compile_cmd),
-                    output_path=sub_compile_info.dst_file,
-                )
+        # Keep one command per physical core target for later Manifest replay.
+        compile_info.compile_command_session.submit(
+            KernelCompileCommand(
+                tiling_key=str(tiling_key),
+                compiled_symbol=sub_compile_info.last_compiled_symbol,
+                core_type=core_type,
+                source_path=sub_compile_info.gen_kernel_func_file,
+                argv=tuple(compile_cmd),
+                output_path=output_path,
             )
-            if global_var_storage.get_variable("ascendc_sk_double_compile") is True:
-                compile_info.global_kernel_symbols.extend(sub_compile_info.global_kernel_symbols)
-            new_sources += section_content
-            obj_files.append(sub_compile_info.dst_file)
-            if code_type == CORE_TYPE_CUBE:
-                cmds_list_cube.append(compile_cmd)
-                tiling_key_cube.append(tiling_key)
-            else:
-                cmds_list_vec.append(compile_cmd)
-                tiling_key_vec.append(tiling_key)
+        )
+        if basic_command is None and global_var_storage.get_variable("ascendc_sk_double_compile") is True:
+            compile_info.global_kernel_symbols.extend(sub_compile_info.global_kernel_symbols)
+        new_sources += section_content
+        obj_files.append(output_path)
+        if code_type == CORE_TYPE_CUBE:
+            cmds_list_cube.append(compile_cmd)
+            tiling_key_cube.append(tiling_key)
+        else:
+            cmds_list_vec.append(compile_cmd)
+            tiling_key_vec.append(tiling_key)
     new_sources += global_var_storage.get_variable("ascendc_meta_info")
     new_sources += "#endif\n"
     # add dfx info section to sourse file
