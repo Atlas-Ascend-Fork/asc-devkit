@@ -224,7 +224,13 @@ The following are basic dependencies for compiling the source code and compiling
    bash build.sh --pkg
    ```
 
-   Method 2: Users can also use offline download function to manually download [makeself source package](https://gitcode.com/cann-src-third-party/makeself/releases/download/release-2.5.0-patch1.0/makeself-release-2.5.0-patch1.tar.gz) and save it to a custom directory PATH_TO_DOWNLOAD. Go to the open source repository code root directory and execute the following command:
+   Method 2: Users can also use offline download function. It is recommended to run the one-click download script in the code root directory of this repository on a network-connected machine (run it in Git Bash on Windows). The script downloads the third-party packages required for offline compilation of this repository to a custom directory PATH_TO_DOWNLOAD and verifies the SHA256 of each one:
+
+   ```bash
+   bash download_3rd_party.sh --3rd_party={PATH_TO_DOWNLOAD} #PATH_TO_DOWNLOAD is custom download directory
+   ```
+
+   Alternatively, manually download the [cann/cmake build script package](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/cmake/cmake-master-066.tar.gz), the boost and json source packages, and the [makeself source package](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/makeself/makeself-release-2.5.0.tar.gz) to the root of a custom directory PATH_TO_DOWNLOAD, and save the [makeself patch](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/makeself/fix/makeself-2.5.0.patch) to PATH_TO_DOWNLOAD/patch. The complete file list, download addresses, SHA256 checksums and storage paths are provided in `DOWNLOAD_LIST` of `download_3rd_party.sh`. Go to the open source repository code root directory and execute the following command:
 
    ```bash
    bash build.sh --pkg --cann_3rd_lib_path={PATH_TO_DOWNLOAD} #PATH_TO_DOWNLOAD is custom download directory
@@ -295,7 +301,7 @@ bash build.sh --basic_test_five                  # Run test cases in the basic_t
 bash build.sh --arm_test                         # Run test cases in the arm_test group under tests
 ```
 
-Method 2: Users can also use offline download function to manually download [third-party library source packages](#open-source-third-party-software-dependencies) and save them to a custom directory PATH_TO_DOWNLOAD. Execute the following command in the open source repository root directory to run test cases for each module.
+Method 2: Users can also use offline download function. Run `bash download_3rd_party.sh --3rd_party={PATH_TO_DOWNLOAD}` in the open source repository root directory to download the [third-party library source packages](#open-source-third-party-software-dependencies) to a custom directory PATH_TO_DOWNLOAD with one click (manual download is also supported). Then execute the following command in the open source repository root directory to run test cases for each module.
 
 ```bash
 # Using PATH_TO_DOWNLOAD as custom download directory as example
@@ -315,7 +321,9 @@ The following third-party open source software are required when executing UT:
 
 | Open Source Software | Version | Download URL |
 | :---: | :---: | :---: |
-| googletest | 1.14.0 | [googletest-1.14.0.tar.gz](https://gitcode.com/cann-src-third-party/googletest/releases/download/v1.14.0/googletest-1.14.0.tar.gz) |
-| boost | 1.87.0 | [boost_1_87_0.tar.gz](https://gitcode.com/cann-src-third-party/boost/releases/download/v1.87.0/boost_1_87_0.tar.gz) |
-| mockcpp | 2.7 | [mockcpp-2.7.tar.gz](https://gitcode.com/cann-src-third-party/mockcpp/releases/download/v2.7-h3/mockcpp-2.7.tar.gz) |
+| cann/cmake build script package | master-066 | [cmake-master-066.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/cmake/cmake-master-066.tar.gz) |
+| googletest | 1.14.0 | [googletest-1.14.0.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/googletest/googletest-1.14.0.tar.gz) |
+| boost | 1.87.0 | [boost_1_87_0.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/boost/boost_1_87_0.tar.gz) |
+| json | 3.12.0 | [json-3.12.0.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/json/json-3.12.0.tar.gz) |
+| mockcpp | 2.7 | [mockcpp-2.7.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/mockcpp/mockcpp-2.7.tar.gz) |
 | mockcpp_patch | 2.7 | [mockcpp-2.7_py3-h3.patch](https://gitcode.com/cann-src-third-party/mockcpp/releases/download/v2.7-h3/mockcpp-2.7_py3-h3.patch) |

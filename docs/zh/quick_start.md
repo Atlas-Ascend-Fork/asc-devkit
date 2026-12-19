@@ -225,7 +225,13 @@ git clone https://gitcode.com/cann/asc-devkit.git
    bash build.sh --pkg
    ```
 
-   方式二：用户也可使用离线下载功能，手动下载[makeself源码包](https://gitcode.com/cann-src-third-party/makeself/releases/download/release-2.5.0-patch1.0/makeself-release-2.5.0-patch1.tar.gz)存放至自定义目录PATH_TO_DOWNLOAD，进入本开源仓代码根目录，执行如下命令：
+   方式二：用户也可使用离线下载功能。推荐在联网环境进入本开源仓代码根目录，执行一键式下载脚本，将本仓离线编译依赖的三方件包下载至自定义目录PATH_TO_DOWNLOAD并逐一校验SHA256（Windows环境请在Git Bash中执行）：
+
+   ```bash
+   bash download_3rd_party.sh --3rd_party={PATH_TO_DOWNLOAD} #PATH_TO_DOWNLOAD为自定义下载目录
+   ```
+
+   也可手动下载：将[cann/cmake构建脚本包](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/cmake/cmake-master-066.tar.gz)、boost与json源码包、[makeself源码包](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/makeself/makeself-release-2.5.0.tar.gz)存放至自定义目录PATH_TO_DOWNLOAD根目录，将[makeself补丁](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/makeself/fix/makeself-2.5.0.patch)存放至PATH_TO_DOWNLOAD/patch目录；完整的文件清单、下载地址、SHA256校验值及存放路径以`download_3rd_party.sh`中的`DOWNLOAD_LIST`为准。进入本开源仓代码根目录，执行如下命令：
 
    ```bash
    bash build.sh --pkg --cann_3rd_lib_path={PATH_TO_DOWNLOAD} #PATH_TO_DOWNLOAD为自定义下载目录
@@ -296,7 +302,7 @@ bash build.sh --basic_test_five                  # 批跑tests目录下basic_tes
 bash build.sh --arm_test                         # 批跑tests目录下arm_test分组里的用例
 ```
 
-方式二：用户也可使用离线下载功能，手动下载[三方库源码包](#开源第三方软件依赖)存放至自定义目录PATH_TO_DOWNLOAD，在开源仓根目录执行下列命令，同时批跑执行各模块的用例。
+方式二：用户也可使用离线下载功能，在开源仓根目录执行`bash download_3rd_party.sh --3rd_party={PATH_TO_DOWNLOAD}`一键下载[三方库源码包](#开源第三方软件依赖)至自定义目录PATH_TO_DOWNLOAD（也可手动下载），随后在开源仓根目录执行下列命令，同时批跑执行各模块的用例。
 
 ```bash
 # 以PATH_TO_DOWNLOAD为自定义下载目录为例
@@ -316,7 +322,9 @@ bash build.sh --arm_test --cann_3rd_lib_path={PATH_TO_DOWNLOAD}          # 批�
 
 | 开源软件 | 版本 | 下载地址 |
 | :---: | :---: | :---: |
-| googletest | 1.14.0 | [googletest-1.14.0.tar.gz](https://gitcode.com/cann-src-third-party/googletest/releases/download/v1.14.0/googletest-1.14.0.tar.gz) |
-| boost | 1.87.0 | [boost_1_87_0.tar.gz](https://gitcode.com/cann-src-third-party/boost/releases/download/v1.87.0/boost_1_87_0.tar.gz) |
-| mockcpp | 2.7 | [mockcpp-2.7.tar.gz](https://gitcode.com/cann-src-third-party/mockcpp/releases/download/v2.7-h3/mockcpp-2.7.tar.gz) |
+| cann/cmake构建脚本包 | master-066 | [cmake-master-066.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/cmake/cmake-master-066.tar.gz) |
+| googletest | 1.14.0 | [googletest-1.14.0.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/googletest/googletest-1.14.0.tar.gz) |
+| boost | 1.87.0 | [boost_1_87_0.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/boost/boost_1_87_0.tar.gz) |
+| json | 3.12.0 | [json-3.12.0.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/json/json-3.12.0.tar.gz) |
+| mockcpp | 2.7 | [mockcpp-2.7.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/mockcpp/mockcpp-2.7.tar.gz) |
 | mockcpp_patch | 2.7 | [mockcpp-2.7_py3-h3.patch](https://gitcode.com/cann-src-third-party/mockcpp/releases/download/v2.7-h3/mockcpp-2.7_py3-h3.patch) |
