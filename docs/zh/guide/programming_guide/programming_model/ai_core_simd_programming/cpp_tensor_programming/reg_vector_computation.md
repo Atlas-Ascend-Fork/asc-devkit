@@ -537,7 +537,7 @@ copy_out_mutex.unlock();
 
 #### 扩展到多块和尾块
 
-待处理数据超过一个寄存器块时，在VF中按每块可处理的元素数递增坐标，循环执行搬入、计算和搬出。[abs_diff样例](../../../../../../../examples/01_simd_cpp_api/07_tensor_api/experimental/reg_vector_compute/abs_diff/README.md)的一维场景处理96个`float`元素：第一块处理64个元素，第二块处理剩余32个元素。
+待处理数据超过一个寄存器块时，在VF中按每块可处理的元素数递增坐标，循环执行搬入、计算和搬出。[abs_diff样例](../../../../../../../examples/01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/abs_diff/README.md)的一维场景处理96个`float`元素：第一块处理64个元素，第二块处理剩余32个元素。
 
 - 在循环外将`remain`初始化为待处理元素总数。每轮调用一次[update_mask](../../../../../api/SIMD-API/tensor_api/reg_vector_compute/register_mask/update_mask.md)，根据当前剩余元素数生成掩码，并更新`remain`。同一轮的两个输入复用该掩码，不要为每个输入分别调用一次。
 - 每轮根据当前块的起始坐标搬入输入，将该轮掩码绑定到寄存器后再计算和写回。尾块掩码只控制使用掩码的操作；仍要分别核对寄存器搬入、寄存器搬出以及GM与UB之间搬运的对齐、有效长度和缓冲区范围。
