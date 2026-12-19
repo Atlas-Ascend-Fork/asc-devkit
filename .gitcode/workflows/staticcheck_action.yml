@@ -1,4 +1,4 @@
-name: staticheck_action
+name: staticcheck_action
 
 on:
   workflow_call:

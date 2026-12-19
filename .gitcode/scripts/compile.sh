@@ -56,13 +56,22 @@ case "${task_name}" in
 esac
 if [ "${TARGET_BRANCH}" == master ]; then
         bash build.sh --pkg --cann_3rd_lib_path="/home/jenkins/opensource" -f "pr_filelist.txt"
+        ret=$?
         echo "exec cmd: [bash build.sh --pkg --cann_3rd_lib_path="/home/jenkins/opensource" -f "pr_filelist.txt"]"
 elif [ "${TARGET_BRANCH}" == exp/kadc ] || [ "${TARGET_BRANCH}" == feature/tensor_api_from_9.0.0 ]; then
         echo "not need build"
         mkdir -p build_out
         touch ${WORKSPACE}/build_out/cann-asc-devkit.run
+        ret=0
 else
         bash build.sh --pkg --cann_3rd_lib_path="/home/jenkins/opensource"
+        ret=$?
+fi
+
+SKIP_BUILD_CODE=200
+if [ "${ret}" -ne 0 ] && [ "${ret}" -ne "${SKIP_BUILD_CODE}" ]; then
+    echo "build failed"
+    exit 1
 fi
 
 if [[ "${task_name}" =~ x86_compile_ubuntu24 ]] && [ -f "build_out/"*.run ] && [ "${TARGET_BRANCH}" == master ]; then
@@ -70,7 +79,7 @@ if [[ "${task_name}" =~ x86_compile_ubuntu24 ]] && [ -f "build_out/"*.run ] && [
 else
     echo "api-check=continue" >> "${ATOMGIT_OUTPUT}"
 fi
-if [ ! -f "build_out/"*.run ]; then
+if ! ls build_out/*.run >/dev/null 2>&1; then
         mkdir -p build_out
         touch build_out/cann-asc-devkit.run
 fi
