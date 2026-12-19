@@ -411,15 +411,14 @@ class TestCompileOp(unittest.TestCase):
                 if enable_sk:
                     ctx.add_addition("super_kernel_sub_combine", True)
                 with ExitStack() as stack:
-                    stack.enter_context(
-                        mock.patch.object(CommonUtility, "get_kernel_meta_dir", return_value="/tmp/kernel_meta")
-                    )
-                    stack.enter_context(
-                        mock.patch.object(CommonUtility, "get_distinct_filename_tag", return_value="_tag")
-                    )
-                    stack.enter_context(mock.patch.object(CommonUtility, "is_v220", return_value=supported_arch))
-                    stack.enter_context(mock.patch.object(CommonUtility, "is_c310", return_value=False))
-                    stack.enter_context(mock.patch.object(CommonUtility, "get_chip_version", return_value="c220"))
+                    for name, value in {
+                        "get_kernel_meta_dir": "/tmp/kernel_meta",
+                        "get_distinct_filename_tag": "_tag",
+                        "is_v220": supported_arch,
+                        "is_c310": False,
+                        "get_chip_version": "c220",
+                    }.items():
+                        stack.enter_context(mock.patch.object(CommonUtility, name, return_value=value))
                     stack.enter_context(mock.patch.object(CommonUtility, "remove_temp_file"))
                     stack.enter_context(
                         mock.patch.object(compile_op_module, "check_if_gen_placehoder", return_value=False)
@@ -427,11 +426,12 @@ class TestCompileOp(unittest.TestCase):
                     stack.enter_context(
                         mock.patch.object(compile_op_module, "get_tiling_info_by_tiling", return_value=tiling_info)
                     )
-                    stack.enter_context(mock.patch.object(tiling_info, "save_file"))
-                    stack.enter_context(mock.patch.object(tiling_info, "remove_file"))
-                    stack.enter_context(mock.patch.object(compile_op_module, "handle_sk_codegen_options"))
+                    stack.enter_context(
+                        mock.patch.multiple(tiling_info, save_file=mock.DEFAULT, remove_file=mock.DEFAULT)
+                    )
+                    for name in ("handle_sk_codegen_options", "handle_compile_options"):
+                        stack.enter_context(mock.patch.object(compile_op_module, name))
                     stack.enter_context(mock.patch.object(compile_op_module, "gen_op_stub_kernel_func", return_value=0))
-                    stack.enter_context(mock.patch.object(compile_op_module, "handle_compile_options"))
                     compile_states = []
                     dfx_states = []
                     mock_write_resource_id = mock.Mock()
@@ -488,13 +488,7 @@ class TestCompileOp(unittest.TestCase):
                     mock_generate_manifest = stack.enter_context(
                         mock.patch.object(static_compile_resource_generator, "ManifestPackageWriter")
                     )
-                    manifest_path = Path(stack.enter_context(TemporaryDirectory())) / "test_manifest.json"
-
-                    def write_manifest():
-                        manifest_path.write_text(json.dumps({"resource_id": "resource-id"}), encoding="utf-8")
-                        return str(manifest_path)
-
-                    mock_generate_manifest.return_value.write.side_effect = write_manifest
+                    mock_generate_manifest.return_value.write.return_value = "/tmp/test_manifest.json"
                     compile_op_common_part("test.cpp", "test", op_info, CompileOptionTuple([], []), infered_info, {})
         finally:
             global_var_storage.set_variable("ascendc_enable_super_kernel", False)
@@ -637,7 +631,7 @@ class TestCompileOp(unittest.TestCase):
         calls["link_kernel"].assert_called_once()
         calls["write_resource_id"].assert_not_called()
         calls["record_sk"].assert_not_called()
-        calls["generate_manifest"].assert_not_called()
+        calls["generate_manifest"].return_value.write.assert_called_once_with(skip_reason="Static shape compilation")
 
     def test_kernel_spec_static_shape_keeps_original_sk_workflow(self):
         calls = self._run_kernel_spec_common_part("SK", static_shape=True, enable_sk=True)
@@ -647,7 +641,7 @@ class TestCompileOp(unittest.TestCase):
         calls["link_sk_norm"].assert_called_once()
         calls["record_sk"].assert_not_called()
         calls["write_resource_id"].assert_not_called()
-        calls["generate_manifest"].assert_not_called()
+        calls["generate_manifest"].return_value.write.assert_called_once_with(skip_reason="Static shape compilation")
 
     def test_kernel_spec_sk_falls_back_to_basic_manifest(self):
         calls = self._run_kernel_spec_common_part("SK")
@@ -702,28 +696,23 @@ class TestCompileOp(unittest.TestCase):
                 )
         kernel_spec.resource_id = "resource-id"
 
-        cases = (
-            (
-                "manifest",
-                mock.patch.object(
-                    static_compile_resource_generator,
-                    "ManifestPackageWriter",
-                    side_effect=static_compile_resource_generator.ManifestGenerationError("manifest failed"),
-                ),
-                lambda: kernel_spec.publish_manifest(TilingInfo(), 0),
-                "Kernel Spec manifest generation failed: kernel=TestKernel, "
-                "mode=Normal, output_dir=/tmp/kernel_spec; manifest failed",
+        with (
+            mock.patch.object(
+                static_compile_resource_generator,
+                "ManifestPackageWriter",
+                side_effect=static_compile_resource_generator.ManifestGenerationError("manifest failed"),
             ),
+            mock.patch.object(
+                CommonUtility, "ascendc_raise_python_err", side_effect=RuntimeError("converted error")
+            ) as raise_error,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "converted error"):
+                kernel_spec.publish_manifest(TilingInfo(), 0)
+        raise_error.assert_called_once_with(
+            TBE_DEFAULT_PYTHON_ERROR_CODE,
+            "Kernel Spec manifest generation failed: kernel=TestKernel, "
+            "mode=Normal, output_dir=/tmp/kernel_spec; manifest failed",
         )
-        for stage, producer_patch, action, expected_message in cases:
-            with self.subTest(stage=stage):
-                with producer_patch:
-                    with mock.patch.object(
-                        CommonUtility, "ascendc_raise_python_err", side_effect=RuntimeError("converted error")
-                    ) as raise_error:
-                        with self.assertRaisesRegex(RuntimeError, "converted error"):
-                            action()
-                raise_error.assert_called_once_with(TBE_DEFAULT_PYTHON_ERROR_CODE, expected_message)
 
     def test_kernel_spec_compilation_restores_state_on_failures(self):
         variable_names = (
@@ -4108,7 +4097,9 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
                     )
                 )
         original_records = info.compile_command_session.records
-        builder = _KernelCompileRecordBuilder(SimpleNamespace(tiling_info=TilingInfo()), (), {})
+        builder = _KernelCompileRecordBuilder(
+            SimpleNamespace(tiling_info=TilingInfo(), basic_compile_info=info, sk_compile_info=None), (), {}
+        )
         with mock.patch.object(CommonUtility, "is_v220", return_value=True):
             commands = builder._build_context_commands(info, "basic")
         self.assertEqual(

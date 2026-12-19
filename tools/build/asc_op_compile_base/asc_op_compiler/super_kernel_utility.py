@@ -19,6 +19,8 @@ import re
 from asc_op_compile_base.common.platform.platform_info import get_soc_spec
 from asc_op_compile_base.common.buildcfg import get_current_build_config
 from asc_op_compile_base.common.buildcfg.buildcfg_mapping import op_debug_config
+from asc_op_compile_base.common.context import get_context
+from asc_op_compile_base.common.error_mgr.tbe_python_error_mgr import UnsupportedSuperKernelError
 from .ascendc_constants import KernelMetaType, STR_TO_KERNEL_TYPE_V220
 from .ascendc_common_utility import CommonUtility, gen_func_align_attribute
 from .ascendc_compile_base import extract_file_path
@@ -113,4 +115,6 @@ def check_exist_instrinsic_when_super_kernel(dst_i_file):
             )
             if i != len_result_symbol_list - 1:
                 result_str += "\n"
+        if get_context().get_addition("kernel_spec_mode") == "SK":
+            raise UnsupportedSuperKernelError(ERR_CODE, result_str)
         CommonUtility().ascendc_raise_python_err(ERR_CODE, result_str)

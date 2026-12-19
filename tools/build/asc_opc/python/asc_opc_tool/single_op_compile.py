@@ -22,6 +22,7 @@ import asc_op_compile_base.common.utils.log as logger
 from asc_op_compile_base.common.buildcfg import build_config
 from asc_op_compile_base.common.context import op_context
 from asc_op_compile_base.common.context import op_info as operator_info
+from asc_op_compile_base.common.error_mgr.tbe_python_error_mgr import UnsupportedSuperKernelError
 
 from asc_opc_tool.simplified_key_utils import infer_simplified_key_mode
 from asc_opc_tool.constant import OpcOptions, CompileParam, GraphDefParam, OpModeType
@@ -85,10 +86,10 @@ class SingleOpCompile:
                 extra_params.update(setting_value)
                 logger.debug("[asc_opc] extra_params is {}".format(context_op_info.extra_params))
 
-    def set_kernel_spec_for_context(self, context):
+    def set_kernel_spec_for_context(self, context, mode=None):
         """Forward Kernel Spec settings to the AscendC compile context."""
 
-        kernel_spec_mode = self.__opc_compile_args.get(OpcOptions.KERNEL_SPEC, "None")
+        kernel_spec_mode = mode if mode is not None else self.__opc_compile_args.get(OpcOptions.KERNEL_SPEC, "None")
         kernel_spec_dir = self.__opc_compile_args.get(OpcOptions.KERNEL_SPEC_DIR)
         context.add_addition("kernel_spec_mode", kernel_spec_mode)
         context.add_addition("kernel_spec_dir", kernel_spec_dir)
@@ -133,7 +134,7 @@ class SingleOpCompile:
             logger.debug("op_impl_switch: %s", kwargs.get(OpcOptions.OP_IMPL_SWITCH, ""))
         return kwargs
 
-    def __call_op(self):
+    def __call_op(self, kernel_spec_mode=None):
         """
         call tbe build function
         """
@@ -198,7 +199,7 @@ class SingleOpCompile:
             with op_context.OpContext("dynamic"):
                 context = op_context.get_context()
                 self.set_extra_settings_for_context(extra_settings, context, context_op_info)
-                self.set_kernel_spec_for_context(context)
+                self.set_kernel_spec_for_context(context, kernel_spec_mode)
                 context.add_op_info(context_op_info)
                 context.add_addition(OpcOptions.OPTIONAL_INPUT_MODE, opt_input_mode)
                 context.add_addition(OpcOptions.OPTIONAL_OUTPUT_MODE, opt_output_mode)
@@ -225,7 +226,7 @@ class SingleOpCompile:
             with op_context.OpContext("static"):
                 context = op_context.get_context()
                 self.set_extra_settings_for_context(extra_settings, context, context_op_info)
-                self.set_kernel_spec_for_context(context)
+                self.set_kernel_spec_for_context(context, kernel_spec_mode)
                 context.add_op_info(context_op_info)
                 context.add_addition(OpcOptions.OPTIONAL_OUTPUT_MODE, opt_output_mode)
                 context.add_addition(OpcOptions.OPTIONAL_INPUT_MODE, opt_input_mode)
@@ -250,7 +251,7 @@ class SingleOpCompile:
             with op_context.OpContext("prestatic"):
                 context = op_context.get_context()
                 self.set_extra_settings_for_context(extra_settings, context, context_op_info)
-                self.set_kernel_spec_for_context(context)
+                self.set_kernel_spec_for_context(context, kernel_spec_mode)
                 context.add_op_info(context_op_info)
                 context.add_addition(OpcOptions.OPTIONAL_OUTPUT_MODE, opt_output_mode)
                 context.add_addition(OpcOptions.OPTIONAL_INPUT_MODE, opt_input_mode)
@@ -344,7 +345,24 @@ class SingleOpCompile:
             build_config_kwargs["deterministic_level"] = deterministic_level
             logger.debug("deterministic_level is {}".format(deterministic_level))
 
-        with build_config(**build_config_kwargs):
-            json_file_path = self.__call_op()
+        try:
+            with build_config(**build_config_kwargs):
+                return self.__call_op(kernel_spec_mode)
+        except UnsupportedSuperKernelError as error:
+            if kernel_spec_mode != "SK" or op_relocatable_bin:
+                raise
+            reason = " ".join(line.strip() for line in error.errorinfo["message"].splitlines())
+            op_type = self.__op_info.get(CompileParam.OP_TYPE)
+            kernel = self.__op_info.get(OpcOptions.KERNEL_NAME)
+            soc = self.__opc_compile_args.get(OpcOptions.SOC_VERSION)
+            # Package scripts capture OPC stdout and default to error-only SLOG.
+            print(
+                f"[WARNING] Kernel Spec fallback: op={op_type}, kernel={kernel}, soc={soc}, "
+                f"requested=SK, effective=Normal, reason={reason}",
+                flush=True,
+            )
 
-            return json_file_path
+        # A fresh build config and op context keep SK flags out of the Normal resources.
+        build_config_kwargs["enable_super_kernel"] = False
+        with build_config(**build_config_kwargs):
+            return self.__call_op("Normal")

@@ -34,6 +34,8 @@ sys.path.insert(0, OPC_STUB_PATH)
 
 import asc_op_compile_base.common.utils.log as logger
 from asc_op_compile_base.common.context import op_context
+from asc_op_compile_base.common.error_mgr import TBEPythonError, raise_tbe_python_err
+from asc_op_compile_base.asc_op_compiler.super_kernel_utility import check_exist_instrinsic_when_super_kernel
 
 from asc_opc_tool.constant import OpcCompileMode
 from asc_opc_tool.op_compilation import OpCompilation, OpcOptions, CompileParam
@@ -826,6 +828,61 @@ class TestOpCompilationUt(unittest.TestCase):
                 self.assertEqual(captured_context["dir"], output_dir)
                 self.assertIs(captured_context["sk_sub_combine"], True if mode == "SK" else None)
                 self.assertIs(build_config.call_args.kwargs["enable_super_kernel"], expected_enable_sk)
+
+    def test_single_op_compile_retries_unsupported_sk_as_normal(self):
+        with tempfile.TemporaryDirectory() as output_dir:
+            preprocessed = Path(output_dir) / "op.i"
+            preprocessed.write_text(
+                '# 1 "/user/op.cpp"\nint first = block_idx;\nreturn first + block_idx;\n', encoding="utf-8"
+            )
+            attempts = []
+
+            def op_func(*args, **kwargs):
+                context = op_context.get_context()
+                mode = context.get_addition("kernel_spec_mode")
+                attempts.append((mode, context.get_addition("super_kernel_sub_combine")))
+                self.assertEqual(context.get_addition("kernel_spec_dir"), output_dir)
+                if mode == "SK":
+                    check_exist_instrinsic_when_super_kernel(preprocessed)
+
+            op = {"bin_filename": "Add_3", "inputs": [], "outputs": []}
+            op_info = {
+                OpcOptions.OP_FUNC_ATTR: op_func,
+                OpcOptions.IS_DYNAMIC: "true",
+                CompileParam.INPUTS: [],
+                CompileParam.OUTPUTS: [],
+                CompileParam.OP_TYPE: "Add",
+            }
+            compile_args = {
+                OpcOptions.KERNEL_SPEC: "SK",
+                OpcOptions.KERNEL_SPEC_DIR: output_dir,
+                OpcOptions.SOC_VERSION: "Ascend910B1",
+            }
+
+            with patch("asc_opc_tool.single_op_compile.build_config") as build_config:
+                with patch("builtins.print") as warning:
+                    SingleOpCompile(op, op_info, compile_args).op_compile()
+
+                self.assertEqual(
+                    [call.kwargs["enable_super_kernel"] for call in build_config.call_args_list], [True, False]
+                )
+                message = warning.call_args.args[0]
+                self.assertIn("requested=SK, effective=Normal", message)
+                self.assertIn("int first = block_idx;", message)
+                self.assertIn("return first + block_idx;", message)
+                self.assertNotIn("\n", message)
+
+                def broken_op(*args, **kwargs):
+                    raise_tbe_python_err("EB0500", "ordinary compilation error")
+
+                op_info[OpcOptions.OP_FUNC_ATTR] = broken_op
+                build_config.reset_mock()
+                with self.assertRaisesRegex(TBEPythonError, "ordinary compilation error"):
+                    SingleOpCompile(op, op_info, compile_args).op_compile()
+                build_config.assert_called_once()
+
+            self.assertEqual(attempts, [("SK", True), ("Normal", None)])
+            self.assertEqual(compile_args[OpcOptions.KERNEL_SPEC], "SK")
 
     def test_kernel_spec_sk_adds_default_sub_super_kernel_info(self):
         compiler = SingleOpCompile({}, {}, {OpcOptions.KERNEL_SPEC: "SK", OpcOptions.SPK_OPT: "early-start=1"})

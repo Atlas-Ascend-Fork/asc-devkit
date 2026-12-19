@@ -13,9 +13,9 @@
 import json
 import importlib.util
 import os
-from dataclasses import dataclass
-from enum import Enum
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -23,58 +23,18 @@ import unittest
 from unittest import mock
 
 
-class _RecordingMode(Enum):
-    EXECUTE_AND_RECORD = "execute_and_record"
-    RECORD_ONLY = "record_only"
-
-
-@dataclass(frozen=True)
-class _KernelCompileCommand:
-    tiling_key: str
-    compiled_symbol: str
-    core_type: str
-    source_path: str
-    argv: tuple
-    output_path: str
-    compile_tiling_key: str = None
-    compile_symbol: str = None
-    object_type: str = None
-    constant_info_files: tuple = ()
-
-
-@dataclass(frozen=True)
-class _SkBindCommand:
-    source_path: str
-    argv: tuple
-    output_path: str
-
-
-class _CommandSession:
-    def __init__(self, mode):
-        self._mode = mode
-        self._records = []
-        self._sk_bind_records = []
-
-    @property
-    def records(self):
-        return tuple(self._records)
-
-    @property
-    def sk_bind_records(self):
-        return tuple(self._sk_bind_records)
-
-    def submit(self, command):
-        self._records.append(command)
-
-    def submit_sk_bind(self, command):
-        self._sk_bind_records.append(command)
-
-
 FRAMEWORK_PATH = os.path.realpath(os.path.join(os.path.dirname(__file__), "../../../tools/build"))
 if FRAMEWORK_PATH not in sys.path:
     sys.path.insert(0, FRAMEWORK_PATH)
 
+from asc_op_compile_base.asc_op_compiler.ascendc_common_utility import (
+    CompileCommandMode,
+    CompileCommandSession,
+    KernelCompileCommand,
+    SkBindCommand,
+)
 from asc_op_compile_base.asc_op_compiler import static_compile_resource_generator as generator
+from asc_op_compile_base.common.context.op_context import OpContext
 
 
 class TestStaticCompileResourceGenerator(unittest.TestCase):
@@ -84,6 +44,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         self.root = self.temp_dir.name
         self.input_root = os.path.join(self.root, "inputs")
         self.output_root = os.path.join(self.root, "output")
+        self.resource_id = "a" * 64
         self.output_dir = os.path.join(self.output_root, "add_custom")
         self.manifest_name = "add_custom_manifest.json"
         self.cann_root = os.path.join(self.root, "cann")
@@ -98,24 +59,18 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         os.makedirs(self.input_root)
         self.source_path = os.path.join(self.input_root, "add_custom.cpp")
         Path(self.source_path).write_text('extern "C" void add_custom() {}\n', encoding="utf-8")
-        self.wrapper_path = os.path.join(self.input_root, "add_custom_kernel.cpp")
-        Path(self.wrapper_path).write_text(
-            "#ifndef ADD_CUSTOM_KERNEL\n"
-            "#define ADD_CUSTOM_KERNEL\n"
-            f'#include "{self.source_path}"\n'
-            'extern "C" void auto_gen_add_custom_kernel() { add_custom(); }\n'
-            "#endif\n",
-            encoding="utf-8",
-        )
-        self.sk_wrapper_path = os.path.join(self.input_root, "add_custom_sk_kernel.cpp")
-        Path(self.sk_wrapper_path).write_text(
-            "#ifndef ADD_CUSTOM_SK_KERNEL\n"
-            "#define ADD_CUSTOM_SK_KERNEL\n"
-            f'#include "{self.source_path}"\n'
-            'extern "C" void auto_gen_add_custom_kernel() { add_custom(); }\n'
-            "#endif\n",
-            encoding="utf-8",
-        )
+        for attribute, filename in {
+            "wrapper_path": "add_custom_kernel.cpp",
+            "sk_wrapper_path": "add_custom_sk_kernel.cpp",
+        }.items():
+            wrapper_path = os.path.join(self.input_root, filename)
+            setattr(self, attribute, wrapper_path)
+            guard = Path(filename).stem.upper()
+            Path(wrapper_path).write_text(
+                f'#ifndef {guard}\n#define {guard}\n#include "{self.source_path}"\n'
+                'extern "C" void auto_gen_add_custom_kernel() { add_custom(); }\n#endif\n',
+                encoding="utf-8",
+            )
         self.sk_bind_path = os.path.join(self.input_root, "sk_bind.cpp")
         Path(self.sk_bind_path).write_text('#include "kernel_operator.h"\n', encoding="utf-8")
         self.tiling_path = os.path.join(self.input_root, "add_custom_tiling_data.h")
@@ -129,10 +84,12 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         self.dynamic_object = os.path.join(self.input_root, "AddCustom.o")
         Path(self.dynamic_object).write_bytes(b"\x7fELFtest-object")
         self.metadata_path = os.path.join(self.input_root, "add_custom.json")
+        self.write_metadata("add_custom_100000")
+
+    def write_metadata(self, *kernel_names):
         Path(self.metadata_path).write_text(
-            json.dumps({"kernelList": [{"kernelName": "add_custom_100000"}]}), encoding="utf-8"
+            json.dumps({"kernelList": [{"kernelName": name} for name in kernel_names]}), encoding="utf-8"
         )
-        self.resource_id = "a" * 64
 
     def make_compile_context(
         self, *, kernel_name="add_custom", code_channel=2, kernel_types=None, wrapper_path=None, symbols=None
@@ -154,7 +111,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
             global_kernel_attribute="__global__ [aicore]",
             max_tiling_size=0,
             compiled_tiling_key_data_size_map={},
-            compile_command_session=_CommandSession(_RecordingMode.EXECUTE_AND_RECORD),
+            compile_command_session=CompileCommandSession(CompileCommandMode.EXECUTE_AND_RECORD),
             super_kernel_early_start_set_flag=False,
             super_kernel_early_start_wait_flag=False,
         )
@@ -203,7 +160,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
             if chip_version == "c310" and getattr(raw_kernel_type, "name", "") == "KERNEL_TYPE_AIC_ONLY":
                 argv.append("-DRAW_AIC_ONLY_DUMP_TENSOR")
             commands.append(
-                _KernelCompileCommand(
+                KernelCompileCommand(
                     tiling_key="100000",
                     compiled_symbol=compiled_symbol,
                     core_type=core_type,
@@ -256,23 +213,22 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         basic_context = basic_context or self.make_compile_context()
         basic_options = basic_options or self.make_options()
         constant_info_files = tuple(dict.fromkeys(item.template_path for item in constant_infos))
-        basic_context.compile_command_session = _CommandSession(_RecordingMode.EXECUTE_AND_RECORD)
-        for command in self.make_recorded_commands(basic_context, basic_options, constant_info_files, chip_version):
-            basic_context.compile_command_session.submit(command)
+        record_inputs = [(basic_context, basic_options, CompileCommandMode.EXECUTE_AND_RECORD)]
         if sk_context is not None:
-            sk_context.compile_command_session = _CommandSession(_RecordingMode.RECORD_ONLY)
-            for command in self.make_recorded_commands(
-                sk_context, sk_options or self.make_options(), constant_info_files, chip_version
-            ):
-                sk_context.compile_command_session.submit(command)
+            record_inputs.append((sk_context, sk_options or self.make_options(), CompileCommandMode.RECORD_ONLY))
+        for context, options, mode in record_inputs:
+            context.compile_command_session = CompileCommandSession(mode)
+            for command in self.make_recorded_commands(context, options, constant_info_files, chip_version):
+                context.compile_command_session.submit(command)
+        tiling_key_data_size = {"100000": 8} if tiling_key_data_size is None else tiling_key_data_size
         size_by_tiling_key = (
-            {"tiling_data": ({"100000": 8} if tiling_key_data_size is None else tiling_key_data_size)}
+            {"tiling_data": tiling_key_data_size}
             if constant_info_size_by_tiling_key is None
             else constant_info_size_by_tiling_key
         )
         tiling_info = SimpleNamespace(
             default_tiling_size=default_tiling_size,
-            tiling_key_data_size=({"100000": 8} if tiling_key_data_size is None else tiling_key_data_size),
+            tiling_key_data_size=tiling_key_data_size,
             tiling_data_file_path=self.tiling_path,
         )
         self._last_snapshot = generator.ManifestInputSnapshot(
@@ -300,7 +256,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
     ):
         if sk_bind_command is None and sk_bind_compile_options:
             sk_bind_output = os.path.join(self.input_root, "sk_bind.o")
-            sk_bind_command = _SkBindCommand(
+            sk_bind_command = SkBindCommand(
                 source_path=self.sk_bind_path,
                 argv=(
                     self.bisheng,
@@ -324,18 +280,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
             snapshot.basic_compile_info.global_kernel_attribute = basic_kernel_attribute
             if sk_bind_command is not None:
                 snapshot.sk_compile_info.compile_command_session.submit_sk_bind(sk_bind_command)
-        return generator.ManifestInputSnapshot(
-            soc_version=snapshot.soc_version,
-            kernel_spec_dir=snapshot.kernel_spec_dir,
-            resource_id=snapshot.resource_id,
-            compile_info=snapshot.compile_info,
-            basic_compile_info=snapshot.basic_compile_info,
-            tiling_info=snapshot.tiling_info,
-            workspace_idx=snapshot.workspace_idx,
-            sk_compile_info=snapshot.sk_compile_info,
-            constant_infos=snapshot.constant_infos,
-            constant_info_size_by_tiling_key=(snapshot.constant_info_size_by_tiling_key),
-        )
+        return snapshot
 
     def generate(self, snapshot):
         return generator.ManifestPackageWriter(snapshot).write()
@@ -369,6 +314,119 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         paths = generator.ManifestSourcePaths(Path(self.root, "external/add.cpp"))
         self.assertEqual(paths.rewrite(["-I" + str(Path(self.root, "external"))]), ["-I${source_file_path}"])
 
+    def make_copied_source_tree(self, header_dir="detail"):
+        original = Path(self.root, "original", "op_kernel")
+        (original / header_dir).mkdir(parents=True)
+        (original / "kernel.cpp").write_text(f'#include "{header_dir}/config.h"\n', encoding="utf-8")
+        (original / header_dir / "config.h").write_text("#define VALUE 1\n", encoding="utf-8")
+        copied = Path(self.root, "copied", "op_kernel")
+        shutil.copytree(original, copied)
+        return original, copied
+
+    def test_copied_source_paths_do_not_depend_on_argument_order(self):
+        original, copied = self.make_copied_source_tree()
+        marker = "${source_file_path}"
+        cases = (
+            ([f"-I{original}", "-I", str(original / "detail")], [f"-I{marker}", "-I", f"{marker}/detail"]),
+            (["-I", str(original / "detail"), f"-I{original}"], ["-I", f"{marker}/detail", f"-I{marker}"]),
+            (
+                ["-include", str(original / "detail/config.h"), f"-I{original}"],
+                ["-include", f"{marker}/detail/config.h", f"-I{marker}"],
+            ),
+            ([f"-include{original}/detail/config.h"], [f"-include{marker}/detail/config.h"]),
+        )
+        for argv, expected in cases:
+            with self.subTest(argv=argv):
+                paths = generator.ManifestSourcePaths(copied / "kernel.cpp")
+                self.assertEqual(paths.rewrite(argv), expected)
+                self.assertFalse(paths.warned)
+
+    def test_copied_source_common_paths_do_not_depend_on_argument_order(self):
+        header_dir = "ascendc/common"
+        original, copied = self.make_copied_source_tree(header_dir)
+        marker = "${source_file_path}"
+        include_root = f"-I{original}"
+        include_header = ["-include", str(original / header_dir / "config.h")]
+        mapped_root = f"-I{marker}"
+        mapped_header = ["-include", f"{marker}/{header_dir}/config.h"]
+        cases = (
+            ([include_root, *include_header], [mapped_root, *mapped_header]),
+            ([*include_header, include_root], [*mapped_header, mapped_root]),
+            (include_header, mapped_header),
+        )
+        for argv, expected in cases:
+            with self.subTest(argv=argv):
+                paths = generator.ManifestSourcePaths(copied / "kernel.cpp")
+                self.assertEqual(paths.rewrite(argv), expected)
+                self.assertFalse(paths.warned)
+
+    def test_copied_source_rechecks_contents_between_manifests(self):
+        original, copied = self.make_copied_source_tree()
+        argv = [f"-I{original}"]
+        paths = generator.ManifestSourcePaths(copied / "kernel.cpp")
+        self.assertEqual(paths.rewrite(argv), ["-I${source_file_path}"])
+
+        header = copied / "detail/config.h"
+        metadata = header.stat()
+        header.write_text("#define VALUE 2\n", encoding="utf-8")
+        os.utime(header, ns=(metadata.st_atime_ns, metadata.st_mtime_ns))
+
+        paths = generator.ManifestSourcePaths(copied / "kernel.cpp")
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(paths.rewrite(argv), argv)
+        self.assertEqual(paths.warned, {original})
+
+    def test_copied_source_compares_tags_subdirectory(self):
+        original, copied = self.make_copied_source_tree("detail/tags")
+        argv = [f"-I{original}"]
+        self.assertEqual(generator.ManifestSourcePaths(copied / "kernel.cpp").rewrite(argv), ["-I${source_file_path}"])
+
+        (copied / "detail/tags/config.h").write_text("#define VALUE 2\n", encoding="utf-8")
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(generator.ManifestSourcePaths(copied / "kernel.cpp").rewrite(argv), argv)
+
+    def test_copied_source_reports_unreadable_subdirectory(self):
+        original, copied = self.make_copied_source_tree()
+        unreadable = original / "detail"
+        listdir = os.listdir
+
+        def list_readable(path):
+            if Path(path) == unreadable:
+                raise PermissionError(13, "Permission denied", str(unreadable))
+            return listdir(path)
+
+        paths = generator.ManifestSourcePaths(copied / "kernel.cpp")
+        argv = [f"-I{original}"]
+        with mock.patch.object(os, "listdir", side_effect=list_readable):
+            with self.assertLogs(level="WARNING") as logs:
+                self.assertEqual(paths.rewrite(argv), argv)
+        self.assertIn(str(original), logs.output[0])
+        self.assertIn(str(copied), logs.output[0])
+        self.assertIn("Permission denied", logs.output[0])
+
+    def test_copied_source_rejects_file_directory_mismatch(self):
+        original, copied = self.make_copied_source_tree()
+        header = copied / "detail/config.h"
+        header.unlink()
+        header.mkdir()
+        paths = generator.ManifestSourcePaths(copied / "kernel.cpp")
+        argv = [f"-I{original}"]
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(paths.rewrite(argv), argv)
+        self.assertEqual(paths.warned, {original})
+
+    def test_replace_path_token_preserves_unrelated_arguments(self):
+        source = "/tmp/kernel.cpp"
+        replacement = "${resource}/kernel.cpp"
+        for prefix in ("", "-I", "-iquote", "-include", "-isystem"):
+            with self.subTest(prefix=prefix):
+                self.assertEqual(
+                    generator._replace_path_token(prefix + source, source, replacement), prefix + replacement
+                )
+        for value in ("-DNAME=" + source, source + ".backup", "prefix" + source, "-I" + source + "/child"):
+            with self.subTest(value=value):
+                self.assertEqual(generator._replace_path_token(value, source, replacement), value)
+
     def test_normalize_source_include_options(self):
         replacement = "${source_file_path}"
         source_argument = self.wrapper_path
@@ -396,10 +454,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         compile_info.max_tiling_size = 32
         compile_info.compiled_tiling_key_data_size_map = {"100000": 24}
         Path(compile_info.dst_file).write_bytes(b"\x7fELFtest-object")
-        metadata_path = os.path.join(self.input_root, "add_custom.json")
-        Path(metadata_path).write_text(
-            json.dumps({"kernelList": [{"kernelName": "add_custom_100000"}]}), encoding="utf-8"
-        )
+        self.write_metadata("add_custom_100000")
         options = self.make_options()
         for command in self.make_recorded_commands(compile_info, options, (self.tiling_path,), "c220"):
             compile_info.compile_command_session.submit(command)
@@ -418,7 +473,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
 
         manifest_path = generator.ManifestPackageWriter(snapshot).write()
 
-        self.assertEqual(manifest_path, os.path.join(self.output_root, "add_custom", self.manifest_name))
+        self.assertEqual(manifest_path, os.path.join(self.output_dir, self.manifest_name))
         manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
         self.assertEqual(manifest["resource_id"], self.resource_id)
         self.assertEqual(manifest["kernels"][0]["kernel_name"], "add_custom_100000")
@@ -513,18 +568,24 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         dynamic_header = (
             "#ifndef ADD_CUSTOM_TILING_DATA_H\n"
             "#define ADD_CUSTOM_TILING_DATA_H\n"
+            "#define __tiling_data_ptr__ __gm__ const\n"
             "#define GET_TILING_DATA_PTR_WITH_STRUCT(tiling_struct, dst_ptr, tiling_ptr) "
-            "tiling_struct *dst_ptr = (tiling_struct *)tiling_ptr\n"
+            "__tiling_data_ptr__ tiling_struct *dst_ptr = (__tiling_data_ptr__ tiling_struct *)tiling_ptr\n"
             "#endif\n"
         )
 
         template_text = generator.static_tiling_template_text(dynamic_header)
 
-        self.assertIn("#undef GET_TILING_DATA_PTR_WITH_STRUCT", template_text)
-        static_definition = template_text[template_text.rfind("#define GET_TILING_DATA_PTR_WITH_STRUCT") :]
+        dynamic_definition, static_definition = template_text.split("#ifdef CONST_TILING\n", 1)
+        self.assertIn("#define __tiling_data_ptr__ __gm__ const\n", dynamic_definition)
+        self.assertIn("#undef __tiling_data_ptr__\n#endif\n#define __tiling_data_ptr__ const\n", static_definition)
+        self.assertIn("#undef GET_TILING_DATA_PTR_WITH_STRUCT", static_definition)
         self.assertIn("__ascendc_static_tiling_data", static_definition)
         self.assertIn("__ascendc_static_full_##dst_ptr", static_definition)
-        self.assertNotIn("(tiling_struct *)tiling_ptr", static_definition)
+        self.assertIn(
+            "__tiling_data_ptr__ tiling_struct *dst_ptr = &__ascendc_static_full_##dst_ptr;", static_definition
+        )
+        self.assertNotIn("(__tiling_data_ptr__ tiling_struct *)tiling_ptr", static_definition)
 
     def test_static_tiling_template_ignores_generic_class_name(self):
         dynamic_header = "InitTilingData<T>();\nInitTilingData<ValidTiling>();\n#endif\n"
@@ -623,10 +684,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         self.assertEqual(records[0].constant_infos[0].byte_size, 16)
 
     def test_grouped_tiling_key_reuses_master_compile_identity(self):
-        Path(self.metadata_path).write_text(
-            json.dumps({"kernelList": [{"kernelName": "add_custom_100000"}, {"kernelName": "add_custom_100001"}]}),
-            encoding="utf-8",
-        )
+        self.write_metadata("add_custom_100000", "add_custom_100001")
         compile_context = self.make_compile_context(code_channel=0)
         compile_context.tiling_key_group_map = {"100000": ["100001"]}
 
@@ -669,9 +727,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
                 )
             )
 
-        Path(self.metadata_path).write_text(
-            json.dumps({"kernelList": [{"kernelName": "add_custom_100001"}]}), encoding="utf-8"
-        )
+        self.write_metadata("add_custom_100001")
         exact_slave_records = self.make_records(basic_context=compile_context, tiling_key_data_size={"100001": 12})
         self.assertEqual(exact_slave_records[0].constant_infos[0].byte_size, 12)
 
@@ -681,6 +737,51 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         c310_slave = c310_records[0]
         self.assertEqual(c310_slave.compile_tiling_key, "100000")
         self.assertTrue(all("--cce-aicore-arch=dav-c310-" in " ".join(command.argv) for command in c310_slave.commands))
+
+    def test_shared_commands_keep_each_logical_kernel_and_bind_independent(self):
+        keys = ("100000", "100001", "100002")
+        self.write_metadata(*(f"add_custom_{key}" for key in keys))
+        basic = self.make_compile_context(code_channel=0)
+        sk = self.make_compile_context(kernel_name="add_custom_sk", code_channel=0, wrapper_path=self.sk_wrapper_path)
+        basic.tiling_key_group_map = sk.tiling_key_group_map = {keys[0]: list(keys[1:])}
+        options = self.make_options(source_include_style="joined")
+        records = self.make_records(basic_context=basic, sk_context=sk, basic_options=options, sk_options=options)
+        snapshot = self.make_request(records, sk_bind_compile_options=options.compile_options)
+        sessions = (basic.compile_command_session, sk.compile_command_session)
+        original_commands = tuple(session.records for session in sessions)
+
+        package = generator._ManifestPackageBuilder(snapshot).build()
+
+        self.assertEqual(
+            [kernel["kernel_name"] for kernel in package.manifest["kernels"]], [f"add_custom_{key}" for key in keys]
+        )
+        for key, kernel in zip(keys, package.manifest["kernels"]):
+            basic_object, sk_object = kernel["objects"]
+            for suffix, command in zip(("aic", "aiv"), basic_object["commands"]):
+                self.assertIn(f"${{output}}/add_custom_{key}.{suffix}.o", command["cmd"])
+            for suffix, command in zip(("aic", "aiv"), sk_object["commands"]):
+                self.assertIn(f"${{output}}/add_custom_{key}.{suffix}.sk.o", command["cmd"])
+                self.assertIn("-DTILING_KEY_VAR=100000UL", command["cmd"])
+            bind_source = f"src/sk_bind_add_custom_{key}.cpp"
+            bind_command = sk_object["commands"][2]["cmd"]
+            self.assertIn(f"${{resource}}/resources/{bind_source}", bind_command)
+            self.assertIn(f"${{output}}/add_custom_{key}.sk_bind.o", bind_command)
+            self.assertIn(f"add_custom_{key}_mix_aic_static_sk", package.resources[bind_source].decode())
+            self.assertIn(f"add_custom_{key}_mix_aiv_static_sk", package.resources[bind_source].decode())
+            for obj in kernel["objects"]:
+                for command in obj["commands"]:
+                    for argument in command["cmd"]:
+                        if argument.startswith("${resource}/resources/"):
+                            self.assertIn(argument.removeprefix("${resource}/resources/"), package.resources)
+        self.assertEqual(original_commands, tuple(session.records for session in sessions))
+        compiles = [
+            command["cmd"]
+            for kernel in package.manifest["kernels"]
+            for obj in kernel["objects"]
+            for command in obj["commands"]
+            if command["type"] == "compile"
+        ]
+        self.assertEqual(len({id(command) for command in compiles}), len(compiles))
 
     def test_logical_symbol_rewrites_only_trailing_tiling_key(self):
         cases = (
@@ -703,27 +804,21 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         with self.assertRaisesRegex(generator.ManifestCommandError, "tiling key 100001 belongs to multiple masters"):
             generator.build_tiling_key_group_index(first_context, second_context)
 
-        Path(self.metadata_path).write_text(
-            json.dumps({"kernelList": [{"kernelName": "add_custom_100001"}]}), encoding="utf-8"
-        )
+        self.write_metadata("add_custom_100001")
         first_context.tiling_key_group_map = {"200000": ["100001"]}
         with self.assertRaisesRegex(
             generator.ManifestCommandError, "master tiling key 200000 has no physical compile command"
         ):
             self.make_records(basic_context=first_context)
 
-        Path(self.metadata_path).write_text(
-            json.dumps({"kernelList": [{"kernelName": "add_custom_unknown"}]}), encoding="utf-8"
-        )
+        self.write_metadata("add_custom_unknown")
         with self.assertRaisesRegex(
             generator.ManifestCommandError, "cannot determine tiling key for kernel add_custom_unknown"
         ):
             self.make_records()
 
     def test_grouped_tiling_key_sk_renames_slave_symbol_after_master_compile(self):
-        Path(self.metadata_path).write_text(
-            json.dumps({"kernelList": [{"kernelName": "add_custom_100001"}]}), encoding="utf-8"
-        )
+        self.write_metadata("add_custom_100001")
         basic_context = self.make_compile_context(
             code_channel=0, symbols=["add_custom_100000_mix_aic", "add_custom_100000_mix_aiv"]
         )
@@ -780,7 +875,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
             self.assertIn("-DTILING_KEY_VAR=100000UL", command["cmd"])
             self.assertIn(f"-Dauto_gen_add_custom_kernel=add_custom_100000_mix_{core_suffix}_static_sk", command["cmd"])
             self.assertIn("-Dadd_custom=add_custom_100000_tilingkey", command["cmd"])
-            self.assertIn(f"${{output}}/add_custom_100001.{core_suffix}.sk_source.o", command["cmd"])
+            self.assertIn(f"${{output}}/add_custom_100001.{core_suffix}.sk.o", command["cmd"])
 
         logical_renames = sk_object["commands"][3:5]
         for core_suffix, command in zip(("aic", "aiv"), logical_renames):
@@ -790,7 +885,15 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
                 command["cmd"],
             )
             self.assertIn(f"--strip-symbol=add_custom_100000_mix_{core_suffix}_static_sk", command["cmd"])
-            self.assertEqual(command["cmd"][-1], f"${{output}}/add_custom_100001.{core_suffix}.sk.o")
+            expected_output = f"${{output}}/add_custom_100001.{core_suffix}.sk.o"
+            self.assertEqual(command["cmd"][-2:], [expected_output, expected_output])
+
+        referenced_outputs = set()
+        for command in sk_object["commands"]:
+            for value in command["cmd"]:
+                if value.startswith("${output}/"):
+                    referenced_outputs.add(value)
+        self.assertEqual(referenced_outputs, set(sk_object["outputs"]))
 
         self.assertEqual(
             sk_object["outputs"],
@@ -866,6 +969,72 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         kernel = json.loads(Path(result).read_text(encoding="utf-8"))["kernels"][0]
         self.assertNotIn("sk_early_start", kernel)
 
+    @unittest.skipUnless(all(shutil.which(tool) for tool in ("c++", "objcopy", "ld", "nm")), "host ELF tools required")
+    def test_grouped_sk_objects_link_without_unselected_entries(self):
+        basic_context = self.make_compile_context(symbols=["add_custom_100000"])
+        sk_context = self.make_compile_context(wrapper_path=self.sk_wrapper_path, symbols=["add_custom_100000"])
+        basic_context.tiling_key_group_map = {"100000": ["100001", "100002"]}
+        sk_context.tiling_key_group_map = {"100000": ["100001", "100002"]}
+        options = self.make_options(source_include_style="joined")
+        Path(self.sk_wrapper_path).write_text(
+            f'#include "{self.source_path}"\n'
+            'extern "C" void add_custom_100001(uint64_t args_offset) {}\n'
+            'extern "C" void add_custom_100002(uint64_t args_offset) {}\n',
+            encoding="utf-8",
+        )
+        basic_source = Path(self.input_root, "grouped_basic.cpp")
+        basic_source.write_text(
+            'extern "C" void add_custom_100000() {}\n'
+            'extern "C" void add_custom_100001() {}\n'
+            'extern "C" void add_custom_100002() {}\n',
+            encoding="utf-8",
+        )
+        sk_source = Path(self.input_root, "grouped_sk.cpp")
+        sk_source.write_text(
+            'extern "C" void add_custom_100000_static_sk() {}\n'
+            'extern "C" void add_custom_100001() {}\n'
+            'extern "C" void add_custom_100002() {}\n',
+            encoding="utf-8",
+        )
+        basic_object = Path(self.input_root, "grouped_basic.o")
+        subprocess.run(["c++", "-c", str(basic_source), "-o", str(basic_object)], check=True, capture_output=True)
+        for key in ("100000", "100001", "100002"):
+            with self.subTest(key=key):
+                # Group aliases exist in the wrapper even when only one logical key is exported.
+                self.write_metadata(f"add_custom_{key}")
+                records = self.make_records(
+                    basic_context=basic_context, sk_context=sk_context, basic_options=options, sk_options=options
+                )
+                result = self.generate(self.make_request(records, sk_bind_compile_options=options.compile_options))
+                sk_object = json.loads(Path(result).read_text())["kernels"][0]["objects"][1]
+                wrapper = Path(self.output_dir, "resources/src/add_custom_sk_kernel.cpp").read_text()
+                self.assertNotIn("args_offset", wrapper)
+                output_dir = Path(self.root, f"elf-{key}")
+                output_dir.mkdir()
+                raw_object = output_dir / f"add_custom_{key}.sk.o"
+                subprocess.run(["c++", "-c", str(sk_source), "-o", str(raw_object)], check=True, capture_output=True)
+                for command in sk_object["commands"]:
+                    if command["type"] == "objcopy":
+                        argv = [value.replace("${output}", str(output_dir)) for value in command["cmd"][1:]]
+                        subprocess.run(["objcopy", *argv], check=True, capture_output=True)
+                link_inputs = [
+                    value.replace("${output}", str(output_dir))
+                    for value in sk_object["outputs"]
+                    if not value.endswith(".sk_bind.o")
+                ]
+                linked = subprocess.run(
+                    ["ld", "-r", str(basic_object), *link_inputs, "-o", str(output_dir / "linked.o")],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(linked.returncode, 0, linked.stderr)
+                symbols = subprocess.run(
+                    ["nm", "--defined-only", str(output_dir / "linked.o")], check=True, capture_output=True, text=True
+                ).stdout
+                defined = {line.split()[-1] for line in symbols.splitlines()}
+                static_symbol = f"add_custom_{key}_static_sk"
+                self.assertTrue({static_symbol, *(f"{static_symbol}_split{i}" for i in range(1, 4))} <= defined)
+
     def test_sk_object_uses_static_symbol_bind_and_output_namespace(self):
         dynamic_sk_symbol = "add_custom_abcd1234_100000_tilingkey"
         basic_context = self.make_compile_context(symbols=["add_custom_100000"])
@@ -928,6 +1097,26 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         self.assertIn("add_custom_100000_static_sk", bind_text)
         self.assertNotIn(dynamic_sk_symbol, bind_text)
 
+    def test_unmapped_bind_include_replaces_previous_resources_with_skip_marker(self):
+        previous = self.generate(self.make_request(self.make_records()))
+        self.assertTrue(Path(previous).is_file())
+        sk = self.make_compile_context(kernel_name="add_custom_sk", wrapper_path=self.sk_wrapper_path)
+        options = self.make_options(source_include_style="joined")
+        external = Path(self.root, "unmapped-bind-dependency")
+        external.mkdir()
+        records = self.make_records(sk_context=sk, basic_options=options, sk_options=options)
+        snapshot = self.make_request(records, sk_bind_compile_options=[*options.compile_options, "-I", str(external)])
+
+        with self.assertLogs(level="WARNING") as warnings:
+            result = self.generate(snapshot)
+
+        self.assertIsNone(result)
+        self.assertIn(str(external), "\n".join(warnings.output))
+        self.assertEqual(
+            [str(path.relative_to(self.output_dir)) for path in Path(self.output_dir).rglob("*") if path.is_file()],
+            [".manifest-skipped"],
+        )
+
     def test_publish_failure_restores_previous_kernel(self):
         request = self.make_request(self.make_records())
         os.makedirs(self.output_dir)
@@ -986,6 +1175,7 @@ class TestManifestPublication(unittest.TestCase):
     def compilation(self, mode="Normal"):
         compilation = generator.KernelSpecCompilation.__new__(generator.KernelSpecCompilation)
         compilation.enabled = mode != "None"
+        compilation._requested = mode != "None"
         compilation._kernel_spec_mode = mode
         compilation.kernel_spec_dir = str(self.root)
         compilation.compile_info = SimpleNamespace(kernel_name="AddTest")
@@ -994,6 +1184,28 @@ class TestManifestPublication(unittest.TestCase):
         compilation.resource_id = "a" * 64
         compilation.record_sk_commands = False
         return compilation
+
+    def test_static_shape_replaces_old_manifest_with_skip_marker(self):
+        target = self.root / "AddTest"
+        for mode in ("Normal", "SK"):
+            with self.subTest(mode=mode):
+                target.mkdir(exist_ok=True)
+                (target / "AddTest_manifest.json").write_text("{}\n", encoding="utf-8")
+                with OpContext() as context:
+                    context.add_addition("kernel_spec_mode", mode)
+                    context.add_addition("kernel_spec_dir", str(self.root))
+                    tiling_info = SimpleNamespace(static_shape_flag=True)
+                    compile_info = SimpleNamespace(kernel_name="AddTest")
+                    compilation = generator.KernelSpecCompilation(compile_info, None, tiling_info)
+                    with self.assertLogs(level="WARNING") as warnings:
+                        compilation.publish_manifest(tiling_info, 0)
+
+                self.assertEqual([path.name for path in target.iterdir()], [".manifest-skipped"])
+                self.assertEqual(
+                    (target / ".manifest-skipped").read_text(encoding="utf-8"), "Static shape compilation\n"
+                )
+                self.assertIn(f"kernel 'AddTest' (mode={mode})", warnings.output[0])
+                self.assertIn("static shape", warnings.output[0])
 
     def test_publication_io_error_reports_task_context(self):
         with mock.patch.object(generator, "ManifestPackageWriter") as writer:

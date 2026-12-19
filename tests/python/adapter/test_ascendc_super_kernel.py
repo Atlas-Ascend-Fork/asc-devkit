@@ -2757,5 +2757,29 @@ dcci((__gm__ uint64_t*)0, cache_line_t::ENTIRE_DATA_CACHE, dcci_dst_t::CACHELINE
                 self.assertEqual(sub_op3.dcci_disable_on_kernel_op_list, [])
 
 
+class TestKernelSpecUnsupportedIntrinsics(unittest.TestCase):
+    def test_active_context_uses_typed_sk_fallback(self):
+        import tempfile
+        from pathlib import Path
+        from tbe.common.context.op_context import OpContext as LegacyContext
+        from asc_op_compile_base.common.context.op_context import OpContext as ModernContext
+        from asc_op_compile_base.common.error_mgr.tbe_python_error_mgr import UnsupportedSuperKernelError
+        from adapter.super_kernel_utility import check_exist_instrinsic_when_super_kernel
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "kernel.i"
+            source.write_text('# 1 "/tmp/kernel.cpp"\nconst int core = get_block_idx();\n')
+            cases = [("SK", None, True), (None, "SK", True), ("SK", "Normal", False), ("Normal", None, False)]
+            for modern_mode, legacy_mode, fallback in cases:
+                with self.subTest(modern=modern_mode, legacy=legacy_mode):
+                    with ModernContext("static") as modern, LegacyContext("static") as legacy:
+                        modern.add_addition("kernel_spec_mode", modern_mode)
+                        legacy.add_addition("kernel_spec_mode", legacy_mode)
+                        with self.assertRaises(Exception) as error:
+                            check_exist_instrinsic_when_super_kernel(str(source))
+                        self.assertEqual(isinstance(error.exception, UnsupportedSuperKernelError), fallback)
+                        self.assertIn("get_block_idx", str(error.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

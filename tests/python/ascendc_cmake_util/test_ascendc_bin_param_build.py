@@ -30,18 +30,25 @@ import ascendc_compile_kernel
 
 
 @pytest.mark.parametrize(
-    "returncode,message,status",
+    "returncode,message,skip_marker,status",
     [
-        (0, "compiled", "completed"),
-        (1, "None of the given tiling keys are in the supported list", "filtered"),
-        (1, "compile failed", None),
-        (2, "compile failed", None),
+        (0, "compiled", False, "completed"),
+        (0, "compiled", True, "filtered"),
+        (1, "None of the given tiling keys are in the supported list", False, "filtered"),
+        (1, "compile failed", False, None),
+        (2, "compile failed", True, None),
     ],
 )
-def test_kernel_spec_shell_reports_variant_result(tmp_path, returncode, message, status):
+def test_kernel_spec_shell_reports_variant_result(tmp_path, returncode, message, skip_marker, status):
     for suffix in (".o", ".json"):
         (tmp_path / ("add" + suffix)).touch()
-    checks = ascendc_bin_param_build.BinParamBuilder("Add")._generate_check_result(True, "add", True)
+    builder = ascendc_bin_param_build.BinParamBuilder("Add")
+    builder.kernel_spec_directory = tmp_path / "resources"
+    if skip_marker:
+        kernel_directory = builder.kernel_spec_directory / "add"
+        kernel_directory.mkdir(parents=True)
+        (kernel_directory / ".manifest-skipped").write_text("Static shape compilation\n", encoding="utf-8")
+    checks = builder._generate_check_result(True, "add", True)
     script = f"res={shlex.quote(message)}\n(exit {returncode})\n" + checks
     result = subprocess.run(["bash", "-c", script, "_", "unused", str(tmp_path)], text=True, capture_output=True)
     assert result.returncode == (0 if status else returncode)

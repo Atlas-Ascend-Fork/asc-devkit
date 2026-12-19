@@ -16,6 +16,7 @@ import fcntl
 import json
 import logging
 import os
+import filecmp
 from dataclasses import dataclass, replace
 from pathlib import Path
 import re
@@ -28,6 +29,7 @@ from tbe.tvm import error_mgr
 
 from . import ascendc_common_utility as utility_module
 from . import global_storage as storage_module
+
 from . import static_compile_resource_id
 from .static_compile_resource_id import ResourceIdError
 
@@ -80,7 +82,7 @@ class ManifestInputSnapshot:
 
     soc_version: str
     kernel_spec_dir: str
-    resource_id: str
+    resource_id: Optional[str]
     compile_info: object
     basic_compile_info: object
     tiling_info: object
@@ -88,6 +90,12 @@ class ManifestInputSnapshot:
     sk_compile_info: Optional[object] = None
     constant_infos: Optional[Tuple[ConstantInfoRecord, ...]] = None
     constant_info_size_by_tiling_key: Optional[dict] = None
+
+
+@dataclass(frozen=True)
+class _ManifestPackage:
+    manifest: dict
+    resources: dict
 
 
 def _read_regular_file(path, description):
@@ -146,6 +154,9 @@ class _KernelCompileRecordBuilder:
         self._constant_infos = tuple(constant_infos)
         self._constant_info_size_by_tiling_key = constant_info_size_by_tiling_key
         self._constant_info_files = tuple(dict.fromkeys(item.template_path for item in self._constant_infos))
+        self.master_to_slaves, self._slave_to_master = build_tiling_key_group_index(
+            snapshot.basic_compile_info, snapshot.sk_compile_info
+        )
 
     @staticmethod
     def _resolve_tiling_key(item, logical_keys):
@@ -153,9 +164,7 @@ class _KernelCompileRecordBuilder:
         if tiling_key_value is not None:
             return str(tiling_key_value)
         try:
-            return next(
-                key for key in sorted(logical_keys, key=len, reverse=True) if item["kernelName"].endswith("_" + key)
-            )
+            return next(key for key in logical_keys if item["kernelName"].endswith("_" + key))
         except StopIteration as error:
             raise ManifestCommandError(f"cannot determine tiling key for kernel {item['kernelName']}") from error
 
@@ -163,17 +172,15 @@ class _KernelCompileRecordBuilder:
         compile_info = self._snapshot.compile_info
         metadata_json_path = os.path.join(os.path.dirname(compile_info.dst_file), compile_info.kernel_name + ".json")
         metadata = json.loads(Path(metadata_json_path).read_text(encoding="utf-8"))
-        _, slave_to_master = build_tiling_key_group_index(
-            self._snapshot.basic_compile_info, self._snapshot.sk_compile_info
-        )
         # Physical commands are indexed before slave keys are expanded.
         commands_by_key = self._group_commands_by_tiling_key()
+        logical_keys = sorted(set(commands_by_key) | set(self._slave_to_master), key=len, reverse=True)
         exact_sizes = {
             name: {str(key): value for key, value in sizes.items()}
             for name, sizes in (self._constant_info_size_by_tiling_key or {}).items()
         }
         return tuple(
-            self._build_record(item, commands_by_key, slave_to_master, exact_sizes) for item in metadata["kernelList"]
+            self._build_record(item, commands_by_key, logical_keys, exact_sizes) for item in metadata["kernelList"]
         )
 
     def _group_commands_by_tiling_key(self):
@@ -186,9 +193,9 @@ class _KernelCompileRecordBuilder:
             commands_by_key.setdefault(command.tiling_key, []).append(command)
         return commands_by_key
 
-    def _build_record(self, item, commands_by_key, slave_to_master, exact_sizes):
-        tiling_key = self._resolve_tiling_key(item, set(commands_by_key) | set(slave_to_master))
-        compile_tiling_key = slave_to_master.get(tiling_key, tiling_key)
+    def _build_record(self, item, commands_by_key, logical_keys, exact_sizes):
+        tiling_key = self._resolve_tiling_key(item, logical_keys)
+        compile_tiling_key = self._slave_to_master.get(tiling_key, tiling_key)
         try:
             physical_commands = commands_by_key[compile_tiling_key]
         except KeyError as error:
@@ -274,8 +281,10 @@ def static_tiling_template_text(dynamic_header):
         "GET_TILING_DATA_WITH_STRUCT",
         "GET_TILING_DATA_MEMBER",
         "GET_TILING_DATA_PTR_WITH_STRUCT",
+        "__tiling_data_ptr__",
     ):
         lines.extend([f"#ifdef {macro}", f"#undef {macro}", "#endif"])
+    lines.append("#define __tiling_data_ptr__ const")
     if class_name is None:
         lines.append("#define GET_TILING_DATA(tiling_data, tiling_arg)")
     else:
@@ -302,7 +311,7 @@ def static_tiling_template_text(dynamic_header):
             f"    REGISTER_TILINGDATA_SIZE(tiling_struct, __COUNTER__); {slash}",
             f"    static constexpr tiling_struct __ascendc_static_full_##dst_ptr = {slash}",
             f"        convert_from_bytes<tiling_struct>(__ascendc_static_tiling_data); {slash}",
-            "    const tiling_struct *dst_ptr = &__ascendc_static_full_##dst_ptr;",
+            "    __tiling_data_ptr__ tiling_struct *dst_ptr = &__ascendc_static_full_##dst_ptr;",
             "#endif",
             "",
         ]
@@ -347,9 +356,9 @@ def _resource_placeholder(resource_path, logical_path):
 def _replace_path_token(value, source, replacement):
     if value == source:
         return replacement
-    for prefix in ("-I", "-iquote", "-include", "-isystem"):
-        path_value = value[len(prefix) :] if value.startswith(prefix) else value
-        if value.startswith(prefix) and path_value == source:
+    if value.endswith(source):
+        prefix = value[: len(value) - len(source)]
+        if prefix in ("-I", "-iquote", "-include", "-isystem"):
             return prefix + replacement
     return value
 
@@ -509,6 +518,19 @@ def _publish_directory(stage_dir, target_dir):
         shutil.rmtree(backup_dir)
 
 
+def _same_file_contents(left, right):
+    # filecmp caches comparisons by path and stat, even with shallow=False.
+    with open(left, "rb") as left_file, open(right, "rb") as right_file:
+        if os.fstat(left_file.fileno()).st_size != os.fstat(right_file.fileno()).st_size:
+            return False
+        while True:
+            chunk = left_file.read(64 * 1024)
+            if chunk != right_file.read(64 * 1024):
+                return False
+            if not chunk:
+                return True
+
+
 class ManifestSourcePaths:
     """Resolve recorded include paths without changing the commands used for compilation."""
 
@@ -518,26 +540,51 @@ class ManifestSourcePaths:
     def __init__(self, source_file):
         source = Path(os.path.abspath(source_file))
         self._source_dir = source.parent
+        self._source_name = source.name
         self.warned = set()
-        self.maps = [(source.parent, self._MARKER)]
+        self._source_roots = [source.parent]
 
     def _mapped(self, path):
+        for root in self._source_roots:
+            try:
+                tail = path.relative_to(root)
+            except ValueError:
+                continue
+            return self._MARKER if not tail.parts else self._MARKER + "/" + tail.as_posix()
+        for root in (path, *path.parents):
+            if root.name != self._source_dir.name:
+                continue
+            try:
+                if not (root / self._source_name).is_file():
+                    continue
+                pending = [filecmp.dircmp(root, self._source_dir, ignore=[])]
+                while pending:
+                    current = pending.pop()
+                    if current.left_only or current.right_only or current.common_funny:
+                        break
+                    if any(
+                        not _same_file_contents(os.path.join(current.left, name), os.path.join(current.right, name))
+                        for name in current.common_files
+                    ):
+                        break
+                    pending.extend(current.subdirs.values())
+                else:
+                    self._source_roots.append(root)
+                    tail = path.relative_to(root)
+                    return self._MARKER if not tail.parts else self._MARKER + "/" + tail.as_posix()
+            except OSError as error:
+                logging.warning(
+                    "Kernel Spec: cannot compare source directories '%s' and '%s': %s", root, self._source_dir, error
+                )
+        # A common directory inside a source copy belongs to the source tree.
         for parent in (path, *path.parents):
             if parent.name == "common" and parent.parent.name == "ascendc":
                 relative = Path(os.path.relpath(parent, self._source_dir)).as_posix()
                 if "src" in self._source_dir.parts:
                     relative = relative.replace("/ascendc/common", "/common")
                 marker = self._MARKER if relative == "." else self._MARKER + "/" + relative
-                entry = (parent, marker)
-                if entry not in self.maps:
-                    self.maps.append(entry)
-                break
-        for root, marker in self.maps:
-            try:
-                tail = path.relative_to(root)
-            except ValueError:
-                continue
-            return marker if not tail.parts else marker + "/" + tail.as_posix()
+                tail = path.relative_to(parent)
+                return marker if not tail.parts else marker + "/" + tail.as_posix()
         return None
 
     def _path(self, value, forced_include=False):
@@ -573,8 +620,8 @@ class ManifestSourcePaths:
         return result
 
 
-class ManifestPackageWriter:
-    """Collect packaged Manifest resources and publish the Manifest."""
+class _ManifestPackageBuilder:
+    """Prepare all resources and replay commands before publishing a package."""
 
     def __init__(self, snapshot: ManifestInputSnapshot):
         self._snapshot = snapshot
@@ -595,16 +642,12 @@ class ManifestPackageWriter:
             ),
         )
         constant_info_sizes = snapshot.constant_info_size_by_tiling_key or {"tiling_data": manifest_tiling_sizes}
-        self._kernels = _KernelCompileRecordBuilder(snapshot, constant_infos, constant_info_sizes).build()
+        record_builder = _KernelCompileRecordBuilder(snapshot, constant_infos, constant_info_sizes)
+        self._kernels = record_builder.build()
+        self._master_to_slaves = record_builder.master_to_slaves
         self._source_file_path = compile_info.src_file
         self._origin_func_name = compile_info.origin_func_name
-        self._manifest_name = f"{compile_info.kernel_name}_manifest.json"
-        output_dir = os.path.join(snapshot.kernel_spec_dir, compile_info.kernel_name)
-        self._target_dir = os.path.abspath(output_dir)
-        self._parent_dir = os.path.dirname(self._target_dir)
-        self._kernel_name = os.path.basename(self._target_dir)
         self._resource_path = "resources"
-        self._stage_dir = ""
         self._resources = {}
         self._wrapper_paths = {}
         self._constant_info_logicals = {}
@@ -612,18 +655,12 @@ class ManifestPackageWriter:
         self._source_paths = ManifestSourcePaths(self._source_file_path)
 
     @staticmethod
-    def _append_sk_objcopy_commands(commands, rename_specs, split_specs):
-        for dynamic_symbol, static_symbol, compile_symbol, source, output in rename_specs:
+    def _append_sk_objcopy_commands(commands, rewrite_specs, split_specs):
+        for symbol_options, output in rewrite_specs:
             commands.append(
                 {
                     "type": "objcopy",
-                    "cmd": [
-                        "${env:ASCEND_HOME_PATH}/bin/llvm-objcopy",
-                        f"--redefine-sym={dynamic_symbol}={static_symbol}",
-                        f"--strip-symbol={compile_symbol}",
-                        source,
-                        output,
-                    ],
+                    "cmd": ["${env:ASCEND_HOME_PATH}/bin/llvm-objcopy", *symbol_options, output, output],
                 }
             )
         for static_symbol, sk_output, split_index, split_name in split_specs:
@@ -649,61 +686,39 @@ class ManifestPackageWriter:
             specs.append((static_symbol, final_output, split_index, split_name))
         return tuple(specs)
 
-    def write(self) -> Optional[str]:
-        os.makedirs(self._parent_dir, exist_ok=True)
-        lock_path = os.path.join(self._parent_dir, f".{self._kernel_name}.manifest.lock")
-        with open(lock_path, "a+", encoding="utf-8") as lock_file:
-            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
-            try:
-                # Build the complete package outside the visible target directory.
-                self._stage_dir = tempfile.mkdtemp(prefix=f".{self._kernel_name}.stage.", dir=self._parent_dir)
-                self._collect_resources()
-                manifest = self._build_manifest()
-                if self._source_paths.warned:
-                    # Replace any previous package so a skipped variant cannot reuse stale resources.
-                    Path(self._stage_dir, ".manifest-skipped").write_text(
-                        "Unmapped external include directories\n", encoding="utf-8"
-                    )
-                else:
-                    _write_resources(self._stage_dir, self._resource_path, self._resources)
-                    manifest_path = os.path.join(self._stage_dir, self._manifest_name)
-                    with open(manifest_path, "w", encoding="utf-8") as file_obj:
-                        json.dump(manifest, file_obj, indent=2, ensure_ascii=False)
-                        file_obj.write("\n")
-                # Persist the package before exposing it through the final rename.
-                _fsync_tree(self._stage_dir)
-                _publish_directory(self._stage_dir, self._target_dir)
-                self._stage_dir = ""
-                return None if self._source_paths.warned else os.path.join(self._target_dir, self._manifest_name)
-            finally:
-                if self._stage_dir and os.path.isdir(self._stage_dir):
-                    shutil.rmtree(self._stage_dir)
-                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+    def build(self) -> Optional[_ManifestPackage]:
+        self._collect_resources()
+        manifest = self._build_manifest()
+        if self._source_paths.warned:
+            return None
+        return _ManifestPackage(manifest, self._resources)
+
+    def _sk_slave_symbols(self, record):
+        master_key = record.compile_tiling_key
+        return tuple(
+            (key, _logical_symbol(record.compile_symbol, master_key, key))
+            for key in self._master_to_slaves.get(master_key, ())
+        )
 
     def _collect_resources(self):
         # Copy each generated wrapper once even when several logical keys reuse it.
-        all_records = []
+        records_by_source = {}
         for kernel in self._kernels:
-            all_records.extend(kernel.commands)
-        for command in all_records:
-            source_path = command.source_path
-            if source_path in self._wrapper_paths:
-                continue
+            for record in kernel.commands:
+                records_by_source.setdefault(record.source_path, []).append(record)
+        for source_path, records in records_by_source.items():
             logical = "src/" + os.path.basename(source_path)
             source_content = _read_regular_file(source_path, "generated wrapper")
-            sk_slave_symbols = []
-            for record in all_records:
-                if record.source_path != source_path:
-                    continue
-                if record.object_type != "sk":
-                    continue
-                if record.tiling_key == record.compile_tiling_key:
-                    continue
-                sk_slave_symbols.append(record.compiled_symbol)
-            wrapper = _portable_wrapper_text(source_content, self._source_file_path, tuple(sk_slave_symbols)).encode(
-                "utf-8"
+            sk_groups = {
+                (record.compile_tiling_key, record.compile_symbol): record
+                for record in records
+                if record.object_type == "sk"
+            }
+            sk_slave_symbols = tuple(
+                dict.fromkeys(symbol for record in sk_groups.values() for _, symbol in self._sk_slave_symbols(record))
             )
-            self._wrapper_paths[source_path] = _add_resource(self._resources, logical, content=wrapper)
+            wrapper = _portable_wrapper_text(source_content, self._source_file_path, sk_slave_symbols)
+            self._wrapper_paths[source_path] = _add_resource(self._resources, logical, content=wrapper.encode("utf-8"))
 
         # Constant templates are shared resources with per-Kernel logical values.
         templates_by_path = {}
@@ -786,26 +801,26 @@ class ManifestPackageWriter:
         basic_by_core = {record.core_type: record for record in basic_records}
         commands = []
         outputs = []
-        logical_rename_specs = []
+        symbol_rewrite_specs = []
         split_specs = []
         bind_pairs = []
         multiple_cores = len(sk_records) > 1
         for record in sk_records:
             basic_record = basic_by_core[record.core_type]
-            command, final_output, rename_spec, record_splits, bind_pair = self._plan_sk_compile(
+            command, final_output, rewrite_spec, record_splits, bind_pair = self._plan_sk_compile(
                 kernel, basic_record, record, multiple_cores
             )
             commands.append(command)
             self._wrapper_commands.append(command)
             outputs.append(final_output)
-            if rename_spec is not None:
-                logical_rename_specs.append(rename_spec)
+            if rewrite_spec is not None:
+                symbol_rewrite_specs.append(rewrite_spec)
             split_specs.extend(record_splits)
             bind_pairs.append(bind_pair)
 
         # SK compile outputs are followed by bind and symbol-rewrite commands.
         bind_output_name = self._append_sk_bind_command(kernel, bind_pairs, commands)
-        self._append_sk_objcopy_commands(commands, logical_rename_specs, split_specs)
+        self._append_sk_objcopy_commands(commands, symbol_rewrite_specs, split_specs)
         outputs.extend(_output_placeholder(split_name) for _, _, _, split_name in split_specs)
         outputs.append(_output_placeholder(bind_output_name))
         return {"object_name": "sk", "object_type": "sk", "commands": commands, "outputs": outputs}
@@ -817,32 +832,29 @@ class ManifestPackageWriter:
         final_output_name = (
             f"{kernel.kernel_name}.{core_suffix}.sk.o" if multiple_cores else f"{kernel.kernel_name}.sk.o"
         )
-        # A slave compiles the master key and then renames the resulting symbols.
-        is_slave = kernel.tiling_key != kernel.compile_tiling_key
-        compile_output_name = final_output_name.replace(".sk.o", ".sk_source.o") if is_slave else final_output_name
         command = {
             "type": "compile",
             "cmd": self._normalize_compile_command(
-                record,
-                compile_output_name,
-                target_symbol=compile_static_sk_symbol,
-                tiling_key=kernel.compile_tiling_key,
+                record, final_output_name, target_symbol=compile_static_sk_symbol, tiling_key=kernel.compile_tiling_key
             ),
         }
-        compile_output = _output_placeholder(compile_output_name)
         final_output = _output_placeholder(final_output_name)
-        rename_spec = None
-        if is_slave:
-            rename_spec = (
-                record.compiled_symbol,
-                static_sk_symbol,
-                compile_static_sk_symbol,
-                compile_output,
-                final_output,
+        symbol_options = []
+        if kernel.tiling_key != kernel.compile_tiling_key:
+            symbol_options.extend(
+                [
+                    f"--redefine-sym={record.compiled_symbol}={static_sk_symbol}",
+                    f"--strip-symbol={compile_static_sk_symbol}",
+                ]
             )
+        # Remove unused group entries before split copies duplicate their global symbols.
+        for slave_key, symbol in self._sk_slave_symbols(record):
+            if slave_key != kernel.tiling_key:
+                symbol_options.append(f"--strip-symbol={symbol}")
+        rewrite_spec = (tuple(symbol_options), final_output) if symbol_options else None
         split_specs = self._build_sk_split_specs(kernel, core_suffix, static_sk_symbol, final_output, multiple_cores)
         bind_pair = (basic_record.compiled_symbol, static_sk_symbol)
-        return command, final_output, rename_spec, split_specs, bind_pair
+        return command, final_output, rewrite_spec, split_specs, bind_pair
 
     def _append_sk_bind_command(self, kernel, bind_pairs, commands):
         sk_attribute = self._snapshot.sk_compile_info.global_kernel_attribute
@@ -946,6 +958,44 @@ class ManifestPackageWriter:
         return self._source_paths.rewrite(normalized)
 
 
+class ManifestPackageWriter:
+    """Publish a complete package using the existing staging and rollback protocol."""
+
+    def __init__(self, snapshot: ManifestInputSnapshot):
+        self._snapshot = snapshot
+        self._manifest_name = f"{snapshot.compile_info.kernel_name}_manifest.json"
+        self._target_dir = os.path.abspath(os.path.join(snapshot.kernel_spec_dir, snapshot.compile_info.kernel_name))
+        self._parent_dir = os.path.dirname(self._target_dir)
+        self._kernel_name = os.path.basename(self._target_dir)
+
+    def write(self, *, skip_reason: Optional[str] = None) -> Optional[str]:
+        os.makedirs(self._parent_dir, exist_ok=True)
+        lock_path = os.path.join(self._parent_dir, f".{self._kernel_name}.manifest.lock")
+        with open(lock_path, "a+", encoding="utf-8") as lock_file:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+            stage_dir = ""
+            try:
+                stage_dir = tempfile.mkdtemp(prefix=f".{self._kernel_name}.stage.", dir=self._parent_dir)
+                package = None if skip_reason is not None else _ManifestPackageBuilder(self._snapshot).build()
+                if package is None:
+                    # A skipped package must replace old resources instead of reusing them.
+                    reason = skip_reason or "Unmapped external include directories"
+                    Path(stage_dir, ".manifest-skipped").write_text(reason + "\n", encoding="utf-8")
+                else:
+                    _write_resources(stage_dir, package.manifest["resource_path"], package.resources)
+                    with open(os.path.join(stage_dir, self._manifest_name), "w", encoding="utf-8") as file_obj:
+                        json.dump(package.manifest, file_obj, indent=2, ensure_ascii=False)
+                        file_obj.write("\n")
+                _fsync_tree(stage_dir)
+                _publish_directory(stage_dir, self._target_dir)
+                stage_dir = ""
+                return None if package is None else os.path.join(self._target_dir, self._manifest_name)
+            finally:
+                if stage_dir and os.path.isdir(stage_dir):
+                    shutil.rmtree(stage_dir)
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+
+
 class KernelSpecCompilation:
     """Own Kernel Spec state, Resource ID publication, and cleanup lifecycle."""
 
@@ -970,7 +1020,8 @@ class KernelSpecCompilation:
             and self._global_state["ascendc_enable_super_kernel"] is True
         )
         self._kernel_spec_mode = context.get_addition("kernel_spec_mode") or "None"
-        self.enabled = self._kernel_spec_mode in {"Normal", "SK"} and not tiling_info.static_shape_flag
+        self._requested = self._kernel_spec_mode in {"Normal", "SK"}
+        self.enabled = self._requested and not tiling_info.static_shape_flag
         self._validate_configuration()
         self.record_sk_commands = self.enabled and self._kernel_spec_mode == "SK" and is_sk_double_compile
         self.sk_compile_info = None
@@ -1037,11 +1088,11 @@ class KernelSpecCompilation:
         return True
 
     def publish_manifest(self, tiling_info, workspace_idx):
-        if not self.enabled:
+        if not self._requested:
             return
         # The writer validates and publishes the complete package atomically.
         try:
-            ManifestPackageWriter(
+            writer = ManifestPackageWriter(
                 ManifestInputSnapshot(
                     soc_version=storage_module.global_var_storage.get_variable("ascendc_short_soc_version"),
                     kernel_spec_dir=self.kernel_spec_dir,
@@ -1052,7 +1103,16 @@ class KernelSpecCompilation:
                     workspace_idx=workspace_idx,
                     sk_compile_info=self.sk_compile_info,
                 )
-            ).write()
+            )
+            if self.enabled:
+                writer.write()
+            else:
+                writer.write(skip_reason="Static shape compilation")
+                logging.warning(
+                    "Kernel Spec skipped manifest generation for kernel '%s' (mode=%s) compiled with a static shape.",
+                    self.compile_info.kernel_name,
+                    self._kernel_spec_mode,
+                )
         except (ManifestGenerationError, OSError) as error:
             self._manifest_error(str(error))
 
@@ -1068,10 +1128,10 @@ class KernelSpecCompilation:
             utility_module.CommonUtility.remove_temp_file(self.sk_compile_info.gen_kernel_func_file)
 
     def _validate_configuration(self):
-        if not self.enabled:
+        if not self._requested:
             return
         common_utility = utility_module.CommonUtility
-        if not (common_utility.is_v220() or common_utility.is_c310()):
+        if self.enabled and not (common_utility.is_v220() or common_utility.is_c310()):
             error_mgr.raise_tbe_python_err(
                 error_mgr.TBE_DEFAULT_PYTHON_ERROR_CODE, "Kernel Spec only supports v220 and c310 architectures."
             )

@@ -56,6 +56,13 @@ class TBEPythonError(RuntimeError):
         return out_str
 
 
+class UnsupportedSuperKernelError(TBEPythonError):
+    """The source uses an intrinsic that SuperKernel does not support."""
+
+    def __init__(self, err_code, message):
+        super().__init__({"errCode": err_code, "message": message, "errClass": "", "errPcause": "", "errSolution": ""})
+
+
 def raise_tbe_python_err(err_code, msg):
     """
     packed tvm python error msg with errCode

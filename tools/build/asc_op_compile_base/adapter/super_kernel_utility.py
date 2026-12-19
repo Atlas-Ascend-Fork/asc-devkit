@@ -16,6 +16,8 @@ super kernel utility
 # import all func or types for sk, if need delete grep super kernel code in 4.1.2
 import enum
 import re
+import sys
+from tbe.common.context import get_context
 from tbe.common.platform.platform_info import get_soc_spec
 from tbe.common.buildcfg import get_current_build_config
 from tbe.common.buildcfg.buildcfg_mapping import op_debug_config
@@ -113,4 +115,13 @@ def check_exist_instrinsic_when_super_kernel(dst_i_file):
             )
             if i != len_result_symbol_list - 1:
                 result_str += "\n"
+        context = get_context()
+        if context is None or context.get_addition("kernel_spec_mode") is None:
+            modern = sys.modules.get("asc_op_compile_base.common.context")
+            if modern is not None:
+                context = modern.get_context()
+        if context is not None and context.get_addition("kernel_spec_mode") == "SK":
+            from asc_op_compile_base.common.error_mgr.tbe_python_error_mgr import UnsupportedSuperKernelError
+
+            raise UnsupportedSuperKernelError(ERR_CODE, result_str)
         CommonUtility().ascendc_raise_python_err(ERR_CODE, result_str)
