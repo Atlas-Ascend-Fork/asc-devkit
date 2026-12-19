@@ -502,7 +502,9 @@ __simd_callee__ inline void FilterDataAndGivenByteFromOri(
     uint16_t byteNum, int32_t srcOffset, __ubuf__ uint64_t* tmpLocal)
 {
     CollectGivenPosByte(colWorkBits, src, byteNum, srcOffset * 2, tmpLocal);
+    Reg::LocalMemBar<Reg::MemType::VEC_LOAD, Reg::MemType::VEC_STORE>();
     CompareHighBytesBeforePos(filterMask, src, maskReg, value, byteNum, srcOffset * 2, tmpLocal);
+    Reg::LocalMemBar<Reg::MemType::VEC_LOAD, Reg::MemType::VEC_STORE>();
 }
 
 __simd_callee__ inline void FilterDataAndGivenByteFromOri(
