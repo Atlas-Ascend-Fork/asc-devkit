@@ -1,4 +1,4 @@
-# Ascend C API List
+# Compute API List
 
 <!-- md-trans-meta sourceCommit=db723736615bf264561ad2b25178911df894c2f2 translatedAt=2026-11-13T08:54:40.891Z pushedAt=2026-11-16T07:07:41.584Z nl=2 -->
 
@@ -6,9 +6,9 @@ Ascend C provides a hierarchical API system that covers complete capabilities fr
 
 ## API Classification Overview
 
-The following table shows the overall classification of Ascend C APIs, helping developers quickly locate the required APIs based on the programming model and functional requirements.
+The following table shows the overall classification of Ascend C compute APIs, helping developers quickly locate the required APIs based on the programming model and functional requirements.
 
-**Table 1**  Ascend C API Classification
+**Table 1**  Ascend C Compute API Classification
 
 | API Level-1 Classification | API Level-2 Classification | Classification Description |
 | --- | --- | --- |

@@ -13,7 +13,7 @@
       - [HelloWorld](getting_started/quick_start/simt_programming/hello_world.md)
       - [Gather算子快速入门](getting_started/quick_start/simt_programming/gather_op_quick_start.md)
 
-- [编程指南](programming_guide/programming_guide.md)
+- [编程指南（计算类）](programming_guide/programming_guide.md)
   - [本文档组织结构](programming_guide/document_structure.md)
   - [编程模型](programming_guide/programming_model/programming_model.md)
     - [异构系统](programming_guide/programming_model/heterogeneous_system.md)
@@ -204,6 +204,7 @@
       - [调用算子时出现无法打开config.ini的报错](programming_guide/appendix/faq/config_ini_open_error.md)
       - [算子包部署时出现权限不足报错](programming_guide/appendix/faq/operator_deploy_permission_error.md)
 
+- [编程指南（通信类）<a name="sub_menu"></a>](https://gitcode.com/cann/asc-comm/blob/master/docs/zh/guide/index.md)
 - [算子实践参考](operator_practice/operator_practice.md)
   - [本文档组织结构](operator_practice/document_structure.md)
   - [异构计算](operator_practice/heterogeneous_computing.md)

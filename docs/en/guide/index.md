@@ -15,7 +15,7 @@
             -   [HelloWorld](getting_started/quick_start/simt_programming/hello_world.md)
             -   [Gather Operator Quick Start](getting_started/quick_start/simt_programming/gather_op_quick_start.md)
 
--   [Programming Guide](programming_guide/programming_guide.md)
+- [Programming Guide (Compute)](programming_guide/programming_guide.md)
     -   [Document Organization](programming_guide/document_structure.md)
     -   [Programming Model](programming_guide/programming_model/programming_model.md)
         -   [Heterogeneous System](programming_guide/programming_model/heterogeneous_system.md)
@@ -205,6 +205,7 @@
             -   [Insufficient Permission Error When Deploying an Operator Package](programming_guide/appendix/faq/operator_deploy_permission_error.md)
 
 
+- [Programming Guide (Communication)<a name="sub_menu"></a>](https://gitcode.com/cann/asc-comm/blob/master/docs/en/guide/index.md)
 -   [Operator Practice Reference](operator_practice/operator_practice.md)
     -   [Document Organization](operator_practice/document_structure.md)
     -   [Heterogeneous Computing](operator_practice/heterogeneous_computing.md)
