@@ -1877,6 +1877,13 @@
       - [GetSqueezeStatus](SIMD-API/basic_api/special_register_access/GetSqueezeStatus.md)
       - [GetSpr](SIMD-API/basic_api/special_register_access/GetSpr.md)
       - [ClearSpr](SIMD-API/basic_api/special_register_access/ClearSpr.md)
+      <!-- npu="960" id9 -->
+      - [WaitSpr](SIMD-API/basic_api/special_register_access/WaitSpr.md)
+      - [SetIpcReg](SIMD-API/basic_api/special_register_access/SetIpcReg.md)
+      - [GetIpcReg](SIMD-API/basic_api/special_register_access/GetIpcReg.md)
+      - [SetIpcShortReg](SIMD-API/basic_api/special_register_access/SetIpcShortReg.md)
+      - [GetIpcShortReg](SIMD-API/basic_api/special_register_access/GetIpcShortReg.md)
+      <!-- end id9 -->
       - [SetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/SetCtrlSpr_ISASI.md)
       - [GetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/GetCtrlSpr_ISASI.md)
       - [ResetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/ResetCtrlSpr_ISASI.md)

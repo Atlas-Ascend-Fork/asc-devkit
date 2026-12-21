@@ -2,33 +2,36 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
 <!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/special_register_access/SetSaturationFlag_ISASI_res.md#id1 -->
 
 ## 功能说明
@@ -43,11 +46,19 @@
 
 本接口通过模板参数`SaturationMode`设置全局饱和模式，并可通过[GetSaturationFlag](GetSaturationFlag_ISASI.md)查询其开启状态。该配置主要用于支持饱和模式的计算和精度转换接口，Cube侧计算与搬运场景可配合[Mmad](../cube_compute_ISASI/mmad_compute/Mmad.md)、[MmadMx](../cube_compute_ISASI/mmad_compute/MmadMx.md)与[Fixpipe](../cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)使用；二者的饱和模式均由CTRL[48]直接决定，不受CTRL[60]限制；精度转换场景可配合Memory矢量计算的[Cast](../memory_vector_compute/type_conversion/Cast.md)、[Truncate](../memory_vector_compute/type_conversion/Truncate_ISASI.md)，以及Reg矢量计算的[Cast](../reg_vector_compute/type_conversion/Cast.md)、[Truncate](../reg_vector_compute/type_conversion/Truncate.md)使用。
 
-<!-- npu="950" id10 -->
-在Ascend 950PR&950DT系列产品上，部分精度转换接口可以使用接口自身的饱和配置，也可以使用本接口设置的全局饱和配置。可通过[SetSaturationStrategy](SetSaturationStrategy.md)选择使用接口自身的饱和配置或全局饱和配置。
+<!-- npu="960,950" id11 -->
+针对如下产品型号，可通过[SetSaturationStrategy](SetSaturationStrategy.md)为部分精度转换接口选择接口自身的饱和配置或本接口设置的全局饱和配置。
 
-Reg矢量计算Cast可通过`CastTrait::satMode`设置单接口饱和模式，Memory矢量计算Cast不提供该参数，其单接口配置为饱和模式；选择全局配置时，两类Cast由本接口的`SaturationMode::FLOAT`或`SaturationMode::CAST`控制，涉及FP8类型时还需配合`SaturationMode::FLOAT8`控制NAN处理。两类Truncate均不提供单接口饱和模式参数，选择全局配置时由`SaturationMode::FLOAT`控制；其中float数据类型仅支持不饱和模式。具体支持的数据类型和转换组合以各接口资料为准。
-<!-- end id10 -->
+<!-- npu="960" id12 -->
+- Ascend 960DT系列产品
+<!-- end id12 -->
+
+<!-- npu="950" id13 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id13 -->
+
+Reg矢量计算Cast可通过`CastTrait::satMode`设置单接口饱和模式，Memory矢量计算Cast不提供该参数，其单接口配置为饱和模式。选择全局配置时，两类Cast由本接口的`SaturationMode::FLOAT`或`SaturationMode::CAST`控制，涉及FP8类型时还需配合`SaturationMode::FLOAT8`控制NAN处理。两类Truncate均不提供单接口饱和模式参数，选择全局配置时由`SaturationMode::FLOAT`控制。其中float数据类型仅支持不饱和模式。具体支持的数据类型和转换组合以各接口资料为准。
+<!-- end id11 -->
 
 ## 函数原型
 
@@ -62,7 +73,7 @@ __aicore__ inline void SetSaturationFlag(bool enableSat)
 
 | 参数名 | 描述 |
 | --- | --- |
-| mode | 饱和模式，取值如下：<br>&bull;`SaturationMode::FLOAT`：浮点数计算和浮点数精度转换的饱和模式，系统默认开启。<br>&bull;`SaturationMode::FLOAT8`：浮点数精度转换时，控制FP8类型输出为NAN时是否饱和为0，系统默认开启。该模式仅在精度转换接口处于饱和模式时生效，具体请参考[约束说明](#约束说明)。<br>&bull;`SaturationMode::INT`：整数计算的饱和模式，系统默认关闭。<br>&bull;`SaturationMode::CAST`：浮点数转整数或整数转整数时的精度转换饱和模式，系统默认开启。<br>各模式支持的产品请参考[约束说明](#约束说明)，影响的数据类型请参考[数据类型](#数据类型)。模板参数无默认值，调用本接口时必须显式指定。 |
+| mode | 饱和模式，取值如下：<br>&bull;`SaturationMode::FLOAT`：浮点数计算和浮点数精度转换的饱和模式，系统默认开启。<br>&bull;`SaturationMode::FLOAT8`：浮点数精度转换时，控制FP8类型输出为NAN时是否饱和为0，系统默认开启。该模式仅在精度转换接口处于饱和模式时生效，具体请参考[约束说明](#约束说明)。<br>&bull;`SaturationMode::INT`：整数计算的饱和模式，系统默认关闭。<br>&bull;`SaturationMode::CAST`：浮点数转整数或整数转整数时的精度转换饱和模式，系统默认开启。<br>各模式支持的产品及影响的数据类型请参考[数据类型](#数据类型)。模板参数无默认值，调用本接口时必须显式指定。 |
 
 **表2**  参数说明
 
@@ -76,31 +87,39 @@ __aicore__ inline void SetSaturationFlag(bool enableSat)
 
 - `SaturationMode::FLOAT`：
 
-  <!-- npu="950" id11 -->
-  - 对于Ascend 950PR&950DT系列产品，对于Cube侧Mmad类计算，影响的数据类型为对应接口支持的所有浮点数据类型，对于Fixpipe搬运支持的数据类型为hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t；对于Vector侧影响的数据类型为：浮点数计算时为half；浮点数精度转换时为hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t，其中`fp8_e8m0_t`、`fp8_e5m2_t`和`fp8_e4m3fn_t`的NAN处理需配合`SaturationMode::FLOAT8`。
-  <!-- end id11 -->
+  <!-- npu="960" id14 -->
+  - 对于Ascend 960DT系列产品，Cube侧Mmad类计算影响的数据类型为对应接口支持的所有浮点数据类型，对于Fixpipe搬运支持的数据类型为hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t；对于Vector侧影响的数据类型为：浮点数计算时为half；浮点数精度转换时为hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t，其中`fp8_e8m0_t`、`fp8_e5m2_t`和`fp8_e4m3fn_t`的NAN处理需配合`SaturationMode::FLOAT8`。
+  <!-- end id14 -->
 
-  <!-- npu="A3" id12 -->
+  <!-- npu="950" id15 -->
+  - 对于Ascend 950PR&950DT系列产品，Cube侧Mmad类计算影响的数据类型为对应接口支持的所有浮点数据类型，对于Fixpipe搬运支持的数据类型为hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t；对于Vector侧影响的数据类型为：浮点数计算时为half；浮点数精度转换时为hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t，其中`fp8_e8m0_t`、`fp8_e5m2_t`和`fp8_e4m3fn_t`的NAN处理需配合`SaturationMode::FLOAT8`。
+  <!-- end id15 -->
+
+  <!-- npu="A3" id16 -->
   - 对于Atlas A3系列产品，Vector侧浮点数计算支持half、bfloat16_t数据类型，Cube侧Mmad类浮点计算支持对应接口支持的所有浮点数据类型，浮点数精度转换时支持如下数据类型：half、bfloat16_t。
-  <!-- end id12 -->
+  <!-- end id16 -->
 
-  <!-- npu="910b" id13 -->
+  <!-- npu="910b" id17 -->
   - 对于Atlas A2系列产品，Vector侧浮点数计算支持half、bfloat16_t数据类型，Cube侧Mmad类浮点计算支持对应接口支持的所有浮点数据类型，浮点数精度转换时支持如下数据类型：half、bfloat16_t。
-  <!-- end id13 -->
+  <!-- end id17 -->
 
 - `SaturationMode::FLOAT8`：
 
-  <!-- npu="950" id14 -->
+  <!-- npu="960" id18 -->
+  - 对于Ascend 960DT系列产品，影响的数据类型为：fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t。
+  <!-- end id18 -->
+
+  <!-- npu="950" id19 -->
   - 对于Ascend 950PR&950DT系列产品，影响的数据类型为：fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t。
-  <!-- end id14 -->
+  <!-- end id19 -->
 
-  <!-- npu="A3" id15 -->
+  <!-- npu="A3" id20 -->
   - 对于Atlas A3系列产品，不支持该饱和模式。
-  <!-- end id15 -->
+  <!-- end id20 -->
 
-  <!-- npu="910b" id16 -->
+  <!-- npu="910b" id21 -->
   - 对于Atlas A2系列产品，不支持该饱和模式。
-  <!-- end id16 -->
+  <!-- end id21 -->
 
 - `SaturationMode::INT`，影响的数据类型为：int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t、int64_t、uint64_t。
 
@@ -112,10 +131,33 @@ __aicore__ inline void SetSaturationFlag(bool enableSat)
 
 ## 约束说明
 
-<!-- npu="950" id17 -->
+<!-- npu="960,950" id22 -->
+针对如下产品型号，有以下约束：
+<!-- npu="960" id23 -->
+Ascend 960DT系列产品
+<!-- end id23 -->
+<!-- npu="950" id24 -->
+Ascend 950PR&950DT系列产品
+<!-- end id24 -->
+
+- 支持`SaturationMode::FLOAT`、`SaturationMode::FLOAT8`、`SaturationMode::INT`和`SaturationMode::CAST`。
 - 使用`SaturationMode::FLOAT8`前，需要先处于饱和模式（通过全局`SaturationMode::FLOAT`或单接口`satMode`开启）。
 - 对于FP8类型的精度转换，输出为NAN时是否饱和为0由`SaturationMode::FLOAT8`控制：未开启`SaturationMode::FLOAT8`时，即使处于饱和模式（包括全局`SaturationMode::FLOAT`或单接口`satMode`），NAN仍保留；开启`SaturationMode::FLOAT8`后，在饱和模式生效时NAN饱和为0。
-<!-- end id17 -->
+<!-- end id22 -->
+
+<!-- npu="A3" id25 -->
+针对Atlas A3系列产品：
+
+- 支持`SaturationMode::FLOAT`、`SaturationMode::INT`和`SaturationMode::CAST`。
+- 不支持`SaturationMode::FLOAT8`。
+<!-- end id25 -->
+
+<!-- npu="910b" id26 -->
+针对Atlas A2系列产品：
+
+- 支持`SaturationMode::FLOAT`、`SaturationMode::INT`和`SaturationMode::CAST`。
+- 不支持`SaturationMode::FLOAT8`。
+<!-- end id26 -->
 
 ## 调用示例
 
@@ -135,8 +177,17 @@ __aicore__ inline void SetSaturationFlag(bool enableSat)
     AscendC::Adds(noSatDstLocal, srcLocal, static_cast<half>(0.0), count);
     ```
 
-<!-- npu="950" id18 -->
-- 对于Ascend 950PR&950DT系列产品，通过Memory矢量计算[Cast](../memory_vector_compute/type_conversion/Cast.md)体现`SaturationMode::FLOAT8`的配置效果。假设`float`类型的`srcLocal`中各元素均为nan，两个输出Tensor的数据类型均为`fp8_e5m2_t`。
+<!-- npu="960,950" id27 -->
+- 本示例适用于以下产品。
+  <!-- npu="960" id28 -->
+  - Ascend 960DT系列产品
+  <!-- end id28 -->
+
+  <!-- npu="950" id29 -->
+  - Ascend 950PR&950DT系列产品
+  <!-- end id29 -->
+
+  通过Memory矢量计算[Cast](../memory_vector_compute/type_conversion/Cast.md)体现`SaturationMode::FLOAT8`的配置效果。假设`float`类型的`srcLocal`中各元素均为nan，两个输出Tensor的数据类型均为`fp8_e5m2_t`。
 
     ```cpp
     // 选择全局饱和配置，并开启浮点数精度转换的饱和模式。
@@ -155,7 +206,7 @@ __aicore__ inline void SetSaturationFlag(bool enableSat)
     AscendC::Cast<fp8_e5m2_t, float>(
         noSatDstLocal, srcLocal, AscendC::RoundMode::CAST_RINT, count);
     ```
-<!-- end id18 -->
+<!-- end id27 -->
 
 - 通过[Add](../memory_vector_compute/basic_arithmetic/Add.md)体现`SaturationMode::INT`的配置效果。假设`int16_t`类型的`src0Local`和`src1Local`中各元素分别为32760和10。
 
@@ -171,8 +222,17 @@ __aicore__ inline void SetSaturationFlag(bool enableSat)
     AscendC::Add(noSatDstLocal, src0Local, src1Local, count);
     ```
 
-<!-- npu="950" id19 -->
-- 对于Ascend 950PR&950DT系列产品，通过Memory矢量计算[Cast](../memory_vector_compute/type_conversion/Cast.md)体现`SaturationMode::CAST`的配置效果。假设`int16_t`类型的`srcLocal`中各元素均为257，两个输出Tensor的数据类型均为`uint8_t`。
+<!-- npu="960,950" id30 -->
+- 本示例适用于以下产品。
+  <!-- npu="960" id31 -->
+  - Ascend 960DT系列产品
+  <!-- end id31 -->
+
+  <!-- npu="950" id32 -->
+  - Ascend 950PR&950DT系列产品
+  <!-- end id32 -->
+
+  通过Memory矢量计算[Cast](../memory_vector_compute/type_conversion/Cast.md)体现`SaturationMode::CAST`的配置效果。假设`int16_t`类型的`srcLocal`中各元素均为257，两个输出Tensor的数据类型均为`uint8_t`。
 
     ```cpp
     // 选择全局饱和配置。
@@ -188,4 +248,4 @@ __aicore__ inline void SetSaturationFlag(bool enableSat)
     AscendC::PipeBarrier<PIPE_ALL>();
     AscendC::Cast(noSatDstLocal, srcLocal, AscendC::RoundMode::CAST_NONE, count);
     ```
-<!-- end id19 -->
+<!-- end id30 -->

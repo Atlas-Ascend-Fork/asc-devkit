@@ -1,0 +1,72 @@
+# GetIpcShortReg
+
+## 产品支持情况
+
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：不支持
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
+- Atlas推理系列产品AI Core：不支持
+<!-- end id6 -->
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
+<!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id10 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/special_register_access/GetIpcShortReg_res.md#id1 -->
+
+## 功能说明
+
+头文件路径为：`"basic_api/kernel_operator_scalar_intf.h"`。
+
+该接口用于读取模板参数`id`指定的IPC短寄存器，并返回寄存器中的值。可与[SetIpcShortReg](SetIpcShortReg.md)配合使用，读取此前写入的数据。
+
+## 函数原型
+
+```cpp
+template <uint8_t id>
+__aicore__ inline uint16_t GetIpcShortReg()
+```
+
+## 参数说明
+
+**表1** 模板参数说明
+
+| 参数名 | 描述 |
+| --- | --- |
+| id | IPC短寄存器编号，取值范围为[0, 15]。 |
+
+## 返回值说明
+
+返回`uint16_t`类型的IPC短寄存器值。
+
+## 约束说明
+
+应避免使用框架预留的IPC短寄存器，以免寄存器冲突引发未定义行为。编号13、14、15的寄存器分别预留给GroupSync、AI CPU和CCU。
+
+## 调用示例
+
+以下示例读取0号IPC短寄存器的值。
+
+```cpp
+uint16_t value = AscendC::GetIpcShortReg<0>();
+```

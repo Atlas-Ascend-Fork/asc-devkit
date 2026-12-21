@@ -6,6 +6,18 @@
 
 - **[ClearSpr](ClearSpr.md)**
 
+<!-- npu="960" id1 -->
+- **[WaitSpr](WaitSpr.md)**
+
+- **[SetIpcReg](SetIpcReg.md)**
+
+- **[GetIpcReg](GetIpcReg.md)**
+
+- **[SetIpcShortReg](SetIpcShortReg.md)**
+
+- **[GetIpcShortReg](GetIpcShortReg.md)**
+<!-- end id1 -->
+
 - **[SetCtrlSpr(ISASI)](SetCtrlSpr_ISASI.md)**
 
 - **[GetCtrlSpr(ISASI)](GetCtrlSpr_ISASI.md)**

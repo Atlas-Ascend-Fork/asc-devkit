@@ -631,6 +631,8 @@
 | 接口名 | 功能描述 |
 | --- | --- |
 | [GetSqueezeStatus](special_register_access/GetSqueezeStatus.md) | 读取AR特殊寄存器中保存的squeeze有效数据长度，单位为字节。 |
+| [GetSpr](special_register_access/GetSpr.md) | 读取指定特殊寄存器的值。 |
+| [ClearSpr](special_register_access/ClearSpr.md) | 将指定特殊寄存器清零。 |
 | [SetCtrlSpr(ISASI)](special_register_access/SetCtrlSpr_ISASI.md) | 对CTRL寄存器（控制寄存器）的特定比特位进行设置。 |
 | [GetCtrlSpr(ISASI)](special_register_access/GetCtrlSpr_ISASI.md) | 读取CTRL寄存器（控制寄存器）特定比特位上的值。 |
 | [ResetCtrlSpr(ISASI)](special_register_access/ResetCtrlSpr_ISASI.md) | 重置CTRL寄存器（控制寄存器）的特定比特位。 |
@@ -638,3 +640,15 @@
 | [SetSaturationFlag(ISASI)](special_register_access/SetSaturationFlag_ISASI.md) | 设置计算或精度转换时指定饱和模式的开启状态。 |
 | [GetSaturationStrategy](special_register_access/GetSaturationStrategy.md) | 获取当前使用的饱和模式配置策略。 |
 | [SetSaturationStrategy](special_register_access/SetSaturationStrategy.md) | 设置饱和模式配置策略，选择使用具体计算接口自身的饱和配置，或使用SetSaturationFlag设置的饱和模式。 |
+
+<!-- npu="960" id1 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 接口名 | 功能描述 |
+| --- | --- |
+| [WaitSpr](special_register_access/WaitSpr.md) | 等待指定IPC短寄存器的值达到预期值。 |
+| [SetIpcReg](special_register_access/SetIpcReg.md) | 向指定IPC寄存器写入数据。 |
+| [GetIpcReg](special_register_access/GetIpcReg.md) | 读取指定IPC寄存器的值。 |
+| [SetIpcShortReg](special_register_access/SetIpcShortReg.md) | 向指定IPC短寄存器写入数据。 |
+| [GetIpcShortReg](special_register_access/GetIpcShortReg.md) | 读取指定IPC短寄存器的值。 |
+<!-- end id1 -->
