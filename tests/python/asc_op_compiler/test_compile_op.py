@@ -595,6 +595,17 @@ class TestCompileOp(unittest.TestCase):
         self.assertEqual(sk_compile_info.tpl_tiling_struct, tpl_tiling_struct)
 
     def test_compile_sk_bind_records_command_without_execution(self):
+        for soc, arch in (("Ascend910_93", "dav-c220-cube"), ("Ascend960DT", "dav-920r1-cube")):
+            with self.subTest(soc=soc):
+                key = "ascendc_short_soc_version"
+                previous = global_var_storage.get_variable(key)
+                try:
+                    global_var_storage.set_variable(key, soc)
+                    self._check_sk_bind_command(arch)
+                finally:
+                    global_var_storage.set_variable(key, previous)
+
+    def _check_sk_bind_command(self, arch):
         sk_compile_info = CompileInfo()
         sk_compile_info.compile_log_path = "/tmp/compile.log"
         sk_compile_info.global_kernel_symbols = ["test_sk"]
@@ -606,11 +617,7 @@ class TestCompileOp(unittest.TestCase):
         compile_options = CompileOptionTuple(["-DTEST_OPTION"], [])
 
         with TemporaryDirectory() as kernel_meta_dir:
-            with (
-                mock.patch.object(CommonUtility, "is_c310", return_value=False),
-                mock.patch.object(CommonUtility, "is_v220", return_value=True),
-                mock.patch.object(CommonUtility, "run_cmd_inner") as run_cmd,
-            ):
+            with mock.patch.object(CommonUtility, "run_cmd_inner") as run_cmd:
                 output_path = compile_sk_bind(sk_compile_info, basic_compile_info, compile_options, kernel_meta_dir)
 
             source_path = os.path.join(kernel_meta_dir, "sk_bind.cpp")
@@ -620,6 +627,7 @@ class TestCompileOp(unittest.TestCase):
             recorded = sk_compile_info.compile_command_session.sk_bind_records[0]
             self.assertEqual(recorded.source_path, source_path)
             self.assertEqual(recorded.output_path, output_path)
+            self.assertIn(f"--cce-aicore-arch={arch}", recorded.argv)
             self.assertIn("-DTEST_OPTION", recorded.argv)
             self.assertIn(source_path, recorded.argv)
             run_cmd.assert_not_called()
