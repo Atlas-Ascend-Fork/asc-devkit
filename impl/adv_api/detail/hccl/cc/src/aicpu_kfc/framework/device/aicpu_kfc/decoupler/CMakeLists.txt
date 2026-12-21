@@ -48,7 +48,6 @@ target_include_directories(ccl_kernel_decoupler_open BEFORE PRIVATE
     ${HCCL_HCOMM_HEADER_DIR}/pkg_inc/hcomm/ccu_new
 
     ${MC2_SERVER_CCL_INCLUDE_LIST}
-    ${MC2_SERVER_ORION_HEAD_LIST}
 )
 
 target_link_libraries(ccl_kernel_decoupler_open PRIVATE
@@ -138,7 +137,6 @@ if(TARGET mc2_server)
         ${HCCL_HCOMM_HEADER_DIR}/ccu
         ${HCCL_HCOMM_HEADER_DIR}/pkg_inc/hcomm/ccu
         ${HCCL_HCOMM_HEADER_DIR}/pkg_inc/hcomm/ccu_new
-        ${HCCL_BASE_DIR}/legacy/unified_platform/resource/stream/aicpu
 
         ${ASCCOMM_PRIMITIVES_HDR}
         ${ASCCOMM_PROFILING_HDR}
@@ -146,7 +144,6 @@ if(TARGET mc2_server)
         ${ASCCOMM_ENTITY_HDR}
 
         ${MC2_SERVER_CCL_INCLUDE_LIST}
-        ${MC2_SERVER_ORION_HEAD_LIST}
     )
 
     target_link_libraries(mc2_server_decoupler PRIVATE

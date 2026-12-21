@@ -21,7 +21,6 @@ if(TARGET mc2_server)
     )
     target_include_directories(mc2_server_kernel_entry PRIVATE
         ${MC2_SERVER_CCL_INCLUDE_LIST}
-        ${MC2_SERVER_ORION_HEAD_LIST}
     )
     target_link_libraries(mc2_server_kernel_entry PRIVATE
         $<BUILD_INTERFACE:acl_rt_headers>

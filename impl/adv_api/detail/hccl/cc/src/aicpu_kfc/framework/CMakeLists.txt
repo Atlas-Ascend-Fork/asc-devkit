@@ -74,76 +74,24 @@ if(NOT BUILD_OPEN_PROJECT OR (BUILD_OPEN_PROJECT AND KERNEL_MODE))
         ${HCCL_HCOMM_HEADER_DIR}/externel_depends/tsch
         ${HCCL_BASE_DIR}/pub_inc
         ${HCCL_BASE_DIR}/pub_inc/aicpu
-        ${HCCL_BASE_DIR}/pub_inc/new
         ${HCCL_CC_DIR}/src/common
         ${HCCL_BASE_DIR}/common/debug/config
-        ${HCCL_BASE_DIR}/common/debug/profiling/inc
-        ${HCCL_BASE_DIR}/common/stream
         ${HCCL_BASE_DIR}/framework
-        ${HCCL_BASE_DIR}/framework/inc
-        ${HCCL_BASE_DIR}/framework/common/src
-        ${HCCL_BASE_DIR}/framework/common/src/config
-        ${HCCL_BASE_DIR}/framework/common/src/exception
-        ${HCCL_BASE_DIR}/framework/common/src/task
-        ${HCCL_BASE_DIR}/framework/common/src/topo
-        ${HCCL_BASE_DIR}/framework/common/src/thread
         ${HCCL_BASE_DIR}/framework/communicator/impl
-        ${HCCL_BASE_DIR}/framework/communicator/impl/independent_op
-        ${HCCL_BASE_DIR}/framework/communicator/impl/independent_op/channel
-        ${HCCL_BASE_DIR}/framework/communicator/impl/independent_op/channel/device
-        ${HCCL_BASE_DIR}/framework/communicator/impl/independent_op/data_api
-        ${HCCL_BASE_DIR}/framework/communicator/impl/independent_op/rank_graph
-        ${HCCL_BASE_DIR}/framework/communicator/impl/independent_op/resource
-        ${HCCL_BASE_DIR}/framework/communicator/impl/independent_op/resource/engine
-        ${HCCL_BASE_DIR}/framework/communicator/impl/independent_op/thread
         ${HCCL_BASE_DIR}/framework/device
         ${HCCL_BASE_DIR}/framework/device/aicpu_kfc
-        ${HCCL_BASE_DIR}/framework/device/aicpu_kfc/inc
         ${HCCL_BASE_DIR}/framework/device/common
-        ${HCCL_BASE_DIR}/framework/device/framework
         ${HCCL_BASE_DIR}/framework/device/inc
-        ${HCCL_BASE_DIR}/framework/next/coll_comms/dfx
-        ${HCCL_BASE_DIR}/framework/next/coll_comms/dfx/profiling/aicpu
-        ${HCCL_BASE_DIR}/framework/next/coll_comms/communicator
-        ${HCCL_BASE_DIR}/framework/next/coll_comms/communicator/aicpu
-        ${HCCL_BASE_DIR}/framework/next/coll_comms/communicator/ns_recovery/aicpu
-        ${HCCL_BASE_DIR}/framework/next/comms/comm_engine_res/threads
-        ${HCCL_BASE_DIR}/framework/next/comms/comm_engine_res/threads/slaves
-        ${HCCL_BASE_DIR}/framework/next/comms/endpoint_pairs/channels/aicpu
-        ${HCCL_BASE_DIR}/framework/next/comms/endpoint_pairs/channels/aicpu/device
         ${ASCEND_CANN_PACKAGE_PATH}/${HCCL_HOST_ARCH_PREFIX}/pkg_inc/base
         ${ASCEND_CANN_PACKAGE_PATH}/${HCCL_HOST_ARCH_PREFIX}/pkg_inc/runtime
         ${ASCEND_CANN_PACKAGE_PATH}/${HCCL_HOST_ARCH_PREFIX}/pkg_inc/profiling
         ${THIRD_PARTY_NLOHMANN_PATH}
     )
 
-    set(MC2_SERVER_ORION_HEAD_LIST
-        ${HCCL_BASE_DIR}/legacy/common
-        ${HCCL_BASE_DIR}/legacy/common/exception
-        ${HCCL_BASE_DIR}/legacy/common/types
-        ${HCCL_BASE_DIR}/legacy/common/utils
-        ${HCCL_BASE_DIR}/legacy/framework/communicator
-        ${HCCL_BASE_DIR}/legacy/framework/communicator/aicpu
-        ${HCCL_BASE_DIR}/legacy/framework/dfx/aicpu/common
-        ${HCCL_BASE_DIR}/legacy/framework/dfx/aicpu/profiling
-        ${HCCL_BASE_DIR}/legacy/framework/dfx/common
-        ${HCCL_BASE_DIR}/legacy/service/collective
-        ${HCCL_BASE_DIR}/legacy/unified_platform/external_system
-        ${HCCL_BASE_DIR}/legacy/unified_platform/pub_inc
-        ${HCCL_BASE_DIR}/legacy/unified_platform/resource
-        ${HCCL_BASE_DIR}/legacy/unified_platform/resource/buffer
-        ${HCCL_BASE_DIR}/legacy/unified_platform/resource/buffer/aicpu
-        ${HCCL_BASE_DIR}/legacy/unified_platform/resource/connection/aicpu
-        ${HCCL_BASE_DIR}/legacy/unified_platform/resource/notify/aicpu
-        ${HCCL_BASE_DIR}/legacy/unified_platform/resource/stream/aicpu
-        ${HCCL_BASE_DIR}/legacy/unified_platform/resource/transport/aicpu
-    )
     list(REMOVE_DUPLICATES MC2_SERVER_CCL_INCLUDE_LIST)
-    list(REMOVE_DUPLICATES MC2_SERVER_ORION_HEAD_LIST)
 
     target_include_directories(asc_ccl_kernel INTERFACE
         ${MC2_SERVER_CCL_INCLUDE_LIST}
-        ${MC2_SERVER_ORION_HEAD_LIST}
     )
 
     if(TARGET json)
