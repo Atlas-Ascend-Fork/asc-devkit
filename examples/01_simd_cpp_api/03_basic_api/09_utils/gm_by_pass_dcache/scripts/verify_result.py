@@ -40,4 +40,4 @@ def verify_result(real_result, golden):
 
 
 if __name__ == "__main__":
-    verify_result(sys.argv[1], sys.argv[2])
+    sys.exit(0 if verify_result(sys.argv[1], sys.argv[2]) else 1)
