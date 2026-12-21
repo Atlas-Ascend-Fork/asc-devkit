@@ -467,4 +467,52 @@ TEST_F(CcuMultiTilingTest, FinalizeAfterSerialWaitsWritesOneSentinel)
     EXPECT_EQ(params[CCU_MSG_XN_NUM], 0U);
 }
 
+TEST_F(CcuMultiTilingTest, MixedMissionCountsAreSnapshottedPerHandle)
+{
+    using namespace HcclKfcProtocol;
+    // Keep each tiling count independent in the context array.
+    for (uint64_t first = 1U; first <= KFC_MAX_MISSION_NUM; ++first) {
+        for (uint64_t second = 1U; second <= KFC_MAX_MISSION_NUM; ++second) {
+            context.missionNum[0] = static_cast<uint8_t>(first);
+            context.missionNum[1] = static_cast<uint8_t>(second);
+            ASSERT_EQ(impl.SetCcTilingV2(context.algInfo[0].offset), HCCL_SUCCESS);
+            impl.InitCcuParam(0);
+            ASSERT_EQ(impl.SetCcTilingV2(context.algInfo[1].offset), HCCL_SUCCESS);
+            impl.InitCcuParam(1);
+            EXPECT_EQ(impl.handleMissionNum_[0], first);
+            EXPECT_EQ(impl.handleMissionNum_[1], second);
+            impl.CcuPrepareForOp(0);
+            impl.CcuPrepareForOp(1);
+            EXPECT_EQ(impl.handleMissionNum_[0], first);
+            EXPECT_EQ(impl.handleMissionNum_[1], second);
+        }
+    }
+}
+
+TEST_F(CcuMultiTilingTest, FixedAlgorithmsKeepTheirMissionCountWithTwoServers)
+{
+    context.res[2] = HcclKfcProtocol::KFC_MAX_MISSION_NUM;
+    context.opType[0] = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLGATHER);
+    handles[0].commType.prepareType = HcclCMDType::HCCL_CMD_ALLGATHER;
+    context.algorithmType[0] = static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherConcurMeshNHRMultiLink);
+    context.algorithmType[1] = static_cast<uint32_t>(AlgorithmType::CcuReduceScatterMeshMem2Mem1D);
+    EXPECT_EQ(impl.GetKfcMissionNum(0), HcclKfcProtocol::KFC_MAX_MISSION_NUM);
+    EXPECT_EQ(impl.GetKfcMissionNum(1), 1U);
+}
+
+TEST_F(CcuMultiTilingTest, MergedFinalizePublishesToAllServers)
+{
+    for (uint32_t serverNum = 1U; serverNum <= HcclKfcProtocol::KFC_MAX_MISSION_NUM; ++serverNum) {
+        std::fill(signals.begin(), signals.end(), 0U);
+        context.res[2] = serverNum;
+        impl.curHandleId_ = 2;
+        impl.handleMissionNum_[1] = 1U;
+        impl.Finalize();
+        EXPECT_EQ(params[0], UINT64_MAX);
+        for (uint8_t serverIndex = 0U; serverIndex < serverNum; ++serverIndex) {
+            EXPECT_EQ(*reinterpret_cast<uint64_t*>(impl.GetCommitCkeAddr(0U, serverIndex)), 1U);
+        }
+    }
+}
+
 } // namespace

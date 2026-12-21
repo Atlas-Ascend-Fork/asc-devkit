@@ -1383,7 +1383,6 @@ void FillCcuAlgorithmInfo(
 {
     opResCtx.opType[tilingIndex] = ccTiling->opType;
     opResCtx.algorithmType[tilingIndex] = static_cast<uint32_t>(algorithmType);
-    opResCtx.isKfc[tilingIndex] = true;
     opParam.isKfc = true;
 
     HCCL_INFO(
@@ -1406,11 +1405,7 @@ HcclResult PrepareCcuAlgorithmResource(
     auto executor = CollAlgExecRegistryV2::Instance().GetAlgExec(opParam.opType, algName);
     CHK_PTR_NULL(executor);
     AlgHierarchyInfoForAllLevel hierarchy;
-    const size_t kernelNum = request.ccuKernelInfos.size();
     CHK_RET(CalcAlgResourceRequest(comm, opParam, executor, topoInfo, hierarchy, request));
-    CHK_PRT_RET(
-        opParam.isMultiTiling && request.ccuKernelInfos.size() != kernelNum + 1U,
-        HCCL_ERROR("Multi-tiling KFC requires one mission per tiling, tiling[%u].", tilingIndex), HCCL_E_NOT_SUPPORT);
     return HCCL_SUCCESS;
 }
 
@@ -1462,6 +1457,16 @@ HcclResult ProcessCcuTiling(
 
     const size_t kernelNum = request.ccuKernelInfos.size();
     CHK_RET(PrepareCcuAlgorithmResource(comm, tilingIndex, algName, opParam, topoInfo.get(), skipGetRes, request));
+    if (!skipGetRes) {
+        const size_t missionNum = request.ccuKernelInfos.size() - kernelNum;
+        CHK_PRT_RET(
+            missionNum > KFC_MAXIMUM_MISSION_NUM,
+            HCCL_ERROR(
+                "Invalid tiling[%u] mission count[%zu], maximum[%u].", tilingIndex, missionNum,
+                KFC_MAXIMUM_MISSION_NUM),
+            HCCL_E_PARA);
+        opResCtx.missionNum[tilingIndex] = static_cast<uint8_t>(missionNum);
+    }
     constexpr uint64_t fieldMask = 0x7fU;
     constexpr uint32_t dataTypeShift = 8U;
     constexpr uint32_t reduceTypeShift = 16U;
@@ -1528,6 +1533,10 @@ HcclResult CcuSelectAlg(
     HcclComm comm, void* stream, const std::string topoTag[], const void* ccTilingList[], uint32_t tilingNum,
     void* mc2Tiling, OpResCtx& opResCtx, OpResCtx& hostOpResCtx, bool checkOnly)
 {
+    CHK_PRT_RET(
+        tilingNum == 0U || tilingNum > KFC_MAX_TILING_NUM,
+        HCCL_ERROR("[CcuSelectAlg] Invalid tilingNum[%u], expected range [1, %u].", tilingNum, KFC_MAX_TILING_NUM),
+        HCCL_E_PARA);
     HCCL_INFO("[CcuSelectAlg]start CcuSelectAlg!");
     HCCL_INFO(
         "[CcuSelectAlg]received: workspace[0x%llx], size[%llu] bytes",

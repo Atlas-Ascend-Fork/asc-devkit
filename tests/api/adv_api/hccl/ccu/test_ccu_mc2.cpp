@@ -628,7 +628,7 @@ TEST_F(CcuMc2TestSuite, CcuSelectAlg_ExternalNameAccepted)
     EXPECT_EQ(RunCcuSelectAlg(comm_, stream_, topoTag, ccTilingList, 1, resCtx), HCCL_SUCCESS);
     EXPECT_EQ(resCtx.opType[0], static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLGATHER));
     EXPECT_EQ(resCtx.algorithmType[0], static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSoleMesh));
-    EXPECT_TRUE(resCtx.isKfc[0]);
+    EXPECT_EQ(resCtx.missionNum[0], 1U);
 }
 
 TEST_F(CcuMc2TestSuite, CcuSelectAlg_ParallelMeshNhrMultiLink)

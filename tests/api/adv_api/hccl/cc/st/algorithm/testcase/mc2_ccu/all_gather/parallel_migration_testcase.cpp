@@ -435,7 +435,86 @@ TEST_F(ParallelAllGatherMigrationTest, BuildPreservesPerTilingResourcesOnSameDie
     EXPECT_EQ(first->tilingArgs[2]->channels[0], 102U);
     EXPECT_EQ(first->tilingArgs[2]->opId, opIdBase + 2U);
     EXPECT_EQ(first->tilingArgs[2]->hostMissionIndex, 0U);
-    EXPECT_EQ(mc2_ops_hccl::BuildKfcServer(crossDieRequest, resources, param), HCCL_E_NOT_SUPPORT);
+    ASSERT_EQ(mc2_ops_hccl::BuildKfcServer(crossDieRequest, resources, param), HCCL_SUCCESS);
+    ASSERT_EQ(crossDieRequest.ccuKernelInfos.size(), 2U);
+    EXPECT_EQ(crossDieRequest.ccuKernelInfos[0].dieId, 0U);
+    EXPECT_EQ(crossDieRequest.ccuKernelInfos[1].dieId, 1U);
+    EXPECT_EQ(crossDieRequest.ccuKernelNum, std::vector<uint32_t>({2U}));
+    EXPECT_EQ(crossDieRequest.slaveThreadNum, 1U);
+    const auto* dieZeroArg = static_cast<const CcuKernelArgKfcServer*>(crossDieRequest.ccuKernelInfos[0].kernelArg);
+    const auto* dieOneArg = static_cast<const CcuKernelArgKfcServer*>(crossDieRequest.ccuKernelInfos[1].kernelArg);
+    EXPECT_EQ(dieZeroArg->hostMissionIndex, 0U);
+    EXPECT_EQ(dieOneArg->hostMissionIndex, 0U);
+    ASSERT_EQ(dieZeroArg->tilingArgs.size(), 1U);
+    EXPECT_EQ(dieZeroArg->tilingArgs[0]->opId, opIdBase + 2U);
+    ASSERT_EQ(dieOneArg->tilingArgs.size(), 2U);
+    EXPECT_EQ(dieOneArg->tilingArgs[0]->opId, opIdBase);
+    EXPECT_EQ(dieOneArg->tilingArgs[1]->opId, opIdBase + 1U);
+}
+
+TEST_F(ParallelAllGatherMigrationTest, BuildMergesTilingsByLogicalMission)
+{
+    using namespace mc2_ops_hccl;
+    constexpr uint32_t singleMissionNum = 1U;
+    constexpr uint32_t dualMissionNum = 2U;
+    constexpr uint64_t xnAddr = 0x1000U;
+    constexpr uint64_t ckeAddr = 0x2000U;
+    constexpr uint64_t token = 0x3000U;
+    const std::vector<std::vector<uint32_t>> layouts = {
+        {singleMissionNum, dualMissionNum}, {dualMissionNum, singleMissionNum}, {dualMissionNum, dualMissionNum}};
+    for (const auto& layout : layouts) {
+        OpParam param;
+        param.isMultiTiling = true;
+        AlgResourceRequest request;
+        auto resources = std::make_unique<AlgResourceCtxSerializable>();
+        resources->kfcServerArgSize = KFC_SERVER_ARG_NUM;
+        resources->kfcServerArgs = {xnAddr, ckeAddr, singleMissionNum, layout.front(), 0U, token};
+        for (uint32_t tiling = 0U; tiling < layout.size(); ++tiling) {
+            for (uint32_t mission = 0U; mission < layout[tiling]; ++mission) {
+                CcuKernelInfo info{};
+                std::strcpy(info.kernelFuncName, "CcuKernelKfcServer");
+                auto arg = std::make_shared<CcuKernelArgKfcServer>();
+                arg->hostMissionIndex = mission;
+                arg->opId = tiling;
+                arg->channels[0] = tiling * dualMissionNum + mission;
+                arg->channelCount = singleMissionNum;
+                info.dieId = mission;
+                info.resGroup = tiling;
+                info.setKernelArg(arg);
+                request.ccuKernelInfos.push_back(info);
+            }
+        }
+        ASSERT_EQ(BuildKfcServer(request, resources, param), HCCL_SUCCESS);
+        ASSERT_EQ(request.ccuKernelInfos.size(), dualMissionNum);
+        EXPECT_EQ(request.ccuKernelNum, std::vector<uint32_t>({dualMissionNum}));
+        EXPECT_EQ(request.slaveThreadNum, dualMissionNum - singleMissionNum);
+        ASSERT_EQ(resources->kfcServerArgs.size(), dualMissionNum * KFC_SERVER_ARG_NUM);
+        for (uint32_t mission = 0U; mission < dualMissionNum; ++mission) {
+            const auto& info = request.ccuKernelInfos[mission];
+            EXPECT_EQ(info.dieId, mission);
+            EXPECT_EQ(info.resGroup, 0U);
+            const auto* arg = static_cast<const CcuKernelArgKfcServer*>(info.kernelArg);
+            EXPECT_EQ(arg->hostMissionIndex, mission);
+            size_t index = 0U;
+            for (uint32_t tiling = 0U; tiling < layout.size(); ++tiling) {
+                if (mission >= layout[tiling]) {
+                    continue;
+                }
+                ASSERT_LT(index, arg->tilingArgs.size());
+                EXPECT_EQ(arg->tilingArgs[index]->hostMissionIndex, mission);
+                EXPECT_EQ(arg->tilingArgs[index]->opId, tiling);
+                EXPECT_EQ(arg->tilingArgs[index]->channels[0], tiling * dualMissionNum + mission);
+                ++index;
+            }
+            EXPECT_EQ(arg->tilingArgs.size(), index);
+            const size_t offset = mission * KFC_SERVER_ARG_NUM;
+            EXPECT_EQ(resources->kfcServerArgs[offset], xnAddr);
+            EXPECT_EQ(resources->kfcServerArgs[offset + KFC_SERVER_CKE_ADDR_ARG_INDEX], ckeAddr);
+            EXPECT_EQ(resources->kfcServerArgs[offset + KFC_SERVER_MISSION_NUM_ARG_INDEX], dualMissionNum);
+            EXPECT_EQ(resources->kfcServerArgs[offset + KFC_SERVER_MISSION_INDEX_ARG_INDEX], mission);
+            EXPECT_EQ(resources->kfcServerArgs[offset + KFC_SERVER_TOKEN_ARG_INDEX], token);
+        }
+    }
 }
 
 TEST_F(ParallelAllGatherMigrationTest, NhrRankBeyondEventMaskWidth) { VerifyMission(2, 17, 9, 1, false); }

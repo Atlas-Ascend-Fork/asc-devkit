@@ -294,7 +294,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     // （GetAlgorithmType = prepareType GM 读 + opType 表扫描；GetKfcMissionNum 内部再次求值），
     // SoleNHR AG 命中前最多 ~3 组重复；missionNum 写入 per-handle 缓存供 CcuSendMsg/Wait/Finalize 复用
     const uint32_t algorithmType = GetAlgorithmType(handleId);
-    const uint8_t missionNum = GetKfcMissionNumByType(algorithmType);
+    const uint8_t missionNum = newCcuFlag_ && handleMissionNum_[handleId] != 0U ? handleMissionNum_[handleId] :
+                                                                                  GetKfcMissionNumByType(algorithmType);
     handleMissionNum_[handleId] = missionNum;
     if (handleParamGM_[handleId].commType.prepareType == HcclCMDType::HCCL_CMD_ALLGATHER) {
         if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHRMultiLink)) {
@@ -414,6 +415,15 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::I
     } else if (curVersion_ == HcclTilingVersion::ONLINE_COMPILATION_TILING_VERSION) {
         ccTiling = ccOpTilingDataTable_[static_cast<uint32_t>(handleParamGM_[handleId].commType.prepareType)] +
                    tilingBaseAddr_;
+    }
+    handleMissionNum_[handleId] = 0U;
+    if (newCcuFlag_) {
+        for (uint32_t i = 0U; i < KFC_MAX_TILING_NUM; ++i) {
+            if (hcclNewContext_->opType[i] == static_cast<uint32_t>(handleParamGM_[handleId].commType.prepareType)) {
+                handleMissionNum_[handleId] = hcclNewContext_->missionNum[i];
+                break;
+            }
+        }
     }
     if (ccTiling != 0) {
         __gm__ Mc2CcTilingInner* tilingPtr = reinterpret_cast<__gm__ Mc2CcTilingInner*>(ccTiling);
@@ -567,9 +577,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         KERNEL_INFO, "ApiClient CcuSendMsg xnAddr: 0x%llx, xnNum: %u", ccuMsg_.xnAddr,
         static_cast<uint32_t>(ccuUsedXnNum_));
 
-    // 性能优化(A2)：missionNum 取 per-handle 缓存（CcuPrepareForOp 单次求值写入），
-    // 免 GetKfcMissionNum 的 prepareType/opType 表/res[2] 重复 GM 读
-    const uint8_t missionNum = handleMissionNum_[handleId];
+    const uint8_t missionNum =
+        newCcuFlag_ ? static_cast<uint8_t>(hcclNewContext_->res[2]) : handleMissionNum_[handleId];
     for (uint8_t mission = 0; mission < missionNum; ++mission) {
         ccuMsg_.commitCKEAddr = GetCommitCkeAddr(resourceId, mission);
         WriteHBMData(reinterpret_cast<__gm__ uint64_t*>(ccuMsg_.commitCKEAddr), CCU_MSG_CKE_SET_VALUE);
@@ -734,8 +743,8 @@ __aicore__ inline int32_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>
 
 #ifndef ASCENDC_CPU_DEBUG
     if (workingFlag_) {
-        // 性能优化(A2)：missionNum 取 per-handle 缓存（CcuPrepareForOp 单次求值写入）
-        const uint8_t missionNum = handleMissionNum_[handleId];
+        const uint8_t missionNum =
+            newCcuFlag_ ? static_cast<uint8_t>(hcclNewContext_->res[2]) : handleMissionNum_[handleId];
         for (uint8_t mission = 0; mission < missionNum; ++mission) {
             GM_ADDR waitCKEAddr = GetWaitCkeAddr(reqId, mission);
             while (true) {
@@ -801,8 +810,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::F
         ccuMsg_.xnAddr = xnAddr + CCU_MSG_XN_NUM * CCU_XN_DATA_SIZE * globalCurWaitId_;
         *reinterpret_cast<__gm__ uint64_t*>(ccuMsg_.xnAddr) = 0xffffffffffffffff;
         FlushDataCache(ccuMsg_.xnAddr);
-        // 性能优化(A2)：missionNum 取 per-handle 缓存（CcuPrepareForOp 单次求值写入）
-        const uint8_t missionNum = handleMissionNum_[handleId];
+        const uint8_t missionNum =
+            newCcuFlag_ ? static_cast<uint8_t>(hcclNewContext_->res[2]) : handleMissionNum_[handleId];
         for (uint8_t mission = 0; mission < missionNum; ++mission) {
             ccuMsg_.commitCKEAddr = GetCommitCkeAddr(globalCurWaitId_, mission);
             WriteHBMData(reinterpret_cast<__gm__ uint64_t*>(ccuMsg_.commitCKEAddr), CCU_MSG_CKE_SET_VALUE);

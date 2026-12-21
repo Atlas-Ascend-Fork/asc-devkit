@@ -7,6 +7,10 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
+#include <algorithm>
+#include <map>
+#include <utility>
+
 #include "channel.h"
 #include "hccl_ccu_res.h"
 #include "ccu_res_dl.h"
@@ -358,7 +362,6 @@ HcclResult CcuTempKfcServer::CalcRes(
 HcclResult BuildKfcServer(
     AlgResourceRequest& resRequest, std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, const OpParam& param)
 {
-    auto arg = std::make_shared<CcuKernelArgKfcServer>();
     CHK_PRT_RET(
         param.isMultiTiling &&
             (resRequest.ccuKernelInfos.empty() || resCtxHost->kfcServerArgs.size() < KFC_SERVER_ARG_NUM),
@@ -368,12 +371,7 @@ HcclResult BuildKfcServer(
             static_cast<uint32_t>(param.isMultiTiling), resRequest.ccuKernelInfos.size(),
             resCtxHost->kfcServerArgs.size(), KFC_SERVER_ARG_NUM),
         HCCL_E_PARA);
-    CcuKernelInfo server{};
-    CHK_SAFETY_FUNC_RET(strcpy_s(server.kernelFuncName, sizeof(server.kernelFuncName), "CcuKernelKfcServer"));
-    server.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernel);
-    if (param.isMultiTiling) {
-        server.dieId = resRequest.ccuKernelInfos.front().dieId;
-    }
+    std::map<std::pair<uint32_t, uint32_t>, CcuKernelInfo> servers;
     for (const auto& source : resRequest.ccuKernelInfos) {
         CHK_PRT_RET(
             source.kernelArg == nullptr || std::strcmp(source.kernelFuncName, "CcuKernelKfcServer") != 0,
@@ -381,16 +379,29 @@ HcclResult BuildKfcServer(
                 "Invalid multi-tiling KFC source kernel, isKernelArgNull[%u], kernelFuncName[%s], expected[%s]",
                 static_cast<uint32_t>(source.kernelArg == nullptr), source.kernelFuncName, "CcuKernelKfcServer"),
             HCCL_E_PARA);
-        CHK_PRT_RET(
-            param.isMultiTiling && source.dieId != server.dieId,
-            HCCL_ERROR(
-                "Multi-tiling KFC requires all tilings on the same die, sourceDieId[%u], serverDieId[%u] "
-                "(expect equal)",
-                source.dieId, server.dieId),
-            HCCL_E_NOT_SUPPORT);
         auto* sourceArg = static_cast<CcuKernelArgKfcServer*>(source.kernelArg);
-        auto& tilingArgs = param.isMultiTiling ? arg->tilingArgs : sourceArg->tilingArgs;
-        tilingArgs.push_back(std::make_shared<CcuKernelArgKfcServer>(*sourceArg));
+        if (!param.isMultiTiling) {
+            sourceArg->tilingArgs.push_back(std::make_shared<CcuKernelArgKfcServer>(*sourceArg));
+            continue;
+        }
+        const uint32_t missionIndex = sourceArg->hostMissionIndex;
+        CHK_PRT_RET(
+            missionIndex >= KFC_MAXIMUM_MISSION_NUM, HCCL_ERROR("Invalid KFC mission index[%u].", missionIndex),
+            HCCL_E_PARA);
+        const std::pair<uint32_t, uint32_t> key{source.dieId, missionIndex};
+        if (servers.find(key) == servers.end()) {
+            CcuKernelInfo server{};
+            CHK_SAFETY_FUNC_RET(strcpy_s(server.kernelFuncName, sizeof(server.kernelFuncName), "CcuKernelKfcServer"));
+            server.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernel);
+            server.dieId = source.dieId;
+            auto arg = std::make_shared<CcuKernelArgKfcServer>(*sourceArg);
+            arg->tilingArgs.clear();
+            server.setKernelArg(arg);
+            servers[key] = std::move(server);
+        }
+        auto& server = servers.find(key)->second;
+        auto* arg = static_cast<CcuKernelArgKfcServer*>(server.kernelArg);
+        arg->tilingArgs.push_back(std::make_shared<CcuKernelArgKfcServer>(*sourceArg));
     }
     HCCL_INFO(
         "[BuildKfcServer] tilingArgs prepared, isMultiTiling[%u], sourceKernelNum[%zu]",
@@ -398,16 +409,30 @@ HcclResult BuildKfcServer(
     if (!param.isMultiTiling) {
         return HCCL_SUCCESS;
     }
-    server.setKernelArg(arg);
+    const uint32_t serverNum = static_cast<uint32_t>(servers.size());
+    CHK_PRT_RET(
+        serverNum > KFC_MAX_MISSION_NUM,
+        HCCL_ERROR("Invalid KFC server count[%u], maximum supported[%u].", serverNum, KFC_MAX_MISSION_NUM),
+        HCCL_E_NOT_SUPPORT);
     resRequest.ccuKernelInfos.clear();
-    resRequest.ccuKernelInfos.push_back(std::move(server));
-    resRequest.ccuKernelNum.assign(1U, 1U);
-    resRequest.slaveThreadNum = 0U;
+    for (auto& server : servers) {
+        resRequest.ccuKernelInfos.push_back(std::move(server.second));
+    }
+    resRequest.ccuKernelNum.assign(1U, serverNum);
+    resRequest.slaveThreadNum = serverNum - 1U;
     resRequest.notifyNumPerThread.clear();
     resCtxHost->notifyNumPerThread.clear();
-    resCtxHost->kfcServerArgs.resize(KFC_SERVER_ARG_NUM);
-    resCtxHost->kfcServerArgs[KFC_SERVER_MISSION_NUM_ARG_INDEX] = 1U;
-    resCtxHost->kfcServerArgs[KFC_SERVER_MISSION_INDEX_ARG_INDEX] = 0U;
+    std::vector<uint64_t> args(serverNum * KFC_SERVER_ARG_NUM);
+    for (uint32_t serverIndex = 0U; serverIndex < serverNum; ++serverIndex) {
+        const uint32_t offset = serverIndex * KFC_SERVER_ARG_NUM;
+        for (uint32_t argIndex = 0U; argIndex < KFC_SERVER_ARG_NUM; ++argIndex) {
+            args[offset + argIndex] = resCtxHost->kfcServerArgs[argIndex];
+        }
+        args[offset + KFC_SERVER_MISSION_NUM_ARG_INDEX] = serverNum;
+        args[offset + KFC_SERVER_MISSION_INDEX_ARG_INDEX] = serverIndex;
+    }
+    resCtxHost->kfcServerArgs = std::move(args);
+    resCtxHost->kfcServerArgSize = KFC_SERVER_ARG_NUM;
     return HCCL_SUCCESS;
 }
 

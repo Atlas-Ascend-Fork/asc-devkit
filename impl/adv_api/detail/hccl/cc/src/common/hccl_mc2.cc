@@ -7,6 +7,8 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
+#include <cstddef>
+
 #include "include/adv_api/hccl/hccl_mc2.h"
 #include "log.h"
 #include "sal.h"
@@ -130,6 +132,12 @@ struct Mc2CcuBuiltinCtx {
 
 static_assert(
     sizeof(OpResCtx) == sizeof(HcclApi::OpResCtx), "Host and device OpResCtx layouts must have the same size.");
+
+static_assert(sizeof(bool) == sizeof(uint8_t), "Replacing isKfc must preserve the array size.");
+static_assert(
+    offsetof(OpResCtx, missionNum) == offsetof(HcclApi::OpResCtx, missionNum) &&
+        offsetof(OpResCtx, commEngine) == offsetof(HcclApi::OpResCtx, commEngine),
+    "Host and device OpResCtx mission counts and trailing fields must have matching offsets.");
 
 bool IsSupportedMc2OpType(HcclCMDType opType)
 {
@@ -271,10 +279,10 @@ HcclResult Mc2AcquireCcResCtxCcu(
 
     HCCL_INFO(
         "[Mc2AcquireCcResCtx] built ctx, ctxTag[%s], algConfig[%s], opType[%u], algorithmType[%u], "
-        "isKfc[%u], rank[%llu/%llu], workspace[0x%llx], workspaceSize[%llu bytes], xnAddr[0x%llx], "
+        "missionNum[%u], rank[%llu/%llu], workspace[0x%llx], workspaceSize[%llu bytes], xnAddr[0x%llx], "
         "ckeAddr[0x%llx], opParam[0x%llx], opParamSize[%llu bytes], opResCtx[%p], ccResCtxSize[%u bytes].",
         builtinCtx->ctxTag.c_str(), builtinCtx->ccArgs.algConfig.c_str(), builtinCtx->opResCtx.opType[0],
-        builtinCtx->opResCtx.algorithmType[0], static_cast<uint32_t>(builtinCtx->opResCtx.isKfc[0]),
+        builtinCtx->opResCtx.algorithmType[0], static_cast<uint32_t>(builtinCtx->opResCtx.missionNum[0]),
         static_cast<unsigned long long>(builtinCtx->opResCtx.rankId),
         static_cast<unsigned long long>(builtinCtx->opResCtx.rankSize),
         static_cast<unsigned long long>(builtinCtx->opResCtx.workSpace),

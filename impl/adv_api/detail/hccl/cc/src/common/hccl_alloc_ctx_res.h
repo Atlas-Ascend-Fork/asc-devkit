@@ -84,7 +84,7 @@ struct OpResCtx {
     uint32_t opType[Hccl::MC2_MAX_OP_NUM];
     uint32_t algorithmType[Hccl::MC2_MAX_OP_NUM];
     uint64_t opParamSize[Hccl::MC2_MAX_OP_NUM];
-    bool isKfc[Hccl::MC2_MAX_OP_NUM]; // 用于标记是否走kfcServer
+    uint8_t missionNum[Hccl::MC2_MAX_OP_NUM]; // 每个 tiling 的 mission 数，0 表示未提供
     uint64_t commEngine;
 };
 

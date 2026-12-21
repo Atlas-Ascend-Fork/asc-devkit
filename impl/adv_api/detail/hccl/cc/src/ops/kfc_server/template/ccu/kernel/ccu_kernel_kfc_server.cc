@@ -692,6 +692,8 @@ CcuResult KfcServerGenCircularQueue(KfcServerContext& ctx)
     ccu::array<ccu::variable> param(CCU_PARAM_NUM_PER_DIE);
     CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(3));
 
+    ccu::variable activeServer;
+
     CCU_WHILE(repeatCond == 0)
     {
         CCU_CHK_RET(WaitTurnStartSig(waitAddr, turnStartSig, ctx, queueIdx));
@@ -707,10 +709,12 @@ CcuResult KfcServerGenCircularQueue(KfcServerContext& ctx)
         CCU_IF(param[HBM_PARAM_IDX_0] == INVALID_U64) { repeatCond = 1; }
         CCU_IF(param[HBM_PARAM_IDX_0] != INVALID_U64)
         {
+            activeServer = 0;
             const auto* serverArg = ctx.arg;
             for (const auto& arg : serverArg->tilingArgs) {
                 CCU_IF(param[HBM_PARAM_IDX_0] == arg->opId)
                 {
+                    activeServer = 1;
                     ctx.arg = arg.get();
                     CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(0));
                     CCU_CHK_RET(MissionPreSync(param[HBM_PARAM_IDX_0], ctx));
@@ -724,6 +728,7 @@ CcuResult KfcServerGenCircularQueue(KfcServerContext& ctx)
                     ctx.arg = serverArg;
                 }
             }
+            CCU_IF(activeServer == 0) { CCU_CHK_RET(SetTurnEndSig(recordAddr, turnEndSig, ctx)); }
             CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(5));
         }
         waitAddr += ckeSize;

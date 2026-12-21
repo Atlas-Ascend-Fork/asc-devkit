@@ -15,9 +15,13 @@
 
 namespace HcclKfcProtocol {
 
+constexpr uint32_t KFC_MAX_TILING_NUM = 2U;
 constexpr uint32_t KFC_MAX_MISSION_NUM = 2U;
+constexpr uint32_t KFC_MAXIMUM_MISSION_NUM = 16U;
+// Each tiling has at most 16 logical missions; two tilings can require 32 servers.
+constexpr uint32_t KFC_MAX_SERVER_NUM = KFC_MAX_TILING_NUM * KFC_MAXIMUM_MISSION_NUM;
 constexpr uint32_t KFC_SIGNAL_REGIONS_PER_MISSION = 2U;
-constexpr uint32_t KFC_SIGNAL_REGION_NUM = KFC_MAX_MISSION_NUM * KFC_SIGNAL_REGIONS_PER_MISSION;
+constexpr uint32_t KFC_SIGNAL_REGION_NUM = KFC_MAX_SERVER_NUM * KFC_SIGNAL_REGIONS_PER_MISSION;
 constexpr uint32_t KFC_COMMIT_REGION_INDEX = 0U;
 constexpr uint32_t KFC_WAIT_REGION_INDEX = 1U;
 
