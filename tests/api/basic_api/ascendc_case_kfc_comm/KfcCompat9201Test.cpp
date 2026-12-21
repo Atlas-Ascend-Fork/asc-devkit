@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <gtest/gtest.h>
+#include <vector>
 #include "mockcpp/mockcpp.hpp"
 #include "securec.h"
 
@@ -187,7 +188,8 @@ TEST_F(KfcCompat9201Test, ClearSSbufImplZeroesSlaveConsumedRegion)
 TEST_F(KfcCompat9201Test, ClearWorkspaceRaisesMasterAndCompatSyncFlags)
 {
     __gm__ uint8_t* oldWs = g_sysCV11CompatCV12WorkSpace;
-    g_sysCV11CompatCV12WorkSpace = ssbuf;
+    std::vector<uint8_t> workspace(COMPATIBLE_WORKSPACE_SIZE);
+    g_sysCV11CompatCV12WorkSpace = workspace.data();
     InstallBlockIdxStub(0);
     MOCKER_CPP(set_intra_block, void (*)(pipe_t, uint64_t)).stubs().will(invoke(StubSetIntraBlock));
 
@@ -199,7 +201,7 @@ TEST_F(KfcCompat9201Test, ClearWorkspaceRaisesMasterAndCompatSyncFlags)
 
     // the compatible-mode flag (KFC_SYNC_ID + 16) takes the soft-counter path
     // on an even block: the opposite-vec counter in the compat workspace is bumped
-    auto* words = reinterpret_cast<uint32_t*>(ssbuf);
+    auto* words = reinterpret_cast<uint32_t*>(workspace.data() + COMPATIBLE_SYNC_MODE4_COUNTER_REGION_OFFSET);
     const uint32_t counterIdx = (KFC_SYNC_ID + 16) % 16 * sizeof(uint64_t) / sizeof(uint32_t) + 1;
     EXPECT_EQ(words[counterIdx], 1U);
 

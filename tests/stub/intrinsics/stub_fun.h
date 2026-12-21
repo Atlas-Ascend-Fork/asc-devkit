@@ -173,6 +173,9 @@ __attribute__((noinline)) inline vector_bool pset_b16(Literal pattern)
             return 0xffff;
     }
 }
+#if __NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || (__NPU_ARCH__ == 5102 && defined(ASC_LLT_REG_RUNTIME))
+__attribute__((noinline)) inline vector_bool pset_b32(Literal pattern) { return pset_b16(pattern); }
+#endif
 __attribute__((noinline)) inline void set_atomic_none() { llt::atomicConfig = 0; }
 __attribute__((noinline)) inline void set_ctrl(uint64_t ctrl)
 {

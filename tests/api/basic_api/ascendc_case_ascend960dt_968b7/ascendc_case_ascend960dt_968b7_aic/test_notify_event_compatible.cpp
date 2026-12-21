@@ -10,7 +10,6 @@
 #include <gtest/gtest.h>
 #include "mockcpp/mockcpp.hpp"
 #include "kernel_operator.h"
-#include "securec.h"
 
 using namespace std;
 
@@ -45,30 +44,19 @@ void StubSetIntraBlock(pipe_t pipe, uint64_t flagId)
 uint64_t StubLdDev(__gm__ uint8_t* src, int16_t offset)
 {
     (void)offset;
-    g_lastLdDevOffset = src - g_wsBuf;
+    g_lastLdDevOffset = src - (g_wsBuf + COMPATIBLE_COREID_MAP_REGION_OFFSET);
     return *src;
 }
 
-uint32_t CounterWord(const uint8_t* ws, uint64_t byteOffset)
+uint32_t CounterWord(const uint8_t* ws, uint64_t region, uint32_t coreId, uint32_t flag, bool vectorHalf)
 {
-    return *reinterpret_cast<volatile const uint32_t*>(ws + byteOffset);
+    const auto* slot = ws + region + coreId * COMPATIBLE_SYNC_SLOT_SIZE + flag * sizeof(uint64_t);
+    return reinterpret_cast<volatile const uint32_t*>(slot)[vectorHalf ? 1 : 0];
 }
 } // namespace
 
-// Cover the compatible-mode (IsCompatibleTo3510() == true) AIC notification paths
-// of NotifyEventCompatibleMode4Impl / Mode2Impl, whose opposite block id was
-// widened to uint16_t for Ascend960DT. All COMPATIBLE_* offsets collapse to the
-// workspace base in host UT (compile-only placeholders), so:
-//   - the coreid map byte of block B lives at ws + B * sizeof(CompatibleCoreIdInfo)
-//     (cube id first, vector id second);
-//   - the mode4 counter slot of flag F lives at ws + (F % 16) * sizeof(uint64_t),
-//     the mode2 slot at ws + F * sizeof(uint64_t), with the vector counter in the
-//     upper half (+4).
-// Counter slots of small flags overlap the seeded coreid map bytes, so counter
-// assertions are relative to the value observed right before the notification.
 class TestNotifyEventCompatible : public testing::Test {
 protected:
-    static constexpr uint32_t kWsSize = 64 * 1024;
     uint8_t* ws = nullptr;
     int32_t oldCoreType = 0;
 
@@ -80,13 +68,10 @@ protected:
         g_setIntraBlockCnt = 0;
         g_lastIntraFlagId = 0;
         g_lastLdDevOffset = -1;
-        ws = new uint8_t[kWsSize];
-        (void)memset_s(ws, kWsSize, 0, kWsSize);
-        // seed the coreid map: even/odd cube and vector ids are distinguishable
-        for (uint32_t block = 0; block < 8; block++) {
-            ws[2 * block] = static_cast<uint8_t>(0x10 + block);     // cube id
-            ws[2 * block + 1] = static_cast<uint8_t>(0x20 + block); // vector id
-        }
+        ws = new uint8_t[COMPATIBLE_WORKSPACE_SIZE]{};
+        auto* coreMap = reinterpret_cast<CompatibleCoreIdInfo*>(ws + COMPATIBLE_COREID_MAP_REGION_OFFSET);
+        coreMap[0] = {0x10, 0x20};
+        coreMap[1] = {0x11, 0x21};
         g_wsBuf = reinterpret_cast<__gm__ uint8_t*>(ws);
         g_sysCV11CompatCV12WorkSpace = g_wsBuf;
     }
@@ -113,70 +98,59 @@ protected:
 
 TEST_F(TestNotifyEventCompatible, Mode4AicLowFlagEvenBlockUsesHardPath)
 {
-    const uint32_t counterBefore = CounterWord(ws, 1 * sizeof(uint64_t) + sizeof(uint32_t));
     InstallStubs(0);
     CrossCoreSetFlag<4, NOTIFY_PIPE>(1);
 
-    // (flagId <= 15 && even block) notifies the paired vec core via the hard path,
-    // no coreid map lookup and no counter bump
     EXPECT_EQ(g_setIntraBlockCnt, 1);
     EXPECT_EQ(g_lastIntraFlagId, 1U);
     EXPECT_EQ(g_lastLdDevOffset, -1);
-    EXPECT_EQ(CounterWord(ws, 1 * sizeof(uint64_t) + sizeof(uint32_t)), counterBefore);
+    EXPECT_EQ(CounterWord(ws, COMPATIBLE_SYNC_MODE4_COUNTER_REGION_OFFSET, 0x21, 1, true), 0U);
     GlobalMockObject::verify();
 }
 
 TEST_F(TestNotifyEventCompatible, Mode4AicHighFlagEvenBlockBumpsOppositeVectorCounter)
 {
-    const uint32_t counterBefore = CounterWord(ws, sizeof(uint32_t));
     InstallStubs(0);
     CrossCoreSetFlag<4, NOTIFY_PIPE>(16);
 
-    // (flagId > 15 && even block) takes the soft path: opposite block is 1, its
-    // vector id byte sits at ws + 3, counter lives at (16 % 16) * 8 + 4
     EXPECT_EQ(g_setIntraBlockCnt, 0);
     EXPECT_EQ(g_lastLdDevOffset, 3);
-    EXPECT_EQ(CounterWord(ws, sizeof(uint32_t)), counterBefore + 1U);
+    EXPECT_EQ(CounterWord(ws, COMPATIBLE_SYNC_MODE4_COUNTER_REGION_OFFSET, 0x21, 0, true), 1U);
     GlobalMockObject::verify();
 }
 
 TEST_F(TestNotifyEventCompatible, Mode4AicLowFlagOddBlockBumpsOppositeVectorCounter)
 {
-    const uint32_t counterBefore = CounterWord(ws, 2 * sizeof(uint64_t) + sizeof(uint32_t));
     InstallStubs(1);
     CrossCoreSetFlag<4, NOTIFY_PIPE>(2);
 
-    // (flagId <= 15 && odd block) also takes the soft path: opposite block is 0,
-    // its vector id byte sits at ws + 1
     EXPECT_EQ(g_setIntraBlockCnt, 0);
     EXPECT_EQ(g_lastLdDevOffset, 1);
-    EXPECT_EQ(CounterWord(ws, 2 * sizeof(uint64_t) + sizeof(uint32_t)), counterBefore + 1U);
+    EXPECT_EQ(CounterWord(ws, COMPATIBLE_SYNC_MODE4_COUNTER_REGION_OFFSET, 0x20, 2, true), 1U);
     GlobalMockObject::verify();
 }
 
 TEST_F(TestNotifyEventCompatible, Mode2AicBumpsOwnAndOppositeVectorCounters)
 {
-    const uint32_t cubeBefore = CounterWord(ws, 7 * sizeof(uint64_t));
-    const uint32_t vecBefore = CounterWord(ws, 7 * sizeof(uint64_t) + sizeof(uint32_t));
     InstallStubs(0);
     CrossCoreSetFlag<2, NOTIFY_PIPE>(7);
 
-    // slot size is 0 in host UT, so own and opposite counters share one address
-    // and the vector half of the flag word is bumped twice
     EXPECT_EQ(g_lastLdDevOffset, 3);
-    EXPECT_EQ(CounterWord(ws, 7 * sizeof(uint64_t)), cubeBefore);
-    EXPECT_EQ(CounterWord(ws, 7 * sizeof(uint64_t) + sizeof(uint32_t)), vecBefore + 2U);
+    EXPECT_EQ(CounterWord(ws, COMPATIBLE_SYNC_COUNTER_REGION_OFFSET, StubGetOnlyCoreid(), 7, true), 1U);
+    EXPECT_EQ(CounterWord(ws, COMPATIBLE_SYNC_COUNTER_REGION_OFFSET, 0x21, 7, true), 1U);
+    EXPECT_EQ(CounterWord(ws, COMPATIBLE_SYNC_COUNTER_REGION_OFFSET, 0x21, 7, false), 0U);
+    EXPECT_EQ(CounterWord(ws, COMPATIBLE_SYNC_COUNTER_REGION_OFFSET, StubGetOnlyCoreid(), 7, false), 0U);
     GlobalMockObject::verify();
 }
 
 TEST_F(TestNotifyEventCompatible, Mode2AicOddBlockReadsOppositeVectorIdByte)
 {
-    const uint32_t vecBefore = CounterWord(ws, 7 * sizeof(uint64_t) + sizeof(uint32_t));
     InstallStubs(1);
     CrossCoreSetFlag<2, NOTIFY_PIPE>(7);
 
     EXPECT_EQ(g_lastLdDevOffset, 1);
-    EXPECT_EQ(CounterWord(ws, 7 * sizeof(uint64_t) + sizeof(uint32_t)), vecBefore + 2U);
+    EXPECT_EQ(CounterWord(ws, COMPATIBLE_SYNC_COUNTER_REGION_OFFSET, StubGetOnlyCoreid(), 7, true), 1U);
+    EXPECT_EQ(CounterWord(ws, COMPATIBLE_SYNC_COUNTER_REGION_OFFSET, 0x20, 7, true), 1U);
     GlobalMockObject::verify();
 }
 } // namespace AscendC

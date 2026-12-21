@@ -182,7 +182,6 @@ __attribute__((noinline)) inline vector_bool plt_b8(uint32_t& remain, Literal mo
     }
     return active >= 16 ? 0xffff : (1U << active) - 1;
 }
-__attribute__((noinline)) inline vector_bool pset_b32(Literal pattern) { return pset_b16(pattern); }
 __attribute__((noinline)) inline vector_bool pset_b8(Literal pattern) { return pset_b16(pattern); }
 ASC_LLT_TRACE(void, chistv2, vector_u16&, vector_u8, vector_bool, uint32_t)
 ASC_LLT_TRACE(void, copy_cbuf_to_bt, uint64_t, bfloat16_t*, uint16_t, uint16_t, uint16_t, uint16_t, uint16_t)

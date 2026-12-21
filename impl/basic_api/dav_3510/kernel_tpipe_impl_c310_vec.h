@@ -107,7 +107,7 @@ __aicore__ inline TQueBind<src, dst, depth, mask>::TQueBind()
         auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
         AscendCBufAbsAddr(
             static_cast<uint8_t>(bufferType), static_cast<uint64_t>(reinterpret_cast<uintptr_t>(ptr)),
-            bufferInitLen.at(Hardware::UB));
+            bufferInitLen.at(bufferType));
         ASCENDC_ASSERT((config.bufferLen * config.bufferNumber <= bufferInitLen.at(bufferType)), {
             KERNEL_LOG(
                 KERNEL_ERROR, "buffer size is %d, exceeds the limit %d", config.bufferLen * config.bufferNumber,

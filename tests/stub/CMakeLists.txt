@@ -81,6 +81,12 @@ function(add_intrinsic_llt target arch core)
         $<$<AND:$<EQUAL:${arch},2201>,$<STREQUAL:${core},__DAV_CUBE__>>:__DAV_C220_CUBE__>
         ${core} ASC_DEVKIT_VERSION_NUM=90300000
         ASCENDC_CPU_DEBUG=1 UT_TEST __CCE_KT_TEST__=1 __disable_kernel_type_autoinfer__= __callee__=)
+    if(arch EQUAL 9201)
+        target_compile_options(${target} PRIVATE "-idirafter${CMAKE_CURRENT_SOURCE_DIR}/simt")
+    endif()
+    if(arch EQUAL 9201 AND target MATCHES "^ascendc_ut_c_api_")
+        target_compile_definitions(${target} PRIVATE __simd_vf__=)
+    endif()
     target_compile_options(${target} PRIVATE -fno-access-control)
     target_link_libraries(${target} PRIVATE mockcpp_static)
 endfunction()

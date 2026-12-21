@@ -306,10 +306,17 @@ public:
     };
 #endif
 
-#if defined(__NPU_ARCH__) && \
-    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
     const std::map<Hardware, uint32_t> bufferInitLen = {
         {Hardware::GM, 1024 * 1024}, {Hardware::UB, 1024 * 256},    {Hardware::L1, 1024 * 512},
+        {Hardware::L0A, 1024 * 64},  {Hardware::L0B, 1024 * 64},    {Hardware::L0C, 1024 * 256},
+        {Hardware::BIAS, 1024 * 4},  {Hardware::FIXBUF, 1024 * 16},
+    };
+    uint8_t* cpuL0AMx = nullptr;
+    uint8_t* cpuL0BMx = nullptr;
+#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+    const std::map<Hardware, uint32_t> bufferInitLen = {
+        {Hardware::GM, 1024 * 1024}, {Hardware::UB, 1024 * 384},    {Hardware::L1, 1024 * 512},
         {Hardware::L0A, 1024 * 64},  {Hardware::L0B, 1024 * 64},    {Hardware::L0C, 1024 * 256},
         {Hardware::BIAS, 1024 * 4},  {Hardware::FIXBUF, 1024 * 16},
     };
@@ -466,8 +473,13 @@ public:
             *(ptr + kfcSSbufSize + l1MsgSize) = 0;
             *(ptr + kfcSSbufSize + l1MsgSize + tilingSize) = 0;
         }
+#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+        cpuL0AMx = new uint8_t[8 * 1024]; // 8k
+        cpuL0BMx = new uint8_t[8 * 1024]; // 8k
+#else
         cpuL0AMx = new uint8_t[4 * 1024]; // 4k
         cpuL0BMx = new uint8_t[4 * 1024]; // 4k
+#endif
 #elif defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113))
         cpuUB = new uint8_t[bufferInitLen.at(Hardware::UB)];
         cpuL1 = new uint8_t[bufferInitLen.at(Hardware::L1)];

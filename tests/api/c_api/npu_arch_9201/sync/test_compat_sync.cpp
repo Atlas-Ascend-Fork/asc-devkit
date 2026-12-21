@@ -12,7 +12,7 @@
 #include <gtest/gtest.h>
 #include <mockcpp/mockcpp.hpp>
 
-#include "stub_fun.h"
+#include "c_api/stub/copy_ubuf_to_gm_align_v2.h"
 
 namespace {
 int mixVectorCount = 1;

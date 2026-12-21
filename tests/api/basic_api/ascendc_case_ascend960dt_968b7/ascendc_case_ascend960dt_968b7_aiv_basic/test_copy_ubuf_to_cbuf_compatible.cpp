@@ -10,9 +10,8 @@
 #include <gtest/gtest.h>
 #include "mockcpp/mockcpp.hpp"
 #include "kernel_operator.h"
-#include "securec.h"
-#include <utility>
-#include <vector>
+#include <cstddef>
+#include <cstring>
 
 using namespace std;
 
@@ -33,8 +32,10 @@ int32_t g_ub2gmCnt = 0;
 uint8_t* g_lastUb2GmDst = nullptr;
 uint16_t g_lastUb2L1BlockCount = 0;
 uint16_t g_lastUb2L1BlockLen = 0;
-std::vector<std::pair<uint32_t, int64_t>> g_stU32; // (value, dst - ws)
-std::vector<std::pair<uint64_t, int64_t>> g_stU64; // (value, dst - ws)
+constexpr uint8_t kOppositeCoreId = 17;
+constexpr uint64_t kTailOffset = COMPATIBLE_METADATA_HEADTAIL_REGION_OFFSET +
+                                 kOppositeCoreId * COMPATIBLE_METADATA_HEADTAIL_SLOT_SIZE +
+                                 offsetof(CompatibleMetaDataHeadTailInfo, tail);
 
 __gm__ uint8_t* g_wsBuf = nullptr;
 
@@ -56,7 +57,7 @@ uint64_t StubLdDevU8(__gm__ uint8_t* src, int16_t offset)
 {
     (void)offset;
     g_lastLdU8Offset = src - g_wsBuf;
-    return *src;
+    return kOppositeCoreId;
 }
 
 uint64_t StubLdDevU32(__gm__ uint32_t* src, int16_t offset)
@@ -99,53 +100,18 @@ void StubCopyUbufToGmAlignV2(
     g_lastUb2GmDst = reinterpret_cast<uint8_t*>(dst);
 }
 
-void StubStDevU32(uint32_t value, __gm__ uint32_t* dst, int16_t offset)
+template <typename T>
+void StubStDev(T value, __gm__ T* dst, int16_t offset)
 {
-    (void)offset;
-    g_stU32.emplace_back(value, reinterpret_cast<uint8_t*>(dst) - reinterpret_cast<uint8_t*>(g_wsBuf));
-}
-
-void StubStDevU64(uint64_t value, __gm__ uint64_t* dst, int16_t offset)
-{
-    (void)offset;
-    g_stU64.emplace_back(value, reinterpret_cast<uint8_t*>(dst) - reinterpret_cast<uint8_t*>(g_wsBuf));
+    std::memcpy(reinterpret_cast<uint8_t*>(dst) + offset, &value, sizeof(T));
 }
 
 void StubNoop3(pipe_t, pipe_t, event_t) {}
 
-bool HasStU32(uint32_t value, int64_t offset)
-{
-    for (const auto& item : g_stU32) {
-        if (item.first == value && item.second == offset) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool HasStU64(uint64_t value, int64_t offset)
-{
-    for (const auto& item : g_stU64) {
-        if (item.first == value && item.second == offset) {
-            return true;
-        }
-    }
-    return false;
-}
 } // namespace
 
-// Cover the compatible-mode (IsCompatibleTo3510() == true) AIV path of
-// CopyUbufToCbufCompatibleImpl, where the ctrl register is saved/restored around the
-// copy (get_ctrl / set_atomic_none / set_ctrl) and blockIdx was widened to uint16_t for
-// Ascend960DT. All COMPATIBLE_* offsets collapse to the workspace base in host UT
-// (compile-only placeholders), so:
-//   - the coreid map byte of block B lives at ws + B * sizeof(CompatibleCoreIdInfo);
-//   - the metadata message slots and the head/tail slots all alias the workspace base,
-//     with the tail slot at ws + 4 (second uint32_t) and the message fields laid out
-//     per CompatibleMetaDataMessage at ws + 0/8/16/20/24/28/32/36/40.
 class TestCopyUbufToCbufCompatible : public testing::Test {
 protected:
-    static constexpr uint32_t kWsSize = 64 * 1024;
     uint8_t* ws = nullptr;
     int32_t oldCoreType = 0;
 
@@ -165,15 +131,7 @@ protected:
         g_lastUb2GmDst = nullptr;
         g_lastUb2L1BlockCount = 0;
         g_lastUb2L1BlockLen = 0;
-        g_stU32.clear();
-        g_stU64.clear();
-        ws = new uint8_t[kWsSize];
-        (void)memset_s(ws, kWsSize, 0, kWsSize);
-        // seed the coreid map: cube id first, vector id second per block
-        for (uint32_t block = 0; block < 8; block++) {
-            ws[2 * block] = static_cast<uint8_t>(0x10 + block);     // cube id
-            ws[2 * block + 1] = static_cast<uint8_t>(0x20 + block); // vector id
-        }
+        ws = new uint8_t[COMPATIBLE_WORKSPACE_SIZE]{};
         g_wsBuf = reinterpret_cast<__gm__ uint8_t*>(ws);
         g_sysCV11CompatCV12WorkSpace = g_wsBuf;
     }
@@ -184,6 +142,12 @@ protected:
         g_wsBuf = nullptr;
         g_coreType = oldCoreType;
         delete[] ws;
+    }
+
+    CompatibleMetaDataMessage& Metadata(uint32_t tail)
+    {
+        auto* queue = reinterpret_cast<CompatibleMetaDataMessage*>(ws + COMPATIBLE_METADATA_QUEUE_REGION_OFFSET);
+        return queue[kOppositeCoreId * COMPATIBLE_METADATA_QUEUE_DEPTH + tail];
     }
 
     void InstallStubs(int64_t blockIdx, uint32_t tail)
@@ -207,8 +171,9 @@ protected:
                                           uint8_t, uint8_t, uint64_t, uint32_t, bool))
             .stubs()
             .will(invoke(StubCopyUbufToGmAlignV2));
-        MOCKER_CPP(st_dev, void(uint32_t, __gm__ uint32_t*, int16_t)).stubs().will(invoke(StubStDevU32));
-        MOCKER_CPP(st_dev, void(uint64_t, __gm__ uint64_t*, int16_t)).stubs().will(invoke(StubStDevU64));
+        MOCKER_CPP(st_dev, void(uint16_t, __gm__ uint16_t*, int16_t)).stubs().will(invoke(StubStDev<uint16_t>));
+        MOCKER_CPP(st_dev, void(uint32_t, __gm__ uint32_t*, int16_t)).stubs().will(invoke(StubStDev<uint32_t>));
+        MOCKER_CPP(st_dev, void(uint64_t, __gm__ uint64_t*, int16_t)).stubs().will(invoke(StubStDev<uint64_t>));
         MOCKER_CPP(set_flag, void(pipe_t, pipe_t, event_t)).stubs().will(invoke(StubNoop3));
         MOCKER_CPP(wait_flag, void(pipe_t, pipe_t, event_t)).stubs().will(invoke(StubNoop3));
         MOCKER_CPP(IsCompatibleTo3510).stubs().will(returnValue(true));
@@ -218,6 +183,7 @@ protected:
 TEST_F(TestCopyUbufToCbufCompatible, AivCompatibleRollsBackCtrlAndWritesMetadata)
 {
     InstallStubs(0, 3);
+    Metadata(3).srcBlockId = UINT32_MAX;
     uint16_t ubBuf[64] = {0};
     CopyUbufToCbuf<uint16_t>(
         reinterpret_cast<__cbuf__ uint16_t*>(kFakeCbufDst), reinterpret_cast<__ubuf__ uint16_t*>(ubBuf), 2, 8, 1, 1);
@@ -227,29 +193,28 @@ TEST_F(TestCopyUbufToCbufCompatible, AivCompatibleRollsBackCtrlAndWritesMetadata
     EXPECT_EQ(g_setCtrlCnt, 1);
     EXPECT_EQ(g_lastSetCtrl, static_cast<uint64_t>(kCtrlValue));
 
-    // opposite block 1's cube id byte lives at ws + 2; its tail slot at ws + 4
-    EXPECT_EQ(g_lastLdU8Offset, 2);
-    EXPECT_EQ(g_lastLdU32Offset, 4);
+    EXPECT_EQ(g_lastLdU8Offset, COMPATIBLE_COREID_MAP_REGION_OFFSET + sizeof(CompatibleCoreIdInfo));
+    EXPECT_EQ(g_lastLdU32Offset, kTailOffset);
 
     // both the direct L1 copy and the GM payload mirror of the ubuf data are issued
     EXPECT_EQ(g_ub2l1Cnt, 1);
     EXPECT_EQ(g_lastUb2L1BlockCount, 2U);
     EXPECT_EQ(g_lastUb2L1BlockLen, 8U);
     EXPECT_EQ(g_ub2gmCnt, 1);
-    EXPECT_EQ(reinterpret_cast<uint64_t>(g_lastUb2GmDst), reinterpret_cast<uint64_t>(ws) + kFakeCbufDst);
+    auto* payload = ws + COMPATIBLE_L1_REGION_OFFSET + kOppositeCoreId * COMPATIBLE_L1_SLOT_SIZE + kFakeCbufDst;
+    EXPECT_EQ(g_lastUb2GmDst, payload);
 
-    // metadata message fields (all slots alias the workspace base)
-    EXPECT_TRUE((HasStU64(reinterpret_cast<uint64_t>(ws) + kFakeCbufDst, 0))); // srcGmAddr = payloadSlot
-    EXPECT_TRUE((HasStU64(kFakeCbufDst, 8)));                                  // dstL1Addr
-    EXPECT_TRUE((HasStU32(0, 16)));                                            // srcBlockId = blockIdx
-    EXPECT_TRUE((HasStU32(1, 20)));                                            // dstBlockId = opposite
-    EXPECT_TRUE((HasStU32(2, 24)));                                            // blockCount
-    EXPECT_TRUE((HasStU32(8, 28)));                                            // blockLen
-    EXPECT_TRUE((HasStU32(1, 32)));                                            // srcGap
-    EXPECT_TRUE((HasStU32(1, 36)));                                            // dstGap
-    EXPECT_TRUE((HasStU32(1, 40)));                                            // flag
-    // tail is advanced modulo the queue depth
-    EXPECT_TRUE((HasStU32((3 + 1) % 64, 4)));
+    const auto& message = Metadata(3);
+    EXPECT_EQ(message.srcGmAddr, reinterpret_cast<uint64_t>(payload));
+    EXPECT_EQ(message.dstL1Addr, kFakeCbufDst);
+    EXPECT_EQ(message.srcBlockId, 0U);
+    EXPECT_EQ(message.dstBlockId, 1U);
+    EXPECT_EQ(message.blockCount, 2U);
+    EXPECT_EQ(message.blockLen, 8U);
+    EXPECT_EQ(message.srcGap, 1U);
+    EXPECT_EQ(message.dstGap, 1U);
+    EXPECT_EQ(message.flag, 1U);
+    EXPECT_EQ(*reinterpret_cast<uint32_t*>(ws + kTailOffset), (3 + 1) % COMPATIBLE_METADATA_QUEUE_DEPTH);
     GlobalMockObject::verify();
 }
 
@@ -262,10 +227,9 @@ TEST_F(TestCopyUbufToCbufCompatible, AivCompatibleKeepsWideBlockIdx)
     CopyUbufToCbuf<uint16_t>(
         reinterpret_cast<__cbuf__ uint16_t*>(kFakeCbufDst), reinterpret_cast<__ubuf__ uint16_t*>(ubBuf), 1, 4, 0, 0);
 
-    EXPECT_TRUE((HasStU32(300, 16))); // srcBlockId keeps the full uint16_t range
-    EXPECT_TRUE((HasStU32(301, 20)));
-    // coreid map byte of the opposite block is read at ws + 45 * sizeof(CompatibleCoreIdInfo)
-    EXPECT_EQ(g_lastLdU8Offset, 602);
+    EXPECT_EQ(Metadata(0).srcBlockId, 300U);
+    EXPECT_EQ(Metadata(0).dstBlockId, 301U);
+    EXPECT_EQ(g_lastLdU8Offset, COMPATIBLE_COREID_MAP_REGION_OFFSET + 301 * sizeof(CompatibleCoreIdInfo));
     EXPECT_EQ(g_setCtrlCnt, 1);
     GlobalMockObject::verify();
 }
@@ -276,6 +240,9 @@ TEST_F(TestCopyUbufToCbufCompatible, AivNotCompatibleCallsCopyDirectly)
     MOCKER_CPP(copy_ubuf_to_cbuf, void(__cbuf__ void*, __ubuf__ void*, uint8_t, uint16_t, uint16_t, uint16_t, uint16_t))
         .stubs()
         .will(invoke(StubCopyUbufToCbuf));
+    MOCKER_CPP(st_dev, void(uint16_t, __gm__ uint16_t*, int16_t)).times(0);
+    MOCKER_CPP(st_dev, void(uint32_t, __gm__ uint32_t*, int16_t)).times(0);
+    MOCKER_CPP(st_dev, void(uint64_t, __gm__ uint64_t*, int16_t)).times(0);
     MOCKER_CPP(get_ctrl, int64_t(void)).times(0);
     MOCKER_CPP(set_ctrl, void(uint64_t)).times(0);
     MOCKER_CPP(set_atomic_none).times(0);
@@ -289,8 +256,6 @@ TEST_F(TestCopyUbufToCbufCompatible, AivNotCompatibleCallsCopyDirectly)
     EXPECT_EQ(g_setCtrlCnt, 0);
     EXPECT_EQ(g_atomicNoneCnt, 0);
     EXPECT_EQ(g_ub2gmCnt, 0);
-    EXPECT_TRUE(g_stU32.empty());
-    EXPECT_TRUE(g_stU64.empty());
     GlobalMockObject::verify();
 }
 } // namespace AscendC

@@ -223,10 +223,21 @@ const uint32_t TMP_UB_OFFSET = 118 * 1024;
 const uint32_t TOTAL_L1_SIZE = 512 * 1024;
 const uint32_t TOTAL_L0C_SIZE = 32 * 1024;
 const uint32_t ONE_BLOCK_SIZE = 32;
-#elif ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201))
+#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
 const int32_t TOTAL_VEC_LOCAL_SIZE = 248 * 1024;
 const uint32_t TOTAL_UB_SIZE = 248 * 1024;
 const uint32_t TMP_UB_OFFSET = 248 * 1024;
+const uint32_t TOTAL_L1_SIZE = 512 * 1024;
+const uint32_t SINGLE_MSG_SIZE = 64;
+const uint32_t CACHE_LINE_SIZE = 64;
+const uint32_t TOTAL_L0C_SIZE = 256 * 1024;
+const uint32_t VECTOR_REG_WIDTH = 256;
+const uint32_t VECTOR_REG_WIDTH_2XVL = 512;
+const uint32_t ONE_BLOCK_SIZE = 32;
+#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+const int32_t TOTAL_VEC_LOCAL_SIZE = 376 * 1024;
+const uint32_t TOTAL_UB_SIZE = 376 * 1024;
+const uint32_t TMP_UB_OFFSET = 376 * 1024;
 const uint32_t TOTAL_L1_SIZE = 512 * 1024;
 const uint32_t SINGLE_MSG_SIZE = 64;
 const uint32_t CACHE_LINE_SIZE = 64;
@@ -329,7 +340,7 @@ const uint16_t ONE_PARAM_SIZE = 8;
 const int32_t BLOCK_COUT = 16;
 const uint16_t TWO_BLK_SIZE = 64;
 #endif
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 5102))
 const uint16_t AIV_CORE_NUM = 72;
 #else
 const uint16_t AIV_CORE_NUM = 50;
@@ -657,6 +668,13 @@ struct GetPadValueType<fp4x2_e2m1_t> {
 };
 #endif
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+template <>
+struct GetPadValueType<hifloat4x2_t> {
+    using Type = uint8_t;
+};
+#endif
+
 template <bool condition, class T1, class T2>
 struct Conditional {
     using type = T1;
@@ -809,7 +827,7 @@ __aicore__ constexpr bool IsHalfByteDataType()
 {
 #if defined(__NPU_ARCH__) && \
     (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
-    return SupportType<T, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t>();
+    return SupportType<T, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t, hifloat4x2_t>();
 #else
     return IsSameType<T, int4b_t>::value;
 #endif
@@ -871,6 +889,10 @@ struct SizeOfBits<fp4x2_e2m1_t> {
 };
 template <>
 struct SizeOfBits<fp4x2_e1m2_t> {
+    static constexpr uint32_t value = INT4_BIT_NUM;
+};
+template <>
+struct SizeOfBits<hifloat4x2_t> {
     static constexpr uint32_t value = INT4_BIT_NUM;
 };
 #endif
