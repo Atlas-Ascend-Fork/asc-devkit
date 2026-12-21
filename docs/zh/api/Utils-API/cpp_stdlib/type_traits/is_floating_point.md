@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename T>
 struct is_floating_point;
 ```
@@ -50,12 +50,12 @@ struct is_floating_point;
 
 is\_floating\_point的静态常量成员value用于获取返回的布尔值，is\_floating\_point<Tp\>::value取值如下：
 
--   true：Tp是浮点类型。
--   false：Tp不是浮点类型。
+- true：Tp是浮点类型。
+- false：Tp不是浮点类型。
 
 ## 调用示例
 
-```
+```cpp
 // 自定义测试类型
 struct MyStruct{};
 
@@ -82,7 +82,7 @@ AscendC::printf("AscendC::Std::is_floating_point::value:%d\n", AscendC::Std::is_
 AscendC::printf("AscendC::Std::is_floating_point::value:%d\n", AscendC::Std::is_floating_point<void>::value);
 ```
 
-```
+```text
 // 执行结果：
 AscendC::Std::is_floating_point::value:1
 AscendC::Std::is_floating_point::value:1

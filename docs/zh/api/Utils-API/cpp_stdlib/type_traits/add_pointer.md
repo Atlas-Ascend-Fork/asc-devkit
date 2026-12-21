@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename Tp>
 struct add_pointer;
 ```
@@ -52,7 +52,7 @@ add\_pointer是一个结构体，其提供一个嵌套类型type，表示添加�
 
 ## 调用示例
 
-```
+```cpp
 // Test basic type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_pointer<int>::type, int*>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_pointer<float>::type, float*>));

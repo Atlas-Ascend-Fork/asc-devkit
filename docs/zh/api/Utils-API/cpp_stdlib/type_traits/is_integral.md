@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename T>
 struct is_integral;
 ```
@@ -50,12 +50,12 @@ struct is_integral;
 
 is\_integral的静态常量成员value用于获取返回的布尔值，is\_integral<T\>::value取值如下：
 
--   true：Tp是整数类型。
--   false：Tp不是整数类型。
+- true：Tp是整数类型。
+- false：Tp不是整数类型。
 
 ## 调用示例
 
-```
+```cpp
 // 自定义测试类型
 struct MyStruct{};
 using FuncType = int(int);
@@ -82,7 +82,7 @@ AscendC::printf("AscendC::Std::is_integral::value:%d\n", AscendC::Std::is_integr
 AscendC::printf("AscendC::Std::is_integral::value:%d\n", AscendC::Std::is_integral<void>::value);
 ```
 
-```
+```text
 // 执行结果：
 AscendC::Std::is_integral::value:1
 AscendC::Std::is_integral::value:1

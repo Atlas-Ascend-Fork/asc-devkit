@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename T, typename U>
 __host__ __aicore__ inline constexpr auto max(const T& src0, const U& src1)
 ```
@@ -60,7 +60,7 @@ __host__ __aicore__ inline constexpr auto max(const T& src0, const U& src1)
 
 ## 调用示例
 
-```
+```cpp
 int64_t src0 = 1;
 int64_t src1 = 2;
 

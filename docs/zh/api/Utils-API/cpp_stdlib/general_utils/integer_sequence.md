@@ -31,12 +31,12 @@ make\_index\_sequence是Ascend C提供的一个模板，通常使用make\_index\
 
 ## 函数原型
 
-```
+```cpp
 template<size_t... Idx>
 using index_sequence = IntegerSequence<size_t, Idx...>;
 ```
 
-```
+```cpp
 template<size_t N>
 using make_index_sequence = MakeIntegerSequence<size_t, N>;
 ```
@@ -52,8 +52,8 @@ using make_index_sequence = MakeIntegerSequence<size_t, N>;
 
 ## 约束说明
 
--   N的范围为\[0, 64\]。
--   index\_sequence作为序列，长度最大为64。
+- N的范围为\[0, 64\]。
+- index\_sequence作为序列，长度最大为64。
 
 ## 返回值说明
 
@@ -63,7 +63,7 @@ using make_index_sequence = MakeIntegerSequence<size_t, N>;
 
 生成并打印一个长度为5的整数序列。
 
-```
+```cpp
 template<size_t... Is>
 __aicore__  inline void PrintIndexSequence(AscendC::Std::index_sequence<Is...>) {
    ((AscendC::printf(" Is:%lu", Is)), ...);

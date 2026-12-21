@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename Tp>
 struct remove_const;
 ```
@@ -52,7 +52,7 @@ remove\_const是一个结构体，其提供一个嵌套类型type，表示移除
 
 ## 调用示例
 
-```
+```cpp
 // Test non-const type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_const<int>::type, int>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_const<double>::type, double>));

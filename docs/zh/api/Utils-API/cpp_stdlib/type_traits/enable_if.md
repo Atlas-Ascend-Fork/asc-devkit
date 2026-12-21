@@ -31,7 +31,7 @@ enable\_if是一个模板结构体，有两个模板参数：模板参数Bp是�
 
 ## 函数原型
 
-```
+```cpp
 template <bool Bp, typename Tp>
 struct enable_if;
 ```
@@ -53,12 +53,12 @@ struct enable_if;
 
 enable\_if的静态常量成员type用于获取返回值，enable\_if<Bp,  Tp\>::type取值如下：
 
--   Bp为true时：enable_if包含嵌套类型成员type，其类型为Tp(void)。
--   Bp为false时：enable_if不包含type成员，直接访问将导致编译期替换失败。
+- Bp为true时：enable_if包含嵌套类型成员type，其类型为Tp(void)。
+- Bp为false时：enable_if不包含type成员，直接访问将导致编译期替换失败。
 
 ## 调用示例
 
-```
+```cpp
 template <typename T>
 class Calculator {
 public:
@@ -129,7 +129,7 @@ doubleResult = add((float)1.5, (float)2.5);
 AscendC::PRINTF("float result: %f\n", doubleResult);
 ```
 
-```
+```text
 // 执行结果：
 Integral type multiplicationResult of integral multiplication: 6
 Non-integral type multiplicationResult of non-integral multiplication: 8.750000

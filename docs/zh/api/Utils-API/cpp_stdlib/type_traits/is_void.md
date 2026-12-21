@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename Tp>
 struct is_void;
 ```
@@ -50,12 +50,12 @@ struct is_void;
 
 is\_void的静态常量成员value用于获取返回的布尔值，is\_void<Tp\>::value取值如下：
 
--   true：Tp是void类型。
--   false：Tp不是void类型。
+- true：Tp是void类型。
+- false：Tp不是void类型。
 
 ## 调用示例
 
-```
+```cpp
 // 自定义测试类型
 struct MyStruct{};
 
@@ -75,7 +75,7 @@ AscendC::printf("AscendC::Std::is_void::value:%d\n", AscendC::Std::is_void<volat
 AscendC::printf("AscendC::Std::is_void::value:%d\n", AscendC::Std::is_void<const volatile void>::value);
 ```
 
-```
+```text
 // 执行结果：
 AscendC::Std::is_void::value:0
 AscendC::Std::is_void::value:0

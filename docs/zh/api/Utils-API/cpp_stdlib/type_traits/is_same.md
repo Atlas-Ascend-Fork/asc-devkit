@@ -29,7 +29,7 @@ is\_same是定义在<type\_traits\>头文件里的一个类型特征工具，它
 
 ## 函数原型
 
-```
+```cpp
 template <typename Tp, typename Up>
 struct is_same;
 ```
@@ -51,12 +51,12 @@ struct is_same;
 
 is\_same的静态常量成员value用于获取返回的布尔值，is\_same<Tp, Up\>::value取值如下：
 
--   true：Tp和Up是完全相同的类型。
--   false：Tp和Up不是相同的类型。
+- true：Tp和Up是完全相同的类型。
+- false：Tp和Up不是相同的类型。
 
 ## 调用示例
 
-```
+```cpp
 // 定义两个不同的类
 class ClassA {};
 class ClassB {};
@@ -88,7 +88,7 @@ AscendC::PRINTF("Is TemplateClass<int> the same as TemplateClass<int>? %d\n", As
 AscendC::PRINTF("Is TemplateClass<int> the same as TemplateClass<double>? %d\n", AscendC::Std::is_same<TemplateClass<int>, TemplateClass<double>>::value);
 ```
 
-```
+```text
 // 执行结果：
 Is int the same as int? 1
 Is int the same as double? 0

@@ -1,5 +1,5 @@
 # 算法
 
--   **[max](max.md)**
+- **[max](max.md)**
 
--   **[min](min.md)**
+- **[min](min.md)**

@@ -29,7 +29,7 @@ make\_tuple是一个实用的函数模板，其作用在于便捷地创建tuple�
 
 ## 函数原型
 
-```
+```cpp
 template <typename ...Tps>
 __aicore__ inline constexpr tuple<unwrap_decay_t<Tps>...> make_tuple(Tps&& ...args)
 ```
@@ -55,10 +55,10 @@ __aicore__ inline constexpr tuple<unwrap_decay_t<Tps>...> make_tuple(Tps&& ...ar
 
 ## 约束说明
 
--   tuple实例化深度为64，即支持64个元素以内的基础数据类型的聚合。
--   make\_tuple中需要特别指定数据类型的元素，必须对该元素的数据类型增加强转，否则由编译器自行推断，可能与预期不符。
--   不支持数组等可变长度的数据类型。
--   不支持隐式转换构造函数。
+- tuple实例化深度为64，即支持64个元素以内的基础数据类型的聚合。
+- make\_tuple中需要特别指定数据类型的元素，必须对该元素的数据类型增加强转，否则由编译器自行推断，可能与预期不符。
+- 不支持数组等可变长度的数据类型。
+- 不支持隐式转换构造函数。
 
 ## 返回值说明
 
@@ -66,7 +66,7 @@ __aicore__ inline constexpr tuple<unwrap_decay_t<Tps>...> make_tuple(Tps&& ...ar
 
 ## 调用示例
 
-```
+```cpp
 AscendC::Std::tuple<uint32_t, float, bool> test = AscendC::Std::make_tuple(22, 3.3, true);
 ```
 

@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename Tp>
 struct is_pointer;
 ```
@@ -50,12 +50,12 @@ struct is_pointer;
 
 is\_pointer的静态常量成员value用于获取返回的布尔值，is\_pointer<Tp\>::value取值如下：
 
--   true：Tp是指针类型。
--   false：Tp不是指针类型。
+- true：Tp是指针类型。
+- false：Tp不是指针类型。
 
 ## 调用示例
 
-```
+```cpp
 // 自定义测试类型
 struct MyStruct{int val;};
 // 函数类型
@@ -84,7 +84,7 @@ AscendC::printf("AscendC::Std::is_pointer::value:%d\n", AscendC::Std::is_pointer
 AscendC::printf("AscendC::Std::is_pointer::value:%d\n", AscendC::Std::is_pointer<void>::value);
 ```
 
-```
+```text
 // 执行结果：
 AscendC::Std::is_pointer::value:1
 AscendC::Std::is_pointer::value:1

@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename Tp>
 struct is_array;
 ```
@@ -50,12 +50,12 @@ struct is_array;
 
 is\_array的静态常量成员value用于获取返回的布尔值，is\_array<Tp\>::value取值如下：
 
--   true：Tp是数组类型。
--   false：Tp不是数组类型。
+- true：Tp是数组类型。
+- false：Tp不是数组类型。
 
 ## 调用示例
 
-```
+```cpp
 // 自定义测试类型
 struct MyStruct{};
 using FuncType = int(int);
@@ -78,7 +78,7 @@ AscendC::printf("AscendC::Std::is_array::value:%d\n", AscendC::Std::is_array<Fun
 AscendC::printf("AscendC::Std::is_array::value:%d\n", AscendC::Std::is_array<void>::value);
 ```
 
-```
+```text
 // 执行结果：
 AscendC::Std::is_array::value:1
 AscendC::Std::is_array::value:1

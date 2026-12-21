@@ -1,7 +1,7 @@
 # 数学函数
 
--   **[abs](abs.md)**
+- **[abs](abs.md)**
 
--   **[ceil\_div](ceil_div.md)**
+- **[ceil\_div](ceil_div.md)**
 
--   **[sqrt](sqrt.md)**
+- **[sqrt](sqrt.md)**

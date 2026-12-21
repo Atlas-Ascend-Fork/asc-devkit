@@ -31,7 +31,7 @@ conditional有一个嵌套的type成员，它的值取决于Bp的值：如果Bp�
 
 ## 函数原型
 
-```
+```cpp
 template <bool Bp, typename If, typename Then>
 struct conditional;
 ```
@@ -54,12 +54,12 @@ struct conditional;
 
 conditional的静态常量成员type用于获取返回值，conditional<Bp, If, Then\>::type取值如下：
 
--   If：Bp为true。
--   Then：Bp为false。
+- If：Bp为true。
+- Then：Bp为false。
 
 ## 调用示例
 
-```
+```cpp
 // 定义两个不同的类型
 struct TypeA {
     __aicore__ inline static void print() {
@@ -102,7 +102,7 @@ selectOtherType<true>();
 selectOtherType<false>();
 ```
 
-```
+```text
 // 执行结果：
 This is TypeA..
 This is TypeB..

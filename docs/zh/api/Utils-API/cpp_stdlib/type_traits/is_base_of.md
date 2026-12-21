@@ -29,7 +29,7 @@ is\_base\_of是定义于<type\_traits\>头文件的一个类型特征工具，�
 
 ## 函数原型
 
-```
+```cpp
 template <typename Base, typename Derived>
 struct is_base_of;
 ```
@@ -51,12 +51,12 @@ struct is_base_of;
 
 is\_base\_of的静态常量成员value用于获取返回的布尔值，is\_base\_of<Base, Derived\>::value取值如下：
 
--   true：Base类型是Derived类型的基类（包括Base类型和Derived类型为同一类型的情况）。
--   false：Base类型不是Derived类型的基类。
+- true：Base类型是Derived类型的基类（包括Base类型和Derived类型为同一类型的情况）。
+- false：Base类型不是Derived类型的基类。
 
 ## 调用示例
 
-```
+```cpp
 class Base {};
 class Derived : public Base {};
 class Unrelated {};
@@ -100,7 +100,7 @@ AscendC::PRINTF("Is Base a base of VirtualDerived? %d\n" , AscendC::Std::is_base
 AscendC::PRINTF("Is Base a base of MultiDerived? %d\n" , AscendC::Std::is_base_of<Base, MultiDerived>::value);
 ```
 
-```
+```text
 // 执行结果：
 Is Base a base of Derived? 1
 Is Derived a base of Base? 0

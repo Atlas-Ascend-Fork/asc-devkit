@@ -29,7 +29,7 @@
 
 ## 函数原型
 
-```
+```cpp
 template <typename Tp>
 struct is_reference;
 ```
@@ -50,12 +50,12 @@ struct is_reference;
 
 is\_reference的静态常量成员value用于获取返回的布尔值，is\_reference<Tp\>::value取值如下：
 
--   true：Tp是引用类型。
--   false：Tp不是引用类型。
+- true：Tp是引用类型。
+- false：Tp不是引用类型。
 
 ## 调用示例
 
-```
+```cpp
 // 自定义测试类型
 struct MyStruct{int val;};
 // 函数类型
@@ -83,7 +83,7 @@ AscendC::printf("AscendC::Std::is_reference::value:%d\n", AscendC::Std::is_refer
 AscendC::printf("AscendC::Std::is_reference::value:%d\n", AscendC::Std::is_reference<void>::value);
 ```
 
-```
+```text
 // 执行结果：
 AscendC::Std::is_reference::value:1
 AscendC::Std::is_reference::value:1

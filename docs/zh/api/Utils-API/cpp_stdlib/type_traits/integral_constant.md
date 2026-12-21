@@ -29,21 +29,21 @@ integral\_constant是一个带有模板参数的结构体，定义在<type\_trai
 
 integral\_constant的功能如下：
 
-1.  封装编译时常量，将一个int或bool类型的值封装为特定类型，以便该值可以在编译时被操作和传递。
-2.  类型标识，每个不同的integral\_constant实例都是唯一的类型，可用于模板特化或重载决议。
-3.  隐式转换时支持转换为其封装的值类型，便于在需要该值的上下文中直接使用。
-4.  函数调用运算符允许像调用函数一样调用实例，以获取其值。
+1. 封装编译时常量，将一个int或bool类型的值封装为特定类型，以便该值可以在编译时被操作和传递。
+2. 类型标识，每个不同的integral\_constant实例都是唯一的类型，可用于模板特化或重载决议。
+3. 隐式转换时支持转换为其封装的值类型，便于在需要该值的上下文中直接使用。
+4. 函数调用运算符允许像调用函数一样调用实例，以获取其值。
 
 integral\_constant提供了多个常用的特化版本，具体如下：
 
--   Std::true\_type：integral\_constant<bool, true\>的别名。
--   Std::false\_type：integral\_constant<bool, false\>的别名。
--   数值常量：如Std::integral\_constant<int, 42\>。
--   数值常量的简化写法，Std::Int，数值类型为size\_t：如Std::Int<42\>。
+- Std::true\_type：integral\_constant<bool, true\>的别名。
+- Std::false\_type：integral\_constant<bool, false\>的别名。
+- 数值常量：如Std::integral\_constant<int, 42\>。
+- 数值常量的简化写法，Std::Int，数值类型为size\_t：如Std::Int<42\>。
 
 ## 函数原型
 
-```
+```cpp
 template <typename Tp, Tp v>
 struct integral_constant
 {
@@ -69,8 +69,8 @@ using Int = integral_constant<size_t, v>;
 
 ## 约束说明
 
--   Int类型是integral\_constant数值结构的别名简写，数值类型必须是size\_t类型。
--   模板参数Tp不支持float等浮点数类型，因为模板参数需在编译期确定，而浮点数的精度问题可能导致编译期无法准确表示。
+- Int类型是integral\_constant数值结构的别名简写，数值类型必须是size\_t类型。
+- 模板参数Tp不支持float等浮点数类型，因为模板参数需在编译期确定，而浮点数的精度问题可能导致编译期无法准确表示。
 
 ## 返回值说明
 
@@ -78,9 +78,9 @@ using Int = integral_constant<size_t, v>;
 
 ## 调用示例
 
--   数值类型封装
+- 数值类型封装
 
-    ```
+    ```cpp
     // 以下示例为基于googletest的UT示例
     using IntTrue = AscendC::Std::integral_constant<int, 1>;
     using IntFalse = AscendC::Std::integral_constant<int, 0>;
@@ -95,9 +95,9 @@ using Int = integral_constant<size_t, v>;
     EXPECT_TRUE((AscendC::Std::is_same<typename IntTrue::type, IntTrue>::value));
     ```
 
--   特化类型——bool
+- 特化类型——bool
 
-    ```
+    ```cpp
     // 以下示例为基于googletest的UT示例
     using TrueType = AscendC::Std::true_type;
     using FalseType = AscendC::Std::false_type;
@@ -113,9 +113,9 @@ using Int = integral_constant<size_t, v>;
     EXPECT_TRUE((AscendC::Std::is_same<typename FalseType::type, FalseType>::value));
     ```
 
--   特化类型——Int
+- 特化类型——Int
 
-    ```
+    ```cpp
     // 以下示例为基于googletest的UT示例
     using Zero = AscendC::Std::Int<0>;
     using One = AscendC::Std::Int<1>;
@@ -134,9 +134,9 @@ using Int = integral_constant<size_t, v>;
     EXPECT_EQ(Large()(), 0xFFFFFFFF);
     ```
 
--   Int特化类型的运算
+- Int特化类型的运算
 
-    ```
+    ```cpp
     // 加法
     static_assert((AscendC::Std::Int<5>::value + AscendC::Std::Int<3>::value) == 8, "Addition failed");
     // 乘法
