@@ -1015,10 +1015,6 @@ def compile_sk_bind(compile_info: CompileInfo, compile_info_origin: CompileInfo,
         arch = "dav-c310-cube"
     elif CommonUtility.is_v220():
         arch = "dav-c220-cube"
-    elif CommonUtility.is_920r1():
-        arch = "dav-920r1-cube"
-    elif CommonUtility.is_920r2():
-        arch = "dav-920r2-cube"
     else:
         raise_tbe_python_err(TBE_DEFAULT_PYTHON_ERROR_CODE, "Unsupported architecture")
 

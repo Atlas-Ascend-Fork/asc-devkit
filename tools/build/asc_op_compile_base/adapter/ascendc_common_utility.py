@@ -486,7 +486,7 @@ class CommonUtility:
             res: True means current soc support super kernel
         """
         short_soc_version = global_var_storage.get_variable("ascendc_short_soc_version")
-        if short_soc_version in ["Ascend910B", "Ascend910_93", "Ascend950", "Ascend960DT", "Ascend960PR"]:
+        if short_soc_version in ["Ascend910B", "Ascend910_93", "Ascend950"]:
             return True
         return False
 
