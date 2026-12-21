@@ -2746,47 +2746,52 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float __internal_cal_y0_x_lessdot5(float x
 
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline float __internal_cal_y0_x_part1(float x)
 {
-    float d1 = x - 0.893576980f;
-    d1 = d1 + 1.33579787e-8f;
-    float res = -4.485103697e-03f;
-    res = fmaf(res, d1, 3.231012427e-02f);
-    res = fmaf(res, d1, -1.014045593e-01f);
-    res = fmaf(res, d1, 1.847167541e-01f);
-    res = fmaf(res, d1, -2.253558856e-01f);
-    res = fmaf(res, d1, 2.147535120e-01f);
-    res = fmaf(res, d1, -1.959638733e-01f);
-    res = fmaf(res, d1, 1.944536283e-01f);
-    res = fmaf(res, d1, -2.040570397e-01f);
-    res = fmaf(res, d1, 2.190628354e-01f);
-    res = fmaf(res, d1, -2.261730477e-01f);
-    res = fmaf(res, d1, 2.205519494e-01f);
-    res = fmaf(res, d1, -4.920781667e-01f);
-    res = fmaf(res, d1, 8.794208015e-01f);
-    res = d1 * res;
-    return res;
+    float d1 = (x - 0.89357697963714599609f) + 1.3357978723149699363e-08f;
+    float res = 2.7073239907622337341e-02f;
+    res = fmaf(res, d1, -0.12728613615036010742f);
+    res = fmaf(res, d1, 0.24919427931308746338f);
+    res = fmaf(res, d1, -0.27333530783653259277f);
+    res = fmaf(res, d1, 0.21465520560741424561f);
+    res = fmaf(res, d1, -0.18043898046016693115f);
+    res = fmaf(res, d1, 0.18990822136402130127f);
+    res = fmaf(res, d1, -0.20543172955513000488f);
+    res = fmaf(res, d1, 0.21968169510364532471f);
+    res = fmaf(res, d1, -0.22614009678363800049f);
+    res = fmaf(res, d1, 0.22052875161170959473f);
+    res = fmaf(res, d1, -0.49207821488380432129f);
+    res = fmaf(res, d1, 0.87942093610763549805f);
+    return d1 * res;
 }
 
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline float __internal_cal_y0_x_part2(float x)
 {
-    float d3 = x - 7.08605099f;
-    d3 = d3 - 7.30581178e-8f;
-    float res = 8.146675423e-11f;
-    res = fmaf(res, d3, 1.030741112e-09f);
-    res = fmaf(res, d3, 1.610027889e-09f);
-    res = fmaf(res, d3, 1.063494888e-08f);
-    res = fmaf(res, d3, 6.693347461e-07f);
-    res = fmaf(res, d3, 7.816005861e-07f);
-    res = fmaf(res, d3, -4.836658731e-05f);
-    res = fmaf(res, d3, 1.049324298e-05f);
-    res = fmaf(res, d3, 2.142965752e-03f);
-    res = fmaf(res, d3, -3.385610246e-03f);
-    res = fmaf(res, d3, -3.743254148e-02f);
-    res = fmaf(res, d3, 9.592770584e-02f);
-    res = d3 * res;
-    float d2 = x - 3.95767832f;
-    d2 = d2 - 1.01291178e-7f;
-    res = d2 * res;
-    return res;
+    float d2 = (x - 3.9576783180236816406f) - 1.0129117811175092356e-07f;
+    float res = -1.8800072609792550000e-07f;
+    res = fmaf(res, d2, -2.0689195423528872197e-07f);
+    res = fmaf(res, d2, -3.9767928683431819081e-06f);
+    res = fmaf(res, d2, 5.0848408136516809464e-05f);
+    res = fmaf(res, d2, 0.00019341275037731975317f);
+    res = fmaf(res, d2, -0.0021835593506693840027f);
+    res = fmaf(res, d2, -0.0068510985001921653748f);
+    res = fmaf(res, d2, 0.058523852378129959106f);
+    res = fmaf(res, d2, 0.050855580717325210571f);
+    res = fmaf(res, d2, -0.40254268050193786621f);
+    return d2 * res;
+}
+
+__SIMT_DEVICE_FUNCTIONS_DECL__ inline float __internal_cal_y0_x_part3(float x)
+{
+    float d3 = (x - 7.0860509872436523438f) - 7.3058117777691222727e-08f;
+    float res = 5.3945029776514270000e-07f;
+    res = fmaf(res, d3, 2.5310100681963376701e-06f);
+    res = fmaf(res, d3, -4.5855296775698661804e-05f);
+    res = fmaf(res, d3, -0.00014028201985638588667f);
+    res = fmaf(res, d3, 0.0021758752409368753433f);
+    res = fmaf(res, d3, 0.0033181209582835435867f);
+    res = fmaf(res, d3, -0.048024024814367294312f);
+    res = fmaf(res, d3, -0.021175192669034004211f);
+    res = fmaf(res, d3, 0.30009761452674865723f);
+    return d3 * res;
 }
 
 __SIMT_DEVICE_FUNCTIONS_DECL__ inline float __internal_cal_y1_x_less1dot2(float x, float minus_two_over_pi_mul_inv_x)
@@ -3006,11 +3011,14 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float y0f(float x)
     if (x < 0.5f) {
         return __internal_cal_y0_x_lessdot5(x);
     }
-    if (x < 2.1971413260310170351f) {
+    if (x <= 1.9256277084350585938f) {
         return __internal_cal_y0_x_part1(x);
     }
-    if (x < 8.0f) {
+    if (x <= 5.5218648910522460938f) {
         return __internal_cal_y0_x_part2(x);
+    }
+    if (x <= 8.65419769287109375f) {
+        return __internal_cal_y0_x_part3(x);
     }
     if (x <= 1.0e13f) {
         return __internal_y0f_middle_range(x);
