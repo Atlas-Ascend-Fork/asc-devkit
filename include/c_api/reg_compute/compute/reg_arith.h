@@ -36,6 +36,12 @@
  * @param [in] src1 Second source vector data register of uint8_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting uint8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint8_t asc_sub(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -50,6 +56,12 @@ __simd_callee__ inline vector_uint8_t asc_sub(vector_uint8_t src0, vector_uint8_
  * @param [in] src1 Second source vector data register of int8_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting int8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int8_t asc_sub(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -64,6 +76,12 @@ __simd_callee__ inline vector_int8_t asc_sub(vector_int8_t src0, vector_int8_t s
  * @param [in] src1 Second source vector data register of uint16_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint16_t asc_sub(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -78,6 +96,14 @@ __simd_callee__ inline vector_uint16_t asc_sub(vector_uint16_t src0, vector_uint
  * @param [in] src1 Second source vector data register of int16_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int16_t asc_sub(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -92,6 +118,14 @@ __simd_callee__ inline vector_int16_t asc_sub(vector_int16_t src0, vector_int16_
  * @param [in] src1 Second source vector data register of half, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_half asc_sub(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -107,6 +141,12 @@ __simd_callee__ inline vector_half asc_sub(vector_half src0, vector_half src1, v
  * @param [in] src1 Second source vector data register of bfloat16_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting bfloat16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (computed in FP32 and rounded to bfloat16_t via IEEE 754 RN).
+ * @num_mode None (FP32 internal computation; default INF/NAN semantics).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_bfloat16_t asc_sub(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -122,6 +162,12 @@ __simd_callee__ inline vector_bfloat16_t asc_sub(vector_bfloat16_t src0, vector_
  * @param [in] src1 Second source vector data register of uint32_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint32_t asc_sub(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -136,6 +182,14 @@ __simd_callee__ inline vector_uint32_t asc_sub(vector_uint32_t src0, vector_uint
  * @param [in] src1 Second source vector data register of int32_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int32_t asc_sub(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -150,6 +204,12 @@ __simd_callee__ inline vector_int32_t asc_sub(vector_int32_t src0, vector_int32_
  * @param [in] src1 Second source vector data register of float, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting float vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (IEEE 754 exact rounded; supports FP32 subnormal inputs and outputs).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_float asc_sub(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -166,6 +226,11 @@ __simd_callee__ inline vector_float asc_sub(vector_float src0, vector_float src1
  * @param [in] src1 Second source vector data register of uint8_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(vector_uint8_t& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -182,6 +247,11 @@ __simd_callee__ inline void asc_sub(vector_uint8_t& dst, vector_uint8_t src0, ve
  * @param [in] src1 Second source vector data register of int8_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(vector_int8_t& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -198,6 +268,11 @@ __simd_callee__ inline void asc_sub(vector_int8_t& dst, vector_int8_t src0, vect
  * @param [in] src1 Second source vector data register of uint16_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -214,6 +289,13 @@ __simd_callee__ inline void asc_sub(vector_uint16_t& dst, vector_uint16_t src0, 
  * @param [in] src1 Second source vector data register of int16_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(vector_int16_t& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -230,6 +312,13 @@ __simd_callee__ inline void asc_sub(vector_int16_t& dst, vector_int16_t src0, ve
  * @param [in] src1 Second source vector data register of half, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -247,6 +336,11 @@ __simd_callee__ inline void asc_sub(vector_half& dst, vector_half src0, vector_h
  * @param [in] src1 Second source vector data register of bfloat16_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (computed in FP32 and rounded to bfloat16_t via IEEE 754 RN).
+ * @num_mode None (FP32 internal computation; default INF/NAN semantics).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
@@ -265,6 +359,11 @@ __simd_callee__ inline void asc_sub(
  * @param [in] src1 Second source vector data register of uint32_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -281,6 +380,13 @@ __simd_callee__ inline void asc_sub(vector_uint32_t& dst, vector_uint32_t src0, 
  * @param [in] src1 Second source vector data register of int32_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -297,6 +403,11 @@ __simd_callee__ inline void asc_sub(vector_int32_t& dst, vector_int32_t src0, ve
  * @param [in] src1 Second source vector data register of float, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (IEEE 754 exact rounded; supports FP32 subnormal inputs and outputs).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -315,6 +426,11 @@ __simd_callee__ inline void asc_sub(vector_float& dst, vector_float src0, vector
  * @param [in] src1 Second source vector data register of uint32_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(
     vector_bool& carry, vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
@@ -334,6 +450,11 @@ __simd_callee__ inline void asc_sub(
  * @param [in] src1 Second source vector data register of int32_t, subtracted element-wise from src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_sub(
     vector_bool& carry, vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
@@ -352,6 +473,12 @@ __simd_callee__ inline void asc_sub(
  * @param [in] src1 Subtrahend source vector data register.
  * @param [in] carry_src Source mask register supplying the incoming borrow flag of each element.
  * @param [in] mask Mask register selecting which elements participate; unselected output elements are zeroed.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (unaffected by asc_set_saturation_flag per dav-3510 spec).
+ * @boundary Modular two's-complement wraparound on overflow/underflow; carry/borrow or low-half bits follow exact
+ *   integer width.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_subc(
     vector_bool& carry, vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool carry_src,
@@ -371,6 +498,12 @@ __simd_callee__ inline void asc_subc(
  * @param [in] src1 Subtrahend source vector data register.
  * @param [in] carry_src Source mask register supplying the incoming borrow flag of each element.
  * @param [in] mask Mask register selecting which elements participate; unselected output elements are zeroed.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (unaffected by asc_set_saturation_flag per dav-3510 spec).
+ * @boundary Modular two's-complement wraparound on overflow/underflow; carry/borrow or low-half bits follow exact
+ *   integer width.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_subc(
     vector_bool& carry, vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool carry_src,
@@ -387,6 +520,12 @@ __simd_callee__ inline void asc_subc(
  * @param [in] src1 Second source vector_int8_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int8_t result element zero.
+ *
+ * @return Returns the resulting int8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int8_t asc_min(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -401,6 +540,12 @@ __simd_callee__ inline vector_int8_t asc_min(vector_int8_t src0, vector_int8_t s
  * @param [in] src1 Second source vector_int16_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int16_t result element zero.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int16_t asc_min(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -415,6 +560,12 @@ __simd_callee__ inline vector_int16_t asc_min(vector_int16_t src0, vector_int16_
  * @param [in] src1 Second source vector_int32_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int32_t result element zero.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int32_t asc_min(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -429,6 +580,12 @@ __simd_callee__ inline vector_int32_t asc_min(vector_int32_t src0, vector_int32_
  * @param [in] src1 Second source vector_uint8_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint8_t result element zero.
+ *
+ * @return Returns the resulting uint8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint8_t asc_min(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -443,6 +600,12 @@ __simd_callee__ inline vector_uint8_t asc_min(vector_uint8_t src0, vector_uint8_
  * @param [in] src1 Second source vector_uint16_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint16_t result element zero.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint16_t asc_min(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -457,6 +620,12 @@ __simd_callee__ inline vector_uint16_t asc_min(vector_uint16_t src0, vector_uint
  * @param [in] src1 Second source vector_uint32_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint32_t result element zero.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint32_t asc_min(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -471,6 +640,14 @@ __simd_callee__ inline vector_uint32_t asc_min(vector_uint32_t src0, vector_uint
  * @param [in] src1 Second source vector_half register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_half result element zero.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +/-Inf ordered normally, NaN propagates; FLOAT saturation mode clamps +/-Inf to +/-65504.0
+ *   and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_half asc_min(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -486,6 +663,13 @@ __simd_callee__ inline vector_half asc_min(vector_half src0, vector_half src1, v
  * @param [in] src1 Second source vector_bfloat16_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_bfloat16_t result element zero.
+ *
+ * @return Returns the resulting bfloat16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_bfloat16_t asc_min(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -501,6 +685,13 @@ __simd_callee__ inline vector_bfloat16_t asc_min(vector_bfloat16_t src0, vector_
  * @param [in] src1 Second source vector_float register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_float result element zero.
+ *
+ * @return Returns the resulting float vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_float asc_min(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -517,6 +708,11 @@ __simd_callee__ inline vector_float asc_min(vector_float src0, vector_float src1
  * @param [in] src1 Second source vector_int8_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int8_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min(vector_int8_t& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -533,6 +729,11 @@ __simd_callee__ inline void asc_min(vector_int8_t& dst, vector_int8_t src0, vect
  * @param [in] src1 Second source vector_int16_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int16_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min(vector_int16_t& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -549,6 +750,11 @@ __simd_callee__ inline void asc_min(vector_int16_t& dst, vector_int16_t src0, ve
  * @param [in] src1 Second source vector_int32_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int32_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min(vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -565,6 +771,11 @@ __simd_callee__ inline void asc_min(vector_int32_t& dst, vector_int32_t src0, ve
  * @param [in] src1 Second source vector_uint8_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint8_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min(vector_uint8_t& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -581,6 +792,11 @@ __simd_callee__ inline void asc_min(vector_uint8_t& dst, vector_uint8_t src0, ve
  * @param [in] src1 Second source vector_uint16_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint16_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min(vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -597,6 +813,11 @@ __simd_callee__ inline void asc_min(vector_uint16_t& dst, vector_uint16_t src0, 
  * @param [in] src1 Second source vector_uint32_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint32_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min(vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -613,6 +834,13 @@ __simd_callee__ inline void asc_min(vector_uint32_t& dst, vector_uint32_t src0, 
  * @param [in] src1 Second source vector_half register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_half result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +/-Inf ordered normally, NaN propagates; FLOAT saturation mode clamps +/-Inf to +/-65504.0
+ *   and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -630,6 +858,12 @@ __simd_callee__ inline void asc_min(vector_half& dst, vector_half src0, vector_h
  * @param [in] src1 Second source vector_bfloat16_t register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_bfloat16_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
@@ -648,6 +882,12 @@ __simd_callee__ inline void asc_min(
  * @param [in] src1 Second source vector_float register supplying the right operand of the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_float result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -662,6 +902,11 @@ __simd_callee__ inline void asc_min(vector_float& dst, vector_float src0, vector
  * @param [in] src Source vector data register holding the int8_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement arithmetic: op(INT_MIN) wraps to INT_MIN; all other values are exact.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_neg(vector_int8_t& dst, vector_int8_t src, vector_bool mask);
 
@@ -675,6 +920,12 @@ __simd_callee__ inline void asc_neg(vector_int8_t& dst, vector_int8_t src, vecto
  * @param [in] src Source vector data register holding the int8_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting int8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement arithmetic: op(INT_MIN) wraps to INT_MIN; all other values are exact.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int8_t asc_neg(vector_int8_t src, vector_bool mask);
 
@@ -689,6 +940,12 @@ __simd_callee__ inline vector_int8_t asc_neg(vector_int8_t src, vector_bool mask
  * @param [in] src Source vector data register holding the int16_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true clamps INT_MIN negation/abs to INT_MAX).
+ * @boundary Default wraparound mode: op(INT_MIN) wraps to INT_MIN; INT saturation mode clamps op(INT_MIN) to INT_MAX.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_neg(vector_int16_t& dst, vector_int16_t src, vector_bool mask);
 
@@ -702,6 +959,13 @@ __simd_callee__ inline void asc_neg(vector_int16_t& dst, vector_int16_t src, vec
  * @param [in] src Source vector data register holding the int16_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true clamps INT_MIN negation/abs to INT_MAX).
+ * @boundary Default wraparound mode: op(INT_MIN) wraps to INT_MIN; INT saturation mode clamps op(INT_MIN) to INT_MAX.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int16_t asc_neg(vector_int16_t src, vector_bool mask);
 
@@ -716,6 +980,12 @@ __simd_callee__ inline vector_int16_t asc_neg(vector_int16_t src, vector_bool ma
  * @param [in] src Source vector data register holding the int32_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true clamps INT_MIN negation/abs to INT_MAX).
+ * @boundary Default wraparound mode: op(INT_MIN) wraps to INT_MIN; INT saturation mode clamps op(INT_MIN) to INT_MAX.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_neg(vector_int32_t& dst, vector_int32_t src, vector_bool mask);
 
@@ -729,6 +999,13 @@ __simd_callee__ inline void asc_neg(vector_int32_t& dst, vector_int32_t src, vec
  * @param [in] src Source vector data register holding the int32_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true clamps INT_MIN negation/abs to INT_MAX).
+ * @boundary Default wraparound mode: op(INT_MIN) wraps to INT_MIN; INT saturation mode clamps op(INT_MIN) to INT_MAX.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int32_t asc_neg(vector_int32_t src, vector_bool mask);
 
@@ -743,6 +1020,13 @@ __simd_callee__ inline vector_int32_t asc_neg(vector_int32_t src, vector_bool ma
  * @param [in] src Source vector data register holding the half elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact sign operation; preserves subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: exact sign operation on +/-Inf and +/-0.0, NaN -> NaN; FLOAT saturation mode saturates
+ *   +/-Inf to +/-65504.0 and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_neg(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -756,6 +1040,14 @@ __simd_callee__ inline void asc_neg(vector_half& dst, vector_half src, vector_bo
  * @param [in] src Source vector data register holding the half elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact sign operation; preserves subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: exact sign operation on +/-Inf and +/-0.0, NaN -> NaN; FLOAT saturation mode saturates
+ *   +/-Inf to +/-65504.0 and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_half asc_neg(vector_half src, vector_bool mask);
 
@@ -770,6 +1062,11 @@ __simd_callee__ inline vector_half asc_neg(vector_half src, vector_bool mask);
  * @param [in] src Source vector data register holding the float elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact sign operation; preserves subnormals).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 exact sign operation: preserves +/-Inf, +/-0.0, and NaN.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_neg(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -783,6 +1080,12 @@ __simd_callee__ inline void asc_neg(vector_float& dst, vector_float src, vector_
  * @param [in] src Source vector data register holding the float elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting float vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact sign operation; preserves subnormals).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 exact sign operation: preserves +/-Inf, +/-0.0, and NaN.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_float asc_neg(vector_float src, vector_bool mask);
 
@@ -797,6 +1100,11 @@ __simd_callee__ inline vector_float asc_neg(vector_float src, vector_bool mask);
  * @param [in] src Source vector data register holding the int8_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement arithmetic: op(INT_MIN) wraps to INT_MIN; all other values are exact.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_abs(vector_int8_t& dst, vector_int8_t src, vector_bool mask);
 
@@ -811,6 +1119,12 @@ __simd_callee__ inline void asc_abs(vector_int8_t& dst, vector_int8_t src, vecto
  * @param [in] src Source vector data register holding the int16_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true clamps INT_MIN negation/abs to INT_MAX).
+ * @boundary Default wraparound mode: op(INT_MIN) wraps to INT_MIN; INT saturation mode clamps op(INT_MIN) to INT_MAX.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_abs(vector_int16_t& dst, vector_int16_t src, vector_bool mask);
 
@@ -825,6 +1139,12 @@ __simd_callee__ inline void asc_abs(vector_int16_t& dst, vector_int16_t src, vec
  * @param [in] src Source vector data register holding the int32_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true clamps INT_MIN negation/abs to INT_MAX).
+ * @boundary Default wraparound mode: op(INT_MIN) wraps to INT_MIN; INT saturation mode clamps op(INT_MIN) to INT_MAX.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_abs(vector_int32_t& dst, vector_int32_t src, vector_bool mask);
 
@@ -839,6 +1159,13 @@ __simd_callee__ inline void asc_abs(vector_int32_t& dst, vector_int32_t src, vec
  * @param [in] src Source vector data register holding the half elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact sign operation; preserves subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: exact sign operation on +/-Inf and +/-0.0, NaN -> NaN; FLOAT saturation mode saturates
+ *   +/-Inf to +/-65504.0 and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_abs(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -853,6 +1180,11 @@ __simd_callee__ inline void asc_abs(vector_half& dst, vector_half src, vector_bo
  * @param [in] src Source vector data register holding the float elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @max_ulp 0 ULP (exact sign operation; preserves subnormals).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 exact sign operation: preserves +/-Inf, +/-0.0, and NaN.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_abs(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -866,6 +1198,12 @@ __simd_callee__ inline void asc_abs(vector_float& dst, vector_float src, vector_
  * @param [in] src Source vector data register holding the int8_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting int8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement arithmetic: op(INT_MIN) wraps to INT_MIN; all other values are exact.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int8_t asc_abs(vector_int8_t src, vector_bool mask);
 
@@ -879,6 +1217,13 @@ __simd_callee__ inline vector_int8_t asc_abs(vector_int8_t src, vector_bool mask
  * @param [in] src Source vector data register holding the int16_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true clamps INT_MIN negation/abs to INT_MAX).
+ * @boundary Default wraparound mode: op(INT_MIN) wraps to INT_MIN; INT saturation mode clamps op(INT_MIN) to INT_MAX.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int16_t asc_abs(vector_int16_t src, vector_bool mask);
 
@@ -892,6 +1237,13 @@ __simd_callee__ inline vector_int16_t asc_abs(vector_int16_t src, vector_bool ma
  * @param [in] src Source vector data register holding the int32_t elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer operation).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true clamps INT_MIN negation/abs to INT_MAX).
+ * @boundary Default wraparound mode: op(INT_MIN) wraps to INT_MIN; INT saturation mode clamps op(INT_MIN) to INT_MAX.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int32_t asc_abs(vector_int32_t src, vector_bool mask);
 
@@ -905,6 +1257,14 @@ __simd_callee__ inline vector_int32_t asc_abs(vector_int32_t src, vector_bool ma
  * @param [in] src Source vector data register holding the half elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact sign operation; preserves subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: exact sign operation on +/-Inf and +/-0.0, NaN -> NaN; FLOAT saturation mode saturates
+ *   +/-Inf to +/-65504.0 and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_half asc_abs(vector_half src, vector_bool mask);
 
@@ -918,6 +1278,12 @@ __simd_callee__ inline vector_half asc_abs(vector_half src, vector_bool mask);
  * @param [in] src Source vector data register holding the float elements whose mask-selected lanes are processed.
  * @param [in] mask Mask register whose set bits select the lanes that participate; unselected lanes yield 0 in the
  * result.
+ *
+ * @return Returns the resulting float vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact sign operation; preserves subnormals).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 exact sign operation: preserves +/-Inf, +/-0.0, and NaN.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_float asc_abs(vector_float src, vector_bool mask);
 
@@ -934,6 +1300,12 @@ __simd_callee__ inline vector_float asc_abs(vector_float src, vector_bool mask);
  * @param [in] src0 First source vector data register of the multiplication.
  * @param [in] src1 Second source vector data register; must use the same data type as src0.
  * @param [in] mask Mask register selecting participating elements; a 0 bit zeroes both dst0 and dst1 at that position.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (unaffected by asc_set_saturation_flag per dav-3510 spec).
+ * @boundary Modular two's-complement wraparound on overflow/underflow; carry/borrow or low-half bits follow exact
+ *   integer width.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_mull(
     vector_uint32_t& dst0, vector_uint32_t& dst1, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
@@ -951,6 +1323,12 @@ __simd_callee__ inline void asc_mull(
  * @param [in] src0 First source vector data register of the multiplication.
  * @param [in] src1 Second source vector data register; must use the same data type as src0.
  * @param [in] mask Mask register selecting participating elements; a 0 bit zeroes both dst0 and dst1 at that position.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (unaffected by asc_set_saturation_flag per dav-3510 spec).
+ * @boundary Modular two's-complement wraparound on overflow/underflow; carry/borrow or low-half bits follow exact
+ *   integer width.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_mull(
     vector_int32_t& dst0, vector_int32_t& dst1, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
@@ -961,9 +1339,19 @@ __simd_callee__ inline void asc_mull(
  *
  * @override_id asc_sqrt__vf16_vb
  * @archs 3510
- * @param [in] src Source vector register of half elements.
+ * @param [in] src Source vector register of half elements. Hardware does not support subnormal inputs (may be treated
+ *   as 0).
  * @param [in] mask Element mask; a bit of 1 lets that element participate in the computation and a bit of 0 zeroes the
  * corresponding output element.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp <= 1 ULP (normal input -> normal output; hardware flushes subnormal inputs/outputs on dav-3510).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: x < 0 or NaN -> NaN, +0.0 -> +0.0, -0.0 -> -0.0, +Inf -> +Inf; FLOAT saturation mode: +Inf
+ *   -> 65504.0, NaN -> 0.0.
+ * @alt_impl Promote half to FP32 or scale subnormal FP32 inputs by 2^64 before asc_sqrt and multiply the result by
+ *   2^-32.
  */
 __simd_callee__ inline vector_half asc_sqrt(vector_half src, vector_bool mask);
 
@@ -973,9 +1361,18 @@ __simd_callee__ inline vector_half asc_sqrt(vector_half src, vector_bool mask);
  *
  * @override_id asc_sqrt__vf32_vb
  * @archs 3510
- * @param [in] src Source vector register of float elements.
+ * @param [in] src Source vector register of float elements. Active lanes require nonnegative normal FP32 inputs;
+ *   hardware does not support subnormal inputs (may be treated as 0).
  * @param [in] mask Element mask; a bit of 1 lets that element participate in the computation and a bit of 0 zeroes the
  * corresponding output element.
+ *
+ * @return Returns a vector_float holding sqrt(src) on mask=1 lanes and +0.0f on mask=0 lanes; mathematical subnormal
+ *   outputs are flushed to zero by hardware.
+ * @max_ulp <= 1 ULP (nonnegative normal FP32 input).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary +/-0.0f -> +/-0.0f; negative or NaN -> NaN; +Inf -> +Inf.
+ * @alt_impl For finite FP32 subnormal inputs requiring exact nonzero square roots, scale x by 2^64 (asc_mul_scalar),
+ *   call asc_sqrt, then scale by 2^-32.
  */
 __simd_callee__ inline vector_float asc_sqrt(vector_float src, vector_bool mask);
 
@@ -985,10 +1382,20 @@ __simd_callee__ inline vector_float asc_sqrt(vector_float src, vector_bool mask)
  *
  * @override_id asc_sqrt__Rvf16_vf16_vb
  * @archs 3510
- * @param [out] dst Destination vector register that receives the half results.
- * @param [in] src Source vector register of half elements.
+ * @param [out] dst Destination vector register that receives the half results. Mathematical subnormal outputs are
+ *   flushed to zero by hardware.
+ * @param [in] src Source vector register of half elements. Hardware does not support subnormal inputs (may be treated
+ *   as 0).
  * @param [in] mask Element mask; a bit of 1 lets that element participate in the computation and a bit of 0 zeroes the
  * corresponding output element.
+ *
+ * @max_ulp <= 1 ULP (normal input -> normal output; hardware flushes subnormal inputs/outputs on dav-3510).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: x < 0 or NaN -> NaN, +0.0 -> +0.0, -0.0 -> -0.0, +Inf -> +Inf; FLOAT saturation mode: +Inf
+ *   -> 65504.0, NaN -> 0.0.
+ * @alt_impl Promote half to FP32 or scale subnormal FP32 inputs by 2^64 before asc_sqrt and multiply the result by
+ *   2^-32.
  */
 __simd_callee__ inline void asc_sqrt(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -998,10 +1405,18 @@ __simd_callee__ inline void asc_sqrt(vector_half& dst, vector_half src, vector_b
  *
  * @override_id asc_sqrt__Rvf32_vf32_vb
  * @archs 3510
- * @param [out] dst Destination vector register that receives the float results.
- * @param [in] src Source vector register of float elements.
+ * @param [out] dst Destination vector register that receives the float results. Mathematical subnormal outputs are
+ *   flushed to zero by hardware.
+ * @param [in] src Source vector register of float elements. Active lanes require nonnegative normal FP32 inputs;
+ *   hardware does not support subnormal inputs (may be treated as 0).
  * @param [in] mask Element mask; a bit of 1 lets that element participate in the computation and a bit of 0 zeroes the
  * corresponding output element.
+ *
+ * @max_ulp <= 1 ULP (nonnegative normal FP32 input).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary +/-0.0f -> +/-0.0f; negative or NaN -> NaN; +Inf -> +Inf.
+ * @alt_impl For finite FP32 subnormal inputs requiring exact nonzero square roots, scale x by 2^64 (asc_mul_scalar),
+ *   call asc_sqrt, then scale by 2^-32.
  */
 __simd_callee__ inline void asc_sqrt(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -1016,6 +1431,14 @@ __simd_callee__ inline void asc_sqrt(vector_float& dst, vector_float src, vector
  * @param [in] src1 Second source vector_int16_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; lanes with a 0 bit are not multiplied and come
  * out as zero.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int16_t asc_mul(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1030,6 +1453,12 @@ __simd_callee__ inline vector_int16_t asc_mul(vector_int16_t src0, vector_int16_
  * @param [in] src1 Second source vector_uint16_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; lanes with a 0 bit are not multiplied and come
  * out as zero.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint16_t asc_mul(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1040,10 +1469,20 @@ __simd_callee__ inline vector_uint16_t asc_mul(vector_uint16_t src0, vector_uint
  *
  * @override_id asc_mul__vf16_vf16_vb
  * @archs 3510
- * @param [in] src0 First source vector_half register holding the multiplicand of each lane.
- * @param [in] src1 Second source vector_half register holding the multiplier of each lane.
+ * @param [in] src0 First source vector_half register holding the multiplicand of each lane. Hardware preserves
+ *   subnormal inputs.
+ * @param [in] src1 Second source vector_half register holding the multiplier of each lane. Hardware preserves
+ *   subnormal inputs.
  * @param [in] mask Mask register selecting the lanes that participate; lanes with a 0 bit are not multiplied and come
  * out as zero.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_half asc_mul(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -1059,6 +1498,12 @@ __simd_callee__ inline vector_half asc_mul(vector_half src0, vector_half src1, v
  * @param [in] src1 Second source vector_bfloat16_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; lanes with a 0 bit are not multiplied and come
  * out as zero.
+ *
+ * @return Returns the resulting bfloat16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (computed in FP32 and rounded to bfloat16_t via IEEE 754 RN).
+ * @num_mode None (FP32 internal computation; default INF/NAN semantics).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_bfloat16_t asc_mul(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -1074,6 +1519,14 @@ __simd_callee__ inline vector_bfloat16_t asc_mul(vector_bfloat16_t src0, vector_
  * @param [in] src1 Second source vector_int32_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; lanes with a 0 bit are not multiplied and come
  * out as zero.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int32_t asc_mul(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -1088,6 +1541,12 @@ __simd_callee__ inline vector_int32_t asc_mul(vector_int32_t src0, vector_int32_
  * @param [in] src1 Second source vector_uint32_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; lanes with a 0 bit are not multiplied and come
  * out as zero.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint32_t asc_mul(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -1098,10 +1557,18 @@ __simd_callee__ inline vector_uint32_t asc_mul(vector_uint32_t src0, vector_uint
  *
  * @override_id asc_mul__vf32_vf32_vb
  * @archs 3510
- * @param [in] src0 First source vector_float register holding the multiplicand of each lane.
- * @param [in] src1 Second source vector_float register holding the multiplier of each lane.
+ * @param [in] src0 First source vector_float register holding the multiplicand of each lane. Hardware preserves
+ *   subnormal inputs.
+ * @param [in] src1 Second source vector_float register holding the multiplier of each lane. Hardware preserves
+ *   subnormal inputs.
  * @param [in] mask Mask register selecting the lanes that participate; lanes with a 0 bit are not multiplied and come
  * out as zero.
+ *
+ * @return Returns the resulting float vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (IEEE 754 exact rounded; supports FP32 subnormal inputs and outputs).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_float asc_mul(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -1118,6 +1585,13 @@ __simd_callee__ inline vector_float asc_mul(vector_float src0, vector_float src1
  * @param [in] src1 Second source vector_int16_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; a 0 bit suppresses the lane and zeroes the
  * corresponding dst element.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul(vector_int16_t& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1134,6 +1608,11 @@ __simd_callee__ inline void asc_mul(vector_int16_t& dst, vector_int16_t src0, ve
  * @param [in] src1 Second source vector_uint16_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; a 0 bit suppresses the lane and zeroes the
  * corresponding dst element.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul(vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1145,11 +1624,20 @@ __simd_callee__ inline void asc_mul(vector_uint16_t& dst, vector_uint16_t src0, 
  * @override_id asc_mul__Rvf16_vf16_vf16_vb
  * @archs 3510
  * @param [out] dst Destination vector_half register receiving the element-wise products; lanes whose mask bit is 0 are
- * set to zero.
- * @param [in] src0 First source vector_half register holding the multiplicand of each lane.
- * @param [in] src1 Second source vector_half register holding the multiplier of each lane.
+ *   set to zero. Hardware preserves subnormal outputs.
+ * @param [in] src0 First source vector_half register holding the multiplicand of each lane. Hardware preserves
+ *   subnormal inputs.
+ * @param [in] src1 Second source vector_half register holding the multiplier of each lane. Hardware preserves
+ *   subnormal inputs.
  * @param [in] mask Mask register selecting the lanes that participate; a 0 bit suppresses the lane and zeroes the
  * corresponding dst element.
+ *
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -1167,6 +1655,11 @@ __simd_callee__ inline void asc_mul(vector_half& dst, vector_half src0, vector_h
  * @param [in] src1 Second source vector_bfloat16_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; a 0 bit suppresses the lane and zeroes the
  * corresponding dst element.
+ *
+ * @max_ulp 0 ULP (computed in FP32 and rounded to bfloat16_t via IEEE 754 RN).
+ * @num_mode None (FP32 internal computation; default INF/NAN semantics).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
@@ -1185,6 +1678,13 @@ __simd_callee__ inline void asc_mul(
  * @param [in] src1 Second source vector_int32_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; a 0 bit suppresses the lane and zeroes the
  * corresponding dst element.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul(vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -1201,6 +1701,11 @@ __simd_callee__ inline void asc_mul(vector_int32_t& dst, vector_int32_t src0, ve
  * @param [in] src1 Second source vector_uint32_t register holding the multiplier of each lane.
  * @param [in] mask Mask register selecting the lanes that participate; a 0 bit suppresses the lane and zeroes the
  * corresponding dst element.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul(vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -1211,12 +1716,19 @@ __simd_callee__ inline void asc_mul(vector_uint32_t& dst, vector_uint32_t src0, 
  *
  * @override_id asc_mul__Rvf32_vf32_vf32_vb
  * @archs 3510
- * @param [out] dst Destination vector_float register receiving the element-wise products; lanes whose mask bit is 0 are
- * set to zero.
- * @param [in] src0 First source vector_float register holding the multiplicand of each lane.
- * @param [in] src1 Second source vector_float register holding the multiplier of each lane.
+ * @param [out] dst Destination vector_float register receiving the element-wise products; lanes whose mask bit is 0
+ *   are set to zero. Hardware preserves subnormal outputs.
+ * @param [in] src0 First source vector_float register holding the multiplicand of each lane. Hardware preserves
+ *   subnormal inputs.
+ * @param [in] src1 Second source vector_float register holding the multiplier of each lane. Hardware preserves
+ *   subnormal inputs.
  * @param [in] mask Mask register selecting the lanes that participate; a 0 bit suppresses the lane and zeroes the
  * corresponding dst element.
+ *
+ * @max_ulp 0 ULP (IEEE 754 exact rounded; supports FP32 subnormal inputs and outputs).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -1232,6 +1744,13 @@ __simd_callee__ inline void asc_mul(vector_float& dst, vector_float src0, vector
  * @param [in] src Source vector register whose selected lanes are multiplied by value.
  * @param [in] value Scalar multiplier of type int16_t applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves that output lane zeroed.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul_scalar(vector_int16_t& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -1247,6 +1766,11 @@ __simd_callee__ inline void asc_mul_scalar(vector_int16_t& dst, vector_int16_t s
  * @param [in] src Source vector register whose selected lanes are multiplied by value.
  * @param [in] value Scalar multiplier of type uint16_t applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves that output lane zeroed.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul_scalar(vector_uint16_t& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -1257,11 +1781,19 @@ __simd_callee__ inline void asc_mul_scalar(vector_uint16_t& dst, vector_uint16_t
  *
  * @override_id asc_mul_scalar__Rvf16_vf16_f16_vb
  * @archs 3510
- * @param [out] dst Destination vector register receiving the products for 16-bit floating point vector (half) data; its
- * type must match src.
- * @param [in] src Source vector register whose selected lanes are multiplied by value.
+ * @param [out] dst Destination vector register receiving the products for 16-bit floating point vector (half) data;
+ *   its type must match src. Hardware preserves subnormal outputs.
+ * @param [in] src Source vector register whose selected lanes are multiplied by value. Hardware preserves subnormal
+ *   inputs.
  * @param [in] value Scalar multiplier of type half applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves that output lane zeroed.
+ *
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul_scalar(vector_half& dst, vector_half src, half value, vector_bool mask);
 
@@ -1277,6 +1809,13 @@ __simd_callee__ inline void asc_mul_scalar(vector_half& dst, vector_half src, ha
  * @param [in] src Source vector register whose selected lanes are multiplied by value.
  * @param [in] value Scalar multiplier of type int32_t applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves that output lane zeroed.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul_scalar(vector_int32_t& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -1292,6 +1831,11 @@ __simd_callee__ inline void asc_mul_scalar(vector_int32_t& dst, vector_int32_t s
  * @param [in] src Source vector register whose selected lanes are multiplied by value.
  * @param [in] value Scalar multiplier of type uint32_t applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves that output lane zeroed.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_mul_scalar(vector_uint32_t& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -1303,10 +1847,18 @@ __simd_callee__ inline void asc_mul_scalar(vector_uint32_t& dst, vector_uint32_t
  * @override_id asc_mul_scalar__Rvf32_vf32_f32_vb
  * @archs 3510
  * @param [out] dst Destination vector register receiving the products for 32-bit floating point vector (float) data;
- * its type must match src.
- * @param [in] src Source vector register whose selected lanes are multiplied by value.
- * @param [in] value Scalar multiplier of type float applied to every selected lane of src.
+ *   its type must match src. Hardware preserves subnormal FP32 outputs (MIN_NORMAL * 0.5f yields exact subnormal
+ *   0x00400000).
+ * @param [in] src Source vector register whose selected lanes are multiplied by value. Hardware preserves subnormal
+ *   FP32 inputs (MIN_SUBNORMAL * 1.0f is preserved).
+ * @param [in] value Scalar multiplier of type float applied to every selected lane of src. Pass a float literal (e.g.
+ *   0x1.969d48p+56f) rather than double.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves that output lane zeroed.
+ *
+ * @max_ulp 0 ULP (exact IEEE 754 single-precision RN).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: 0 * (+/-Inf) -> NaN; finite overflow -> +/-Inf; any NaN -> NaN.
+ * @alt_impl None (native FP32 hardware instruction meets 0 ULP IEEE 754 accuracy and preserves subnormals).
  */
 __simd_callee__ inline void asc_mul_scalar(vector_float& dst, vector_float src, float value, vector_bool mask);
 
@@ -1321,6 +1873,12 @@ __simd_callee__ inline void asc_mul_scalar(vector_float& dst, vector_float src, 
  * @param [in] src1 Second source vector data register of uint8_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting uint8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint8_t asc_add(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -1335,6 +1893,12 @@ __simd_callee__ inline vector_uint8_t asc_add(vector_uint8_t src0, vector_uint8_
  * @param [in] src1 Second source vector data register of int8_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting int8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int8_t asc_add(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -1349,6 +1913,12 @@ __simd_callee__ inline vector_int8_t asc_add(vector_int8_t src0, vector_int8_t s
  * @param [in] src1 Second source vector data register of uint16_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint16_t asc_add(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1363,6 +1933,14 @@ __simd_callee__ inline vector_uint16_t asc_add(vector_uint16_t src0, vector_uint
  * @param [in] src1 Second source vector data register of int16_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int16_t asc_add(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1373,10 +1951,20 @@ __simd_callee__ inline vector_int16_t asc_add(vector_int16_t src0, vector_int16_
  *
  * @override_id asc_add__vf16_vf16_vb
  * @archs 3510
- * @param [in] src0 First source vector data register of half; its mask-selected elements are the addends.
- * @param [in] src1 Second source vector data register of half, added element-wise to src0.
+ * @param [in] src0 First source vector data register of half; its mask-selected elements are the addends. Hardware
+ *   preserves subnormal inputs.
+ * @param [in] src1 Second source vector data register of half, added element-wise to src0. Hardware preserves
+ *   subnormal inputs.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_half asc_add(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -1387,10 +1975,18 @@ __simd_callee__ inline vector_half asc_add(vector_half src0, vector_half src1, v
  *
  * @override_id asc_add__vf32_vf32_vb
  * @archs 3510
- * @param [in] src0 First source vector data register of float; its mask-selected elements are the addends.
- * @param [in] src1 Second source vector data register of float, added element-wise to src0.
+ * @param [in] src0 First source vector data register of float; its mask-selected elements are the addends. Hardware
+ *   preserves subnormal inputs.
+ * @param [in] src1 Second source vector data register of float, added element-wise to src0. Hardware preserves
+ *   subnormal inputs.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting float vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (IEEE 754 exact rounded; supports FP32 subnormal inputs and outputs).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_float asc_add(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -1405,6 +2001,14 @@ __simd_callee__ inline vector_float asc_add(vector_float src0, vector_float src1
  * @param [in] src1 Second source vector data register of int32_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int32_t asc_add(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -1419,6 +2023,12 @@ __simd_callee__ inline vector_int32_t asc_add(vector_int32_t src0, vector_int32_
  * @param [in] src1 Second source vector data register of uint32_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint32_t asc_add(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -1434,6 +2044,12 @@ __simd_callee__ inline vector_uint32_t asc_add(vector_uint32_t src0, vector_uint
  * @param [in] src1 Second source vector data register of bfloat16_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @return Returns the resulting bfloat16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (computed in FP32 and rounded to bfloat16_t via IEEE 754 RN).
+ * @num_mode None (FP32 internal computation; default INF/NAN semantics).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_bfloat16_t asc_add(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -1448,6 +2064,14 @@ __simd_callee__ inline vector_bfloat16_t asc_add(vector_bfloat16_t src0, vector_
  * @param [in] src Source vector register whose selected lanes are multiplied by value.
  * @param [in] value Scalar multiplier of type int16_t applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves the returned lane at zero.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int16_t asc_mul_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -1461,6 +2085,12 @@ __simd_callee__ inline vector_int16_t asc_mul_scalar(vector_int16_t src, int16_t
  * @param [in] src Source vector register whose selected lanes are multiplied by value.
  * @param [in] value Scalar multiplier of type uint16_t applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves the returned lane at zero.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint16_t asc_mul_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -1471,9 +2101,18 @@ __simd_callee__ inline vector_uint16_t asc_mul_scalar(vector_uint16_t src, uint1
  *
  * @override_id asc_mul_scalar__vf16_f16_vb
  * @archs 3510
- * @param [in] src Source vector register whose selected lanes are multiplied by value.
+ * @param [in] src Source vector register whose selected lanes are multiplied by value. Hardware preserves subnormal
+ *   inputs.
  * @param [in] value Scalar multiplier of type half applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves the returned lane at zero.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_half asc_mul_scalar(vector_half src, half value, vector_bool mask);
 
@@ -1487,6 +2126,14 @@ __simd_callee__ inline vector_half asc_mul_scalar(vector_half src, half value, v
  * @param [in] src Source vector register whose selected lanes are multiplied by value.
  * @param [in] value Scalar multiplier of type int32_t applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves the returned lane at zero.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int32_t asc_mul_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -1500,6 +2147,12 @@ __simd_callee__ inline vector_int32_t asc_mul_scalar(vector_int32_t src, int32_t
  * @param [in] src Source vector register whose selected lanes are multiplied by value.
  * @param [in] value Scalar multiplier of type uint32_t applied to every selected lane of src.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves the returned lane at zero.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint32_t asc_mul_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -1510,9 +2163,18 @@ __simd_callee__ inline vector_uint32_t asc_mul_scalar(vector_uint32_t src, uint3
  *
  * @override_id asc_mul_scalar__vf32_f32_vb
  * @archs 3510
- * @param [in] src Source vector register whose selected lanes are multiplied by value.
- * @param [in] value Scalar multiplier of type float applied to every selected lane of src.
+ * @param [in] src Source vector register whose selected lanes are multiplied by value. Hardware preserves subnormal
+ *   FP32 inputs (MIN_SUBNORMAL * 1.0f is preserved).
+ * @param [in] value Scalar multiplier of type float applied to every selected lane of src. Pass a float literal (e.g.
+ *   0x1.969d48p+56f) rather than double.
  * @param [in] mask Mask register over the computed lanes: bit 1 multiplies, bit 0 leaves the returned lane at zero.
+ *
+ * @return Returns a vector_float holding src * value on mask=1 lanes and +0.0f on mask=0 lanes; hardware preserves
+ *   subnormal outputs (MIN_NORMAL * 0.5f yields exact subnormal 0x00400000).
+ * @max_ulp 0 ULP (exact IEEE 754 single-precision RN).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: 0 * (+/-Inf) -> NaN; finite overflow -> +/-Inf; any NaN -> NaN.
+ * @alt_impl None (native FP32 hardware instruction meets 0 ULP IEEE 754 accuracy and preserves subnormals).
  */
 __simd_callee__ inline vector_float asc_mul_scalar(vector_float src, float value, vector_bool mask);
 
@@ -1529,6 +2191,11 @@ __simd_callee__ inline vector_float asc_mul_scalar(vector_float src, float value
  * @param [in] src1 Second source vector data register of uint8_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(vector_uint8_t& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -1545,6 +2212,11 @@ __simd_callee__ inline void asc_add(vector_uint8_t& dst, vector_uint8_t src0, ve
  * @param [in] src1 Second source vector data register of int8_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(vector_int8_t& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -1561,6 +2233,11 @@ __simd_callee__ inline void asc_add(vector_int8_t& dst, vector_int8_t src0, vect
  * @param [in] src1 Second source vector data register of uint16_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1577,6 +2254,13 @@ __simd_callee__ inline void asc_add(vector_uint16_t& dst, vector_uint16_t src0, 
  * @param [in] src1 Second source vector data register of int16_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(vector_int16_t& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1588,11 +2272,20 @@ __simd_callee__ inline void asc_add(vector_int16_t& dst, vector_int16_t src0, ve
  * @override_id asc_add__Rvf16_vf16_vf16_vb
  * @archs 3510
  * @param [out] dst Destination vector data register of half; receives the element-wise sum of src0 and src1 for each
- * mask-selected element, with mask-cleared elements written as zero.
- * @param [in] src0 First source vector data register of half; its mask-selected elements are the addends.
- * @param [in] src1 Second source vector data register of half, added element-wise to src0.
+ *   mask-selected element, with mask-cleared elements written as zero. Hardware preserves subnormal outputs.
+ * @param [in] src0 First source vector data register of half; its mask-selected elements are the addends. Hardware
+ *   preserves subnormal inputs.
+ * @param [in] src1 Second source vector data register of half, added element-wise to src0. Hardware preserves
+ *   subnormal inputs.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -1604,11 +2297,18 @@ __simd_callee__ inline void asc_add(vector_half& dst, vector_half src0, vector_h
  * @override_id asc_add__Rvf32_vf32_vf32_vb
  * @archs 3510
  * @param [out] dst Destination vector data register of float; receives the element-wise sum of src0 and src1 for each
- * mask-selected element, with mask-cleared elements written as zero.
- * @param [in] src0 First source vector data register of float; its mask-selected elements are the addends.
- * @param [in] src1 Second source vector data register of float, added element-wise to src0.
+ *   mask-selected element, with mask-cleared elements written as zero. Hardware preserves subnormal outputs.
+ * @param [in] src0 First source vector data register of float; its mask-selected elements are the addends. Hardware
+ *   preserves subnormal inputs.
+ * @param [in] src1 Second source vector data register of float, added element-wise to src0. Hardware preserves
+ *   subnormal inputs.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (IEEE 754 exact rounded; supports FP32 subnormal inputs and outputs).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -1625,6 +2325,13 @@ __simd_callee__ inline void asc_add(vector_float& dst, vector_float src0, vector
  * @param [in] src1 Second source vector data register of int32_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -1641,6 +2348,11 @@ __simd_callee__ inline void asc_add(vector_int32_t& dst, vector_int32_t src0, ve
  * @param [in] src1 Second source vector data register of uint32_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -1658,6 +2370,11 @@ __simd_callee__ inline void asc_add(vector_uint32_t& dst, vector_uint32_t src0, 
  * @param [in] src1 Second source vector data register of bfloat16_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (computed in FP32 and rounded to bfloat16_t via IEEE 754 RN).
+ * @num_mode None (FP32 internal computation; default INF/NAN semantics).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
@@ -1678,6 +2395,11 @@ __simd_callee__ inline void asc_add(
  * @param [in] src1 Second source vector data register of uint32_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(
     vector_bool& carry, vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
@@ -1697,6 +2419,11 @@ __simd_callee__ inline void asc_add(
  * @param [in] src1 Second source vector data register of int32_t, added element-wise to src0.
  * @param [in] mask Mask register selecting the elements that participate; a bit of 0 makes the corresponding result
  * element zero.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add(
     vector_bool& carry, vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
@@ -1715,6 +2442,12 @@ __simd_callee__ inline void asc_add(
  * @param [in] src1 Second source vector data register of the addition.
  * @param [in] carry_src Source mask register supplying the incoming carry flag of each element.
  * @param [in] mask Mask register selecting which elements participate; unselected output elements are zeroed.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (unaffected by asc_set_saturation_flag per dav-3510 spec).
+ * @boundary Modular two's-complement wraparound on overflow/underflow; carry/borrow or low-half bits follow exact
+ *   integer width.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_addc(
     vector_bool& carry, vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool carry_src,
@@ -1734,6 +2467,12 @@ __simd_callee__ inline void asc_addc(
  * @param [in] src1 Second source vector data register of the addition.
  * @param [in] carry_src Source mask register supplying the incoming carry flag of each element.
  * @param [in] mask Mask register selecting which elements participate; unselected output elements are zeroed.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (unaffected by asc_set_saturation_flag per dav-3510 spec).
+ * @boundary Modular two's-complement wraparound on overflow/underflow; carry/borrow or low-half bits follow exact
+ *   integer width.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_addc(
     vector_bool& carry, vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool carry_src,
@@ -1752,6 +2491,12 @@ __simd_callee__ inline void asc_addc(
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @return Returns the resulting uint8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint8_t asc_max(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -1768,6 +2513,12 @@ __simd_callee__ inline vector_uint8_t asc_max(vector_uint8_t src0, vector_uint8_
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @return Returns the resulting int8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int8_t asc_max(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -1784,6 +2535,12 @@ __simd_callee__ inline vector_int8_t asc_max(vector_int8_t src0, vector_int8_t s
  * right operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint16_t asc_max(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1800,6 +2557,12 @@ __simd_callee__ inline vector_uint16_t asc_max(vector_uint16_t src0, vector_uint
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int16_t asc_max(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1816,6 +2579,12 @@ __simd_callee__ inline vector_int16_t asc_max(vector_int16_t src0, vector_int16_
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int32_t asc_max(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -1832,6 +2601,12 @@ __simd_callee__ inline vector_int32_t asc_max(vector_int32_t src0, vector_int32_
  * right operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint32_t asc_max(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -1848,6 +2623,13 @@ __simd_callee__ inline vector_uint32_t asc_max(vector_uint32_t src0, vector_uint
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @return Returns the resulting float vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_float asc_max(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -1864,6 +2646,14 @@ __simd_callee__ inline vector_float asc_max(vector_float src0, vector_float src1
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +/-Inf ordered normally, NaN propagates; FLOAT saturation mode clamps +/-Inf to +/-65504.0
+ *   and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_half asc_max(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -1881,6 +2671,13 @@ __simd_callee__ inline vector_half asc_max(vector_half src0, vector_half src1, v
  * right operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @return Returns the resulting bfloat16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_bfloat16_t asc_max(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -1900,6 +2697,11 @@ __simd_callee__ inline vector_bfloat16_t asc_max(vector_bfloat16_t src0, vector_
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max(vector_uint8_t& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -1918,6 +2720,11 @@ __simd_callee__ inline void asc_max(vector_uint8_t& dst, vector_uint8_t src0, ve
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max(vector_int8_t& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -1936,6 +2743,11 @@ __simd_callee__ inline void asc_max(vector_int8_t& dst, vector_int8_t src0, vect
  * right operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max(vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1954,6 +2766,11 @@ __simd_callee__ inline void asc_max(vector_uint16_t& dst, vector_uint16_t src0, 
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max(vector_int16_t& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1972,6 +2789,11 @@ __simd_callee__ inline void asc_max(vector_int16_t& dst, vector_int16_t src0, ve
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max(vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -1990,6 +2812,11 @@ __simd_callee__ inline void asc_max(vector_int32_t& dst, vector_int32_t src0, ve
  * right operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max(vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -2008,6 +2835,12 @@ __simd_callee__ inline void asc_max(vector_uint32_t& dst, vector_uint32_t src0, 
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -2026,6 +2859,13 @@ __simd_callee__ inline void asc_max(vector_float& dst, vector_float src0, vector
  * operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +/-Inf ordered normally, NaN propagates; FLOAT saturation mode clamps +/-Inf to +/-65504.0
+ *   and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -2045,6 +2885,12 @@ __simd_callee__ inline void asc_max(vector_half& dst, vector_half src0, vector_h
  * right operand of the pairwise maximum.
  * @param [in] mask vector_bool mask register selecting the compared elements: a mask bit of 1 lets the element
  * participate while a bit of 0 leaves the corresponding output element at 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
@@ -2064,6 +2910,11 @@ __simd_callee__ inline void asc_max(
  * @param [in] value Scalar int32_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int32_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min_scalar(vector_int32_t& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -2081,6 +2932,11 @@ __simd_callee__ inline void asc_min_scalar(vector_int32_t& dst, vector_int32_t s
  * @param [in] value Scalar uint32_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint32_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min_scalar(vector_uint32_t& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -2098,6 +2954,11 @@ __simd_callee__ inline void asc_min_scalar(vector_uint32_t& dst, vector_uint32_t
  * @param [in] value Scalar int16_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int16_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min_scalar(vector_int16_t& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -2115,6 +2976,11 @@ __simd_callee__ inline void asc_min_scalar(vector_int16_t& dst, vector_int16_t s
  * @param [in] value Scalar uint16_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint16_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min_scalar(vector_uint16_t& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -2132,6 +2998,11 @@ __simd_callee__ inline void asc_min_scalar(vector_uint16_t& dst, vector_uint16_t
  * @param [in] value Scalar int8_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int8_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min_scalar(vector_int8_t& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -2149,6 +3020,11 @@ __simd_callee__ inline void asc_min_scalar(vector_int8_t& dst, vector_int8_t src
  * @param [in] value Scalar uint8_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint8_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min_scalar(vector_uint8_t& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -2165,6 +3041,12 @@ __simd_callee__ inline void asc_min_scalar(vector_uint8_t& dst, vector_uint8_t s
  * @param [in] value Scalar float value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_float result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min_scalar(vector_float& dst, vector_float src, float value, vector_bool mask);
 
@@ -2181,6 +3063,13 @@ __simd_callee__ inline void asc_min_scalar(vector_float& dst, vector_float src, 
  * @param [in] value Scalar half value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_half result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +/-Inf ordered normally, NaN propagates; FLOAT saturation mode clamps +/-Inf to +/-65504.0
+ *   and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min_scalar(vector_half& dst, vector_half src, half value, vector_bool mask);
 
@@ -2199,6 +3088,12 @@ __simd_callee__ inline void asc_min_scalar(vector_half& dst, vector_half src, ha
  * @param [in] value Scalar bfloat16_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_bfloat16_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_min_scalar(
     vector_bfloat16_t& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
@@ -2210,9 +3105,20 @@ __simd_callee__ inline void asc_min_scalar(
  *
  * @override_id asc_exp__vf16_vb
  * @archs 3510
- * @param [in] src Source vector register of half elements.
+ * @param [in] src Source vector register of half elements. Hardware does not support subnormal half inputs (may be
+ *   treated as 0).
  * @param [in] mask Element mask; a bit of 1 lets that element participate in the computation and a bit of 0 zeroes the
  * corresponding output element.
+ *
+ * @return Returns a vector_half holding exp(src) on mask=1 lanes and +0.0h on mask=0 lanes; mathematical half
+ *   subnormal outputs are flushed to +0.0h by hardware.
+ * @max_ulp <= 1 ULP (normal half input -> normal half output).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +Inf/overflow to 65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +Inf/overflow -> +Inf, -Inf -> +0.0h, NaN -> NaN; FLOAT saturation mode: +Inf/overflow ->
+ *   65504.0, NaN -> 0.0.
+ * @alt_impl Promote half inputs to FP32 before asc_exp when half subnormal output range must be preserved, then
+ *   convert back to half.
  */
 __simd_callee__ inline vector_half asc_exp(vector_half src, vector_bool mask);
 
@@ -2222,9 +3128,22 @@ __simd_callee__ inline vector_half asc_exp(vector_half src, vector_bool mask);
  *
  * @override_id asc_exp__vf32_vb
  * @archs 3510
- * @param [in] src Source vector register of float elements.
+ * @param [in] src Source vector register of float elements. Hardware does not support subnormal FP32 inputs (may be
+ *   treated as 0).
  * @param [in] mask Element mask; a bit of 1 lets that element participate in the computation and a bit of 0 zeroes the
  * corresponding output element.
+ *
+ * @return Returns a vector_float holding exp(src) on mask=1 lanes and +0.0f on mask=0 lanes; mathematical FP32
+ *   subnormal outputs (e.g. exp(-89) through exp(-103)) are flushed to +0.0f by hardware.
+ * @max_ulp <= 1 ULP (normal input -> normal output).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary +Inf -> +Inf; -Inf -> +0.0f; NaN -> NaN (device NaN payload is not guaranteed to match host std::exp;
+ *   compare by NaN classification).
+ * @alt_impl For finite inputs in [-104, -89] requiring nonzero FP32 subnormal outputs, build compensate =
+ *   asc_lt_scalar(x, -87.0f, valid) and native_mask = asc_not(compensate, valid), compute scaled =
+ *   asc_mul_scalar(asc_exp(asc_add_scalar(x, 64.0f, compensate), compensate), 0x1.969d48p+56f, compensate), and round
+ *   via asc_float2int32_rn to obtain raw IEEE 754 FP32 subnormal bit patterns as vector_int32_t (do not cast the
+ *   integer bits numerically back to float).
  */
 __simd_callee__ inline vector_float asc_exp(vector_float src, vector_bool mask);
 
@@ -2240,6 +3159,12 @@ __simd_callee__ inline vector_float asc_exp(vector_float src, vector_bool mask);
  * @param [in] value Scalar int32_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int32_t result element zero.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int32_t asc_min_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -2255,6 +3180,12 @@ __simd_callee__ inline vector_int32_t asc_min_scalar(vector_int32_t src, int32_t
  * @param [in] value Scalar uint32_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint32_t result element zero.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint32_t asc_min_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -2270,6 +3201,12 @@ __simd_callee__ inline vector_uint32_t asc_min_scalar(vector_uint32_t src, uint3
  * @param [in] value Scalar int16_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int16_t result element zero.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int16_t asc_min_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -2285,6 +3222,12 @@ __simd_callee__ inline vector_int16_t asc_min_scalar(vector_int16_t src, int16_t
  * @param [in] value Scalar uint16_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint16_t result element zero.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint16_t asc_min_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -2300,6 +3243,12 @@ __simd_callee__ inline vector_uint16_t asc_min_scalar(vector_uint16_t src, uint1
  * @param [in] value Scalar int8_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int8_t result element zero.
+ *
+ * @return Returns the resulting int8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int8_t asc_min_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -2315,6 +3264,12 @@ __simd_callee__ inline vector_int8_t asc_min_scalar(vector_int8_t src, int8_t va
  * @param [in] value Scalar uint8_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint8_t result element zero.
+ *
+ * @return Returns the resulting uint8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint8_t asc_min_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -2329,6 +3284,13 @@ __simd_callee__ inline vector_uint8_t asc_min_scalar(vector_uint8_t src, uint8_t
  * @param [in] value Scalar float value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_float result element zero.
+ *
+ * @return Returns the resulting float vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_float asc_min_scalar(vector_float src, float value, vector_bool mask);
 
@@ -2343,6 +3305,14 @@ __simd_callee__ inline vector_float asc_min_scalar(vector_float src, float value
  * @param [in] value Scalar half value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_half result element zero.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +/-Inf ordered normally, NaN propagates; FLOAT saturation mode clamps +/-Inf to +/-65504.0
+ *   and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_half asc_min_scalar(vector_half src, half value, vector_bool mask);
 
@@ -2359,6 +3329,13 @@ __simd_callee__ inline vector_half asc_min_scalar(vector_half src, half value, v
  * @param [in] value Scalar bfloat16_t value applied to every participating element of src for the elementwise minimum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_bfloat16_t result element zero.
+ *
+ * @return Returns the resulting bfloat16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_bfloat16_t asc_min_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -2369,10 +3346,20 @@ __simd_callee__ inline vector_bfloat16_t asc_min_scalar(vector_bfloat16_t src, b
  *
  * @override_id asc_exp__Rvf16_vf16_vb
  * @archs 3510
- * @param [out] dst Destination vector register that receives the half results.
- * @param [in] src Source vector register of half elements.
+ * @param [out] dst Destination vector register that receives the half results. Mathematical half subnormal outputs are
+ *   flushed to +0.0h by hardware.
+ * @param [in] src Source vector register of half elements. Hardware does not support subnormal half inputs (may be
+ *   treated as 0).
  * @param [in] mask Element mask; a bit of 1 lets that element participate in the computation and a bit of 0 zeroes the
  * corresponding output element.
+ *
+ * @max_ulp <= 1 ULP (normal half input -> normal half output).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +Inf/overflow to 65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +Inf/overflow -> +Inf, -Inf -> +0.0h, NaN -> NaN; FLOAT saturation mode: +Inf/overflow ->
+ *   65504.0, NaN -> 0.0.
+ * @alt_impl Promote half inputs to FP32 before asc_exp when half subnormal output range must be preserved, then
+ *   convert back to half.
  */
 __simd_callee__ inline void asc_exp(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -2382,10 +3369,22 @@ __simd_callee__ inline void asc_exp(vector_half& dst, vector_half src, vector_bo
  *
  * @override_id asc_exp__Rvf32_vf32_vb
  * @archs 3510
- * @param [out] dst Destination vector register that receives the float results.
- * @param [in] src Source vector register of float elements.
+ * @param [out] dst Destination vector register that receives the float results. Mathematical FP32 subnormal outputs
+ *   (e.g. exp(-89) through exp(-103)) are flushed to +0.0f by hardware.
+ * @param [in] src Source vector register of float elements. Hardware does not support subnormal FP32 inputs (may be
+ *   treated as 0).
  * @param [in] mask Element mask; a bit of 1 lets that element participate in the computation and a bit of 0 zeroes the
  * corresponding output element.
+ *
+ * @max_ulp <= 1 ULP (normal input -> normal output).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary +Inf -> +Inf; -Inf -> +0.0f; NaN -> NaN (device NaN payload is not guaranteed to match host std::exp;
+ *   compare by NaN classification).
+ * @alt_impl For finite inputs in [-104, -89] requiring nonzero FP32 subnormal outputs, build compensate =
+ *   asc_lt_scalar(x, -87.0f, valid) and native_mask = asc_not(compensate, valid), compute scaled =
+ *   asc_mul_scalar(asc_exp(asc_add_scalar(x, 64.0f, compensate), compensate), 0x1.969d48p+56f, compensate), and round
+ *   via asc_float2int32_rn to obtain raw IEEE 754 FP32 subnormal bit patterns as vector_int32_t (do not cast the
+ *   integer bits numerically back to float).
  */
 __simd_callee__ inline void asc_exp(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -2481,6 +3480,11 @@ __simd_callee__ inline void asc_exp(
  * modulo 2^8 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add_scalar(vector_int8_t& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -2499,6 +3503,11 @@ __simd_callee__ inline void asc_add_scalar(vector_int8_t& dst, vector_int8_t src
  * modulo 2^8 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add_scalar(vector_uint8_t& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -2517,6 +3526,13 @@ __simd_callee__ inline void asc_add_scalar(vector_uint8_t& dst, vector_uint8_t s
  * modulo 2^16 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add_scalar(vector_int16_t& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -2535,6 +3551,11 @@ __simd_callee__ inline void asc_add_scalar(vector_int16_t& dst, vector_int16_t s
  * modulo 2^16 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add_scalar(vector_uint16_t& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -2546,13 +3567,20 @@ __simd_callee__ inline void asc_add_scalar(vector_uint16_t& dst, vector_uint16_t
  * @override_id asc_add_scalar__Rvf16_vf16_f16_vb
  * @archs 3510
  * @param [out] dst Destination vector_half register receiving the element-wise sums; all 128 elements are written and
- * mask-filtered elements come out as 0.
+ *   mask-filtered elements come out as 0. Hardware preserves subnormal outputs.
  * @param [in] src Source vector_half register with 128 half elements; each element is read once and added to the
- * scalar.
+ *   scalar. Hardware preserves subnormal inputs.
  * @param [in] value Scalar half addend broadcast to every selected element; its dtype must match src (result follows
  * half-precision arithmetic).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add_scalar(vector_half& dst, vector_half src, half value, vector_bool mask);
 
@@ -2572,6 +3600,11 @@ __simd_callee__ inline void asc_add_scalar(vector_half& dst, vector_half src, ha
  * follows bfloat16 arithmetic).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @max_ulp 0 ULP (computed in FP32 and rounded to bfloat16_t via IEEE 754 RN).
+ * @num_mode None (FP32 internal computation; default INF/NAN semantics).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add_scalar(
     vector_bfloat16_t& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
@@ -2592,6 +3625,13 @@ __simd_callee__ inline void asc_add_scalar(
  * modulo 2^32 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add_scalar(vector_int32_t& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -2610,6 +3650,11 @@ __simd_callee__ inline void asc_add_scalar(vector_int32_t& dst, vector_int32_t s
  * modulo 2^32 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline void asc_add_scalar(vector_uint32_t& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -2621,13 +3666,20 @@ __simd_callee__ inline void asc_add_scalar(vector_uint32_t& dst, vector_uint32_t
  * @override_id asc_add_scalar__Rvf32_vf32_f32_vb
  * @archs 3510
  * @param [out] dst Destination vector_float register receiving the element-wise sums; all 64 elements are written and
- * mask-filtered elements come out as 0.
+ *   mask-filtered elements come out as 0. Hardware preserves subnormal FP32 outputs (safe for exponent-shift scaling
+ *   such as x + 64.0f).
  * @param [in] src Source vector_float register with 64 float elements; each element is read once and added to the
- * scalar.
+ *   scalar. Hardware preserves subnormal FP32 inputs.
  * @param [in] value Scalar float addend broadcast to every selected element; its dtype must match src (result follows
- * single-precision arithmetic).
+ *   single-precision arithmetic). Pass a float literal (e.g. 64.0f) rather than double to avoid unintended promotion
+ *   or overload ambiguity.
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @max_ulp 0 ULP (exact IEEE 754 single-precision RN).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: +Inf + (-Inf) -> NaN; finite overflow -> +/-Inf; any NaN -> NaN.
+ * @alt_impl None (native FP32 hardware instruction meets 0 ULP IEEE 754 accuracy and preserves subnormals).
  */
 __simd_callee__ inline void asc_add_scalar(vector_float& dst, vector_float src, float value, vector_bool mask);
 
@@ -2644,6 +3696,12 @@ __simd_callee__ inline void asc_add_scalar(vector_float& dst, vector_float src, 
  * modulo 2^8 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @return Returns the resulting int8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode None (modular two's-complement integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Two's-complement modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int8_t asc_add_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -2660,6 +3718,12 @@ __simd_callee__ inline vector_int8_t asc_add_scalar(vector_int8_t src, int8_t va
  * modulo 2^8 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @return Returns the resulting uint8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint8_t asc_add_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -2676,6 +3740,14 @@ __simd_callee__ inline vector_uint8_t asc_add_scalar(vector_uint8_t src, uint8_t
  * modulo 2^16 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int16_t asc_add_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -2692,6 +3764,12 @@ __simd_callee__ inline vector_int16_t asc_add_scalar(vector_int16_t src, int16_t
  * modulo 2^16 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint16_t asc_add_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -2703,11 +3781,19 @@ __simd_callee__ inline vector_uint16_t asc_add_scalar(vector_uint16_t src, uint1
  * @override_id asc_add_scalar__vf16_f16_vb
  * @archs 3510
  * @param [in] src Source vector_half register with 128 half elements; each element is read once and added to the
- * scalar.
+ *   scalar. Hardware preserves subnormal inputs.
  * @param [in] value Scalar half addend broadcast to every selected element; its dtype must match src (result follows
  * half-precision arithmetic).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (normal -> normal; supports half subnormals).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0,
+ *   NaN -> 0.0.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_half asc_add_scalar(vector_half src, half value, vector_bool mask);
 
@@ -2725,6 +3811,12 @@ __simd_callee__ inline vector_half asc_add_scalar(vector_half src, half value, v
  * follows bfloat16 arithmetic).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @return Returns the resulting bfloat16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (computed in FP32 and rounded to bfloat16_t via IEEE 754 RN).
+ * @num_mode None (FP32 internal computation; default INF/NAN semantics).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_bfloat16_t asc_add_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -2742,6 +3834,14 @@ __simd_callee__ inline vector_bfloat16_t asc_add_scalar(vector_bfloat16_t src, b
  * modulo 2^32 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   two's-complement wraparound, true clamps to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow/underflow wraps modulo 2^W; INT saturation mode clamps to
+ *   [INT_MIN, INT_MAX].
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_int32_t asc_add_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -2758,6 +3858,12 @@ __simd_callee__ inline vector_int32_t asc_add_scalar(vector_int32_t src, int32_t
  * modulo 2^32 on overflow).
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact unsigned integer arithmetic).
+ * @num_mode None (unsigned modular arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Unsigned modular wraparound modulo 2^W on overflow/underflow.
+ * @alt_impl None (native hardware instruction meets 0 ULP accuracy).
  */
 __simd_callee__ inline vector_uint32_t asc_add_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -2769,11 +3875,19 @@ __simd_callee__ inline vector_uint32_t asc_add_scalar(vector_uint32_t src, uint3
  * @override_id asc_add_scalar__vf32_f32_vb
  * @archs 3510
  * @param [in] src Source vector_float register with 64 float elements; each element is read once and added to the
- * scalar.
+ *   scalar. Hardware preserves subnormal FP32 inputs.
  * @param [in] value Scalar float addend broadcast to every selected element; its dtype must match src (result follows
- * single-precision arithmetic).
+ *   single-precision arithmetic). Pass a float literal (e.g. 64.0f) rather than double to avoid unintended promotion
+ *   or overload ambiguity.
  * @param [in] mask vector_bool mask register gating the lanes: an element is computed only when its mask bit is 1,
  * otherwise the corresponding result element is set to 0.
+ *
+ * @return Returns a vector_float holding src + value on mask=1 lanes and +0.0f on mask=0 lanes; hardware preserves
+ *   subnormal outputs (safe for exponent-shift scaling such as x + 64.0f).
+ * @max_ulp 0 ULP (exact IEEE 754 single-precision RN).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: +Inf + (-Inf) -> NaN; finite overflow -> +/-Inf; any NaN -> NaN.
+ * @alt_impl None (native FP32 hardware instruction meets 0 ULP IEEE 754 accuracy and preserves subnormals).
  */
 __simd_callee__ inline vector_float asc_add_scalar(vector_float src, float value, vector_bool mask);
 
@@ -2784,9 +3898,19 @@ __simd_callee__ inline vector_float asc_add_scalar(vector_float src, float value
  * @override_id asc_ln__Rvf16_vf16_vb
  * @archs 3510
  * @param [out] dst Destination vector data register receiving ln(src); positions with a 0 mask bit are set to 0.
- * @param [in] src Source vector data register of half elements whose natural logarithm is computed.
+ *   Mathematical subnormal outputs are flushed to zero by hardware.
+ * @param [in] src Source vector data register of half elements whose natural logarithm is computed. Active lanes
+ *   require positive normal half inputs; hardware does not support subnormal inputs (may be treated as 0).
  * @param [in] mask Mask register controlling which elements participate; a 0 bit excludes the element from the
  * calculation.
+ *
+ * @max_ulp <= 1 ULP (positive normal half input).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +/-0 -> -Inf, negative/NaN -> NaN, +Inf -> +Inf; FLOAT saturation mode: +/-0 -> -65504.0,
+ *   negative/NaN -> 0.0, +Inf -> 65504.0.
+ * @alt_impl For higher-accuracy log2/log10 on half inputs, promote to FP32, compute asc_ln and asc_mul_scalar with
+ *   FP32 change-of-base constants, then convert back to half.
  */
 __simd_callee__ inline void asc_ln(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -2797,9 +3921,18 @@ __simd_callee__ inline void asc_ln(vector_half& dst, vector_half src, vector_boo
  * @override_id asc_ln__Rvf32_vf32_vb
  * @archs 3510
  * @param [out] dst Destination vector data register receiving ln(src); positions with a 0 mask bit are set to 0.
- * @param [in] src Source vector data register of float elements whose natural logarithm is computed.
+ *   Mathematical subnormal outputs are flushed to zero by hardware.
+ * @param [in] src Source vector data register of float elements whose natural logarithm is computed. Active lanes
+ *   require positive normal FP32 inputs; hardware does not support subnormal inputs (may be treated as 0).
  * @param [in] mask Mask register controlling which elements participate; a 0 bit excludes the element from the
  * calculation.
+ *
+ * @max_ulp <= 1 ULP (positive normal FP32 input).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary +/-0.0f -> -Inf; negative or NaN -> NaN; +Inf -> +Inf.
+ * @alt_impl To compute log2(x) or log10(x) in register vector code: compute asc_ln(dst, x, mask), then scale by
+ *   1/ln(2) (0x1.715476p+0f) or 1/ln(10) (0x1.bcb7b2p-2f) via asc_mul_scalar; verify error near x = 1.0f and at
+ *   normal/subnormal boundaries.
  */
 __simd_callee__ inline void asc_ln(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -2811,9 +3944,20 @@ __simd_callee__ inline void asc_ln(vector_float& dst, vector_float src, vector_b
  * @override_id asc_div__vf16_vf16_vb
  * @archs 3510
  * @param [in] src0 Dividend vector register; each selected element is divided by the corresponding element of src1.
- * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
+ *   Hardware does not support subnormal inputs (may be treated as 0).
+ * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div. Hardware
+ *   does not support subnormal inputs (may be treated as 0).
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp <= 1 ULP (normal input -> normal output; hardware flushes subnormal inputs/outputs on dav-3510).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite/0.0 -> +/-Inf, 0.0/0.0 or Inf/Inf -> NaN, NaN -> NaN; FLOAT saturation mode:
+ *   +/-Inf/overflow -> +/-65504.0, NaN -> 0.0.
+ * @alt_impl Rescale subnormal operands by a power-of-two factor (or promote half to FP32) when subnormal accuracy must
+ *   be preserved.
  */
 __simd_callee__ inline vector_half asc_div(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -2825,9 +3969,19 @@ __simd_callee__ inline vector_half asc_div(vector_half src0, vector_half src1, v
  * @override_id asc_div__vf32_vf32_vb
  * @archs 3510
  * @param [in] src0 Dividend vector register; each selected element is divided by the corresponding element of src1.
- * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
+ *   Hardware does not support subnormal FP32 inputs (may be treated as 0).
+ * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div. Hardware
+ *   does not support subnormal FP32 inputs (may be treated as 0).
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @return Returns a vector_float holding src0 / src1 on mask=1 lanes and +0.0f on mask=0 lanes; mathematical subnormal
+ *   outputs are flushed to zero by hardware.
+ * @max_ulp <= 1 ULP (normal FP32 operands).
+ * @num_mode None (FP32 division is unaffected by asc_set_saturation_flag).
+ * @boundary nonzero/0 -> +/-Inf; 0/0, Inf/Inf, or any NaN -> NaN; finite/(+/-Inf) -> 0.0f.
+ * @alt_impl For subnormal FP32 inputs or subnormal quotients where hardware FTZ loses precision, rescale operands by a
+ *   power-of-two factor before asc_div.
  */
 __simd_callee__ inline vector_float asc_div(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -2842,6 +3996,13 @@ __simd_callee__ inline vector_float asc_div(vector_float src0, vector_float src1
  * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact truncating integer division).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer quotient truncated toward zero; guard src1 != 0 (division by zero and signed MIN /
+ *   -1 are undefined/architecture-defined).
+ * @alt_impl None (native integer division instruction).
  */
 __simd_callee__ inline vector_int16_t asc_div(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -2856,6 +4017,13 @@ __simd_callee__ inline vector_int16_t asc_div(vector_int16_t src0, vector_int16_
  * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact truncating integer division).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t unsigned integer quotient truncated toward zero; guard src1 != 0 (division by zero is
+ *   undefined/architecture-defined).
+ * @alt_impl None (native integer division instruction).
  */
 __simd_callee__ inline vector_uint16_t asc_div(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -2870,6 +4038,13 @@ __simd_callee__ inline vector_uint16_t asc_div(vector_uint16_t src0, vector_uint
  * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact truncating integer division).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer quotient truncated toward zero; guard src1 != 0 (division by zero and signed MIN /
+ *   -1 are undefined/architecture-defined).
+ * @alt_impl None (native integer division instruction).
  */
 __simd_callee__ inline vector_int32_t asc_div(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -2884,6 +4059,13 @@ __simd_callee__ inline vector_int32_t asc_div(vector_int32_t src0, vector_int32_
  * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact truncating integer division).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t unsigned integer quotient truncated toward zero; guard src1 != 0 (division by zero is
+ *   undefined/architecture-defined).
+ * @alt_impl None (native integer division instruction).
  */
 __simd_callee__ inline vector_uint32_t asc_div(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -2894,9 +4076,19 @@ __simd_callee__ inline vector_uint32_t asc_div(vector_uint32_t src0, vector_uint
  * @override_id asc_log__Rvf16_vf16_vb
  * @archs 3510
  * @param [out] dst Destination vector data register receiving the logarithm; positions with a 0 mask bit are set to 0.
- * @param [in] src Source vector data register of half elements whose natural logarithm is computed.
+ *   Mathematical subnormal outputs are flushed to zero by hardware.
+ * @param [in] src Source vector data register of half elements whose natural logarithm is computed. Hardware does not
+ *   support subnormal inputs (may be treated as 0).
  * @param [in] mask Mask register controlling which elements participate; a 0 bit excludes the element from the
  * calculation.
+ *
+ * @max_ulp <= 1 ULP (normal input -> normal output; hardware flushes subnormal inputs/outputs on dav-3510).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: x < 0 or NaN -> NaN, +0.0/-0.0 -> -Inf, +Inf -> +Inf; FLOAT saturation mode: +/-Inf ->
+ *   +/-65504.0, NaN -> 0.0.
+ * @alt_impl For subnormal inputs, rescale by 2^64 before asc_ln and subtract 64*ln(2); for base-b logarithm, compute
+ *   asc_ln(x) * (1.0f / ln(b)).
  */
 __simd_callee__ inline void asc_log(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -2907,9 +4099,18 @@ __simd_callee__ inline void asc_log(vector_half& dst, vector_half src, vector_bo
  * @override_id asc_log__Rvf32_vf32_vb
  * @archs 3510
  * @param [out] dst Destination vector data register receiving the logarithm; positions with a 0 mask bit are set to 0.
- * @param [in] src Source vector data register of float elements whose natural logarithm is computed.
+ *   Mathematical subnormal outputs are flushed to zero by hardware.
+ * @param [in] src Source vector data register of float elements whose natural logarithm is computed. Hardware does not
+ *   support subnormal inputs (may be treated as 0).
  * @param [in] mask Mask register controlling which elements participate; a 0 bit excludes the element from the
  * calculation.
+ *
+ * @max_ulp <= 1 ULP (normal input -> normal output; hardware flushes subnormal inputs/outputs on dav-3510).
+ * @num_mode None (FP32 arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary INF/NAN mode: x < 0 or NaN -> NaN, +0.0/-0.0 -> -Inf, +Inf -> +Inf; subnormal inputs are treated as 0 ->
+ *   -Inf.
+ * @alt_impl For subnormal inputs, rescale by 2^64 before asc_ln and subtract 64*ln(2); for base-b logarithm, compute
+ *   asc_ln(x) * (1.0f / ln(b)).
  */
 __simd_callee__ inline void asc_log(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -2921,11 +4122,21 @@ __simd_callee__ inline void asc_log(vector_float& dst, vector_float src, vector_
  * @override_id asc_div__Rvf16_vf16_vf16_vb
  * @archs 3510
  * @param [out] dst Destination vector register receiving the per-element quotient for 16-bit floating point vector
- * (half) data; its type must match src0.
+ *   (half) data; its type must match src0. Mathematical subnormal outputs are flushed to zero by hardware.
  * @param [in] src0 Dividend vector register; each selected element is divided by the corresponding element of src1.
- * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
+ *   Hardware does not support subnormal inputs (may be treated as 0).
+ * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div. Hardware
+ *   does not support subnormal inputs (may be treated as 0).
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @max_ulp <= 1 ULP (normal input -> normal output; hardware flushes subnormal inputs/outputs on dav-3510).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: finite/0.0 -> +/-Inf, 0.0/0.0 or Inf/Inf -> NaN, NaN -> NaN; FLOAT saturation mode:
+ *   +/-Inf/overflow -> +/-65504.0, NaN -> 0.0.
+ * @alt_impl Rescale subnormal operands by a power-of-two factor (or promote half to FP32) when subnormal accuracy must
+ *   be preserved.
  */
 __simd_callee__ inline void asc_div(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -2937,11 +4148,19 @@ __simd_callee__ inline void asc_div(vector_half& dst, vector_half src0, vector_h
  * @override_id asc_div__Rvf32_vf32_vf32_vb
  * @archs 3510
  * @param [out] dst Destination vector register receiving the per-element quotient for 32-bit floating point vector
- * (float) data; its type must match src0.
+ *   (float) data; its type must match src0. Mathematical subnormal outputs are flushed to zero by hardware.
  * @param [in] src0 Dividend vector register; each selected element is divided by the corresponding element of src1.
- * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
+ *   Hardware does not support subnormal FP32 inputs (may be treated as 0).
+ * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div. Hardware
+ *   does not support subnormal FP32 inputs (may be treated as 0).
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @max_ulp <= 1 ULP (normal FP32 operands).
+ * @num_mode None (FP32 division is unaffected by asc_set_saturation_flag).
+ * @boundary nonzero/0 -> +/-Inf; 0/0, Inf/Inf, or any NaN -> NaN; finite/(+/-Inf) -> 0.0f.
+ * @alt_impl For subnormal FP32 inputs or subnormal quotients where hardware FTZ loses precision, rescale operands by a
+ *   power-of-two factor before asc_div.
  */
 __simd_callee__ inline void asc_div(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -2958,6 +4177,12 @@ __simd_callee__ inline void asc_div(vector_float& dst, vector_float src0, vector
  * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @max_ulp 0 ULP (exact truncating integer division).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer quotient truncated toward zero; guard src1 != 0 (division by zero and signed MIN /
+ *   -1 are undefined/architecture-defined).
+ * @alt_impl None (native integer division instruction).
  */
 __simd_callee__ inline void asc_div(vector_int16_t& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -2974,6 +4199,12 @@ __simd_callee__ inline void asc_div(vector_int16_t& dst, vector_int16_t src0, ve
  * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @max_ulp 0 ULP (exact truncating integer division).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t unsigned integer quotient truncated toward zero; guard src1 != 0 (division by zero is
+ *   undefined/architecture-defined).
+ * @alt_impl None (native integer division instruction).
  */
 __simd_callee__ inline void asc_div(vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -2990,6 +4221,12 @@ __simd_callee__ inline void asc_div(vector_uint16_t& dst, vector_uint16_t src0, 
  * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @max_ulp 0 ULP (exact truncating integer division).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer quotient truncated toward zero; guard src1 != 0 (division by zero and signed MIN /
+ *   -1 are undefined/architecture-defined).
+ * @alt_impl None (native integer division instruction).
  */
 __simd_callee__ inline void asc_div(vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -3006,6 +4243,12 @@ __simd_callee__ inline void asc_div(vector_int32_t& dst, vector_int32_t src0, ve
  * @param [in] src1 Divisor vector register; a zero element produces the boundary result documented for Div.
  * @param [in] mask Mask register selecting which lanes are computed: bit 1 computes the quotient, bit 0 leaves that
  * output lane zeroed.
+ *
+ * @max_ulp 0 ULP (exact truncating integer division).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t unsigned integer quotient truncated toward zero; guard src1 != 0 (division by zero is
+ *   undefined/architecture-defined).
+ * @alt_impl None (native integer division instruction).
  */
 __simd_callee__ inline void asc_div(vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -3023,6 +4266,11 @@ __simd_callee__ inline void asc_div(vector_uint32_t& dst, vector_uint32_t src0, 
  * @param [in] value Scalar int8_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int8_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max_scalar(vector_int8_t& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -3040,6 +4288,11 @@ __simd_callee__ inline void asc_max_scalar(vector_int8_t& dst, vector_int8_t src
  * @param [in] value Scalar int16_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int16_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max_scalar(vector_int16_t& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -3057,6 +4310,11 @@ __simd_callee__ inline void asc_max_scalar(vector_int16_t& dst, vector_int16_t s
  * @param [in] value Scalar int32_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int32_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max_scalar(vector_int32_t& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -3074,6 +4332,11 @@ __simd_callee__ inline void asc_max_scalar(vector_int32_t& dst, vector_int32_t s
  * @param [in] value Scalar uint8_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint8_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max_scalar(vector_uint8_t& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -3091,6 +4354,11 @@ __simd_callee__ inline void asc_max_scalar(vector_uint8_t& dst, vector_uint8_t s
  * @param [in] value Scalar uint16_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint16_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max_scalar(vector_uint16_t& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -3108,6 +4376,11 @@ __simd_callee__ inline void asc_max_scalar(vector_uint16_t& dst, vector_uint16_t
  * @param [in] value Scalar uint32_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint32_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max_scalar(vector_uint32_t& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -3124,6 +4397,13 @@ __simd_callee__ inline void asc_max_scalar(vector_uint32_t& dst, vector_uint32_t
  * @param [in] value Scalar half value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_half result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +/-Inf ordered normally, NaN propagates; FLOAT saturation mode clamps +/-Inf to +/-65504.0
+ *   and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max_scalar(vector_half& dst, vector_half src, half value, vector_bool mask);
 
@@ -3140,6 +4420,12 @@ __simd_callee__ inline void asc_max_scalar(vector_half& dst, vector_half src, ha
  * @param [in] value Scalar float value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_float result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max_scalar(vector_float& dst, vector_float src, float value, vector_bool mask);
 
@@ -3158,6 +4444,12 @@ __simd_callee__ inline void asc_max_scalar(vector_float& dst, vector_float src, 
  * @param [in] value Scalar bfloat16_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_bfloat16_t result element zero.
+ *
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline void asc_max_scalar(
     vector_bfloat16_t& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
@@ -3175,6 +4467,12 @@ __simd_callee__ inline void asc_max_scalar(
  * @param [in] value Scalar int8_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int8_t result element zero.
+ *
+ * @return Returns the resulting int8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int8_t asc_max_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -3190,6 +4488,12 @@ __simd_callee__ inline vector_int8_t asc_max_scalar(vector_int8_t src, int8_t va
  * @param [in] value Scalar int16_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int16_t result element zero.
+ *
+ * @return Returns the resulting int16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int16_t asc_max_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -3205,6 +4509,12 @@ __simd_callee__ inline vector_int16_t asc_max_scalar(vector_int16_t src, int16_t
  * @param [in] value Scalar int32_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_int32_t result element zero.
+ *
+ * @return Returns the resulting int32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_int32_t asc_max_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -3220,6 +4530,12 @@ __simd_callee__ inline vector_int32_t asc_max_scalar(vector_int32_t src, int32_t
  * @param [in] value Scalar uint8_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint8_t result element zero.
+ *
+ * @return Returns the resulting uint8_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint8_t asc_max_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -3235,6 +4551,12 @@ __simd_callee__ inline vector_uint8_t asc_max_scalar(vector_uint8_t src, uint8_t
  * @param [in] value Scalar uint16_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint16_t result element zero.
+ *
+ * @return Returns the resulting uint16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint16_t asc_max_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -3250,6 +4572,12 @@ __simd_callee__ inline vector_uint16_t asc_max_scalar(vector_uint16_t src, uint1
  * @param [in] value Scalar uint32_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_uint32_t result element zero.
+ *
+ * @return Returns the resulting uint32_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (exact integer comparison; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer ordering across full type range [MIN, MAX]; no overflow possible.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_uint32_t asc_max_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -3264,6 +4592,14 @@ __simd_callee__ inline vector_uint32_t asc_max_scalar(vector_uint32_t src, uint3
  * @param [in] value Scalar half value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_half result element zero.
+ *
+ * @return Returns the resulting half vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: +/-Inf ordered normally, NaN propagates; FLOAT saturation mode clamps +/-Inf to +/-65504.0
+ *   and NaN to 0.0.
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_half asc_max_scalar(vector_half src, half value, vector_bool mask);
 
@@ -3278,6 +4614,13 @@ __simd_callee__ inline vector_half asc_max_scalar(vector_half src, half value, v
  * @param [in] value Scalar float value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_float result element zero.
+ *
+ * @return Returns the resulting float vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_float asc_max_scalar(vector_float src, float value, vector_bool mask);
 
@@ -3294,6 +4637,13 @@ __simd_callee__ inline vector_float asc_max_scalar(vector_float src, float value
  * @param [in] value Scalar bfloat16_t value applied to every participating element of src for the elementwise maximum.
  * @param [in] mask Mask register selecting the participating elements: a set bit computes the element and a cleared bit
  * makes the corresponding vector_bfloat16_t result element zero.
+ *
+ * @return Returns the resulting bfloat16_t vector register on active mask=1 lanes and zero on mask=0 lanes.
+ * @max_ulp 0 ULP (exact elementwise selection).
+ * @num_mode None (unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 ordering: +/-Inf ordered normally; NaN operand follows hardware NaN propagation (compare by NaN
+ *   classification).
+ * @alt_impl None (native hardware instruction is exact).
  */
 __simd_callee__ inline vector_bfloat16_t asc_max_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif

@@ -34,6 +34,11 @@
  * @archs 2201 3510
  * @param [out] sorted_num Array of four uint16_t values (ASC_C_API_MRGSORT_ELEMENT_LEN = 4) that receives the number of
  * processed Region Proposals per queue; sorted_num[0] to sorted_num[3] correspond to src[0] to src[3] of asc_mrgsort4.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (reads scalar merge-sort status register; no memory pointer operands).
+ * @overlap None (reads scalar status register; no source/destination memory buffers).
+ * @paired_api Call after asc_mrgsort4 (with PIPE_V -> PIPE_S sync) to query merged element counts.
  */
 __aicore__ inline void asc_get_vms4_sr(uint16_t sorted_num[4]);
 
@@ -49,6 +54,11 @@ __aicore__ inline void asc_get_vms4_sr(uint16_t sorted_num[4]);
  * @param [in] src1 Start address of the uint32 index values in UB; must be 32-byte aligned.
  * @param [in] repeat Iteration count in the range [0, 255]; each iteration sorts 32 elements, after which src0/src1
  * skip 32 elements and dst skips 256 bytes.
+ *
+ * @pipeline PIPE_V
+ * @alignment dst and src (__ubuf__) start addresses must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap dst and src UB buffers must not overlap.
+ * @paired_api None (optional downstream asc_mrgsort4 merges sorted 32-element blocks).
  */
 __aicore__ inline void asc_bitsort(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ uint32_t* src1, int32_t repeat);
 
@@ -64,6 +74,11 @@ __aicore__ inline void asc_bitsort(__ubuf__ half* dst, __ubuf__ half* src0, __ub
  * @param [in] src1 Start address of the uint32 index values in UB; must be 32-byte aligned.
  * @param [in] repeat Iteration count in the range [0, 255]; each iteration sorts 32 elements, after which src0/src1
  * skip 32 elements and dst skips 256 bytes.
+ *
+ * @pipeline PIPE_V
+ * @alignment dst and src (__ubuf__) start addresses must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap dst and src UB buffers must not overlap.
+ * @paired_api None (optional downstream asc_mrgsort4 merges sorted 32-element blocks).
  */
 __aicore__ inline void asc_bitsort(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ uint32_t* src1, int32_t repeat);
 
@@ -78,7 +93,9 @@ __aicore__ inline void asc_bitsort(__ubuf__ float* dst, __ubuf__ float* src0, __
  * @param [in] src Array of four source queue start addresses (ASC_C_API_MRGSORT_ELEMENT_LEN is 4), each 8-byte aligned;
  * all four entries must be initialized even for queues not selected by valid_bit.
  * @param [in] repeat Iteration count in [1, 255]; values above 1 must satisfy the multi-iteration constraints in
- * constraints section.
+ *   constraints section. uint8_t [1, 255] (values >= 256 silently truncate mod 256; repeat == 0 is NOT guaranteed
+ *   NOP). repeat > 1 requires all 4 queues to be equal-length and contiguous, valid_bit == 15, and
+ *   if_exhausted_suspension == false; valid_bit == 1 (single queue) is illegal.
  * @param [in] element_length_0 Length of the queue at src[0] counted in 8-byte data units; [1, 4095] for a valid queue
  * and 0 for an invalid one.
  * @param [in] element_length_1 Length of the queue at src[1] counted in 8-byte data units, with the same range and
@@ -91,6 +108,14 @@ __aicore__ inline void asc_bitsort(__ubuf__ float* dst, __ubuf__ float* src0, __
  * the sum of valid queue lengths); true stops at the first exhausted queue and outputs only the sorted prefix.
  * @param [in] valid_bit Valid-queue mask: 3 (0b0011) uses src[0]/src[1], 7 (0b0111) uses src[0..2], and 15 (0b1111)
  * uses all four queues.
+ *
+ * @pipeline PIPE_V
+ * @alignment dst (__ubuf__) must be 32-byte aligned; each source queue pointer in src array must be 8-byte aligned
+ *   inside usable UB (248 KiB). Each proposal is 8 bytes (+0..+3: float value, +4..+7: uint32_t raw index bits; float*
+ *   element offset = proposal_idx * 2).
+ * @overlap Source lists and destination UB buffer must not overlap.
+ * @paired_api Optional asc_get_vms4_sr after PIPE_V -> PIPE_S sync to read merged counts when exhausted-list mode is
+ *   enabled; otherwise None.
  */
 __aicore__ inline void asc_mrgsort4(
     __ubuf__ half* dst, __ubuf__ half* src[ASC_C_API_MRGSORT_ELEMENT_LEN], uint8_t repeat, uint16_t element_length_0,
@@ -108,7 +133,9 @@ __aicore__ inline void asc_mrgsort4(
  * @param [in] src Array of four source queue start addresses (ASC_C_API_MRGSORT_ELEMENT_LEN is 4), each 8-byte aligned;
  * all four entries must be initialized even for queues not selected by valid_bit.
  * @param [in] repeat Iteration count in [1, 255]; values above 1 must satisfy the multi-iteration constraints in
- * constraints section.
+ *   constraints section. uint8_t [1, 255] (values >= 256 silently truncate mod 256; repeat == 0 is NOT guaranteed
+ *   NOP). repeat > 1 requires all 4 queues to be equal-length and contiguous, valid_bit == 15, and
+ *   if_exhausted_suspension == false; valid_bit == 1 (single queue) is illegal.
  * @param [in] element_length_0 Length of the queue at src[0] counted in 8-byte data units; [1, 4095] for a valid queue
  * and 0 for an invalid one.
  * @param [in] element_length_1 Length of the queue at src[1] counted in 8-byte data units, with the same range and
@@ -121,6 +148,14 @@ __aicore__ inline void asc_mrgsort4(
  * the sum of valid queue lengths); true stops at the first exhausted queue and outputs only the sorted prefix.
  * @param [in] valid_bit Valid-queue mask: 3 (0b0011) uses src[0]/src[1], 7 (0b0111) uses src[0..2], and 15 (0b1111)
  * uses all four queues.
+ *
+ * @pipeline PIPE_V
+ * @alignment dst (__ubuf__) must be 32-byte aligned; each source queue pointer in src array must be 8-byte aligned
+ *   inside usable UB (248 KiB). Each proposal is 8 bytes (+0..+3: float value, +4..+7: uint32_t raw index bits; float*
+ *   element offset = proposal_idx * 2).
+ * @overlap Source lists and destination UB buffer must not overlap.
+ * @paired_api Optional asc_get_vms4_sr after PIPE_V -> PIPE_S sync to read merged counts when exhausted-list mode is
+ *   enabled; otherwise None.
  */
 __aicore__ inline void asc_mrgsort4(
     __ubuf__ float* dst, __ubuf__ float* src[ASC_C_API_MRGSORT_ELEMENT_LEN], uint8_t repeat, uint16_t element_length_0,

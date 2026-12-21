@@ -40,6 +40,11 @@
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_gather(__ubuf__ int8_t* src, vector_uint16_t index, vector_bool mask);
 
@@ -57,6 +62,11 @@ __simd_callee__ inline vector_int8_t asc_gather(__ubuf__ int8_t* src, vector_uin
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_gather(__ubuf__ uint8_t* src, vector_uint16_t index, vector_bool mask);
 #endif
@@ -74,6 +84,11 @@ __simd_callee__ inline vector_uint8_t asc_gather(__ubuf__ uint8_t* src, vector_u
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_gather(__ubuf__ int16_t* src, vector_uint16_t index, vector_bool mask);
 
@@ -90,6 +105,11 @@ __simd_callee__ inline vector_int16_t asc_gather(__ubuf__ int16_t* src, vector_u
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_gather(__ubuf__ uint16_t* src, vector_uint16_t index, vector_bool mask);
 
@@ -106,6 +126,11 @@ __simd_callee__ inline vector_uint16_t asc_gather(__ubuf__ uint16_t* src, vector
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_gather(__ubuf__ int32_t* src, vector_uint32_t index, vector_bool mask);
 
@@ -122,6 +147,11 @@ __simd_callee__ inline vector_int32_t asc_gather(__ubuf__ int32_t* src, vector_u
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_gather(__ubuf__ uint32_t* src, vector_uint32_t index, vector_bool mask);
 
@@ -138,6 +168,11 @@ __simd_callee__ inline vector_uint32_t asc_gather(__ubuf__ uint32_t* src, vector
  * into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_gather(__ubuf__ half* src, vector_uint16_t index, vector_bool mask);
 
@@ -154,6 +189,11 @@ __simd_callee__ inline vector_half asc_gather(__ubuf__ half* src, vector_uint16_
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_gather(__ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
@@ -171,6 +211,11 @@ __simd_callee__ inline vector_float asc_gather(__ubuf__ float* src, vector_uint3
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_gather(__ubuf__ bfloat16_t* src, vector_uint16_t index, vector_bool mask);
 
@@ -188,6 +233,11 @@ __simd_callee__ inline vector_bfloat16_t asc_gather(__ubuf__ bfloat16_t* src, ve
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather(
     __ubuf__ fp8_e4m3fn_t* src, vector_uint16_t index, vector_bool mask);
@@ -206,6 +256,11 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_gather(__ubuf__ hifloat8_t* src, vector_uint16_t index, vector_bool mask);
 
@@ -223,6 +278,11 @@ __simd_callee__ inline vector_hifloat8_t asc_gather(__ubuf__ hifloat8_t* src, ve
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_gather(__ubuf__ fp8_e5m2_t* src, vector_uint16_t index, vector_bool mask);
 
@@ -240,6 +300,11 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_gather(__ubuf__ fp8_e5m2_t* src, ve
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_gather(__ubuf__ fp8_e8m0_t* src, vector_uint16_t index, vector_bool mask);
 #endif
@@ -262,6 +327,11 @@ __simd_callee__ inline vector_fp8_e6m2_t asc_gather(__ubuf__ fp8_e6m2_t* src, ve
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_gather(__ubuf__ int16_t* src, vector_uint32_t index, vector_bool mask);
 
@@ -279,6 +349,11 @@ __simd_callee__ inline vector_int16_t asc_gather(__ubuf__ int16_t* src, vector_u
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_gather(__ubuf__ uint16_t* src, vector_uint32_t index, vector_bool mask);
 
@@ -296,6 +371,11 @@ __simd_callee__ inline vector_uint16_t asc_gather(__ubuf__ uint16_t* src, vector
  * into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_gather(__ubuf__ half* src, vector_uint32_t index, vector_bool mask);
 
@@ -314,6 +394,11 @@ __simd_callee__ inline vector_half asc_gather(__ubuf__ half* src, vector_uint32_
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_gather(__ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
 #endif
@@ -334,6 +419,10 @@ __simd_callee__ inline vector_bfloat16_t asc_gather(__ubuf__ bfloat16_t* src, ve
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_int16_t& dst, __ubuf__ int8_t* src, vector_uint16_t index, vector_bool mask);
@@ -354,6 +443,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_uint16_t& dst, __ubuf__ uint8_t* src, vector_uint16_t index, vector_bool mask);
@@ -375,6 +468,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_int8_t& dst, __ubuf__ int8_t* src, vector_uint16_t index, vector_bool mask);
@@ -395,6 +492,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_uint8_t& dst, __ubuf__ uint8_t* src, vector_uint16_t index, vector_bool mask);
@@ -415,6 +516,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_int16_t& dst, __ubuf__ int16_t* src, vector_uint16_t index, vector_bool mask);
@@ -434,6 +539,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_uint16_t& dst, __ubuf__ uint16_t* src, vector_uint16_t index, vector_bool mask);
@@ -453,6 +562,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_int32_t& dst, __ubuf__ int32_t* src, vector_uint32_t index, vector_bool mask);
@@ -472,6 +585,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_uint32_t& dst, __ubuf__ uint32_t* src, vector_uint32_t index, vector_bool mask);
@@ -491,6 +608,10 @@ __simd_callee__ inline void asc_gather(
  * into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(vector_half& dst, __ubuf__ half* src, vector_uint16_t index, vector_bool mask);
 
@@ -509,6 +630,10 @@ __simd_callee__ inline void asc_gather(vector_half& dst, __ubuf__ half* src, vec
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(vector_float& dst, __ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
@@ -528,6 +653,10 @@ __simd_callee__ inline void asc_gather(vector_float& dst, __ubuf__ float* src, v
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, vector_uint16_t index, vector_bool mask);
@@ -548,6 +677,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, vector_uint16_t index, vector_bool mask);
@@ -568,6 +701,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, vector_uint16_t index, vector_bool mask);
@@ -588,6 +725,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, vector_uint16_t index, vector_bool mask);
@@ -608,6 +749,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, vector_uint16_t index, vector_bool mask);
@@ -634,6 +779,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_int16_t& dst, __ubuf__ int16_t* src, vector_uint32_t index, vector_bool mask);
@@ -654,6 +803,10 @@ __simd_callee__ inline void asc_gather(
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_uint16_t& dst, __ubuf__ uint16_t* src, vector_uint32_t index, vector_bool mask);
@@ -674,6 +827,10 @@ __simd_callee__ inline void asc_gather(
  * into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(vector_half& dst, __ubuf__ half* src, vector_uint32_t index, vector_bool mask);
 
@@ -694,6 +851,10 @@ __simd_callee__ inline void asc_gather(vector_half& dst, __ubuf__ half* src, vec
  * gathered into each destination lane.
  * @param [in] mask Mask register whose set bits select the input elements that are gathered; destination lanes whose
  * mask bit is 0 are written as 0.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be dtype-aligned; every indexed element address must lie inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
@@ -711,6 +872,12 @@ __simd_callee__ inline void asc_gather(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_gather_datablock(
     __ubuf__ int8_t* src, vector_uint32_t index, vector_bool mask);
@@ -727,6 +894,12 @@ __simd_callee__ inline vector_int8_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_gather_datablock(
     __ubuf__ uint8_t* src, vector_uint32_t index, vector_bool mask);
@@ -743,6 +916,12 @@ __simd_callee__ inline vector_uint8_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_gather_datablock(
     __ubuf__ int16_t* src, vector_uint32_t index, vector_bool mask);
@@ -759,6 +938,12 @@ __simd_callee__ inline vector_int16_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_gather_datablock(
     __ubuf__ uint16_t* src, vector_uint32_t index, vector_bool mask);
@@ -775,6 +960,12 @@ __simd_callee__ inline vector_uint16_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_gather_datablock(
     __ubuf__ int32_t* src, vector_uint32_t index, vector_bool mask);
@@ -791,6 +982,12 @@ __simd_callee__ inline vector_int32_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_gather_datablock(
     __ubuf__ uint32_t* src, vector_uint32_t index, vector_bool mask);
@@ -807,6 +1004,12 @@ __simd_callee__ inline vector_uint32_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_gather_datablock(__ubuf__ half* src, vector_uint32_t index, vector_bool mask);
 
@@ -822,6 +1025,12 @@ __simd_callee__ inline vector_half asc_gather_datablock(__ubuf__ half* src, vect
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_gather_datablock(__ubuf__ float* src, vector_uint32_t index, vector_bool mask);
 
@@ -838,6 +1047,12 @@ __simd_callee__ inline vector_float asc_gather_datablock(__ubuf__ float* src, ve
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_gather_datablock(
     __ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
@@ -854,6 +1069,12 @@ __simd_callee__ inline vector_bfloat16_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather_datablock(
     __ubuf__ fp8_e4m3fn_t* src, vector_uint32_t index, vector_bool mask);
@@ -870,6 +1091,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_gather_datablock(
     __ubuf__ hifloat8_t* src, vector_uint32_t index, vector_bool mask);
@@ -886,6 +1113,12 @@ __simd_callee__ inline vector_hifloat8_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_gather_datablock(
     __ubuf__ fp8_e5m2_t* src, vector_uint32_t index, vector_bool mask);
@@ -902,6 +1135,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_gather_datablock(
     __ubuf__ fp4x2_e2m1_t* src, vector_uint32_t index, vector_bool mask);
@@ -918,6 +1157,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_gather_datablock(
     __ubuf__ fp4x2_e1m2_t* src, vector_uint32_t index, vector_bool mask);
@@ -934,6 +1179,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_gather_datablock(
     __ubuf__ int4b_t* src, vector_uint32_t index, vector_bool mask);
@@ -950,6 +1201,12 @@ __simd_callee__ inline vector_int4x2_t asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_gather_datablock(
     __ubuf__ fp8_e8m0_t* src, vector_uint32_t index, vector_bool mask);
@@ -970,6 +1227,12 @@ __simd_callee__ inline vector_fp8_e6m2_t asc_gather_datablock(
  * @param [in] src Unified Buffer start address of the int8_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_gather_datablock(__ubuf__ int8_t* src, vector_uint32_t index);
 
@@ -983,6 +1246,12 @@ __simd_callee__ inline vector_int8_t asc_gather_datablock(__ubuf__ int8_t* src, 
  * @param [in] src Unified Buffer start address of the uint8_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_gather_datablock(__ubuf__ uint8_t* src, vector_uint32_t index);
 
@@ -996,6 +1265,12 @@ __simd_callee__ inline vector_uint8_t asc_gather_datablock(__ubuf__ uint8_t* src
  * @param [in] src Unified Buffer start address of the int16_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_gather_datablock(__ubuf__ int16_t* src, vector_uint32_t index);
 
@@ -1009,6 +1284,12 @@ __simd_callee__ inline vector_int16_t asc_gather_datablock(__ubuf__ int16_t* src
  * @param [in] src Unified Buffer start address of the uint16_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_gather_datablock(__ubuf__ uint16_t* src, vector_uint32_t index);
 
@@ -1022,6 +1303,12 @@ __simd_callee__ inline vector_uint16_t asc_gather_datablock(__ubuf__ uint16_t* s
  * @param [in] src Unified Buffer start address of the int32_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_gather_datablock(__ubuf__ int32_t* src, vector_uint32_t index);
 
@@ -1035,6 +1322,12 @@ __simd_callee__ inline vector_int32_t asc_gather_datablock(__ubuf__ int32_t* src
  * @param [in] src Unified Buffer start address of the uint32_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_gather_datablock(__ubuf__ uint32_t* src, vector_uint32_t index);
 
@@ -1048,6 +1341,12 @@ __simd_callee__ inline vector_uint32_t asc_gather_datablock(__ubuf__ uint32_t* s
  * @param [in] src Unified Buffer start address of the half source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_gather_datablock(__ubuf__ half* src, vector_uint32_t index);
 
@@ -1061,6 +1360,12 @@ __simd_callee__ inline vector_half asc_gather_datablock(__ubuf__ half* src, vect
  * @param [in] src Unified Buffer start address of the float source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_gather_datablock(__ubuf__ float* src, vector_uint32_t index);
 
@@ -1075,6 +1380,12 @@ __simd_callee__ inline vector_float asc_gather_datablock(__ubuf__ float* src, ve
  * @param [in] src Unified Buffer start address of the bfloat16_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_gather_datablock(__ubuf__ bfloat16_t* src, vector_uint32_t index);
 
@@ -1088,6 +1399,12 @@ __simd_callee__ inline vector_bfloat16_t asc_gather_datablock(__ubuf__ bfloat16_
  * @param [in] src Unified Buffer start address of the fp8_e4m3fn_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather_datablock(__ubuf__ fp8_e4m3fn_t* src, vector_uint32_t index);
 
@@ -1101,6 +1418,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather_datablock(__ubuf__ fp8_e4m
  * @param [in] src Unified Buffer start address of the hifloat8_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_gather_datablock(__ubuf__ hifloat8_t* src, vector_uint32_t index);
 
@@ -1114,6 +1437,12 @@ __simd_callee__ inline vector_hifloat8_t asc_gather_datablock(__ubuf__ hifloat8_
  * @param [in] src Unified Buffer start address of the fp8_e5m2_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_gather_datablock(__ubuf__ fp8_e5m2_t* src, vector_uint32_t index);
 
@@ -1127,6 +1456,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_gather_datablock(__ubuf__ fp8_e5m2_
  * @param [in] src Unified Buffer start address of the fp4x2_e2m1_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_gather_datablock(__ubuf__ fp4x2_e2m1_t* src, vector_uint32_t index);
 
@@ -1140,6 +1475,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_gather_datablock(__ubuf__ fp4x2_e
  * @param [in] src Unified Buffer start address of the fp4x2_e1m2_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_gather_datablock(__ubuf__ fp4x2_e1m2_t* src, vector_uint32_t index);
 
@@ -1153,6 +1494,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_gather_datablock(__ubuf__ fp4x2_e
  * @param [in] src Unified Buffer start address of the int4b_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_gather_datablock(__ubuf__ int4b_t* src, vector_uint32_t index);
 
@@ -1166,6 +1513,12 @@ __simd_callee__ inline vector_int4x2_t asc_gather_datablock(__ubuf__ int4b_t* sr
  * @param [in] src Unified Buffer start address of the fp8_e8m0_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_gather_datablock(__ubuf__ fp8_e8m0_t* src, vector_uint32_t index);
 #endif
@@ -1188,6 +1541,11 @@ __simd_callee__ inline vector_fp8_e6m2_t asc_gather_datablock(__ubuf__ fp8_e6m2_
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_int8_t& dst, __ubuf__ int8_t* src, vector_uint32_t index, vector_bool mask);
@@ -1206,6 +1564,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_uint8_t& dst, __ubuf__ uint8_t* src, vector_uint32_t index, vector_bool mask);
@@ -1224,6 +1587,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_int16_t& dst, __ubuf__ int16_t* src, vector_uint32_t index, vector_bool mask);
@@ -1242,6 +1610,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_uint16_t& dst, __ubuf__ uint16_t* src, vector_uint32_t index, vector_bool mask);
@@ -1260,6 +1633,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_int32_t& dst, __ubuf__ int32_t* src, vector_uint32_t index, vector_bool mask);
@@ -1278,6 +1656,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_uint32_t& dst, __ubuf__ uint32_t* src, vector_uint32_t index, vector_bool mask);
@@ -1297,6 +1680,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_int64_t& dst, __ubuf__ int64_t* src, vector_uint32_t index, vector_bool mask);
@@ -1317,6 +1705,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_uint64_t& dst, __ubuf__ uint64_t* src, vector_uint32_t index, vector_bool mask);
@@ -1336,6 +1729,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_half& dst, __ubuf__ half* src, vector_uint32_t index, vector_bool mask);
@@ -1354,6 +1752,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_float& dst, __ubuf__ float* src, vector_uint32_t index, vector_bool mask);
@@ -1373,6 +1776,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, vector_uint32_t index, vector_bool mask);
@@ -1391,6 +1799,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, vector_uint32_t index, vector_bool mask);
@@ -1409,6 +1822,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, vector_uint32_t index, vector_bool mask);
@@ -1427,6 +1845,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, vector_uint32_t index, vector_bool mask);
@@ -1445,6 +1868,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, vector_uint32_t index, vector_bool mask);
@@ -1463,6 +1891,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, vector_uint32_t index, vector_bool mask);
@@ -1481,6 +1914,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_int4x2_t& dst, __ubuf__ int4b_t* src, vector_uint32_t index, vector_bool mask);
@@ -1499,6 +1937,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
  * @param [in] mask Mask register interpreted as b32 with one 4-bit group per DataBlock; only bits 0, 4, 8, 12, 16, 20,
  * 24 and 28 are used and they enable destination DataBlocks 0 to 7 respectively.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, vector_uint32_t index, vector_bool mask);
@@ -1521,6 +1964,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * @param [in] src Unified Buffer start address of the int8_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_int8_t& dst, __ubuf__ int8_t* src, vector_uint32_t index);
 
@@ -1536,6 +1984,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_int8_t& dst, __ubuf__ in
  * @param [in] src Unified Buffer start address of the uint8_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_uint8_t& dst, __ubuf__ uint8_t* src, vector_uint32_t index);
 
@@ -1551,6 +2004,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_uint8_t& dst, __ubuf__ u
  * @param [in] src Unified Buffer start address of the int16_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_int16_t& dst, __ubuf__ int16_t* src, vector_uint32_t index);
 
@@ -1566,6 +2024,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_int16_t& dst, __ubuf__ i
  * @param [in] src Unified Buffer start address of the uint16_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_uint16_t& dst, __ubuf__ uint16_t* src, vector_uint32_t index);
 
@@ -1581,6 +2044,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_uint16_t& dst, __ubuf__ 
  * @param [in] src Unified Buffer start address of the int32_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_int32_t& dst, __ubuf__ int32_t* src, vector_uint32_t index);
 
@@ -1596,6 +2064,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_int32_t& dst, __ubuf__ i
  * @param [in] src Unified Buffer start address of the uint32_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_uint32_t& dst, __ubuf__ uint32_t* src, vector_uint32_t index);
 
@@ -1611,6 +2084,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_uint32_t& dst, __ubuf__ 
  * @param [in] src Unified Buffer start address of the int64_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_int64_t& dst, __ubuf__ int64_t* src, vector_uint32_t index);
 
@@ -1627,6 +2105,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_int64_t& dst, __ubuf__ i
  * @param [in] src Unified Buffer start address of the uint64_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_uint64_t& dst, __ubuf__ uint64_t* src, vector_uint32_t index);
 #endif
@@ -1643,6 +2126,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_uint64_t& dst, __ubuf__ 
  * @param [in] src Unified Buffer start address of the half source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_half& dst, __ubuf__ half* src, vector_uint32_t index);
 
@@ -1658,6 +2146,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_half& dst, __ubuf__ half
  * @param [in] src Unified Buffer start address of the float source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_float& dst, __ubuf__ float* src, vector_uint32_t index);
 
@@ -1674,6 +2167,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_float& dst, __ubuf__ flo
  * @param [in] src Unified Buffer start address of the bfloat16_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, vector_uint32_t index);
@@ -1690,6 +2188,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * @param [in] src Unified Buffer start address of the fp8_e4m3fn_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, vector_uint32_t index);
@@ -1706,6 +2209,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * @param [in] src Unified Buffer start address of the hifloat8_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, vector_uint32_t index);
@@ -1722,6 +2230,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * @param [in] src Unified Buffer start address of the fp8_e5m2_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, vector_uint32_t index);
@@ -1738,6 +2251,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * @param [in] src Unified Buffer start address of the fp4x2_e2m1_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, vector_uint32_t index);
@@ -1754,6 +2272,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * @param [in] src Unified Buffer start address of the fp4x2_e1m2_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, vector_uint32_t index);
@@ -1770,6 +2293,11 @@ __simd_callee__ inline void asc_gather_datablock(
  * @param [in] src Unified Buffer start address of the int4b_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(vector_int4x2_t& dst, __ubuf__ int4b_t* src, vector_uint32_t index);
 
@@ -1785,6 +2313,11 @@ __simd_callee__ inline void asc_gather_datablock(vector_int4x2_t& dst, __ubuf__ 
  * @param [in] src Unified Buffer start address of the fp8_e8m0_t source operand; it must be 32-byte aligned.
  * @param [in] index Vector register of uint32 byte offsets relative to src, one per DataBlock; only the first eight
  * elements are used and every offset must be non-negative and 32-byte aligned, while equal values are allowed.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Base UB pointer must be 32-byte aligned; every indexed 32-byte DataBlock offset must lie inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_gather_datablock(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, vector_uint32_t index);

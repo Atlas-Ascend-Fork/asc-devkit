@@ -249,6 +249,8 @@ __simd_callee__ inline void asc_copy(vector_bool& dst, vector_uint32_t src, int1
  * @param [in] src Source vector_int8_t register whose elements selected by mask are copied.
  * @param [in] mask Source vector_bool mask register selecting which elements participate; a bit of 1 selects the
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_int8_t asc_mask(vector_int8_t src, vector_bool mask);
 
@@ -261,6 +263,8 @@ __simd_callee__ inline vector_int8_t asc_mask(vector_int8_t src, vector_bool mas
  * @param [in] src Source vector_uint8_t register whose elements selected by mask are copied.
  * @param [in] mask Source vector_bool mask register selecting which elements participate; a bit of 1 selects the
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_uint8_t asc_mask(vector_uint8_t src, vector_bool mask);
 
@@ -273,6 +277,8 @@ __simd_callee__ inline vector_uint8_t asc_mask(vector_uint8_t src, vector_bool m
  * @param [in] src Source vector_int16_t register whose elements selected by mask are copied.
  * @param [in] mask Source vector_bool mask register selecting which elements participate; a bit of 1 selects the
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_int16_t asc_mask(vector_int16_t src, vector_bool mask);
 
@@ -285,6 +291,8 @@ __simd_callee__ inline vector_int16_t asc_mask(vector_int16_t src, vector_bool m
  * @param [in] src Source vector_uint16_t register whose elements selected by mask are copied.
  * @param [in] mask Source vector_bool mask register selecting which elements participate; a bit of 1 selects the
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_uint16_t asc_mask(vector_uint16_t src, vector_bool mask);
 
@@ -297,6 +305,8 @@ __simd_callee__ inline vector_uint16_t asc_mask(vector_uint16_t src, vector_bool
  * @param [in] src Source vector_half register whose elements selected by mask are copied.
  * @param [in] mask Source vector_bool mask register selecting which elements participate; a bit of 1 selects the
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_half asc_mask(vector_half src, vector_bool mask);
 
@@ -309,6 +319,8 @@ __simd_callee__ inline vector_half asc_mask(vector_half src, vector_bool mask);
  * @param [in] src Source vector_int32_t register whose elements selected by mask are copied.
  * @param [in] mask Source vector_bool mask register selecting which elements participate; a bit of 1 selects the
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_int32_t asc_mask(vector_int32_t src, vector_bool mask);
 
@@ -321,6 +333,8 @@ __simd_callee__ inline vector_int32_t asc_mask(vector_int32_t src, vector_bool m
  * @param [in] src Source vector_uint32_t register whose elements selected by mask are copied.
  * @param [in] mask Source vector_bool mask register selecting which elements participate; a bit of 1 selects the
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_uint32_t asc_mask(vector_uint32_t src, vector_bool mask);
 
@@ -333,6 +347,8 @@ __simd_callee__ inline vector_uint32_t asc_mask(vector_uint32_t src, vector_bool
  * @param [in] src Source vector_float register whose elements selected by mask are copied.
  * @param [in] mask Source vector_bool mask register selecting which elements participate; a bit of 1 selects the
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_float asc_mask(vector_float src, vector_bool mask);
 
@@ -346,6 +362,8 @@ __simd_callee__ inline vector_float asc_mask(vector_float src, vector_bool mask)
  * @param [in] src Source vector_bfloat16_t register whose elements selected by mask are copied.
  * @param [in] mask Source vector_bool mask register selecting which elements participate; a bit of 1 selects the
  * element and a bit of 0 leaves the corresponding position of the returned register undefined.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_bfloat16_t asc_mask(vector_bfloat16_t src, vector_bool mask);
 #endif
@@ -361,6 +379,8 @@ __simd_callee__ inline vector_bfloat16_t asc_mask(vector_bfloat16_t src, vector_
  * @param [in] mask Source vector_bool mask register that selects the copied bits; bits that it does not select are set
  * to 0 in the returned register, and for the b8 mode each mask bit controls one src bit, for the b16 mode each group of
  * 2 mask bits is controlled by its LSB, and for the b32 mode each group of 4 mask bits is controlled by its LSB.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_bool asc_mask(vector_bool src, vector_bool mask);
 
@@ -371,6 +391,8 @@ __simd_callee__ inline vector_bool asc_mask(vector_bool src, vector_bool mask);
  * @override_id asc_mask__vb
  * @archs 3510
  * @param [in] src Source vector_bool mask register whose bits are copied unconditionally to the returned register.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_bool asc_mask(vector_bool src);
 
@@ -385,6 +407,8 @@ __simd_callee__ inline vector_bool asc_mask(vector_bool src);
  * @param [in] src Source vector data register of uint16_t elements from which one data block is extracted.
  * @param [in] part Compile-time block index in the range [0, 15], selecting which 16-byte data block of the 256-byte
  * register is extracted.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_bool asc_extract_mask(vector_uint16_t src, int16_t part);
 
@@ -398,6 +422,8 @@ __simd_callee__ inline vector_bool asc_extract_mask(vector_uint16_t src, int16_t
  * @param [in] src Source vector data register of uint32_t elements from which one data block is extracted.
  * @param [in] part Compile-time block index in the range [0, 31], selecting which 8-byte data block of the 256-byte
  * register is extracted.
+ *
+ * @return Returns the resulting vector_bool mask register.
  */
 __simd_callee__ inline vector_bool asc_extract_mask(vector_uint32_t src, int16_t part);
 

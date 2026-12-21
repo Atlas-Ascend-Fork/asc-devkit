@@ -38,6 +38,12 @@
  * @archs 3510
  * @param [in] src Start address in UB of the int4b_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_load(__ubuf__ int4b_t* src);
 #endif
@@ -51,6 +57,12 @@ __simd_callee__ inline vector_int4x2_t asc_load(__ubuf__ int4b_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the int8_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_load(__ubuf__ int8_t* src);
 
@@ -63,6 +75,12 @@ __simd_callee__ inline vector_int8_t asc_load(__ubuf__ int8_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the uint8_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_load(__ubuf__ uint8_t* src);
 
@@ -76,6 +94,12 @@ __simd_callee__ inline vector_uint8_t asc_load(__ubuf__ uint8_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the fp4x2_e2m1_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_load(__ubuf__ fp4x2_e2m1_t* src);
 
@@ -88,6 +112,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_load(__ubuf__ fp4x2_e2m1_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the fp4x2_e1m2_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_load(__ubuf__ fp4x2_e1m2_t* src);
 
@@ -100,6 +130,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_load(__ubuf__ fp4x2_e1m2_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the hifloat8_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_load(__ubuf__ hifloat8_t* src);
 
@@ -112,6 +148,12 @@ __simd_callee__ inline vector_hifloat8_t asc_load(__ubuf__ hifloat8_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the fp8_e8m0_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_load(__ubuf__ fp8_e8m0_t* src);
 
@@ -124,6 +166,12 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_load(__ubuf__ fp8_e8m0_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the fp8_e5m2_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_load(__ubuf__ fp8_e5m2_t* src);
 
@@ -136,6 +184,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_load(__ubuf__ fp8_e5m2_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the fp8_e4m3fn_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_load(__ubuf__ fp8_e4m3fn_t* src);
 #endif
@@ -149,6 +203,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_load(__ubuf__ fp8_e4m3fn_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the int16_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_load(__ubuf__ int16_t* src);
 
@@ -161,6 +221,12 @@ __simd_callee__ inline vector_int16_t asc_load(__ubuf__ int16_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the uint16_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_load(__ubuf__ uint16_t* src);
 
@@ -173,6 +239,12 @@ __simd_callee__ inline vector_uint16_t asc_load(__ubuf__ uint16_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the half source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_load(__ubuf__ half* src);
 
@@ -186,6 +258,12 @@ __simd_callee__ inline vector_half asc_load(__ubuf__ half* src);
  * @archs 3510
  * @param [in] src Start address in UB of the bfloat16_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_load(__ubuf__ bfloat16_t* src);
 #endif
@@ -199,6 +277,12 @@ __simd_callee__ inline vector_bfloat16_t asc_load(__ubuf__ bfloat16_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the int32_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_load(__ubuf__ int32_t* src);
 
@@ -211,6 +295,12 @@ __simd_callee__ inline vector_int32_t asc_load(__ubuf__ int32_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the uint32_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_load(__ubuf__ uint32_t* src);
 
@@ -223,6 +313,12 @@ __simd_callee__ inline vector_uint32_t asc_load(__ubuf__ uint32_t* src);
  * @archs 3510
  * @param [in] src Start address in UB of the float source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_load(__ubuf__ float* src);
 
@@ -237,6 +333,11 @@ __simd_callee__ inline vector_float asc_load(__ubuf__ float* src);
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the int8_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_int8_t& dst, __ubuf__ int8_t* src);
 
@@ -251,6 +352,11 @@ __simd_callee__ inline void asc_load(vector_int8_t& dst, __ubuf__ int8_t* src);
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the uint8_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
@@ -265,6 +371,11 @@ __simd_callee__ inline void asc_load(vector_uint8_t& dst, __ubuf__ uint8_t* src)
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the int16_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_int16_t& dst, __ubuf__ int16_t* src);
 
@@ -279,6 +390,11 @@ __simd_callee__ inline void asc_load(vector_int16_t& dst, __ubuf__ int16_t* src)
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the uint16_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_uint16_t& dst, __ubuf__ uint16_t* src);
 
@@ -293,6 +409,11 @@ __simd_callee__ inline void asc_load(vector_uint16_t& dst, __ubuf__ uint16_t* sr
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the int32_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_int32_t& dst, __ubuf__ int32_t* src);
 
@@ -307,6 +428,11 @@ __simd_callee__ inline void asc_load(vector_int32_t& dst, __ubuf__ int32_t* src)
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the uint32_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_uint32_t& dst, __ubuf__ uint32_t* src);
 
@@ -321,6 +447,11 @@ __simd_callee__ inline void asc_load(vector_uint32_t& dst, __ubuf__ uint32_t* sr
  * its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the half source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_half& dst, __ubuf__ half* src);
 
@@ -335,6 +466,11 @@ __simd_callee__ inline void asc_load(vector_half& dst, __ubuf__ half* src);
  * its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the float source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_float& dst, __ubuf__ float* src);
 
@@ -349,6 +485,11 @@ __simd_callee__ inline void asc_load(vector_float& dst, __ubuf__ float* src);
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the int64_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_int64_t& dst, __ubuf__ int64_t* src);
 
@@ -365,6 +506,11 @@ __simd_callee__ inline void asc_load(vector_int64_t& dst, __ubuf__ int64_t* src)
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the bfloat16_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
 
@@ -380,6 +526,11 @@ __simd_callee__ inline void asc_load(vector_bfloat16_t& dst, __ubuf__ bfloat16_t
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the fp8_e4m3fn_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
 
@@ -395,6 +546,11 @@ __simd_callee__ inline void asc_load(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the hifloat8_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
 
@@ -410,6 +566,11 @@ __simd_callee__ inline void asc_load(vector_hifloat8_t& dst, __ubuf__ hifloat8_t
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the fp8_e5m2_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
 
@@ -425,6 +586,11 @@ __simd_callee__ inline void asc_load(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the fp8_e8m0_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
 
@@ -440,6 +606,11 @@ __simd_callee__ inline void asc_load(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the fp4x2_e2m1_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
 
@@ -455,6 +626,11 @@ __simd_callee__ inline void asc_load(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the fp4x2_e1m2_t source block; the actual read address must be aligned to the
  * dtype size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
 
@@ -469,6 +645,11 @@ __simd_callee__ inline void asc_load(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1
  * requires its dtype to match src, and int4b_t maps to vector_int4x2_t.
  * @param [in] src Start address in UB of the int4b_t source block; the actual read address must be aligned to the dtype
  * size and the interface only reads from it.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB source pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB (248
+ *   KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_load(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
 #endif

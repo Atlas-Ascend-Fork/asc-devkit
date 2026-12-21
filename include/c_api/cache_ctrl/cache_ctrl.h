@@ -38,6 +38,10 @@
  * effective bits of this address.
  * @param [in] prefetch_len Length of the instruction data to preload, counted in 2-KByte instruction units; documented
  * range [0, 15] on AIC (32 KB ICache) and [0, 7] on AIV (16 KB ICache).
+ *
+ * @pipeline PIPE_S
+ * @alignment addr is hardware-aligned down to 128-byte ICache line boundaries; prefetch_len in [0, 15].
+ * @paired_api Optional asc_get_icache_preload_status for diagnostic status query; otherwise None.
  */
 __aicore__ inline void asc_icache_preload(const void* addr, int64_t prefetch_len);
 
@@ -51,6 +55,11 @@ namespace __asc_aicore {
  * @archs 2201 3510
  * @param [in] dst Address of the cache line to clean and invalidate, passed as __gm__ void*; the doc states the address
  * need not be Cache Line aligned because hardware aligns to the line boundary.
+ *
+ * @pipeline PIPE_S
+ * @alignment Operates at 64-byte DCache line granularity (single-line variants clean/invalidate the 64B line
+ *   containing the address).
+ * @paired_api Pair with asc_sync_data_barrier when ensuring global visibility across cores or DMA engines.
  */
 __aicore__ inline void asc_dcci_single(__gm__ void* dst);
 } // namespace __asc_aicore
@@ -63,6 +72,11 @@ __aicore__ inline void asc_dcci_single(__gm__ void* dst);
  * @archs 2201 3510
  * @param [in] dst Address of the cache line to clean and invalidate, passed as __ubuf__ void*; the doc states the
  * address need not be Cache Line aligned because hardware aligns to the line boundary.
+ *
+ * @pipeline PIPE_S
+ * @alignment Operates at 64-byte DCache line granularity (single-line variants clean/invalidate the 64B line
+ *   containing the address).
+ * @paired_api Pair with asc_sync_data_barrier when ensuring global visibility across cores or DMA engines.
  */
 __aicore__ inline void asc_ub_dcci_single(__ubuf__ void* dst);
 
@@ -73,6 +87,11 @@ __aicore__ inline void asc_ub_dcci_single(__ubuf__ void* dst);
  *
  * @override_id asc_dcci_entire_ub__z
  * @archs 2201 3510
+ *
+ * @pipeline PIPE_S
+ * @alignment Operates at 64-byte DCache line granularity (single-line variants clean/invalidate the 64B line
+ *   containing the address).
+ * @paired_api Pair with asc_sync_data_barrier when ensuring global visibility across cores or DMA engines.
  */
 __aicore__ inline void asc_dcci_entire_ub();
 #endif
@@ -83,6 +102,11 @@ __aicore__ inline void asc_dcci_entire_ub();
  *
  * @override_id asc_dcci_entire_out__z
  * @archs 2201 3510
+ *
+ * @pipeline PIPE_S
+ * @alignment Operates at 64-byte DCache line granularity (single-line variants clean/invalidate the 64B line
+ *   containing the address).
+ * @paired_api Pair with asc_sync_data_barrier when ensuring global visibility across cores or DMA engines.
  */
 __aicore__ inline void asc_dcci_entire_out();
 
@@ -93,6 +117,11 @@ __aicore__ inline void asc_dcci_entire_out();
  *
  * @override_id asc_dcci_entire_all__z
  * @archs 2201 3510
+ *
+ * @pipeline PIPE_S
+ * @alignment Operates at 64-byte DCache line granularity (single-line variants clean/invalidate the 64B line
+ *   containing the address).
+ * @paired_api Pair with asc_sync_data_barrier when ensuring global visibility across cores or DMA engines.
  */
 __aicore__ inline void asc_dcci_entire_all();
 
@@ -102,6 +131,11 @@ __aicore__ inline void asc_dcci_entire_all();
  *
  * @override_id asc_dcci_entire_atomic__z
  * @archs 2201 3510
+ *
+ * @pipeline PIPE_S
+ * @alignment Operates at 64-byte DCache line granularity (single-line variants clean/invalidate the 64B line
+ *   containing the address).
+ * @paired_api Pair with asc_sync_data_barrier when ensuring global visibility across cores or DMA engines.
  */
 __aicore__ inline void asc_dcci_entire_atomic();
 
@@ -112,6 +146,11 @@ __aicore__ inline void asc_dcci_entire_atomic();
  *
  * @override_id asc_get_icache_preload_status__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t ICache preload status register bits (read-only diagnostic query).
+ * @pipeline PIPE_S
+ * @alignment None (reads scalar status register; no memory pointer operands).
+ * @paired_api Pairs with asc_icache_preload for optional status inspection; otherwise None.
  */
 __aicore__ inline int64_t asc_get_icache_preload_status();
 
@@ -124,6 +163,11 @@ __aicore__ inline int64_t asc_get_icache_preload_status();
  * @archs 2201 3510
  * @param [in] address Source address in Global Memory, expressed in bytes; the prefetch base.
  * @param [in] offset Signed byte offset added to address; the prefetch starts at address + offset.
+ *
+ * @pipeline PIPE_S
+ * @alignment Prefetches 64-byte DCache lines in GM; avoid issuing more than 4 consecutive preloads to prevent
+ *   reservation-station stall.
+ * @paired_api None
  */
 __aicore__ inline void asc_datacache_preload(__gm__ uint64_t* address, int64_t offset);
 
@@ -134,6 +178,11 @@ __aicore__ inline void asc_datacache_preload(__gm__ uint64_t* address, int64_t o
  *
  * @override_id asc_dci__z
  * @archs 3510
+ *
+ * @pipeline PIPE_S
+ * @alignment Invalidates the entire DCache (64-byte cache-line granularity).
+ * @paired_api Must call asc_sync_data_barrier(DSB_ALL) beforehand so prior memory writes settle before invalidating
+ *   DCache.
  */
 __aicore__ inline void asc_dci();
 
@@ -161,6 +210,11 @@ __aicore__ inline void asc_multi_datacache_preload(__gm__ uint64_t* address, int
  * @archs 3510
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enumerator selecting the L2 policy for the scalar load path; values
  * NORMAL_FIRST_VICTIM=0, NORMAL_LAST_VICTIM=1, NORMAL_PERSISTENT=2, NOTALLOC_KEEP=4, NOTALLOC_CLEAN=5, NOTALLOC_DROP=6.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (configures scalar L2 cache policy; no memory pointer operands).
+ * @paired_api Applies to subsequent scalar load/store operations (queryable via asc_get_scalar_load_cache_mode /
+ *   asc_get_scalar_store_cache_mode).
  */
 __aicore__ inline void asc_set_scalar_cache_mode(asc_load_l2_cache_mode l2_cache_mode);
 
@@ -173,6 +227,11 @@ __aicore__ inline void asc_set_scalar_cache_mode(asc_load_l2_cache_mode l2_cache
  * @archs 3510
  * @param [in] l2_cache_mode asc_store_l2_cache_mode enumerator selecting the L2 policy for the scalar store path;
  * values NORMAL_FIRST_VICTIM=0, NORMAL_LAST_VICTIM=1, NORMAL_PERSISTENT=2, NOTALLOC_CLEAN=4.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (configures scalar L2 cache policy; no memory pointer operands).
+ * @paired_api Applies to subsequent scalar load/store operations (queryable via asc_get_scalar_load_cache_mode /
+ *   asc_get_scalar_store_cache_mode).
  */
 __aicore__ inline void asc_set_scalar_cache_mode(asc_store_l2_cache_mode l2_cache_mode);
 
@@ -182,6 +241,11 @@ __aicore__ inline void asc_set_scalar_cache_mode(asc_store_l2_cache_mode l2_cach
  *
  * @override_id asc_get_scalar_load_cache_mode__z
  * @archs 3510
+ *
+ * @return Returns the current L2 cache management mode enum for the scalar load or store path.
+ * @pipeline PIPE_S
+ * @alignment None (reads scalar cache-mode config; no memory pointer operands).
+ * @paired_api Configured via asc_set_scalar_cache_mode; otherwise None.
  */
 __aicore__ inline asc_load_l2_cache_mode asc_get_scalar_load_cache_mode();
 
@@ -191,6 +255,11 @@ __aicore__ inline asc_load_l2_cache_mode asc_get_scalar_load_cache_mode();
  *
  * @override_id asc_get_scalar_store_cache_mode__z
  * @archs 3510
+ *
+ * @return Returns the current L2 cache management mode enum for the scalar load or store path.
+ * @pipeline PIPE_S
+ * @alignment None (reads scalar cache-mode config; no memory pointer operands).
+ * @paired_api Configured via asc_set_scalar_cache_mode; otherwise None.
  */
 __aicore__ inline asc_store_l2_cache_mode asc_get_scalar_store_cache_mode();
 

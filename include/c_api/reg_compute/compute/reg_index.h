@@ -35,6 +35,8 @@
  * increases by 1 up to value + 255; dtype must match dst and the doc limits value to the int8_t representable range and
  * states that integer results wrap around on overflow (e.g. int8_t value=127 yields 127, -128, -127, ...) without
  * raising.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_int8_t asc_arange(int8_t value);
 
@@ -49,6 +51,8 @@ __simd_callee__ inline vector_int8_t asc_arange(int8_t value);
  * increases by 1 up to value + 127; dtype must match dst and the doc limits value to the int16_t representable range
  * and states that integer results wrap around on overflow (e.g. int8_t value=127 yields 127, -128, -127, ...) without
  * raising.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_int16_t asc_arange(int16_t value);
 
@@ -63,6 +67,8 @@ __simd_callee__ inline vector_int16_t asc_arange(int16_t value);
  * increases by 1 up to value + 63; dtype must match dst and the doc limits value to the int32_t representable range and
  * states that integer results wrap around on overflow (e.g. int8_t value=127 yields 127, -128, -127, ...) without
  * raising.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_int32_t asc_arange(int32_t value);
 
@@ -76,6 +82,8 @@ __simd_callee__ inline vector_int32_t asc_arange(int32_t value);
  * @param [in] value Scalar start value of the ascending sequence: element 0 equals value and each following element
  * increases by 1 up to value + 127; dtype must match dst and the doc limits value to the half representable range; no
  * wrap-around clause is documented for this floating-point dtype.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_half asc_arange(half value);
 
@@ -89,6 +97,8 @@ __simd_callee__ inline vector_half asc_arange(half value);
  * @param [in] value Scalar start value of the ascending sequence: element 0 equals value and each following element
  * increases by 1 up to value + 63; dtype must match dst and the doc limits value to the float representable range; no
  * wrap-around clause is documented for this floating-point dtype.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_float asc_arange(float value);
 
@@ -103,6 +113,8 @@ __simd_callee__ inline vector_float asc_arange(float value);
  * value + 255) and each following element decreases by 1; dtype must match dst and the doc limits value to the int8_t
  * representable range and states that integer results wrap around on overflow (e.g. int8_t value=127 yields 127, -128,
  * -127, ...) without raising.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_int8_t asc_arange_descend(int8_t value);
 
@@ -117,6 +129,8 @@ __simd_callee__ inline vector_int8_t asc_arange_descend(int8_t value);
  * value + 127) and each following element decreases by 1; dtype must match dst and the doc limits value to the int16_t
  * representable range and states that integer results wrap around on overflow (e.g. int8_t value=127 yields 127, -128,
  * -127, ...) without raising.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_int16_t asc_arange_descend(int16_t value);
 
@@ -131,6 +145,8 @@ __simd_callee__ inline vector_int16_t asc_arange_descend(int16_t value);
  * value + 63) and each following element decreases by 1; dtype must match dst and the doc limits value to the int32_t
  * representable range and states that integer results wrap around on overflow (e.g. int8_t value=127 yields 127, -128,
  * -127, ...) without raising.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_int32_t asc_arange_descend(int32_t value);
 
@@ -144,6 +160,8 @@ __simd_callee__ inline vector_int32_t asc_arange_descend(int32_t value);
  * @param [in] value Scalar start value of the descending sequence: the first element written is value + VL_T - 1 (=
  * value + 127) and each following element decreases by 1; dtype must match dst and the doc limits value to the half
  * representable range; no wrap-around clause is documented for this floating-point dtype.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_half asc_arange_descend(half value);
 
@@ -157,6 +175,8 @@ __simd_callee__ inline vector_half asc_arange_descend(half value);
  * @param [in] value Scalar start value of the descending sequence: the first element written is value + VL_T - 1 (=
  * value + 63) and each following element decreases by 1; dtype must match dst and the doc limits value to the float
  * representable range; no wrap-around clause is documented for this floating-point dtype.
+ *
+ * @return Returns a vector register populated with the generated arithmetic sequence across active lanes.
  */
 __simd_callee__ inline vector_float asc_arange_descend(float value);
 

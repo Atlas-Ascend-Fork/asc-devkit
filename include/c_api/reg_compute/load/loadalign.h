@@ -37,6 +37,12 @@
  * @override_id asc_loadalign__PUi4x2
  * @archs 3510
  * @param [in] src Source UB address of the int4b_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign(__ubuf__ int4b_t* src);
 #endif
@@ -49,6 +55,12 @@ __simd_callee__ inline vector_int4x2_t asc_loadalign(__ubuf__ int4b_t* src);
  * @override_id asc_loadalign__PUi8
  * @archs 3510
  * @param [in] src Source UB address of the int8_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_loadalign(__ubuf__ int8_t* src);
 
@@ -60,6 +72,12 @@ __simd_callee__ inline vector_int8_t asc_loadalign(__ubuf__ int8_t* src);
  * @override_id asc_loadalign__PUu8
  * @archs 3510
  * @param [in] src Source UB address of the uint8_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign(__ubuf__ uint8_t* src);
 
@@ -73,6 +91,12 @@ __simd_callee__ inline vector_uint8_t asc_loadalign(__ubuf__ uint8_t* src);
  * @archs 3510
  * @param [in] src Source UB address of the fp4x2_e2m1_t data to load; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign(__ubuf__ fp4x2_e2m1_t* src);
 
@@ -85,6 +109,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign(__ubuf__ fp4x2_e2m1_t* 
  * @archs 3510
  * @param [in] src Source UB address of the fp4x2_e1m2_t data to load; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign(__ubuf__ fp4x2_e1m2_t* src);
 
@@ -96,6 +126,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign(__ubuf__ fp4x2_e1m2_t* 
  * @override_id asc_loadalign__PUhf8
  * @archs 3510
  * @param [in] src Source UB address of the hifloat8_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_loadalign(__ubuf__ hifloat8_t* src);
 
@@ -107,6 +143,12 @@ __simd_callee__ inline vector_hifloat8_t asc_loadalign(__ubuf__ hifloat8_t* src)
  * @override_id asc_loadalign__PUf8e8m0
  * @archs 3510
  * @param [in] src Source UB address of the fp8_e8m0_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign(__ubuf__ fp8_e8m0_t* src);
 
@@ -118,6 +160,12 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign(__ubuf__ fp8_e8m0_t* src)
  * @override_id asc_loadalign__PUf8e5m2
  * @archs 3510
  * @param [in] src Source UB address of the fp8_e5m2_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign(__ubuf__ fp8_e5m2_t* src);
 
@@ -130,6 +178,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign(__ubuf__ fp8_e5m2_t* src)
  * @archs 3510
  * @param [in] src Source UB address of the fp8_e4m3fn_t data to load; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign(__ubuf__ fp8_e4m3fn_t* src);
 #endif
@@ -142,6 +196,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign(__ubuf__ fp8_e4m3fn_t* 
  * @override_id asc_loadalign__PUi16
  * @archs 3510
  * @param [in] src Source UB address of the int16_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_loadalign(__ubuf__ int16_t* src);
 
@@ -153,6 +213,12 @@ __simd_callee__ inline vector_int16_t asc_loadalign(__ubuf__ int16_t* src);
  * @override_id asc_loadalign__PUu16
  * @archs 3510
  * @param [in] src Source UB address of the uint16_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_loadalign(__ubuf__ uint16_t* src);
 
@@ -164,6 +230,12 @@ __simd_callee__ inline vector_uint16_t asc_loadalign(__ubuf__ uint16_t* src);
  * @override_id asc_loadalign__PUf16
  * @archs 3510
  * @param [in] src Source UB address of the half data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_loadalign(__ubuf__ half* src);
 
@@ -176,6 +248,12 @@ __simd_callee__ inline vector_half asc_loadalign(__ubuf__ half* src);
  * @override_id asc_loadalign__PUbf16
  * @archs 3510
  * @param [in] src Source UB address of the bfloat16_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign(__ubuf__ bfloat16_t* src);
 #endif
@@ -188,6 +266,12 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign(__ubuf__ bfloat16_t* src)
  * @override_id asc_loadalign__PUi32
  * @archs 3510
  * @param [in] src Source UB address of the int32_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_loadalign(__ubuf__ int32_t* src);
 
@@ -199,6 +283,12 @@ __simd_callee__ inline vector_int32_t asc_loadalign(__ubuf__ int32_t* src);
  * @override_id asc_loadalign__PUu32
  * @archs 3510
  * @param [in] src Source UB address of the uint32_t data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_loadalign(__ubuf__ uint32_t* src);
 
@@ -210,6 +300,12 @@ __simd_callee__ inline vector_uint32_t asc_loadalign(__ubuf__ uint32_t* src);
  * @override_id asc_loadalign__PUf32
  * @archs 3510
  * @param [in] src Source UB address of the float data to load; the effective read address must be 32-byte aligned.
+ *
+ * @return Returns a vector_float (64 FP32 lanes) loaded bitwise unchanged from the 32-byte-aligned UB address src.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 256-byte range inside usable UB (248 KiB); unaligned
+ *   or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_loadalign(__ubuf__ float* src);
 
@@ -224,6 +320,12 @@ __simd_callee__ inline vector_float asc_loadalign(__ubuf__ float* src);
  * @archs 3510
  * @param [in] src Unified Buffer base address of the int4b_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_brc_datablock(__ubuf__ int4b_t* src);
 #endif
@@ -237,6 +339,12 @@ __simd_callee__ inline vector_int4x2_t asc_loadalign_brc_datablock(__ubuf__ int4
  * @archs 3510
  * @param [in] src Unified Buffer base address of the int8_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_loadalign_brc_datablock(__ubuf__ int8_t* src);
 
@@ -249,6 +357,12 @@ __simd_callee__ inline vector_int8_t asc_loadalign_brc_datablock(__ubuf__ int8_t
  * @archs 3510
  * @param [in] src Unified Buffer base address of the uint8_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_brc_datablock(__ubuf__ uint8_t* src);
 
@@ -262,6 +376,12 @@ __simd_callee__ inline vector_uint8_t asc_loadalign_brc_datablock(__ubuf__ uint8
  * @archs 3510
  * @param [in] src Unified Buffer base address of the fp4x2_e2m1_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_brc_datablock(__ubuf__ fp4x2_e2m1_t* src);
 
@@ -274,6 +394,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_brc_datablock(__ubuf__ 
  * @archs 3510
  * @param [in] src Unified Buffer base address of the fp4x2_e1m2_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_brc_datablock(__ubuf__ fp4x2_e1m2_t* src);
 
@@ -286,6 +412,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_brc_datablock(__ubuf__ 
  * @archs 3510
  * @param [in] src Unified Buffer base address of the hifloat8_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_loadalign_brc_datablock(__ubuf__ hifloat8_t* src);
 
@@ -298,6 +430,12 @@ __simd_callee__ inline vector_hifloat8_t asc_loadalign_brc_datablock(__ubuf__ hi
  * @archs 3510
  * @param [in] src Unified Buffer base address of the fp8_e8m0_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_brc_datablock(__ubuf__ fp8_e8m0_t* src);
 
@@ -310,6 +448,12 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_brc_datablock(__ubuf__ fp
  * @archs 3510
  * @param [in] src Unified Buffer base address of the fp8_e5m2_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_brc_datablock(__ubuf__ fp8_e5m2_t* src);
 
@@ -322,6 +466,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_brc_datablock(__ubuf__ fp
  * @archs 3510
  * @param [in] src Unified Buffer base address of the fp8_e4m3fn_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_brc_datablock(__ubuf__ fp8_e4m3fn_t* src);
 #endif
@@ -335,6 +485,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_brc_datablock(__ubuf__ 
  * @archs 3510
  * @param [in] src Unified Buffer base address of the int16_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_loadalign_brc_datablock(__ubuf__ int16_t* src);
 
@@ -347,6 +503,12 @@ __simd_callee__ inline vector_int16_t asc_loadalign_brc_datablock(__ubuf__ int16
  * @archs 3510
  * @param [in] src Unified Buffer base address of the uint16_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_loadalign_brc_datablock(__ubuf__ uint16_t* src);
 
@@ -359,6 +521,12 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_brc_datablock(__ubuf__ uint
  * @archs 3510
  * @param [in] src Unified Buffer base address of the half source; the actual read address of the 32-byte DataBlock must
  * be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_loadalign_brc_datablock(__ubuf__ half* src);
 
@@ -372,6 +540,12 @@ __simd_callee__ inline vector_half asc_loadalign_brc_datablock(__ubuf__ half* sr
  * @archs 3510
  * @param [in] src Unified Buffer base address of the bfloat16_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_brc_datablock(__ubuf__ bfloat16_t* src);
 #endif
@@ -385,6 +559,12 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign_brc_datablock(__ubuf__ bf
  * @archs 3510
  * @param [in] src Unified Buffer base address of the int32_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_loadalign_brc_datablock(__ubuf__ int32_t* src);
 
@@ -397,6 +577,12 @@ __simd_callee__ inline vector_int32_t asc_loadalign_brc_datablock(__ubuf__ int32
  * @archs 3510
  * @param [in] src Unified Buffer base address of the uint32_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_loadalign_brc_datablock(__ubuf__ uint32_t* src);
 
@@ -409,6 +595,12 @@ __simd_callee__ inline vector_uint32_t asc_loadalign_brc_datablock(__ubuf__ uint
  * @archs 3510
  * @param [in] src Unified Buffer base address of the float source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_loadalign_brc_datablock(__ubuf__ float* src);
 
@@ -423,6 +615,12 @@ __simd_callee__ inline vector_float asc_loadalign_brc_datablock(__ubuf__ float* 
  * @archs 3510
  * @param [in] src Source UB address of the int4b_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_brc_elem(__ubuf__ int4b_t* src);
 #endif
@@ -436,6 +634,12 @@ __simd_callee__ inline vector_int4x2_t asc_loadalign_brc_elem(__ubuf__ int4b_t* 
  * @archs 3510
  * @param [in] src Source UB address of the int8_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_loadalign_brc_elem(__ubuf__ int8_t* src);
 
@@ -448,6 +652,12 @@ __simd_callee__ inline vector_int8_t asc_loadalign_brc_elem(__ubuf__ int8_t* src
  * @archs 3510
  * @param [in] src Source UB address of the uint8_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_brc_elem(__ubuf__ uint8_t* src);
 
@@ -461,6 +671,12 @@ __simd_callee__ inline vector_uint8_t asc_loadalign_brc_elem(__ubuf__ uint8_t* s
  * @archs 3510
  * @param [in] src Source UB address of the fp4x2_e2m1_t element to broadcast; the effective read address must be
  * aligned to the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_brc_elem(__ubuf__ fp4x2_e2m1_t* src);
 
@@ -473,6 +689,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_brc_elem(__ubuf__ fp4x2
  * @archs 3510
  * @param [in] src Source UB address of the fp4x2_e1m2_t element to broadcast; the effective read address must be
  * aligned to the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_brc_elem(__ubuf__ fp4x2_e1m2_t* src);
 
@@ -485,6 +707,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_brc_elem(__ubuf__ fp4x2
  * @archs 3510
  * @param [in] src Source UB address of the hifloat8_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_loadalign_brc_elem(__ubuf__ hifloat8_t* src);
 
@@ -497,6 +725,12 @@ __simd_callee__ inline vector_hifloat8_t asc_loadalign_brc_elem(__ubuf__ hifloat
  * @archs 3510
  * @param [in] src Source UB address of the fp8_e8m0_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_brc_elem(__ubuf__ fp8_e8m0_t* src);
 
@@ -509,6 +743,12 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_brc_elem(__ubuf__ fp8_e8m
  * @archs 3510
  * @param [in] src Source UB address of the fp8_e5m2_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_brc_elem(__ubuf__ fp8_e5m2_t* src);
 
@@ -521,6 +761,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_brc_elem(__ubuf__ fp8_e5m
  * @archs 3510
  * @param [in] src Source UB address of the fp8_e4m3fn_t element to broadcast; the effective read address must be
  * aligned to the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_brc_elem(__ubuf__ fp8_e4m3fn_t* src);
 #endif
@@ -534,6 +780,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_brc_elem(__ubuf__ fp8_e
  * @archs 3510
  * @param [in] src Source UB address of the int16_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_loadalign_brc_elem(__ubuf__ int16_t* src);
 
@@ -546,6 +798,12 @@ __simd_callee__ inline vector_int16_t asc_loadalign_brc_elem(__ubuf__ int16_t* s
  * @archs 3510
  * @param [in] src Source UB address of the uint16_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_loadalign_brc_elem(__ubuf__ uint16_t* src);
 
@@ -558,6 +816,12 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_brc_elem(__ubuf__ uint16_t*
  * @archs 3510
  * @param [in] src Source UB address of the half element to broadcast; the effective read address must be aligned to the
  * dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_loadalign_brc_elem(__ubuf__ half* src);
 
@@ -571,6 +835,12 @@ __simd_callee__ inline vector_half asc_loadalign_brc_elem(__ubuf__ half* src);
  * @archs 3510
  * @param [in] src Source UB address of the bfloat16_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_brc_elem(__ubuf__ bfloat16_t* src);
 #endif
@@ -584,6 +854,12 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign_brc_elem(__ubuf__ bfloat1
  * @archs 3510
  * @param [in] src Source UB address of the int32_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_loadalign_brc_elem(__ubuf__ int32_t* src);
 
@@ -596,6 +872,12 @@ __simd_callee__ inline vector_int32_t asc_loadalign_brc_elem(__ubuf__ int32_t* s
  * @archs 3510
  * @param [in] src Source UB address of the uint32_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_loadalign_brc_elem(__ubuf__ uint32_t* src);
 
@@ -608,6 +890,12 @@ __simd_callee__ inline vector_uint32_t asc_loadalign_brc_elem(__ubuf__ uint32_t*
  * @archs 3510
  * @param [in] src Source UB address of the float element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_loadalign_brc_elem(__ubuf__ float* src);
 
@@ -621,6 +909,12 @@ __simd_callee__ inline vector_float asc_loadalign_brc_elem(__ubuf__ float* src);
  * @archs 3510
  * @param [in] src Source UB address of int16_t elements; the effective read address must be 16-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_loadalign_brc_elem2datablock(__ubuf__ int16_t* src);
 
@@ -633,6 +927,12 @@ __simd_callee__ inline vector_int16_t asc_loadalign_brc_elem2datablock(__ubuf__ 
  * @archs 3510
  * @param [in] src Source UB address of uint16_t elements; the effective read address must be 16-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_loadalign_brc_elem2datablock(__ubuf__ uint16_t* src);
 
@@ -645,6 +945,12 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_brc_elem2datablock(__ubuf__
  * @archs 3510
  * @param [in] src Source UB address of half elements; the effective read address must be 16-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_loadalign_brc_elem2datablock(__ubuf__ half* src);
 
@@ -658,6 +964,12 @@ __simd_callee__ inline vector_half asc_loadalign_brc_elem2datablock(__ubuf__ hal
  * @archs 3510
  * @param [in] src Source UB address of bfloat16_t elements; the effective read address must be 16-byte aligned, and the
  * 8 consecutive elements read from it are broadcast unchanged.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_brc_elem2datablock(__ubuf__ bfloat16_t* src);
 #endif
@@ -671,6 +983,12 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign_brc_elem2datablock(__ubuf
  * @archs 3510
  * @param [in] src Source UB address of int32_t elements; the effective read address must be 32-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_loadalign_brc_elem2datablock(__ubuf__ int32_t* src);
 
@@ -683,6 +1001,12 @@ __simd_callee__ inline vector_int32_t asc_loadalign_brc_elem2datablock(__ubuf__ 
  * @archs 3510
  * @param [in] src Source UB address of uint32_t elements; the effective read address must be 32-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_loadalign_brc_elem2datablock(__ubuf__ uint32_t* src);
 
@@ -695,6 +1019,12 @@ __simd_callee__ inline vector_uint32_t asc_loadalign_brc_elem2datablock(__ubuf__
  * @archs 3510
  * @param [in] src Source UB address of float elements; the effective read address must be 32-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_loadalign_brc_elem2datablock(__ubuf__ float* src);
 
@@ -709,6 +1039,12 @@ __simd_callee__ inline vector_float asc_loadalign_brc_elem2datablock(__ubuf__ fl
  * @archs 3510
  * @param [in] src UB source address of the packed 4-bit int4b_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_downsample(__ubuf__ int4b_t* src);
 #endif
@@ -722,6 +1058,12 @@ __simd_callee__ inline vector_int4x2_t asc_loadalign_downsample(__ubuf__ int4b_t
  * @archs 3510
  * @param [in] src UB source address of the 8-bit int8_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_loadalign_downsample(__ubuf__ int8_t* src);
 
@@ -734,6 +1076,12 @@ __simd_callee__ inline vector_int8_t asc_loadalign_downsample(__ubuf__ int8_t* s
  * @archs 3510
  * @param [in] src UB source address of the 8-bit uint8_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_downsample(__ubuf__ uint8_t* src);
 
@@ -748,6 +1096,12 @@ __simd_callee__ inline vector_uint8_t asc_loadalign_downsample(__ubuf__ uint8_t*
  * @archs 3510
  * @param [in] src UB source address of the packed 4-bit fp4x2_e2m1_t elements to read; the effective read address must
  * be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_downsample(__ubuf__ fp4x2_e2m1_t* src);
 
@@ -761,6 +1115,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_downsample(__ubuf__ fp4
  * @archs 3510
  * @param [in] src UB source address of the packed 4-bit fp4x2_e1m2_t elements to read; the effective read address must
  * be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_downsample(__ubuf__ fp4x2_e1m2_t* src);
 
@@ -773,6 +1133,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_downsample(__ubuf__ fp4
  * @archs 3510
  * @param [in] src UB source address of the 8-bit hifloat8_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_loadalign_downsample(__ubuf__ hifloat8_t* src);
 
@@ -785,6 +1151,12 @@ __simd_callee__ inline vector_hifloat8_t asc_loadalign_downsample(__ubuf__ hiflo
  * @archs 3510
  * @param [in] src UB source address of the 8-bit fp8_e8m0_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_downsample(__ubuf__ fp8_e8m0_t* src);
 
@@ -797,6 +1169,12 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_downsample(__ubuf__ fp8_e
  * @archs 3510
  * @param [in] src UB source address of the 8-bit fp8_e5m2_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_downsample(__ubuf__ fp8_e5m2_t* src);
 
@@ -810,6 +1188,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_downsample(__ubuf__ fp8_e
  * @archs 3510
  * @param [in] src UB source address of the 8-bit fp8_e4m3fn_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_downsample(__ubuf__ fp8_e4m3fn_t* src);
 #endif
@@ -823,6 +1207,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_downsample(__ubuf__ fp8
  * @archs 3510
  * @param [in] src UB source address of the 16-bit int16_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_loadalign_downsample(__ubuf__ int16_t* src);
 
@@ -835,6 +1225,12 @@ __simd_callee__ inline vector_int16_t asc_loadalign_downsample(__ubuf__ int16_t*
  * @archs 3510
  * @param [in] src UB source address of the 16-bit uint16_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_loadalign_downsample(__ubuf__ uint16_t* src);
 
@@ -847,6 +1243,12 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_downsample(__ubuf__ uint16_
  * @archs 3510
  * @param [in] src UB source address of the 16-bit half elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_loadalign_downsample(__ubuf__ half* src);
 
@@ -860,6 +1262,12 @@ __simd_callee__ inline vector_half asc_loadalign_downsample(__ubuf__ half* src);
  * @archs 3510
  * @param [in] src UB source address of the 16-bit bfloat16_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_downsample(__ubuf__ bfloat16_t* src);
 #endif
@@ -874,7 +1282,15 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign_downsample(__ubuf__ bfloa
  * @override_id asc_loadalign_unpack__PUi4x2
  * @archs 3510
  * @param [in] src Source UB address of the int4b_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL = 256B
+ *   (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_unpack(__ubuf__ int4b_t* src);
 #endif
@@ -886,8 +1302,16 @@ __simd_callee__ inline vector_int4x2_t asc_loadalign_unpack(__ubuf__ int4b_t* sr
  *
  * @override_id asc_loadalign_unpack__PUi8
  * @archs 3510
- * @param [in] src Source UB address of the int8_t run to unpack; the effective read address must be 32-byte aligned and
- * stay inside UB.
+ * @param [in] src Source UB address of the int8_t run to unpack; the effective read address must be 32-byte aligned
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL = 256B
+ *   (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_loadalign_unpack(__ubuf__ int8_t* src);
 
@@ -899,7 +1323,15 @@ __simd_callee__ inline vector_int8_t asc_loadalign_unpack(__ubuf__ int8_t* src);
  * @override_id asc_loadalign_unpack__PUu8
  * @archs 3510
  * @param [in] src Source UB address of the uint8_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL = 256B
+ *   (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_unpack(__ubuf__ uint8_t* src);
 
@@ -912,7 +1344,15 @@ __simd_callee__ inline vector_uint8_t asc_loadalign_unpack(__ubuf__ uint8_t* src
  * @override_id asc_loadalign_unpack__PUf4e2m1x2
  * @archs 3510
  * @param [in] src Source UB address of the fp4x2_e2m1_t run to unpack; the effective read address must be 32-byte
- * aligned and stay inside UB.
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL =
+ *   256B (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_unpack(__ubuf__ fp4x2_e2m1_t* src);
 
@@ -924,7 +1364,15 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_unpack(__ubuf__ fp4x2_e
  * @override_id asc_loadalign_unpack__PUf4e1m2x2
  * @archs 3510
  * @param [in] src Source UB address of the fp4x2_e1m2_t run to unpack; the effective read address must be 32-byte
- * aligned and stay inside UB.
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL =
+ *   256B (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_unpack(__ubuf__ fp4x2_e1m2_t* src);
 
@@ -935,8 +1383,16 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_unpack(__ubuf__ fp4x2_e
  *
  * @override_id asc_loadalign_unpack__PUhf8
  * @archs 3510
- * @param [in] src Source UB address of the hifloat8_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ * @param [in] src Source UB address of the hifloat8_t run to unpack; the effective read address must be 32-byte
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL =
+ *   256B (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_loadalign_unpack(__ubuf__ hifloat8_t* src);
 
@@ -947,8 +1403,16 @@ __simd_callee__ inline vector_hifloat8_t asc_loadalign_unpack(__ubuf__ hifloat8_
  *
  * @override_id asc_loadalign_unpack__PUf8e8m0
  * @archs 3510
- * @param [in] src Source UB address of the fp8_e8m0_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ * @param [in] src Source UB address of the fp8_e8m0_t run to unpack; the effective read address must be 32-byte
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL =
+ *   256B (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_unpack(__ubuf__ fp8_e8m0_t* src);
 
@@ -959,8 +1423,16 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_unpack(__ubuf__ fp8_e8m0_
  *
  * @override_id asc_loadalign_unpack__PUf8e5m2
  * @archs 3510
- * @param [in] src Source UB address of the fp8_e5m2_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ * @param [in] src Source UB address of the fp8_e5m2_t run to unpack; the effective read address must be 32-byte
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL =
+ *   256B (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_unpack(__ubuf__ fp8_e5m2_t* src);
 
@@ -972,7 +1444,15 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_unpack(__ubuf__ fp8_e5m2_
  * @override_id asc_loadalign_unpack__PUf8e4m3
  * @archs 3510
  * @param [in] src Source UB address of the fp8_e4m3fn_t run to unpack; the effective read address must be 32-byte
- * aligned and stay inside UB.
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL =
+ *   256B (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_unpack(__ubuf__ fp8_e4m3fn_t* src);
 #endif
@@ -985,7 +1465,15 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_unpack(__ubuf__ fp8_e4m
  * @override_id asc_loadalign_unpack__PUi16
  * @archs 3510
  * @param [in] src Source UB address of the int16_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL = 256B
+ *   (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_loadalign_unpack(__ubuf__ int16_t* src);
 
@@ -997,7 +1485,15 @@ __simd_callee__ inline vector_int16_t asc_loadalign_unpack(__ubuf__ int16_t* src
  * @override_id asc_loadalign_unpack__PUu16
  * @archs 3510
  * @param [in] src Source UB address of the uint16_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL = 256B
+ *   (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_loadalign_unpack(__ubuf__ uint16_t* src);
 
@@ -1009,7 +1505,16 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_unpack(__ubuf__ uint16_t* s
  * @override_id asc_loadalign_unpack__PUf16
  * @archs 3510
  * @param [in] src Source UB address of the half run to unpack; the effective read address must be 32-byte aligned and
- * stay inside UB.
+ *   stay inside UB. 32-byte-aligned UB address of 64 contiguous half elements (VL/2 = 128 bytes); places src[i] into
+ *   even lane return[2*i] and 0 into odd lane return[2*i+1] (i = 0..63), pairing directly with asc_half2float(...,
+ *   mask_b32, ASC_POSITION_EVEN).
+ *
+ * @return Returns a vector_half (128 lanes) with 64 unpacked half elements in even lanes [2*i] and 0 in odd lanes
+ *   [2*i+1] (bitwise exact, preserves subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__ half*) requires 32-byte alignment and full 128-byte (64-half) read range inside usable UB
+ *   (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_loadalign_unpack(__ubuf__ half* src);
 
@@ -1021,8 +1526,17 @@ __simd_callee__ inline vector_half asc_loadalign_unpack(__ubuf__ half* src);
  *
  * @override_id asc_loadalign_unpack__PUbf16
  * @archs 3510
- * @param [in] src Source UB address of the bfloat16_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ * @param [in] src Source UB address of the bfloat16_t run to unpack; the effective read address must be 32-byte
+ *   aligned and stay inside UB. 32-byte-aligned UB address of 64 contiguous bfloat16_t elements (VL/2 = 128 bytes);
+ *   places src[i] into even lane return[2*i] and 0 into odd lane return[2*i+1] (i = 0..63), pairing directly with
+ *   asc_bfloat162float(..., mask_b32, ASC_POSITION_EVEN).
+ *
+ * @return Returns a vector_bfloat16_t (128 lanes) with 64 unpacked bfloat16_t elements in even lanes [2*i] and 0 in
+ *   odd lanes [2*i+1] (bitwise exact, preserves subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__ bfloat16_t*) requires 32-byte alignment and full 128-byte (64-bfloat16_t) read range inside
+ *   usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_unpack(__ubuf__ bfloat16_t* src);
 #endif
@@ -1035,7 +1549,15 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign_unpack(__ubuf__ bfloat16_
  * @override_id asc_loadalign_unpack__PUi32
  * @archs 3510
  * @param [in] src Source UB address of the int32_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL = 256B
+ *   (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_loadalign_unpack(__ubuf__ int32_t* src);
 
@@ -1047,7 +1569,15 @@ __simd_callee__ inline vector_int32_t asc_loadalign_unpack(__ubuf__ int32_t* src
  * @override_id asc_loadalign_unpack__PUu32
  * @archs 3510
  * @param [in] src Source UB address of the uint32_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL = 256B
+ *   (src[i] -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_loadalign_unpack(__ubuf__ uint32_t* src);
 
@@ -1059,7 +1589,15 @@ __simd_callee__ inline vector_uint32_t asc_loadalign_unpack(__ubuf__ uint32_t* s
  * @override_id asc_loadalign_unpack__PUf32
  * @archs 3510
  * @param [in] src Source UB address of the float run to unpack; the effective read address must be 32-byte aligned and
- * stay inside UB.
+ *   stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB and unpacks 1:2 into VL = 256B (src[i]
+ *   -> return[2*i], return[2*i+1] = 0).
+ *
+ * @return Returns a VL-length vector register with 1:2 unpacked layout: return[2*i] = src[i] and return[2*i+1] = 0
+ *   (preserves raw bit patterns including subnormals).
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_loadalign_unpack(__ubuf__ float* src);
 
@@ -1074,6 +1612,12 @@ __simd_callee__ inline vector_float asc_loadalign_unpack(__ubuf__ float* src);
  * @archs 3510
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_unpack4(__ubuf__ int4b_t* src);
 #endif
@@ -1087,6 +1631,12 @@ __simd_callee__ inline vector_int4x2_t asc_loadalign_unpack4(__ubuf__ int4b_t* s
  * @archs 3510
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_loadalign_unpack4(__ubuf__ int8_t* src);
 
@@ -1099,6 +1649,12 @@ __simd_callee__ inline vector_int8_t asc_loadalign_unpack4(__ubuf__ int8_t* src)
  * @archs 3510
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_unpack4(__ubuf__ uint8_t* src);
 
@@ -1112,6 +1668,12 @@ __simd_callee__ inline vector_uint8_t asc_loadalign_unpack4(__ubuf__ uint8_t* sr
  * @archs 3510
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_unpack4(__ubuf__ fp4x2_e2m1_t* src);
 
@@ -1124,6 +1686,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_unpack4(__ubuf__ fp4x2_
  * @archs 3510
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_unpack4(__ubuf__ fp4x2_e1m2_t* src);
 
@@ -1136,6 +1704,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_unpack4(__ubuf__ fp4x2_
  * @archs 3510
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_loadalign_unpack4(__ubuf__ hifloat8_t* src);
 
@@ -1148,6 +1722,12 @@ __simd_callee__ inline vector_hifloat8_t asc_loadalign_unpack4(__ubuf__ hifloat8
  * @archs 3510
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_unpack4(__ubuf__ fp8_e8m0_t* src);
 
@@ -1160,6 +1740,12 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_unpack4(__ubuf__ fp8_e8m0
  * @archs 3510
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_unpack4(__ubuf__ fp8_e5m2_t* src);
 
@@ -1172,6 +1758,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_unpack4(__ubuf__ fp8_e5m2
  * @archs 3510
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_unpack4(__ubuf__ fp8_e4m3fn_t* src);
 #endif
@@ -1187,6 +1779,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_unpack4(__ubuf__ fp8_e4
  * @archs 3510
  * @param [in] src UB source address of the packed 4-bit int4b_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_upsample(__ubuf__ int4b_t* src);
 #endif
@@ -1200,6 +1798,12 @@ __simd_callee__ inline vector_int4x2_t asc_loadalign_upsample(__ubuf__ int4b_t* 
  * @archs 3510
  * @param [in] src UB source address of the 8-bit int8_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_loadalign_upsample(__ubuf__ int8_t* src);
 
@@ -1212,6 +1816,12 @@ __simd_callee__ inline vector_int8_t asc_loadalign_upsample(__ubuf__ int8_t* src
  * @archs 3510
  * @param [in] src UB source address of the 8-bit uint8_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_upsample(__ubuf__ uint8_t* src);
 
@@ -1226,6 +1836,12 @@ __simd_callee__ inline vector_uint8_t asc_loadalign_upsample(__ubuf__ uint8_t* s
  * @archs 3510
  * @param [in] src UB source address of the packed 4-bit fp4x2_e2m1_t elements to read; the effective read address must
  * be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_upsample(__ubuf__ fp4x2_e2m1_t* src);
 
@@ -1239,6 +1855,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_upsample(__ubuf__ fp4x2
  * @archs 3510
  * @param [in] src UB source address of the packed 4-bit fp4x2_e1m2_t elements to read; the effective read address must
  * be 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_upsample(__ubuf__ fp4x2_e1m2_t* src);
 
@@ -1251,6 +1873,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_upsample(__ubuf__ fp4x2
  * @archs 3510
  * @param [in] src UB source address of the 8-bit hifloat8_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_loadalign_upsample(__ubuf__ hifloat8_t* src);
 
@@ -1263,6 +1891,12 @@ __simd_callee__ inline vector_hifloat8_t asc_loadalign_upsample(__ubuf__ hifloat
  * @archs 3510
  * @param [in] src UB source address of the 8-bit fp8_e8m0_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_upsample(__ubuf__ fp8_e8m0_t* src);
 
@@ -1275,6 +1909,12 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_upsample(__ubuf__ fp8_e8m
  * @archs 3510
  * @param [in] src UB source address of the 8-bit fp8_e5m2_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_upsample(__ubuf__ fp8_e5m2_t* src);
 
@@ -1287,6 +1927,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_upsample(__ubuf__ fp8_e5m
  * @archs 3510
  * @param [in] src UB source address of the 8-bit fp8_e4m3fn_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_upsample(__ubuf__ fp8_e4m3fn_t* src);
 #endif
@@ -1300,6 +1946,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_upsample(__ubuf__ fp8_e
  * @archs 3510
  * @param [in] src UB source address of the 16-bit int16_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_loadalign_upsample(__ubuf__ int16_t* src);
 
@@ -1312,6 +1964,12 @@ __simd_callee__ inline vector_int16_t asc_loadalign_upsample(__ubuf__ int16_t* s
  * @archs 3510
  * @param [in] src UB source address of the 16-bit uint16_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_loadalign_upsample(__ubuf__ uint16_t* src);
 
@@ -1324,6 +1982,12 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_upsample(__ubuf__ uint16_t*
  * @archs 3510
  * @param [in] src UB source address of the 16-bit half elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_loadalign_upsample(__ubuf__ half* src);
 
@@ -1337,6 +2001,12 @@ __simd_callee__ inline vector_half asc_loadalign_upsample(__ubuf__ half* src);
  * @archs 3510
  * @param [in] src UB source address of the 16-bit bfloat16_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_upsample(__ubuf__ bfloat16_t* src);
 #endif
@@ -1359,6 +2029,12 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign_upsample(__ubuf__ bfloat1
  * @param [in] mask Mask register evaluated at DataBlock granularity for int4b_t elements: if at least one element of a
  * DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int4x2_t asc_loadalign_datablock_strided(
     __ubuf__ int4b_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1380,6 +2056,12 @@ __simd_callee__ inline vector_int4x2_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for int8_t elements: if at least one element of a
  * DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int8_t asc_loadalign_datablock_strided(
     __ubuf__ int8_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1400,6 +2082,12 @@ __simd_callee__ inline vector_int8_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for uint8_t elements: if at least one element of a
  * DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint8_t asc_loadalign_datablock_strided(
     __ubuf__ uint8_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1421,6 +2109,12 @@ __simd_callee__ inline vector_uint8_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for fp4x2_e2m1_t elements: if at least one element
  * of a DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block
  * is skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_datablock_strided(
     __ubuf__ fp4x2_e2m1_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1441,6 +2135,12 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for fp4x2_e1m2_t elements: if at least one element
  * of a DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block
  * is skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_datablock_strided(
     __ubuf__ fp4x2_e1m2_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1461,6 +2161,12 @@ __simd_callee__ inline vector_fp4x2_e1m2_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for hifloat8_t elements: if at least one element of
  * a DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_hifloat8_t asc_loadalign_datablock_strided(
     __ubuf__ hifloat8_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1481,6 +2187,12 @@ __simd_callee__ inline vector_hifloat8_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for fp8_e8m0_t elements: if at least one element of
  * a DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_datablock_strided(
     __ubuf__ fp8_e8m0_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1501,6 +2213,12 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for fp8_e5m2_t elements: if at least one element of
  * a DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_datablock_strided(
     __ubuf__ fp8_e5m2_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1521,6 +2239,12 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for fp8_e4m3fn_t elements: if at least one element
  * of a DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block
  * is skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_datablock_strided(
     __ubuf__ fp8_e4m3fn_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1542,6 +2266,12 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for int16_t elements: if at least one element of a
  * DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int16_t asc_loadalign_datablock_strided(
     __ubuf__ int16_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1562,6 +2292,12 @@ __simd_callee__ inline vector_int16_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for uint16_t elements: if at least one element of a
  * DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint16_t asc_loadalign_datablock_strided(
     __ubuf__ uint16_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1582,6 +2318,12 @@ __simd_callee__ inline vector_uint16_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for half elements: if at least one element of a
  * DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_half asc_loadalign_datablock_strided(
     __ubuf__ half* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1603,6 +2345,12 @@ __simd_callee__ inline vector_half asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for bfloat16_t elements: if at least one element of
  * a DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bfloat16_t asc_loadalign_datablock_strided(
     __ubuf__ bfloat16_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1624,6 +2372,12 @@ __simd_callee__ inline vector_bfloat16_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for int32_t elements: if at least one element of a
  * DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_int32_t asc_loadalign_datablock_strided(
     __ubuf__ int32_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1644,6 +2398,12 @@ __simd_callee__ inline vector_int32_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for uint32_t elements: if at least one element of a
  * DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_uint32_t asc_loadalign_datablock_strided(
     __ubuf__ uint32_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1664,6 +2424,12 @@ __simd_callee__ inline vector_uint32_t asc_loadalign_datablock_strided(
  * @param [in] mask Mask register evaluated at DataBlock granularity for float elements: if at least one element of a
  * DataBlock is enabled the whole 32-byte block is loaded, and if every element of the block is disabled the block is
  * skipped, the matching destination elements are set to 0 and an out-of-range address does not raise an error.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_float asc_loadalign_datablock_strided(
     __ubuf__ float* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -1677,6 +2443,12 @@ __simd_callee__ inline vector_float asc_loadalign_datablock_strided(
  * @archs 3510
  * @param [in] src Source UB address whose effective read address must be 32-byte aligned and whose VL/8-length read
  * must stay inside the UB address space; the address has to be updated manually before each consecutive load.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bool asc_loadalign_mask(__ubuf__ uint32_t* src);
 
@@ -1689,6 +2461,12 @@ __simd_callee__ inline vector_bool asc_loadalign_mask(__ubuf__ uint32_t* src);
  * @archs 3510
  * @param [in] src Source UB address whose effective read address must be 32-byte aligned and from which VL/4 of data is
  * read, with the read not exceeding the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bool asc_loadalign_mask_downsample(__ubuf__ uint32_t* src);
 
@@ -1701,6 +2479,12 @@ __simd_callee__ inline vector_bool asc_loadalign_mask_downsample(__ubuf__ uint32
  * @archs 3510
  * @param [in] src Source UB address whose effective read address must be 16-byte aligned and from which VL/16 of data
  * is read, with the read not exceeding the UB address space.
+ *
+ * @return Returns the loaded vector (or mask) register populated bitwise from UB.
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline vector_bool asc_loadalign_mask_upsample(__ubuf__ uint32_t* src);
 
@@ -1714,6 +2498,11 @@ __simd_callee__ inline vector_bool asc_loadalign_mask_upsample(__ubuf__ uint32_t
  * @param [out] dst Destination vector_int8_t register that receives VL int8_t elements read from src; its dtype must
  * match src.
  * @param [in] src Source UB address of the int8_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int8_t& dst, __ubuf__ int8_t* src);
 
@@ -1727,6 +2516,11 @@ __simd_callee__ inline void asc_loadalign(vector_int8_t& dst, __ubuf__ int8_t* s
  * @param [out] dst Destination vector_uint8_t register that receives VL uint8_t elements read from src; its dtype must
  * match src.
  * @param [in] src Source UB address of the uint8_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
@@ -1741,6 +2535,11 @@ __simd_callee__ inline void asc_loadalign(vector_uint8_t& dst, __ubuf__ uint8_t*
  * @param [out] dst Destination vector_fp4x2_e2m1_t register that receives VL fp4x2_e2m1_t elements read from src; its
  * dtype must match src.
  * @param [in] src Source UB address of the fp4x2_e2m1_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
 
@@ -1754,6 +2553,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4
  * @param [out] dst Destination vector_fp4x2_e1m2_t register that receives VL fp4x2_e1m2_t elements read from src; its
  * dtype must match src.
  * @param [in] src Source UB address of the fp4x2_e1m2_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
 
@@ -1767,6 +2571,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4
  * @param [out] dst Destination register that receives VL int4b_t elements read from src; its actual register type is
  * vector_int4x2_t and its element type must match src.
  * @param [in] src Source UB address of the int4b_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
 
@@ -1780,6 +2589,11 @@ __simd_callee__ inline void asc_loadalign(vector_int4x2_t& dst, __ubuf__ int4b_t
  * @param [out] dst Destination vector_fp8_e8m0_t register that receives VL fp8_e8m0_t elements read from src; its dtype
  * must match src.
  * @param [in] src Source UB address of the fp8_e8m0_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
 
@@ -1793,6 +2607,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e
  * @param [out] dst Destination vector_fp8_e5m2_t register that receives VL fp8_e5m2_t elements read from src; its dtype
  * must match src.
  * @param [in] src Source UB address of the fp8_e5m2_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
 
@@ -1806,6 +2625,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e
  * @param [out] dst Destination vector_fp8_e4m3fn_t register that receives VL fp8_e4m3fn_t elements read from src; its
  * dtype must match src.
  * @param [in] src Source UB address of the fp8_e4m3fn_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
 
@@ -1819,6 +2643,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8
  * @param [out] dst Destination vector_hifloat8_t register that receives VL hifloat8_t elements read from src; its dtype
  * must match src.
  * @param [in] src Source UB address of the hifloat8_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
 #endif
@@ -1833,6 +2662,11 @@ __simd_callee__ inline void asc_loadalign(vector_hifloat8_t& dst, __ubuf__ hiflo
  * @param [out] dst Destination vector_int16_t register that receives VL int16_t elements read from src; its dtype must
  * match src.
  * @param [in] src Source UB address of the int16_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int16_t& dst, __ubuf__ int16_t* src);
 
@@ -1846,6 +2680,11 @@ __simd_callee__ inline void asc_loadalign(vector_int16_t& dst, __ubuf__ int16_t*
  * @param [out] dst Destination vector_uint16_t register that receives VL uint16_t elements read from src; its dtype
  * must match src.
  * @param [in] src Source UB address of the uint16_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_uint16_t& dst, __ubuf__ uint16_t* src);
 
@@ -1858,6 +2697,11 @@ __simd_callee__ inline void asc_loadalign(vector_uint16_t& dst, __ubuf__ uint16_
  * @param [out] dst Destination vector_half register that receives VL half elements read from src; its dtype must match
  * src.
  * @param [in] src Source UB address of the half data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src);
 
@@ -1872,6 +2716,11 @@ __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src);
  * @param [out] dst Destination vector_bfloat16_t register that receives VL bfloat16_t elements read from src; its dtype
  * must match src.
  * @param [in] src Source UB address of the bfloat16_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
 #endif
@@ -1886,6 +2735,11 @@ __simd_callee__ inline void asc_loadalign(vector_bfloat16_t& dst, __ubuf__ bfloa
  * @param [out] dst Destination vector_int32_t register that receives VL int32_t elements read from src; its dtype must
  * match src.
  * @param [in] src Source UB address of the int32_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int32_t& dst, __ubuf__ int32_t* src);
 
@@ -1899,6 +2753,11 @@ __simd_callee__ inline void asc_loadalign(vector_int32_t& dst, __ubuf__ int32_t*
  * @param [out] dst Destination vector_uint32_t register that receives VL uint32_t elements read from src; its dtype
  * must match src.
  * @param [in] src Source UB address of the uint32_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_uint32_t& dst, __ubuf__ uint32_t* src);
 
@@ -1911,6 +2770,11 @@ __simd_callee__ inline void asc_loadalign(vector_uint32_t& dst, __ubuf__ uint32_
  * @param [out] dst Destination vector_float register that receives VL float elements read from src; its dtype must
  * match src.
  * @param [in] src Source UB address of the float data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 256-byte range inside usable UB (248 KiB); unaligned
+ *   or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_float& dst, __ubuf__ float* src);
 
@@ -1924,6 +2788,11 @@ __simd_callee__ inline void asc_loadalign(vector_float& dst, __ubuf__ float* src
  * @param [out] dst Destination vector_int64_t register that receives VL int64_t elements read from src; its dtype must
  * match src.
  * @param [in] src Source UB address of the int64_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int64_t& dst, __ubuf__ int64_t* src);
 
@@ -1937,6 +2806,11 @@ __simd_callee__ inline void asc_loadalign(vector_int64_t& dst, __ubuf__ int64_t*
  * @param [out] dst Destination vector_uint64_t register that receives VL uint64_t elements read from src; its dtype
  * must match src.
  * @param [in] src Source UB address of the uint64_t data; the effective read address must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_uint64_t& dst, __ubuf__ uint64_t* src);
 
@@ -1951,6 +2825,11 @@ __simd_callee__ inline void asc_loadalign(vector_uint64_t& dst, __ubuf__ uint64_
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit int8_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int8_t& dst, __ubuf__ int8_t* src);
 
@@ -1965,6 +2844,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int8_t& dst, __ubuf__ 
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit uint8_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
@@ -1980,6 +2864,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint8_t& dst, __ubuf__
  * dtype must match src.
  * @param [in] src UB source address of the packed 4-bit fp4x2_e2m1_t elements to read; the effective read address must
  * be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
 
@@ -1994,6 +2883,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp4x2_e2m1_t& dst, __u
  * dtype must match src.
  * @param [in] src UB source address of the packed 4-bit fp4x2_e1m2_t elements to read; the effective read address must
  * be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
 
@@ -2008,6 +2902,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp4x2_e1m2_t& dst, __u
  * dtype must match src.
  * @param [in] src UB source address of the packed 4-bit int4b_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
 
@@ -2022,6 +2921,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int4x2_t& dst, __ubuf_
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit fp8_e8m0_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
 
@@ -2036,6 +2940,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e8m0_t& dst, __ubu
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit fp8_e5m2_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
 
@@ -2050,6 +2959,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e5m2_t& dst, __ubu
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit fp8_e4m3fn_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
 
@@ -2064,6 +2978,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e4m3fn_t& dst, __u
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit hifloat8_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
 #endif
@@ -2079,6 +2998,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_hifloat8_t& dst, __ubu
  * dtype must match src.
  * @param [in] src UB source address of the 16-bit int16_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int16_t& dst, __ubuf__ int16_t* src);
 
@@ -2093,6 +3017,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int16_t& dst, __ubuf__
  * dtype must match src.
  * @param [in] src UB source address of the 16-bit uint16_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_uint16_t& dst, __ubuf__ uint16_t* src);
 
@@ -2107,6 +3036,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint16_t& dst, __ubuf_
  * dtype must match src.
  * @param [in] src UB source address of the 16-bit half elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ half* src);
 
@@ -2122,6 +3056,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ ha
  * dtype must match src.
  * @param [in] src UB source address of the 16-bit bfloat16_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
 #endif
@@ -2137,6 +3076,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubu
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit int8_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int8_t& dst, __ubuf__ int8_t* src);
 
@@ -2151,6 +3095,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int8_t& dst, __ubuf_
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit uint8_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
@@ -2166,6 +3115,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint8_t& dst, __ubuf
  * dtype must match src.
  * @param [in] src UB source address of the packed 4-bit fp4x2_e2m1_t elements to read; the effective read address must
  * be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
 
@@ -2180,6 +3134,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp4x2_e2m1_t& dst, _
  * dtype must match src.
  * @param [in] src UB source address of the packed 4-bit fp4x2_e1m2_t elements to read; the effective read address must
  * be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
 
@@ -2194,6 +3153,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp4x2_e1m2_t& dst, _
  * dtype must match src.
  * @param [in] src UB source address of the packed 4-bit int4b_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
 
@@ -2208,6 +3172,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int4x2_t& dst, __ubu
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit fp8_e8m0_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
 
@@ -2222,6 +3191,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e8m0_t& dst, __u
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit fp8_e5m2_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
 
@@ -2236,6 +3210,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e5m2_t& dst, __u
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit fp8_e4m3fn_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
 
@@ -2250,6 +3229,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e4m3fn_t& dst, _
  * dtype must match src.
  * @param [in] src UB source address of the 8-bit hifloat8_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
 #endif
@@ -2265,6 +3249,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_hifloat8_t& dst, __u
  * dtype must match src.
  * @param [in] src UB source address of the 16-bit int16_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int16_t& dst, __ubuf__ int16_t* src);
 
@@ -2279,6 +3268,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int16_t& dst, __ubuf
  * dtype must match src.
  * @param [in] src UB source address of the 16-bit uint16_t elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_uint16_t& dst, __ubuf__ uint16_t* src);
 
@@ -2293,6 +3287,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint16_t& dst, __ubu
  * dtype must match src.
  * @param [in] src UB source address of the 16-bit half elements to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ half* src);
 
@@ -2308,6 +3307,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ 
  * dtype must match src.
  * @param [in] src UB source address of the 16-bit bfloat16_t elements to read; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
 #endif
@@ -2320,9 +3324,15 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __u
  * @override_id asc_loadalign_unpack__Rvi8_PUi8
  * @archs 3510
  * @param [out] dst Destination vector_int8_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
- * @param [in] src Source UB address of the int8_t run to unpack; the effective read address must be 32-byte aligned and
- * stay inside UB.
+ *   element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i] =
+ *   src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
+ * @param [in] src Source UB address of the int8_t run to unpack; the effective read address must be 32-byte aligned
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int8_t& dst, __ubuf__ int8_t* src);
 
@@ -2333,10 +3343,16 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int8_t& dst, __ubuf__ in
  *
  * @override_id asc_loadalign_unpack__Rvu8_PUu8
  * @archs 3510
- * @param [out] dst Destination vector_uint8_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_uint8_t vector data register written with the VL-length unpacked result, one
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the uint8_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
@@ -2348,10 +3364,16 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint8_t& dst, __ubuf__ u
  *
  * @override_id asc_loadalign_unpack__Rvf4e2m1x2_PUf4e2m1x2
  * @archs 3510
- * @param [out] dst Destination vector_fp4x2_e2m1_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_fp4x2_e2m1_t vector data register written with the VL-length unpacked result,
+ *   one zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout:
+ *   dst[2*i] = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the fp4x2_e2m1_t run to unpack; the effective read address must be 32-byte
- * aligned and stay inside UB.
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
 
@@ -2362,10 +3384,16 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e2m1_t& dst, __ubu
  *
  * @override_id asc_loadalign_unpack__Rvf4e1m2x2_PUf4e1m2x2
  * @archs 3510
- * @param [out] dst Destination vector_fp4x2_e1m2_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_fp4x2_e1m2_t vector data register written with the VL-length unpacked result,
+ *   one zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout:
+ *   dst[2*i] = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the fp4x2_e1m2_t run to unpack; the effective read address must be 32-byte
- * aligned and stay inside UB.
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
 
@@ -2377,9 +3405,15 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e1m2_t& dst, __ubu
  * @override_id asc_loadalign_unpack__Rvi4x2_PUi4x2
  * @archs 3510
  * @param [out] dst Destination vector_int4x2_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the int4b_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
 
@@ -2391,9 +3425,15 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int4x2_t& dst, __ubuf__ 
  * @override_id asc_loadalign_unpack__Rvf8e8m0_PUf8e8m0
  * @archs 3510
  * @param [out] dst Destination vector_fp8_e8m0_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
- * @param [in] src Source UB address of the fp8_e8m0_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
+ * @param [in] src Source UB address of the fp8_e8m0_t run to unpack; the effective read address must be 32-byte
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
 
@@ -2405,9 +3445,15 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e8m0_t& dst, __ubuf_
  * @override_id asc_loadalign_unpack__Rvf8e5m2_PUf8e5m2
  * @archs 3510
  * @param [out] dst Destination vector_fp8_e5m2_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
- * @param [in] src Source UB address of the fp8_e5m2_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
+ * @param [in] src Source UB address of the fp8_e5m2_t run to unpack; the effective read address must be 32-byte
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
 
@@ -2418,10 +3464,16 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e5m2_t& dst, __ubuf_
  *
  * @override_id asc_loadalign_unpack__Rvf8e4m3_PUf8e4m3
  * @archs 3510
- * @param [out] dst Destination vector_fp8_e4m3fn_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_fp8_e4m3fn_t vector data register written with the VL-length unpacked result,
+ *   one zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout:
+ *   dst[2*i] = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the fp8_e4m3fn_t run to unpack; the effective read address must be 32-byte
- * aligned and stay inside UB.
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
 
@@ -2433,9 +3485,15 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e4m3fn_t& dst, __ubu
  * @override_id asc_loadalign_unpack__Rvhf8_PUhf8
  * @archs 3510
  * @param [out] dst Destination vector_hifloat8_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
- * @param [in] src Source UB address of the hifloat8_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
+ * @param [in] src Source UB address of the hifloat8_t run to unpack; the effective read address must be 32-byte
+ *   aligned and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
 #endif
@@ -2447,10 +3505,16 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_hifloat8_t& dst, __ubuf_
  *
  * @override_id asc_loadalign_unpack__Rvi16_PUi16
  * @archs 3510
- * @param [out] dst Destination vector_int16_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_int16_t vector data register written with the VL-length unpacked result, one
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the int16_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int16_t& dst, __ubuf__ int16_t* src);
 
@@ -2462,9 +3526,15 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int16_t& dst, __ubuf__ i
  * @override_id asc_loadalign_unpack__Rvu16_PUu16
  * @archs 3510
  * @param [out] dst Destination vector_uint16_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the uint16_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint16_t& dst, __ubuf__ uint16_t* src);
 
@@ -2476,9 +3546,16 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint16_t& dst, __ubuf__ 
  * @override_id asc_loadalign_unpack__Rvf16_PUf16
  * @archs 3510
  * @param [out] dst Destination vector_half vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ *   element after each source element; its dtype must match src. Receives 64 half elements at even lanes dst[2*i] =
+ *   src[i] and 0 at odd lanes dst[2*i+1] (i = 0..63, bitwise exact including subnormals); pairs directly with
+ *   asc_half2float(..., mask_b32, ASC_POSITION_EVEN).
  * @param [in] src Source UB address of the half run to unpack; the effective read address must be 32-byte aligned and
- * stay inside UB.
+ *   stay inside UB. 32-byte-aligned UB address of 64 contiguous half elements (VL/2 = 128 bytes).
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__ half*) requires 32-byte alignment and full 128-byte (64-half) read range inside usable UB
+ *   (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half* src);
 
@@ -2491,9 +3568,16 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half
  * @override_id asc_loadalign_unpack__Rvbf16_PUbf16
  * @archs 3510
  * @param [out] dst Destination vector_bfloat16_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
- * @param [in] src Source UB address of the bfloat16_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   zero element after each source element; its dtype must match src. Receives 64 bfloat16_t elements at even lanes
+ *   dst[2*i] = src[i] and 0 at odd lanes dst[2*i+1] (i = 0..63, bitwise exact including subnormals); pairs directly
+ *   with asc_bfloat162float(..., mask_b32, ASC_POSITION_EVEN).
+ * @param [in] src Source UB address of the bfloat16_t run to unpack; the effective read address must be 32-byte
+ *   aligned and stay inside UB. 32-byte-aligned UB address of 64 contiguous bfloat16_t elements (VL/2 = 128 bytes).
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__ bfloat16_t*) requires 32-byte alignment and full 128-byte (64-bfloat16_t) read range inside
+ *   usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
 #endif
@@ -2505,10 +3589,16 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_bfloat16_t& dst, __ubuf_
  *
  * @override_id asc_loadalign_unpack__Rvi32_PUi32
  * @archs 3510
- * @param [out] dst Destination vector_int32_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_int32_t vector data register written with the VL-length unpacked result, one
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the int32_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int32_t& dst, __ubuf__ int32_t* src);
 
@@ -2520,9 +3610,15 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int32_t& dst, __ubuf__ i
  * @override_id asc_loadalign_unpack__Rvu32_PUu32
  * @archs 3510
  * @param [out] dst Destination vector_uint32_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the uint32_t run to unpack; the effective read address must be 32-byte aligned
- * and stay inside UB.
+ *   and stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint32_t& dst, __ubuf__ uint32_t* src);
 
@@ -2534,9 +3630,15 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint32_t& dst, __ubuf__ 
  * @override_id asc_loadalign_unpack__Rvf32_PUf32
  * @archs 3510
  * @param [out] dst Destination vector_float vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ *   element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i] =
+ *   src[i] and dst[2*i+1] = 0 (preserves raw bit patterns including subnormals).
  * @param [in] src Source UB address of the float run to unpack; the effective read address must be 32-byte aligned and
- * stay inside UB.
+ *   stay inside UB. Reads VL/2 = 128 contiguous bytes from 32-byte-aligned UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range inside usable UB (248 KiB);
+ *   unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_float& dst, __ubuf__ float* src);
 
@@ -2554,6 +3656,11 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_float& dst, __ubuf__ flo
  * elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_int8_t& dst0, vector_int8_t& dst1, __ubuf__ int8_t* src);
 
@@ -2571,6 +3678,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_int8_t& dst0, vector_in
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_uint8_t& dst0, vector_uint8_t& dst1, __ubuf__ uint8_t* src);
 
@@ -2589,6 +3701,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_uint8_t& dst0, vector_u
  * window (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp4x2_e2m1_t& dst0, vector_fp4x2_e2m1_t& dst1, __ubuf__ fp4x2_e2m1_t* src);
@@ -2607,6 +3724,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * window (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp4x2_e1m2_t& dst0, vector_fp4x2_e1m2_t& dst1, __ubuf__ fp4x2_e1m2_t* src);
@@ -2625,6 +3747,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_int4x2_t& dst0, vector_int4x2_t& dst1, __ubuf__ int4b_t* src);
 
@@ -2642,6 +3769,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_int4x2_t& dst0, vector_
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e8m0_t& dst0, vector_fp8_e8m0_t& dst1, __ubuf__ fp8_e8m0_t* src);
@@ -2660,6 +3792,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e5m2_t& dst0, vector_fp8_e5m2_t& dst1, __ubuf__ fp8_e5m2_t* src);
@@ -2678,6 +3815,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * window (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e4m3fn_t& dst0, vector_fp8_e4m3fn_t& dst1, __ubuf__ fp8_e4m3fn_t* src);
@@ -2696,6 +3838,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_hifloat8_t& dst0, vector_hifloat8_t& dst1, __ubuf__ hifloat8_t* src);
@@ -2715,6 +3862,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_int16_t& dst0, vector_int16_t& dst1, __ubuf__ int16_t* src);
 
@@ -2732,6 +3884,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_int16_t& dst0, vector_i
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_uint16_t& dst0, vector_uint16_t& dst1, __ubuf__ uint16_t* src);
 
@@ -2749,6 +3906,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_uint16_t& dst0, vector_
  * elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_half& dst0, vector_half& dst1, __ubuf__ half* src);
 
@@ -2767,6 +3929,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_half& dst0, vector_half
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, __ubuf__ bfloat16_t* src);
@@ -2786,6 +3953,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_int32_t& dst0, vector_int32_t& dst1, __ubuf__ int32_t* src);
 
@@ -2803,6 +3975,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_int32_t& dst0, vector_i
  * (VL elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_uint32_t& dst0, vector_uint32_t& dst1, __ubuf__ uint32_t* src);
 
@@ -2820,6 +3997,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_uint32_t& dst0, vector_
  * elements); its element type must match src and it must be a different register from dst0.
  * @param [in] src Base UB address of the source window; the address actually read must be 32-byte aligned and the whole
  * 2*VL read must stay inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(vector_float& dst0, vector_float& dst1, __ubuf__ float* src);
 
@@ -2834,6 +4016,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_float& dst0, vector_flo
  * @param [in] src Source UB address of the int8_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
 
@@ -2848,6 +4035,11 @@ __simd_callee__ inline void asc_loadalign(vector_int8_t& dst, __ubuf__ int8_t* s
  * @param [in] src Source UB address of the uint8_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
@@ -2863,6 +4055,11 @@ __simd_callee__ inline void asc_loadalign(vector_uint8_t& dst, __ubuf__ uint8_t*
  * @param [in] src Source UB address of the fp4x2_e2m1_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
 
@@ -2877,6 +4074,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4
  * @param [in] src Source UB address of the fp4x2_e1m2_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
 
@@ -2891,6 +4093,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4
  * @param [in] src Source UB address of the int4b_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
 
@@ -2905,6 +4112,11 @@ __simd_callee__ inline void asc_loadalign(vector_int4x2_t& dst, __ubuf__ int4b_t
  * @param [in] src Source UB address of the fp8_e8m0_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
 
@@ -2919,6 +4131,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e
  * @param [in] src Source UB address of the fp8_e5m2_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
 
@@ -2933,6 +4150,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e
  * @param [in] src Source UB address of the fp8_e4m3fn_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
 
@@ -2947,6 +4169,11 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8
  * @param [in] src Source UB address of the hifloat8_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
 #endif
@@ -2962,6 +4189,11 @@ __simd_callee__ inline void asc_loadalign(vector_hifloat8_t& dst, __ubuf__ hiflo
  * @param [in] src Source UB address of the int16_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
 
@@ -2976,6 +4208,11 @@ __simd_callee__ inline void asc_loadalign(vector_int16_t& dst, __ubuf__ int16_t*
  * @param [in] src Source UB address of the uint16_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
 
@@ -2990,6 +4227,11 @@ __simd_callee__ inline void asc_loadalign(vector_uint16_t& dst, __ubuf__ uint16_
  * @param [in] src Source UB address of the half data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
@@ -3005,6 +4247,11 @@ __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src, 
  * @param [in] src Source UB address of the bfloat16_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
 #endif
@@ -3020,6 +4267,11 @@ __simd_callee__ inline void asc_loadalign(vector_bfloat16_t& dst, __ubuf__ bfloa
  * @param [in] src Source UB address of the int32_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int32_t& dst, __ubuf__ int32_t* src, int32_t offset);
 
@@ -3034,6 +4286,11 @@ __simd_callee__ inline void asc_loadalign(vector_int32_t& dst, __ubuf__ int32_t*
  * @param [in] src Source UB address of the uint32_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_uint32_t& dst, __ubuf__ uint32_t* src, int32_t offset);
 
@@ -3048,6 +4305,11 @@ __simd_callee__ inline void asc_loadalign(vector_uint32_t& dst, __ubuf__ uint32_
  * @param [in] src Source UB address of the float data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
@@ -3062,6 +4324,11 @@ __simd_callee__ inline void asc_loadalign(vector_float& dst, __ubuf__ float* src
  * @param [in] src Source UB address of the int64_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_int64_t& dst, __ubuf__ int64_t* src, int32_t offset);
 
@@ -3076,6 +4343,11 @@ __simd_callee__ inline void asc_loadalign(vector_int64_t& dst, __ubuf__ int64_t*
  * @param [in] src Source UB address of the uint64_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Signed element-count offset relative to the src start address; the resulting address src+offset
  * must remain 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_uint64_t& dst, __ubuf__ uint64_t* src, int32_t offset);
 
@@ -3092,6 +4364,11 @@ __simd_callee__ inline void asc_loadalign(vector_uint64_t& dst, __ubuf__ uint64_
  * and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
 
@@ -3108,6 +4385,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int8_t& dst, __ubuf__ 
  * and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
@@ -3126,6 +4408,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint8_t& dst, __ubuf__
  * offset elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
@@ -3144,6 +4431,11 @@ __simd_callee__ inline void asc_loadalign_upsample(
  * offset elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
@@ -3162,6 +4454,11 @@ __simd_callee__ inline void asc_loadalign_upsample(
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
 
@@ -3178,6 +4475,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int4x2_t& dst, __ubuf_
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
 
@@ -3194,6 +4496,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e8m0_t& dst, __ubu
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
 
@@ -3211,6 +4518,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e5m2_t& dst, __ubu
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
@@ -3228,6 +4540,11 @@ __simd_callee__ inline void asc_loadalign_upsample(
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
 #endif
@@ -3245,6 +4562,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_hifloat8_t& dst, __ubu
  * and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
 
@@ -3261,6 +4583,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int16_t& dst, __ubuf__
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
 
@@ -3277,6 +4604,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint16_t& dst, __ubuf_
  * and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
@@ -3294,6 +4626,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ ha
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
 #endif
@@ -3312,6 +4649,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubu
  * and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
 
@@ -3329,6 +4671,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int8_t& dst, __ubuf_
  * and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
@@ -3347,6 +4694,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint8_t& dst, __ubuf
  * offset elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
@@ -3365,6 +4717,11 @@ __simd_callee__ inline void asc_loadalign_downsample(
  * offset elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
@@ -3383,6 +4740,11 @@ __simd_callee__ inline void asc_loadalign_downsample(
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
 
@@ -3400,6 +4762,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int4x2_t& dst, __ubu
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
 
@@ -3417,6 +4784,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e8m0_t& dst, __u
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
 
@@ -3434,6 +4806,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e5m2_t& dst, __u
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
@@ -3452,6 +4829,11 @@ __simd_callee__ inline void asc_loadalign_downsample(
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
 #endif
@@ -3470,6 +4852,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_hifloat8_t& dst, __u
  * and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
 
@@ -3487,6 +4874,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int16_t& dst, __ubuf
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
 
@@ -3504,6 +4896,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint16_t& dst, __ubu
  * and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
@@ -3522,6 +4919,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ 
  * elements and must stay 32-byte aligned.
  * @param [in] offset Signed element offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
 #endif
@@ -3534,11 +4936,18 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __u
  * @override_id asc_loadalign_unpack__Rvi8_PUi8_i32
  * @archs 3510
  * @param [out] dst Destination vector_int8_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ *   element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i] =
+ *   (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the int8_t run to unpack; the effective read address must be 32-byte aligned and
  * stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
 
@@ -3549,12 +4958,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int8_t& dst, __ubuf__ in
  *
  * @override_id asc_loadalign_unpack__Rvu8_PUu8_i32
  * @archs 3510
- * @param [out] dst Destination vector_uint8_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_uint8_t vector data register written with the VL-length unpacked result, one
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the uint8_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
@@ -3566,12 +4982,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint8_t& dst, __ubuf__ u
  *
  * @override_id asc_loadalign_unpack__Rvf4e2m1x2_PUf4e2m1x2_i32
  * @archs 3510
- * @param [out] dst Destination vector_fp4x2_e2m1_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_fp4x2_e2m1_t vector data register written with the VL-length unpacked result,
+ *   one zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout:
+ *   dst[2*i] = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp4x2_e2m1_t run to unpack; the effective read address must be 32-byte
  * aligned and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
 
@@ -3582,12 +5005,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e2m1_t& dst, __ubu
  *
  * @override_id asc_loadalign_unpack__Rvf4e1m2x2_PUf4e1m2x2_i32
  * @archs 3510
- * @param [out] dst Destination vector_fp4x2_e1m2_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_fp4x2_e1m2_t vector data register written with the VL-length unpacked result,
+ *   one zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout:
+ *   dst[2*i] = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp4x2_e1m2_t run to unpack; the effective read address must be 32-byte
  * aligned and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
 
@@ -3599,11 +5029,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e1m2_t& dst, __ubu
  * @override_id asc_loadalign_unpack__Rvi4x2_PUi4x2_i32
  * @archs 3510
  * @param [out] dst Destination vector_int4x2_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the int4b_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
 
@@ -3615,11 +5052,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int4x2_t& dst, __ubuf__ 
  * @override_id asc_loadalign_unpack__Rvf8e8m0_PUf8e8m0_i32
  * @archs 3510
  * @param [out] dst Destination vector_fp8_e8m0_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp8_e8m0_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
 
@@ -3631,11 +5075,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e8m0_t& dst, __ubuf_
  * @override_id asc_loadalign_unpack__Rvf8e5m2_PUf8e5m2_i32
  * @archs 3510
  * @param [out] dst Destination vector_fp8_e5m2_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp8_e5m2_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
 
@@ -3646,12 +5097,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e5m2_t& dst, __ubuf_
  *
  * @override_id asc_loadalign_unpack__Rvf8e4m3_PUf8e4m3_i32
  * @archs 3510
- * @param [out] dst Destination vector_fp8_e4m3fn_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_fp8_e4m3fn_t vector data register written with the VL-length unpacked result,
+ *   one zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout:
+ *   dst[2*i] = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp8_e4m3fn_t run to unpack; the effective read address must be 32-byte
  * aligned and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
 
@@ -3663,11 +5121,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e4m3fn_t& dst, __ubu
  * @override_id asc_loadalign_unpack__Rvhf8_PUhf8_i32
  * @archs 3510
  * @param [out] dst Destination vector_hifloat8_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the hifloat8_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
 #endif
@@ -3679,12 +5144,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_hifloat8_t& dst, __ubuf_
  *
  * @override_id asc_loadalign_unpack__Rvi16_PUi16_i32
  * @archs 3510
- * @param [out] dst Destination vector_int16_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_int16_t vector data register written with the VL-length unpacked result, one
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the int16_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
 
@@ -3696,11 +5168,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int16_t& dst, __ubuf__ i
  * @override_id asc_loadalign_unpack__Rvu16_PUu16_i32
  * @archs 3510
  * @param [out] dst Destination vector_uint16_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the uint16_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
 
@@ -3712,11 +5191,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint16_t& dst, __ubuf__ 
  * @override_id asc_loadalign_unpack__Rvf16_PUf16_i32
  * @archs 3510
  * @param [out] dst Destination vector_half vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ *   element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i] =
+ *   (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the half run to unpack; the effective read address must be 32-byte aligned and
  * stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
@@ -3729,11 +5215,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half
  * @override_id asc_loadalign_unpack__Rvbf16_PUbf16_i32
  * @archs 3510
  * @param [out] dst Destination vector_bfloat16_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the bfloat16_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
 #endif
@@ -3745,12 +5238,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_bfloat16_t& dst, __ubuf_
  *
  * @override_id asc_loadalign_unpack__Rvi32_PUi32_i32
  * @archs 3510
- * @param [out] dst Destination vector_int32_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_int32_t vector data register written with the VL-length unpacked result, one
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the int32_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int32_t& dst, __ubuf__ int32_t* src, int32_t offset);
 
@@ -3762,11 +5262,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int32_t& dst, __ubuf__ i
  * @override_id asc_loadalign_unpack__Rvu32_PUu32_i32
  * @archs 3510
  * @param [out] dst Destination vector_uint32_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the uint32_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint32_t& dst, __ubuf__ uint32_t* src, int32_t offset);
 
@@ -3778,11 +5285,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint32_t& dst, __ubuf__ 
  * @override_id asc_loadalign_unpack__Rvf32_PUf32_i32
  * @archs 3510
  * @param [out] dst Destination vector_float vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ *   element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i] =
+ *   (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the float run to unpack; the effective read address must be 32-byte aligned and
  * stay inside UB.
- * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not update
- * src for the next call.
+ * @param [in] offset Signed element-count offset added to src before reading the VL/2 elements; the API does not
+ *   update src for the next call. Element offset (not bytes) added to src; effective address src + offset must remain
+ *   32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
@@ -3802,6 +5316,11 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_float& dst, __ubuf__ flo
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in int8_t elements rather than bytes; src plus
  * offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int8_t& dst0, vector_int8_t& dst1, __ubuf__ int8_t* src, int32_t offset);
@@ -3822,6 +5341,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in uint8_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_uint8_t& dst0, vector_uint8_t& dst1, __ubuf__ uint8_t* src, int32_t offset);
@@ -3843,6 +5367,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in fp4x2_e2m1_t elements rather than bytes;
  * src plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp4x2_e2m1_t& dst0, vector_fp4x2_e2m1_t& dst1, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
@@ -3863,6 +5392,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in fp4x2_e1m2_t elements rather than bytes;
  * src plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp4x2_e1m2_t& dst0, vector_fp4x2_e1m2_t& dst1, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
@@ -3883,6 +5417,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in int4b_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int4x2_t& dst0, vector_int4x2_t& dst1, __ubuf__ int4b_t* src, int32_t offset);
@@ -3903,6 +5442,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in fp8_e8m0_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e8m0_t& dst0, vector_fp8_e8m0_t& dst1, __ubuf__ fp8_e8m0_t* src, int32_t offset);
@@ -3923,6 +5467,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in fp8_e5m2_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e5m2_t& dst0, vector_fp8_e5m2_t& dst1, __ubuf__ fp8_e5m2_t* src, int32_t offset);
@@ -3943,6 +5492,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in fp8_e4m3fn_t elements rather than bytes;
  * src plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e4m3fn_t& dst0, vector_fp8_e4m3fn_t& dst1, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
@@ -3963,6 +5517,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in hifloat8_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_hifloat8_t& dst0, vector_hifloat8_t& dst1, __ubuf__ hifloat8_t* src, int32_t offset);
@@ -3984,6 +5543,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in int16_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int16_t& dst0, vector_int16_t& dst1, __ubuf__ int16_t* src, int32_t offset);
@@ -4004,6 +5568,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in uint16_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_uint16_t& dst0, vector_uint16_t& dst1, __ubuf__ uint16_t* src, int32_t offset);
@@ -4024,6 +5593,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in half elements rather than bytes; src plus
  * offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_half& dst0, vector_half& dst1, __ubuf__ half* src, int32_t offset);
@@ -4045,6 +5619,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in bfloat16_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, __ubuf__ bfloat16_t* src, int32_t offset);
@@ -4066,6 +5645,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in int32_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int32_t& dst0, vector_int32_t& dst1, __ubuf__ int32_t* src, int32_t offset);
@@ -4086,6 +5670,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in uint32_t elements rather than bytes; src
  * plus offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_uint32_t& dst0, vector_uint32_t& dst1, __ubuf__ uint32_t* src, int32_t offset);
@@ -4106,6 +5695,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Signed offset added to src before the read, counted in float elements rather than bytes; src plus
  * offset has to keep the 32-byte alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_float& dst0, vector_float& dst1, __ubuf__ float* src, int32_t offset);
@@ -4123,6 +5717,11 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL int8_t elements are loaded the src pointer increases
  * by offset x sizeof(int8_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
 
@@ -4139,6 +5738,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_int8_t& dst, __ubuf_
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL uint8_t elements are loaded the src pointer increases
  * by offset x sizeof(uint8_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
@@ -4156,6 +5760,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_uint8_t& dst, __ubuf
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL fp4x2_e2m1_t elements are loaded the src pointer
  * increases by offset x sizeof(fp4x2_e2m1_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
@@ -4173,6 +5782,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL fp4x2_e1m2_t elements are loaded the src pointer
  * increases by offset x sizeof(fp4x2_e1m2_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
@@ -4190,6 +5804,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL fp8_e8m0_t elements are loaded the src pointer
  * increases by offset x sizeof(fp8_e8m0_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
 
@@ -4206,6 +5825,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_fp8_e8m0_t& dst, __u
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL int4b_t elements are loaded the src pointer increases
  * by offset x sizeof(int4b_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
 
@@ -4222,6 +5846,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_int4x2_t& dst, __ubu
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL fp8_e5m2_t elements are loaded the src pointer
  * increases by offset x sizeof(fp8_e5m2_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
 
@@ -4238,6 +5867,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_fp8_e5m2_t& dst, __u
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL fp8_e4m3fn_t elements are loaded the src pointer
  * increases by offset x sizeof(fp8_e4m3fn_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
@@ -4255,6 +5889,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL hifloat8_t elements are loaded the src pointer
  * increases by offset x sizeof(hifloat8_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
 #endif
@@ -4272,6 +5911,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_hifloat8_t& dst, __u
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL int16_t elements are loaded the src pointer increases
  * by offset x sizeof(int16_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
 
@@ -4288,6 +5932,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_int16_t& dst, __ubuf
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL uint16_t elements are loaded the src pointer
  * increases by offset x sizeof(uint16_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
 
@@ -4304,6 +5953,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_uint16_t& dst, __ubu
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL half elements are loaded the src pointer increases by
  * offset x sizeof(half) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
@@ -4321,6 +5975,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_half& dst, __ubuf__ 
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL bfloat16_t elements are loaded the src pointer
  * increases by offset x sizeof(bfloat16_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
 #endif
@@ -4338,6 +5997,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_bfloat16_t& dst, __u
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL int32_t elements are loaded the src pointer increases
  * by offset x sizeof(int32_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_int32_t& dst, __ubuf__ int32_t*& src, int32_t offset);
 
@@ -4354,6 +6018,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_int32_t& dst, __ubuf
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL uint32_t elements are loaded the src pointer
  * increases by offset x sizeof(uint32_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_uint32_t& dst, __ubuf__ uint32_t*& src, int32_t offset);
 
@@ -4370,6 +6039,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_uint32_t& dst, __ubu
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL float elements are loaded the src pointer increases
  * by offset x sizeof(float) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_float& dst, __ubuf__ float*& src, int32_t offset);
 
@@ -4386,6 +6060,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_float& dst, __ubuf__
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL int64_t elements are loaded the src pointer increases
  * by offset x sizeof(int64_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_int64_t& dst, __ubuf__ int64_t*& src, int32_t offset);
 
@@ -4402,6 +6081,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_int64_t& dst, __ubuf
  * post-update advances afterwards.
  * @param [in] offset Post-update step in element counts: after VL uint64_t elements are loaded the src pointer
  * increases by offset x sizeof(uint64_t) bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_uint64_t& dst, __ubuf__ uint64_t*& src, int32_t offset);
 
@@ -4418,6 +6102,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_uint64_t& dst, __ubu
  * in post-update mode by offset elements of int8_t (the pointer advances by offset x sizeof(int8_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(int8_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
@@ -4435,6 +6124,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * in post-update mode by offset elements of uint8_t (the pointer advances by offset x sizeof(uint8_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(uint8_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
@@ -4454,6 +6148,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * sizeof(fp4x2_e2m1_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp4x2_e2m1_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
@@ -4472,6 +6171,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * sizeof(fp4x2_e1m2_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp4x2_e1m2_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
@@ -4490,6 +6194,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp8_e8m0_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
@@ -4507,6 +6216,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * in post-update mode by offset elements of int4b_t (the pointer advances by offset x sizeof(int4b_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(int4b_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
@@ -4525,6 +6239,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp8_e5m2_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
@@ -4543,6 +6262,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * sizeof(fp8_e4m3fn_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp8_e4m3fn_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
@@ -4561,6 +6285,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(hifloat8_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
@@ -4579,6 +6308,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * in post-update mode by offset elements of int16_t (the pointer advances by offset x sizeof(int16_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(int16_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
@@ -4597,6 +6331,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(uint16_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
@@ -4614,6 +6353,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * post-update mode by offset elements of half (the pointer advances by offset x sizeof(half) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(half) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
@@ -4632,6 +6376,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(vector_half& dst, 
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(bfloat16_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
@@ -4649,6 +6398,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * in post-update mode by offset elements of int8_t (the pointer advances by offset x sizeof(int8_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(int8_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
@@ -4665,6 +6419,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * in post-update mode by offset elements of uint8_t (the pointer advances by offset x sizeof(uint8_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(uint8_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
@@ -4684,6 +6443,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * sizeof(fp4x2_e2m1_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp4x2_e2m1_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
@@ -4702,6 +6466,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * sizeof(fp4x2_e1m2_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp4x2_e1m2_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
@@ -4720,6 +6489,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp8_e8m0_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
@@ -4736,6 +6510,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * in post-update mode by offset elements of int4b_t (the pointer advances by offset x sizeof(int4b_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(int4b_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
@@ -4754,6 +6533,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp8_e5m2_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
@@ -4772,6 +6556,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * sizeof(fp8_e4m3fn_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(fp8_e4m3fn_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
@@ -4790,6 +6579,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(hifloat8_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
@@ -4807,6 +6601,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * in post-update mode by offset elements of int16_t (the pointer advances by offset x sizeof(int16_t) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(int16_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
@@ -4825,6 +6624,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(uint16_t) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
@@ -4841,6 +6645,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * post-update mode by offset elements of half (the pointer advances by offset x sizeof(half) bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(half) bytes, and the
  * next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
@@ -4859,6 +6668,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(vector_half& dst
  * bytes).
  * @param [in] offset Post-update step in elements: the source pointer moves by offset x sizeof(bfloat16_t) bytes, and
  * the next read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
@@ -4877,6 +6691,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(int8_t) bytes afterwards.
  * @param [in] offset Post Update step counted in int8_t elements; after the transfer src grows by offset *
  * sizeof(int8_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
 
@@ -4893,6 +6712,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(vector_int8_t& dst, 
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(uint8_t) bytes afterwards.
  * @param [in] offset Post Update step counted in uint8_t elements; after the transfer src grows by offset *
  * sizeof(uint8_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
@@ -4911,6 +6735,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * that must be 32-byte aligned and the pointer is advanced by offset * sizeof(fp4x2_e2m1_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp4x2_e2m1_t elements; after the transfer src grows by offset *
  * sizeof(fp4x2_e2m1_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
@@ -4928,6 +6757,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * that must be 32-byte aligned and the pointer is advanced by offset * sizeof(fp4x2_e1m2_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp4x2_e1m2_t elements; after the transfer src grows by offset *
  * sizeof(fp4x2_e1m2_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
@@ -4945,6 +6779,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(fp8_e8m0_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp8_e8m0_t elements; after the transfer src grows by offset *
  * sizeof(fp8_e8m0_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
@@ -4962,6 +6801,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(int4b_t) bytes afterwards.
  * @param [in] offset Post Update step counted in int4b_t elements; after the transfer src grows by offset *
  * sizeof(int4b_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
@@ -4979,6 +6823,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(fp8_e5m2_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp8_e5m2_t elements; after the transfer src grows by offset *
  * sizeof(fp8_e5m2_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
@@ -4996,6 +6845,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * that must be 32-byte aligned and the pointer is advanced by offset * sizeof(fp8_e4m3fn_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp8_e4m3fn_t elements; after the transfer src grows by offset *
  * sizeof(fp8_e4m3fn_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
@@ -5013,6 +6867,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(hifloat8_t) bytes afterwards.
  * @param [in] offset Post Update step counted in hifloat8_t elements; after the transfer src grows by offset *
  * sizeof(hifloat8_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
@@ -5031,6 +6890,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(int16_t) bytes afterwards.
  * @param [in] offset Post Update step counted in int16_t elements; after the transfer src grows by offset *
  * sizeof(int16_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
@@ -5048,6 +6912,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(uint16_t) bytes afterwards.
  * @param [in] offset Post Update step counted in uint16_t elements; after the transfer src grows by offset *
  * sizeof(uint16_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
@@ -5065,6 +6934,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * be 32-byte aligned and the pointer is advanced by offset * sizeof(half) bytes afterwards.
  * @param [in] offset Post Update step counted in half elements; after the transfer src grows by offset * sizeof(half)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
@@ -5082,6 +6956,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(vector_half& dst, __
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(bfloat16_t) bytes afterwards.
  * @param [in] offset Post Update step counted in bfloat16_t elements; after the transfer src grows by offset *
  * sizeof(bfloat16_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
@@ -5100,6 +6979,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(int32_t) bytes afterwards.
  * @param [in] offset Post Update step counted in int32_t elements; after the transfer src grows by offset *
  * sizeof(int32_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_int32_t& dst, __ubuf__ int32_t*& src, int32_t offset);
@@ -5117,6 +7001,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * must be 32-byte aligned and the pointer is advanced by offset * sizeof(uint32_t) bytes afterwards.
  * @param [in] offset Post Update step counted in uint32_t elements; after the transfer src grows by offset *
  * sizeof(uint32_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(
     vector_uint32_t& dst, __ubuf__ uint32_t*& src, int32_t offset);
@@ -5134,6 +7023,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(
  * be 32-byte aligned and the pointer is advanced by offset * sizeof(float) bytes afterwards.
  * @param [in] offset Post Update step counted in float elements; after the transfer src grows by offset * sizeof(float)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack_postupdate(vector_float& dst, __ubuf__ float*& src, int32_t offset);
 
@@ -5152,6 +7046,11 @@ __simd_callee__ inline void asc_loadalign_unpack_postupdate(vector_float& dst, _
  * 32-byte aligned and the pointer is advanced by offset * sizeof(int8_t) bytes afterwards.
  * @param [in] offset Post Update step counted in int8_t elements; after the transfer src grows by offset *
  * sizeof(int8_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_int8_t& dst0, vector_int8_t& dst1, __ubuf__ int8_t*& src, int32_t offset);
@@ -5171,6 +7070,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(uint8_t) bytes afterwards.
  * @param [in] offset Post Update step counted in uint8_t elements; after the transfer src grows by offset *
  * sizeof(uint8_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_uint8_t& dst0, vector_uint8_t& dst1, __ubuf__ uint8_t*& src, int32_t offset);
@@ -5191,6 +7095,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(fp4x2_e2m1_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp4x2_e2m1_t elements; after the transfer src grows by offset *
  * sizeof(fp4x2_e2m1_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_fp4x2_e2m1_t& dst0, vector_fp4x2_e2m1_t& dst1, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
@@ -5210,6 +7119,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(fp4x2_e1m2_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp4x2_e1m2_t elements; after the transfer src grows by offset *
  * sizeof(fp4x2_e1m2_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_fp4x2_e1m2_t& dst0, vector_fp4x2_e1m2_t& dst1, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
@@ -5229,6 +7143,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(fp8_e8m0_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp8_e8m0_t elements; after the transfer src grows by offset *
  * sizeof(fp8_e8m0_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_fp8_e8m0_t& dst0, vector_fp8_e8m0_t& dst1, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
@@ -5248,6 +7167,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(int4b_t) bytes afterwards.
  * @param [in] offset Post Update step counted in int4b_t elements; after the transfer src grows by offset *
  * sizeof(int4b_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_int4x2_t& dst0, vector_int4x2_t& dst1, __ubuf__ int4b_t*& src, int32_t offset);
@@ -5267,6 +7191,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(fp8_e5m2_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp8_e5m2_t elements; after the transfer src grows by offset *
  * sizeof(fp8_e5m2_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_fp8_e5m2_t& dst0, vector_fp8_e5m2_t& dst1, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
@@ -5286,6 +7215,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(fp8_e4m3fn_t) bytes afterwards.
  * @param [in] offset Post Update step counted in fp8_e4m3fn_t elements; after the transfer src grows by offset *
  * sizeof(fp8_e4m3fn_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_fp8_e4m3fn_t& dst0, vector_fp8_e4m3fn_t& dst1, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
@@ -5305,6 +7239,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(hifloat8_t) bytes afterwards.
  * @param [in] offset Post Update step counted in hifloat8_t elements; after the transfer src grows by offset *
  * sizeof(hifloat8_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_hifloat8_t& dst0, vector_hifloat8_t& dst1, __ubuf__ hifloat8_t*& src, int32_t offset);
@@ -5325,6 +7264,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(int16_t) bytes afterwards.
  * @param [in] offset Post Update step counted in int16_t elements; after the transfer src grows by offset *
  * sizeof(int16_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_int16_t& dst0, vector_int16_t& dst1, __ubuf__ int16_t*& src, int32_t offset);
@@ -5344,6 +7288,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(uint16_t) bytes afterwards.
  * @param [in] offset Post Update step counted in uint16_t elements; after the transfer src grows by offset *
  * sizeof(uint16_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_uint16_t& dst0, vector_uint16_t& dst1, __ubuf__ uint16_t*& src, int32_t offset);
@@ -5363,6 +7312,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * aligned and the pointer is advanced by offset * sizeof(half) bytes afterwards.
  * @param [in] offset Post Update step counted in half elements; after the transfer src grows by offset * sizeof(half)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_half& dst0, vector_half& dst1, __ubuf__ half*& src, int32_t offset);
@@ -5383,6 +7337,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(bfloat16_t) bytes afterwards.
  * @param [in] offset Post Update step counted in bfloat16_t elements; after the transfer src grows by offset *
  * sizeof(bfloat16_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, __ubuf__ bfloat16_t*& src, int32_t offset);
@@ -5403,6 +7362,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(int32_t) bytes afterwards.
  * @param [in] offset Post Update step counted in int32_t elements; after the transfer src grows by offset *
  * sizeof(int32_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_int32_t& dst0, vector_int32_t& dst1, __ubuf__ int32_t*& src, int32_t offset);
@@ -5422,6 +7386,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(uint32_t) bytes afterwards.
  * @param [in] offset Post Update step counted in uint32_t elements; after the transfer src grows by offset *
  * sizeof(uint32_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_uint32_t& dst0, vector_uint32_t& dst1, __ubuf__ uint32_t*& src, int32_t offset);
@@ -5441,6 +7410,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * 32-byte aligned and the pointer is advanced by offset * sizeof(float) bytes afterwards.
  * @param [in] offset Post Update step counted in float elements; after the transfer src grows by offset * sizeof(float)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
     vector_float& dst0, vector_float& dst1, __ubuf__ float*& src, int32_t offset);
@@ -5462,6 +7436,11 @@ __simd_callee__ inline void asc_loadalign_deintlv_postupdate(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_int8_t& dst, __ubuf__ int8_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5483,6 +7462,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_uint8_t& dst, __ubuf__ uint8_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5504,6 +7488,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_int16_t& dst, __ubuf__ int16_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5525,6 +7514,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_uint16_t& dst, __ubuf__ uint16_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5546,6 +7540,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_int32_t& dst, __ubuf__ int32_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5567,6 +7566,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_uint32_t& dst, __ubuf__ uint32_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5588,6 +7592,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_int64_t& dst, __ubuf__ int64_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5610,6 +7619,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5633,6 +7647,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, uint16_t block_stride, uint16_t repeat_stride,
@@ -5655,6 +7674,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5676,6 +7700,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5697,6 +7726,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5718,6 +7752,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, uint16_t block_stride, uint16_t repeat_stride,
@@ -5740,6 +7779,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, uint16_t block_stride, uint16_t repeat_stride,
@@ -5762,6 +7806,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_int4x2_t& dst, __ubuf__ int4b_t* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5784,6 +7833,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_half& dst, __ubuf__ half* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5805,6 +7859,11 @@ __simd_callee__ inline void asc_loadalign(
  * @param [in] mask Mask register selecting which DataBlocks are loaded: a block is loaded whole when any of its
  * elements is enabled, and is skipped and zero-filled without an out-of-bounds fault when all of its elements are
  * disabled.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(
     vector_float& dst, __ubuf__ float* src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5826,6 +7885,11 @@ __simd_callee__ inline void asc_loadalign(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_int8_t& dst, __ubuf__ int8_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5847,6 +7911,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5868,6 +7937,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_int16_t& dst, __ubuf__ int16_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5889,6 +7963,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_uint16_t& dst, __ubuf__ uint16_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5910,6 +7989,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_int32_t& dst, __ubuf__ int32_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5931,6 +8015,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_uint32_t& dst, __ubuf__ uint32_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5952,6 +8041,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_int64_t& dst, __ubuf__ int64_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5974,6 +8068,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -5997,6 +8096,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, uint16_t block_stride, uint16_t repeat_stride,
@@ -6019,6 +8123,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -6040,6 +8149,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -6061,6 +8175,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -6082,6 +8201,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, uint16_t block_stride, uint16_t repeat_stride,
@@ -6104,6 +8228,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, uint16_t block_stride, uint16_t repeat_stride,
@@ -6126,6 +8255,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_int4x2_t& dst, __ubuf__ int4b_t*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -6148,6 +8282,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_half& dst, __ubuf__ half*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -6169,6 +8308,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * non-contiguous transfer finishes (uint16_t, 0-65535).
  * @param [in] mask Mask register evaluated per DataBlock: a DataBlock is transferred when any of its elements is
  * enabled, otherwise its destination elements are set to 0 and even an out-of-range DataBlock raises no error.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(
     vector_float& dst, __ubuf__ float*& src, uint16_t block_stride, uint16_t repeat_stride, vector_bool mask);
@@ -6186,6 +8330,12 @@ __simd_callee__ inline void asc_loadalign_postupdate(
  * @param [in] src Source UB address of the fp4x2_e1m2_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
 
@@ -6201,6 +8351,12 @@ __simd_callee__ inline void asc_loadalign(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4
  * @param [in] src Source UB address of the fp4x2_e2m1_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
 
@@ -6216,6 +8372,12 @@ __simd_callee__ inline void asc_loadalign(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4
  * @param [in] src Source UB address of the int4b_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
 #endif
@@ -6232,6 +8394,12 @@ __simd_callee__ inline void asc_loadalign(vector_int4x2_t& dst, __ubuf__ int4b_t
  * @param [in] src Source UB address of the uint8_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
 
@@ -6247,6 +8415,12 @@ __simd_callee__ inline void asc_loadalign(vector_uint8_t& dst, __ubuf__ uint8_t*
  * @param [in] src Source UB address of the int8_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
@@ -6263,6 +8437,12 @@ __simd_callee__ inline void asc_loadalign(vector_int8_t& dst, __ubuf__ int8_t* s
  * @param [in] src Source UB address of the fp8_e4m3fn_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
 
@@ -6278,6 +8458,12 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8
  * @param [in] src Source UB address of the hifloat8_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
 
@@ -6293,6 +8479,12 @@ __simd_callee__ inline void asc_loadalign(vector_hifloat8_t& dst, __ubuf__ hiflo
  * @param [in] src Source UB address of the fp8_e5m2_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
 
@@ -6308,6 +8500,12 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e
  * @param [in] src Source UB address of the fp8_e8m0_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
 #endif
@@ -6324,6 +8522,12 @@ __simd_callee__ inline void asc_loadalign(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e
  * @param [in] src Source UB address of the uint16_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
 
@@ -6339,6 +8543,12 @@ __simd_callee__ inline void asc_loadalign(vector_uint16_t& dst, __ubuf__ uint16_
  * @param [in] src Source UB address of the int16_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
@@ -6355,6 +8565,12 @@ __simd_callee__ inline void asc_loadalign(vector_int16_t& dst, __ubuf__ int16_t*
  * @param [in] src Source UB address of the bfloat16_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
 #endif
@@ -6371,6 +8587,12 @@ __simd_callee__ inline void asc_loadalign(vector_bfloat16_t& dst, __ubuf__ bfloa
  * @param [in] src Source UB address of the uint32_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_uint32_t& dst, __ubuf__ uint32_t* src, addr_reg offset);
 
@@ -6386,6 +8608,12 @@ __simd_callee__ inline void asc_loadalign(vector_uint32_t& dst, __ubuf__ uint32_
  * @param [in] src Source UB address of the int32_t data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_int32_t& dst, __ubuf__ int32_t* src, addr_reg offset);
 
@@ -6403,6 +8631,12 @@ __simd_callee__ inline void asc_loadalign(vector_int32_t& dst, __ubuf__ int32_t*
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements. For int64_t use
  * asc_update_addr_reg_b32 with each dimension set to twice the desired b64 element offset, because b64 mode is
  * unsupported.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_int64_t& dst, __ubuf__ int64_t* src, addr_reg offset);
 
@@ -6420,6 +8654,12 @@ __simd_callee__ inline void asc_loadalign(vector_int64_t& dst, __ubuf__ int64_t*
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements. For uint64_t use
  * asc_update_addr_reg_b32 with each dimension set to twice the desired b64 element offset, because b64 mode is
  * unsupported.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_uint64_t& dst, __ubuf__ uint64_t* src, addr_reg offset);
 
@@ -6435,6 +8675,12 @@ __simd_callee__ inline void asc_loadalign(vector_uint64_t& dst, __ubuf__ uint64_
  * @param [in] src Source UB address of the half data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
@@ -6450,6 +8696,12 @@ __simd_callee__ inline void asc_loadalign(vector_half& dst, __ubuf__ half* src, 
  * @param [in] src Source UB address of the float data; the effective read address must be 32-byte aligned.
  * @param [in] offset Address register holding the element-count offset from src; it must be generated by
  * asc_update_addr_reg beforehand, whose b8/b16/b32 modes address 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_float& dst, __ubuf__ float* src, addr_reg offset);
 
@@ -6468,6 +8720,12 @@ __simd_callee__ inline void asc_loadalign(vector_float& dst, __ubuf__ float* src
  * offset recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
@@ -6486,6 +8744,12 @@ __simd_callee__ inline void asc_loadalign_upsample(
  * offset recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
@@ -6504,6 +8768,12 @@ __simd_callee__ inline void asc_loadalign_upsample(
  * offset recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
 #endif
@@ -6522,6 +8792,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int4x2_t& dst, __ubuf_
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
 
@@ -6539,6 +8815,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint8_t& dst, __ubuf__
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
@@ -6557,6 +8839,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int8_t& dst, __ubuf__ 
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
@@ -6575,6 +8863,12 @@ __simd_callee__ inline void asc_loadalign_upsample(
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
 
@@ -6592,6 +8886,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_hifloat8_t& dst, __ubu
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
 
@@ -6609,6 +8909,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e5m2_t& dst, __ubu
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
 #endif
@@ -6627,6 +8933,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_fp8_e8m0_t& dst, __ubu
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
 
@@ -6644,6 +8956,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_uint16_t& dst, __ubuf_
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
@@ -6662,6 +8980,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_int16_t& dst, __ubuf__
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
 #endif
@@ -6680,6 +9004,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_bfloat16_t& dst, __ubu
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
@@ -6698,6 +9028,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst, __ubuf__ ha
  * offset recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
@@ -6716,6 +9052,12 @@ __simd_callee__ inline void asc_loadalign_downsample(
  * offset recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
@@ -6734,6 +9076,12 @@ __simd_callee__ inline void asc_loadalign_downsample(
  * offset recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
 #endif
@@ -6752,6 +9100,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int4x2_t& dst, __ubu
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
 
@@ -6769,6 +9123,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint8_t& dst, __ubuf
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
@@ -6787,6 +9147,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int8_t& dst, __ubuf_
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
@@ -6805,6 +9171,12 @@ __simd_callee__ inline void asc_loadalign_downsample(
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
 
@@ -6822,6 +9194,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_hifloat8_t& dst, __u
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
 
@@ -6839,6 +9217,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e5m2_t& dst, __u
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
 #endif
@@ -6857,6 +9241,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_fp8_e8m0_t& dst, __u
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
 
@@ -6874,6 +9264,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_uint16_t& dst, __ubu
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
@@ -6892,6 +9288,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_int16_t& dst, __ubuf
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
 #endif
@@ -6910,6 +9312,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_bfloat16_t& dst, __u
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address in element units;
  * it must be produced by asc_update_addr_reg, and b8/b16/b32 select 1/2/4-byte elements.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
@@ -6930,6 +9338,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_half& dst, __ubuf__ 
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp4x2_e1m2_t& dst0, vector_fp4x2_e1m2_t& dst1, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
@@ -6950,6 +9364,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp4x2_e2m1_t& dst0, vector_fp4x2_e2m1_t& dst1, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
@@ -6970,6 +9390,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int4x2_t& dst0, vector_int4x2_t& dst1, __ubuf__ int4b_t* src, addr_reg offset);
@@ -6991,6 +9417,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_uint8_t& dst0, vector_uint8_t& dst1, __ubuf__ uint8_t* src, addr_reg offset);
@@ -7011,6 +9443,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int8_t& dst0, vector_int8_t& dst1, __ubuf__ int8_t* src, addr_reg offset);
@@ -7032,6 +9470,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e4m3fn_t& dst0, vector_fp8_e4m3fn_t& dst1, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
@@ -7052,6 +9496,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_hifloat8_t& dst0, vector_hifloat8_t& dst1, __ubuf__ hifloat8_t* src, addr_reg offset);
@@ -7072,6 +9522,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e5m2_t& dst0, vector_fp8_e5m2_t& dst1, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
@@ -7092,6 +9548,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_fp8_e8m0_t& dst0, vector_fp8_e8m0_t& dst1, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
@@ -7113,6 +9575,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_uint16_t& dst0, vector_uint16_t& dst1, __ubuf__ uint16_t* src, addr_reg offset);
@@ -7133,6 +9601,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int16_t& dst0, vector_int16_t& dst1, __ubuf__ int16_t* src, addr_reg offset);
@@ -7154,6 +9628,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_bfloat16_t& dst0, vector_bfloat16_t& dst1, __ubuf__ bfloat16_t* src, addr_reg offset);
@@ -7175,6 +9655,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_half& dst0, vector_half& dst1, __ubuf__ half* src, addr_reg offset);
@@ -7195,6 +9681,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_uint32_t& dst0, vector_uint32_t& dst1, __ubuf__ uint32_t* src, addr_reg offset);
@@ -7215,6 +9707,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_int32_t& dst0, vector_int32_t& dst1, __ubuf__ int32_t* src, addr_reg offset);
@@ -7235,6 +9733,12 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  * register) must be 32-byte aligned and the whole 2*VL read must stay inside the UB address space.
  * @param [in] offset Address register holding the element-count offset relative to src, generated by
  * asc_update_addr_reg; its b8, b16 or b32 mode means 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer must be 32-byte aligned and cover 2 * VL (512 bytes) inside usable UB (248 KiB); unaligned or
+ *   out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_deintlv(
     vector_float& dst0, vector_float& dst1, __ubuf__ float* src, addr_reg offset);
@@ -7247,12 +9751,19 @@ __simd_callee__ inline void asc_loadalign_deintlv(
  *
  * @override_id asc_loadalign_unpack__Rvf4e1m2x2_PUf4e1m2x2_ar
  * @archs 3510
- * @param [out] dst Destination vector_fp4x2_e1m2_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_fp4x2_e1m2_t vector data register written with the VL-length unpacked result,
+ *   one zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout:
+ *   dst[2*i] = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp4x2_e1m2_t run to unpack; the effective read address must be 32-byte
  * aligned and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
 
@@ -7263,12 +9774,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e1m2_t& dst, __ubu
  *
  * @override_id asc_loadalign_unpack__Rvf4e2m1x2_PUf4e2m1x2_ar
  * @archs 3510
- * @param [out] dst Destination vector_fp4x2_e2m1_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_fp4x2_e2m1_t vector data register written with the VL-length unpacked result,
+ *   one zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout:
+ *   dst[2*i] = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp4x2_e2m1_t run to unpack; the effective read address must be 32-byte
  * aligned and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
 
@@ -7280,11 +9798,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp4x2_e2m1_t& dst, __ubu
  * @override_id asc_loadalign_unpack__Rvi4x2_PUi4x2_ar
  * @archs 3510
  * @param [out] dst Destination vector_int4x2_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the int4b_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
 #endif
@@ -7296,12 +9821,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int4x2_t& dst, __ubuf__ 
  *
  * @override_id asc_loadalign_unpack__Rvu8_PUu8_ar
  * @archs 3510
- * @param [out] dst Destination vector_uint8_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_uint8_t vector data register written with the VL-length unpacked result, one
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the uint8_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
 
@@ -7313,11 +9845,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint8_t& dst, __ubuf__ u
  * @override_id asc_loadalign_unpack__Rvi8_PUi8_ar
  * @archs 3510
  * @param [out] dst Destination vector_int8_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ *   element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i] =
+ *   (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the int8_t run to unpack; the effective read address must be 32-byte aligned and
  * stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
@@ -7329,12 +9868,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int8_t& dst, __ubuf__ in
  *
  * @override_id asc_loadalign_unpack__Rvf8e4m3_PUf8e4m3_ar
  * @archs 3510
- * @param [out] dst Destination vector_fp8_e4m3fn_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_fp8_e4m3fn_t vector data register written with the VL-length unpacked result,
+ *   one zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout:
+ *   dst[2*i] = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp8_e4m3fn_t run to unpack; the effective read address must be 32-byte
  * aligned and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
 
@@ -7346,11 +9892,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e4m3fn_t& dst, __ubu
  * @override_id asc_loadalign_unpack__Rvhf8_PUhf8_ar
  * @archs 3510
  * @param [out] dst Destination vector_hifloat8_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the hifloat8_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
 
@@ -7362,11 +9915,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_hifloat8_t& dst, __ubuf_
  * @override_id asc_loadalign_unpack__Rvf8e5m2_PUf8e5m2_ar
  * @archs 3510
  * @param [out] dst Destination vector_fp8_e5m2_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp8_e5m2_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
 
@@ -7378,11 +9938,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e5m2_t& dst, __ubuf_
  * @override_id asc_loadalign_unpack__Rvf8e8m0_PUf8e8m0_ar
  * @archs 3510
  * @param [out] dst Destination vector_fp8_e8m0_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the fp8_e8m0_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
 #endif
@@ -7395,11 +9962,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_fp8_e8m0_t& dst, __ubuf_
  * @override_id asc_loadalign_unpack__Rvu16_PUu16_ar
  * @archs 3510
  * @param [out] dst Destination vector_uint16_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the uint16_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
 
@@ -7410,12 +9984,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint16_t& dst, __ubuf__ 
  *
  * @override_id asc_loadalign_unpack__Rvi16_PUi16_ar
  * @archs 3510
- * @param [out] dst Destination vector_int16_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_int16_t vector data register written with the VL-length unpacked result, one
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the int16_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
@@ -7427,11 +10008,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int16_t& dst, __ubuf__ i
  * @override_id asc_loadalign_unpack__Rvf16_PUf16_ar
  * @archs 3510
  * @param [out] dst Destination vector_half vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ *   element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i] =
+ *   (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the half run to unpack; the effective read address must be 32-byte aligned and
  * stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
@@ -7444,11 +10032,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_half& dst, __ubuf__ half
  * @override_id asc_loadalign_unpack__Rvbf16_PUbf16_ar
  * @archs 3510
  * @param [out] dst Destination vector_bfloat16_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the bfloat16_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
 #endif
@@ -7461,11 +10056,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_bfloat16_t& dst, __ubuf_
  * @override_id asc_loadalign_unpack__Rvu32_PUu32_ar
  * @archs 3510
  * @param [out] dst Destination vector_uint32_t vector data register written with the VL-length unpacked result, one
- * zero element after each source element; its dtype must match src.
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the uint32_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset (not bytes) added
+ *   to src; effective address src + offset must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_uint32_t& dst, __ubuf__ uint32_t* src, addr_reg offset);
 
@@ -7476,12 +10078,19 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_uint32_t& dst, __ubuf__ 
  *
  * @override_id asc_loadalign_unpack__Rvi32_PUi32_ar
  * @archs 3510
- * @param [out] dst Destination vector_int32_t vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ * @param [out] dst Destination vector_int32_t vector data register written with the VL-length unpacked result, one
+ *   zero element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i]
+ *   = (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the int32_t run to unpack; the effective read address must be 32-byte aligned
  * and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset (not bytes) added
+ *   to src; effective address src + offset must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_int32_t& dst, __ubuf__ int32_t* src, addr_reg offset);
 
@@ -7493,11 +10102,18 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_int32_t& dst, __ubuf__ i
  * @override_id asc_loadalign_unpack__Rvf32_PUf32_ar
  * @archs 3510
  * @param [out] dst Destination vector_float vector data register written with the VL-length unpacked result, one zero
- * element after each source element; its dtype must match src.
+ *   element after each source element; its dtype must match src. Receives 1:2 unpacked VL = 256B layout: dst[2*i] =
+ *   (src + offset)[i] and dst[2*i+1] = 0.
  * @param [in] src Source UB address of the float run to unpack; the effective read address must be 32-byte aligned and
  * stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src for
- * the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *   the VL/2-element read; its b8/b16/b32 mode selects 1, 2 or 4 bytes per element. Element offset stored in addr_reg
+ *   (b8/b16/b32 unit per asc_update_addr_reg_*); effective address must remain 32-byte aligned inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment Effective address src + offset (__ubuf__) requires 32-byte alignment and full 128-byte (VL/2) read range
+ *   inside usable UB (248 KiB); unaligned or out-of-range UB access raises a runtime error.
+ * @paired_api offset (addr_reg) must be constructed beforehand via asc_update_addr_reg_* in the hardware loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack(vector_float& dst, __ubuf__ float* src, addr_reg offset);
 
@@ -7510,6 +10126,11 @@ __simd_callee__ inline void asc_loadalign_unpack(vector_float& dst, __ubuf__ flo
  * @param [out] dst Destination mask register (vector_bool) that receives VL/8 bytes of mask data read from src.
  * @param [in] src Source UB address holding the mask words, read as uint32_t; the effective read address must be
  * 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_bool& dst, __ubuf__ uint32_t* src);
 
@@ -7525,6 +10146,11 @@ __simd_callee__ inline void asc_loadalign(vector_bool& dst, __ubuf__ uint32_t* s
  * 32-byte aligned.
  * @param [in] offset Signed offset in bytes relative to the src start address, because a mask-register destination
  * counts the offset in bytes; the resulting address src+offset must stay 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign(vector_bool& dst, __ubuf__ uint32_t* src, int32_t offset);
 
@@ -7540,6 +10166,12 @@ __simd_callee__ inline void asc_loadalign(vector_bool& dst, __ubuf__ uint32_t* s
  * 32-byte aligned.
  * @param [in] offset Address register holding the offset from src; because dst is a vector_bool mask register the
  * offset must be applied in b32 mode, and the register must be produced by asc_update_addr_reg before this call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign(vector_bool& dst, __ubuf__ uint32_t* src, addr_reg offset);
 
@@ -7553,6 +10185,11 @@ __simd_callee__ inline void asc_loadalign(vector_bool& dst, __ubuf__ uint32_t* s
  * @param [out] dst Destination mask register (vector_bool) that receives the upsampled mask of VL/8 bytes (32 bytes).
  * @param [in] src UB source address of the packed 32-bit mask words to read; the effective read address must be 16-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_bool& dst, __ubuf__ uint32_t* src);
 
@@ -7568,6 +10205,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_bool& dst, __ubuf__ ui
  * and must stay 16-byte aligned.
  * @param [in] offset Signed byte offset relative to the src start address; the resulting read address must remain
  * 16-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_bool& dst, __ubuf__ uint32_t* src, int32_t offset);
 
@@ -7584,6 +10226,12 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_bool& dst, __ubuf__ ui
  * recorded in the addr_reg and must stay 16-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address; it must be
  * produced by asc_update_addr_reg, and b32 mode (4-byte elements) is required when dst is vector_bool.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_upsample(vector_bool& dst, __ubuf__ uint32_t* src, addr_reg offset);
 
@@ -7597,6 +10245,11 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_bool& dst, __ubuf__ ui
  * @param [out] dst Destination mask register (vector_bool) that receives the downsampled mask of VL/8 bytes (32 bytes).
  * @param [in] src UB source address of the packed 32-bit mask words to read; the effective read address must be 32-byte
  * aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_bool& dst, __ubuf__ uint32_t* src);
 
@@ -7612,6 +10265,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_bool& dst, __ubuf__ 
  * and must stay 32-byte aligned.
  * @param [in] offset Signed byte offset relative to the src start address; the resulting read address must remain
  * 32-byte aligned and inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_bool& dst, __ubuf__ uint32_t* src, int32_t offset);
 
@@ -7628,6 +10286,12 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_bool& dst, __ubuf__ 
  * recorded in the addr_reg and must stay 32-byte aligned.
  * @param [in] offset Address register (addr_reg) holding the offset relative to the src start address; it must be
  * produced by asc_update_addr_reg, and b32 mode (4-byte elements) is required when dst is vector_bool.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_downsample(vector_bool& dst, __ubuf__ uint32_t* src, addr_reg offset);
 
@@ -7644,6 +10308,11 @@ __simd_callee__ inline void asc_loadalign_downsample(vector_bool& dst, __ubuf__ 
  * post-update advances afterwards.
  * @param [in] offset Post-update step in bytes for the mask-register overload: after VL/8 bytes are loaded the src
  * pointer increases by offset bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_postupdate(vector_bool& dst, __ubuf__ uint32_t*& src, int32_t offset);
 
@@ -7660,6 +10329,11 @@ __simd_callee__ inline void asc_loadalign_postupdate(vector_bool& dst, __ubuf__ 
  * whose value is then advanced in post-update mode by offset bytes (the pointer advances by exactly offset bytes).
  * @param [in] offset Post-update step in bytes: the source pointer moves by exactly offset bytes, and the next read
  * address must stay aligned to the mask form's documented boundary.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_upsample_postupdate(
     vector_bool& dst, __ubuf__ uint32_t*& src, int32_t offset);
@@ -7677,6 +10351,11 @@ __simd_callee__ inline void asc_loadalign_upsample_postupdate(
  * whose value is then advanced in post-update mode by offset bytes (the pointer advances by exactly offset bytes).
  * @param [in] offset Post-update step in bytes: the source pointer moves by exactly offset bytes, and the next read
  * address must stay aligned to the mask form's documented boundary.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(
     vector_bool& dst, __ubuf__ uint32_t*& src, int32_t offset);
@@ -7692,6 +10371,11 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(
  * dtype must match src.
  * @param [in] src Source UB address of the int8_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst, __ubuf__ int8_t* src);
 
@@ -7706,6 +10390,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst, __ubuf__ 
  * dtype must match src.
  * @param [in] src Source UB address of the uint8_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
@@ -7721,6 +10410,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint8_t& dst, __ubuf__
  * its dtype must match src.
  * @param [in] src Source UB address of the fp4x2_e2m1_t element to broadcast; the effective read address must be
  * aligned to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
 
@@ -7735,6 +10429,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp4x2_e2m1_t& dst, __u
  * its dtype must match src.
  * @param [in] src Source UB address of the fp4x2_e1m2_t element to broadcast; the effective read address must be
  * aligned to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
 
@@ -7749,6 +10448,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp4x2_e1m2_t& dst, __u
  * dtype must match src.
  * @param [in] src Source UB address of the int4b_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
 
@@ -7763,6 +10467,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int4x2_t& dst, __ubuf_
  * dtype must match src.
  * @param [in] src Source UB address of the fp8_e8m0_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
 
@@ -7777,6 +10486,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e8m0_t& dst, __ubu
  * dtype must match src.
  * @param [in] src Source UB address of the fp8_e5m2_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
 
@@ -7791,6 +10505,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e5m2_t& dst, __ubu
  * its dtype must match src.
  * @param [in] src Source UB address of the fp8_e4m3fn_t element to broadcast; the effective read address must be
  * aligned to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
 
@@ -7805,6 +10524,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e4m3fn_t& dst, __u
  * dtype must match src.
  * @param [in] src Source UB address of the hifloat8_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
 #endif
@@ -7820,6 +10544,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_hifloat8_t& dst, __ubu
  * dtype must match src.
  * @param [in] src Source UB address of the int16_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int16_t& dst, __ubuf__ int16_t* src);
 
@@ -7834,6 +10563,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int16_t& dst, __ubuf__
  * dtype must match src.
  * @param [in] src Source UB address of the uint16_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint16_t& dst, __ubuf__ uint16_t* src);
 
@@ -7848,6 +10582,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint16_t& dst, __ubuf_
  * must match src.
  * @param [in] src Source UB address of the half element to broadcast; the effective read address must be aligned to the
  * dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ half* src);
 
@@ -7863,6 +10602,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ ha
  * dtype must match src.
  * @param [in] src Source UB address of the bfloat16_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
 #endif
@@ -7878,6 +10622,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_bfloat16_t& dst, __ubu
  * dtype must match src.
  * @param [in] src Source UB address of the int32_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int32_t& dst, __ubuf__ int32_t* src);
 
@@ -7892,6 +10641,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int32_t& dst, __ubuf__
  * dtype must match src.
  * @param [in] src Source UB address of the uint32_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint32_t& dst, __ubuf__ uint32_t* src);
 
@@ -7906,6 +10660,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint32_t& dst, __ubuf_
  * must match src.
  * @param [in] src Source UB address of the float element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_float& dst, __ubuf__ float* src);
 
@@ -7922,6 +10681,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_float& dst, __ubuf__ f
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
 
@@ -7938,6 +10702,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst, __ubuf__ 
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
@@ -7955,6 +10724,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint8_t& dst, __ubuf__
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
@@ -7972,6 +10746,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
@@ -7989,6 +10768,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
 
@@ -8005,6 +10789,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int4x2_t& dst, __ubuf_
  * to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
 
@@ -8021,6 +10810,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e8m0_t& dst, __ubu
  * to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
 
@@ -8037,6 +10831,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e5m2_t& dst, __ubu
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
@@ -8054,6 +10853,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(
  * to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
 #endif
@@ -8071,6 +10875,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_hifloat8_t& dst, __ubu
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
 
@@ -8087,6 +10896,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int16_t& dst, __ubuf__
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
 
@@ -8103,6 +10917,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint16_t& dst, __ubuf_
  * dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
@@ -8120,6 +10939,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ ha
  * to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
 #endif
@@ -8137,6 +10961,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_bfloat16_t& dst, __ubu
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int32_t& dst, __ubuf__ int32_t* src, int32_t offset);
 
@@ -8153,6 +10982,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int32_t& dst, __ubuf__
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint32_t& dst, __ubuf__ uint32_t* src, int32_t offset);
 
@@ -8169,6 +11003,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint32_t& dst, __ubuf_
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
@@ -8186,6 +11025,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_float& dst, __ubuf__ f
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
@@ -8203,6 +11048,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
@@ -8220,6 +11071,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
 #endif
@@ -8237,6 +11094,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int4x2_t& dst, __ubuf_
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
 
@@ -8253,6 +11116,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint8_t& dst, __ubuf__
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
@@ -8270,6 +11139,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int8_t& dst, __ubuf__ 
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
@@ -8287,6 +11162,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(
  * to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
 
@@ -8303,6 +11184,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_hifloat8_t& dst, __ubu
  * to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
 
@@ -8319,6 +11206,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e5m2_t& dst, __ubu
  * to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
 #endif
@@ -8336,6 +11229,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_fp8_e8m0_t& dst, __ubu
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
 
@@ -8352,6 +11251,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint16_t& dst, __ubuf_
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
@@ -8369,6 +11274,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int16_t& dst, __ubuf__
  * to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
 #endif
@@ -8386,6 +11297,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_bfloat16_t& dst, __ubu
  * dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
@@ -8402,6 +11319,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst, __ubuf__ ha
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint32_t& dst, __ubuf__ uint32_t* src, addr_reg offset);
 
@@ -8418,6 +11341,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_uint32_t& dst, __ubuf_
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_int32_t& dst, __ubuf__ int32_t* src, addr_reg offset);
 
@@ -8434,6 +11363,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_int32_t& dst, __ubuf__
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment src (__ubuf__) requires dtype-size alignment (1B for b8, 2B for b16, 4B for b32) for single-element UB
+ *   read inside usable UB (248 KiB).
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem(vector_float& dst, __ubuf__ float* src, addr_reg offset);
 
@@ -8448,6 +11383,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_float& dst, __ubuf__ f
  * element followed by three zeros per group.
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_int8_t& dst, __ubuf__ int8_t* src);
 
@@ -8462,6 +11402,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_int8_t& dst, __ubuf__ i
  * element followed by three zeros per group.
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
@@ -8477,6 +11422,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_uint8_t& dst, __ubuf__ 
  * source element followed by three zeros per group.
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
 
@@ -8491,6 +11441,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp4x2_e2m1_t& dst, __ub
  * source element followed by three zeros per group.
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
 
@@ -8505,6 +11460,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp4x2_e1m2_t& dst, __ub
  * element followed by three zeros per group.
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
 
@@ -8519,6 +11479,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_int4x2_t& dst, __ubuf__
  * source element followed by three zeros per group.
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
 
@@ -8533,6 +11498,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e8m0_t& dst, __ubuf
  * source element followed by three zeros per group.
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
 
@@ -8547,6 +11517,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e5m2_t& dst, __ubuf
  * source element followed by three zeros per group.
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
 
@@ -8561,6 +11536,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e4m3fn_t& dst, __ub
  * source element followed by three zeros per group.
  * @param [in] src Start address in UB of the source data; the actual read address must be 32-byte aligned and must stay
  * inside the UB address space.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
 #endif
@@ -8579,6 +11559,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_hifloat8_t& dst, __ubuf
  * inside the UB address space.
  * @param [in] offset Element offset relative to src: the read begins offset int8_t elements after src and src itself is
  * not updated.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
 
@@ -8596,6 +11581,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_int8_t& dst, __ubuf__ i
  * inside the UB address space.
  * @param [in] offset Element offset relative to src: the read begins offset uint8_t elements after src and src itself
  * is not updated.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
@@ -8614,6 +11604,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_uint8_t& dst, __ubuf__ 
  * inside the UB address space.
  * @param [in] offset Element offset relative to src: the read begins offset fp4x2_e2m1_t elements after src and src
  * itself is not updated.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
 
@@ -8631,6 +11626,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp4x2_e2m1_t& dst, __ub
  * inside the UB address space.
  * @param [in] offset Element offset relative to src: the read begins offset fp4x2_e1m2_t elements after src and src
  * itself is not updated.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
 
@@ -8648,6 +11648,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp4x2_e1m2_t& dst, __ub
  * inside the UB address space.
  * @param [in] offset Element offset relative to src: the read begins offset int4b_t elements after src and src itself
  * is not updated.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
 
@@ -8665,6 +11670,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_int4x2_t& dst, __ubuf__
  * inside the UB address space.
  * @param [in] offset Element offset relative to src: the read begins offset fp8_e8m0_t elements after src and src
  * itself is not updated.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
 
@@ -8682,6 +11692,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e8m0_t& dst, __ubuf
  * inside the UB address space.
  * @param [in] offset Element offset relative to src: the read begins offset fp8_e5m2_t elements after src and src
  * itself is not updated.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
 
@@ -8699,6 +11714,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e5m2_t& dst, __ubuf
  * inside the UB address space.
  * @param [in] offset Element offset relative to src: the read begins offset fp8_e4m3fn_t elements after src and src
  * itself is not updated.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
 
@@ -8716,6 +11736,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e4m3fn_t& dst, __ub
  * inside the UB address space.
  * @param [in] offset Element offset relative to src: the read begins offset hifloat8_t elements after src and src
  * itself is not updated.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
 
@@ -8733,6 +11758,12 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_hifloat8_t& dst, __ubuf
  * inside the UB address space.
  * @param [in] offset Address register holding the element offset relative to src; it must be produced by
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
@@ -8751,6 +11782,12 @@ __simd_callee__ inline void asc_loadalign_unpack4(
  * inside the UB address space.
  * @param [in] offset Address register holding the element offset relative to src; it must be produced by
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
@@ -8769,6 +11806,12 @@ __simd_callee__ inline void asc_loadalign_unpack4(
  * inside the UB address space.
  * @param [in] offset Address register holding the element offset relative to src; it must be produced by
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
 #endif
@@ -8787,6 +11830,12 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_int4x2_t& dst, __ubuf__
  * inside the UB address space.
  * @param [in] offset Address register holding the element offset relative to src; it must be produced by
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
 
@@ -8804,6 +11853,12 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_uint8_t& dst, __ubuf__ 
  * inside the UB address space.
  * @param [in] offset Address register holding the element offset relative to src; it must be produced by
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
@@ -8822,6 +11877,12 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_int8_t& dst, __ubuf__ i
  * inside the UB address space.
  * @param [in] offset Address register holding the element offset relative to src; it must be produced by
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
@@ -8840,6 +11901,12 @@ __simd_callee__ inline void asc_loadalign_unpack4(
  * inside the UB address space.
  * @param [in] offset Address register holding the element offset relative to src; it must be produced by
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
 
@@ -8857,6 +11924,12 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_hifloat8_t& dst, __ubuf
  * inside the UB address space.
  * @param [in] offset Address register holding the element offset relative to src; it must be produced by
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
 
@@ -8874,6 +11947,12 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e5m2_t& dst, __ubuf
  * inside the UB address space.
  * @param [in] offset Address register holding the element offset relative to src; it must be produced by
  * asc_update_addr_reg, and its b8/b16/b32 mode means 1/2/4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
 #endif
@@ -8889,6 +11968,11 @@ __simd_callee__ inline void asc_loadalign_unpack4(vector_fp8_e8m0_t& dst, __ubuf
  * full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the int8_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int8_t& dst, __ubuf__ int8_t* src);
 
@@ -8903,6 +11987,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int8_t& dst, __ub
  * full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the uint8_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
@@ -8918,6 +12007,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint8_t& dst, __u
  * its full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the fp4x2_e2m1_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
 
@@ -8932,6 +12026,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp4x2_e2m1_t& dst
  * its full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the fp4x2_e1m2_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
 
@@ -8946,6 +12045,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp4x2_e1m2_t& dst
  * full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the int4b_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
 
@@ -8960,6 +12064,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int4x2_t& dst, __
  * its full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the fp8_e8m0_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
 
@@ -8974,6 +12083,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp8_e8m0_t& dst, 
  * its full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the fp8_e5m2_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
 
@@ -8988,6 +12102,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp8_e5m2_t& dst, 
  * its full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the fp8_e4m3fn_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
 
@@ -9002,6 +12121,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_fp8_e4m3fn_t& dst
  * its full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the hifloat8_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
 #endif
@@ -9017,6 +12141,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_hifloat8_t& dst, 
  * full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the int16_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int16_t& dst, __ubuf__ int16_t* src);
 
@@ -9031,6 +12160,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int16_t& dst, __u
  * full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the uint16_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint16_t& dst, __ubuf__ uint16_t* src);
 
@@ -9045,6 +12179,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint16_t& dst, __
  * length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the half source; the actual read address of the 32-byte DataBlock must
  * be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf__ half* src);
 
@@ -9060,6 +12199,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf
  * its full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the bfloat16_t source; the actual read address of the 32-byte
  * DataBlock must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
 #endif
@@ -9075,6 +12219,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_bfloat16_t& dst, 
  * full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the int32_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int32_t& dst, __ubuf__ int32_t* src);
 
@@ -9089,6 +12238,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int32_t& dst, __u
  * full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the uint32_t source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint32_t& dst, __ubuf__ uint32_t* src);
 
@@ -9103,6 +12257,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint32_t& dst, __
  * full length; its dtype must match src.
  * @param [in] src Unified Buffer base address of the float source; the actual read address of the 32-byte DataBlock
  * must be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_float& dst, __ubuf__ float* src);
 
@@ -9119,6 +12278,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_float& dst, __ubu
  * must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of int8_t; this prototype
  * does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
 
@@ -9135,6 +12299,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int8_t& dst, __ub
  * must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of uint8_t; this prototype
  * does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
@@ -9152,6 +12321,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint8_t& dst, __u
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of fp4x2_e2m1_t; this
  * prototype does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
@@ -9169,6 +12343,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of fp4x2_e1m2_t; this
  * prototype does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
@@ -9186,6 +12365,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of int4b_t; this prototype
  * does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
 
@@ -9202,6 +12386,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int4x2_t& dst, __
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of fp8_e8m0_t; this
  * prototype does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
@@ -9219,6 +12408,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of fp8_e5m2_t; this
  * prototype does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
@@ -9236,6 +12430,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of fp8_e4m3fn_t; this
  * prototype does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
@@ -9253,6 +12452,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of hifloat8_t; this
  * prototype does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
@@ -9271,6 +12475,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of int16_t; this prototype
  * does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
 
@@ -9287,6 +12496,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int16_t& dst, __u
  * must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of uint16_t; this prototype
  * does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
 
@@ -9303,6 +12517,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint16_t& dst, __
  * be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of half; this prototype does
  * not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
@@ -9320,6 +12539,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of bfloat16_t; this
  * prototype does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
@@ -9338,6 +12562,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of int32_t; this prototype
  * does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int32_t& dst, __ubuf__ int32_t* src, int32_t offset);
 
@@ -9354,6 +12583,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int32_t& dst, __u
  * must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of uint32_t; this prototype
  * does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint32_t& dst, __ubuf__ uint32_t* src, int32_t offset);
 
@@ -9370,6 +12604,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint32_t& dst, __
  * must be 32-byte aligned.
  * @param [in] offset Element offset relative to the src start address, counted in elements of float; this prototype
  * does not update src and the resulting read address must stay 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
@@ -9387,6 +12626,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_float& dst, __ubu
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
@@ -9404,6 +12649,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
@@ -9421,6 +12672,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
 #endif
@@ -9438,6 +12695,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int4x2_t& dst, __
  * must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
 
@@ -9454,6 +12717,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint8_t& dst, __u
  * must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
@@ -9471,6 +12740,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int8_t& dst, __ub
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
@@ -9488,6 +12763,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
@@ -9505,6 +12786,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
@@ -9522,6 +12809,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
@@ -9540,6 +12833,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
 
@@ -9556,6 +12855,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint16_t& dst, __
  * must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
@@ -9573,6 +12878,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int16_t& dst, __u
  * DataBlock must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
@@ -9591,6 +12902,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(
  * be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
@@ -9607,6 +12924,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_half& dst, __ubuf
  * must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint32_t& dst, __ubuf__ uint32_t* src, addr_reg offset);
 
@@ -9623,6 +12946,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_uint32_t& dst, __
  * must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int32_t& dst, __ubuf__ int32_t* src, addr_reg offset);
 
@@ -9639,6 +12968,12 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_int32_t& dst, __u
  * must be 32-byte aligned.
  * @param [in] offset Address register produced by asc_update_addr_reg holding the element offset relative to src; its
  * b8, b16 or b32 mode fixes the element size at 1, 2 or 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock(vector_float& dst, __ubuf__ float* src, addr_reg offset);
 
@@ -9653,6 +12988,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock(vector_float& dst, __ubu
  * match src and a full VL of data is written.
  * @param [in] src Source UB address of int16_t elements; the effective read address must be 16-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_int16_t& dst, __ubuf__ int16_t* src);
 
@@ -9667,6 +13007,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_int16_t& dst
  * match src and a full VL of data is written.
  * @param [in] src Source UB address of uint16_t elements; the effective read address must be 16-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_uint16_t& dst, __ubuf__ uint16_t* src);
 
@@ -9681,6 +13026,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_uint16_t& ds
  * match src and a full VL of data is written.
  * @param [in] src Source UB address of half elements; the effective read address must be 16-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, __ubuf__ half* src);
 
@@ -9696,6 +13046,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, _
  * must match src and a full VL of data is written.
  * @param [in] src Source UB address of bfloat16_t elements; the effective read address must be 16-byte aligned, and the
  * 8 consecutive elements read from it are broadcast unchanged.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
 #endif
@@ -9711,6 +13066,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_bfloat16_t& 
  * match src and a full VL of data is written.
  * @param [in] src Source UB address of int32_t elements; the effective read address must be 32-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_int32_t& dst, __ubuf__ int32_t* src);
 
@@ -9725,6 +13085,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_int32_t& dst
  * match src and a full VL of data is written.
  * @param [in] src Source UB address of uint32_t elements; the effective read address must be 32-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_uint32_t& dst, __ubuf__ uint32_t* src);
 
@@ -9739,6 +13104,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_uint32_t& ds
  * match src and a full VL of data is written.
  * @param [in] src Source UB address of float elements; the effective read address must be 32-byte aligned, and the 8
  * consecutive elements read from it are broadcast unchanged.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_float& dst, __ubuf__ float* src);
 
@@ -9755,6 +13125,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_float& dst, 
  * consecutive elements read from it are broadcast unchanged.
  * @param [in] offset Constant element offset relative to the src start address; the interface does not update src
  * automatically.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
@@ -9772,6 +13147,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * consecutive elements read from it are broadcast unchanged.
  * @param [in] offset Constant element offset relative to the src start address; the interface does not update src
  * automatically.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
@@ -9789,6 +13169,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * consecutive elements read from it are broadcast unchanged.
  * @param [in] offset Constant element offset relative to the src start address; the interface does not update src
  * automatically.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
@@ -9806,6 +13191,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, _
  * 8 consecutive elements read from it are broadcast unchanged.
  * @param [in] offset Constant element offset relative to the src start address; the interface does not update src
  * automatically.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
@@ -9824,6 +13214,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * consecutive elements read from it are broadcast unchanged.
  * @param [in] offset Constant element offset relative to the src start address; the interface does not update src
  * automatically.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_int32_t& dst, __ubuf__ int32_t* src, int32_t offset);
@@ -9841,6 +13236,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * consecutive elements read from it are broadcast unchanged.
  * @param [in] offset Constant element offset relative to the src start address; the interface does not update src
  * automatically.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_uint32_t& dst, __ubuf__ uint32_t* src, int32_t offset);
@@ -9858,6 +13258,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * consecutive elements read from it are broadcast unchanged.
  * @param [in] offset Constant element offset relative to the src start address; the interface does not update src
  * automatically.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
@@ -9875,6 +13280,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_float& dst, 
  * @param [in] offset Address register holding the element offset relative to src that was produced by
  * asc_update_addr_reg; 2-byte (b16) or 4-byte (b32) elements are addressed, and it is meant for offsets that change
  * with each hardware-loop iteration.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
@@ -9893,6 +13304,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * @param [in] offset Address register holding the element offset relative to src that was produced by
  * asc_update_addr_reg; 2-byte (b16) or 4-byte (b32) elements are addressed, and it is meant for offsets that change
  * with each hardware-loop iteration.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
@@ -9912,6 +13329,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * @param [in] offset Address register holding the element offset relative to src that was produced by
  * asc_update_addr_reg; 2-byte (b16) or 4-byte (b32) elements are addressed, and it is meant for offsets that change
  * with each hardware-loop iteration.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
@@ -9931,6 +13354,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * @param [in] offset Address register holding the element offset relative to src that was produced by
  * asc_update_addr_reg; 2-byte (b16) or 4-byte (b32) elements are addressed, and it is meant for offsets that change
  * with each hardware-loop iteration.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
@@ -9948,6 +13377,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_half& dst, _
  * @param [in] offset Address register holding the element offset relative to src that was produced by
  * asc_update_addr_reg; 2-byte (b16) or 4-byte (b32) elements are addressed, and it is meant for offsets that change
  * with each hardware-loop iteration.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_uint32_t& dst, __ubuf__ uint32_t* src, addr_reg offset);
@@ -9966,6 +13401,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * @param [in] offset Address register holding the element offset relative to src that was produced by
  * asc_update_addr_reg; 2-byte (b16) or 4-byte (b32) elements are addressed, and it is meant for offsets that change
  * with each hardware-loop iteration.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
     vector_int32_t& dst, __ubuf__ int32_t* src, addr_reg offset);
@@ -9984,6 +13425,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(
  * @param [in] offset Address register holding the element offset relative to src that was produced by
  * asc_update_addr_reg; 2-byte (b16) or 4-byte (b32) elements are addressed, and it is meant for offsets that change
  * with each hardware-loop iteration.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_float& dst, __ubuf__ float* src, addr_reg offset);
 
@@ -10000,6 +13447,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock(vector_float& dst, 
  * sizeof(int8_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int8_t) bytes.
  * @param [in] offset Post Update step counted in int8_t elements; src grows by offset * sizeof(int8_t) bytes and the
  * updated address must still satisfy int8_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
@@ -10017,6 +13469,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(uint8_t) bytes and after the transfer the pointer is advanced by offset * sizeof(uint8_t) bytes.
  * @param [in] offset Post Update step counted in uint8_t elements; src grows by offset * sizeof(uint8_t) bytes and the
  * updated address must still satisfy uint8_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
@@ -10035,6 +13492,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(fp4x2_e2m1_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp4x2_e2m1_t) bytes.
  * @param [in] offset Post Update step counted in fp4x2_e2m1_t elements; src grows by offset * sizeof(fp4x2_e2m1_t)
  * bytes and the updated address must still satisfy fp4x2_e2m1_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
@@ -10052,6 +13514,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(fp4x2_e1m2_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp4x2_e1m2_t) bytes.
  * @param [in] offset Post Update step counted in fp4x2_e1m2_t elements; src grows by offset * sizeof(fp4x2_e1m2_t)
  * bytes and the updated address must still satisfy fp4x2_e1m2_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
@@ -10069,6 +13536,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(fp8_e8m0_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp8_e8m0_t) bytes.
  * @param [in] offset Post Update step counted in fp8_e8m0_t elements; src grows by offset * sizeof(fp8_e8m0_t) bytes
  * and the updated address must still satisfy fp8_e8m0_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
@@ -10086,6 +13558,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(int4b_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int4b_t) bytes.
  * @param [in] offset Post Update step counted in int4b_t elements; src grows by offset * sizeof(int4b_t) bytes and the
  * updated address must still satisfy int4b_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
@@ -10103,6 +13580,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(fp8_e5m2_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp8_e5m2_t) bytes.
  * @param [in] offset Post Update step counted in fp8_e5m2_t elements; src grows by offset * sizeof(fp8_e5m2_t) bytes
  * and the updated address must still satisfy fp8_e5m2_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
@@ -10120,6 +13602,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(fp8_e4m3fn_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp8_e4m3fn_t) bytes.
  * @param [in] offset Post Update step counted in fp8_e4m3fn_t elements; src grows by offset * sizeof(fp8_e4m3fn_t)
  * bytes and the updated address must still satisfy fp8_e4m3fn_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
@@ -10137,6 +13624,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(hifloat8_t) bytes and after the transfer the pointer is advanced by offset * sizeof(hifloat8_t) bytes.
  * @param [in] offset Post Update step counted in hifloat8_t elements; src grows by offset * sizeof(hifloat8_t) bytes
  * and the updated address must still satisfy hifloat8_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
@@ -10155,6 +13647,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(int16_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int16_t) bytes.
  * @param [in] offset Post Update step counted in int16_t elements; src grows by offset * sizeof(int16_t) bytes and the
  * updated address must still satisfy int16_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
@@ -10172,6 +13669,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(uint16_t) bytes and after the transfer the pointer is advanced by offset * sizeof(uint16_t) bytes.
  * @param [in] offset Post Update step counted in uint16_t elements; src grows by offset * sizeof(uint16_t) bytes and
  * the updated address must still satisfy uint16_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
@@ -10189,6 +13691,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(half) bytes and after the transfer the pointer is advanced by offset * sizeof(half) bytes.
  * @param [in] offset Post Update step counted in half elements; src grows by offset * sizeof(half) bytes and the
  * updated address must still satisfy half alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
@@ -10206,6 +13713,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(vector_half& dst, 
  * sizeof(bfloat16_t) bytes and after the transfer the pointer is advanced by offset * sizeof(bfloat16_t) bytes.
  * @param [in] offset Post Update step counted in bfloat16_t elements; src grows by offset * sizeof(bfloat16_t) bytes
  * and the updated address must still satisfy bfloat16_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
@@ -10224,6 +13736,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(int32_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int32_t) bytes.
  * @param [in] offset Post Update step counted in int32_t elements; src grows by offset * sizeof(int32_t) bytes and the
  * updated address must still satisfy int32_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_int32_t& dst, __ubuf__ int32_t*& src, int32_t offset);
@@ -10241,6 +13758,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(uint32_t) bytes and after the transfer the pointer is advanced by offset * sizeof(uint32_t) bytes.
  * @param [in] offset Post Update step counted in uint32_t elements; src grows by offset * sizeof(uint32_t) bytes and
  * the updated address must still satisfy uint32_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
     vector_uint32_t& dst, __ubuf__ uint32_t*& src, int32_t offset);
@@ -10258,6 +13780,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(
  * sizeof(float) bytes and after the transfer the pointer is advanced by offset * sizeof(float) bytes.
  * @param [in] offset Post Update step counted in float elements; src grows by offset * sizeof(float) bytes and the
  * updated address must still satisfy float alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(vector_float& dst, __ubuf__ float*& src, int32_t offset);
 
@@ -10275,6 +13802,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem_postupdate(vector_float& dst,
  * which must be 32-byte aligned, and the pointer is advanced afterwards by offset elements.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(dtype) bytes, and
  * the next read address must still be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
 
@@ -10292,6 +13824,11 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(vector_int8_t& dst,
  * address, which must be 32-byte aligned, and the pointer is advanced afterwards by offset elements.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(dtype) bytes, and
  * the next read address must still be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
@@ -10311,6 +13848,11 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
  * address, which must be 32-byte aligned, and the pointer is advanced afterwards by offset elements.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(dtype) bytes, and
  * the next read address must still be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
@@ -10329,6 +13871,11 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
  * address, which must be 32-byte aligned, and the pointer is advanced afterwards by offset elements.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(dtype) bytes, and
  * the next read address must still be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
@@ -10347,6 +13894,11 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
  * address, which must be 32-byte aligned, and the pointer is advanced afterwards by offset elements.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(dtype) bytes, and
  * the next read address must still be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
@@ -10365,6 +13917,11 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
  * address, which must be 32-byte aligned, and the pointer is advanced afterwards by offset elements.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(dtype) bytes, and
  * the next read address must still be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
@@ -10383,6 +13940,11 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
  * address, which must be 32-byte aligned, and the pointer is advanced afterwards by offset elements.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(dtype) bytes, and
  * the next read address must still be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
@@ -10401,6 +13963,11 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
  * address, which must be 32-byte aligned, and the pointer is advanced afterwards by offset elements.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(dtype) bytes, and
  * the next read address must still be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
@@ -10419,6 +13986,11 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
  * address, which must be 32-byte aligned, and the pointer is advanced afterwards by offset elements.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(dtype) bytes, and
  * the next read address must still be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
@@ -10437,6 +14009,11 @@ __simd_callee__ inline void asc_loadalign_unpack4_postupdate(
  * after the transfer the pointer is advanced by offset * sizeof(int8_t) bytes.
  * @param [in] offset Post Update step counted in int8_t elements; after the load src grows by offset * sizeof(int8_t)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
@@ -10454,6 +14031,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(uint8_t) bytes.
  * @param [in] offset Post Update step counted in uint8_t elements; after the load src grows by offset * sizeof(uint8_t)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
@@ -10472,6 +14054,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * aligned, and after the transfer the pointer is advanced by offset * sizeof(fp4x2_e2m1_t) bytes.
  * @param [in] offset Post Update step counted in fp4x2_e2m1_t elements; after the load src grows by offset *
  * sizeof(fp4x2_e2m1_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
@@ -10489,6 +14076,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * aligned, and after the transfer the pointer is advanced by offset * sizeof(fp4x2_e1m2_t) bytes.
  * @param [in] offset Post Update step counted in fp4x2_e1m2_t elements; after the load src grows by offset *
  * sizeof(fp4x2_e1m2_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
@@ -10506,6 +14098,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(fp8_e8m0_t) bytes.
  * @param [in] offset Post Update step counted in fp8_e8m0_t elements; after the load src grows by offset *
  * sizeof(fp8_e8m0_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
@@ -10523,6 +14120,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(int4b_t) bytes.
  * @param [in] offset Post Update step counted in int4b_t elements; after the load src grows by offset * sizeof(int4b_t)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
@@ -10540,6 +14142,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(fp8_e5m2_t) bytes.
  * @param [in] offset Post Update step counted in fp8_e5m2_t elements; after the load src grows by offset *
  * sizeof(fp8_e5m2_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
@@ -10557,6 +14164,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * aligned, and after the transfer the pointer is advanced by offset * sizeof(fp8_e4m3fn_t) bytes.
  * @param [in] offset Post Update step counted in fp8_e4m3fn_t elements; after the load src grows by offset *
  * sizeof(fp8_e4m3fn_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
@@ -10574,6 +14186,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(hifloat8_t) bytes.
  * @param [in] offset Post Update step counted in hifloat8_t elements; after the load src grows by offset *
  * sizeof(hifloat8_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
@@ -10592,6 +14209,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(int16_t) bytes.
  * @param [in] offset Post Update step counted in int16_t elements; after the load src grows by offset * sizeof(int16_t)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
@@ -10609,6 +14231,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(uint16_t) bytes.
  * @param [in] offset Post Update step counted in uint16_t elements; after the load src grows by offset *
  * sizeof(uint16_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
@@ -10626,6 +14253,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * after the transfer the pointer is advanced by offset * sizeof(half) bytes.
  * @param [in] offset Post Update step counted in half elements; after the load src grows by offset * sizeof(half) bytes
  * and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_half& dst, __ubuf__ half*& src, int32_t offset);
@@ -10644,6 +14276,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(bfloat16_t) bytes.
  * @param [in] offset Post Update step counted in bfloat16_t elements; after the load src grows by offset *
  * sizeof(bfloat16_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
@@ -10662,6 +14299,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(int32_t) bytes.
  * @param [in] offset Post Update step counted in int32_t elements; after the load src grows by offset * sizeof(int32_t)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_int32_t& dst, __ubuf__ int32_t*& src, int32_t offset);
@@ -10679,6 +14321,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * and after the transfer the pointer is advanced by offset * sizeof(uint32_t) bytes.
  * @param [in] offset Post Update step counted in uint32_t elements; after the load src grows by offset *
  * sizeof(uint32_t) bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_uint32_t& dst, __ubuf__ uint32_t*& src, int32_t offset);
@@ -10696,6 +14343,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * after the transfer the pointer is advanced by offset * sizeof(float) bytes.
  * @param [in] offset Post Update step counted in float elements; after the load src grows by offset * sizeof(float)
  * bytes and the updated address must again be 32-byte aligned.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
     vector_float& dst, __ubuf__ float*& src, int32_t offset);
@@ -10713,6 +14365,11 @@ __simd_callee__ inline void asc_loadalign_brc_datablock_postupdate(
  * place to the post-update address; the b16 type requires 16-byte alignment before and after the update.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(int16_t) = offset *
  * 2 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
     vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
@@ -10730,6 +14387,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
  * place to the post-update address; the b16 type requires 16-byte alignment before and after the update.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(uint16_t) = offset *
  * 2 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
     vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
@@ -10747,6 +14409,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
  * place to the post-update address; the b16 type requires 16-byte alignment before and after the update.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(half) = offset * 2
  * bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
     vector_half& dst, __ubuf__ half*& src, int32_t offset);
@@ -10765,6 +14432,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
  * in place to the post-update address; the b16 type requires 16-byte alignment before and after the update.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(bfloat16_t) = offset
  * * 2 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
@@ -10783,6 +14455,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
  * place to the post-update address; the b32 type requires 32-byte alignment before and after the update.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(int32_t) = offset *
  * 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
     vector_int32_t& dst, __ubuf__ int32_t*& src, int32_t offset);
@@ -10800,6 +14477,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
  * place to the post-update address; the b32 type requires 32-byte alignment before and after the update.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(uint32_t) = offset *
  * 4 bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
     vector_uint32_t& dst, __ubuf__ uint32_t*& src, int32_t offset);
@@ -10817,6 +14499,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
  * place to the post-update address; the b32 type requires 32-byte alignment before and after the update.
  * @param [in] offset Post-update step in elements: after the load, src advances by offset * sizeof(float) = offset * 4
  * bytes.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(
     vector_float& dst, __ubuf__ float*& src, int32_t offset);
@@ -13164,6 +16851,11 @@ __simd_callee__ inline void asc_loadalign_brc_v3(vector_float& dst, __ubuf__ flo
  * dtype must match src.
  * @param [in] src Source UB address of the int8_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src);
 
@@ -13178,6 +16870,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_
  * dtype must match src.
  * @param [in] src Source UB address of the uint8_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src);
 
@@ -13193,6 +16890,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint
  * its dtype must match src.
  * @param [in] src Source UB address of the fp4x2_e2m1_t element to broadcast; the effective read address must be
  * aligned to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src);
 
@@ -13207,6 +16909,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__
  * its dtype must match src.
  * @param [in] src Source UB address of the fp4x2_e1m2_t element to broadcast; the effective read address must be
  * aligned to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src);
 
@@ -13221,6 +16928,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__
  * dtype must match src.
  * @param [in] src Source UB address of the int4b_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src);
 
@@ -13235,6 +16947,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int
  * dtype must match src.
  * @param [in] src Source UB address of the fp8_e8m0_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src);
 
@@ -13249,6 +16966,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ f
  * dtype must match src.
  * @param [in] src Source UB address of the fp8_e5m2_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src);
 
@@ -13263,6 +16985,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ f
  * its dtype must match src.
  * @param [in] src Source UB address of the fp8_e4m3fn_t element to broadcast; the effective read address must be
  * aligned to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src);
 
@@ -13277,6 +17004,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__
  * dtype must match src.
  * @param [in] src Source UB address of the hifloat8_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src);
 #endif
@@ -13292,6 +17024,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ h
  * dtype must match src.
  * @param [in] src Source UB address of the int16_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src);
 
@@ -13306,6 +17043,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int1
  * dtype must match src.
  * @param [in] src Source UB address of the uint16_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uint16_t* src);
 
@@ -13320,6 +17062,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uin
  * must match src.
  * @param [in] src Source UB address of the half element to broadcast; the effective read address must be aligned to the
  * dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src);
 
@@ -13335,6 +17082,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* s
  * dtype must match src.
  * @param [in] src Source UB address of the bfloat16_t element to broadcast; the effective read address must be aligned
  * to the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src);
 #endif
@@ -13350,6 +17102,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ b
  * dtype must match src.
  * @param [in] src Source UB address of the int32_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int32_t* src);
 
@@ -13364,6 +17121,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int3
  * dtype must match src.
  * @param [in] src Source UB address of the uint32_t element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uint32_t* src);
 
@@ -13378,6 +17140,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uin
  * must match src.
  * @param [in] src Source UB address of the float element to broadcast; the effective read address must be aligned to
  * the dtype size and stay inside UB.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src);
 
@@ -13394,6 +17161,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float*
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src, int32_t offset);
 
@@ -13410,6 +17182,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src, int32_t offset);
 
@@ -13427,6 +17204,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, int32_t offset);
 
@@ -13443,6 +17225,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, int32_t offset);
 
@@ -13459,6 +17246,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src, int32_t offset);
 
@@ -13475,6 +17267,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int
  * to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, int32_t offset);
 
@@ -13491,6 +17288,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ f
  * to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, int32_t offset);
 
@@ -13507,6 +17309,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ f
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, int32_t offset);
 
@@ -13523,6 +17330,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__
  * to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, int32_t offset);
 #endif
@@ -13540,6 +17352,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ h
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src, int32_t offset);
 
@@ -13556,6 +17373,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int1
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uint16_t* src, int32_t offset);
 
@@ -13572,6 +17394,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uin
  * dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src, int32_t offset);
 
@@ -13589,6 +17416,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* s
  * to the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, int32_t offset);
 #endif
@@ -13606,6 +17438,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ b
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int32_t* src, int32_t offset);
 
@@ -13622,6 +17459,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int3
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uint32_t* src, int32_t offset);
 
@@ -13638,6 +17480,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uin
  * the dtype size and stay inside UB.
  * @param [in] offset Signed element-count offset added to src before the load; the API does not update src for the next
  * call.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src, int32_t offset);
 
@@ -13655,6 +17502,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float*
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t* src, addr_reg offset);
 
@@ -13671,6 +17524,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e1m2_t& dst, __ubuf__
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t* src, addr_reg offset);
 
@@ -13687,6 +17546,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp4x2_e2m1_t& dst, __ubuf__
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int4b_t* src, addr_reg offset);
 #endif
@@ -13704,6 +17569,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int4x2_t& dst, __ubuf__ int
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint8_t* src, addr_reg offset);
 
@@ -13720,6 +17591,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint8_t& dst, __ubuf__ uint
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_t* src, addr_reg offset);
 
@@ -13737,6 +17614,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int8_t& dst, __ubuf__ int8_
  * aligned to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t* src, addr_reg offset);
 
@@ -13753,6 +17636,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e4m3fn_t& dst, __ubuf__
  * to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ hifloat8_t* src, addr_reg offset);
 
@@ -13769,6 +17658,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_hifloat8_t& dst, __ubuf__ h
  * to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t* src, addr_reg offset);
 
@@ -13785,6 +17680,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e5m2_t& dst, __ubuf__ f
  * to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t* src, addr_reg offset);
 #endif
@@ -13802,6 +17703,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_fp8_e8m0_t& dst, __ubuf__ f
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uint16_t* src, addr_reg offset);
 
@@ -13818,6 +17725,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint16_t& dst, __ubuf__ uin
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int16_t* src, addr_reg offset);
 
@@ -13835,6 +17748,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int16_t& dst, __ubuf__ int1
  * to the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ bfloat16_t* src, addr_reg offset);
 #endif
@@ -13852,6 +17771,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_bfloat16_t& dst, __ubuf__ b
  * dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* src, addr_reg offset);
 
@@ -13868,6 +17793,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_half& dst, __ubuf__ half* s
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uint32_t* src, addr_reg offset);
 
@@ -13884,6 +17815,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_uint32_t& dst, __ubuf__ uin
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int32_t* src, addr_reg offset);
 
@@ -13900,6 +17837,12 @@ __simd_callee__ inline void asc_loadalign_brc(vector_int32_t& dst, __ubuf__ int3
  * the dtype size and stay inside UB.
  * @param [in] offset Address register produced by asc_update_addr_reg that holds the element-count offset from src; its
  * b8/b16/b32 mode selects 1, 2 or 4 bytes per element.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api Must initialize and advance the addr_reg operand via asc_update_addr_reg_b8 / _b16 / _b32 inside the
+ *   loop.
  */
 __simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float* src, addr_reg offset);
 
@@ -13918,6 +17861,11 @@ __simd_callee__ inline void asc_loadalign_brc(vector_float& dst, __ubuf__ float*
  * sizeof(int8_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int8_t) bytes.
  * @param [in] offset Post Update step counted in int8_t elements; src grows by offset * sizeof(int8_t) bytes and the
  * updated address must still satisfy int8_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int8_t& dst, __ubuf__ int8_t*& src, int32_t offset);
 
@@ -13934,6 +17882,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int8_t& dst, __u
  * sizeof(uint8_t) bytes and after the transfer the pointer is advanced by offset * sizeof(uint8_t) bytes.
  * @param [in] offset Post Update step counted in uint8_t elements; src grows by offset * sizeof(uint8_t) bytes and the
  * updated address must still satisfy uint8_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint8_t& dst, __ubuf__ uint8_t*& src, int32_t offset);
 
@@ -13951,6 +17904,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint8_t& dst, __
  * sizeof(fp4x2_e2m1_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp4x2_e2m1_t) bytes.
  * @param [in] offset Post Update step counted in fp4x2_e2m1_t elements; src grows by offset * sizeof(fp4x2_e2m1_t)
  * bytes and the updated address must still satisfy fp4x2_e2m1_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(
     vector_fp4x2_e2m1_t& dst, __ubuf__ fp4x2_e2m1_t*& src, int32_t offset);
@@ -13968,6 +17926,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(
  * sizeof(fp4x2_e1m2_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp4x2_e1m2_t) bytes.
  * @param [in] offset Post Update step counted in fp4x2_e1m2_t elements; src grows by offset * sizeof(fp4x2_e1m2_t)
  * bytes and the updated address must still satisfy fp4x2_e1m2_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(
     vector_fp4x2_e1m2_t& dst, __ubuf__ fp4x2_e1m2_t*& src, int32_t offset);
@@ -13985,6 +17948,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(
  * sizeof(fp8_e8m0_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp8_e8m0_t) bytes.
  * @param [in] offset Post Update step counted in fp8_e8m0_t elements; src grows by offset * sizeof(fp8_e8m0_t) bytes
  * and the updated address must still satisfy fp8_e8m0_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(
     vector_fp8_e8m0_t& dst, __ubuf__ fp8_e8m0_t*& src, int32_t offset);
@@ -14002,6 +17970,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(
  * sizeof(int4b_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int4b_t) bytes.
  * @param [in] offset Post Update step counted in int4b_t elements; src grows by offset * sizeof(int4b_t) bytes and the
  * updated address must still satisfy int4b_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int4x2_t& dst, __ubuf__ int4b_t*& src, int32_t offset);
 
@@ -14018,6 +17991,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int4x2_t& dst, _
  * sizeof(fp8_e5m2_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp8_e5m2_t) bytes.
  * @param [in] offset Post Update step counted in fp8_e5m2_t elements; src grows by offset * sizeof(fp8_e5m2_t) bytes
  * and the updated address must still satisfy fp8_e5m2_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(
     vector_fp8_e5m2_t& dst, __ubuf__ fp8_e5m2_t*& src, int32_t offset);
@@ -14035,6 +18013,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(
  * sizeof(fp8_e4m3fn_t) bytes and after the transfer the pointer is advanced by offset * sizeof(fp8_e4m3fn_t) bytes.
  * @param [in] offset Post Update step counted in fp8_e4m3fn_t elements; src grows by offset * sizeof(fp8_e4m3fn_t)
  * bytes and the updated address must still satisfy fp8_e4m3fn_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(
     vector_fp8_e4m3fn_t& dst, __ubuf__ fp8_e4m3fn_t*& src, int32_t offset);
@@ -14052,6 +18035,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(
  * sizeof(hifloat8_t) bytes and after the transfer the pointer is advanced by offset * sizeof(hifloat8_t) bytes.
  * @param [in] offset Post Update step counted in hifloat8_t elements; src grows by offset * sizeof(hifloat8_t) bytes
  * and the updated address must still satisfy hifloat8_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(
     vector_hifloat8_t& dst, __ubuf__ hifloat8_t*& src, int32_t offset);
@@ -14070,6 +18058,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(
  * sizeof(int16_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int16_t) bytes.
  * @param [in] offset Post Update step counted in int16_t elements; src grows by offset * sizeof(int16_t) bytes and the
  * updated address must still satisfy int16_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int16_t& dst, __ubuf__ int16_t*& src, int32_t offset);
 
@@ -14086,6 +18079,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int16_t& dst, __
  * sizeof(uint16_t) bytes and after the transfer the pointer is advanced by offset * sizeof(uint16_t) bytes.
  * @param [in] offset Post Update step counted in uint16_t elements; src grows by offset * sizeof(uint16_t) bytes and
  * the updated address must still satisfy uint16_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint16_t& dst, __ubuf__ uint16_t*& src, int32_t offset);
 
@@ -14102,6 +18100,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint16_t& dst, _
  * sizeof(half) bytes and after the transfer the pointer is advanced by offset * sizeof(half) bytes.
  * @param [in] offset Post Update step counted in half elements; src grows by offset * sizeof(half) bytes and the
  * updated address must still satisfy half alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_half& dst, __ubuf__ half*& src, int32_t offset);
 
@@ -14119,6 +18122,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_half& dst, __ubu
  * sizeof(bfloat16_t) bytes and after the transfer the pointer is advanced by offset * sizeof(bfloat16_t) bytes.
  * @param [in] offset Post Update step counted in bfloat16_t elements; src grows by offset * sizeof(bfloat16_t) bytes
  * and the updated address must still satisfy bfloat16_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(
     vector_bfloat16_t& dst, __ubuf__ bfloat16_t*& src, int32_t offset);
@@ -14137,6 +18145,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(
  * sizeof(int32_t) bytes and after the transfer the pointer is advanced by offset * sizeof(int32_t) bytes.
  * @param [in] offset Post Update step counted in int32_t elements; src grows by offset * sizeof(int32_t) bytes and the
  * updated address must still satisfy int32_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int32_t& dst, __ubuf__ int32_t*& src, int32_t offset);
 
@@ -14153,6 +18166,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_int32_t& dst, __
  * sizeof(uint32_t) bytes and after the transfer the pointer is advanced by offset * sizeof(uint32_t) bytes.
  * @param [in] offset Post Update step counted in uint32_t elements; src grows by offset * sizeof(uint32_t) bytes and
  * the updated address must still satisfy uint32_t alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint32_t& dst, __ubuf__ uint32_t*& src, int32_t offset);
 
@@ -14169,6 +18187,11 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_uint32_t& dst, _
  * sizeof(float) bytes and after the transfer the pointer is advanced by offset * sizeof(float) bytes.
  * @param [in] offset Post Update step counted in float elements; src grows by offset * sizeof(float) bytes and the
  * updated address must still satisfy float alignment.
+ *
+ * @vf_pipeline VEC_LOAD (sync against overlapping prior UB stores via asc_mem_bar(VST_VLD)).
+ * @alignment UB pointer (__ubuf__) requires 32-byte alignment and full accessed vector range inside usable UB (248
+ *   KiB); unaligned or out-of-range access raises a runtime error.
+ * @paired_api None
  */
 __simd_callee__ inline void asc_loadalign_brc_postupdate(vector_float& dst, __ubuf__ float*& src, int32_t offset);
 

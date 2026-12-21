@@ -37,6 +37,13 @@
  * @param [in] src Source vector data register of signed 16-bit elements; read only.
  * @param [in] mask Mask register selecting elements that participate; lanes with bit 0 are treated as the int16_t
  * minimum.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active int16_t lanes (per-vector; all-zero mask writes -32768
+ *   (INT16_MIN)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer range [-32768 (INT16_MIN), 32767 (INT16_MAX)]; all-zero mask writes -32768
+ *   (INT16_MIN).
  */
 __simd_callee__ inline void asc_reduce_max(vector_int16_t& dst, vector_int16_t src, vector_bool mask);
 
@@ -51,6 +58,13 @@ __simd_callee__ inline void asc_reduce_max(vector_int16_t& dst, vector_int16_t s
  * element 1 and zeros in the remaining elements.
  * @param [in] src Source vector data register of signed 32-bit elements; read only.
  * @param [in] mask Mask register selecting the reduced elements; unselected lanes are treated as the int32_t minimum.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active int32_t lanes (per-vector; all-zero mask writes -2147483648
+ *   (INT32_MIN)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer range [-2147483648 (INT32_MIN), 2147483647 (INT32_MAX)]; all-zero mask writes
+ *   -2147483648 (INT32_MIN).
  */
 __simd_callee__ inline void asc_reduce_max(vector_int32_t& dst, vector_int32_t src, vector_bool mask);
 
@@ -66,6 +80,11 @@ __simd_callee__ inline void asc_reduce_max(vector_int32_t& dst, vector_int32_t s
  * @param [in] src Source vector data register of unsigned 16-bit elements; read only.
  * @param [in] mask Mask register selecting participating elements; a cleared bit makes the element act as the uint16_t
  * minimum.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active uint16_t lanes (per-vector; all-zero mask writes 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t integer range [0, 65535 (UINT16_MAX)]; all-zero mask writes 0.
  */
 __simd_callee__ inline void asc_reduce_max(vector_uint16_t& dst, vector_uint16_t src, vector_bool mask);
 
@@ -80,6 +99,11 @@ __simd_callee__ inline void asc_reduce_max(vector_uint16_t& dst, vector_uint16_t
  * in element 1 and zeros elsewhere.
  * @param [in] src Source vector data register of unsigned 32-bit elements; read only.
  * @param [in] mask Mask register indicating which elements participate; lanes with bit 0 act as the uint32_t minimum.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active uint32_t lanes (per-vector; all-zero mask writes 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t integer range [0, 4294967295 (UINT32_MAX)]; all-zero mask writes 0.
  */
 __simd_callee__ inline void asc_reduce_max(vector_uint32_t& dst, vector_uint32_t src, vector_bool mask);
 
@@ -95,6 +119,14 @@ __simd_callee__ inline void asc_reduce_max(vector_uint32_t& dst, vector_uint32_t
  * @param [in] src Source vector data register of half elements; read only.
  * @param [in] mask Mask register selecting elements for the reduction; unselected lanes are treated as -inf and NaN
  * inputs are forwarded.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type minimum / -Inf).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_reduce_max(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -110,6 +142,12 @@ __simd_callee__ inline void asc_reduce_max(vector_half& dst, vector_half src, ve
  * @param [in] src Source vector data register of float elements; read only.
  * @param [in] mask Mask register selecting the elements that join the reduction; unselected lanes are treated as -inf
  * and NaN is forwarded.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type minimum / -Inf).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_reduce_max(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -123,6 +161,15 @@ __simd_callee__ inline void asc_reduce_max(vector_float& dst, vector_float src, 
  * @param [in] src Source vector data register of signed 16-bit elements scanned for the maximum; read only.
  * @param [in] mask Mask register controlling which elements join the reduction; unselected elements count as the dtype
  * minimum and are not reported.
+ *
+ * @return Lane 0 holds the reduced int16_t maximum value, lane 1 holds the raw intra-register index bit pattern (NOT a
+ *   second value), and remaining lanes are zeroed; all-zero mask writes -32768 (INT16_MIN).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active int16_t lanes (per-vector; all-zero mask writes -32768
+ *   (INT16_MIN)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer range [-32768 (INT16_MIN), 32767 (INT16_MAX)]; all-zero mask writes -32768
+ *   (INT16_MIN).
  */
 __simd_callee__ inline vector_int16_t asc_reduce_max(vector_int16_t src, vector_bool mask);
 
@@ -136,6 +183,15 @@ __simd_callee__ inline vector_int16_t asc_reduce_max(vector_int16_t src, vector_
  * @param [in] src Source vector data register of signed 32-bit elements being reduced; read only.
  * @param [in] mask Mask register defining participating elements; lanes with a cleared bit are treated as the dtype
  * minimum.
+ *
+ * @return Lane 0 holds the reduced int32_t maximum value, lane 1 holds the raw intra-register index bit pattern (NOT a
+ *   second value), and remaining lanes are zeroed; all-zero mask writes -2147483648 (INT32_MIN).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active int32_t lanes (per-vector; all-zero mask writes -2147483648
+ *   (INT32_MIN)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer range [-2147483648 (INT32_MIN), 2147483647 (INT32_MAX)]; all-zero mask writes
+ *   -2147483648 (INT32_MIN).
  */
 __simd_callee__ inline vector_int32_t asc_reduce_max(vector_int32_t src, vector_bool mask);
 
@@ -149,6 +205,13 @@ __simd_callee__ inline vector_int32_t asc_reduce_max(vector_int32_t src, vector_
  * @param [in] src Source vector data register of unsigned 16-bit elements being reduced; read only.
  * @param [in] mask Mask register selecting the elements that take part; elements with a 0 bit are treated as the dtype
  * minimum.
+ *
+ * @return Lane 0 holds the reduced uint16_t maximum value, lane 1 holds the raw intra-register index bit pattern (NOT
+ *   a second value), and remaining lanes are zeroed; all-zero mask writes 0.
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active uint16_t lanes (per-vector; all-zero mask writes 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t integer range [0, 65535 (UINT16_MAX)]; all-zero mask writes 0.
  */
 __simd_callee__ inline vector_uint16_t asc_reduce_max(vector_uint16_t src, vector_bool mask);
 
@@ -162,6 +225,13 @@ __simd_callee__ inline vector_uint16_t asc_reduce_max(vector_uint16_t src, vecto
  * @param [in] src Source vector data register of unsigned 32-bit elements; read only during the reduction.
  * @param [in] mask Mask register that selects participating elements; a 0 bit makes the element act as the dtype
  * minimum instead of a candidate.
+ *
+ * @return Lane 0 holds the reduced uint32_t maximum value, lane 1 holds the raw intra-register index bit pattern (NOT
+ *   a second value), and remaining lanes are zeroed; all-zero mask writes 0.
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active uint32_t lanes (per-vector; all-zero mask writes 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t integer range [0, 4294967295 (UINT32_MAX)]; all-zero mask writes 0.
  */
 __simd_callee__ inline vector_uint32_t asc_reduce_max(vector_uint32_t src, vector_bool mask);
 
@@ -175,6 +245,17 @@ __simd_callee__ inline vector_uint32_t asc_reduce_max(vector_uint32_t src, vecto
  * @param [in] src Source vector data register of half elements scanned for the maximum; read only.
  * @param [in] mask Mask register selecting the reduced elements; unselected lanes are treated as -inf and a NaN in src
  * is propagated to the result.
+ *
+ * @return Lane 0 holds the reduced scalar value, lane 1 holds the raw intra-register index bit pattern (NOT a second
+ *   value), and remaining lanes are zeroed; all-zero mask writes -Inf (float/half). bfloat16_t is unsupported (upcast
+ *   via asc_bfloat162float).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type minimum / -Inf).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_reduce_max(vector_half src, vector_bool mask);
 
@@ -188,6 +269,15 @@ __simd_callee__ inline vector_half asc_reduce_max(vector_half src, vector_bool m
  * @param [in] src Source vector data register of float elements scanned for the maximum; read only.
  * @param [in] mask Mask register selecting the elements that participate; unselected lanes act as -inf and NaN inputs
  * are forwarded to the result.
+ *
+ * @return Lane 0 holds the reduced scalar value, lane 1 holds the raw intra-register index bit pattern (NOT a second
+ *   value), and remaining lanes are zeroed; all-zero mask writes -Inf (float/half). bfloat16_t is unsupported (upcast
+ *   via asc_bfloat162float).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type minimum / -Inf).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_reduce_max(vector_float src, vector_bool mask);
 
@@ -203,6 +293,13 @@ __simd_callee__ inline vector_float asc_reduce_max(vector_float src, vector_bool
  * @param [in] src Source vector data register of signed 16-bit elements; read only.
  * @param [in] mask Mask register selecting elements that participate; lanes with bit 0 are treated as the int16_t
  * maximum.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active int16_t lanes (per-vector; all-zero mask writes 32767
+ *   (INT16_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer range [-32768 (INT16_MIN), 32767 (INT16_MAX)]; all-zero mask writes 32767
+ *   (INT16_MAX).
  */
 __simd_callee__ inline void asc_reduce_min(vector_int16_t& dst, vector_int16_t src, vector_bool mask);
 
@@ -217,6 +314,13 @@ __simd_callee__ inline void asc_reduce_min(vector_int16_t& dst, vector_int16_t s
  * element 1 and zeros in the remaining elements.
  * @param [in] src Source vector data register of signed 32-bit elements; read only.
  * @param [in] mask Mask register selecting the reduced elements; unselected lanes are treated as the int32_t maximum.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active int32_t lanes (per-vector; all-zero mask writes 2147483647
+ *   (INT32_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer range [-2147483648 (INT32_MIN), 2147483647 (INT32_MAX)]; all-zero mask writes
+ *   2147483647 (INT32_MAX).
  */
 __simd_callee__ inline void asc_reduce_min(vector_int32_t& dst, vector_int32_t src, vector_bool mask);
 
@@ -232,6 +336,12 @@ __simd_callee__ inline void asc_reduce_min(vector_int32_t& dst, vector_int32_t s
  * @param [in] src Source vector data register of unsigned 16-bit elements; read only.
  * @param [in] mask Mask register selecting participating elements; a cleared bit makes the element act as the uint16_t
  * maximum.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active uint16_t lanes (per-vector; all-zero mask writes 65535
+ *   (UINT16_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t integer range [0, 65535 (UINT16_MAX)]; all-zero mask writes 65535 (UINT16_MAX).
  */
 __simd_callee__ inline void asc_reduce_min(vector_uint16_t& dst, vector_uint16_t src, vector_bool mask);
 
@@ -246,6 +356,12 @@ __simd_callee__ inline void asc_reduce_min(vector_uint16_t& dst, vector_uint16_t
  * in element 1 and zeros elsewhere.
  * @param [in] src Source vector data register of unsigned 32-bit elements; read only.
  * @param [in] mask Mask register indicating which elements participate; lanes with bit 0 act as the uint32_t maximum.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active uint32_t lanes (per-vector; all-zero mask writes 4294967295
+ *   (UINT32_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t integer range [0, 4294967295 (UINT32_MAX)]; all-zero mask writes 4294967295 (UINT32_MAX).
  */
 __simd_callee__ inline void asc_reduce_min(vector_uint32_t& dst, vector_uint32_t src, vector_bool mask);
 
@@ -261,6 +377,14 @@ __simd_callee__ inline void asc_reduce_min(vector_uint32_t& dst, vector_uint32_t
  * @param [in] src Source vector data register of half elements; read only.
  * @param [in] mask Mask register selecting elements for the reduction; unselected lanes are treated as +inf and NaN
  * inputs are forwarded.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type maximum / +Inf).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_reduce_min(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -276,6 +400,12 @@ __simd_callee__ inline void asc_reduce_min(vector_half& dst, vector_half src, ve
  * @param [in] src Source vector data register of float elements; read only.
  * @param [in] mask Mask register selecting the elements that join the reduction; unselected lanes are treated as +inf
  * and NaN is forwarded.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type maximum / +Inf).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_reduce_min(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -289,6 +419,15 @@ __simd_callee__ inline void asc_reduce_min(vector_float& dst, vector_float src, 
  * @param [in] src Source vector data register of signed 16-bit elements scanned for the minimum; read only.
  * @param [in] mask Mask register controlling which elements participate; unselected elements count as the int16_t
  * maximum and are not reported.
+ *
+ * @return Lane 0 holds the reduced int16_t minimum value, lane 1 holds the raw intra-register index bit pattern (NOT a
+ *   second value), and remaining lanes are zeroed; all-zero mask writes 32767 (INT16_MAX).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active int16_t lanes (per-vector; all-zero mask writes 32767
+ *   (INT16_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer range [-32768 (INT16_MIN), 32767 (INT16_MAX)]; all-zero mask writes 32767
+ *   (INT16_MAX).
  */
 __simd_callee__ inline vector_int16_t asc_reduce_min(vector_int16_t src, vector_bool mask);
 
@@ -301,6 +440,15 @@ __simd_callee__ inline vector_int16_t asc_reduce_min(vector_int16_t src, vector_
  * @archs 3510
  * @param [in] src Source vector data register of signed 32-bit elements being reduced; read only.
  * @param [in] mask Mask register defining participating elements; unselected lanes count as the int32_t maximum.
+ *
+ * @return Lane 0 holds the reduced int32_t minimum value, lane 1 holds the raw intra-register index bit pattern (NOT a
+ *   second value), and remaining lanes are zeroed; all-zero mask writes 2147483647 (INT32_MAX).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active int32_t lanes (per-vector; all-zero mask writes 2147483647
+ *   (INT32_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer range [-2147483648 (INT32_MIN), 2147483647 (INT32_MAX)]; all-zero mask writes
+ *   2147483647 (INT32_MAX).
  */
 __simd_callee__ inline vector_int32_t asc_reduce_min(vector_int32_t src, vector_bool mask);
 
@@ -314,6 +462,14 @@ __simd_callee__ inline vector_int32_t asc_reduce_min(vector_int32_t src, vector_
  * @param [in] src Source vector data register of unsigned 16-bit elements being reduced; read only.
  * @param [in] mask Mask register selecting participating elements; lanes with a 0 bit are treated as the uint16_t
  * maximum.
+ *
+ * @return Lane 0 holds the reduced uint16_t minimum value, lane 1 holds the raw intra-register index bit pattern (NOT
+ *   a second value), and remaining lanes are zeroed; all-zero mask writes 65535 (UINT16_MAX).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active uint16_t lanes (per-vector; all-zero mask writes 65535
+ *   (UINT16_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t integer range [0, 65535 (UINT16_MAX)]; all-zero mask writes 65535 (UINT16_MAX).
  */
 __simd_callee__ inline vector_uint16_t asc_reduce_min(vector_uint16_t src, vector_bool mask);
 
@@ -327,6 +483,14 @@ __simd_callee__ inline vector_uint16_t asc_reduce_min(vector_uint16_t src, vecto
  * @param [in] src Source vector data register of unsigned 32-bit elements; read only during the reduction.
  * @param [in] mask Mask register that selects participating elements; a 0 bit makes the element act as the uint32_t
  * maximum instead of a candidate.
+ *
+ * @return Lane 0 holds the reduced uint32_t minimum value, lane 1 holds the raw intra-register index bit pattern (NOT
+ *   a second value), and remaining lanes are zeroed; all-zero mask writes 4294967295 (UINT32_MAX).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active uint32_t lanes (per-vector; all-zero mask writes 4294967295
+ *   (UINT32_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t integer range [0, 4294967295 (UINT32_MAX)]; all-zero mask writes 4294967295 (UINT32_MAX).
  */
 __simd_callee__ inline vector_uint32_t asc_reduce_min(vector_uint32_t src, vector_bool mask);
 
@@ -340,6 +504,17 @@ __simd_callee__ inline vector_uint32_t asc_reduce_min(vector_uint32_t src, vecto
  * @param [in] src Source vector data register of half elements scanned for the minimum; read only.
  * @param [in] mask Mask register selecting the reduced elements; unselected lanes are treated as +inf and NaN inputs
  * are forwarded to the result.
+ *
+ * @return Lane 0 holds the reduced scalar value, lane 1 holds the raw intra-register index bit pattern (NOT a second
+ *   value), and remaining lanes are zeroed; all-zero mask writes +Inf (float/half). bfloat16_t is unsupported (upcast
+ *   via asc_bfloat162float).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type maximum / +Inf).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_reduce_min(vector_half src, vector_bool mask);
 
@@ -353,6 +528,15 @@ __simd_callee__ inline vector_half asc_reduce_min(vector_half src, vector_bool m
  * @param [in] src Source vector data register of float elements scanned for the minimum; read only.
  * @param [in] mask Mask register selecting the elements that participate; unselected lanes act as +inf and NaN inputs
  * are forwarded to the result.
+ *
+ * @return Lane 0 holds the reduced scalar value, lane 1 holds the raw intra-register index bit pattern (NOT a second
+ *   value), and remaining lanes are zeroed; all-zero mask writes +Inf (float/half). bfloat16_t is unsupported (upcast
+ *   via asc_bfloat162float).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type maximum / +Inf).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_reduce_min(vector_float src, vector_bool mask);
 
@@ -368,6 +552,13 @@ __simd_callee__ inline vector_float asc_reduce_min(vector_float src, vector_bool
  * @param [in] src Source vector data register of signed 16-bit elements reduced block by block; read only.
  * @param [in] mask Mask register selecting participating elements; unselected elements count as the int16_t maximum in
  * their block.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active int16_t lanes (per-32B DataBlock; all-zero mask writes 32767
+ *   (INT16_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer range [-32768 (INT16_MIN), 32767 (INT16_MAX)]; all-zero mask writes 32767
+ *   (INT16_MAX).
  */
 __simd_callee__ inline void asc_reduce_min_datablock(vector_int16_t& dst, vector_int16_t src, vector_bool mask);
 
@@ -383,6 +574,13 @@ __simd_callee__ inline void asc_reduce_min_datablock(vector_int16_t& dst, vector
  * @param [in] src Source vector data register of signed 32-bit elements reduced block by block; read only.
  * @param [in] mask Mask register marking participating elements; unselected elements count as the int32_t maximum in
  * their block.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active int32_t lanes (per-32B DataBlock; all-zero mask writes
+ *   2147483647 (INT32_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer range [-2147483648 (INT32_MIN), 2147483647 (INT32_MAX)]; all-zero mask writes
+ *   2147483647 (INT32_MAX).
  */
 __simd_callee__ inline void asc_reduce_min_datablock(vector_int32_t& dst, vector_int32_t src, vector_bool mask);
 
@@ -398,6 +596,12 @@ __simd_callee__ inline void asc_reduce_min_datablock(vector_int32_t& dst, vector
  * @param [in] src Source vector data register of unsigned 16-bit elements reduced over 32-byte blocks; read only.
  * @param [in] mask Mask register selecting elements for the reduction; a 0 bit makes the element act as the uint16_t
  * maximum.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active uint16_t lanes (per-32B DataBlock; all-zero mask writes 65535
+ *   (UINT16_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t integer range [0, 65535 (UINT16_MAX)]; all-zero mask writes 65535 (UINT16_MAX).
  */
 __simd_callee__ inline void asc_reduce_min_datablock(vector_uint16_t& dst, vector_uint16_t src, vector_bool mask);
 
@@ -413,6 +617,12 @@ __simd_callee__ inline void asc_reduce_min_datablock(vector_uint16_t& dst, vecto
  * @param [in] src Source vector data register of unsigned 32-bit elements reduced over 32-byte blocks; read only.
  * @param [in] mask Mask register selecting participating elements; a cleared bit makes the element act as the uint32_t
  * maximum.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active uint32_t lanes (per-32B DataBlock; all-zero mask writes
+ *   4294967295 (UINT32_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t integer range [0, 4294967295 (UINT32_MAX)]; all-zero mask writes 4294967295 (UINT32_MAX).
  */
 __simd_callee__ inline void asc_reduce_min_datablock(vector_uint32_t& dst, vector_uint32_t src, vector_bool mask);
 
@@ -427,6 +637,14 @@ __simd_callee__ inline void asc_reduce_min_datablock(vector_uint32_t& dst, vecto
  * in the remaining elements.
  * @param [in] src Source vector data register of half elements reduced over 32-byte blocks; read only.
  * @param [in] mask Mask register selecting elements per block; unselected lanes are treated as +inf and -0 outranks +0.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type maximum / +Inf).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_reduce_min_datablock(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -442,6 +660,12 @@ __simd_callee__ inline void asc_reduce_min_datablock(vector_half& dst, vector_ha
  * @param [in] src Source vector data register of float elements reduced over 32-byte blocks; read only.
  * @param [in] mask Mask register selecting elements per block; unselected lanes are +inf and min(-0, +0) resolves to
  * -0.
+ *
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type maximum / +Inf).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_reduce_min_datablock(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -456,6 +680,15 @@ __simd_callee__ inline void asc_reduce_min_datablock(vector_float& dst, vector_f
  * read only.
  * @param [in] mask Mask register controlling which elements participate; unselected elements count as the int16_t
  * maximum in their block.
+ *
+ * @return Returns the resulting int16_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active int16_t lanes (per-32B DataBlock; all-zero mask writes 32767
+ *   (INT16_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer range [-32768 (INT16_MIN), 32767 (INT16_MAX)]; all-zero mask writes 32767
+ *   (INT16_MAX).
  */
 __simd_callee__ inline vector_int16_t asc_reduce_min_datablock(vector_int16_t src, vector_bool mask);
 
@@ -469,6 +702,15 @@ __simd_callee__ inline vector_int16_t asc_reduce_min_datablock(vector_int16_t sr
  * @param [in] src Source vector data register of signed 32-bit elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register defining participating elements; unselected elements act as the int32_t maximum in
  * their block.
+ *
+ * @return Returns the resulting int32_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active int32_t lanes (per-32B DataBlock; all-zero mask writes
+ *   2147483647 (INT32_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer range [-2147483648 (INT32_MIN), 2147483647 (INT32_MAX)]; all-zero mask writes
+ *   2147483647 (INT32_MAX).
  */
 __simd_callee__ inline vector_int32_t asc_reduce_min_datablock(vector_int32_t src, vector_bool mask);
 
@@ -482,6 +724,14 @@ __simd_callee__ inline vector_int32_t asc_reduce_min_datablock(vector_int32_t sr
  * @param [in] src Source vector data register of unsigned 16-bit elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register selecting the participating elements; a 0 bit makes the element act as the uint16_t
  * maximum in its block.
+ *
+ * @return Returns the resulting uint16_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active uint16_t lanes (per-32B DataBlock; all-zero mask writes 65535
+ *   (UINT16_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t integer range [0, 65535 (UINT16_MAX)]; all-zero mask writes 65535 (UINT16_MAX).
  */
 __simd_callee__ inline vector_uint16_t asc_reduce_min_datablock(vector_uint16_t src, vector_bool mask);
 
@@ -495,6 +745,14 @@ __simd_callee__ inline vector_uint16_t asc_reduce_min_datablock(vector_uint16_t 
  * @param [in] src Source vector data register of unsigned 32-bit elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register selecting participating elements; a cleared bit makes the element count as the
  * uint32_t maximum.
+ *
+ * @return Returns the resulting uint32_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active uint32_t lanes (per-32B DataBlock; all-zero mask writes
+ *   4294967295 (UINT32_MAX)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t integer range [0, 4294967295 (UINT32_MAX)]; all-zero mask writes 4294967295 (UINT32_MAX).
  */
 __simd_callee__ inline vector_uint32_t asc_reduce_min_datablock(vector_uint32_t src, vector_bool mask);
 
@@ -508,6 +766,16 @@ __simd_callee__ inline vector_uint32_t asc_reduce_min_datablock(vector_uint32_t 
  * @param [in] src Source vector data register of half elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register selecting elements per block; unselected lanes are treated as +inf and min(-0, +0)
  * resolves to -0.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type maximum / +Inf).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_reduce_min_datablock(vector_half src, vector_bool mask);
 
@@ -521,6 +789,14 @@ __simd_callee__ inline vector_half asc_reduce_min_datablock(vector_half src, vec
  * @param [in] src Source vector data register of float elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register selecting elements per block; unselected lanes are treated as +inf and min(-0, +0)
  * yields -0.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact elementwise minimum).
+ * @math_model Binary-tree pairwise minimum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type maximum / +Inf).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_reduce_min_datablock(vector_float src, vector_bool mask);
 
@@ -536,6 +812,14 @@ __simd_callee__ inline vector_float asc_reduce_min_datablock(vector_float src, v
  * only.
  * @param [in] mask vector_bool mask register gating the source elements: an element whose bit is 0 contributes 0 to its
  * pair sum.
+ *
+ * @max_ulp 0 ULP per pairwise addition.
+ * @math_model Adjacent pairwise sum: dst[i] = src[2*i] + src[2*i + 1] across active mask lanes (masked-off lanes
+ *   contribute +0.0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_pair_reduce_sum(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -551,6 +835,12 @@ __simd_callee__ inline void asc_pair_reduce_sum(vector_half& dst, vector_half sr
  * only.
  * @param [in] mask vector_bool mask register gating the source elements: an element whose bit is 0 contributes 0 to its
  * pair sum.
+ *
+ * @max_ulp 0 ULP per pairwise addition.
+ * @math_model Adjacent pairwise sum: dst[i] = src[2*i] + src[2*i + 1] across active mask lanes (masked-off lanes
+ *   contribute +0.0).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_pair_reduce_sum(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -565,6 +855,16 @@ __simd_callee__ inline void asc_pair_reduce_sum(vector_float& dst, vector_float 
  * only.
  * @param [in] mask vector_bool mask register gating the source elements: an element whose bit is 0 contributes 0 to its
  * pair sum.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP per pairwise addition.
+ * @math_model Adjacent pairwise sum: dst[i] = src[2*i] + src[2*i + 1] across active mask lanes (masked-off lanes
+ *   contribute +0.0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_pair_reduce_sum(vector_half src, vector_bool mask);
 
@@ -579,6 +879,14 @@ __simd_callee__ inline vector_half asc_pair_reduce_sum(vector_half src, vector_b
  * only.
  * @param [in] mask vector_bool mask register gating the source elements: an element whose bit is 0 contributes 0 to its
  * pair sum.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP per pairwise addition.
+ * @math_model Adjacent pairwise sum: dst[i] = src[2*i] + src[2*i + 1] across active mask lanes (masked-off lanes
+ *   contribute +0.0).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_pair_reduce_sum(vector_float src, vector_bool mask);
 
@@ -593,6 +901,14 @@ __simd_callee__ inline vector_float asc_pair_reduce_sum(vector_float src, vector
  * in the remaining elements.
  * @param [in] src Source vector data register of half elements reduced over 32-byte blocks; read only.
  * @param [in] mask Mask register selecting elements per block; unselected lanes are treated as -inf and +0 outranks -0.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type minimum / -Inf).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_reduce_max_datablock(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -608,6 +924,12 @@ __simd_callee__ inline void asc_reduce_max_datablock(vector_half& dst, vector_ha
  * @param [in] src Source vector data register of float elements reduced over 32-byte blocks; read only.
  * @param [in] mask Mask register selecting elements per block; unselected lanes are -inf and max(-0, +0) resolves to
  * +0.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type minimum / -Inf).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_reduce_max_datablock(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -623,6 +945,11 @@ __simd_callee__ inline void asc_reduce_max_datablock(vector_float& dst, vector_f
  * @param [in] src Source vector data register of unsigned 16-bit elements reduced over 32-byte blocks; read only.
  * @param [in] mask Mask register selecting elements for the reduction; a 0 bit makes the element act as the uint16_t
  * minimum.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active uint16_t lanes (per-32B DataBlock; all-zero mask writes 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t integer range [0, 65535 (UINT16_MAX)]; all-zero mask writes 0.
  */
 __simd_callee__ inline void asc_reduce_max_datablock(vector_uint16_t& dst, vector_uint16_t src, vector_bool mask);
 
@@ -638,6 +965,13 @@ __simd_callee__ inline void asc_reduce_max_datablock(vector_uint16_t& dst, vecto
  * @param [in] src Source vector data register of signed 16-bit elements reduced block by block; read only.
  * @param [in] mask Mask register selecting participating elements; unselected elements count as the int16_t minimum in
  * their block.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active int16_t lanes (per-32B DataBlock; all-zero mask writes -32768
+ *   (INT16_MIN)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer range [-32768 (INT16_MIN), 32767 (INT16_MAX)]; all-zero mask writes -32768
+ *   (INT16_MIN).
  */
 __simd_callee__ inline void asc_reduce_max_datablock(vector_int16_t& dst, vector_int16_t src, vector_bool mask);
 
@@ -653,6 +987,11 @@ __simd_callee__ inline void asc_reduce_max_datablock(vector_int16_t& dst, vector
  * @param [in] src Source vector data register of unsigned 32-bit elements reduced over 32-byte blocks; read only.
  * @param [in] mask Mask register selecting participating elements; a cleared bit makes the element act as the uint32_t
  * minimum.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active uint32_t lanes (per-32B DataBlock; all-zero mask writes 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t integer range [0, 4294967295 (UINT32_MAX)]; all-zero mask writes 0.
  */
 __simd_callee__ inline void asc_reduce_max_datablock(vector_uint32_t& dst, vector_uint32_t src, vector_bool mask);
 
@@ -668,6 +1007,13 @@ __simd_callee__ inline void asc_reduce_max_datablock(vector_uint32_t& dst, vecto
  * @param [in] src Source vector data register of signed 32-bit elements reduced block by block; read only.
  * @param [in] mask Mask register marking participating elements; unselected elements count as the int32_t minimum in
  * their block.
+ *
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active int32_t lanes (per-32B DataBlock; all-zero mask writes
+ *   -2147483648 (INT32_MIN)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer range [-2147483648 (INT32_MIN), 2147483647 (INT32_MAX)]; all-zero mask writes
+ *   -2147483648 (INT32_MIN).
  */
 __simd_callee__ inline void asc_reduce_max_datablock(vector_int32_t& dst, vector_int32_t src, vector_bool mask);
 
@@ -682,6 +1028,15 @@ __simd_callee__ inline void asc_reduce_max_datablock(vector_int32_t& dst, vector
  * read only.
  * @param [in] mask Mask register controlling which elements participate; unselected elements count as the int16_t
  * minimum in their block.
+ *
+ * @return Returns the resulting int16_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active int16_t lanes (per-32B DataBlock; all-zero mask writes -32768
+ *   (INT16_MIN)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int16_t integer range [-32768 (INT16_MIN), 32767 (INT16_MAX)]; all-zero mask writes -32768
+ *   (INT16_MIN).
  */
 __simd_callee__ inline vector_int16_t asc_reduce_max_datablock(vector_int16_t src, vector_bool mask);
 
@@ -695,6 +1050,15 @@ __simd_callee__ inline vector_int16_t asc_reduce_max_datablock(vector_int16_t sr
  * @param [in] src Source vector data register of signed 32-bit elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register defining participating elements; unselected elements act as the int32_t minimum in
  * their block.
+ *
+ * @return Returns the resulting int32_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active int32_t lanes (per-32B DataBlock; all-zero mask writes
+ *   -2147483648 (INT32_MIN)).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact int32_t integer range [-2147483648 (INT32_MIN), 2147483647 (INT32_MAX)]; all-zero mask writes
+ *   -2147483648 (INT32_MIN).
  */
 __simd_callee__ inline vector_int32_t asc_reduce_max_datablock(vector_int32_t src, vector_bool mask);
 
@@ -708,6 +1072,13 @@ __simd_callee__ inline vector_int32_t asc_reduce_max_datablock(vector_int32_t sr
  * @param [in] src Source vector data register of unsigned 16-bit elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register selecting the participating elements; a 0 bit makes the element act as the uint16_t
  * minimum in its block.
+ *
+ * @return Returns the resulting uint16_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active uint16_t lanes (per-32B DataBlock; all-zero mask writes 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint16_t integer range [0, 65535 (UINT16_MAX)]; all-zero mask writes 0.
  */
 __simd_callee__ inline vector_uint16_t asc_reduce_max_datablock(vector_uint16_t src, vector_bool mask);
 
@@ -721,6 +1092,13 @@ __simd_callee__ inline vector_uint16_t asc_reduce_max_datablock(vector_uint16_t 
  * @param [in] src Source vector data register of unsigned 32-bit elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register selecting participating elements; a cleared bit makes the element count as the
  * uint32_t minimum.
+ *
+ * @return Returns the resulting uint32_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active uint32_t lanes (per-32B DataBlock; all-zero mask writes 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact uint32_t integer range [0, 4294967295 (UINT32_MAX)]; all-zero mask writes 0.
  */
 __simd_callee__ inline vector_uint32_t asc_reduce_max_datablock(vector_uint32_t src, vector_bool mask);
 
@@ -734,6 +1112,16 @@ __simd_callee__ inline vector_uint32_t asc_reduce_max_datablock(vector_uint32_t 
  * @param [in] src Source vector data register of half elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register selecting elements per block; unselected lanes are treated as -inf and max(-0, +0)
  * resolves to +0.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type minimum / -Inf).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_reduce_max_datablock(vector_half src, vector_bool mask);
 
@@ -747,6 +1135,14 @@ __simd_callee__ inline vector_half asc_reduce_max_datablock(vector_half src, vec
  * @param [in] src Source vector data register of float elements reduced over 32-byte DataBlocks; read only.
  * @param [in] mask Mask register selecting elements per block; unselected lanes are treated as -inf and max(-0, +0)
  * yields +0.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact elementwise maximum).
+ * @math_model Binary-tree pairwise maximum across active lanes (per-vector or per-32B DataBlock; all-zero mask writes
+ *   type minimum / -Inf).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_reduce_max_datablock(vector_float src, vector_bool mask);
 
@@ -762,6 +1158,14 @@ __simd_callee__ inline vector_float asc_reduce_max_datablock(vector_float src, v
  * @param [in] src Source vector data register of signed 16-bit elements whose selected values are added; read only.
  * @param [in] mask Mask register selecting the summed elements; unselected lanes contribute 0 and an all-zero mask
  * produces 0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline void asc_reduce_sum(vector_int32_t& dst, vector_int16_t src, vector_bool mask);
 
@@ -776,6 +1180,14 @@ __simd_callee__ inline void asc_reduce_sum(vector_int32_t& dst, vector_int16_t s
  * other elements.
  * @param [in] src Source vector data register of signed 32-bit elements whose selected values are added; read only.
  * @param [in] mask Mask register controlling which elements are added; a cleared bit makes the lane contribute 0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline void asc_reduce_sum(vector_int32_t& dst, vector_int32_t src, vector_bool mask);
 
@@ -790,6 +1202,12 @@ __simd_callee__ inline void asc_reduce_sum(vector_int32_t& dst, vector_int32_t s
  * zeros elsewhere.
  * @param [in] src Source vector data register of unsigned 16-bit elements whose selected values are added; read only.
  * @param [in] mask Mask register selecting participating elements; unselected lanes act as 0 in the accumulation.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline void asc_reduce_sum(vector_uint32_t& dst, vector_uint16_t src, vector_bool mask);
 
@@ -804,6 +1222,12 @@ __simd_callee__ inline void asc_reduce_sum(vector_uint32_t& dst, vector_uint16_t
  * elsewhere.
  * @param [in] src Source vector data register of unsigned 32-bit elements whose selected values are added; read only.
  * @param [in] mask Mask register selecting participating elements; unselected lanes contribute 0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline void asc_reduce_sum(vector_uint32_t& dst, vector_uint32_t src, vector_bool mask);
 
@@ -818,6 +1242,14 @@ __simd_callee__ inline void asc_reduce_sum(vector_uint32_t& dst, vector_uint32_t
  * @param [in] src Source vector data register of half elements whose selected values are summed; read only.
  * @param [in] mask Mask register selecting elements to add; unselected lanes contribute 0 and an empty selection gives
  * +0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_reduce_sum(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -832,6 +1264,11 @@ __simd_callee__ inline void asc_reduce_sum(vector_half& dst, vector_half src, ve
  * other elements.
  * @param [in] src Source vector data register of float elements whose selected values are summed; read only.
  * @param [in] mask Mask register selecting elements to add; unselected lanes act as 0 and an empty selection yields +0.
+ *
+ * @max_ulp 0 ULP per pairwise IEEE 754 FP32 addition.
+ * @math_model Binary-tree pairwise summation across masked lanes written to dst[0] (lanes 1..63 zeroed).
+ * @num_mode None (FP32 reduction is unaffected by asc_set_saturation_flag).
+ * @boundary NaN in any active lane propagates NaN; +Inf + (-Inf) yields NaN.
  */
 __simd_callee__ inline void asc_reduce_sum(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -844,6 +1281,16 @@ __simd_callee__ inline void asc_reduce_sum(vector_float& dst, vector_float src, 
  * @archs 3510
  * @param [in] src Source vector data register of signed 16-bit elements whose masked values are summed; read only.
  * @param [in] mask Mask register controlling which elements are added; unselected elements contribute 0 to the sum.
+ *
+ * @return Lane 0 holds the binary-tree sum of mask=1 lanes and lanes 1..VL-1 are zeroed; all-zero mask writes 0.
+ *   bfloat16_t is unsupported (upcast via asc_bfloat162float).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline vector_int32_t asc_reduce_sum(vector_int16_t src, vector_bool mask);
 
@@ -856,6 +1303,16 @@ __simd_callee__ inline vector_int32_t asc_reduce_sum(vector_int16_t src, vector_
  * @archs 3510
  * @param [in] src Source vector data register of signed 32-bit elements whose selected values are added; read only.
  * @param [in] mask Mask register selecting the summed elements; a cleared bit makes that element contribute 0.
+ *
+ * @return Lane 0 holds the binary-tree sum of mask=1 lanes and lanes 1..VL-1 are zeroed; all-zero mask writes 0.
+ *   bfloat16_t is unsupported (upcast via asc_bfloat162float).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline vector_int32_t asc_reduce_sum(vector_int32_t src, vector_bool mask);
 
@@ -868,6 +1325,14 @@ __simd_callee__ inline vector_int32_t asc_reduce_sum(vector_int32_t src, vector_
  * @archs 3510
  * @param [in] src Source vector data register of unsigned 16-bit elements whose selected values are summed; read only.
  * @param [in] mask Mask register selecting the elements to add; lanes with bit 0 contribute 0 to the total.
+ *
+ * @return Lane 0 holds the binary-tree sum of mask=1 lanes and lanes 1..VL-1 are zeroed; all-zero mask writes 0.
+ *   bfloat16_t is unsupported (upcast via asc_bfloat162float).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline vector_uint32_t asc_reduce_sum(vector_uint16_t src, vector_bool mask);
 
@@ -880,6 +1345,14 @@ __simd_callee__ inline vector_uint32_t asc_reduce_sum(vector_uint16_t src, vecto
  * @archs 3510
  * @param [in] src Source vector data register of unsigned 32-bit elements whose selected values are added; read only.
  * @param [in] mask Mask register marking participating elements; unselected lanes contribute 0 to the sum.
+ *
+ * @return Lane 0 holds the binary-tree sum of mask=1 lanes and lanes 1..VL-1 are zeroed; all-zero mask writes 0.
+ *   bfloat16_t is unsupported (upcast via asc_bfloat162float).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline vector_uint32_t asc_reduce_sum(vector_uint32_t src, vector_bool mask);
 
@@ -893,6 +1366,15 @@ __simd_callee__ inline vector_uint32_t asc_reduce_sum(vector_uint32_t src, vecto
  * @param [in] src Source vector data register of half elements whose selected values are summed; read only.
  * @param [in] mask Mask register selecting elements for the sum; unselected elements are treated as 0 in the
  * accumulation.
+ *
+ * @return Returns a vector_half holding the masked tree-summed total in lane 0 (all-zero mask returns +0.0h) and +0.0h
+ *   in lanes 1..127.
+ * @max_ulp 0 ULP per pairwise IEEE 754 half addition.
+ * @math_model Binary-tree pairwise summation across masked half lanes written to lane 0.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN propagates, +Inf + (-Inf) -> NaN; FLOAT saturation mode:
+ *   +/-Inf/overflow -> +/-65504.0, NaN -> 0.0.
  */
 __simd_callee__ inline vector_half asc_reduce_sum(vector_half src, vector_bool mask);
 
@@ -905,6 +1387,13 @@ __simd_callee__ inline vector_half asc_reduce_sum(vector_half src, vector_bool m
  * @archs 3510
  * @param [in] src Source vector data register of float elements whose selected values are summed; read only.
  * @param [in] mask Mask register selecting elements to add; unselected lanes act as 0 and an empty selection yields +0.
+ *
+ * @return Returns a vector_float holding the masked tree-summed total in lane 0 (all-zero mask returns +0.0f) and
+ *   +0.0f in lanes 1..63.
+ * @max_ulp 0 ULP per pairwise IEEE 754 FP32 addition.
+ * @math_model Binary-tree pairwise summation across masked lanes written to lane 0.
+ * @num_mode None (FP32 reduction is unaffected by asc_set_saturation_flag).
+ * @boundary NaN in any active lane propagates NaN; +Inf + (-Inf) yields NaN.
  */
 __simd_callee__ inline vector_float asc_reduce_sum(vector_float src, vector_bool mask);
 
@@ -920,6 +1409,14 @@ __simd_callee__ inline vector_float asc_reduce_sum(vector_float src, vector_bool
  * @param [in] src Source vector data register of half elements summed inside each 32-byte DataBlock; read only.
  * @param [in] mask Mask register selecting the added elements; unselected lanes contribute 0 and all-zero blocks write
  * +0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_reduce_sum_datablock(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -935,6 +1432,12 @@ __simd_callee__ inline void asc_reduce_sum_datablock(vector_half& dst, vector_ha
  * @param [in] src Source vector data register of float elements summed within each 32-byte DataBlock; read only.
  * @param [in] mask Mask register selecting elements to add; unselected lanes act as 0 and fully cleared blocks write
  * +0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_reduce_sum_datablock(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -951,6 +1454,12 @@ __simd_callee__ inline void asc_reduce_sum_datablock(vector_float& dst, vector_f
  * only.
  * @param [in] mask Mask register selecting participating elements; unselected lanes act as 0 and cleared blocks yield
  * 0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline void asc_reduce_sum_datablock(vector_uint32_t& dst, vector_uint16_t src, vector_bool mask);
 
@@ -967,6 +1476,14 @@ __simd_callee__ inline void asc_reduce_sum_datablock(vector_uint32_t& dst, vecto
  * only.
  * @param [in] mask Mask register selecting the summed elements; unselected lanes contribute 0 and all-zero blocks
  * produce 0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline void asc_reduce_sum_datablock(vector_int32_t& dst, vector_int16_t src, vector_bool mask);
 
@@ -983,6 +1500,12 @@ __simd_callee__ inline void asc_reduce_sum_datablock(vector_int32_t& dst, vector
  * only.
  * @param [in] mask Mask register selecting participating elements; lanes with bit 0 contribute 0 and all-zero blocks
  * produce 0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline void asc_reduce_sum_datablock(vector_uint32_t& dst, vector_uint32_t src, vector_bool mask);
 
@@ -999,6 +1522,14 @@ __simd_callee__ inline void asc_reduce_sum_datablock(vector_uint32_t& dst, vecto
  * only.
  * @param [in] mask Mask register controlling which elements are added; unselected lanes contribute 0 and cleared blocks
  * give 0.
+ *
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline void asc_reduce_sum_datablock(vector_int32_t& dst, vector_int32_t src, vector_bool mask);
 
@@ -1011,6 +1542,16 @@ __simd_callee__ inline void asc_reduce_sum_datablock(vector_int32_t& dst, vector
  * @archs 3510
  * @param [in] src Source vector data register of half elements summed within each 32-byte DataBlock; read only.
  * @param [in] mask Mask register selecting the summed elements; unselected lanes act as 0 and all-zero blocks write +0.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_reduce_sum_datablock(vector_half src, vector_bool mask);
 
@@ -1024,6 +1565,14 @@ __simd_callee__ inline vector_half asc_reduce_sum_datablock(vector_half src, vec
  * @param [in] src Source vector data register of float elements summed within each 32-byte DataBlock; read only.
  * @param [in] mask Mask register selecting elements to add; unselected lanes act as 0 and fully cleared blocks write
  * +0.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_reduce_sum_datablock(vector_float src, vector_bool mask);
 
@@ -1038,6 +1587,14 @@ __simd_callee__ inline vector_float asc_reduce_sum_datablock(vector_float src, v
  * only.
  * @param [in] mask Mask register selecting the added elements; unselected lanes contribute 0 and fully cleared blocks
  * produce 0.
+ *
+ * @return Returns the resulting uint32_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline vector_uint32_t asc_reduce_sum_datablock(vector_uint16_t src, vector_bool mask);
 
@@ -1052,6 +1609,16 @@ __simd_callee__ inline vector_uint32_t asc_reduce_sum_datablock(vector_uint16_t 
  * only.
  * @param [in] mask Mask register controlling which elements are added; unselected elements contribute 0 and an all-zero
  * block yields 0.
+ *
+ * @return Returns the resulting int32_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline vector_int32_t asc_reduce_sum_datablock(vector_int16_t src, vector_bool mask);
 
@@ -1065,6 +1632,14 @@ __simd_callee__ inline vector_int32_t asc_reduce_sum_datablock(vector_int16_t sr
  * @param [in] src Source vector data register of unsigned 32-bit elements summed within each 32-byte DataBlock; read
  * only.
  * @param [in] mask Mask register selecting the added elements; lanes with bit 0 contribute 0 and cleared blocks give 0.
+ *
+ * @return Returns the resulting uint32_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline vector_uint32_t asc_reduce_sum_datablock(vector_uint32_t src, vector_bool mask);
 
@@ -1079,6 +1654,16 @@ __simd_callee__ inline vector_uint32_t asc_reduce_sum_datablock(vector_uint32_t 
  * only.
  * @param [in] mask Mask register marking participating elements; unselected lanes contribute 0 and empty blocks yield
  * 0.
+ *
+ * @return Returns the resulting int32_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP per pairwise addition step.
+ * @math_model Binary-tree pairwise summation across active lanes (per-vector or per-32B DataBlock; masked-off lanes
+ *   contribute 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline vector_int32_t asc_reduce_sum_datablock(vector_int32_t src, vector_bool mask);
 

@@ -40,6 +40,13 @@ namespace __asc_aicore {
  * and updated atomically.
  * @param [in] val Value added to the addressed element. Typed 32-bit signed integer (int32_t), matching the addressed
  * element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int32_t asc_atomic_add(__gm__ int32_t* address, int32_t val);
 /**
@@ -53,6 +60,13 @@ __aicore__ inline int32_t asc_atomic_add(__gm__ int32_t* address, int32_t val);
  * read and updated atomically.
  * @param [in] val Value added to the addressed element. Typed 32-bit unsigned integer (uint32_t), matching the
  * addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_add(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -65,6 +79,13 @@ __aicore__ inline uint32_t asc_atomic_add(__gm__ uint32_t* address, uint32_t val
  * @param [in,out] address Address of the single float (fp32) element in Global Memory that is read and updated
  * atomically.
  * @param [in] val Value added to the addressed element. Typed float (fp32), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline float asc_atomic_add(__gm__ float* address, float val);
 /**
@@ -78,6 +99,13 @@ __aicore__ inline float asc_atomic_add(__gm__ float* address, float val);
  * and updated atomically.
  * @param [in] val Value added to the addressed element. Typed 64-bit signed integer (int64_t), matching the addressed
  * element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int64_t asc_atomic_add(__gm__ int64_t* address, int64_t val);
 /**
@@ -91,6 +119,13 @@ __aicore__ inline int64_t asc_atomic_add(__gm__ int64_t* address, int64_t val);
  * read and updated atomically.
  * @param [in] val Value added to the addressed element. Typed 64-bit unsigned integer (uint64_t), matching the
  * addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_add(__gm__ uint64_t* address, uint64_t val);
 /**
@@ -104,6 +139,13 @@ __aicore__ inline uint64_t asc_atomic_add(__gm__ uint64_t* address, uint64_t val
  * and updated atomically.
  * @param [in] val Value subtracted from the addressed element. Typed 32-bit signed integer (int32_t), matching the
  * addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int32_t asc_atomic_sub(__gm__ int32_t* address, int32_t val);
 /**
@@ -117,6 +159,13 @@ __aicore__ inline int32_t asc_atomic_sub(__gm__ int32_t* address, int32_t val);
  * read and updated atomically.
  * @param [in] val Value subtracted from the addressed element. Typed 32-bit unsigned integer (uint32_t), matching the
  * addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_sub(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -129,6 +178,13 @@ __aicore__ inline uint32_t asc_atomic_sub(__gm__ uint32_t* address, uint32_t val
  * @param [in,out] address Address of the single float (fp32) element in Global Memory that is read and updated
  * atomically.
  * @param [in] val Value subtracted from the addressed element. Typed float (fp32), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline float asc_atomic_sub(__gm__ float* address, float val);
 /**
@@ -142,6 +198,13 @@ __aicore__ inline float asc_atomic_sub(__gm__ float* address, float val);
  * and updated atomically.
  * @param [in] val Value subtracted from the addressed element. Typed 64-bit signed integer (int64_t), matching the
  * addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int64_t asc_atomic_sub(__gm__ int64_t* address, int64_t val);
 /**
@@ -155,6 +218,13 @@ __aicore__ inline int64_t asc_atomic_sub(__gm__ int64_t* address, int64_t val);
  * read and updated atomically.
  * @param [in] val Value subtracted from the addressed element. Typed 64-bit unsigned integer (uint64_t), matching the
  * addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_sub(__gm__ uint64_t* address, uint64_t val);
 /**
@@ -168,6 +238,13 @@ __aicore__ inline uint64_t asc_atomic_sub(__gm__ uint64_t* address, uint64_t val
  * and updated atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed 32-bit signed integer
  * (int32_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int32_t asc_atomic_exch(__gm__ int32_t* address, int32_t val);
 /**
@@ -181,6 +258,13 @@ __aicore__ inline int32_t asc_atomic_exch(__gm__ int32_t* address, int32_t val);
  * read and updated atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed 32-bit unsigned integer
  * (uint32_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_exch(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -194,6 +278,13 @@ __aicore__ inline uint32_t asc_atomic_exch(__gm__ uint32_t* address, uint32_t va
  * atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed float (fp32), matching the
  * addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline float asc_atomic_exch(__gm__ float* address, float val);
 /**
@@ -207,6 +298,13 @@ __aicore__ inline float asc_atomic_exch(__gm__ float* address, float val);
  * and updated atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed 64-bit signed integer
  * (int64_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int64_t asc_atomic_exch(__gm__ int64_t* address, int64_t val);
 /**
@@ -220,6 +318,13 @@ __aicore__ inline int64_t asc_atomic_exch(__gm__ int64_t* address, int64_t val);
  * read and updated atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed 64-bit unsigned integer
  * (uint64_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_exch(__gm__ uint64_t* address, uint64_t val);
 /**
@@ -233,6 +338,13 @@ __aicore__ inline uint64_t asc_atomic_exch(__gm__ uint64_t* address, uint64_t va
  * and updated atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed 32-bit signed
  * integer (int32_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int32_t asc_atomic_max(__gm__ int32_t* address, int32_t val);
 /**
@@ -246,6 +358,13 @@ __aicore__ inline int32_t asc_atomic_max(__gm__ int32_t* address, int32_t val);
  * read and updated atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed 32-bit
  * unsigned integer (uint32_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_max(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -259,6 +378,13 @@ __aicore__ inline uint32_t asc_atomic_max(__gm__ uint32_t* address, uint32_t val
  * atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed float (fp32),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline float asc_atomic_max(__gm__ float* address, float val);
 /**
@@ -272,6 +398,13 @@ __aicore__ inline float asc_atomic_max(__gm__ float* address, float val);
  * and updated atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed 64-bit signed
  * integer (int64_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int64_t asc_atomic_max(__gm__ int64_t* address, int64_t val);
 /**
@@ -285,6 +418,13 @@ __aicore__ inline int64_t asc_atomic_max(__gm__ int64_t* address, int64_t val);
  * read and updated atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed 64-bit
  * unsigned integer (uint64_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_max(__gm__ uint64_t* address, uint64_t val);
 /**
@@ -298,6 +438,13 @@ __aicore__ inline uint64_t asc_atomic_max(__gm__ uint64_t* address, uint64_t val
  * and updated atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed 32-bit
  * signed integer (int32_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int32_t asc_atomic_min(__gm__ int32_t* address, int32_t val);
 /**
@@ -311,6 +458,13 @@ __aicore__ inline int32_t asc_atomic_min(__gm__ int32_t* address, int32_t val);
  * read and updated atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed 32-bit
  * unsigned integer (uint32_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_min(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -324,6 +478,13 @@ __aicore__ inline uint32_t asc_atomic_min(__gm__ uint32_t* address, uint32_t val
  * atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed float
  * (fp32), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline float asc_atomic_min(__gm__ float* address, float val);
 /**
@@ -337,6 +498,13 @@ __aicore__ inline float asc_atomic_min(__gm__ float* address, float val);
  * and updated atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed 64-bit
  * signed integer (int64_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int64_t asc_atomic_min(__gm__ int64_t* address, int64_t val);
 /**
@@ -350,6 +518,13 @@ __aicore__ inline int64_t asc_atomic_min(__gm__ int64_t* address, int64_t val);
  * read and updated atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed 64-bit
  * unsigned integer (uint64_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_min(__gm__ uint64_t* address, uint64_t val);
 /**
@@ -365,6 +540,13 @@ __aicore__ inline uint64_t asc_atomic_min(__gm__ uint64_t* address, uint64_t val
  * integer (int32_t) like the addressed element.
  * @param [in] val Value written into the addressed element when the comparison succeeds. Typed 32-bit signed integer
  * (int32_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int32_t asc_atomic_cas(__gm__ int32_t* address, int32_t compare, int32_t val);
 /**
@@ -380,6 +562,13 @@ __aicore__ inline int32_t asc_atomic_cas(__gm__ int32_t* address, int32_t compar
  * integer (uint32_t) like the addressed element.
  * @param [in] val Value written into the addressed element when the comparison succeeds. Typed 32-bit unsigned integer
  * (uint32_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_cas(__gm__ uint32_t* address, uint32_t compare, uint32_t val);
 /**
@@ -395,6 +584,13 @@ __aicore__ inline uint32_t asc_atomic_cas(__gm__ uint32_t* address, uint32_t com
  * the addressed element.
  * @param [in] val Value written into the addressed element when the comparison succeeds. Typed float (fp32), matching
  * the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline float asc_atomic_cas(__gm__ float* address, float compare, float val);
 /**
@@ -410,6 +606,13 @@ __aicore__ inline float asc_atomic_cas(__gm__ float* address, float compare, flo
  * integer (int64_t) like the addressed element.
  * @param [in] val Value written into the addressed element when the comparison succeeds. Typed 64-bit signed integer
  * (int64_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int64_t asc_atomic_cas(__gm__ int64_t* address, int64_t compare, int64_t val);
 /**
@@ -425,6 +628,13 @@ __aicore__ inline int64_t asc_atomic_cas(__gm__ int64_t* address, int64_t compar
  * integer (uint64_t) like the addressed element.
  * @param [in] val Value written into the addressed element when the comparison succeeds. Typed 64-bit unsigned integer
  * (uint64_t), matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_cas(__gm__ uint64_t* address, uint64_t compare, uint64_t val);
 /**
@@ -438,6 +648,13 @@ __aicore__ inline uint64_t asc_atomic_cas(__gm__ uint64_t* address, uint64_t com
  * and updated atomically.
  * @param [in] val Bitwise AND operand combined with the addressed element. Typed 32-bit signed integer (int32_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int32_t asc_atomic_and(__gm__ int32_t* address, int32_t val);
 /**
@@ -451,6 +668,13 @@ __aicore__ inline int32_t asc_atomic_and(__gm__ int32_t* address, int32_t val);
  * read and updated atomically.
  * @param [in] val Bitwise AND operand combined with the addressed element. Typed 32-bit unsigned integer (uint32_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_and(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -464,6 +688,13 @@ __aicore__ inline uint32_t asc_atomic_and(__gm__ uint32_t* address, uint32_t val
  * and updated atomically.
  * @param [in] val Bitwise AND operand combined with the addressed element. Typed 64-bit signed integer (int64_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int64_t asc_atomic_and(__gm__ int64_t* address, int64_t val);
 /**
@@ -477,6 +708,13 @@ __aicore__ inline int64_t asc_atomic_and(__gm__ int64_t* address, int64_t val);
  * read and updated atomically.
  * @param [in] val Bitwise AND operand combined with the addressed element. Typed 64-bit unsigned integer (uint64_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_and(__gm__ uint64_t* address, uint64_t val);
 /**
@@ -490,6 +728,13 @@ __aicore__ inline uint64_t asc_atomic_and(__gm__ uint64_t* address, uint64_t val
  * and updated atomically.
  * @param [in] val Bitwise OR operand combined with the addressed element. Typed 32-bit signed integer (int32_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int32_t asc_atomic_or(__gm__ int32_t* address, int32_t val);
 /**
@@ -503,6 +748,13 @@ __aicore__ inline int32_t asc_atomic_or(__gm__ int32_t* address, int32_t val);
  * read and updated atomically.
  * @param [in] val Bitwise OR operand combined with the addressed element. Typed 32-bit unsigned integer (uint32_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_or(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -516,6 +768,13 @@ __aicore__ inline uint32_t asc_atomic_or(__gm__ uint32_t* address, uint32_t val)
  * and updated atomically.
  * @param [in] val Bitwise OR operand combined with the addressed element. Typed 64-bit signed integer (int64_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int64_t asc_atomic_or(__gm__ int64_t* address, int64_t val);
 /**
@@ -529,6 +788,13 @@ __aicore__ inline int64_t asc_atomic_or(__gm__ int64_t* address, int64_t val);
  * read and updated atomically.
  * @param [in] val Bitwise OR operand combined with the addressed element. Typed 64-bit unsigned integer (uint64_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_or(__gm__ uint64_t* address, uint64_t val);
 /**
@@ -542,6 +808,13 @@ __aicore__ inline uint64_t asc_atomic_or(__gm__ uint64_t* address, uint64_t val)
  * and updated atomically.
  * @param [in] val Bitwise XOR operand combined with the addressed element. Typed 32-bit signed integer (int32_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int32_t asc_atomic_xor(__gm__ int32_t* address, int32_t val);
 /**
@@ -555,6 +828,13 @@ __aicore__ inline int32_t asc_atomic_xor(__gm__ int32_t* address, int32_t val);
  * read and updated atomically.
  * @param [in] val Bitwise XOR operand combined with the addressed element. Typed 32-bit unsigned integer (uint32_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_xor(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -568,6 +848,13 @@ __aicore__ inline uint32_t asc_atomic_xor(__gm__ uint32_t* address, uint32_t val
  * and updated atomically.
  * @param [in] val Bitwise XOR operand combined with the addressed element. Typed 64-bit signed integer (int64_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline int64_t asc_atomic_xor(__gm__ int64_t* address, int64_t val);
 /**
@@ -581,6 +868,13 @@ __aicore__ inline int64_t asc_atomic_xor(__gm__ int64_t* address, int64_t val);
  * read and updated atomically.
  * @param [in] val Bitwise XOR operand combined with the addressed element. Typed 64-bit unsigned integer (uint64_t),
  * matching the addressed element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_xor(__gm__ uint64_t* address, uint64_t val);
 /**
@@ -594,6 +888,13 @@ __aicore__ inline uint64_t asc_atomic_xor(__gm__ uint64_t* address, uint64_t val
  * atomically.
  * @param [in] val uint32_t scalar used by the update rule; the value written back depends on the comparison with the
  * old element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_inc(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -607,6 +908,13 @@ __aicore__ inline uint32_t asc_atomic_inc(__gm__ uint32_t* address, uint32_t val
  * atomically.
  * @param [in] val uint64_t scalar used by the update rule; the value written back depends on the comparison with the
  * old element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_inc(__gm__ uint64_t* address, uint64_t val);
 /**
@@ -620,6 +928,13 @@ __aicore__ inline uint64_t asc_atomic_inc(__gm__ uint64_t* address, uint64_t val
  * atomically.
  * @param [in] val uint32_t scalar used by the update rule; the value written back depends on the comparison with the
  * old element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint32_t asc_atomic_dec(__gm__ uint32_t* address, uint32_t val);
 /**
@@ -633,6 +948,13 @@ __aicore__ inline uint32_t asc_atomic_dec(__gm__ uint32_t* address, uint32_t val
  * atomically.
  * @param [in] val uint64_t scalar used by the update rule; the value written back depends on the comparison with the
  * old element.
+ *
+ * @return Returns the previous value stored at address before the atomic read-modify-write (integer arithmetic wraps
+ *   modulo 2^W).
+ * @pipeline PIPE_S
+ * @alignment address (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier when mixing scalar atomics with cached reads or MTE2/MTE3 DMA on
+ *   the same GM address; unaffected by asc_set_atomic_*.
  */
 __aicore__ inline uint64_t asc_atomic_dec(__gm__ uint64_t* address, uint64_t val);
 } // namespace __asc_aicore
@@ -742,6 +1064,10 @@ __aicore__ inline void asc_set_store_atomic_config_v1(
  * @param [out] config Reference receiving the current atomic type/op configuration; its config field packs a 3-bit
  * atomic_type and a 2-bit atomic_op. On 9201-architecture products it is not written, so it keeps the value it had
  * before the call (0 for a default-initialized object).
+ *
+ * @pipeline PIPE_S
+ * @alignment None (reads scalar atomic configuration register; no memory pointer operands).
+ * @paired_api None
  */
 __aicore__ inline void asc_get_store_atomic_config(asc_store_atomic_config& config);
 

@@ -40,6 +40,8 @@
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge(vector_bool& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -56,6 +58,10 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_int8_t src0, vector_
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -74,6 +80,8 @@ __simd_callee__ inline vector_bool asc_ge(vector_int8_t src0, vector_int8_t src1
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge(vector_bool& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -90,6 +98,10 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_int16_t src0, vector
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -108,6 +120,8 @@ __simd_callee__ inline vector_bool asc_ge(vector_int16_t src0, vector_int16_t sr
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge(vector_bool& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -124,6 +138,10 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_int32_t src0, vector
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -142,6 +160,8 @@ __simd_callee__ inline vector_bool asc_ge(vector_int32_t src0, vector_int32_t sr
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge(vector_bool& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -158,6 +178,10 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_uint8_t src0, vector
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -176,6 +200,8 @@ __simd_callee__ inline vector_bool asc_ge(vector_uint8_t src0, vector_uint8_t sr
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge(vector_bool& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -192,6 +218,10 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_uint16_t src0, vecto
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -210,6 +240,8 @@ __simd_callee__ inline vector_bool asc_ge(vector_uint16_t src0, vector_uint16_t 
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge(vector_bool& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -226,6 +258,10 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_uint32_t src0, vecto
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -244,6 +280,9 @@ __simd_callee__ inline vector_bool asc_ge(vector_uint32_t src0, vector_uint32_t 
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_ge(vector_bool& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -260,6 +299,11 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_half src0, vector_ha
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -279,6 +323,9 @@ __simd_callee__ inline vector_bool asc_ge(vector_half src0, vector_half src1, ve
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_ge(vector_bool& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 
@@ -295,6 +342,11 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_bfloat16_t src0, vec
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -314,6 +366,9 @@ __simd_callee__ inline vector_bool asc_ge(vector_bfloat16_t src0, vector_bfloat1
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_ge(vector_bool& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -330,6 +385,11 @@ __simd_callee__ inline void asc_ge(vector_bool& dst, vector_float src0, vector_f
  * greater-than-or-equal.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ge(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -346,6 +406,8 @@ __simd_callee__ inline vector_bool asc_ge(vector_float src0, vector_float src1, 
  * @param [in] value Scalar int8_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -362,6 +424,8 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_int8_t src, i
  * @param [in] value Scalar int16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -378,6 +442,8 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_int16_t src, 
  * @param [in] value Scalar int32_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -394,6 +460,8 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_int32_t src, 
  * @param [in] value Scalar uint8_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -410,6 +478,8 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_uint8_t src, 
  * @param [in] value Scalar uint16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -426,6 +496,8 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_uint16_t src,
  * @param [in] value Scalar uint32_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -442,6 +514,9 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_uint32_t src,
  * @param [in] value Scalar half value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_half src, half value, vector_bool mask);
 
@@ -459,6 +534,9 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_half src, hal
  * @param [in] value Scalar bfloat16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -476,6 +554,9 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_bfloat16_t sr
  * @param [in] value Scalar float value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_float src, float value, vector_bool mask);
 
@@ -490,6 +571,10 @@ __simd_callee__ inline void asc_ge_scalar(vector_bool& dst, vector_float src, fl
  * @param [in] value Scalar int8_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -504,6 +589,10 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_int8_t src, int8_t value
  * @param [in] value Scalar int16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -518,6 +607,10 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_int16_t src, int16_t val
  * @param [in] value Scalar int32_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -532,6 +625,10 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_int32_t src, int32_t val
  * @param [in] value Scalar uint8_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -546,6 +643,10 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_uint8_t src, uint8_t val
  * @param [in] value Scalar uint16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -560,6 +661,10 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_uint16_t src, uint16_t v
  * @param [in] value Scalar uint32_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -574,6 +679,11 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_uint32_t src, uint32_t v
  * @param [in] value Scalar half value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_half src, half value, vector_bool mask);
 
@@ -589,6 +699,11 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_half src, half value, ve
  * @param [in] value Scalar bfloat16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -604,6 +719,11 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_bfloat16_t src, bfloat16
  * @param [in] value Scalar float value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ge_scalar(vector_float src, float value, vector_bool mask);
 
@@ -623,6 +743,8 @@ __simd_callee__ inline vector_bool asc_ge_scalar(vector_float src, float value, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le(vector_bool& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -640,6 +762,10 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_uint8_t src0, vector
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -659,6 +785,8 @@ __simd_callee__ inline vector_bool asc_le(vector_uint8_t src0, vector_uint8_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le(vector_bool& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -676,6 +804,10 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_int8_t src0, vector_
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -695,6 +827,8 @@ __simd_callee__ inline vector_bool asc_le(vector_int8_t src0, vector_int8_t src1
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le(vector_bool& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -712,6 +846,10 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_uint16_t src0, vecto
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -731,6 +869,8 @@ __simd_callee__ inline vector_bool asc_le(vector_uint16_t src0, vector_uint16_t 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le(vector_bool& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -748,6 +888,10 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_int16_t src0, vector
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -767,6 +911,8 @@ __simd_callee__ inline vector_bool asc_le(vector_int16_t src0, vector_int16_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le(vector_bool& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -784,6 +930,10 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_uint32_t src0, vecto
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -803,6 +953,8 @@ __simd_callee__ inline vector_bool asc_le(vector_uint32_t src0, vector_uint32_t 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le(vector_bool& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -820,6 +972,10 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_int32_t src0, vector
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -839,6 +995,9 @@ __simd_callee__ inline vector_bool asc_le(vector_int32_t src0, vector_int32_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_le(vector_bool& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -856,6 +1015,11 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_half src0, vector_ha
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_le(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -875,6 +1039,9 @@ __simd_callee__ inline vector_bool asc_le(vector_half src0, vector_half src1, ve
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_le(vector_bool& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -892,6 +1059,11 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_float src0, vector_f
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_le(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -912,6 +1084,9 @@ __simd_callee__ inline vector_bool asc_le(vector_float src0, vector_float src1, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_le(vector_bool& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 
@@ -929,6 +1104,11 @@ __simd_callee__ inline void asc_le(vector_bool& dst, vector_bfloat16_t src0, vec
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_le(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -949,6 +1129,8 @@ __simd_callee__ inline vector_bool asc_le(vector_bfloat16_t src0, vector_bfloat1
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -966,6 +1148,10 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_uint8_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -985,6 +1171,8 @@ __simd_callee__ inline vector_bool asc_le_scalar(vector_uint8_t src, uint8_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -1002,6 +1190,10 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_int8_t src, i
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -1021,6 +1213,8 @@ __simd_callee__ inline vector_bool asc_le_scalar(vector_int8_t src, int8_t value
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -1038,6 +1232,10 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_uint16_t src,
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -1057,6 +1255,8 @@ __simd_callee__ inline vector_bool asc_le_scalar(vector_uint16_t src, uint16_t v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -1074,6 +1274,10 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_int16_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -1093,6 +1297,8 @@ __simd_callee__ inline vector_bool asc_le_scalar(vector_int16_t src, int16_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -1110,6 +1316,10 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_uint32_t src,
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -1129,6 +1339,8 @@ __simd_callee__ inline vector_bool asc_le_scalar(vector_uint32_t src, uint32_t v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -1146,6 +1358,10 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_int32_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -1165,6 +1381,9 @@ __simd_callee__ inline vector_bool asc_le_scalar(vector_int32_t src, int32_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_half src, half value, vector_bool mask);
 
@@ -1182,6 +1401,11 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_half src, hal
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_half src, half value, vector_bool mask);
 
@@ -1201,6 +1425,9 @@ __simd_callee__ inline vector_bool asc_le_scalar(vector_half src, half value, ve
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_float src, float value, vector_bool mask);
 
@@ -1218,6 +1445,11 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_float src, fl
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_float src, float value, vector_bool mask);
 
@@ -1238,6 +1470,9 @@ __simd_callee__ inline vector_bool asc_le_scalar(vector_float src, float value, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 
@@ -1255,6 +1490,11 @@ __simd_callee__ inline void asc_le_scalar(vector_bool& dst, vector_bfloat16_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_le_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -1272,6 +1512,8 @@ __simd_callee__ inline vector_bool asc_le_scalar(vector_bfloat16_t src, bfloat16
  * @param [in] src1 Second source vector_int8_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq(vector_bool& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -1286,6 +1528,10 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_int8_t src0, vector_
  * @param [in] src1 Second source vector_int8_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -1302,6 +1548,8 @@ __simd_callee__ inline vector_bool asc_eq(vector_int8_t src0, vector_int8_t src1
  * @param [in] src1 Second source vector_uint8_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq(vector_bool& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -1316,6 +1564,10 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_uint8_t src0, vector
  * @param [in] src1 Second source vector_uint8_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -1332,6 +1584,8 @@ __simd_callee__ inline vector_bool asc_eq(vector_uint8_t src0, vector_uint8_t sr
  * @param [in] src1 Second source vector_int16_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq(vector_bool& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1346,6 +1600,10 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_int16_t src0, vector
  * @param [in] src1 Second source vector_int16_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1362,6 +1620,8 @@ __simd_callee__ inline vector_bool asc_eq(vector_int16_t src0, vector_int16_t sr
  * @param [in] src1 Second source vector_uint16_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq(vector_bool& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1376,6 +1636,10 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_uint16_t src0, vecto
  * @param [in] src1 Second source vector_uint16_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1392,6 +1656,9 @@ __simd_callee__ inline vector_bool asc_eq(vector_uint16_t src0, vector_uint16_t 
  * @param [in] src1 Second source vector_half register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_eq(vector_bool& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -1406,6 +1673,11 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_half src0, vector_ha
  * @param [in] src1 Second source vector_half register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -1423,6 +1695,9 @@ __simd_callee__ inline vector_bool asc_eq(vector_half src0, vector_half src1, ve
  * @param [in] src1 Second source vector_bfloat16_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_eq(vector_bool& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 
@@ -1437,6 +1712,11 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_bfloat16_t src0, vec
  * @param [in] src1 Second source vector_bfloat16_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -1454,6 +1734,8 @@ __simd_callee__ inline vector_bool asc_eq(vector_bfloat16_t src0, vector_bfloat1
  * @param [in] src1 Second source vector_int32_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq(vector_bool& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -1468,6 +1750,10 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_int32_t src0, vector
  * @param [in] src1 Second source vector_int32_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -1484,6 +1770,8 @@ __simd_callee__ inline vector_bool asc_eq(vector_int32_t src0, vector_int32_t sr
  * @param [in] src1 Second source vector_uint32_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq(vector_bool& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -1498,6 +1786,10 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_uint32_t src0, vecto
  * @param [in] src1 Second source vector_uint32_t register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -1514,6 +1806,9 @@ __simd_callee__ inline vector_bool asc_eq(vector_uint32_t src0, vector_uint32_t 
  * @param [in] src1 Second source vector_float register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_eq(vector_bool& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -1528,6 +1823,11 @@ __simd_callee__ inline void asc_eq(vector_bool& dst, vector_float src0, vector_f
  * @param [in] src1 Second source vector_float register supplying the right operand of the elementwise equality.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_eq(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -1544,6 +1844,8 @@ __simd_callee__ inline vector_bool asc_eq(vector_float src0, vector_float src1, 
  * @param [in] value Scalar int8_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -1558,6 +1860,10 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_int8_t src, i
  * @param [in] value Scalar int8_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -1574,6 +1880,8 @@ __simd_callee__ inline vector_bool asc_eq_scalar(vector_int8_t src, int8_t value
  * @param [in] value Scalar uint8_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -1588,6 +1896,10 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_uint8_t src, 
  * @param [in] value Scalar uint8_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -1604,6 +1916,8 @@ __simd_callee__ inline vector_bool asc_eq_scalar(vector_uint8_t src, uint8_t val
  * @param [in] value Scalar int16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -1618,6 +1932,10 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_int16_t src, 
  * @param [in] value Scalar int16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -1634,6 +1952,8 @@ __simd_callee__ inline vector_bool asc_eq_scalar(vector_int16_t src, int16_t val
  * @param [in] value Scalar uint16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -1648,6 +1968,10 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_uint16_t src,
  * @param [in] value Scalar uint16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -1664,6 +1988,9 @@ __simd_callee__ inline vector_bool asc_eq_scalar(vector_uint16_t src, uint16_t v
  * @param [in] value Scalar half value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_half src, half value, vector_bool mask);
 
@@ -1678,6 +2005,11 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_half src, hal
  * @param [in] value Scalar half value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_half src, half value, vector_bool mask);
 
@@ -1695,6 +2027,9 @@ __simd_callee__ inline vector_bool asc_eq_scalar(vector_half src, half value, ve
  * @param [in] value Scalar bfloat16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 
@@ -1709,6 +2044,11 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_bfloat16_t sr
  * @param [in] value Scalar bfloat16_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -1726,6 +2066,8 @@ __simd_callee__ inline vector_bool asc_eq_scalar(vector_bfloat16_t src, bfloat16
  * @param [in] value Scalar int32_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -1740,6 +2082,10 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_int32_t src, 
  * @param [in] value Scalar int32_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -1756,6 +2102,8 @@ __simd_callee__ inline vector_bool asc_eq_scalar(vector_int32_t src, int32_t val
  * @param [in] value Scalar uint32_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -1770,6 +2118,10 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_uint32_t src,
  * @param [in] value Scalar uint32_t value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -1786,6 +2138,9 @@ __simd_callee__ inline vector_bool asc_eq_scalar(vector_uint32_t src, uint32_t v
  * @param [in] value Scalar float value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_float src, float value, vector_bool mask);
 
@@ -1800,6 +2155,11 @@ __simd_callee__ inline void asc_eq_scalar(vector_bool& dst, vector_float src, fl
  * @param [in] value Scalar float value that every participating element of src is compared against.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_eq_scalar(vector_float src, float value, vector_bool mask);
 
@@ -1819,6 +2179,8 @@ __simd_callee__ inline vector_bool asc_eq_scalar(vector_float src, float value, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt(vector_bool& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -1836,6 +2198,10 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_uint8_t src0, vector
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -1855,6 +2221,8 @@ __simd_callee__ inline vector_bool asc_lt(vector_uint8_t src0, vector_uint8_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt(vector_bool& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -1872,6 +2240,10 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_int8_t src0, vector_
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -1891,6 +2263,9 @@ __simd_callee__ inline vector_bool asc_lt(vector_int8_t src0, vector_int8_t src1
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_lt(vector_bool& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -1908,6 +2283,11 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_half src0, vector_ha
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -1927,6 +2307,8 @@ __simd_callee__ inline vector_bool asc_lt(vector_half src0, vector_half src1, ve
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt(vector_bool& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1944,6 +2326,10 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_uint16_t src0, vecto
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -1963,6 +2349,8 @@ __simd_callee__ inline vector_bool asc_lt(vector_uint16_t src0, vector_uint16_t 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt(vector_bool& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1980,6 +2368,10 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_int16_t src0, vector
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -1999,6 +2391,9 @@ __simd_callee__ inline vector_bool asc_lt(vector_int16_t src0, vector_int16_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_lt(vector_bool& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -2016,6 +2411,11 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_float src0, vector_f
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -2035,6 +2435,8 @@ __simd_callee__ inline vector_bool asc_lt(vector_float src0, vector_float src1, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt(vector_bool& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -2052,6 +2454,10 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_uint32_t src0, vecto
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -2071,6 +2477,8 @@ __simd_callee__ inline vector_bool asc_lt(vector_uint32_t src0, vector_uint32_t 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt(vector_bool& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -2088,6 +2496,10 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_int32_t src0, vector
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -2108,6 +2520,9 @@ __simd_callee__ inline vector_bool asc_lt(vector_int32_t src0, vector_int32_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_lt(vector_bool& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 
@@ -2125,6 +2540,11 @@ __simd_callee__ inline void asc_lt(vector_bool& dst, vector_bfloat16_t src0, vec
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_lt(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -2145,6 +2565,8 @@ __simd_callee__ inline vector_bool asc_lt(vector_bfloat16_t src0, vector_bfloat1
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -2162,6 +2584,10 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_uint8_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -2181,6 +2607,8 @@ __simd_callee__ inline vector_bool asc_lt_scalar(vector_uint8_t src, uint8_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -2198,6 +2626,10 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_int8_t src, i
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -2218,6 +2650,9 @@ __simd_callee__ inline vector_bool asc_lt_scalar(vector_int8_t src, int8_t value
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 
@@ -2235,6 +2670,11 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_bfloat16_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -2255,6 +2695,8 @@ __simd_callee__ inline vector_bool asc_lt_scalar(vector_bfloat16_t src, bfloat16
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -2272,6 +2714,10 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_uint16_t src,
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -2291,6 +2737,8 @@ __simd_callee__ inline vector_bool asc_lt_scalar(vector_uint16_t src, uint16_t v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -2308,6 +2756,10 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_int16_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -2327,6 +2779,9 @@ __simd_callee__ inline vector_bool asc_lt_scalar(vector_int16_t src, int16_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_half src, half value, vector_bool mask);
 
@@ -2344,6 +2799,11 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_half src, hal
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_half src, half value, vector_bool mask);
 
@@ -2363,6 +2823,8 @@ __simd_callee__ inline vector_bool asc_lt_scalar(vector_half src, half value, ve
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -2380,6 +2842,10 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_uint32_t src,
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -2399,6 +2865,8 @@ __simd_callee__ inline vector_bool asc_lt_scalar(vector_uint32_t src, uint32_t v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -2416,6 +2884,10 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_int32_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -2433,8 +2905,11 @@ __simd_callee__ inline vector_bool asc_lt_scalar(vector_int32_t src, int32_t val
  * @param [in] value Scalar float compared against every element of src; the declaration fixes it to the same element
  * type as src.
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
- * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
- * 4 mask bits per element, of which only the LSB is valid.
+ *   element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand
+ *   maps 4 mask bits per element, of which only the LSB is valid. Must be a b32 vector_bool mask (4 bits per lane, LSB
+ *   valid); do not reuse a b16 mask for FP32 comparisons.
+ *
+ * @boundary NaN compared against any scalar evaluates to false (0).
  */
 __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_float src, float value, vector_bool mask);
 
@@ -2450,8 +2925,13 @@ __simd_callee__ inline void asc_lt_scalar(vector_bool& dst, vector_float src, fl
  * @param [in] value Scalar float compared against every element of src; the declaration fixes it to the same element
  * type as src.
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
- * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
- * 4 mask bits per element, of which only the LSB is valid.
+ *   element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand
+ *   maps 4 mask bits per element, of which only the LSB is valid. Must be a b32 vector_bool mask (4 bits per lane, LSB
+ *   valid); do not reuse a b16 mask for FP32 comparisons.
+ *
+ * @return Returns a b32 vector_bool predicate mask where lane i is 1 iff mask[i]==1 and src[i] < value (0 where
+ *   mask[i]==0).
+ * @boundary NaN compared against any scalar evaluates to false (0).
  */
 __simd_callee__ inline vector_bool asc_lt_scalar(vector_float src, float value, vector_bool mask);
 
@@ -2468,6 +2948,8 @@ __simd_callee__ inline vector_bool asc_lt_scalar(vector_float src, float value, 
  * @param [in] src1 Second source vector_uint8_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt(vector_bool& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -2482,6 +2964,10 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_uint8_t src0, vector
  * @param [in] src1 Second source vector_uint8_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -2498,6 +2984,8 @@ __simd_callee__ inline vector_bool asc_gt(vector_uint8_t src0, vector_uint8_t sr
  * @param [in] src1 Second source vector_int8_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt(vector_bool& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -2512,6 +3000,10 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_int8_t src0, vector_
  * @param [in] src1 Second source vector_int8_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -2528,6 +3020,9 @@ __simd_callee__ inline vector_bool asc_gt(vector_int8_t src0, vector_int8_t src1
  * @param [in] src1 Second source vector_half register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_gt(vector_bool& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -2542,6 +3037,11 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_half src0, vector_ha
  * @param [in] src1 Second source vector_half register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -2558,6 +3058,9 @@ __simd_callee__ inline vector_bool asc_gt(vector_half src0, vector_half src1, ve
  * @param [in] src1 Second source vector_float register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_gt(vector_bool& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -2572,6 +3075,11 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_float src0, vector_f
  * @param [in] src1 Second source vector_float register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -2588,6 +3096,8 @@ __simd_callee__ inline vector_bool asc_gt(vector_float src0, vector_float src1, 
  * @param [in] src1 Second source vector_uint16_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt(vector_bool& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -2602,6 +3112,10 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_uint16_t src0, vecto
  * @param [in] src1 Second source vector_uint16_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -2618,6 +3132,8 @@ __simd_callee__ inline vector_bool asc_gt(vector_uint16_t src0, vector_uint16_t 
  * @param [in] src1 Second source vector_int16_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt(vector_bool& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -2632,6 +3148,10 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_int16_t src0, vector
  * @param [in] src1 Second source vector_int16_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -2648,6 +3168,8 @@ __simd_callee__ inline vector_bool asc_gt(vector_int16_t src0, vector_int16_t sr
  * @param [in] src1 Second source vector_uint32_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt(vector_bool& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -2662,6 +3184,10 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_uint32_t src0, vecto
  * @param [in] src1 Second source vector_uint32_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -2678,6 +3204,8 @@ __simd_callee__ inline vector_bool asc_gt(vector_uint32_t src0, vector_uint32_t 
  * @param [in] src1 Second source vector_int32_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt(vector_bool& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -2692,6 +3220,10 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_int32_t src0, vector
  * @param [in] src1 Second source vector_int32_t register supplying the right operand of the elementwise greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -2710,6 +3242,9 @@ __simd_callee__ inline vector_bool asc_gt(vector_int32_t src0, vector_int32_t sr
  * greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_gt(vector_bool& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 
@@ -2725,6 +3260,11 @@ __simd_callee__ inline void asc_gt(vector_bool& dst, vector_bfloat16_t src0, vec
  * greater-than.
  * @param [in] mask Mask register selecting the elements that are compared: a set bit compares the element and a cleared
  * bit makes the corresponding result bit zero.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_gt(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -2745,6 +3285,8 @@ __simd_callee__ inline vector_bool asc_gt(vector_bfloat16_t src0, vector_bfloat1
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -2764,6 +3306,8 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_uint8_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -2784,6 +3328,9 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_int8_t src, i
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -2804,6 +3351,8 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_bfloat16_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -2823,6 +3372,8 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_uint16_t src,
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -2842,6 +3393,8 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_int16_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -2861,6 +3414,8 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_uint32_t src,
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -2880,6 +3435,9 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_int32_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_half src, half value, vector_bool mask);
 
@@ -2899,6 +3457,9 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_half src, hal
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_float src, float value, vector_bool mask);
 
@@ -2916,6 +3477,10 @@ __simd_callee__ inline void asc_gt_scalar(vector_bool& dst, vector_float src, fl
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -2933,6 +3498,10 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_uint8_t src, uint8_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -2951,6 +3520,11 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_int8_t src, int8_t value
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -2969,6 +3543,10 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_bfloat16_t src, bfloat16
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -2986,6 +3564,10 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_uint16_t src, uint16_t v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -3003,6 +3585,10 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_int16_t src, int16_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -3020,6 +3606,10 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_uint32_t src, uint32_t v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -3037,6 +3627,11 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_int32_t src, int32_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_half src, half value, vector_bool mask);
 
@@ -3054,6 +3649,11 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_half src, half value, ve
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 ordered comparison: any comparison involving NaN evaluates to false (0), -0.0 == +0.0, +/-Inf
+ *   ordered normally.
  */
 __simd_callee__ inline vector_bool asc_gt_scalar(vector_float src, float value, vector_bool mask);
 
@@ -3073,6 +3673,8 @@ __simd_callee__ inline vector_bool asc_gt_scalar(vector_float src, float value, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne(vector_bool& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -3090,6 +3692,10 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_uint8_t src0, vector
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -3109,6 +3715,8 @@ __simd_callee__ inline vector_bool asc_ne(vector_uint8_t src0, vector_uint8_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne(vector_bool& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -3126,6 +3734,10 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_int8_t src0, vector_
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -3145,6 +3757,8 @@ __simd_callee__ inline vector_bool asc_ne(vector_int8_t src0, vector_int8_t src1
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne(vector_bool& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -3162,6 +3776,10 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_uint16_t src0, vecto
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -3181,6 +3799,8 @@ __simd_callee__ inline vector_bool asc_ne(vector_uint16_t src0, vector_uint16_t 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne(vector_bool& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -3198,6 +3818,10 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_int16_t src0, vector
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -3217,6 +3841,8 @@ __simd_callee__ inline vector_bool asc_ne(vector_int16_t src0, vector_int16_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne(vector_bool& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -3234,6 +3860,10 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_uint32_t src0, vecto
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -3253,6 +3883,8 @@ __simd_callee__ inline vector_bool asc_ne(vector_uint32_t src0, vector_uint32_t 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne(vector_bool& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -3270,6 +3902,10 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_int32_t src0, vector
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -3289,6 +3925,9 @@ __simd_callee__ inline vector_bool asc_ne(vector_int32_t src0, vector_int32_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline void asc_ne(vector_bool& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -3306,6 +3945,11 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_half src0, vector_ha
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -3326,6 +3970,9 @@ __simd_callee__ inline vector_bool asc_ne(vector_half src0, vector_half src1, ve
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline void asc_ne(vector_bool& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 
@@ -3343,6 +3990,11 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_bfloat16_t src0, vec
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -3363,6 +4015,9 @@ __simd_callee__ inline vector_bool asc_ne(vector_bfloat16_t src0, vector_bfloat1
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline void asc_ne(vector_bool& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -3380,6 +4035,11 @@ __simd_callee__ inline void asc_ne(vector_bool& dst, vector_float src0, vector_f
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ne(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -3399,6 +4059,8 @@ __simd_callee__ inline vector_bool asc_ne(vector_float src0, vector_float src1, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -3418,6 +4080,8 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_uint8_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -3437,6 +4101,8 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_int8_t src, i
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -3456,6 +4122,8 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_uint16_t src,
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -3475,6 +4143,8 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_int16_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -3494,6 +4164,8 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_uint32_t src,
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -3513,6 +4185,9 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_int32_t src, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_half src, half value, vector_bool mask);
 
@@ -3532,6 +4207,9 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_half src, hal
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_float src, float value, vector_bool mask);
 
@@ -3552,6 +4230,9 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_float src, fl
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif
@@ -3570,6 +4251,10 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst, vector_bfloat16_t sr
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
 
@@ -3587,6 +4272,10 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_uint8_t src, uint8_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int8_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_int8_t src, int8_t value, vector_bool mask);
 
@@ -3604,6 +4293,10 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_int8_t src, int8_t value
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
 
@@ -3621,6 +4314,10 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_uint16_t src, uint16_t v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int16_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_int16_t src, int16_t value, vector_bool mask);
 
@@ -3638,6 +4335,10 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_int16_t src, int16_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact uint32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
 
@@ -3655,6 +4356,10 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_uint32_t src, uint32_t v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary Exact int32_t integer comparison across full type range [MIN, MAX]; no NaN/Inf special values.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_int32_t src, int32_t value, vector_bool mask);
 
@@ -3672,6 +4377,11 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_int32_t src, int32_t val
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_half src, half value, vector_bool mask);
 
@@ -3689,6 +4399,11 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_half src, half value, ve
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_float src, float value, vector_bool mask);
 
@@ -3707,6 +4422,11 @@ __simd_callee__ inline vector_bool asc_ne_scalar(vector_float src, float value, 
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns a vector_bool mask with bit=1 where the comparison holds on active mask=1 lanes and bit=0 on
+ *   masked-off lanes.
+ * @boundary IEEE 754 unordered != comparison: any comparison involving NaN evaluates to true (1), -0.0 == +0.0
+ *   evaluates to false (0), +/-Inf ordered normally.
  */
 __simd_callee__ inline vector_bool asc_ne_scalar(vector_bfloat16_t src, bfloat16_t value, vector_bool mask);
 #endif

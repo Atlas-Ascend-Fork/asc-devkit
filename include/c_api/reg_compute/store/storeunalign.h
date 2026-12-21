@@ -40,6 +40,12 @@
  * dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ int8_t* dst, vector_store_unalign& src0, vector_int8_t src1, uint32_t count);
@@ -59,6 +65,12 @@ __simd_callee__ inline void asc_storeunalign(
  * dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ uint8_t* dst, vector_store_unalign& src0, vector_uint8_t src1, uint32_t count);
@@ -78,6 +90,12 @@ __simd_callee__ inline void asc_storeunalign(
  * dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ int16_t* dst, vector_store_unalign& src0, vector_int16_t src1, uint32_t count);
@@ -97,6 +115,12 @@ __simd_callee__ inline void asc_storeunalign(
  * match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ uint16_t* dst, vector_store_unalign& src0, vector_uint16_t src1, uint32_t count);
@@ -116,6 +140,12 @@ __simd_callee__ inline void asc_storeunalign(
  * dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ int32_t* dst, vector_store_unalign& src0, vector_int32_t src1, uint32_t count);
@@ -135,6 +165,12 @@ __simd_callee__ inline void asc_storeunalign(
  * dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ int64_t* dst, vector_store_unalign& src0, vector_int64_t src1, uint32_t count);
@@ -154,6 +190,12 @@ __simd_callee__ inline void asc_storeunalign(
  * match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ uint32_t* dst, vector_store_unalign& src0, vector_uint32_t src1, uint32_t count);
@@ -172,6 +214,12 @@ __simd_callee__ inline void asc_storeunalign(
  * @param [in] src1 Source vector register (vector_half) holding the half elements to store; its dtype must match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ half* dst, vector_store_unalign& src0, vector_half src1, uint32_t count);
@@ -190,6 +238,12 @@ __simd_callee__ inline void asc_storeunalign(
  * @param [in] src1 Source vector register (vector_float) holding the float elements to store; its dtype must match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ float* dst, vector_store_unalign& src0, vector_float src1, uint32_t count);
@@ -210,6 +264,12 @@ __simd_callee__ inline void asc_storeunalign(
  * match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ bfloat16_t* dst, vector_store_unalign& src0, vector_bfloat16_t src1, uint32_t count);
@@ -229,6 +289,12 @@ __simd_callee__ inline void asc_storeunalign(
  * must match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ fp8_e4m3fn_t* dst, vector_store_unalign& src0, vector_fp8_e4m3fn_t src1, uint32_t count);
@@ -248,6 +314,12 @@ __simd_callee__ inline void asc_storeunalign(
  * match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ hifloat8_t* dst, vector_store_unalign& src0, vector_hifloat8_t src1, uint32_t count);
@@ -267,6 +339,12 @@ __simd_callee__ inline void asc_storeunalign(
  * match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ fp8_e5m2_t* dst, vector_store_unalign& src0, vector_fp8_e5m2_t src1, uint32_t count);
@@ -286,6 +364,12 @@ __simd_callee__ inline void asc_storeunalign(
  * match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ fp8_e8m0_t* dst, vector_store_unalign& src0, vector_fp8_e8m0_t src1, uint32_t count);
@@ -305,6 +389,12 @@ __simd_callee__ inline void asc_storeunalign(
  * must match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ fp4x2_e2m1_t* dst, vector_store_unalign& src0, vector_fp4x2_e2m1_t src1, uint32_t count);
@@ -324,6 +414,12 @@ __simd_callee__ inline void asc_storeunalign(
  * must match dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ fp4x2_e1m2_t* dst, vector_store_unalign& src0, vector_fp4x2_e1m2_t src1, uint32_t count);
@@ -343,6 +439,12 @@ __simd_callee__ inline void asc_storeunalign(
  * dst.
  * @param [in] count Number of elements to store, of type uint32_t; the maximum is the number of elements a single
  * vector register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must call asc_storeunalign_post / asc_storeunalign_post_postupdate after the final contiguous chunk to
+ *   flush remaining tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign(
     __ubuf__ int4b_t* dst, vector_store_unalign& src0, vector_int4x2_t src1, uint32_t count);
@@ -363,6 +465,12 @@ __simd_callee__ inline void asc_storeunalign(
  * data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int8_t*& dst, vector_store_unalign& src0, vector_int8_t src1, uint32_t count);
@@ -382,6 +490,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ uint8_t*& dst, vector_store_unalign& src0, vector_uint8_t src1, uint32_t count);
@@ -401,6 +515,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int16_t*& dst, vector_store_unalign& src0, vector_int16_t src1, uint32_t count);
@@ -420,6 +540,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ uint16_t*& dst, vector_store_unalign& src0, vector_uint16_t src1, uint32_t count);
@@ -439,6 +565,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int32_t*& dst, vector_store_unalign& src0, vector_int32_t src1, uint32_t count);
@@ -458,6 +590,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ uint32_t*& dst, vector_store_unalign& src0, vector_uint32_t src1, uint32_t count);
@@ -477,6 +615,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int64_t*& dst, vector_store_unalign& src0, vector_int64_t src1, uint32_t count);
@@ -496,6 +640,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ half*& dst, vector_store_unalign& src0, vector_half src1, uint32_t count);
@@ -515,6 +665,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ float*& dst, vector_store_unalign& src0, vector_float src1, uint32_t count);
@@ -535,6 +691,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ bfloat16_t*& dst, vector_store_unalign& src0, vector_bfloat16_t src1, uint32_t count);
@@ -554,6 +716,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * match the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp8_e4m3fn_t*& dst, vector_store_unalign& src0, vector_fp8_e4m3fn_t src1, uint32_t count);
@@ -573,6 +741,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ hifloat8_t*& dst, vector_store_unalign& src0, vector_hifloat8_t src1, uint32_t count);
@@ -592,6 +766,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp8_e5m2_t*& dst, vector_store_unalign& src0, vector_fp8_e5m2_t src1, uint32_t count);
@@ -611,6 +791,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp8_e8m0_t*& dst, vector_store_unalign& src0, vector_fp8_e8m0_t src1, uint32_t count);
@@ -630,6 +816,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * match the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp4x2_e2m1_t*& dst, vector_store_unalign& src0, vector_fp4x2_e2m1_t src1, uint32_t count);
@@ -649,6 +841,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * match the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp4x2_e1m2_t*& dst, vector_store_unalign& src0, vector_fp4x2_e1m2_t src1, uint32_t count);
@@ -668,6 +866,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * the data type dst points to.
  * @param [in] count Number of elements to store (uint32_t); it is also the amount by which dst is advanced and must not
  * exceed the element count a single vector data register can hold.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int4b_t*& dst, vector_store_unalign& src0, vector_int4x2_t src1, uint32_t count);
@@ -686,6 +890,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * consecutive calls and must be reused for the whole sequence.
  * @param [in] src1 Source mask register (vector_bool) whose 32 bytes are compressed into contiguous bits at dst; this
  * mode takes no mask operand.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ uint16_t*& dst, vector_store_unalign& src0, vector_bool src1);
@@ -703,6 +913,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * consecutive calls and must be reused for the whole sequence.
  * @param [in] src1 Source mask register (vector_bool) whose 32 bytes are compressed into contiguous bits at dst; this
  * mode takes no mask operand.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ uint32_t*& dst, vector_store_unalign& src0, vector_bool src1);
@@ -723,6 +939,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int8_t* dst, vector_store_unalign& src0, vector_int8_t src1, addr_reg& count);
@@ -743,6 +965,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ uint8_t* dst, vector_store_unalign& src0, vector_uint8_t src1, addr_reg& count);
@@ -763,6 +991,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int16_t* dst, vector_store_unalign& src0, vector_int16_t src1, addr_reg& count);
@@ -783,6 +1017,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ uint16_t* dst, vector_store_unalign& src0, vector_uint16_t src1, addr_reg& count);
@@ -803,6 +1043,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int32_t* dst, vector_store_unalign& src0, vector_int32_t src1, addr_reg& count);
@@ -823,6 +1069,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ uint32_t* dst, vector_store_unalign& src0, vector_uint32_t src1, addr_reg& count);
@@ -843,6 +1095,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int64_t* dst, vector_store_unalign& src0, vector_int64_t src1, addr_reg& count);
@@ -863,6 +1121,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ half* dst, vector_store_unalign& src0, vector_half src1, addr_reg& count);
@@ -883,6 +1147,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ float* dst, vector_store_unalign& src0, vector_float src1, addr_reg& count);
@@ -904,6 +1174,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ bfloat16_t* dst, vector_store_unalign& src0, vector_bfloat16_t src1, addr_reg& count);
@@ -924,6 +1200,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp8_e4m3fn_t* dst, vector_store_unalign& src0, vector_fp8_e4m3fn_t src1, addr_reg& count);
@@ -944,6 +1226,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ hifloat8_t* dst, vector_store_unalign& src0, vector_hifloat8_t src1, addr_reg& count);
@@ -964,6 +1252,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp8_e5m2_t* dst, vector_store_unalign& src0, vector_fp8_e5m2_t src1, addr_reg& count);
@@ -984,6 +1278,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp8_e8m0_t* dst, vector_store_unalign& src0, vector_fp8_e8m0_t src1, addr_reg& count);
@@ -1004,6 +1304,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp4x2_e2m1_t* dst, vector_store_unalign& src0, vector_fp4x2_e2m1_t src1, addr_reg& count);
@@ -1024,6 +1330,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ fp4x2_e1m2_t* dst, vector_store_unalign& src0, vector_fp4x2_e1m2_t src1, addr_reg& count);
@@ -1044,6 +1356,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * @param [in,out] count Address register holding the destination iteration offset; it does not control how much data
  * one call stores (a fixed VL of 256 bytes is stored) and after the instruction its offset is advanced by one VL; it
  * must be built by asc_update_addr_reg.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_postupdate(
     __ubuf__ int4b_t* dst, vector_store_unalign& src0, vector_int4x2_t src1, addr_reg& count);
@@ -1062,6 +1380,12 @@ __simd_callee__ inline void asc_storeunalign_postupdate(
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset int8_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int8_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1078,6 +1402,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int8_t* dst, vector_s
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset uint8_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint8_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1094,6 +1424,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint8_t* dst, vector_
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset fp4x2_e2m1_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp4x2_e2m1_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1110,6 +1446,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp4x2_e2m1_t* dst, ve
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset fp4x2_e1m2_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp4x2_e1m2_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1126,6 +1468,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp4x2_e1m2_t* dst, ve
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset int4b_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int4b_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1142,6 +1490,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int4b_t* dst, vector_
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset fp8_e8m0_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e8m0_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1158,6 +1512,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e8m0_t* dst, vect
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset fp8_e5m2_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e5m2_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1174,6 +1534,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e5m2_t* dst, vect
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset fp8_e4m3fn_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e4m3fn_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1190,6 +1556,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e4m3fn_t* dst, ve
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset hifloat8_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ hifloat8_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1206,6 +1578,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ hifloat8_t* dst, vect
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset int16_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int16_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1222,6 +1600,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int16_t* dst, vector_
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset uint16_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint16_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1238,6 +1622,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint16_t* dst, vector
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset half elements is the end address of the data already
  * written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ half* dst, vector_store_unalign src, int32_t offset);
 
@@ -1254,6 +1644,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ half* dst, vector_sto
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset bfloat16_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ bfloat16_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1270,6 +1666,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ bfloat16_t* dst, vect
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset int32_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int32_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1286,6 +1688,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int32_t* dst, vector_
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset uint32_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint32_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1302,6 +1710,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint32_t* dst, vector
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset float elements is the end address of the data already
  * written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ float* dst, vector_store_unalign src, int32_t offset);
 
@@ -1318,6 +1732,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ float* dst, vector_st
  * used by the preceding asc_storeunalign or masked-mode asc_storeunalign_postupdate call.
  * @param [in] offset Signed element offset such that dst + offset int64_t elements is the end address of the data
  * already written by the preceding unaligned store, which is how the tail is positioned.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int64_t* dst, vector_store_unalign src, int32_t offset);
 
@@ -1334,6 +1754,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int64_t* dst, vector_
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int8_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1350,6 +1776,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int8_t* dst, vector_s
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint8_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1366,6 +1798,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint8_t* dst, vector_
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(
     __ubuf__ fp4x2_e2m1_t* dst, vector_store_unalign src, addr_reg offset);
@@ -1383,6 +1821,12 @@ __simd_callee__ inline void asc_storeunalign_post(
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(
     __ubuf__ fp4x2_e1m2_t* dst, vector_store_unalign src, addr_reg offset);
@@ -1400,6 +1844,12 @@ __simd_callee__ inline void asc_storeunalign_post(
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int4b_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1416,6 +1866,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int4b_t* dst, vector_
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e8m0_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1432,6 +1888,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e8m0_t* dst, vect
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e5m2_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1448,6 +1910,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ fp8_e5m2_t* dst, vect
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(
     __ubuf__ fp8_e4m3fn_t* dst, vector_store_unalign src, addr_reg offset);
@@ -1465,6 +1933,12 @@ __simd_callee__ inline void asc_storeunalign_post(
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ hifloat8_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1481,6 +1955,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ hifloat8_t* dst, vect
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int16_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1497,6 +1977,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int16_t* dst, vector_
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint16_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1513,6 +1999,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint16_t* dst, vector
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ half* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1529,6 +2021,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ half* dst, vector_sto
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ bfloat16_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1545,6 +2043,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ bfloat16_t* dst, vect
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int32_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1561,6 +2065,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int32_t* dst, vector_
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint32_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1577,6 +2087,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint32_t* dst, vector
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ float* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1593,6 +2109,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ float* dst, vector_st
  * used by the preceding address-register-mode asc_storeunalign_postupdate call.
  * @param [in] offset addr_reg element offset relative to dst that positions the tail block end address; it must be the
  * same addr_reg used by the preceding address-register-mode store call and is not modified here.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int64_t* dst, vector_store_unalign src, addr_reg offset);
 
@@ -1609,6 +2131,12 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int64_t* dst, vector_
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ int8_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1626,6 +2154,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ uint8_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1643,6 +2177,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ fp4x2_e2m1_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1660,6 +2200,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ fp4x2_e1m2_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1677,6 +2223,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ int4b_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1694,6 +2246,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ fp8_e8m0_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1711,6 +2269,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ fp8_e5m2_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1728,6 +2292,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ fp8_e4m3fn_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1745,6 +2315,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ hifloat8_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1762,6 +2338,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ int16_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1779,6 +2361,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ uint16_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1796,6 +2384,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ half*& dst, vector_store_unalign src, int32_t offset);
@@ -1813,6 +2407,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ bfloat16_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1830,6 +2430,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ int32_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1847,6 +2453,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ uint32_t*& dst, vector_store_unalign src, int32_t offset);
@@ -1864,6 +2476,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ float*& dst, vector_store_unalign src, int32_t offset);
@@ -1881,6 +2499,12 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(
  * register used by the preceding asc_storeunalign_postupdate.
  * @param [in] offset Element offset of type int32_t by which dst is moved forward after the store; set it to 0 when dst
  * already points at the end address.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api Must follow asc_storeunalign / asc_storeunalign_postupdate sharing the same vector_store_unalign
+ *   register to flush pending tail bytes.
  */
 __simd_callee__ inline void asc_storeunalign_post_postupdate(
     __ubuf__ int64_t*& dst, vector_store_unalign src, int32_t offset);

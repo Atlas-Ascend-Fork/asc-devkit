@@ -29,19 +29,176 @@
 
 #include "c_api/composite/cube_compute_composite.h"
 
+/**
+ * @ingroup simd_c_api.cube_compute.mmad_compute
+ * @brief Computes C[MxN] = A[MxK] x B[KxN] + C on the AI Cube for bfloat16_t A and bfloat16_t B inputs accumulating
+ *   into float C, with C zeroed or pre-loaded according to c_matrix_init_val and c_matrix_source.
+ *
+ * @override_id asc_mmad__PCCf32_PCAbf16_PCBbf16_u16_u16_u16_unitflag_b_b_b
+ * @archs 3510
+ * @param [out] c_matrix Start address of the MxN float result matrix C in L0C Buffer, which must be 1024-byte aligned;
+ *   the interface writes the MxN accumulated region and reads it only when C is accumulated from L0C.
+ * @param [in] a_matrix Start address of the MxK left matrix A in L0A Buffer with bfloat16_t elements, 512-byte aligned
+ *   and stored in Nz fractal format (16xK0 fractals).
+ * @param [in] b_matrix Start address of the KxN right matrix B in L0B Buffer with bfloat16_t elements, 512-byte
+ *   aligned and stored in Zn fractal format (K0x16 fractals).
+ * @param [in] m M dimension shared by A and C, in elements, valid range [0, 4095]; m=0 makes the whole call a NOP and
+ *   m=1 activates the GEMV behaviour controlled by disable_gemv.
+ * @param [in] k K dimension shared by A and B, in elements, valid range [0, 4095]; k=0 makes the call a NOP, while the
+ *   L0A/L0B footprint is padded with invalid data up to K0 fractals (K0 = 32B / sizeof(bfloat16_t)).
+ * @param [in] n N dimension shared by B and C, in elements, valid range [0, 4095]; n=0 makes the call a NOP.
+ * @param [in] unit_flag_mode UnitFlag mode for fine-grained overlap with the matching L0C copy-out: DISABLE,
+ *   ENABLE_KEEP (unit flag stays set after the instruction) or ENABLE_UPDATE (unit flag is changed after it); the mmad
+ *   and its copy-out must both enable or both disable UnitFlag.
+ * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect
+ *   when M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects
+ *   K-direction alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ * @param [in] c_matrix_source Used when c_matrix_init_val is false: false takes the C initial value from L0C Buffer,
+ *   true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
+ * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
+ *   clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
+ */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ bfloat16_t* a_matrix, __cb__ bfloat16_t* b_matrix, uint16_t m, uint16_t k,
     uint16_t n, asc_unit_flag_mode unit_flag_mode, bool k_direction_align, bool c_matrix_source,
     bool c_matrix_init_val);
 
+/**
+ * @ingroup simd_c_api.cube_compute.mmad_compute
+ * @brief Computes C[MxN] = A[MxK] x B[KxN] + C on the AI Cube for half A and half B inputs accumulating into float C,
+ *   with C zeroed or pre-loaded according to c_matrix_init_val and c_matrix_source.
+ *
+ * @override_id asc_mmad__PCCf32_PCAf16_PCBf16_u16_u16_u16_unitflag_b_b_b
+ * @archs 3510
+ * @param [out] c_matrix Start address of the MxN float result matrix C in L0C Buffer, which must be 1024-byte aligned;
+ *   the interface writes the MxN accumulated region and reads it only when C is accumulated from L0C.
+ * @param [in] a_matrix Start address of the MxK left matrix A in L0A Buffer with half elements, 512-byte aligned and
+ *   stored in Nz fractal format (16xK0 fractals).
+ * @param [in] b_matrix Start address of the KxN right matrix B in L0B Buffer with half elements, 512-byte aligned and
+ *   stored in Zn fractal format (K0x16 fractals).
+ * @param [in] m M dimension shared by A and C, in elements, valid range [0, 4095]; m=0 makes the whole call a NOP and
+ *   m=1 activates the GEMV behaviour controlled by disable_gemv.
+ * @param [in] k K dimension shared by A and B, in elements, valid range [0, 4095]; k=0 makes the call a NOP, while the
+ *   L0A/L0B footprint is padded with invalid data up to K0 fractals (K0 = 32B / sizeof(half)).
+ * @param [in] n N dimension shared by B and C, in elements, valid range [0, 4095]; n=0 makes the call a NOP.
+ * @param [in] unit_flag_mode UnitFlag mode for fine-grained overlap with the matching L0C copy-out: DISABLE,
+ *   ENABLE_KEEP (unit flag stays set after the instruction) or ENABLE_UPDATE (unit flag is changed after it); the mmad
+ *   and its copy-out must both enable or both disable UnitFlag.
+ * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect
+ *   when M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects
+ *   K-direction alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ * @param [in] c_matrix_source Used when c_matrix_init_val is false: false takes the C initial value from L0C Buffer,
+ *   true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
+ * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
+ *   clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
+ */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ half* a_matrix, __cb__ half* b_matrix, uint16_t m, uint16_t k, uint16_t n,
     asc_unit_flag_mode unit_flag_mode, bool k_direction_align, bool c_matrix_source, bool c_matrix_init_val);
 
+/**
+ * @ingroup simd_c_api.cube_compute.mmad_compute
+ * @brief Computes C[MxN] = A[MxK] x B[KxN] + C on the AI Cube for float A and float B inputs accumulating into float
+ *   C, with C zeroed or pre-loaded according to c_matrix_init_val and c_matrix_source.
+ *
+ * @override_id asc_mmad__PCCf32_PCAf32_PCBf32_u16_u16_u16_unitflag_b_b_b
+ * @archs 3510
+ * @param [out] c_matrix Start address of the MxN float result matrix C in L0C Buffer, which must be 1024-byte aligned;
+ *   the interface writes the MxN accumulated region and reads it only when C is accumulated from L0C.
+ * @param [in] a_matrix Start address of the MxK left matrix A in L0A Buffer with float elements, 512-byte aligned and
+ *   stored in Nz fractal format (16xK0 fractals).
+ * @param [in] b_matrix Start address of the KxN right matrix B in L0B Buffer with float elements, 512-byte aligned and
+ *   stored in Zn fractal format (K0x16 fractals).
+ * @param [in] m M dimension shared by A and C, in elements, valid range [0, 4095]; m=0 makes the whole call a NOP and
+ *   m=1 activates the GEMV behaviour controlled by disable_gemv.
+ * @param [in] k K dimension shared by A and B, in elements, valid range [0, 4095]; k=0 makes the call a NOP, while the
+ *   L0A/L0B footprint is padded with invalid data up to K0 fractals (K0 = 32B / sizeof(float)).
+ * @param [in] n N dimension shared by B and C, in elements, valid range [0, 4095]; n=0 makes the call a NOP.
+ * @param [in] unit_flag_mode UnitFlag mode for fine-grained overlap with the matching L0C copy-out: DISABLE,
+ *   ENABLE_KEEP (unit flag stays set after the instruction) or ENABLE_UPDATE (unit flag is changed after it); the mmad
+ *   and its copy-out must both enable or both disable UnitFlag.
+ * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect
+ *   when M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects
+ *   K-direction alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ * @param [in] c_matrix_source Used when c_matrix_init_val is false: false takes the C initial value from L0C Buffer,
+ *   true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
+ * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
+ *   clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init (float x float -> float); supports optional HF32 mode (10-bit mantissa, default
+ *   RN) via asc_enable_hf32.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable), asc_enable_hf32, and
+ *   asc_set_mmad_direction_m/n (default FP32 INF/NAN mode when unset).
+ * @layout Pad M and N to multiples of 16 and K to multiples of k0 = 8 (32B / sizeof(float)); when M==1 and
+ *   disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-FLT_MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
+ */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ float* a_matrix, __cb__ float* b_matrix, uint16_t m, uint16_t k, uint16_t n,
     asc_unit_flag_mode unit_flag_mode, bool k_direction_align, bool c_matrix_source, bool c_matrix_init_val);
 
+/**
+ * @ingroup simd_c_api.cube_compute.mmad_compute
+ * @brief Computes C[MxN] = A[MxK] x B[KxN] + C on the AI Cube for int8_t A and int8_t B inputs accumulating into
+ *   int32_t C, with C zeroed or pre-loaded according to c_matrix_init_val and c_matrix_source.
+ *
+ * @override_id asc_mmad__PCCi32_PCAi8_PCBi8_u16_u16_u16_unitflag_b_b_b
+ * @archs 3510
+ * @param [out] c_matrix Start address of the MxN int32_t result matrix C in L0C Buffer, which must be 1024-byte
+ *   aligned; the interface writes the MxN accumulated region and reads it only when C is accumulated from L0C.
+ * @param [in] a_matrix Start address of the MxK left matrix A in L0A Buffer with int8_t elements, 512-byte aligned and
+ *   stored in Nz fractal format (16xK0 fractals).
+ * @param [in] b_matrix Start address of the KxN right matrix B in L0B Buffer with int8_t elements, 512-byte aligned
+ *   and stored in Zn fractal format (K0x16 fractals).
+ * @param [in] m M dimension shared by A and C, in elements, valid range [0, 4095]; m=0 makes the whole call a NOP and
+ *   m=1 activates the GEMV behaviour controlled by disable_gemv.
+ * @param [in] k K dimension shared by A and B, in elements, valid range [0, 4095]; k=0 makes the call a NOP, while the
+ *   L0A/L0B footprint is padded with invalid data up to K0 fractals (K0 = 32B / sizeof(int8_t)).
+ * @param [in] n N dimension shared by B and C, in elements, valid range [0, 4095]; n=0 makes the call a NOP.
+ * @param [in] unit_flag_mode UnitFlag mode for fine-grained overlap with the matching L0C copy-out: DISABLE,
+ *   ENABLE_KEEP (unit flag stays set after the instruction) or ENABLE_UPDATE (unit flag is changed after it); the mmad
+ *   and its copy-out must both enable or both disable UnitFlag.
+ * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect
+ *   when M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects
+ *   K-direction alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ * @param [in] c_matrix_source Used when c_matrix_init_val is false: false takes the C initial value from L0C Buffer,
+ *   true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
+ * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
+ *   clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
+ */
 __aicore__ inline void asc_mmad(
     __cc__ int32_t* c_matrix, __ca__ int8_t* a_matrix, __cb__ int8_t* b_matrix, uint16_t m, uint16_t k, uint16_t n,
     asc_unit_flag_mode unit_flag_mode, bool k_direction_align, bool c_matrix_source, bool c_matrix_init_val);
@@ -111,6 +268,10 @@ __aicore__ inline void asc_mmad_sparse(
  *
  * @override_id asc_set_mmad_direction_m__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_mmad / asc_mmad_mx to configure L0C fractal generation order.
  */
 __aicore__ inline void asc_set_mmad_direction_m();
 /**
@@ -120,6 +281,10 @@ __aicore__ inline void asc_set_mmad_direction_m();
  *
  * @override_id asc_set_mmad_direction_n__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_mmad / asc_mmad_mx to configure L0C fractal generation order.
  */
 __aicore__ inline void asc_set_mmad_direction_n();
 /**
@@ -130,6 +295,10 @@ __aicore__ inline void asc_set_mmad_direction_n();
  * @archs 2201 3510
  * @param [in] hf32_round_mode asc_hf32_round_mode enumerator selecting the FP32-to-HF32 rounding: NEAREST_AWAY rounds
  * to the nearest value with ties away from zero, NEAREST_EVEN rounds to the nearest value with ties to even.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Must call asc_enable_hf32 beforehand; applies to subsequent FP32 asc_mmad calls.
  */
 __aicore__ inline void asc_set_hf32_round_mode(asc_hf32_round_mode hf32_round_mode);
 /**
@@ -139,6 +308,10 @@ __aicore__ inline void asc_set_hf32_round_mode(asc_hf32_round_mode hf32_round_mo
  *
  * @override_id asc_disable_hif8__z
  * @archs 3510
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Disables HiF8 mode previously enabled by asc_enable_hif8.
  */
 __aicore__ inline void asc_disable_hif8();
 /**
@@ -148,6 +321,11 @@ __aicore__ inline void asc_disable_hif8();
  *
  * @override_id asc_enable_hf32__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Pair with asc_disable_hf32 after FP32 asc_mmad (and optional asc_set_hf32_round_mode before asc_mmad);
+ *   persists until disabled.
  */
 __aicore__ inline void asc_enable_hf32();
 /**
@@ -157,6 +335,10 @@ __aicore__ inline void asc_enable_hf32();
  *
  * @override_id asc_disable_hf32__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Disables HF32 mode previously enabled by asc_enable_hf32.
  */
 __aicore__ inline void asc_disable_hf32();
 // ==========mmad_mx(e1m2/e1m2, e4m3/e5m2)==========
@@ -184,6 +366,18 @@ __aicore__ inline void asc_disable_hf32();
  * from L0C Buffer content and true takes it from BiasTable Buffer starting at address 0.
  * @param [in] c_matrix_init_val true sets the initial value of matrix C to zero and makes c_matrix_source ineffective;
  * false leaves initialization to c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint16_t m, uint16_t k,
@@ -213,6 +407,18 @@ __aicore__ inline void asc_mmad_mx(
  * from L0C Buffer content and true takes it from BiasTable Buffer starting at address 0.
  * @param [in] c_matrix_init_val true sets the initial value of matrix C to zero and makes c_matrix_source ineffective;
  * false leaves initialization to c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint16_t m, uint16_t k,
@@ -242,6 +448,18 @@ __aicore__ inline void asc_mmad_mx(
  * from L0C Buffer content and true takes it from BiasTable Buffer starting at address 0.
  * @param [in] c_matrix_init_val true sets the initial value of matrix C to zero and makes c_matrix_source ineffective;
  * false leaves initialization to c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp4x2_e2m1_t* a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint16_t m, uint16_t k,
@@ -271,6 +489,18 @@ __aicore__ inline void asc_mmad_mx(
  * from L0C Buffer content and true takes it from BiasTable Buffer starting at address 0.
  * @param [in] c_matrix_init_val true sets the initial value of matrix C to zero and makes c_matrix_source ineffective;
  * false leaves initialization to c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp4x2_e2m1_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint16_t m, uint16_t k,
@@ -300,6 +530,18 @@ __aicore__ inline void asc_mmad_mx(
  * from L0C Buffer content and true takes it from BiasTable Buffer starting at address 0.
  * @param [in] c_matrix_init_val true sets the initial value of matrix C to zero and makes c_matrix_source ineffective;
  * false leaves initialization to c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint16_t m, uint16_t k,
@@ -329,6 +571,18 @@ __aicore__ inline void asc_mmad_mx(
  * from L0C Buffer content and true takes it from BiasTable Buffer starting at address 0.
  * @param [in] c_matrix_init_val true sets the initial value of matrix C to zero and makes c_matrix_source ineffective;
  * false leaves initialization to c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e5m2_t* b_matrix, uint16_t m, uint16_t k,
@@ -358,6 +612,18 @@ __aicore__ inline void asc_mmad_mx(
  * from L0C Buffer content and true takes it from BiasTable Buffer starting at address 0.
  * @param [in] c_matrix_init_val true sets the initial value of matrix C to zero and makes c_matrix_source ineffective;
  * false leaves initialization to c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint16_t m, uint16_t k,
@@ -387,6 +653,18 @@ __aicore__ inline void asc_mmad_mx(
  * from L0C Buffer content and true takes it from BiasTable Buffer starting at address 0.
  * @param [in] c_matrix_init_val true sets the initial value of matrix C to zero and makes c_matrix_source ineffective;
  * false leaves initialization to c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, __cb__ fp8_e5m2_t* b_matrix, uint16_t m, uint16_t k,
@@ -421,6 +699,16 @@ __aicore__ inline void asc_mmad_mx(
  * true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
  * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
  * clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ bfloat16_t* a_matrix, __cb__ bfloat16_t* b_matrix, uint16_t m, uint16_t k,
@@ -454,6 +742,16 @@ __aicore__ inline void asc_mmad(
  * true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
  * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
  * clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint16_t m, uint16_t k,
@@ -487,6 +785,16 @@ __aicore__ inline void asc_mmad(
  * true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
  * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
  * clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e5m2_t* b_matrix, uint16_t m, uint16_t k,
@@ -520,6 +828,16 @@ __aicore__ inline void asc_mmad(
  * true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
  * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
  * clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint16_t m, uint16_t k,
@@ -553,6 +871,16 @@ __aicore__ inline void asc_mmad(
  * true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
  * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
  * clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, __cb__ fp8_e5m2_t* b_matrix, uint16_t m, uint16_t k,
@@ -586,6 +914,16 @@ __aicore__ inline void asc_mmad(
  * true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
  * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
  * clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ half* a_matrix, __cb__ half* b_matrix, uint16_t m, uint16_t k, uint16_t n,
@@ -619,6 +957,17 @@ __aicore__ inline void asc_mmad(
  * true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
  * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
  * clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init (float x float -> float); supports optional HF32 mode (10-bit mantissa, default
+ *   RN) via asc_enable_hf32.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable), asc_enable_hf32, and
+ *   asc_set_mmad_direction_m/n (default FP32 INF/NAN mode when unset).
+ * @layout Pad M and N to multiples of 16 and K to multiples of k0 = 8 (32B / sizeof(float)); when M==1 and
+ *   disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-FLT_MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ float* a_matrix, __cb__ float* b_matrix, uint16_t m, uint16_t k, uint16_t n,
@@ -652,6 +1001,16 @@ __aicore__ inline void asc_mmad(
  * true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
  * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
  * clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ int32_t* c_matrix, __ca__ int8_t* a_matrix, __cb__ int8_t* b_matrix, uint16_t m, uint16_t k, uint16_t n,
@@ -685,6 +1044,16 @@ __aicore__ inline void asc_mmad(
  * true takes it from BiasTable Buffer (read starting at address 0 on the 3510 path).
  * @param [in] c_matrix_init_val When true C is initialized to 0 and c_matrix_source has no effect; when false no
  * clearing is done and the C initial value comes from c_matrix_source.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ hifloat8_t* a_matrix, __cb__ hifloat8_t* b_matrix, uint16_t m, uint16_t k,
@@ -719,6 +1088,16 @@ __aicore__ inline void asc_mmad(
  * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect when
  * M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects K-direction
  * alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ bfloat16_t* a_matrix, __cb__ bfloat16_t* b_matrix, uint64_t bias, uint16_t m,
@@ -752,6 +1131,16 @@ __aicore__ inline void asc_mmad(
  * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect when
  * M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects K-direction
  * alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint64_t bias, uint16_t m,
@@ -785,6 +1174,16 @@ __aicore__ inline void asc_mmad(
  * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect when
  * M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects K-direction
  * alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e5m2_t* b_matrix, uint64_t bias, uint16_t m,
@@ -818,6 +1217,16 @@ __aicore__ inline void asc_mmad(
  * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect when
  * M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects K-direction
  * alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint64_t bias, uint16_t m,
@@ -851,6 +1260,16 @@ __aicore__ inline void asc_mmad(
  * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect when
  * M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects K-direction
  * alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, __cb__ fp8_e5m2_t* b_matrix, uint64_t bias, uint16_t m,
@@ -884,6 +1303,16 @@ __aicore__ inline void asc_mmad(
  * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect when
  * M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects K-direction
  * alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ half* a_matrix, __cb__ half* b_matrix, uint64_t bias, uint16_t m, uint16_t k,
@@ -917,6 +1346,16 @@ __aicore__ inline void asc_mmad(
  * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect when
  * M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects K-direction
  * alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ float* a_matrix, __cb__ float* b_matrix, uint64_t bias, uint16_t m, uint16_t k,
@@ -950,6 +1389,16 @@ __aicore__ inline void asc_mmad(
  * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect when
  * M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects K-direction
  * alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ int32_t* c_matrix, __ca__ int8_t* a_matrix, __cb__ int8_t* b_matrix, uint64_t bias, uint16_t m, uint16_t k,
@@ -983,6 +1432,16 @@ __aicore__ inline void asc_mmad(
  * @param [in] disable_gemv Controls GEMV mode when M is 1 (false enables GEMV, true disables it) and has no effect when
  * M is not 1; on the dav-2201 path the same parameter position is declared k_direction_align and selects K-direction
  * alignment (false: ceil(k/8)*8, true: ceil(k/16)*16).
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = A * B + C_init accumulated into L0C Buffer.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) and asc_set_mmad_direction_m/n (default
+ *   INF/NAN mode when unset).
+ * @layout Buffer allocation must pad M and N to multiples of 16 and K to multiples of k0 = 32B / sizeof(dtype); when
+ *   M==1 and disable_gemv==false, GEMV mode reads A in ND layout with 512B alignment.
+ * @paired_api Call asc_copy_l12bt beforehand when c_matrix_source=true (BiasTable); otherwise None.
+ * @boundary FLOAT saturation mode (asc_set_saturation_flag(FLOAT, true)) saturates +/-Inf to +/-MAX and NaN to 0;
+ *   default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad(
     __cc__ float* c_matrix, __ca__ hifloat8_t* a_matrix, __cb__ hifloat8_t* b_matrix, uint64_t bias, uint16_t m,
@@ -1012,6 +1471,18 @@ __aicore__ inline void asc_mmad(
  * matching store-out: DISABLE, ENABLE_KEEP or ENABLE_UPDATE.
  * @param [in] disable_gemv GEMV switch used when M is 1: false enables GEMV mode and true disables it; the argument has
  * no effect when M is not 1.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint64_t bias, uint16_t m,
@@ -1040,6 +1511,18 @@ __aicore__ inline void asc_mmad_mx(
  * matching store-out: DISABLE, ENABLE_KEEP or ENABLE_UPDATE.
  * @param [in] disable_gemv GEMV switch used when M is 1: false enables GEMV mode and true disables it; the argument has
  * no effect when M is not 1.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp4x2_e1m2_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint64_t bias, uint16_t m,
@@ -1068,6 +1551,18 @@ __aicore__ inline void asc_mmad_mx(
  * matching store-out: DISABLE, ENABLE_KEEP or ENABLE_UPDATE.
  * @param [in] disable_gemv GEMV switch used when M is 1: false enables GEMV mode and true disables it; the argument has
  * no effect when M is not 1.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp4x2_e2m1_t* a_matrix, __cb__ fp4x2_e1m2_t* b_matrix, uint64_t bias, uint16_t m,
@@ -1096,6 +1591,18 @@ __aicore__ inline void asc_mmad_mx(
  * matching store-out: DISABLE, ENABLE_KEEP or ENABLE_UPDATE.
  * @param [in] disable_gemv GEMV switch used when M is 1: false enables GEMV mode and true disables it; the argument has
  * no effect when M is not 1.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp4x2_e2m1_t* a_matrix, __cb__ fp4x2_e2m1_t* b_matrix, uint64_t bias, uint16_t m,
@@ -1124,6 +1631,18 @@ __aicore__ inline void asc_mmad_mx(
  * matching store-out: DISABLE, ENABLE_KEEP or ENABLE_UPDATE.
  * @param [in] disable_gemv GEMV switch used when M is 1: false enables GEMV mode and true disables it; the argument has
  * no effect when M is not 1.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint64_t bias, uint16_t m,
@@ -1152,6 +1671,18 @@ __aicore__ inline void asc_mmad_mx(
  * matching store-out: DISABLE, ENABLE_KEEP or ENABLE_UPDATE.
  * @param [in] disable_gemv GEMV switch used when M is 1: false enables GEMV mode and true disables it; the argument has
  * no effect when M is not 1.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e4m3fn_t* a_matrix, __cb__ fp8_e5m2_t* b_matrix, uint64_t bias, uint16_t m,
@@ -1180,6 +1711,18 @@ __aicore__ inline void asc_mmad_mx(
  * matching store-out: DISABLE, ENABLE_KEEP or ENABLE_UPDATE.
  * @param [in] disable_gemv GEMV switch used when M is 1: false enables GEMV mode and true disables it; the argument has
  * no effect when M is not 1.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, __cb__ fp8_e4m3fn_t* b_matrix, uint64_t bias, uint16_t m,
@@ -1208,6 +1751,18 @@ __aicore__ inline void asc_mmad_mx(
  * matching store-out: DISABLE, ENABLE_KEEP or ENABLE_UPDATE.
  * @param [in] disable_gemv GEMV switch used when M is 1: false enables GEMV mode and true disables it; the argument has
  * no effect when M is not 1.
+ *
+ * @pipeline PIPE_M
+ * @math_model C_out = (ScaleA * A) * (ScaleB * B) + C_init with K-group scale granularity 32
+ *   (scale_group_k_elements=32).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode; true saturates
+ *   fp8_e5m2_t +/-Inf to +/-57344 and NaN to 0).
+ * @layout L0A in Nz (FRACTAL_NZ) and L0B in Zn fractal layout with 32-element MX block-scaling tiles (m/n padded to
+ *   16, k padded to k0); L0C accumulator in Nz fractal layout.
+ * @paired_api Call asc_copy_l12l0a_mx and asc_copy_l12l0b_mx to load ScaleA/ScaleB (plus asc_copy_l12bt when
+ *   c_matrix_source=true for BiasTable) beforehand.
+ * @boundary FLOAT saturation mode saturates +/-Inf to +/-MAX and NaN to 0 (in saturating MX mode, fp8_e5m2_t +/-Inf
+ *   converts to +/-57344 and A/B/Bias NaN converts to 0); default INF/NAN mode preserves +/-Inf and NaN.
  */
 __aicore__ inline void asc_mmad_mx(
     __cc__ float* c_matrix, __ca__ fp8_e5m2_t* a_matrix, __cb__ fp8_e5m2_t* b_matrix, uint64_t bias, uint16_t m,
@@ -1477,6 +2032,10 @@ __aicore__ inline void asc_mmad_mx(
  *
  * @override_id asc_enable_hif8__z
  * @archs 3510
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Pair with asc_disable_hif8 after fp8_e4m3fn_t asc_mmad / asc_mmad_mx; persists until disabled.
  */
 __aicore__ inline void asc_enable_hif8();
 

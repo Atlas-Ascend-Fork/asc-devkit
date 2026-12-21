@@ -36,6 +36,8 @@
  * match dst.
  * @param [in] index Index vector data register of type uint8_t; each value is an element position in src and an index i
  * equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_int8_t asc_gather(vector_int8_t src, vector_uint8_t index);
 
@@ -50,6 +52,8 @@ __simd_callee__ inline vector_int8_t asc_gather(vector_int8_t src, vector_uint8_
  * match dst.
  * @param [in] index Index vector data register of type uint8_t; each value is an element position in src and an index i
  * equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_uint8_t asc_gather(vector_uint8_t src, vector_uint8_t index);
 
@@ -64,6 +68,8 @@ __simd_callee__ inline vector_uint8_t asc_gather(vector_uint8_t src, vector_uint
  * match dst.
  * @param [in] index Index vector data register of type uint16_t; each value is an element position in src and an index
  * i equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_int16_t asc_gather(vector_int16_t src, vector_uint16_t index);
 
@@ -78,6 +84,8 @@ __simd_callee__ inline vector_int16_t asc_gather(vector_int16_t src, vector_uint
  * match dst.
  * @param [in] index Index vector data register of type uint16_t; each value is an element position in src and an index
  * i equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_uint16_t asc_gather(vector_uint16_t src, vector_uint16_t index);
 
@@ -92,6 +100,8 @@ __simd_callee__ inline vector_uint16_t asc_gather(vector_uint16_t src, vector_ui
  * match dst.
  * @param [in] index Index vector data register of type uint32_t; each value is an element position in src and an index
  * i equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_int32_t asc_gather(vector_int32_t src, vector_uint32_t index);
 
@@ -106,6 +116,8 @@ __simd_callee__ inline vector_int32_t asc_gather(vector_int32_t src, vector_uint
  * match dst.
  * @param [in] index Index vector data register of type uint32_t; each value is an element position in src and an index
  * i equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_uint32_t asc_gather(vector_uint32_t src, vector_uint32_t index);
 
@@ -120,6 +132,8 @@ __simd_callee__ inline vector_uint32_t asc_gather(vector_uint32_t src, vector_ui
  * dst.
  * @param [in] index Index vector data register of type uint32_t; each value is an element position in src and an index
  * i equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_float asc_gather(vector_float src, vector_uint32_t index);
 
@@ -134,6 +148,8 @@ __simd_callee__ inline vector_float asc_gather(vector_float src, vector_uint32_t
  * dst.
  * @param [in] index Index vector data register of type uint16_t; each value is an element position in src and an index
  * i equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_half asc_gather(vector_half src, vector_uint16_t index);
 
@@ -149,6 +165,8 @@ __simd_callee__ inline vector_half asc_gather(vector_half src, vector_uint16_t i
  * match dst.
  * @param [in] index Index vector data register of type uint16_t; each value is an element position in src and an index
  * i equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_bfloat16_t asc_gather(vector_bfloat16_t src, vector_uint16_t index);
 
@@ -163,6 +181,8 @@ __simd_callee__ inline vector_bfloat16_t asc_gather(vector_bfloat16_t src, vecto
  * must match dst.
  * @param [in] index Index vector data register of type uint8_t; each value is an element position in src and an index i
  * equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather(vector_fp8_e4m3fn_t src, vector_uint8_t index);
 
@@ -177,6 +197,8 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_gather(vector_fp8_e4m3fn_t src, v
  * match dst.
  * @param [in] index Index vector data register of type uint8_t; each value is an element position in src and an index i
  * equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_hifloat8_t asc_gather(vector_hifloat8_t src, vector_uint8_t index);
 
@@ -191,6 +213,8 @@ __simd_callee__ inline vector_hifloat8_t asc_gather(vector_hifloat8_t src, vecto
  * match dst.
  * @param [in] index Index vector data register of type uint8_t; each value is an element position in src and an index i
  * equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_gather(vector_fp8_e5m2_t src, vector_uint8_t index);
 
@@ -205,6 +229,8 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_gather(vector_fp8_e5m2_t src, vecto
  * match dst.
  * @param [in] index Index vector data register of type uint8_t; each value is an element position in src and an index i
  * equal to or above VL_T, the element capacity of src, is reduced to i modulo VL_T.
+ *
+ * @return Returns a vector register holding gathered source elements on active lanes and zero on masked-off lanes.
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_gather(vector_fp8_e8m0_t src, vector_uint8_t index);
 #endif

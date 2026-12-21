@@ -34,6 +34,12 @@
  * @archs 3510
  * @param [in] addr Source GM address of the int8_t element to read; the value is returned instead of being written back
  * through the pointer.
+ *
+ * @return Returns the scalar integer read directly from GM bypassing DCache.
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier beforehand if prior cached writes modified the same GM address;
+ *   otherwise None.
  */
 __aicore__ inline int8_t asc_load_dev(__gm__ int8_t* addr);
 /**
@@ -44,6 +50,12 @@ __aicore__ inline int8_t asc_load_dev(__gm__ int8_t* addr);
  * @archs 3510
  * @param [in] addr Source GM address of the uint8_t element to read; the value is returned instead of being written
  * back through the pointer.
+ *
+ * @return Returns the scalar integer read directly from GM bypassing DCache.
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier beforehand if prior cached writes modified the same GM address;
+ *   otherwise None.
  */
 __aicore__ inline uint8_t asc_load_dev(__gm__ uint8_t* addr);
 /**
@@ -54,6 +66,12 @@ __aicore__ inline uint8_t asc_load_dev(__gm__ uint8_t* addr);
  * @archs 3510
  * @param [in] addr Source GM address of the int16_t element to read; the value is returned instead of being written
  * back through the pointer.
+ *
+ * @return Returns the scalar integer read directly from GM bypassing DCache.
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier beforehand if prior cached writes modified the same GM address;
+ *   otherwise None.
  */
 __aicore__ inline int16_t asc_load_dev(__gm__ int16_t* addr);
 /**
@@ -64,6 +82,12 @@ __aicore__ inline int16_t asc_load_dev(__gm__ int16_t* addr);
  * @archs 3510
  * @param [in] addr Source GM address of the uint16_t element to read; the value is returned instead of being written
  * back through the pointer.
+ *
+ * @return Returns the scalar integer read directly from GM bypassing DCache.
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier beforehand if prior cached writes modified the same GM address;
+ *   otherwise None.
  */
 __aicore__ inline uint16_t asc_load_dev(__gm__ uint16_t* addr);
 /**
@@ -74,6 +98,12 @@ __aicore__ inline uint16_t asc_load_dev(__gm__ uint16_t* addr);
  * @archs 3510
  * @param [in] addr Source GM address of the int32_t element to read; the value is returned instead of being written
  * back through the pointer.
+ *
+ * @return Returns the scalar integer read directly from GM bypassing DCache.
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier beforehand if prior cached writes modified the same GM address;
+ *   otherwise None.
  */
 __aicore__ inline int32_t asc_load_dev(__gm__ int32_t* addr);
 /**
@@ -84,6 +114,12 @@ __aicore__ inline int32_t asc_load_dev(__gm__ int32_t* addr);
  * @archs 3510
  * @param [in] addr Source GM address of the uint32_t element to read; the value is returned instead of being written
  * back through the pointer.
+ *
+ * @return Returns the scalar integer read directly from GM bypassing DCache.
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier beforehand if prior cached writes modified the same GM address;
+ *   otherwise None.
  */
 __aicore__ inline uint32_t asc_load_dev(__gm__ uint32_t* addr);
 /**
@@ -94,6 +130,12 @@ __aicore__ inline uint32_t asc_load_dev(__gm__ uint32_t* addr);
  * @archs 3510
  * @param [in] addr Source GM address of the int64_t element to read; the value is returned instead of being written
  * back through the pointer.
+ *
+ * @return Returns the scalar integer read directly from GM bypassing DCache.
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier beforehand if prior cached writes modified the same GM address;
+ *   otherwise None.
  */
 __aicore__ inline int64_t asc_load_dev(__gm__ int64_t* addr);
 /**
@@ -104,6 +146,12 @@ __aicore__ inline int64_t asc_load_dev(__gm__ int64_t* addr);
  * @archs 3510
  * @param [in] addr Source GM address of the uint64_t element to read; the value is returned instead of being written
  * back through the pointer.
+ *
+ * @return Returns the scalar integer read directly from GM bypassing DCache.
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_dcci_* + asc_sync_data_barrier beforehand if prior cached writes modified the same GM address;
+ *   otherwise None.
  */
 __aicore__ inline uint64_t asc_load_dev(__gm__ uint64_t* addr);
 

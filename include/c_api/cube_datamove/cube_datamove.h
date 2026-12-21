@@ -37,6 +37,10 @@
  * @archs 2201 3510
  * @param [in] config asc_load3d_v2_config bit-field structure holding repeat_stride, repeat_times, repeat_direction,
  * dst_stride_k and dst_start_pos_m; only the packed config member is read.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l13d_rpt(asc_load3d_v2_config& config);
 /**
@@ -55,6 +59,10 @@ __aicore__ inline void asc_set_l13d_rpt(asc_load3d_v2_config& config);
  * @param [in] dst_stride_k Destination stride in the K direction, range [0, 65535], in units of 512-byte fractals.
  * @param [in] dst_start_pos_m Destination start position in the M direction, range [0, 65535], in units of 512-byte
  * fractals.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l13d_rpt(
     uint16_t repeat_stride, uint8_t repeat_times, asc_l13d_repeat_direction repeat_direction, uint16_t dst_stride_k,
@@ -76,6 +84,10 @@ __aicore__ inline void asc_set_l13d_rpt(
  * fractals.
  * @param [in] dst_start_pos_m Destination matrix start position along the M direction; range [0, 65535], in units of
  * 512-byte fractals.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l13d_rpt_b(
     uint16_t repeat_stride, uint8_t repeat_times, asc_l13d_repeat_direction repeat_direction, uint16_t dst_stride_k,
@@ -90,6 +102,10 @@ __aicore__ inline void asc_set_l13d_rpt_b(
  * @archs 2201 3510
  * @param [in] config asc_l13d_fmatrix_config bit-field structure holding the Feature Map width, height and the four
  * padding values; only the packed config member is read.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l13d_fmatrix(asc_l13d_fmatrix_config& config);
 /**
@@ -105,6 +121,10 @@ __aicore__ inline void asc_set_l13d_fmatrix(asc_l13d_fmatrix_config& config);
  * @param [in] pad_right Padding size on the right edge, range [0, 255].
  * @param [in] pad_top Padding size on the top edge, range [0, 255].
  * @param [in] pad_bottom Padding size on the bottom edge, range [0, 255].
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l13d_fmatrix(
     uint16_t fmatrix_w, uint16_t fmatrix_h, uint8_t pad_left, uint8_t pad_right, uint8_t pad_top, uint8_t pad_bottom);
@@ -151,6 +171,10 @@ __aicore__ inline uint64_t asc_get_l0c2gm_prequant();
  * enables tensor quantization mode.
  * @param [in] is_clean_unit_flag Whether to initialize the UnitFlag bits of all L0C Buffer storage blocks: false leaves
  * them uninitialized and true initializes them.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_l0c2gm / asc_copy_l0c2l1 / asc_copy_l0c2ub.
  */
 __aicore__ inline void asc_set_l0c_copy_config(
     uint64_t relu_pre_addr, uint64_t quant_pre_addr, bool is_clean_unit_flag);
@@ -167,6 +191,10 @@ __aicore__ inline void asc_set_l0c_copy_config(
  * matrix_num is 1, so 0 may be configured.
  * @param [in] dst_matrix_stride Offset between the heads of adjacent ND/DN matrices at the destination, in elements;
  * range [0, 2^32 - 1] and it is inert when matrix_num is 1, so 0 may be configured.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_l0c2gm / asc_copy_l0c2l1 / asc_copy_l0c2ub.
  */
 __aicore__ inline void asc_set_l0c_copy_nz_para(
     uint16_t matrix_num, uint16_t src_nz_matrix_stride, uint32_t dst_matrix_stride);
@@ -179,6 +207,10 @@ __aicore__ inline void asc_set_l0c_copy_nz_para(
  * @archs 3510
  * @param [in] src_nz_fractal_stride Address offset between adjacent rows of the source Nz fractal for Nz2DN conversion;
  * range [1, 65535] in units of 64 bytes (16 x sizeof(dtype) with dtype int32_t or float on L0C Buffer).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_l0c2gm / asc_copy_l0c2l1 / asc_copy_l0c2ub.
  */
 __aicore__ inline void asc_set_l0c_copy_channel_para(uint16_t src_nz_fractal_stride);
 
@@ -193,6 +225,10 @@ __aicore__ inline void asc_set_l0c_copy_channel_para(uint16_t src_nz_fractal_str
  * the iteration start distance (16 elements in the M direction, 32 / sizeof(data_type) elements in K), 23:16 the M or K
  * iteration count, 24 the direction (0 for M, 1 for K), 31:25 reserved and required to be 0, 47:32 the destination K
  * stride in 512-byte fractals and 63:48 the destination M start position in 512-byte fractals.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l3d_rpt_b(uint64_t config);
 
@@ -205,6 +241,10 @@ __aicore__ inline void asc_set_l3d_rpt_b(uint64_t config);
  * @param [in] config Packed register image whose low bits carry the fill value: bits [0:31] for a b32 fill, [0:15] for
  * b16, [7:0] with [15:8] equal for b8, [3:0] with [15:12], [11:8] and [7:4] equal for b4; bits [32:63] are unused and
  * must be 0.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(uint64_t config);
 /**
@@ -216,6 +256,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(uint64_t config);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type int8_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw int8_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(int8_t padding_value);
 /**
@@ -227,6 +271,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(int8_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type uint8_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw uint8_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(uint8_t padding_value);
 /**
@@ -238,6 +286,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(uint8_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type int16_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw int16_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(int16_t padding_value);
 /**
@@ -249,6 +301,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(int16_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type uint16_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw uint16_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(uint16_t padding_value);
 /**
@@ -260,6 +316,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(uint16_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type half applied by the hardware to the padded positions of the matrix load;
  * it is stored as raw half bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(half padding_value);
 /**
@@ -271,6 +331,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(half padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type bfloat16_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw bfloat16_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(bfloat16_t padding_value);
 /**
@@ -282,6 +346,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(bfloat16_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type int32_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw int32_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(int32_t padding_value);
 /**
@@ -293,6 +361,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(int32_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type uint32_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw uint32_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(uint32_t padding_value);
 /**
@@ -304,6 +376,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(uint32_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type float applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw float bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0a_3d_padding(float padding_value);
 /**
@@ -315,6 +391,10 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(float padding_value);
  * @param [in] config Packed register image whose low bits carry the fill value: bits [0:31] for a b32 fill, [0:15] for
  * b16, [7:0] with [15:8] equal for b8, [3:0] with [15:12], [11:8] and [7:4] equal for b4; bits [32:63] are unused and
  * must be 0.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(uint64_t config);
 /**
@@ -326,6 +406,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(uint64_t config);
  * @archs 3510
  * @param [in] padding_value Fill value of type int8_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw int8_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(int8_t padding_value);
 /**
@@ -337,6 +421,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(int8_t padding_value);
  * @archs 3510
  * @param [in] padding_value Fill value of type uint8_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw uint8_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(uint8_t padding_value);
 /**
@@ -348,6 +436,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(uint8_t padding_value);
  * @archs 3510
  * @param [in] padding_value Fill value of type int16_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw int16_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(int16_t padding_value);
 /**
@@ -359,6 +451,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(int16_t padding_value);
  * @archs 3510
  * @param [in] padding_value Fill value of type uint16_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw uint16_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(uint16_t padding_value);
 /**
@@ -370,6 +466,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(uint16_t padding_value);
  * @archs 3510
  * @param [in] padding_value Fill value of type half applied by the hardware to the padded positions of the matrix load;
  * it is stored as raw half bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(half padding_value);
 /**
@@ -381,6 +481,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(half padding_value);
  * @archs 3510
  * @param [in] padding_value Fill value of type bfloat16_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw bfloat16_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(bfloat16_t padding_value);
 /**
@@ -392,6 +496,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(bfloat16_t padding_value);
  * @archs 3510
  * @param [in] padding_value Fill value of type int32_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw int32_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(int32_t padding_value);
 /**
@@ -403,6 +511,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(int32_t padding_value);
  * @archs 3510
  * @param [in] padding_value Fill value of type uint32_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw uint32_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(uint32_t padding_value);
 /**
@@ -414,6 +526,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(uint32_t padding_value);
  * @archs 3510
  * @param [in] padding_value Fill value of type float applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw float bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l12l0b_3d_padding(float padding_value);
 /**
@@ -425,6 +541,10 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(float padding_value);
  * @param [in] config Packed register image whose low bits carry the fill value: bits [0:31] for a b32 fill, [0:15] for
  * b16, [7:0] with [15:8] equal for b8, [3:0] with [15:12], [11:8] and [7:4] equal for b4; bits [32:63] are unused and
  * must be 0.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(uint64_t config);
 /**
@@ -436,6 +556,10 @@ __aicore__ inline void asc_set_gm2l1_padding(uint64_t config);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type int8_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw int8_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(int8_t padding_value);
 /**
@@ -447,6 +571,10 @@ __aicore__ inline void asc_set_gm2l1_padding(int8_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type uint8_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw uint8_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(uint8_t padding_value);
 /**
@@ -458,6 +586,10 @@ __aicore__ inline void asc_set_gm2l1_padding(uint8_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type int16_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw int16_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(int16_t padding_value);
 /**
@@ -469,6 +601,10 @@ __aicore__ inline void asc_set_gm2l1_padding(int16_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type uint16_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw uint16_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(uint16_t padding_value);
 /**
@@ -480,6 +616,10 @@ __aicore__ inline void asc_set_gm2l1_padding(uint16_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type half applied by the hardware to the padded positions of the matrix load;
  * it is stored as raw half bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(half padding_value);
 /**
@@ -491,6 +631,10 @@ __aicore__ inline void asc_set_gm2l1_padding(half padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type bfloat16_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw bfloat16_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(bfloat16_t padding_value);
 /**
@@ -502,6 +646,10 @@ __aicore__ inline void asc_set_gm2l1_padding(bfloat16_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type int32_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw int32_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(int32_t padding_value);
 /**
@@ -513,6 +661,10 @@ __aicore__ inline void asc_set_gm2l1_padding(int32_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type uint32_t applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw uint32_t bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(uint32_t padding_value);
 /**
@@ -524,6 +676,10 @@ __aicore__ inline void asc_set_gm2l1_padding(uint32_t padding_value);
  * @archs 2201 3510
  * @param [in] padding_value Fill value of type float applied by the hardware to the padded positions of the matrix
  * load; it is stored as raw float bits.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_padding(float padding_value);
 
@@ -536,6 +692,10 @@ __aicore__ inline void asc_set_gm2l1_padding(float padding_value);
  * @param [in] scalar_relu_pre_alpha Scalar activation scaling coefficient in (1, 8, 10) floating format (1 sign bit, 8
  * exponent bits, 10 mantissa bits) with only the high 19 bits effective; inf and nan are forbidden and a zero value
  * must have both exponent and mantissa bits cleared.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_l0c2gm / asc_copy_l0c2l1 / asc_copy_l0c2ub.
  */
 __aicore__ inline void asc_set_l0c_copy_relu_alpha(float scalar_relu_pre_alpha);
 /**
@@ -547,6 +707,10 @@ __aicore__ inline void asc_set_l0c_copy_relu_alpha(float scalar_relu_pre_alpha);
  * @param [in] scalar_relu_pre_alpha Scalar activation scaling coefficient in (1, 8, 10) floating format (1 sign bit, 8
  * exponent bits, 10 mantissa bits) of which only the high 19 bits are effective; inf and nan are not allowed, and a
  * value of 0 requires both exponent and mantissa bits to be 0.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_l0c2gm / asc_copy_l0c2l1 / asc_copy_l0c2ub.
  */
 __aicore__ inline void asc_set_l0c_copy_lrelu_alpha(float scalar_relu_pre_alpha);
 
@@ -567,6 +731,15 @@ __aicore__ inline void asc_set_l0c_copy_lrelu_alpha(float scalar_relu_pre_alpha)
  * DataBlock (32 bytes).
  * @param [in] dst_gap_size Gap between adjacent destination blocks (end of one block to the start of the next), in
  * units of DataBlock (32 bytes).
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cbuf__) requires 32-byte alignment in L1 (512 KiB); dst (FixPipe Buffer) alignment follows
+ *   quantization/relu parameter mode (64-byte aligned).
+ * @overlap None (disjoint L1 source and FixPipe Buffer destination spaces).
+ * @layout 1D vector parameter table loaded from L1 into FixPipe Buffer (FB).
+ * @sync Insert PIPE_MTE2 -> PIPE_FIX before and PIPE_FIX barrier before dependent asc_copy_l0c2*.
+ * @paired_api Pair with asc_copy_l0c2gm / asc_copy_l0c2l1 / asc_copy_l0c2ub using vector quantization or elementwise
+ *   relu parameters.
  */
 __aicore__ inline void asc_copy_l12fb(
     __fbuf__ void* dst, __cbuf__ void* src, uint16_t n_burst, uint16_t len_burst, uint16_t src_gap_size,
@@ -583,6 +756,15 @@ __aicore__ inline void asc_copy_l12fb(
  * passes the destination pointer divided by 16.
  * @param [in] src Start address of the source L1 buffer (__cbuf__ (L1)) whose data is copied.
  * @param [in] size Number of bytes to copy; the doc requires 64-byte alignment for this flat form.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cbuf__) requires 32-byte alignment in L1 (512 KiB); dst (FixPipe Buffer) alignment follows
+ *   quantization/relu parameter mode (64-byte aligned).
+ * @overlap None (disjoint L1 source and FixPipe Buffer destination spaces).
+ * @layout 1D vector parameter table loaded from L1 into FixPipe Buffer (FB).
+ * @sync Insert PIPE_MTE2 -> PIPE_FIX before and PIPE_FIX barrier before dependent asc_copy_l0c2*.
+ * @paired_api Pair with asc_copy_l0c2gm / asc_copy_l0c2l1 / asc_copy_l0c2ub using vector quantization or elementwise
+ *   relu parameters.
  */
 __aicore__ inline void asc_copy_l12fb(__fbuf__ void* dst, __cbuf__ void* src, uint32_t size);
 
@@ -856,28 +1038,220 @@ __aicore__ inline void asc_fill_l0a(__ca__ uint32_t* dst, uint32_t value, const 
 __aicore__ inline void asc_fill_l0a(__ca__ bfloat16_t* dst, bfloat16_t value, const asc_fill_value_config& config);
 
 // ==========asc_fill_l1(half/float/int16_t/int32_t/uint16_t/uint32_t/bfloat16_t)==========
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ half*) with scalar half value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCf16_f16_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ half*) to fill.
+ * @param [in] value Scalar half fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ half* dst, half value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ half*) with scalar uint32_t value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCf16_u32_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ half*) to fill.
+ * @param [in] value Scalar uint32_t fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ half* dst, uint32_t value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ float*) with scalar half value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCf32_f16_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ float*) to fill.
+ * @param [in] value Scalar half fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ float* dst, half value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ float*) with scalar uint32_t value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCf32_u32_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ float*) to fill.
+ * @param [in] value Scalar uint32_t fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ float* dst, uint32_t value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ int16_t*) with scalar half value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCi16_f16_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ int16_t*) to fill.
+ * @param [in] value Scalar half fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ int16_t* dst, half value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ int16_t*) with scalar uint32_t value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCi16_u32_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ int16_t*) to fill.
+ * @param [in] value Scalar uint32_t fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ int16_t* dst, uint32_t value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ int32_t*) with scalar half value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCi32_f16_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ int32_t*) to fill.
+ * @param [in] value Scalar half fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ int32_t* dst, half value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ int32_t*) with scalar uint32_t value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCi32_u32_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ int32_t*) to fill.
+ * @param [in] value Scalar uint32_t fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ int32_t* dst, uint32_t value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ uint16_t*) with scalar half value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCu16_f16_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ uint16_t*) to fill.
+ * @param [in] value Scalar half fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ uint16_t* dst, half value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ uint16_t*) with scalar uint32_t value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCu16_u32_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ uint16_t*) to fill.
+ * @param [in] value Scalar uint32_t fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ uint16_t* dst, uint32_t value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ uint32_t*) with scalar half value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCu32_f16_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ uint32_t*) to fill.
+ * @param [in] value Scalar half fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ uint32_t* dst, half value, const asc_fill_value_config& config);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_load_aux_config
+ * @brief Fills an L1 buffer (__cbuf__ uint32_t*) with scalar uint32_t value according to asc_fill_value_config.
+ *
+ * @override_id asc_fill_l1__PCu32_u32_CRfillcfg
+ * @archs 3510
+ * @param [out] dst Destination L1 buffer (__cbuf__ uint32_t*) to fill.
+ * @param [in] value Scalar uint32_t fill value written to the configured L1 region.
+ * @param [in] config Fill layout and count configuration (asc_fill_value_config).
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
+ */
 __aicore__ inline void asc_fill_l1(__cbuf__ uint32_t* dst, uint32_t value, const asc_fill_value_config& config);
 
 /**
@@ -893,6 +1267,12 @@ __aicore__ inline void asc_fill_l1(__cbuf__ uint32_t* dst, uint32_t value, const
  * bfloat16_t dst with half, bfloat16_t or uint32_t values.
  * @param [in] config asc_fill_value_config union providing repeat [1, 32767], blk_num [1, 32767] and dst_gap [0,
  * 32767], the gap being counted in 32-byte blocks.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
  */
 __aicore__ inline void asc_fill_l1(__cbuf__ bfloat16_t* dst, bfloat16_t value, const asc_fill_value_config& config);
 
@@ -909,6 +1289,12 @@ __aicore__ inline void asc_fill_l1(__cbuf__ bfloat16_t* dst, bfloat16_t value, c
  * dst with half, bfloat16_t or uint32_t values.
  * @param [in] config asc_fill_value_config union providing repeat [1, 32767], blk_num [1, 32767] and dst_gap [0,
  * 32767], the gap being counted in 32-byte blocks.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
  */
 __aicore__ inline void asc_fill_l1(__cbuf__ bfloat16_t* dst, half value, const asc_fill_value_config& config);
 
@@ -925,6 +1311,12 @@ __aicore__ inline void asc_fill_l1(__cbuf__ bfloat16_t* dst, half value, const a
  * bfloat16_t dst with half, bfloat16_t or uint32_t values.
  * @param [in] config asc_fill_value_config union providing repeat [1, 32767], blk_num [1, 32767] and dst_gap [0,
  * 32767], the gap being counted in 32-byte blocks.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment inside L1 Buffer (512 KiB).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before consuming the filled L1 region.
+ * @paired_api None
  */
 __aicore__ inline void asc_fill_l1(__cbuf__ bfloat16_t* dst, uint32_t value, const asc_fill_value_config& config);
 
@@ -937,6 +1329,10 @@ __aicore__ inline void asc_fill_l1(__cbuf__ bfloat16_t* dst, uint32_t value, con
  * @archs 2201 3510
  * @param [in] config asc_l13d_fmatrix_config bit-field structure holding the Feature Map width, height and the four
  * padding values; only the packed config member is read.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l13d_fmatrix_b(asc_l13d_fmatrix_config& config);
 /**
@@ -952,6 +1348,10 @@ __aicore__ inline void asc_set_l13d_fmatrix_b(asc_l13d_fmatrix_config& config);
  * @param [in] pad_right Padding size on the right edge, range [0, 255].
  * @param [in] pad_top Padding size on the top edge, range [0, 255].
  * @param [in] pad_bottom Padding size on the bottom edge, range [0, 255].
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before 3D/img2col asc_copy_l12l0a / asc_copy_l12l0b transfers.
  */
 __aicore__ inline void asc_set_l13d_fmatrix_b(
     uint16_t fmatrix_w, uint16_t fmatrix_h, uint8_t pad_left, uint8_t pad_right, uint8_t pad_top, uint8_t pad_bottom);
@@ -2104,6 +2504,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b16 type the value modulo 16 must be 0, 4 or 8 and
  * the largest accepted value is 65528.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ half* dst, __cbuf__ half* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2149,6 +2559,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b16 type the value modulo 16 must be 0, 4 or 8 and
  * the largest accepted value is 65528.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ bfloat16_t* dst, __cbuf__ bfloat16_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2194,6 +2614,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b32 type the value modulo 8 must be 0 or 4 and the
  * largest accepted value is 65532.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ uint32_t* dst, __cbuf__ uint32_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2238,6 +2668,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b32 type the value modulo 8 must be 0 or 4 and the
  * largest accepted value is 65532.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ int32_t* dst, __cbuf__ int32_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2282,6 +2722,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b32 type the value modulo 8 must be 0 or 4 and the
  * largest accepted value is 65532.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ float* dst, __cbuf__ float* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2537,6 +2987,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ uint8_t* dst, __cbuf__ uint8_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2579,6 +3039,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ int8_t* dst, __cbuf__ int8_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2621,6 +3091,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b16 type the value modulo 16 must be 0, 4 or 8 and
  * the largest accepted value is 65528.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ half* dst, __cbuf__ half* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2664,6 +3144,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b16 type the value modulo 16 must be 0, 4 or 8 and
  * the largest accepted value is 65528.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ bfloat16_t* dst, __cbuf__ bfloat16_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2707,6 +3197,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b32 type the value modulo 8 must be 0 or 4 and the
  * largest accepted value is 65532.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ uint32_t* dst, __cbuf__ uint32_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2749,6 +3249,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b32 type the value modulo 8 must be 0 or 4 and the
  * largest accepted value is 65532.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ int32_t* dst, __cbuf__ int32_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -2791,6 +3301,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b32 type the value modulo 8 must be 0 or 4 and the
  * largest accepted value is 65532.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ float* dst, __cbuf__ float* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -3557,6 +4077,10 @@ __aicore__ inline void asc_load_image_to_cbuf(
  * @archs 2201 3510
  * @param [in] config 64-bit Scalar quantization word with scale as a float at bits 13..31, offset in bits 37..45 and
  * is_signed at bit 46; other bits are reserved.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_l0c2gm / asc_copy_l0c2l1 / asc_copy_l0c2ub.
  */
 __aicore__ inline void asc_set_l0c_copy_prequant(uint64_t config);
 /**
@@ -3571,6 +4095,10 @@ __aicore__ inline void asc_set_l0c_copy_prequant(uint64_t config);
  * REQ8/QF322B8_PRE/REQ4/QF322S4_PRE modes.
  * @param [in] is_signed Whether the quantized result is signed: true produces int8_t and false produces uint8_t;
  * effective in REQ8/QF322B8_PRE modes.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_l0c2gm / asc_copy_l0c2l1 / asc_copy_l0c2ub.
  */
 __aicore__ inline void asc_set_l0c_copy_prequant(float scale, uint16_t offset, bool is_signed);
 /**
@@ -4225,6 +4753,15 @@ __aicore__ inline void asc_copy_l0c2l1(
  * bytes; range [0, 2^16 - 1].
  * @param [in] dst_stride Interval between adjacent fractal start addresses along the destination X axis, in units of 32
  * bytes; range [0, 2^16 - 1].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A_MX) requires 32-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and L0A_MX destination address spaces).
+ * @layout L1 Nz to L0A MX ScaleA 16x2 fractal layout: positions and strides are in 32-byte scale-fractal units (NOT
+ *   512B like 2D data load). Multi-K-pass requires K_BASE % (32 / sizeof(dtype)) == 0 (fp8: % 32 == 0, fp4: % 64 ==
+ *   0).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad_mx.
+ * @paired_api Pair with asc_mmad_mx.
  */
 __aicore__ inline void asc_copy_l12l0a_mx(
     uint64_t dst, __cbuf__ fp8_e8m0_t* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
@@ -4238,6 +4775,10 @@ __aicore__ inline void asc_copy_l12l0a_mx(
  * @archs 3510
  * @param [in] loop1_size Number of iterations of the inner loop; range [0, 2^21 - 1].
  * @param [in] loop2_size Number of iterations of the outer loop; range [0, 2^23 - 1].
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_loop_size(uint64_t loop1_size, uint64_t loop2_size);
 /**
@@ -4250,6 +4791,10 @@ __aicore__ inline void asc_set_gm2l1_loop_size(uint64_t loop1_size, uint64_t loo
  * in bytes; range [0, 2^40 - 1].
  * @param [in] loop1_dst_stride Data block interval between adjacent iterations of the inner loop at the destination L1,
  * in bytes; range [0, 2^21 - 1] and must be 32-byte aligned.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_loop1_stride(uint64_t loop1_src_stride, uint64_t loop1_dst_stride);
 /**
@@ -4262,6 +4807,10 @@ __aicore__ inline void asc_set_gm2l1_loop1_stride(uint64_t loop1_src_stride, uin
  * in bytes; range [0, 2^40 - 1].
  * @param [in] loop2_dst_stride Data block interval between adjacent iterations of the outer loop at the destination L1,
  * in bytes; range [0, 2^21 - 1] and must be 32-byte aligned.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_loop2_stride(uint64_t loop2_src_stride, uint64_t loop2_dst_stride);
 /**
@@ -4272,6 +4821,10 @@ __aicore__ inline void asc_set_gm2l1_loop2_stride(uint64_t loop2_src_stride, uin
  * @archs 3510
  * @param [in] config 64-bit configuration assembled from matrix_num (bits 15:0), dst_nz_n_stride (31:16),
  * dst_nz_c0_stride (47:32) and dst_nz_matrix_stride (63:48), all stride fields in 32-byte units.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_nz_para(uint64_t config);
 /**
@@ -4289,6 +4842,10 @@ __aicore__ inline void asc_set_gm2l1_nz_para(uint64_t config);
  * range [1, 16384], in units of 32 bytes.
  * @param [in] dst_nz_matrix_stride Offset between adjacent Nz matrices in the destination, range [0, 65535], in units
  * of 32 bytes; meaningless when matrix_num is 1, and 0 makes later matrices overwrite the first one.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_nz_para(
     uint16_t matrix_num, uint16_t dst_nz_n_stride, uint16_t dst_nz_c0_stride, uint16_t dst_nz_matrix_stride);
@@ -4300,6 +4857,10 @@ __aicore__ inline void asc_set_gm2l1_nz_para(
  * @archs 3510
  * @param [in] pad_val Constant padding value; the uint32_t argument is truncated to the low bits matching the dtype of
  * the asc_copy_gm2l1_align call, one element per padded position.
+ *
+ * @call_scope AIC kernel scope outside __simd_vf__ (no-op on AIV).
+ * @pipeline PIPE_S
+ * @paired_api Call before asc_copy_gm2l1 / asc_copy_gm2l1_align / asc_copy_gm2l1_nd2nz / asc_copy_gm2l1_dn2nz.
  */
 __aicore__ inline void asc_set_gm2l1_pad(uint32_t pad_val);
 // ==========asc_copy_l12l0b_mx==========
@@ -4323,6 +4884,15 @@ __aicore__ inline void asc_set_gm2l1_pad(uint32_t pad_val);
  * bytes.
  * @param [in] dst_stride Interval between adjacent fractal start addresses along the destination X axis, in units of 32
  * bytes.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B_MX) requires 32-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and L0B_MX destination address spaces).
+ * @layout L1 Nz to L0B MX ScaleB 2x16 fractal layout: positions and strides are in 32-byte scale-fractal units (NOT
+ *   512B like 2D data load). Multi-K-pass requires K_BASE % (32 / sizeof(dtype)) == 0 (fp8: % 32 == 0, fp4: % 64 ==
+ *   0).
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad_mx.
+ * @paired_api Pair with asc_mmad_mx.
  */
 __aicore__ inline void asc_copy_l12l0b_mx(
     uint64_t dst, __cbuf__ fp8_e8m0_t* src, uint16_t x_start_pos, uint16_t y_start_pos, uint8_t x_step, uint8_t y_step,
@@ -4354,6 +4924,16 @@ __aicore__ inline void asc_copy_l12l0b_mx(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ bfloat16_t* dst, __cbuf__ bfloat16_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4383,6 +4963,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ fp8_e4m3fn_t* dst, __cbuf__ fp8_e4m3fn_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4412,6 +5002,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ fp8_e5m2_t* dst, __cbuf__ fp8_e5m2_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4441,6 +5041,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ half* dst, __cbuf__ half* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4470,6 +5080,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ float* dst, __cbuf__ float* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4499,6 +5119,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ hifloat8_t* dst, __cbuf__ hifloat8_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4528,6 +5158,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ int16_t* dst, __cbuf__ int16_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4557,6 +5197,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ int32_t* dst, __cbuf__ int32_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4586,6 +5236,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ int8_t* dst, __cbuf__ int8_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4615,6 +5275,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ uint16_t* dst, __cbuf__ uint16_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4644,6 +5314,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ uint32_t* dst, __cbuf__ uint32_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4673,6 +5353,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ uint8_t* dst, __cbuf__ uint8_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4702,6 +5392,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ int4b_t* dst, __cbuf__ int4b_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4731,6 +5431,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ fp4x2_e2m1_t* dst, __cbuf__ fp4x2_e2m1_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4760,6 +5470,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ fp4x2_e1m2_t* dst, __cbuf__ fp4x2_e1m2_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4789,6 +5509,15 @@ __aicore__ inline void asc_copy_l12l0a(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ bfloat16_t* dst, __cbuf__ bfloat16_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4818,6 +5547,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ fp8_e4m3fn_t* dst, __cbuf__ fp8_e4m3fn_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4847,6 +5585,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ fp8_e5m2_t* dst, __cbuf__ fp8_e5m2_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4876,6 +5623,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ half* dst, __cbuf__ half* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4905,6 +5661,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ float* dst, __cbuf__ float* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4934,6 +5699,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ hifloat8_t* dst, __cbuf__ hifloat8_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -4963,6 +5737,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ int16_t* dst, __cbuf__ int16_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -4992,6 +5775,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ int32_t* dst, __cbuf__ int32_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5021,6 +5813,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ int8_t* dst, __cbuf__ int8_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5050,6 +5851,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ uint16_t* dst, __cbuf__ uint16_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5079,6 +5889,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ uint32_t* dst, __cbuf__ uint32_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5108,6 +5927,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ uint8_t* dst, __cbuf__ uint8_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5137,6 +5965,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ int4b_t* dst, __cbuf__ int4b_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5166,6 +6003,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ fp4x2_e2m1_t* dst, __cbuf__ fp4x2_e2m1_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5195,6 +6041,15 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to transposed L0A Nz (FRACTAL_NZ) layout; 512-byte fractal stride units (1 = contiguous) and
+ *   32-byte C0 k-units.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ fp4x2_e1m2_t* dst, __cbuf__ fp4x2_e1m2_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5226,6 +6081,16 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ bfloat16_t* dst, __cbuf__ bfloat16_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5255,6 +6120,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ fp8_e4m3fn_t* dst, __cbuf__ fp8_e4m3fn_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5284,6 +6159,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ fp8_e5m2_t* dst, __cbuf__ fp8_e5m2_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5313,6 +6198,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ half* dst, __cbuf__ half* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5342,6 +6237,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ float* dst, __cbuf__ float* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5371,6 +6276,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ hifloat8_t* dst, __cbuf__ hifloat8_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5400,6 +6315,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ int16_t* dst, __cbuf__ int16_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5429,6 +6354,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ int32_t* dst, __cbuf__ int32_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5458,6 +6393,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ int8_t* dst, __cbuf__ int8_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5487,6 +6432,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ uint16_t* dst, __cbuf__ uint16_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5516,6 +6471,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ uint32_t* dst, __cbuf__ uint32_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5545,6 +6510,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ uint8_t* dst, __cbuf__ uint8_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5574,6 +6549,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ int4b_t* dst, __cbuf__ int4b_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5603,6 +6588,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ fp4x2_e2m1_t* dst, __cbuf__ fp4x2_e2m1_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5632,6 +6627,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ fp4x2_e1m2_t* dst, __cbuf__ fp4x2_e1m2_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5661,6 +6666,14 @@ __aicore__ inline void asc_copy_l12l0b(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ bfloat16_t* dst, __cbuf__ bfloat16_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5690,6 +6703,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ fp8_e4m3fn_t* dst, __cbuf__ fp8_e4m3fn_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5719,6 +6740,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ fp8_e5m2_t* dst, __cbuf__ fp8_e5m2_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5748,6 +6777,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ half* dst, __cbuf__ half* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5777,6 +6814,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ float* dst, __cbuf__ float* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5806,6 +6851,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ hifloat8_t* dst, __cbuf__ hifloat8_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -5835,6 +6888,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ int16_t* dst, __cbuf__ int16_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5864,6 +6925,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ int32_t* dst, __cbuf__ int32_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5893,6 +6962,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ int8_t* dst, __cbuf__ int8_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5922,6 +6999,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ uint16_t* dst, __cbuf__ uint16_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5951,6 +7036,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ uint32_t* dst, __cbuf__ uint32_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -5980,6 +7073,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ uint8_t* dst, __cbuf__ uint8_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -6009,6 +7110,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ int4b_t* dst, __cbuf__ int4b_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
@@ -6038,6 +7147,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ fp4x2_e2m1_t* dst, __cbuf__ fp4x2_e2m1_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -6067,6 +7184,14 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * counted in units of 512 bytes, range -32768 to 32767 (-2^15 to 2^15-1).
  * @param [in] dst_stride Gap between the start addresses of consecutive column-direction fractals in the destination
  * matrix, counted in units of 512 bytes, range 1 to 65535 (2^16-1).
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Loads L1 Nz fractal (or 3D img2col) tiles into L0B Zn fractal (k0 x 16) with fractal transpose.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b_transpose(
     __cb__ fp4x2_e1m2_t* dst, __cbuf__ fp4x2_e1m2_t* src, uint16_t m_start_position, uint16_t k_start_position,
@@ -6097,6 +7222,16 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ bfloat16_t* dst, __cbuf__ bfloat16_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6127,6 +7262,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ fp8_e4m3fn_t* dst, __cbuf__ fp8_e4m3fn_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6157,6 +7302,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ fp8_e5m2_t* dst, __cbuf__ fp8_e5m2_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6187,6 +7342,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ half* dst, __cbuf__ half* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride, uint16_t dst_gap,
@@ -6217,6 +7382,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ float* dst, __cbuf__ float* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride, uint16_t dst_gap,
@@ -6247,6 +7422,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ hifloat8_t* dst, __cbuf__ hifloat8_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6277,6 +7462,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ int32_t* dst, __cbuf__ int32_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6307,6 +7502,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ int8_t* dst, __cbuf__ int8_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride, uint16_t dst_gap,
@@ -6337,6 +7542,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ uint32_t* dst, __cbuf__ uint32_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6367,6 +7582,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ uint8_t* dst, __cbuf__ uint8_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6397,6 +7622,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ fp4x2_e1m2_t* dst, __cbuf__ fp4x2_e1m2_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6427,6 +7662,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ fp4x2_e2m1_t* dst, __cbuf__ fp4x2_e2m1_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6457,6 +7702,16 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * @param [in] src_frac_gap Gap between the end of one source fractal and the start of the next fractal inside a repeat,
  * in 512-byte units; the hardware adds 1 and the parameter only takes effect for b4, b8 and b32 dtypes, range [0,
  * 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment L1 (__cbuf__) requires 32-byte alignment (512 KiB capacity) and L0B (__cb__) requires 512-byte alignment
+ *   (64 KiB capacity).
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout Block-transpose load (distinct from 2D asc_copy_l12l0b_transpose and non-transpose asc_copy_l12l0b):
+ *   supports 4/8/16-bit (Nz->Zz/Nz, Zn->Nn/Zn, Zz->Zz/Nz, Nn->Nn/Zn) and 32-bit (Nn->Zn/Nn).
+ * @sync Synchronize preceding GM->L1 PIPE_MTE2 before calling and PIPE_MTE1 before consuming L0B in asc_mmad or
+ *   asc_mmad_mx.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12l0b_trans(
     __cb__ int4b_t* dst, __cbuf__ int4b_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride,
@@ -6656,6 +7911,16 @@ __aicore__ inline void asc_copy_l12l0c(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ fp8_e4m3fn_t* dst, __cbuf__ fp8_e4m3fn_t* src, uint16_t k_extension, uint16_t m_extension,
@@ -6699,6 +7964,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ fp8_e5m2_t* dst, __cbuf__ fp8_e5m2_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -6742,6 +8017,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ hifloat8_t* dst, __cbuf__ hifloat8_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -6784,6 +8069,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b16 type the value modulo 16 must be 0, 4 or 8 and
  * the largest accepted value is 65528.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ int16_t* dst, __cbuf__ int16_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -6827,6 +8122,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b16 type the value modulo 16 must be 0, 4 or 8 and
  * the largest accepted value is 65528.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0A, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0A destination address spaces).
+ * @layout L1 Nz fractal to L0A Nz (FRACTAL_NZ) layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride
+ *   (uint16_t) are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use
+ *   32-byte C0 units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ uint16_t* dst, __cbuf__ uint16_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -6872,6 +8177,16 @@ __aicore__ inline void asc_copy_l12l0a(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ fp8_e4m3fn_t* dst, __cbuf__ fp8_e4m3fn_t* src, uint16_t k_extension, uint16_t m_extension,
@@ -6917,6 +8232,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ fp8_e5m2_t* dst, __cbuf__ fp8_e5m2_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -6962,6 +8287,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ hifloat8_t* dst, __cbuf__ hifloat8_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -7006,6 +8341,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ int8_t* dst, __cbuf__ int8_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -7050,6 +8395,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b8 type the value modulo 32 must be 0, 4, 8 or 16
  * and the largest accepted value is 65520.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ uint8_t* dst, __cbuf__ uint8_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -7094,6 +8449,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b16 type the value modulo 16 must be 0, 4 or 8 and
  * the largest accepted value is 65528.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ int16_t* dst, __cbuf__ int16_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -7139,6 +8504,16 @@ __aicore__ inline void asc_copy_l12l0b(
  * group programmed with asc_set_l13d_fmatrix, asc_set_l12l0a_3d_padding and asc_set_l13d_rpt.
  * @param [in] channel_size Channel count N of the source; for this b16 type the value modulo 16 must be 0, 4 or 8 and
  * the largest accepted value is 65528.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (L0B, 64 KiB) requires 512-byte alignment; src (__cbuf__, 512 KiB) requires 32-byte alignment.
+ * @overlap None (disjoint L1 source and L0B destination address spaces).
+ * @layout L1 Nz fractal to L0B Zn fractal layout. For 2D 8-arg load: src_stride (int16_t) and dst_stride (uint16_t)
+ *   are in 512-byte fractal head-to-head pitch units (1 = contiguous, NOT 0); k_start_position/k_step use 32-byte C0
+ *   units (C0_elems = 16 for b16, 32 for b8/fp8, 64 for fp4, 8 for b32); m_step/k_step <= 255.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad / asc_mmad_mx.
+ * @paired_api Call asc_set_l13d_fmatrix* / asc_set_l13d_rpt* / asc_set_l12l0*_3d_padding beforehand for 3D img2col
+ *   overloads; otherwise None.
  */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ uint16_t* dst, __cbuf__ uint16_t* src, uint16_t k_extension, uint16_t m_extension, uint16_t k_start_pt,
@@ -7172,6 +8547,14 @@ __aicore__ inline void asc_copy_l12l0b(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ uint8_t* dst, __gm__ uint8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
@@ -7203,6 +8586,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -7233,6 +8624,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ half* dst, __gm__ half* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
@@ -7263,6 +8662,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ float* dst, __gm__ float* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
@@ -7294,6 +8701,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ hifloat8_t* dst, __gm__ hifloat8_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -7324,6 +8739,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ int16_t* dst, __gm__ int16_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
@@ -7354,6 +8777,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ int32_t* dst, __gm__ int32_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
@@ -7384,6 +8815,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ int8_t* dst, __gm__ int8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
@@ -7414,6 +8853,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ uint16_t* dst, __gm__ uint16_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
@@ -7444,6 +8891,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * is [1, 2^40-1].
  * @param [in] dst_stride Stride in bytes between consecutive destination data blocks in L1 Buffer; the documented range
  * is [1, 2^21-1]; when it differs from burst_len it must be 32-byte aligned or an exception is raised.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ uint32_t* dst, __gm__ uint32_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_count,
@@ -7464,6 +8919,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
  * @param [in] src_stride Source stride between adjacent data blocks.
  * @param [in] dst_stride Destination stride between adjacent data blocks.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -7484,6 +8947,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
  * @param [in] src_stride Source stride between adjacent data blocks.
  * @param [in] dst_stride Destination stride between adjacent data blocks.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -7504,6 +8975,14 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
  * @param [in] src_stride Source stride between adjacent data blocks.
  * @param [in] dst_stride Destination stride between adjacent data blocks.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Contiguous / strided 1D-3D block copy preserving source element layout into L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 (or PIPE_MTE2 -> PIPE_M) sync before consuming L1 data.
+ * @paired_api Call asc_set_gm2l1_padding / asc_set_gm2l1_loop* beforehand when padding or multi-loop mode is used;
+ *   otherwise None.
  */
 __aicore__ inline void asc_copy_gm2l1_align(
     __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -7553,6 +9032,17 @@ __aicore__ inline void asc_copy_gm2l1_align(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(bfloat16_t), that is 8 bytes for this b16 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (unaligned or out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout Converts DN tile in GM into Nz fractal layout (16x32B C0) in L1; enable_small_c0=true is valid only when
+ *   d_value <= 4.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api Must call asc_set_gm2l1_nz_para beforehand to configure destination Nz matrix stride and DN matrix
+ *   count.
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7577,6 +9067,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(fp8_e4m3fn_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7601,6 +9100,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(fp8_e5m2_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7625,6 +9133,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(half), that is 8 bytes for this b16 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ half* dst, __gm__ half* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode, uint16_t n_value,
@@ -7649,6 +9166,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(float), that is 16 bytes for this b32 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ float* dst, __gm__ float* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7673,6 +9199,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(hifloat8_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ hifloat8_t* dst, __gm__ hifloat8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7697,6 +9232,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(int16_t), that is 8 bytes for this b16 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ int16_t* dst, __gm__ int16_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7721,6 +9265,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(int32_t), that is 16 bytes for this b32 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ int32_t* dst, __gm__ int32_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7745,6 +9298,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(int8_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ int8_t* dst, __gm__ int8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7769,6 +9331,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(uint16_t), that is 8 bytes for this b16 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ uint16_t* dst, __gm__ uint16_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7793,6 +9364,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(uint32_t), that is 16 bytes for this b32 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ uint32_t* dst, __gm__ uint32_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7817,6 +9397,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first DN matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(uint8_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ uint8_t* dst, __gm__ uint8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7834,6 +9423,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * @param [in] d_value D dimension of the matrix to transfer.
  * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
  * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_dn2nz(
     __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7879,6 +9477,15 @@ __aicore__ inline void asc_copy_gm2l1_dn2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(bfloat16_t), that is 8 bytes for this b16 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7903,6 +9510,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(fp8_e4m3fn_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7927,6 +9543,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(fp8_e5m2_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7951,6 +9576,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(half), that is 8 bytes for this b16 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ half* dst, __gm__ half* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode, uint16_t n_value,
@@ -7975,6 +9609,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(float), that is 16 bytes for this b32 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ float* dst, __gm__ float* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -7999,6 +9642,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(hifloat8_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ hifloat8_t* dst, __gm__ hifloat8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -8023,6 +9675,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(int16_t), that is 8 bytes for this b16 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ int16_t* dst, __gm__ int16_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -8047,6 +9708,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(int32_t), that is 16 bytes for this b32 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ int32_t* dst, __gm__ int32_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -8071,6 +9741,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(int8_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ int8_t* dst, __gm__ int8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -8095,6 +9774,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(uint16_t), that is 8 bytes for this b16 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ uint16_t* dst, __gm__ uint16_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -8119,6 +9807,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(uint32_t), that is 16 bytes for this b32 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ uint32_t* dst, __gm__ uint32_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -8143,6 +9840,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * [0, 2^40 - 1], where 0 repeats the first ND matrix when the source holds more than one.
  * @param [in] enable_small_c0 SmallC0 switch; when true the transfer pads the destination with zeros to a multiple of 4
  * * sizeof(uint8_t), that is 4 bytes for this b8 type, and it is only valid while d_value is at most 4.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ uint8_t* dst, __gm__ uint8_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -8160,6 +9866,15 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * @param [in] d_value D dimension of the matrix to transfer.
  * @param [in] src_nd_matrix_stride Byte offset between adjacent source ND matrices.
  * @param [in] enable_small_c0 Whether to enable the SmallC0 padding rule.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__gm__) requires 1-byte alignment.
+ * @overlap Disjoint GM source and L1 destination address spaces; however, dst_nz_c0_stride < CeilAlign(n_value, 16)
+ *   causes silent overlapping writes inside L1 with no hardware warning/fault and undefined write order.
+ * @layout Converts ND (or DN) GM matrix into Nz fractal layout (16 x c0 blocks) in L1 Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 sync before loading L1 into L0A/L0B.
+ * @paired_api Call asc_set_gm2l1_nz_para beforehand to configure Nz stride/count parameters (and asc_set_gm2l1_pad if
+ *   padding).
  */
 __aicore__ inline void asc_copy_gm2l1_nd2nz(
     __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint64_t src_d_value, asc_load_l2_cache_mode l2_cache_mode,
@@ -8203,6 +9918,16 @@ __aicore__ inline void asc_copy_gm2l1_nd2nz(
  * (set to 0) when n_burst = 1.
  * @param [in] dst_stride Gap between adjacent destination blocks in units of 32 bytes; range [0, 2^17 - 1] and
  * meaningless (set to 0) when n_burst = 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ void* dst, __gm__ void* src, uint32_t n_burst, uint32_t len_burst, asc_channel_pad_mode pad_mode,
@@ -8230,6 +9955,13 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [0, 65535], meaningless and set to 0 when n_burst is 1.
  * @param [in] dst_gap Gap in 32-byte units between the end of one BiasTable Buffer transfer and the start of the next;
  * range [0, 65535], must be even for the float and int32_t overloads and is meaningless when n_burst is 1.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (BiasTable) requires 64-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and BiasTable destination spaces).
+ * @layout 1D contiguous bias vector loaded from L1 into BiasTable Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad with c_matrix_source=true.
+ * @paired_api Pair with subsequent asc_mmad / asc_mmad_mx with c_matrix_source=true.
  */
 __aicore__ inline void asc_copy_l12bt(
     uint64_t dst, __cbuf__ bfloat16_t* src, uint16_t conv_control, uint16_t n_burst, uint16_t len_burst,
@@ -8245,6 +9977,13 @@ __aicore__ inline void asc_copy_l12bt(
  * @param [in] src Source address of the bfloat16_t bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] size Total number of bytes to move; the value must be 32-byte aligned, otherwise the transferred amount
  * is rounded down to the 32-byte boundary.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (BiasTable) requires 64-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and BiasTable destination spaces).
+ * @layout 1D contiguous bias vector loaded from L1 into BiasTable Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad with c_matrix_source=true.
+ * @paired_api Pair with subsequent asc_mmad / asc_mmad_mx with c_matrix_source=true.
  */
 __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ bfloat16_t* src, uint32_t size);
 
@@ -8269,6 +10008,13 @@ __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ bfloat16_t* src, ui
  * range [0, 65535], meaningless and set to 0 when n_burst is 1.
  * @param [in] dst_gap Gap in 32-byte units between the end of one BiasTable Buffer transfer and the start of the next;
  * range [0, 65535], must be even for the float and int32_t overloads and is meaningless when n_burst is 1.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (BiasTable) requires 64-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and BiasTable destination spaces).
+ * @layout 1D contiguous bias vector loaded from L1 into BiasTable Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad with c_matrix_source=true.
+ * @paired_api Pair with subsequent asc_mmad / asc_mmad_mx with c_matrix_source=true.
  */
 __aicore__ inline void asc_copy_l12bt(
     uint64_t dst, __cbuf__ half* src, uint16_t conv_control, uint16_t n_burst, uint16_t len_burst, uint16_t source_gap,
@@ -8284,6 +10030,13 @@ __aicore__ inline void asc_copy_l12bt(
  * @param [in] src Source address of the half bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] size Total number of bytes to move; the value must be 32-byte aligned, otherwise the transferred amount
  * is rounded down to the 32-byte boundary.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (BiasTable) requires 64-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and BiasTable destination spaces).
+ * @layout 1D contiguous bias vector loaded from L1 into BiasTable Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad with c_matrix_source=true.
+ * @paired_api Pair with subsequent asc_mmad / asc_mmad_mx with c_matrix_source=true.
  */
 __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ half* src, uint32_t size);
 
@@ -8308,6 +10061,13 @@ __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ half* src, uint32_t
  * range [0, 65535], meaningless and set to 0 when n_burst is 1.
  * @param [in] dst_gap Gap in 32-byte units between the end of one BiasTable Buffer transfer and the start of the next;
  * range [0, 65535], must be even for the float and int32_t overloads and is meaningless when n_burst is 1.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (BiasTable) requires 64-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and BiasTable destination spaces).
+ * @layout 1D contiguous bias vector loaded from L1 into BiasTable Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad with c_matrix_source=true.
+ * @paired_api Pair with subsequent asc_mmad / asc_mmad_mx with c_matrix_source=true.
  */
 __aicore__ inline void asc_copy_l12bt(
     uint64_t dst, __cbuf__ float* src, uint16_t conv_control, uint16_t n_burst, uint16_t len_burst, uint16_t source_gap,
@@ -8323,6 +10083,13 @@ __aicore__ inline void asc_copy_l12bt(
  * @param [in] src Source address of the float bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] size Total number of bytes to move; the value must be 32-byte aligned, otherwise the transferred amount
  * is rounded down to the 32-byte boundary.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (BiasTable) requires 64-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and BiasTable destination spaces).
+ * @layout 1D contiguous bias vector loaded from L1 into BiasTable Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad with c_matrix_source=true.
+ * @paired_api Pair with subsequent asc_mmad / asc_mmad_mx with c_matrix_source=true.
  */
 __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ float* src, uint32_t size);
 
@@ -8347,6 +10114,13 @@ __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ float* src, uint32_
  * range [0, 65535], meaningless and set to 0 when n_burst is 1.
  * @param [in] dst_gap Gap in 32-byte units between the end of one BiasTable Buffer transfer and the start of the next;
  * range [0, 65535], must be even for the float and int32_t overloads and is meaningless when n_burst is 1.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (BiasTable) requires 64-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and BiasTable destination spaces).
+ * @layout 1D contiguous bias vector loaded from L1 into BiasTable Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad with c_matrix_source=true.
+ * @paired_api Pair with subsequent asc_mmad / asc_mmad_mx with c_matrix_source=true.
  */
 __aicore__ inline void asc_copy_l12bt(
     uint64_t dst, __cbuf__ int32_t* src, uint16_t conv_control, uint16_t n_burst, uint16_t len_burst,
@@ -8362,6 +10136,13 @@ __aicore__ inline void asc_copy_l12bt(
  * @param [in] src Source address of the int32_t bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] size Total number of bytes to move; the value must be 32-byte aligned, otherwise the transferred amount
  * is rounded down to the 32-byte boundary.
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (BiasTable) requires 64-byte alignment; src (__cbuf__) requires 32-byte alignment in L1 (512 KiB).
+ * @overlap None (disjoint L1 source and BiasTable destination spaces).
+ * @layout 1D contiguous bias vector loaded from L1 into BiasTable Buffer.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_M before asc_mmad with c_matrix_source=true.
+ * @paired_api Pair with subsequent asc_mmad / asc_mmad_mx with c_matrix_source=true.
  */
 __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ int32_t* src, uint32_t size);
 
@@ -8382,6 +10163,14 @@ __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ int32_t* src, uint3
  * the start of the next, in 32-byte units; range [0, 65535].
  * @param [in] dst_gap Interval between adjacent transfers of the UB destination, from the end of the previous transfer
  * to the start of the next, in 32-byte units; range [0, 65535].
+ *
+ * @pipeline PIPE_MTE1
+ * @alignment dst (__ubuf__) requires 32-byte alignment in UB (248 KiB); src (__cbuf__) requires 32-byte alignment in
+ *   L1 (512 KiB).
+ * @overlap None (disjoint L1 source and UB destination address spaces).
+ * @layout Contiguous / strided 32-byte-block copy from L1 Buffer into UB.
+ * @sync Insert PIPE_MTE2 -> PIPE_MTE1 before and PIPE_MTE1 -> PIPE_V before consuming UB data.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_l12ub(
     __ubuf__ void* dst_addr, __cbuf__ void* src_addr, int8_t sub_blockid, uint16_t burst_count, uint16_t burst_len,
@@ -8412,6 +10201,16 @@ __aicore__ inline void asc_copy_l12ub(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8440,6 +10239,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ float* dst, __gm__ float* src, uint32_t m_start_position, uint32_t k_start_position, uint16_t dst_stride,
@@ -8468,6 +10277,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8496,6 +10315,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8524,6 +10353,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ half* dst, __gm__ half* src, uint32_t m_start_position, uint32_t k_start_position, uint16_t dst_stride,
@@ -8552,6 +10391,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ hifloat8_t* dst, __gm__ hifloat8_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8580,6 +10429,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ int16_t* dst, __gm__ int16_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8608,6 +10467,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ int32_t* dst, __gm__ int32_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8636,6 +10505,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ int8_t* dst, __gm__ int8_t* src, uint32_t m_start_position, uint32_t k_start_position, uint16_t dst_stride,
@@ -8664,6 +10543,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ uint16_t* dst, __gm__ uint16_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8692,6 +10581,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ uint32_t* dst, __gm__ uint32_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8720,6 +10619,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ uint8_t* dst, __gm__ uint8_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8748,6 +10657,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ fp4x2_e1m2_t* dst, __gm__ fp4x2_e1m2_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8776,6 +10695,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ fp4x2_e2m1_t* dst, __gm__ fp4x2_e2m1_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8804,6 +10733,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * range [1, 4095] and the call is a NOP when it is 0.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode value selecting the L2 Cache management policy of the load; it is
  * forwarded to the hardware as the l2 cache control field.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ void* dst, __gm__ void* src, uint32_t m_start_position, uint32_t k_start_position, uint16_t dst_stride,
@@ -8821,6 +10760,16 @@ __aicore__ inline void asc_copy_gm2l1(
  * @param [in] m_step Row-direction fractal step.
  * @param [in] k_step Column-direction fractal step.
  * @param [in] l2_cache_mode L2 Cache policy applied to the transfer.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment GM src requires 1-byte alignment; L1 (__cbuf__) dst requires 32-byte alignment inside 512 KiB L1 capacity
+ *   (out-of-range raises exception).
+ * @overlap None (disjoint GM source and L1 destination address spaces).
+ * @layout 2D fractal units (16 elements along M, 32 bytes along K) with 512-byte dst_stride; preserves fractal layout
+ *   (Zz->Zz, Nn->Nn) without transpose. Direct L1->GM path does not exist on dav-3510.
+ * @sync Asynchronous transfer; synchronize PIPE_MTE2 -> PIPE_MTE1 before reading the destination L1 Buffer with
+ *   asc_copy_l12l0a or asc_copy_l12l0b.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2l1(
     __cbuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t m_start_position, uint32_t k_start_position,
@@ -8885,6 +10834,18 @@ __aicore__ inline void asc_copy_gm2l1(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ bfloat16_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -8927,6 +10888,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ half* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -8969,6 +10942,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ fp8_e4m3fn_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9012,6 +10997,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ hifloat8_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9054,6 +11051,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ int8_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9096,6 +11105,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ uint8_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9138,6 +11159,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ float* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9180,6 +11213,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ bfloat16_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9222,6 +11267,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ half* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9264,6 +11321,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ int8_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9306,6 +11375,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ uint8_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9348,6 +11429,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ int32_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9390,6 +11483,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ int4b_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9432,6 +11537,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source matrix stride first.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode; it is only meaningful together with Normal ReLU
  * and an enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 1-byte in GM.
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to GM output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2gm(
     __gm__ int4b_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9473,6 +11590,18 @@ __aicore__ inline void asc_copy_l0c2gm(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ half* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9511,6 +11640,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ bfloat16_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9550,6 +11691,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ int8_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9588,6 +11741,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ uint8_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9627,6 +11792,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ float* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9665,6 +11842,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ half* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -9703,6 +11892,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ int8_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9742,6 +11943,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ uint8_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9781,6 +11994,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ int32_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9820,6 +12045,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ int4b_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9859,6 +12096,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ int4b_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9900,6 +12149,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ hifloat8_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9940,6 +12201,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ fp8_e4m3fn_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -9980,6 +12253,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * non-zero source stride.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, valid only together with Normal ReLU and an
  * enabled quantization mode.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in L1 (512 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to L1 output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2l1(
     __cbuf__ bfloat16_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10025,6 +12310,18 @@ __aicore__ inline void asc_copy_l0c2l1(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ bfloat16_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10068,6 +12365,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ half* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -10111,6 +12420,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ fp8_e4m3fn_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10155,6 +12476,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ hifloat8_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10198,6 +12531,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ int8_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -10241,6 +12586,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ uint8_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10284,6 +12641,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ float* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -10327,6 +12696,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ bfloat16_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10370,6 +12751,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ half* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
@@ -10413,6 +12806,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ int8_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10456,6 +12861,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ uint8_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10499,6 +12916,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ int32_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10542,6 +12971,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ int4b_t* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,
@@ -10585,6 +13026,18 @@ __aicore__ inline void asc_copy_l0c2ub(
  * through asc_set_l0c_copy_channel_para.
  * @param [in] enable_clip_relu_pre Enables Clip ReLU in scalar mode, meaningful only with Normal ReLU and quantization
  * enabled.
+ *
+ * @pipeline PIPE_FIX
+ * @alignment src (__cc__) requires 64-byte alignment in L0C (256 KiB); dst requires 32-byte in UB (248 KiB).
+ * @overlap None (disjoint L0C source and destination memory spaces).
+ * @layout L0C Nz fractal to UB output (NZ, NZ2ND, or NZ2DN). Unit asymmetry: src_stride is in 64-byte units (16 x
+ *   sizeof(src)), while dst_stride is in destination elements (NOT 32B/64B blocks); n_size must be a multiple of 16
+ *   (or 8 with enable_channel_split).
+ * @sync Order after asc_mmad* via PIPE_M -> PIPE_FIX sync, OR enable matching unit_flag_mode (ENABLE_KEEP or
+ *   ENABLE_UPDATE) on BOTH asc_mmad* and this store (enabling unit_flag_mode on only one side hangs or corrupts data).
+ * @paired_api Call asc_set_l0c_copy_nz_para beforehand when enable_nz2nd or multi-matrix mode is enabled, and
+ *   asc_set_l0c_copy_channel_para beforehand when enable_nz2dn is enabled (plus quantization scale setup if
+ *   quantizing); otherwise None.
  */
 __aicore__ inline void asc_copy_l0c2ub(
     __ubuf__ int4b_t* dst, __cc__ int32_t* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride,

@@ -49,6 +49,8 @@ __simd_callee__ inline void asc_and(vector_bool& dst, vector_bool src0, vector_b
  * @param [in] src0 First source mask register, read as the left operand of the bitwise AND.
  * @param [in] src1 Second source mask register, read as the right operand of the bitwise AND.
  * @param [in] mask Mask register that indicates which bits of src0 and src1 are valid for the operation.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_bool asc_and(vector_bool src0, vector_bool src1, vector_bool mask);
 
@@ -79,6 +81,8 @@ __simd_callee__ inline void asc_and(vector_uint8_t& dst, vector_uint8_t src0, ve
  * @param [in] src1 Second source uint8 vector data register, read as the right operand of the bitwise AND.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint8_t asc_and(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -109,6 +113,8 @@ __simd_callee__ inline void asc_and(vector_int8_t& dst, vector_int8_t src0, vect
  * @param [in] src1 Second source int8 vector data register, read as the right operand of the bitwise AND.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int8_t asc_and(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -139,6 +145,8 @@ __simd_callee__ inline void asc_and(vector_uint16_t& dst, vector_uint16_t src0, 
  * @param [in] src1 Second source uint16 vector data register, read as the right operand of the bitwise AND.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint16_t asc_and(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -169,6 +177,8 @@ __simd_callee__ inline void asc_and(vector_int16_t& dst, vector_int16_t src0, ve
  * @param [in] src1 Second source int16 vector data register, read as the right operand of the bitwise AND.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int16_t asc_and(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -199,6 +209,8 @@ __simd_callee__ inline void asc_and(vector_uint32_t& dst, vector_uint32_t src0, 
  * @param [in] src1 Second source uint32 vector data register, read as the right operand of the bitwise AND.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint32_t asc_and(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -229,6 +241,8 @@ __simd_callee__ inline void asc_and(vector_int32_t& dst, vector_int32_t src0, ve
  * @param [in] src1 Second source int32 vector data register, read as the right operand of the bitwise AND.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int32_t asc_and(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -241,10 +255,13 @@ __simd_callee__ inline vector_int32_t asc_and(vector_int32_t src0, vector_int32_
  * @archs 3510
  * @param [out] dst Destination int8 vector data register passed by reference; receives the bitwise OR result and must
  * use the same dtype as src0 and src1.
- * @param [in] src0 First source int8 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source int8 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source int8 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask writes all zeros).
  */
 __simd_callee__ inline void asc_or(vector_int8_t& dst, vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -255,10 +272,15 @@ __simd_callee__ inline void asc_or(vector_int8_t& dst, vector_int8_t src0, vecto
  *
  * @override_id asc_or__vi8_vi8_vb
  * @archs 3510
- * @param [in] src0 First source int8 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source int8 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source int8 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask returns all zeros).
+ *
+ * @return Returns (src0 | src1) on active mask lanes/bits and 0 where mask==0.
  */
 __simd_callee__ inline vector_int8_t asc_or(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -271,10 +293,13 @@ __simd_callee__ inline vector_int8_t asc_or(vector_int8_t src0, vector_int8_t sr
  * @archs 3510
  * @param [out] dst Destination uint8 vector data register passed by reference; receives the bitwise OR result and must
  * use the same dtype as src0 and src1.
- * @param [in] src0 First source uint8 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source uint8 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source uint8 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask writes all zeros).
  */
 __simd_callee__ inline void asc_or(vector_uint8_t& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -285,10 +310,15 @@ __simd_callee__ inline void asc_or(vector_uint8_t& dst, vector_uint8_t src0, vec
  *
  * @override_id asc_or__vu8_vu8_vb
  * @archs 3510
- * @param [in] src0 First source uint8 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source uint8 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source uint8 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask returns all zeros).
+ *
+ * @return Returns (src0 | src1) on active mask lanes/bits and 0 where mask==0.
  */
 __simd_callee__ inline vector_uint8_t asc_or(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -301,10 +331,13 @@ __simd_callee__ inline vector_uint8_t asc_or(vector_uint8_t src0, vector_uint8_t
  * @archs 3510
  * @param [out] dst Destination int16 vector data register passed by reference; receives the bitwise OR result and must
  * use the same dtype as src0 and src1.
- * @param [in] src0 First source int16 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source int16 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source int16 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask writes all zeros).
  */
 __simd_callee__ inline void asc_or(vector_int16_t& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -315,10 +348,15 @@ __simd_callee__ inline void asc_or(vector_int16_t& dst, vector_int16_t src0, vec
  *
  * @override_id asc_or__vi16_vi16_vb
  * @archs 3510
- * @param [in] src0 First source int16 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source int16 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source int16 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask returns all zeros).
+ *
+ * @return Returns (src0 | src1) on active mask lanes/bits and 0 where mask==0.
  */
 __simd_callee__ inline vector_int16_t asc_or(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -331,10 +369,13 @@ __simd_callee__ inline vector_int16_t asc_or(vector_int16_t src0, vector_int16_t
  * @archs 3510
  * @param [out] dst Destination uint16 vector data register passed by reference; receives the bitwise OR result and must
  * use the same dtype as src0 and src1.
- * @param [in] src0 First source uint16 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source uint16 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source uint16 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask writes all zeros).
  */
 __simd_callee__ inline void asc_or(vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -345,10 +386,15 @@ __simd_callee__ inline void asc_or(vector_uint16_t& dst, vector_uint16_t src0, v
  *
  * @override_id asc_or__vu16_vu16_vb
  * @archs 3510
- * @param [in] src0 First source uint16 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source uint16 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source uint16 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask returns all zeros).
+ *
+ * @return Returns (src0 | src1) on active mask lanes/bits and 0 where mask==0.
  */
 __simd_callee__ inline vector_uint16_t asc_or(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -361,10 +407,13 @@ __simd_callee__ inline vector_uint16_t asc_or(vector_uint16_t src0, vector_uint1
  * @archs 3510
  * @param [out] dst Destination int32 vector data register passed by reference; receives the bitwise OR result and must
  * use the same dtype as src0 and src1.
- * @param [in] src0 First source int32 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source int32 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source int32 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask writes all zeros).
  */
 __simd_callee__ inline void asc_or(vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -375,10 +424,15 @@ __simd_callee__ inline void asc_or(vector_int32_t& dst, vector_int32_t src0, vec
  *
  * @override_id asc_or__vi32_vi32_vb
  * @archs 3510
- * @param [in] src0 First source int32 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source int32 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source int32 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask returns all zeros).
+ *
+ * @return Returns (src0 | src1) on active mask lanes/bits and 0 where mask==0.
  */
 __simd_callee__ inline vector_int32_t asc_or(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -391,10 +445,13 @@ __simd_callee__ inline vector_int32_t asc_or(vector_int32_t src0, vector_int32_t
  * @archs 3510
  * @param [out] dst Destination uint32 vector data register passed by reference; receives the bitwise OR result and must
  * use the same dtype as src0 and src1.
- * @param [in] src0 First source uint32 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source uint32 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source uint32 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask writes all zeros).
  */
 __simd_callee__ inline void asc_or(vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -405,10 +462,15 @@ __simd_callee__ inline void asc_or(vector_uint32_t& dst, vector_uint32_t src0, v
  *
  * @override_id asc_or__vu32_vu32_vb
  * @archs 3510
- * @param [in] src0 First source uint32 vector data register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source uint32 vector data register, read as the left operand of the bitwise OR. Active asc_or
+ *   overloads support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and
+ *   vector_bool; vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge
+ *   floating-point registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source uint32 vector data register, read as the right operand of the bitwise OR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
- * selected are written as zero.
+ *   selected are written as zero. Output bits where mask==0 are forced to 0 (all-zero mask returns all zeros).
+ *
+ * @return Returns (src0 | src1) on active mask lanes/bits and 0 where mask==0.
  */
 __simd_callee__ inline vector_uint32_t asc_or(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -419,9 +481,13 @@ __simd_callee__ inline vector_uint32_t asc_or(vector_uint32_t src0, vector_uint3
  * @override_id asc_or__Rvb_vb_vb_vb
  * @archs 3510
  * @param [out] dst Destination mask register passed by reference; receives the bitwise OR result.
- * @param [in] src0 First source mask register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source mask register, read as the left operand of the bitwise OR. Active asc_or overloads
+ *   support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and vector_bool;
+ *   vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge floating-point
+ *   registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source mask register, read as the right operand of the bitwise OR.
- * @param [in] mask Mask register that indicates which bits of src0 and src1 are valid for the operation.
+ * @param [in] mask Mask register that indicates which bits of src0 and src1 are valid for the operation. Output bits
+ *   where mask==0 are forced to 0 (all-zero mask writes all zeros).
  */
 __simd_callee__ inline void asc_or(vector_bool& dst, vector_bool src0, vector_bool src1, vector_bool mask);
 
@@ -432,9 +498,15 @@ __simd_callee__ inline void asc_or(vector_bool& dst, vector_bool src0, vector_bo
  *
  * @override_id asc_or__vb_vb_vb
  * @archs 3510
- * @param [in] src0 First source mask register, read as the left operand of the bitwise OR.
+ * @param [in] src0 First source mask register, read as the left operand of the bitwise OR. Active asc_or overloads
+ *   support only integer vector registers (int8_t/uint8_t/int16_t/uint16_t/int32_t/uint32_t) and vector_bool;
+ *   vector_half, vector_bfloat16_t, and vector_float are unsupported (use asc_select to merge floating-point
+ *   registers, or C-style cast to vector_uint16_t/vector_uint32_t for bitwise OR).
  * @param [in] src1 Second source mask register, read as the right operand of the bitwise OR.
- * @param [in] mask Mask register that indicates which bits of src0 and src1 are valid for the operation.
+ * @param [in] mask Mask register that indicates which bits of src0 and src1 are valid for the operation. Output bits
+ *   where mask==0 are forced to 0 (all-zero mask returns all zeros).
+ *
+ * @return Returns (src0 | src1) on active mask lanes/bits and 0 where mask==0.
  */
 __simd_callee__ inline vector_bool asc_or(vector_bool src0, vector_bool src1, vector_bool mask);
 
@@ -467,6 +539,8 @@ __simd_callee__ inline void asc_not(vector_uint8_t& dst, vector_uint8_t src, vec
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint8_t asc_not(vector_uint8_t src, vector_bool mask);
 
@@ -499,6 +573,8 @@ __simd_callee__ inline void asc_not(vector_int8_t& dst, vector_int8_t src, vecto
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b8 operand maps
  * a single mask bit per element, of which only the LSB is valid.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int8_t asc_not(vector_int8_t src, vector_bool mask);
 
@@ -531,6 +607,8 @@ __simd_callee__ inline void asc_not(vector_uint16_t& dst, vector_uint16_t src, v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint16_t asc_not(vector_uint16_t src, vector_bool mask);
 
@@ -563,6 +641,8 @@ __simd_callee__ inline void asc_not(vector_int16_t& dst, vector_int16_t src, vec
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int16_t asc_not(vector_int16_t src, vector_bool mask);
 
@@ -595,6 +675,8 @@ __simd_callee__ inline void asc_not(vector_half& dst, vector_half src, vector_bo
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b16 operand maps
  * 2 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_half asc_not(vector_half src, vector_bool mask);
 
@@ -627,6 +709,8 @@ __simd_callee__ inline void asc_not(vector_uint32_t& dst, vector_uint32_t src, v
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint32_t asc_not(vector_uint32_t src, vector_bool mask);
 
@@ -659,6 +743,8 @@ __simd_callee__ inline void asc_not(vector_int32_t& dst, vector_int32_t src, vec
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int32_t asc_not(vector_int32_t src, vector_bool mask);
 
@@ -692,6 +778,8 @@ __simd_callee__ inline void asc_not(vector_float& dst, vector_float src, vector_
  * @param [in] mask Mask register that selects the elements taking part in the operation: a mask bit of 1 includes the
  * element and 0 excludes it, forcing that element's result bit to 0. In the 256-bit mask register this b32 operand maps
  * 4 mask bits per element, of which only the LSB is valid.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_float asc_not(vector_float src, vector_bool mask);
 
@@ -706,7 +794,9 @@ __simd_callee__ inline vector_float asc_not(vector_float src, vector_bool mask);
  * are written as 0.
  * @param [in] src Source mask register (vector_bool, 32 bytes / 256 bits) whose bits are inverted; read only.
  * @param [in] mask Mask register indicating which bits of the mask-register source are valid: a mask bit of 1 lets the
- * source bit be inverted and a mask bit of 0 forces the result bit to 0.
+ *   source bit be inverted and a mask bit of 0 forces the result bit to 0. Pass the active valid-lane mask (not
+ *   PAT_ALL) on tail VLs so inactive tail lanes stay 0 and dst = (~src) & mask stays disjoint within valid; an
+ *   all-zero mask always writes an all-zero dst.
  */
 __simd_callee__ inline void asc_not(vector_bool& dst, vector_bool src, vector_bool mask);
 
@@ -718,7 +808,12 @@ __simd_callee__ inline void asc_not(vector_bool& dst, vector_bool src, vector_bo
  * @archs 3510
  * @param [in] src Source mask register (vector_bool, 32 bytes / 256 bits) whose bits are inverted; read only.
  * @param [in] mask Mask register indicating which bits of the mask-register source are valid: a mask bit of 1 lets the
- * source bit be inverted and a mask bit of 0 forces the result bit to 0.
+ *   source bit be inverted and a mask bit of 0 forces the result bit to 0. Pass the active valid-lane mask (not
+ *   PAT_ALL) on tail VLs so inactive tail lanes stay 0 and native_mask = asc_not(compensate, valid) stays disjoint
+ *   within valid; an all-zero mask always yields an all-zero vector_bool.
+ *
+ * @return Returns a vector_bool equal to (~src) & mask (bits where mask==0 are forced to 0; all-zero mask returns all
+ *   zeros).
  */
 __simd_callee__ inline vector_bool asc_not(vector_bool src, vector_bool mask);
 
@@ -842,6 +937,8 @@ __simd_callee__ inline void asc_xor(vector_bool& dst, vector_bool src0, vector_b
  * @param [in] src1 Second source int32 vector data register, read as the right operand of the bitwise XOR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int32_t asc_xor(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -856,6 +953,8 @@ __simd_callee__ inline vector_int32_t asc_xor(vector_int32_t src0, vector_int32_
  * @param [in] src1 Second source uint32 vector data register, read as the right operand of the bitwise XOR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint32_t asc_xor(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -870,6 +969,8 @@ __simd_callee__ inline vector_uint32_t asc_xor(vector_uint32_t src0, vector_uint
  * @param [in] src1 Second source uint16 vector data register, read as the right operand of the bitwise XOR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint16_t asc_xor(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -884,6 +985,8 @@ __simd_callee__ inline vector_uint16_t asc_xor(vector_uint16_t src0, vector_uint
  * @param [in] src1 Second source int16 vector data register, read as the right operand of the bitwise XOR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int16_t asc_xor(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -898,6 +1001,8 @@ __simd_callee__ inline vector_int16_t asc_xor(vector_int16_t src0, vector_int16_
  * @param [in] src1 Second source uint8 vector data register, read as the right operand of the bitwise XOR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint8_t asc_xor(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -912,6 +1017,8 @@ __simd_callee__ inline vector_uint8_t asc_xor(vector_uint8_t src0, vector_uint8_
  * @param [in] src1 Second source int8 vector data register, read as the right operand of the bitwise XOR.
  * @param [in] mask Mask register whose 1 bits select the elements that take part in the operation; elements not
  * selected are written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int8_t asc_xor(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -925,6 +1032,8 @@ __simd_callee__ inline vector_int8_t asc_xor(vector_int8_t src0, vector_int8_t s
  * @param [in] src0 First source mask register, read as the left operand of the bitwise XOR.
  * @param [in] src1 Second source mask register, read as the right operand of the bitwise XOR.
  * @param [in] mask Mask register that indicates which bits of src0 and src1 are valid for the operation.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_bool asc_xor(vector_bool src0, vector_bool src1, vector_bool mask);
 
@@ -1042,6 +1151,8 @@ __simd_callee__ inline void asc_shiftleft(
  * @param [in] shift Per-lane shift-amount vector register of type int8_t, whose lane width must match src (8 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint8_t asc_shiftleft(vector_uint8_t src, vector_int8_t shift, vector_bool mask);
 
@@ -1056,6 +1167,8 @@ __simd_callee__ inline vector_uint8_t asc_shiftleft(vector_uint8_t src, vector_i
  * @param [in] shift Per-lane shift-amount vector register of type int8_t, whose lane width must match src (8 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int8_t asc_shiftleft(vector_int8_t src, vector_int8_t shift, vector_bool mask);
 
@@ -1070,6 +1183,8 @@ __simd_callee__ inline vector_int8_t asc_shiftleft(vector_int8_t src, vector_int
  * @param [in] shift Per-lane shift-amount vector register of type int16_t, whose lane width must match src (16 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint16_t asc_shiftleft(vector_uint16_t src, vector_int16_t shift, vector_bool mask);
 
@@ -1084,6 +1199,8 @@ __simd_callee__ inline vector_uint16_t asc_shiftleft(vector_uint16_t src, vector
  * @param [in] shift Per-lane shift-amount vector register of type int16_t, whose lane width must match src (16 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int16_t asc_shiftleft(vector_int16_t src, vector_int16_t shift, vector_bool mask);
 
@@ -1098,6 +1215,8 @@ __simd_callee__ inline vector_int16_t asc_shiftleft(vector_int16_t src, vector_i
  * @param [in] shift Per-lane shift-amount vector register of type int32_t, whose lane width must match src (32 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint32_t asc_shiftleft(vector_uint32_t src, vector_int32_t shift, vector_bool mask);
 
@@ -1112,6 +1231,8 @@ __simd_callee__ inline vector_uint32_t asc_shiftleft(vector_uint32_t src, vector
  * @param [in] shift Per-lane shift-amount vector register of type int32_t, whose lane width must match src (32 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int32_t asc_shiftleft(vector_int32_t src, vector_int32_t shift, vector_bool mask);
 
@@ -1229,6 +1350,8 @@ __simd_callee__ inline void asc_shiftright(
  * @param [in] shift Per-lane shift-amount vector register of type int8_t, whose lane width must match src (8 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint8_t asc_shiftright(vector_uint8_t src, vector_int8_t shift, vector_bool mask);
 
@@ -1243,6 +1366,8 @@ __simd_callee__ inline vector_uint8_t asc_shiftright(vector_uint8_t src, vector_
  * @param [in] shift Per-lane shift-amount vector register of type int8_t, whose lane width must match src (8 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int8_t asc_shiftright(vector_int8_t src, vector_int8_t shift, vector_bool mask);
 
@@ -1257,6 +1382,8 @@ __simd_callee__ inline vector_int8_t asc_shiftright(vector_int8_t src, vector_in
  * @param [in] shift Per-lane shift-amount vector register of type int16_t, whose lane width must match src (16 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint16_t asc_shiftright(vector_uint16_t src, vector_int16_t shift, vector_bool mask);
 
@@ -1271,6 +1398,8 @@ __simd_callee__ inline vector_uint16_t asc_shiftright(vector_uint16_t src, vecto
  * @param [in] shift Per-lane shift-amount vector register of type int16_t, whose lane width must match src (16 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int16_t asc_shiftright(vector_int16_t src, vector_int16_t shift, vector_bool mask);
 
@@ -1285,6 +1414,8 @@ __simd_callee__ inline vector_int16_t asc_shiftright(vector_int16_t src, vector_
  * @param [in] shift Per-lane shift-amount vector register of type int32_t, whose lane width must match src (32 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint32_t asc_shiftright(vector_uint32_t src, vector_int32_t shift, vector_bool mask);
 
@@ -1299,6 +1430,8 @@ __simd_callee__ inline vector_uint32_t asc_shiftright(vector_uint32_t src, vecto
  * @param [in] shift Per-lane shift-amount vector register of type int32_t, whose lane width must match src (32 bits);
  * negative amounts are not supported and give undefined results.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int32_t asc_shiftright(vector_int32_t src, vector_int32_t shift, vector_bool mask);
 
@@ -1416,6 +1549,8 @@ __simd_callee__ inline void asc_shiftleft_scalar(
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint8_t asc_shiftleft_scalar(vector_uint8_t src, int16_t shift, vector_bool mask);
 
@@ -1430,6 +1565,8 @@ __simd_callee__ inline vector_uint8_t asc_shiftleft_scalar(vector_uint8_t src, i
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int8_t asc_shiftleft_scalar(vector_int8_t src, int16_t shift, vector_bool mask);
 
@@ -1444,6 +1581,8 @@ __simd_callee__ inline vector_int8_t asc_shiftleft_scalar(vector_int8_t src, int
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint16_t asc_shiftleft_scalar(vector_uint16_t src, int16_t shift, vector_bool mask);
 
@@ -1458,6 +1597,8 @@ __simd_callee__ inline vector_uint16_t asc_shiftleft_scalar(vector_uint16_t src,
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int16_t asc_shiftleft_scalar(vector_int16_t src, int16_t shift, vector_bool mask);
 
@@ -1472,6 +1613,8 @@ __simd_callee__ inline vector_int16_t asc_shiftleft_scalar(vector_int16_t src, i
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint32_t asc_shiftleft_scalar(vector_uint32_t src, int16_t shift, vector_bool mask);
 
@@ -1486,6 +1629,8 @@ __simd_callee__ inline vector_uint32_t asc_shiftleft_scalar(vector_uint32_t src,
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
  * @param [in] mask Mask register selecting the lanes to shift: bit 1 shifts src, bit 0 leaves that returned lane at 0.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int32_t asc_shiftleft_scalar(vector_int32_t src, int16_t shift, vector_bool mask);
 
@@ -1605,6 +1750,8 @@ __simd_callee__ inline void asc_shiftright_scalar(
  * zero for unsigned elements.
  * @param [in] mask Mask register marking elements that take part; elements with mask bit 0 are not shifted and are
  * zeroed in the result.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint8_t asc_shiftright_scalar(vector_uint8_t src, int16_t shift, vector_bool mask);
 
@@ -1620,6 +1767,8 @@ __simd_callee__ inline vector_uint8_t asc_shiftright_scalar(vector_uint8_t src, 
  * bits copy the sign bit.
  * @param [in] mask Mask register selecting elements to shift; elements whose mask bit is 0 are not shifted and are
  * written as zero.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int8_t asc_shiftright_scalar(vector_int8_t src, int16_t shift, vector_bool mask);
 
@@ -1635,6 +1784,8 @@ __simd_callee__ inline vector_int8_t asc_shiftright_scalar(vector_int8_t src, in
  * bits yield zero.
  * @param [in] mask Mask register indicating participating elements; a 0 bit keeps that element out of the shift and
  * zeroes it in the result.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint16_t asc_shiftright_scalar(vector_uint16_t src, int16_t shift, vector_bool mask);
 
@@ -1650,6 +1801,8 @@ __simd_callee__ inline vector_uint16_t asc_shiftright_scalar(vector_uint16_t src
  * than 16 bits.
  * @param [in] mask Mask register selecting the elements to shift; unselected elements are zeroed in the returned
  * register.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int16_t asc_shiftright_scalar(vector_int16_t src, int16_t shift, vector_bool mask);
 
@@ -1665,6 +1818,8 @@ __simd_callee__ inline vector_int16_t asc_shiftright_scalar(vector_int16_t src, 
  * 32 bits yield zero.
  * @param [in] mask Mask register marking participating elements; a cleared bit excludes the element and zeroes its
  * result.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_uint32_t asc_shiftright_scalar(vector_uint32_t src, int16_t shift, vector_bool mask);
 
@@ -1679,6 +1834,8 @@ __simd_callee__ inline vector_uint32_t asc_shiftright_scalar(vector_uint32_t src
  * @param [in] shift Scalar int16_t shift amount in bit positions; non-negative, sign-extending for signed 32-bit data.
  * @param [in] mask Mask register selecting the elements to shift; elements whose bit is 0 are zeroed in the returned
  * register.
+ *
+ * @return Returns the bitwise/shift result vector register on mask=1 lanes and zero on mask=0 lanes.
  */
 __simd_callee__ inline vector_int32_t asc_shiftright_scalar(vector_int32_t src, int16_t shift, vector_bool mask);
 

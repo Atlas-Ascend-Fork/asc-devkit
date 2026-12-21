@@ -37,6 +37,12 @@
  * binds eight addresses.
  * @param [in] src_array Pointer to eight Unified Buffer addresses of int8_t elements that are read and loaded into the
  * selected address register.
+ *
+ * @pipeline PIPE_V
+ * @alignment Each UB address stored in the VA register array must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap None (configures VA register pointers; overlap constraints apply to the subsequent asc_transto5hd_* call).
+ * @paired_api Call before asc_transto5hd_b8 / asc_transto5hd_b16 / asc_transto5hd_b32 to populate source/destination
+ *   VA registers.
  */
 __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ int8_t** src_array);
 
@@ -51,6 +57,12 @@ __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ int8_t** src_arr
  * binds eight addresses.
  * @param [in] src_array Pointer to eight Unified Buffer addresses of uint8_t elements that are read and loaded into the
  * selected address register.
+ *
+ * @pipeline PIPE_V
+ * @alignment Each UB address stored in the VA register array must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap None (configures VA register pointers; overlap constraints apply to the subsequent asc_transto5hd_* call).
+ * @paired_api Call before asc_transto5hd_b8 / asc_transto5hd_b16 / asc_transto5hd_b32 to populate source/destination
+ *   VA registers.
  */
 __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ uint8_t** src_array);
 
@@ -65,6 +77,12 @@ __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ uint8_t** src_ar
  * binds eight addresses.
  * @param [in] src_array Pointer to eight Unified Buffer addresses of int16_t elements that are read and loaded into the
  * selected address register.
+ *
+ * @pipeline PIPE_V
+ * @alignment Each UB address stored in the VA register array must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap None (configures VA register pointers; overlap constraints apply to the subsequent asc_transto5hd_* call).
+ * @paired_api Call before asc_transto5hd_b8 / asc_transto5hd_b16 / asc_transto5hd_b32 to populate source/destination
+ *   VA registers.
  */
 __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ int16_t** src_array);
 
@@ -79,6 +97,12 @@ __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ int16_t** src_ar
  * binds eight addresses.
  * @param [in] src_array Pointer to eight Unified Buffer addresses of uint16_t elements that are read and loaded into
  * the selected address register.
+ *
+ * @pipeline PIPE_V
+ * @alignment Each UB address stored in the VA register array must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap None (configures VA register pointers; overlap constraints apply to the subsequent asc_transto5hd_* call).
+ * @paired_api Call before asc_transto5hd_b8 / asc_transto5hd_b16 / asc_transto5hd_b32 to populate source/destination
+ *   VA registers.
  */
 __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ uint16_t** src_array);
 
@@ -93,6 +117,12 @@ __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ uint16_t** src_a
  * binds eight addresses.
  * @param [in] src_array Pointer to eight Unified Buffer addresses of half elements that are read and loaded into the
  * selected address register.
+ *
+ * @pipeline PIPE_V
+ * @alignment Each UB address stored in the VA register array must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap None (configures VA register pointers; overlap constraints apply to the subsequent asc_transto5hd_* call).
+ * @paired_api Call before asc_transto5hd_b8 / asc_transto5hd_b16 / asc_transto5hd_b32 to populate source/destination
+ *   VA registers.
  */
 __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ half** src_array);
 
@@ -107,6 +137,12 @@ __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ half** src_array
  * binds eight addresses.
  * @param [in] src_array Pointer to eight Unified Buffer addresses of int32_t elements that are read and loaded into the
  * selected address register.
+ *
+ * @pipeline PIPE_V
+ * @alignment Each UB address stored in the VA register array must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap None (configures VA register pointers; overlap constraints apply to the subsequent asc_transto5hd_* call).
+ * @paired_api Call before asc_transto5hd_b8 / asc_transto5hd_b16 / asc_transto5hd_b32 to populate source/destination
+ *   VA registers.
  */
 __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ int32_t** src_array);
 
@@ -121,6 +157,12 @@ __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ int32_t** src_ar
  * binds eight addresses.
  * @param [in] src_array Pointer to eight Unified Buffer addresses of uint32_t elements that are read and loaded into
  * the selected address register.
+ *
+ * @pipeline PIPE_V
+ * @alignment Each UB address stored in the VA register array must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap None (configures VA register pointers; overlap constraints apply to the subsequent asc_transto5hd_* call).
+ * @paired_api Call before asc_transto5hd_b8 / asc_transto5hd_b16 / asc_transto5hd_b32 to populate source/destination
+ *   VA registers.
  */
 __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ uint32_t** src_array);
 
@@ -135,11 +177,47 @@ __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ uint32_t** src_a
  * binds eight addresses.
  * @param [in] src_array Pointer to eight Unified Buffer addresses of float elements that are read and loaded into the
  * selected address register.
+ *
+ * @pipeline PIPE_V
+ * @alignment Each UB address stored in the VA register array must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap None (configures VA register pointers; overlap constraints apply to the subsequent asc_transto5hd_* call).
+ * @paired_api Call before asc_transto5hd_b8 / asc_transto5hd_b16 / asc_transto5hd_b32 to populate source/destination
+ *   VA registers.
  */
 __aicore__ inline void asc_set_va_reg(ub_addr8_t addr, __ubuf__ float** src_array);
 
+/**
+ * @ingroup simd_c_api.vector_compute.vector_permute_sel
+ * @brief Transposes a 16x16 matrix of int16_t elements in UB from src to dst.
+ *
+ * @override_id asc_transpose__PUi16_PUi16
+ * @archs 3510
+ * @param [out] dst Destination UB buffer (__ubuf__ int16_t*) receiving the transposed 16x16 block.
+ * @param [in] src Source UB buffer (__ubuf__ int16_t*) holding the input 16x16 block.
+ *
+ * @pipeline PIPE_V
+ * @alignment dst and src (__ubuf__) start addresses must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap dst and src UB buffers must not overlap (or follow hardware general non-overlap constraints for 16x16
+ *   transpose).
+ * @paired_api None
+ */
 __aicore__ inline void asc_transpose(__ubuf__ int16_t* dst, __ubuf__ int16_t* src);
 
+/**
+ * @ingroup simd_c_api.vector_compute.vector_permute_sel
+ * @brief Transposes a 16x16 matrix of uint16_t elements in UB from src to dst.
+ *
+ * @override_id asc_transpose__PUu16_PUu16
+ * @archs 3510
+ * @param [out] dst Destination UB buffer (__ubuf__ uint16_t*) receiving the transposed 16x16 block.
+ * @param [in] src Source UB buffer (__ubuf__ uint16_t*) holding the input 16x16 block.
+ *
+ * @pipeline PIPE_V
+ * @alignment dst and src (__ubuf__) start addresses must be 32-byte aligned inside usable UB (248 KiB).
+ * @overlap dst and src UB buffers must not overlap (or follow hardware general non-overlap constraints for 16x16
+ *   transpose).
+ * @paired_api None
+ */
 __aicore__ inline void asc_transpose(__ubuf__ uint16_t* dst, __ubuf__ uint16_t* src);
 
 /**
@@ -161,6 +239,14 @@ __aicore__ inline void asc_transpose(__ubuf__ uint16_t* dst, __ubuf__ uint16_t* 
  * meaningful for int8_t/uint8_t data.
  * @param [in] src_high_half bool selecting the high half (true) or low half (false) of each source DataBlock; only
  * meaningful for int8_t/uint8_t data.
+ *
+ * @pipeline PIPE_V
+ * @alignment All 16 source and 16 destination UB addresses in the VA register pairs must be valid 32-byte aligned UB
+ *   addresses even when active channels < 16 (pad unused VA entries to a valid 32B-aligned row such as row 0 to avoid
+ *   unknown exception). When repeat == 1, dst_stride and src_stride must both be 0; repeat is uint8_t [1, 255] (values
+ *   >= 256 truncate mod 256).
+ * @overlap Source and destination VA register pairs must reference non-overlapping UB DataBlocks.
+ * @paired_api Must call asc_set_va_reg beforehand to populate both source and destination VA register pairs.
  */
 __aicore__ inline void asc_transto5hd_b8(
     ub_addr8_t dst, ub_addr8_t src, uint8_t repeat, uint16_t dst_stride, uint16_t src_stride, bool dst_high_half,
@@ -181,6 +267,14 @@ __aicore__ inline void asc_transto5hd_b8(
  * by dst_stride/src_stride, so pass 0 strides to start at the given addresses.
  * @param [in] dst_stride Stride between the same DataBlock of dst in adjacent iterations, in DataBlocks (32 bytes).
  * @param [in] src_stride Stride between the same DataBlock of src in adjacent iterations, in DataBlocks (32 bytes).
+ *
+ * @pipeline PIPE_V
+ * @alignment All 16 UB addresses programmed into dst and src VA register pairs must be 32-byte aligned inside usable
+ *   UB (248 KiB).
+ * @overlap dst and src must use different VA register pairs (from VA0/VA2/VA4/VA6) and must satisfy UB general address
+ *   non-overlap rules across their 16 DataBlocks.
+ * @paired_api Must call asc_set_va_reg beforehand to populate the 16 UB addresses into dst/dst+1 and src/src+1 VA
+ *   register pairs.
  */
 __aicore__ inline void asc_transto5hd_b16(
     ub_addr8_t dst, ub_addr8_t src, uint8_t repeat, uint16_t dst_stride, uint16_t src_stride);
@@ -200,6 +294,14 @@ __aicore__ inline void asc_transto5hd_b16(
  * by dst_stride/src_stride, so pass 0 strides to start at the given addresses.
  * @param [in] dst_stride Stride between the same DataBlock of dst in adjacent iterations, in DataBlocks (32 bytes).
  * @param [in] src_stride Stride between the same DataBlock of src in adjacent iterations, in DataBlocks (32 bytes).
+ *
+ * @pipeline PIPE_V
+ * @alignment All 16 source and 16 destination UB addresses in the VA register pairs must be valid 32-byte aligned UB
+ *   addresses even when active channels < 16 (pad unused VA entries to a valid 32B-aligned row such as row 0 to avoid
+ *   unknown exception). When repeat == 1, dst_stride and src_stride must both be 0; repeat is uint8_t [1, 255] (values
+ *   >= 256 truncate mod 256).
+ * @overlap Source and destination VA register pairs must reference non-overlapping UB DataBlocks.
+ * @paired_api Must call asc_set_va_reg beforehand to populate both source and destination VA register pairs.
  */
 __aicore__ inline void asc_transto5hd_b32(
     ub_addr8_t dst, ub_addr8_t src, uint8_t repeat, uint16_t dst_stride, uint16_t src_stride);

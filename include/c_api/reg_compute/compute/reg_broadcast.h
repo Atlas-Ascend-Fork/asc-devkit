@@ -232,6 +232,9 @@ __simd_callee__ inline void asc_duplicate_scalar(vector_float& dst, float value,
  * so pass an explicitly typed expression such as static_cast<uint8_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_uint8_t asc_duplicate_scalar(uint8_t value, vector_bool mask);
 
@@ -246,6 +249,9 @@ __simd_callee__ inline vector_uint8_t asc_duplicate_scalar(uint8_t value, vector
  * so pass an explicitly typed expression such as static_cast<int8_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_int8_t asc_duplicate_scalar(int8_t value, vector_bool mask);
 
@@ -261,6 +267,9 @@ __simd_callee__ inline vector_int8_t asc_duplicate_scalar(int8_t value, vector_b
  * type, so pass an explicitly typed expression such as static_cast<fp8_e4m3fn_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_duplicate_scalar(fp8_e4m3fn_t value, vector_bool mask);
 
@@ -275,6 +284,9 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_duplicate_scalar(fp8_e4m3fn_t val
  * type, so pass an explicitly typed expression such as static_cast<fp8_e5m2_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_duplicate_scalar(fp8_e5m2_t value, vector_bool mask);
 
@@ -289,6 +301,9 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_duplicate_scalar(fp8_e5m2_t value, 
  * type, so pass an explicitly typed expression such as static_cast<fp8_e8m0_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_duplicate_scalar(fp8_e8m0_t value, vector_bool mask);
 #endif
@@ -304,6 +319,9 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_duplicate_scalar(fp8_e8m0_t value, 
  * so pass an explicitly typed expression such as static_cast<uint16_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_uint16_t asc_duplicate_scalar(uint16_t value, vector_bool mask);
 
@@ -318,6 +336,9 @@ __simd_callee__ inline vector_uint16_t asc_duplicate_scalar(uint16_t value, vect
  * so pass an explicitly typed expression such as static_cast<int16_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_int16_t asc_duplicate_scalar(int16_t value, vector_bool mask);
 
@@ -332,6 +353,9 @@ __simd_callee__ inline vector_int16_t asc_duplicate_scalar(int16_t value, vector
  * pass an explicitly typed expression such as static_cast<half>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_half asc_duplicate_scalar(half value, vector_bool mask);
 
@@ -347,6 +371,9 @@ __simd_callee__ inline vector_half asc_duplicate_scalar(half value, vector_bool 
  * type, so pass an explicitly typed expression such as static_cast<bfloat16_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_bfloat16_t asc_duplicate_scalar(bfloat16_t value, vector_bool mask);
 #endif
@@ -362,6 +389,9 @@ __simd_callee__ inline vector_bfloat16_t asc_duplicate_scalar(bfloat16_t value, 
  * so pass an explicitly typed expression such as static_cast<uint32_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_uint32_t asc_duplicate_scalar(uint32_t value, vector_bool mask);
 
@@ -376,6 +406,9 @@ __simd_callee__ inline vector_uint32_t asc_duplicate_scalar(uint32_t value, vect
  * so pass an explicitly typed expression such as static_cast<int32_t>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_int32_t asc_duplicate_scalar(int32_t value, vector_bool mask);
 
@@ -390,6 +423,9 @@ __simd_callee__ inline vector_int32_t asc_duplicate_scalar(int32_t value, vector
  * pass an explicitly typed expression such as static_cast<float>(1).
  * @param [in] mask Mask register selecting the destination lanes to fill with value; a lane whose mask bit is 0 is set
  * to 0 in dst.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_float asc_duplicate_scalar(float value, vector_bool mask);
 
@@ -743,6 +779,9 @@ __simd_callee__ inline void asc_duplicate_scalar(vector_fp8_e8m0_t& dst, fp8_e8m
  * @archs 3510
  * @param [in] value uint8_t scalar to broadcast; for the value-returning overload its type also fixes the return type,
  * so pass an explicitly typed expression such as static_cast<uint8_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_uint8_t asc_duplicate_scalar(uint8_t value);
 
@@ -754,6 +793,9 @@ __simd_callee__ inline vector_uint8_t asc_duplicate_scalar(uint8_t value);
  * @archs 3510
  * @param [in] value int8_t scalar to broadcast; for the value-returning overload its type also fixes the return type,
  * so pass an explicitly typed expression such as static_cast<int8_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_int8_t asc_duplicate_scalar(int8_t value);
 
@@ -765,6 +807,9 @@ __simd_callee__ inline vector_int8_t asc_duplicate_scalar(int8_t value);
  * @archs 3510
  * @param [in] value uint16_t scalar to broadcast; for the value-returning overload its type also fixes the return type,
  * so pass an explicitly typed expression such as static_cast<uint16_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_uint16_t asc_duplicate_scalar(uint16_t value);
 
@@ -776,6 +821,9 @@ __simd_callee__ inline vector_uint16_t asc_duplicate_scalar(uint16_t value);
  * @archs 3510
  * @param [in] value int16_t scalar to broadcast; for the value-returning overload its type also fixes the return type,
  * so pass an explicitly typed expression such as static_cast<int16_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_int16_t asc_duplicate_scalar(int16_t value);
 
@@ -787,6 +835,9 @@ __simd_callee__ inline vector_int16_t asc_duplicate_scalar(int16_t value);
  * @archs 3510
  * @param [in] value uint32_t scalar to broadcast; for the value-returning overload its type also fixes the return type,
  * so pass an explicitly typed expression such as static_cast<uint32_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_uint32_t asc_duplicate_scalar(uint32_t value);
 
@@ -798,6 +849,9 @@ __simd_callee__ inline vector_uint32_t asc_duplicate_scalar(uint32_t value);
  * @archs 3510
  * @param [in] value int32_t scalar to broadcast; for the value-returning overload its type also fixes the return type,
  * so pass an explicitly typed expression such as static_cast<int32_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_int32_t asc_duplicate_scalar(int32_t value);
 
@@ -809,6 +863,9 @@ __simd_callee__ inline vector_int32_t asc_duplicate_scalar(int32_t value);
  * @archs 3510
  * @param [in] value half scalar to broadcast; for the value-returning overload its type also fixes the return type, so
  * pass an explicitly typed expression such as static_cast<half>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_half asc_duplicate_scalar(half value);
 
@@ -820,6 +877,9 @@ __simd_callee__ inline vector_half asc_duplicate_scalar(half value);
  * @archs 3510
  * @param [in] value float scalar to broadcast; for the value-returning overload its type also fixes the return type, so
  * pass an explicitly typed expression such as static_cast<float>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_float asc_duplicate_scalar(float value);
 
@@ -832,6 +892,9 @@ __simd_callee__ inline vector_float asc_duplicate_scalar(float value);
  * @archs 3510
  * @param [in] value bfloat16_t scalar to broadcast; for the value-returning overload its type also fixes the return
  * type, so pass an explicitly typed expression such as static_cast<bfloat16_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_bfloat16_t asc_duplicate_scalar(bfloat16_t value);
 
@@ -843,6 +906,9 @@ __simd_callee__ inline vector_bfloat16_t asc_duplicate_scalar(bfloat16_t value);
  * @archs 3510
  * @param [in] value fp8_e4m3fn_t scalar to broadcast; for the value-returning overload its type also fixes the return
  * type, so pass an explicitly typed expression such as static_cast<fp8_e4m3fn_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_duplicate_scalar(fp8_e4m3fn_t value);
 
@@ -854,6 +920,9 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_duplicate_scalar(fp8_e4m3fn_t val
  * @archs 3510
  * @param [in] value fp8_e5m2_t scalar to broadcast; for the value-returning overload its type also fixes the return
  * type, so pass an explicitly typed expression such as static_cast<fp8_e5m2_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_duplicate_scalar(fp8_e5m2_t value);
 
@@ -865,6 +934,9 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_duplicate_scalar(fp8_e5m2_t value);
  * @archs 3510
  * @param [in] value fp8_e8m0_t scalar to broadcast; for the value-returning overload its type also fixes the return
  * type, so pass an explicitly typed expression such as static_cast<fp8_e8m0_t>(1).
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_duplicate_scalar(fp8_e8m0_t value);
 #endif
@@ -1076,6 +1148,9 @@ __simd_callee__ inline void asc_duplicate(vector_float& dst, vector_float src, v
  * the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_uint8_t asc_duplicate(vector_uint8_t src, vector_bool mask);
 
@@ -1090,6 +1165,9 @@ __simd_callee__ inline vector_uint8_t asc_duplicate(vector_uint8_t src, vector_b
  * the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_int8_t asc_duplicate(vector_int8_t src, vector_bool mask);
 
@@ -1105,6 +1183,9 @@ __simd_callee__ inline vector_int8_t asc_duplicate(vector_int8_t src, vector_boo
  * 0, is the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_duplicate(vector_fp8_e4m3fn_t src, vector_bool mask);
 
@@ -1119,6 +1200,9 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_duplicate(vector_fp8_e4m3fn_t src
  * is the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_duplicate(vector_fp8_e5m2_t src, vector_bool mask);
 
@@ -1133,6 +1217,9 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_duplicate(vector_fp8_e5m2_t src, ve
  * is the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_duplicate(vector_fp8_e8m0_t src, vector_bool mask);
 #endif
@@ -1148,6 +1235,9 @@ __simd_callee__ inline vector_fp8_e8m0_t asc_duplicate(vector_fp8_e8m0_t src, ve
  * the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_uint16_t asc_duplicate(vector_uint16_t src, vector_bool mask);
 
@@ -1162,6 +1252,9 @@ __simd_callee__ inline vector_uint16_t asc_duplicate(vector_uint16_t src, vector
  * the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_int16_t asc_duplicate(vector_int16_t src, vector_bool mask);
 
@@ -1176,6 +1269,9 @@ __simd_callee__ inline vector_int16_t asc_duplicate(vector_int16_t src, vector_b
  * value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_half asc_duplicate(vector_half src, vector_bool mask);
 
@@ -1191,6 +1287,9 @@ __simd_callee__ inline vector_half asc_duplicate(vector_half src, vector_bool ma
  * is the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_bfloat16_t asc_duplicate(vector_bfloat16_t src, vector_bool mask);
 #endif
@@ -1206,6 +1305,9 @@ __simd_callee__ inline vector_bfloat16_t asc_duplicate(vector_bfloat16_t src, ve
  * the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_uint32_t asc_duplicate(vector_uint32_t src, vector_bool mask);
 
@@ -1220,6 +1322,9 @@ __simd_callee__ inline vector_uint32_t asc_duplicate(vector_uint32_t src, vector
  * the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_int32_t asc_duplicate(vector_int32_t src, vector_bool mask);
 
@@ -1234,6 +1339,9 @@ __simd_callee__ inline vector_int32_t asc_duplicate(vector_int32_t src, vector_b
  * the value that is broadcast.
  * @param [in] mask Mask register selecting the destination positions that receive the broadcast value; positions not
  * selected are written as zero and the mask never filters the element read from src.
+ *
+ * @return Returns a vector register filled with the broadcast value on mask=1 lanes (masked-off lanes zeroed or merged
+ *   per overload).
  */
 __simd_callee__ inline vector_float asc_duplicate(vector_float src, vector_bool mask);
 

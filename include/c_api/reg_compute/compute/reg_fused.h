@@ -37,6 +37,13 @@
  * @param [in] src Source vector_half whose elements are rectified; it is read only.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit keeps the corresponding element, a 0 bit excludes it
  * and the dst element becomes 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise clamp against zero).
+ * @math_model ReLU(src) = max(src, 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_relu(vector_half& dst, vector_half src, vector_bool mask);
 
@@ -52,6 +59,11 @@ __simd_callee__ inline void asc_relu(vector_half& dst, vector_half src, vector_b
  * @param [in] src Source vector_int32_t whose elements are rectified; it is read only.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit keeps the corresponding element, a 0 bit excludes it
  * and the dst element becomes 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise clamp against zero).
+ * @math_model ReLU(src) = max(src, 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline void asc_relu(vector_int32_t& dst, vector_int32_t src, vector_bool mask);
 
@@ -67,6 +79,11 @@ __simd_callee__ inline void asc_relu(vector_int32_t& dst, vector_int32_t src, ve
  * @param [in] src Source vector_float whose elements are rectified; it is read only.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit keeps the corresponding element, a 0 bit excludes it
  * and the dst element becomes 0.
+ *
+ * @max_ulp 0 ULP (exact elementwise clamp against zero).
+ * @math_model ReLU(src) = max(src, 0).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_relu(vector_float& dst, vector_float src, vector_bool mask);
 
@@ -80,6 +97,15 @@ __simd_callee__ inline void asc_relu(vector_float& dst, vector_float src, vector
  * @param [in] src Source vector_half whose elements are rectified; it is read only and left unchanged.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit keeps the corresponding element, a 0 bit excludes it
  * and its result element becomes 0.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact elementwise clamp against zero).
+ * @math_model ReLU(src) = max(src, 0).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_relu(vector_half src, vector_bool mask);
 
@@ -93,6 +119,13 @@ __simd_callee__ inline vector_half asc_relu(vector_half src, vector_bool mask);
  * @param [in] src Source vector_int32_t whose elements are rectified; it is read only and left unchanged.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit keeps the corresponding element, a 0 bit excludes it
  * and its result element becomes 0.
+ *
+ * @return Returns the resulting int32_t vector register (masked-off lanes written as zero or reduction neutral value
+ *   per overload).
+ * @max_ulp 0 ULP (exact elementwise clamp against zero).
+ * @math_model ReLU(src) = max(src, 0).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline vector_int32_t asc_relu(vector_int32_t src, vector_bool mask);
 
@@ -106,6 +139,13 @@ __simd_callee__ inline vector_int32_t asc_relu(vector_int32_t src, vector_bool m
  * @param [in] src Source vector_float whose elements are rectified; it is read only and left unchanged.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit keeps the corresponding element, a 0 bit excludes it
  * and its result element becomes 0.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact elementwise clamp against zero).
+ * @math_model ReLU(src) = max(src, 0).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_relu(vector_float src, vector_bool mask);
 
@@ -122,6 +162,13 @@ __simd_callee__ inline vector_float asc_relu(vector_float src, vector_bool mask)
  * @param [in] src1 Second half source vector data register; only read (subtrahend of the element-wise subtraction).
  * @param [in] mask vector_bool mask register gating each element: 1 computes the absolute difference, 0 forces that
  * result element to zero.
+ *
+ * @max_ulp 0 ULP (normal -> normal).
+ * @math_model AbsSub(src0, src1) = Abs(Sub(src0, src1)) (serial subtraction followed by absolute value).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_abs_sub(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -138,6 +185,11 @@ __simd_callee__ inline void asc_abs_sub(vector_half& dst, vector_half src0, vect
  * @param [in] src1 Second float source vector data register; only read (subtrahend of the element-wise subtraction).
  * @param [in] mask vector_bool mask register gating each element: 1 computes the absolute difference, 0 forces that
  * result element to zero.
+ *
+ * @max_ulp 0 ULP (normal -> normal).
+ * @math_model AbsSub(src0, src1) = Abs(Sub(src0, src1)) (serial subtraction followed by absolute value).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_abs_sub(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -152,6 +204,15 @@ __simd_callee__ inline void asc_abs_sub(vector_float& dst, vector_float src0, ve
  * @param [in] src1 Second half source vector data register; only read (subtrahend of the element-wise subtraction).
  * @param [in] mask vector_bool mask register gating each element: 1 computes the absolute difference, 0 forces that
  * result element to zero.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (normal -> normal).
+ * @math_model AbsSub(src0, src1) = Abs(Sub(src0, src1)) (serial subtraction followed by absolute value).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_abs_sub(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -166,6 +227,13 @@ __simd_callee__ inline vector_half asc_abs_sub(vector_half src0, vector_half src
  * @param [in] src1 Second float source vector data register; only read (subtrahend of the element-wise subtraction).
  * @param [in] mask vector_bool mask register gating each element: 1 computes the absolute difference, 0 forces that
  * result element to zero.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (normal -> normal).
+ * @math_model AbsSub(src0, src1) = Abs(Sub(src0, src1)) (serial subtraction followed by absolute value).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_abs_sub(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -181,6 +249,14 @@ __simd_callee__ inline vector_float asc_abs_sub(vector_float src0, vector_float 
  * @param [in] src Source vector data register whose elements are multiplied by value.
  * @param [in] value Scalar multiplier of half type applied to each element of src.
  * @param [in] mask Mask register controlling which elements participate; a 0 bit zeroes the corresponding dst element.
+ *
+ * @max_ulp <= 0.5 ULP (single-rounding FMA, normal -> normal).
+ * @math_model High-precision multiply-accumulate equivalent to Fma(a, b, c) with exact intermediate product before
+ *   final rounding.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_axpy(vector_half& dst, vector_half src, half value, vector_bool mask);
 
@@ -196,6 +272,12 @@ __simd_callee__ inline void asc_axpy(vector_half& dst, vector_half src, half val
  * @param [in] src Source vector data register whose elements are multiplied by value.
  * @param [in] value Scalar multiplier of float type applied to each element of src.
  * @param [in] mask Mask register controlling which elements participate; a 0 bit zeroes the corresponding dst element.
+ *
+ * @max_ulp <= 0.5 ULP (single-rounding FMA, normal -> normal).
+ * @math_model High-precision multiply-accumulate equivalent to Fma(a, b, c) with exact intermediate product before
+ *   final rounding.
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_axpy(vector_float& dst, vector_float src, float value, vector_bool mask);
 
@@ -214,6 +296,13 @@ __simd_callee__ inline void asc_axpy(vector_float& dst, vector_float src, float 
  * element, a bit of 0 writes zero to the corresponding result position.
  * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN: results are written to even indices
  * and the odd indices are forced to 0; it only selects the overload.
+ *
+ * @max_ulp 0 ULP (normal -> normal).
+ * @math_model Hardware-fused vector operation asc_mul_scalar_float2half_rna.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_mul_scalar_float2half_rna(
     vector_half& dst, vector_float src, float value, vector_bool mask,
@@ -234,6 +323,13 @@ __simd_callee__ inline void asc_mul_scalar_float2half_rna(
  * element, a bit of 0 writes zero to the corresponding result position.
  * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD: results are written to odd indices and
  * the even indices are forced to 0; it only selects the overload.
+ *
+ * @max_ulp 0 ULP (normal -> normal).
+ * @math_model Hardware-fused vector operation asc_mul_scalar_float2half_rna.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_mul_scalar_float2half_rna(
     vector_half& dst, vector_float src, float value, vector_bool mask,
@@ -252,6 +348,15 @@ __simd_callee__ inline void asc_mul_scalar_float2half_rna(
  * element, a bit of 0 writes zero to the corresponding result position.
  * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::EVEN: results are written to even indices
  * and the odd indices are forced to 0; it only selects the overload.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (normal -> normal).
+ * @math_model Hardware-fused vector operation asc_mul_scalar_float2half_rna.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_mul_scalar_float2half_rna(
     vector_float src, float value, vector_bool mask,
@@ -270,6 +375,15 @@ __simd_callee__ inline vector_half asc_mul_scalar_float2half_rna(
  * element, a bit of 0 writes zero to the corresponding result position.
  * @param [in] dst_pos Compile-time position tag fixed to asc_position_mode::ODD: results are written to odd indices and
  * the even indices are forced to 0; it only selects the overload.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (normal -> normal).
+ * @math_model Hardware-fused vector operation asc_mul_scalar_float2half_rna.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_mul_scalar_float2half_rna(
     vector_float src, float value, vector_bool mask,
@@ -286,6 +400,14 @@ __simd_callee__ inline vector_half asc_mul_scalar_float2half_rna(
  * @param [in] src0 half source vector data register multiplied with dst.
  * @param [in] src1 half source vector data register added to the product.
  * @param [in] mask Mask register whose set bits mark participating elements; elements with a 0 bit are set to 0 in dst.
+ *
+ * @max_ulp <= 0.5 ULP (single-rounding FMA, normal -> normal).
+ * @math_model High-precision multiply-accumulate equivalent to Fma(a, b, c) with exact intermediate product before
+ *   final rounding.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_madd(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -300,6 +422,12 @@ __simd_callee__ inline void asc_madd(vector_half& dst, vector_half src0, vector_
  * @param [in] src0 float source vector data register multiplied with dst.
  * @param [in] src1 float source vector data register added to the product.
  * @param [in] mask Mask register whose set bits mark participating elements; elements with a 0 bit are set to 0 in dst.
+ *
+ * @max_ulp <= 0.5 ULP (single-rounding FMA, normal -> normal).
+ * @math_model High-precision multiply-accumulate equivalent to Fma(a, b, c) with exact intermediate product before
+ *   final rounding.
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_madd(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -315,6 +443,11 @@ __simd_callee__ inline void asc_madd(vector_float& dst, vector_float src0, vecto
  * @param [in] src0 bfloat16_t source vector data register multiplied with dst.
  * @param [in] src1 bfloat16_t source vector data register added to the product.
  * @param [in] mask Mask register whose set bits mark participating elements; elements with a 0 bit are set to 0 in dst.
+ *
+ * @max_ulp <= 0.5 ULP (single-rounding FMA, normal -> normal).
+ * @math_model Fma(a, b, c) = rint_to_bf16(Fma_f32(cast_to_f32(a), cast_to_f32(b), cast_to_f32(c))).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_madd(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
@@ -334,6 +467,11 @@ __simd_callee__ inline void asc_madd(
  * page requires its type to match src.
  * @param [in] mask vector_bool mask register gating each element: 1 activates the element, 0 forces that result element
  * to zero.
+ *
+ * @max_ulp 0 ULP (exact sign select and IEEE 754 multiply, normal -> normal).
+ * @math_model LeakyReLU(src, alpha) = (src >= 0) ? src : (src * alpha).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_leakyrelu(vector_float& dst, vector_float src, float alpha, vector_bool mask);
 
@@ -351,6 +489,13 @@ __simd_callee__ inline void asc_leakyrelu(vector_float& dst, vector_float src, f
  * page requires its type to match src.
  * @param [in] mask vector_bool mask register gating each element: 1 activates the element, 0 forces that result element
  * to zero.
+ *
+ * @max_ulp 0 ULP (exact sign select and IEEE 754 multiply, normal -> normal).
+ * @math_model LeakyReLU(src, alpha) = (src >= 0) ? src : (src * alpha).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_leakyrelu(vector_half& dst, vector_half src, half alpha, vector_bool mask);
 
@@ -366,6 +511,13 @@ __simd_callee__ inline void asc_leakyrelu(vector_half& dst, vector_half src, hal
  * page requires its type to match src.
  * @param [in] mask vector_bool mask register gating each element: 1 activates the element, 0 forces that result element
  * to zero.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact sign select and IEEE 754 multiply, normal -> normal).
+ * @math_model LeakyReLU(src, alpha) = (src >= 0) ? src : (src * alpha).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_leakyrelu(vector_float src, float alpha, vector_bool mask);
 
@@ -381,6 +533,15 @@ __simd_callee__ inline vector_float asc_leakyrelu(vector_float src, float alpha,
  * page requires its type to match src.
  * @param [in] mask vector_bool mask register gating each element: 1 activates the element, 0 forces that result element
  * to zero.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact sign select and IEEE 754 multiply, normal -> normal).
+ * @math_model LeakyReLU(src, alpha) = (src >= 0) ? src : (src * alpha).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_leakyrelu(vector_half src, half alpha, vector_bool mask);
 
@@ -396,13 +557,52 @@ __simd_callee__ inline vector_half asc_leakyrelu(vector_half src, half alpha, ve
  * @param [in] src1 Subtrahend source vector data register of float elements.
  * @param [in] mask Mask register controlling which output elements participate; a 0 bit zeroes the corresponding result
  * element.
+ *
+ * @max_ulp <= 1 ULP (normal -> normal; hardware flushes subnormal exp inputs/outputs).
+ * @math_model ExpSub(src0, src1) = Exp(Sub(src0, src1)).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_exp_sub(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_fused
+ * @brief Computes elementwise exp(float(src0) - float(src1)) on even half lanes promoted to FP32 under mask control.
+ *
+ * @override_id asc_exp_sub_half2float__Rvf32_vf16_vf16_vb_even
+ * @archs 3510
+ * @param [out] dst Destination FP32 vector register receiving exp(float(src0) - float(src1)) for selected lanes.
+ * @param [in] src0 First source vector register of half elements.
+ * @param [in] src1 Second source vector register of half elements subtracted from src0.
+ * @param [in] mask Element mask controlling active lanes; masked-off lanes write +0.0f.
+ * @param [in] src_pos Compile-time lane position tag ASC_POSITION_EVEN selecting even half lanes to promote to FP32.
+ *
+ * @max_ulp <= 1 ULP (normal -> normal; hardware flushes FP32 subnormal exp outputs to +0.0f).
+ * @math_model ExpSub(src0, src1) = Exp(Sub(cast_to_f32(src0), cast_to_f32(src1))) on selected even/odd half lanes.
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ */
 __simd_callee__ inline void asc_exp_sub_half2float(
     vector_float& dst, vector_half src0, vector_half src1, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_fused
+ * @brief Computes elementwise exp(float(src0) - float(src1)) on odd half lanes promoted to FP32 under mask control.
+ *
+ * @override_id asc_exp_sub_half2float__Rvf32_vf16_vf16_vb_odd
+ * @archs 3510
+ * @param [out] dst Destination FP32 vector register receiving exp(float(src0) - float(src1)) for selected lanes.
+ * @param [in] src0 First source vector register of half elements.
+ * @param [in] src1 Second source vector register of half elements subtracted from src0.
+ * @param [in] mask Element mask controlling active lanes; masked-off lanes write +0.0f.
+ * @param [in] src_pos Compile-time lane position tag ASC_POSITION_ODD selecting odd half lanes to promote to FP32.
+ *
+ * @max_ulp <= 1 ULP (normal -> normal; hardware flushes FP32 subnormal exp outputs to +0.0f).
+ * @math_model ExpSub(src0, src1) = Exp(Sub(cast_to_f32(src0), cast_to_f32(src1))) on selected even/odd half lanes.
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ */
 __simd_callee__ inline void asc_exp_sub_half2float(
     vector_float& dst, vector_half src0, vector_half src1, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
@@ -418,13 +618,56 @@ __simd_callee__ inline void asc_exp_sub_half2float(
  * @param [in] src1 Subtrahend source vector data register of float elements.
  * @param [in] mask Mask register controlling which output elements participate; a 0 bit zeroes the corresponding result
  * element.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp <= 1 ULP (normal -> normal; hardware flushes subnormal exp inputs/outputs).
+ * @math_model ExpSub(src0, src1) = Exp(Sub(src0, src1)).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_exp_sub(vector_float src0, vector_float src1, vector_bool mask);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_fused
+ * @brief Computes elementwise exp(float(src0) - float(src1)) on even half lanes promoted to FP32 under mask control.
+ *
+ * @override_id asc_exp_sub_half2float__vf16_vf16_vb_even
+ * @archs 3510
+ * @param [in] src0 First source vector register of half elements.
+ * @param [in] src1 Second source vector register of half elements subtracted from src0.
+ * @param [in] mask Element mask controlling active lanes; masked-off lanes write +0.0f.
+ * @param [in] src_pos Compile-time lane position tag ASC_POSITION_EVEN selecting even half lanes to promote to FP32.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp <= 1 ULP (normal -> normal; hardware flushes FP32 subnormal exp outputs to +0.0f).
+ * @math_model ExpSub(src0, src1) = Exp(Sub(cast_to_f32(src0), cast_to_f32(src1))) on selected even/odd half lanes.
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ */
 __simd_callee__ inline vector_float asc_exp_sub_half2float(
     vector_half src0, vector_half src1, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_fused
+ * @brief Computes elementwise exp(float(src0) - float(src1)) on odd half lanes promoted to FP32 under mask control.
+ *
+ * @override_id asc_exp_sub_half2float__vf16_vf16_vb_odd
+ * @archs 3510
+ * @param [in] src0 First source vector register of half elements.
+ * @param [in] src1 Second source vector register of half elements subtracted from src0.
+ * @param [in] mask Element mask controlling active lanes; masked-off lanes write +0.0f.
+ * @param [in] src_pos Compile-time lane position tag ASC_POSITION_ODD selecting odd half lanes to promote to FP32.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp <= 1 ULP (normal -> normal; hardware flushes FP32 subnormal exp outputs to +0.0f).
+ * @math_model ExpSub(src0, src1) = Exp(Sub(cast_to_f32(src0), cast_to_f32(src1))) on selected even/odd half lanes.
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
+ */
 __simd_callee__ inline vector_float asc_exp_sub_half2float(
     vector_half src0, vector_half src1, vector_bool mask,
     std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos);
@@ -477,6 +720,11 @@ __simd_callee__ inline vector_half asc_exp_sub(vector_half src0, vector_half src
  * and it is only read.
  * @param [in] mask vector_bool mask register gating each element: 1 evaluates the element, 0 forces that result element
  * to zero.
+ *
+ * @max_ulp 0 ULP (exact sign select and IEEE 754 multiply, normal -> normal).
+ * @math_model PReLU(src0, alpha) = (src0 >= 0) ? src0 : (src0 * alpha).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_prelu(vector_float& dst, vector_float src0, vector_float alpha, vector_bool mask);
 
@@ -495,6 +743,13 @@ __simd_callee__ inline void asc_prelu(vector_float& dst, vector_float src0, vect
  * it is only read.
  * @param [in] mask vector_bool mask register gating each element: 1 evaluates the element, 0 forces that result element
  * to zero.
+ *
+ * @max_ulp 0 ULP (exact sign select and IEEE 754 multiply, normal -> normal).
+ * @math_model PReLU(src0, alpha) = (src0 >= 0) ? src0 : (src0 * alpha).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_prelu(vector_half& dst, vector_half src0, vector_half alpha, vector_bool mask);
 
@@ -511,6 +766,13 @@ __simd_callee__ inline void asc_prelu(vector_half& dst, vector_half src0, vector
  * and it is only read.
  * @param [in] mask vector_bool mask register gating each element: 1 evaluates the element, 0 forces that result element
  * to zero.
+ *
+ * @return Returns the resulting float vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact sign select and IEEE 754 multiply, normal -> normal).
+ * @math_model PReLU(src0, alpha) = (src0 >= 0) ? src0 : (src0 * alpha).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline vector_float asc_prelu(vector_float src0, vector_float alpha, vector_bool mask);
 
@@ -527,6 +789,15 @@ __simd_callee__ inline vector_float asc_prelu(vector_float src0, vector_float al
  * it is only read.
  * @param [in] mask vector_bool mask register gating each element: 1 evaluates the element, 0 forces that result element
  * to zero.
+ *
+ * @return Returns the resulting half vector register (masked-off lanes written as zero or reduction neutral value per
+ *   overload).
+ * @max_ulp 0 ULP (exact sign select and IEEE 754 multiply, normal -> normal).
+ * @math_model PReLU(src0, alpha) = (src0 >= 0) ? src0 : (src0 * alpha).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline vector_half asc_prelu(vector_half src0, vector_half alpha, vector_bool mask);
 
@@ -544,6 +815,13 @@ __simd_callee__ inline vector_half asc_prelu(vector_half src0, vector_half alpha
  * @param [in] src1 Second int16_t multiplicand register; read only, elementwise.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit lets the corresponding element participate, a 0 bit
  * excludes it and zeroes that dst element.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @math_model Exact integer multiply-accumulate: dst = dst + src0 * src1 (or src0 * src1 + src2).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline void asc_mula(vector_int16_t& dst, vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -560,6 +838,11 @@ __simd_callee__ inline void asc_mula(vector_int16_t& dst, vector_int16_t src0, v
  * @param [in] src1 Second uint16_t multiplicand register; read only, elementwise.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit lets the corresponding element participate, a 0 bit
  * excludes it and zeroes that dst element.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @math_model Exact integer multiply-accumulate: dst = dst + src0 * src1 (or src0 * src1 + src2).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline void asc_mula(
     vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
@@ -577,6 +860,14 @@ __simd_callee__ inline void asc_mula(
  * @param [in] src1 Second half multiplicand register; read only, elementwise.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit lets the corresponding element participate, a 0 bit
  * excludes it and zeroes that dst element.
+ *
+ * @max_ulp <= 0.5 ULP (single-rounding FMA, normal -> normal).
+ * @math_model High-precision multiply-accumulate equivalent to Fma(a, b, c) with exact intermediate product before
+ *   final rounding.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow -> +/-65504.0, NaN ->
+ *   0.0.
  */
 __simd_callee__ inline void asc_mula(vector_half& dst, vector_half src0, vector_half src1, vector_bool mask);
 
@@ -594,6 +885,11 @@ __simd_callee__ inline void asc_mula(vector_half& dst, vector_half src0, vector_
  * @param [in] src1 Second bfloat16_t multiplicand register; read only, elementwise.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit lets the corresponding element participate, a 0 bit
  * excludes it and zeroes that dst element.
+ *
+ * @max_ulp <= 0.5 ULP (single-rounding FMA, normal -> normal).
+ * @math_model Fma(a, b, c) = rint_to_bf16(Fma_f32(cast_to_f32(a), cast_to_f32(b), cast_to_f32(c))).
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_mula(
     vector_bfloat16_t& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
@@ -612,6 +908,13 @@ __simd_callee__ inline void asc_mula(
  * @param [in] src1 Second int32_t multiplicand register; read only, elementwise.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit lets the corresponding element participate, a 0 bit
  * excludes it and zeroes that dst element.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @math_model Exact integer multiply-accumulate: dst = dst + src0 * src1 (or src0 * src1 + src2).
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::INT, enable) (outside __simd_vf__; default false =
+ *   wraparound, true saturates to [INT_MIN, INT_MAX]).
+ * @boundary Default wraparound mode: signed overflow wraps modulo 2^W; INT saturation mode clamps to [INT_MIN,
+ *   INT_MAX].
  */
 __simd_callee__ inline void asc_mula(vector_int32_t& dst, vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -628,6 +931,11 @@ __simd_callee__ inline void asc_mula(vector_int32_t& dst, vector_int32_t src0, v
  * @param [in] src1 Second uint32_t multiplicand register; read only, elementwise.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit lets the corresponding element participate, a 0 bit
  * excludes it and zeroes that dst element.
+ *
+ * @max_ulp 0 ULP (exact integer arithmetic).
+ * @math_model Exact integer multiply-accumulate: dst = dst + src0 * src1 (or src0 * src1 + src2).
+ * @num_mode None (exact integer arithmetic; unaffected by asc_set_saturation_flag).
+ * @boundary Exact integer range [MIN, MAX]; overflow wraps modulo 2^W where applicable.
  */
 __simd_callee__ inline void asc_mula(
     vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
@@ -645,6 +953,12 @@ __simd_callee__ inline void asc_mula(
  * @param [in] src1 Second float multiplicand register; read only, elementwise.
  * @param [in] mask Predicate register of type vector_bool; a 1 bit lets the corresponding element participate, a 0 bit
  * excludes it and zeroes that dst element.
+ *
+ * @max_ulp <= 0.5 ULP (single-rounding FMA, normal -> normal).
+ * @math_model High-precision multiply-accumulate equivalent to Fma(a, b, c) with exact intermediate product before
+ *   final rounding.
+ * @num_mode None (FP32/BF16 internal arithmetic is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: finite overflow -> +/-Inf; +/-Inf and NaN follow IEEE 754.
  */
 __simd_callee__ inline void asc_mula(vector_float& dst, vector_float src0, vector_float src1, vector_bool mask);
 
@@ -660,6 +974,16 @@ __simd_callee__ inline void asc_mula(vector_float& dst, vector_float src0, vecto
  * @param [in] src2 half vector data register added to the product as the accumulator of the fused multiply-add.
  * @param [in] mask Mask register whose set bits mark the elements that participate; elements with a 0 bit are set to 0
  * in the returned vector.
+ *
+ * @return Returns a vector_half holding fused src0 * src1 + src2 on mask=1 lanes and +0.0h on mask=0 lanes
+ *   (return-value form only; no 5-arg void overload exists).
+ * @max_ulp <= 0.5 ULP (single-rounding IEEE 754 half fused multiply-add, normal -> normal).
+ * @math_model Fma(src0, src1, src2) = rn(src0 * src1 + src2) with high-precision intermediate product before adding
+ *   src2.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (outside __simd_vf__; default false = INF/NAN
+ *   mode, true saturates +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: 0 * (+/-Inf) or +Inf + (-Inf) or NaN -> NaN, overflow -> +/-Inf; FLOAT saturation mode:
+ *   +/-Inf/overflow -> +/-65504.0, NaN -> 0.0.
  */
 __simd_callee__ inline vector_half asc_fma(vector_half src0, vector_half src1, vector_half src2, vector_bool mask);
 
@@ -675,6 +999,13 @@ __simd_callee__ inline vector_half asc_fma(vector_half src0, vector_half src1, v
  * @param [in] src2 bfloat16_t vector data register added to the product as the accumulator of the fused multiply-add.
  * @param [in] mask Mask register whose set bits mark the elements that participate; elements with a 0 bit are set to 0
  * in the returned vector.
+ *
+ * @return Returns a vector_bfloat16_t holding fused src0 * src1 + src2 on mask=1 lanes and +0.0 on mask=0 lanes
+ *   (return-value form only; no 5-arg void overload exists).
+ * @max_ulp <= 0.5 ULP (high-precision FP32 fused multiply-add rounded to bfloat16_t, normal -> normal).
+ * @math_model Fma(src0, src1, src2) = rint_to_bf16(Fma_f32(cast_to_f32(src0), cast_to_f32(src1), cast_to_f32(src2))).
+ * @num_mode None (FP32 internal accumulation; default INF/NAN semantics).
+ * @boundary IEEE 754 INF/NAN semantics: 0 * (+/-Inf) or +Inf + (-Inf) or NaN -> NaN; overflow -> +/-Inf.
  */
 __simd_callee__ inline vector_bfloat16_t asc_fma(
     vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bfloat16_t src2, vector_bool mask);
@@ -686,11 +1017,23 @@ __simd_callee__ inline vector_bfloat16_t asc_fma(
  *
  * @override_id asc_fma__vf32_vf32_vf32_vb
  * @archs 3510
- * @param [in] src0 First float source vector data register operand of the multiplication.
- * @param [in] src1 Second float source vector data register operand of the multiplication.
+ * @param [in] src0 First float source vector data register operand of the multiplication. Hardware preserves subnormal
+ *   FP32 inputs (board-verified on dav-3510).
+ * @param [in] src1 Second float source vector data register operand of the multiplication. Hardware preserves
+ *   subnormal FP32 inputs (board-verified on dav-3510).
  * @param [in] src2 float vector data register added to the product as the accumulator of the fused multiply-add.
+ *   Hardware preserves subnormal FP32 inputs (board-verified on dav-3510).
  * @param [in] mask Mask register whose set bits mark the elements that participate; elements with a 0 bit are set to 0
  * in the returned vector.
+ *
+ * @return Returns a vector_float holding fused src0 * src1 + src2 on mask=1 lanes and +0.0f on mask=0 lanes
+ *   (return-value form only; no 5-arg void overload exists). Hardware preserves subnormal FP32 outputs.
+ * @max_ulp <= 0.5 ULP (single-rounding IEEE 754 FP32 fused multiply-add, normal -> normal).
+ * @math_model Fma(src0, src1, src2) = rn(src0 * src1 + src2) with exact intermediate product and a single final
+ *   rounding.
+ * @num_mode None (FP32 FMA is unaffected by asc_set_saturation_flag).
+ * @boundary IEEE 754 INF/NAN semantics: 0 * (+/-Inf) -> NaN; +Inf + (-Inf) -> NaN; any NaN -> NaN; finite overflow ->
+ *   +/-Inf.
  */
 __simd_callee__ inline vector_float asc_fma(vector_float src0, vector_float src1, vector_float src2, vector_bool mask);
 

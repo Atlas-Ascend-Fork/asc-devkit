@@ -33,6 +33,10 @@ namespace __asc_aicore {
  *
  * @override_id asc_nop__z
  * @archs 3510
+ *
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__.
+ * @pipeline PIPE_S
+ * @paired_api Wrap with asc_sync before and after if exact cycle-level stalling is required; otherwise None.
  */
 __aicore__ inline void asc_nop();
 } // namespace __asc_aicore

@@ -37,6 +37,11 @@
  *
  * @override_id asc_init__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC or AIV kernel entry initialization; call once at the start of a __global__ kernel to reset control
+ *   state left by prior kernels without clearing data memory.
+ * @pipeline PIPE_S
+ * @paired_api None (entry-point initializer; call once at kernel start before other C APIs).
  */
 __aicore__ inline void asc_init();
 

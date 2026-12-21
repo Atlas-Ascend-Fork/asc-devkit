@@ -35,6 +35,11 @@
  * @param [out] dst Destination UB start address of the int8_t data; it must be dtype-aligned and the write covers one
  * VL = 256 bytes.
  * @param [in] src Source vector_int8_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int8_t* dst, vector_int8_t src);
 
@@ -48,6 +53,11 @@ __simd_callee__ inline void asc_store(__ubuf__ int8_t* dst, vector_int8_t src);
  * @param [out] dst Destination UB start address of the uint8_t data; it must be dtype-aligned and the write covers one
  * VL = 256 bytes.
  * @param [in] src Source vector_uint8_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ uint8_t* dst, vector_uint8_t src);
 
@@ -62,6 +72,11 @@ __simd_callee__ inline void asc_store(__ubuf__ uint8_t* dst, vector_uint8_t src)
  * @param [out] dst Destination UB start address of the fp4x2_e2m1_t data; it must be dtype-aligned and the write covers
  * one VL = 256 bytes.
  * @param [in] src Source vector_fp4x2_e2m1_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e2m1_t* dst, vector_fp4x2_e2m1_t src);
 
@@ -75,6 +90,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e2m1_t* dst, vector_fp4x2_e
  * @param [out] dst Destination UB start address of the fp4x2_e1m2_t data; it must be dtype-aligned and the write covers
  * one VL = 256 bytes.
  * @param [in] src Source vector_fp4x2_e1m2_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e1m2_t* dst, vector_fp4x2_e1m2_t src);
 
@@ -88,6 +108,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e1m2_t* dst, vector_fp4x2_e
  * @param [out] dst Destination UB start address of the int4b_t data; it must be dtype-aligned and the write covers one
  * VL = 256 bytes.
  * @param [in] src Source vector_int4x2_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int4b_t* dst, vector_int4x2_t src);
 
@@ -101,6 +126,11 @@ __simd_callee__ inline void asc_store(__ubuf__ int4b_t* dst, vector_int4x2_t src
  * @param [out] dst Destination UB start address of the fp8_e8m0_t data; it must be dtype-aligned and the write covers
  * one VL = 256 bytes.
  * @param [in] src Source vector_fp8_e8m0_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp8_e8m0_t* dst, vector_fp8_e8m0_t src);
 
@@ -114,6 +144,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp8_e8m0_t* dst, vector_fp8_e8m0_
  * @param [out] dst Destination UB start address of the fp8_e5m2_t data; it must be dtype-aligned and the write covers
  * one VL = 256 bytes.
  * @param [in] src Source vector_fp8_e5m2_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp8_e5m2_t* dst, vector_fp8_e5m2_t src);
 
@@ -127,6 +162,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp8_e5m2_t* dst, vector_fp8_e5m2_
  * @param [out] dst Destination UB start address of the fp8_e4m3fn_t data; it must be dtype-aligned and the write covers
  * one VL = 256 bytes.
  * @param [in] src Source vector_fp8_e4m3fn_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp8_e4m3fn_t* dst, vector_fp8_e4m3fn_t src);
 
@@ -140,6 +180,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp8_e4m3fn_t* dst, vector_fp8_e4m
  * @param [out] dst Destination UB start address of the hifloat8_t data; it must be dtype-aligned and the write covers
  * one VL = 256 bytes.
  * @param [in] src Source vector_hifloat8_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ hifloat8_t* dst, vector_hifloat8_t src);
 #endif
@@ -154,6 +199,11 @@ __simd_callee__ inline void asc_store(__ubuf__ hifloat8_t* dst, vector_hifloat8_
  * @param [out] dst Destination UB start address of the int16_t data; it must be dtype-aligned and the write covers one
  * VL = 256 bytes.
  * @param [in] src Source vector_int16_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int16_t* dst, vector_int16_t src);
 
@@ -167,6 +217,11 @@ __simd_callee__ inline void asc_store(__ubuf__ int16_t* dst, vector_int16_t src)
  * @param [out] dst Destination UB start address of the uint16_t data; it must be dtype-aligned and the write covers one
  * VL = 256 bytes.
  * @param [in] src Source vector_uint16_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ uint16_t* dst, vector_uint16_t src);
 
@@ -180,6 +235,11 @@ __simd_callee__ inline void asc_store(__ubuf__ uint16_t* dst, vector_uint16_t sr
  * @param [out] dst Destination UB start address of the half data; it must be dtype-aligned and the write covers one VL
  * = 256 bytes.
  * @param [in] src Source vector_half register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ half* dst, vector_half src);
 
@@ -194,6 +254,11 @@ __simd_callee__ inline void asc_store(__ubuf__ half* dst, vector_half src);
  * @param [out] dst Destination UB start address of the bfloat16_t data; it must be dtype-aligned and the write covers
  * one VL = 256 bytes.
  * @param [in] src Source vector_bfloat16_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ bfloat16_t* dst, vector_bfloat16_t src);
 #endif
@@ -208,6 +273,11 @@ __simd_callee__ inline void asc_store(__ubuf__ bfloat16_t* dst, vector_bfloat16_
  * @param [out] dst Destination UB start address of the int32_t data; it must be dtype-aligned and the write covers one
  * VL = 256 bytes.
  * @param [in] src Source vector_int32_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int32_t* dst, vector_int32_t src);
 
@@ -221,6 +291,11 @@ __simd_callee__ inline void asc_store(__ubuf__ int32_t* dst, vector_int32_t src)
  * @param [out] dst Destination UB start address of the uint32_t data; it must be dtype-aligned and the write covers one
  * VL = 256 bytes.
  * @param [in] src Source vector_uint32_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ uint32_t* dst, vector_uint32_t src);
 
@@ -234,6 +309,11 @@ __simd_callee__ inline void asc_store(__ubuf__ uint32_t* dst, vector_uint32_t sr
  * @param [out] dst Destination UB start address of the float data; it must be dtype-aligned and the write covers one VL
  * = 256 bytes.
  * @param [in] src Source vector_float register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ float* dst, vector_float src);
 
@@ -247,6 +327,11 @@ __simd_callee__ inline void asc_store(__ubuf__ float* dst, vector_float src);
  * @param [out] dst Destination UB start address of the int64_t data; it must be dtype-aligned and the write covers one
  * VL = 256 bytes.
  * @param [in] src Source vector_int64_t register whose complete VL content is stored to dst.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int64_t* dst, vector_int64_t src);
 
@@ -263,6 +348,11 @@ __simd_callee__ inline void asc_store(__ubuf__ int64_t* dst, vector_int64_t src)
  * are ignored.
  * @param [in] count Number of int8_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 256] int8_t
  * elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int8_t* dst, vector_int8_t src, uint32_t count);
 
@@ -279,6 +369,11 @@ __simd_callee__ inline void asc_store(__ubuf__ int8_t* dst, vector_int8_t src, u
  * are ignored.
  * @param [in] count Number of uint8_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 256] uint8_t
  * elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ uint8_t* dst, vector_uint8_t src, uint32_t count);
 
@@ -295,6 +390,11 @@ __simd_callee__ inline void asc_store(__ubuf__ uint8_t* dst, vector_uint8_t src,
  * are ignored.
  * @param [in] count Number of int16_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 128] int16_t
  * elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int16_t* dst, vector_int16_t src, uint32_t count);
 
@@ -311,6 +411,11 @@ __simd_callee__ inline void asc_store(__ubuf__ int16_t* dst, vector_int16_t src,
  * elements are ignored.
  * @param [in] count Number of uint16_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 128]
  * uint16_t elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ uint16_t* dst, vector_uint16_t src, uint32_t count);
 
@@ -327,6 +432,11 @@ __simd_callee__ inline void asc_store(__ubuf__ uint16_t* dst, vector_uint16_t sr
  * are ignored.
  * @param [in] count Number of int32_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 64] int32_t
  * elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int32_t* dst, vector_int32_t src, uint32_t count);
 
@@ -343,6 +453,11 @@ __simd_callee__ inline void asc_store(__ubuf__ int32_t* dst, vector_int32_t src,
  * elements are ignored.
  * @param [in] count Number of uint32_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 64]
  * uint32_t elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ uint32_t* dst, vector_uint32_t src, uint32_t count);
 
@@ -359,6 +474,11 @@ __simd_callee__ inline void asc_store(__ubuf__ uint32_t* dst, vector_uint32_t sr
  * ignored.
  * @param [in] count Number of half elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 128] half
  * elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ half* dst, vector_half src, uint32_t count);
 
@@ -375,6 +495,11 @@ __simd_callee__ inline void asc_store(__ubuf__ half* dst, vector_half src, uint3
  * ignored.
  * @param [in] count Number of float elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 64] float
  * elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ float* dst, vector_float src, uint32_t count);
 
@@ -391,6 +516,11 @@ __simd_callee__ inline void asc_store(__ubuf__ float* dst, vector_float src, uin
  * are ignored.
  * @param [in] count Number of int64_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 32] int64_t
  * elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int64_t* dst, vector_int64_t src, uint32_t count);
 
@@ -408,6 +538,11 @@ __simd_callee__ inline void asc_store(__ubuf__ int64_t* dst, vector_int64_t src,
  * elements are ignored.
  * @param [in] count Number of bfloat16_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 128]
  * bfloat16_t elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ bfloat16_t* dst, vector_bfloat16_t src, uint32_t count);
 
@@ -424,6 +559,11 @@ __simd_callee__ inline void asc_store(__ubuf__ bfloat16_t* dst, vector_bfloat16_
  * elements are ignored.
  * @param [in] count Number of fp8_e8m0_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 256]
  * fp8_e8m0_t elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp8_e8m0_t* dst, vector_fp8_e8m0_t src, uint32_t count);
 
@@ -440,6 +580,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp8_e8m0_t* dst, vector_fp8_e8m0_
  * elements are ignored.
  * @param [in] count Number of fp8_e5m2_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 256]
  * fp8_e5m2_t elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp8_e5m2_t* dst, vector_fp8_e5m2_t src, uint32_t count);
 
@@ -456,6 +601,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp8_e5m2_t* dst, vector_fp8_e5m2_
  * elements are ignored.
  * @param [in] count Number of fp8_e4m3fn_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 256]
  * fp8_e4m3fn_t elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp8_e4m3fn_t* dst, vector_fp8_e4m3fn_t src, uint32_t count);
 
@@ -472,6 +622,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp8_e4m3fn_t* dst, vector_fp8_e4m
  * elements are ignored.
  * @param [in] count Number of hifloat8_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] = [0, 256]
  * hifloat8_t elements; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ hifloat8_t* dst, vector_hifloat8_t src, uint32_t count);
 
@@ -488,6 +643,11 @@ __simd_callee__ inline void asc_store(__ubuf__ hifloat8_t* dst, vector_hifloat8_
  * elements are ignored.
  * @param [in] count Number of fp4x2_e2m1_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] with VL = 256
  * bytes and two 4-bit elements sharing each byte; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e2m1_t* dst, vector_fp4x2_e2m1_t src, uint32_t count);
 
@@ -504,6 +664,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e2m1_t* dst, vector_fp4x2_e
  * elements are ignored.
  * @param [in] count Number of fp4x2_e1m2_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] with VL = 256
  * bytes and two 4-bit elements sharing each byte; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e1m2_t* dst, vector_fp4x2_e1m2_t src, uint32_t count);
 
@@ -520,6 +685,11 @@ __simd_callee__ inline void asc_store(__ubuf__ fp4x2_e1m2_t* dst, vector_fp4x2_e
  * are ignored.
  * @param [in] count Number of int4b_t elements to store, bounded by the doc to [0, VL/sizeof(dtype)] with VL = 256
  * bytes and two 4-bit elements sharing each byte; values outside that range are undefined behaviour.
+ *
+ * @vf_pipeline VEC_STORE (sync overlapping UB accesses via asc_mem_bar: VST_VST / VST_VLD / VLD_VST).
+ * @alignment UB destination pointer (__ubuf__) requires dtype-byte alignment and full accessed range inside usable UB
+ *   (248 KiB).
+ * @paired_api None
  */
 __simd_callee__ inline void asc_store(__ubuf__ int4b_t* dst, vector_int4x2_t src, uint32_t count);
 #endif

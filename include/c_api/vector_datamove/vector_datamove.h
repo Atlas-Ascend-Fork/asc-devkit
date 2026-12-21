@@ -39,6 +39,11 @@
  * @archs 2201 3510
  * @param [in] pad_value int8_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 8 bits of the register.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar SPR config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(int8_t pad_value);
 
@@ -51,6 +56,11 @@ __aicore__ inline void asc_set_copy_pad_val(int8_t pad_value);
  * @archs 2201 3510
  * @param [in] pad_value uint8_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 8 bits of the register.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar SPR config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(uint8_t pad_value);
 
@@ -63,6 +73,11 @@ __aicore__ inline void asc_set_copy_pad_val(uint8_t pad_value);
  * @archs 2201 3510
  * @param [in] pad_value int16_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 16 bits of the register.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar SPR config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(int16_t pad_value);
 
@@ -75,6 +90,11 @@ __aicore__ inline void asc_set_copy_pad_val(int16_t pad_value);
  * @archs 2201 3510
  * @param [in] pad_value uint16_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 16 bits of the register.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar SPR config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(uint16_t pad_value);
 
@@ -87,6 +107,11 @@ __aicore__ inline void asc_set_copy_pad_val(uint16_t pad_value);
  * @archs 2201 3510
  * @param [in] pad_value half padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 16 bits of the register.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar SPR config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(half pad_value);
 
@@ -99,6 +124,11 @@ __aicore__ inline void asc_set_copy_pad_val(half pad_value);
  * @archs 2201 3510
  * @param [in] pad_value bfloat16_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the
  * register write is performed only on AIV and the value is taken from the low 16 bits of the register.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar SPR config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(bfloat16_t pad_value);
 
@@ -111,6 +141,11 @@ __aicore__ inline void asc_set_copy_pad_val(bfloat16_t pad_value);
  * @archs 2201 3510
  * @param [in] pad_value int32_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 32 bits of the register.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar SPR config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(int32_t pad_value);
 
@@ -123,6 +158,11 @@ __aicore__ inline void asc_set_copy_pad_val(int32_t pad_value);
  * @archs 2201 3510
  * @param [in] pad_value uint32_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 32 bits of the register.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar SPR config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(uint32_t pad_value);
 
@@ -135,6 +175,11 @@ __aicore__ inline void asc_set_copy_pad_val(uint32_t pad_value);
  * @archs 2201 3510
  * @param [in] pad_value float padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 32 bits of the register.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar SPR config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(float pad_value);
 __aicore__ inline void asc_set_copy_pad_val(int64_t pad_value);
@@ -153,6 +198,14 @@ __aicore__ inline void asc_set_copy_pad_val(uint64_t pad_value);
  * @param [in] burst_len Length of each consecutive block in DataBlocks of 32 bytes; range [1, 65535].
  * @param [in] src_gap Gap between adjacent source blocks in DataBlocks of 32 bytes; range [0, 2^16 - 1].
  * @param [in] dst_gap Gap between adjacent destination blocks in DataBlocks of 32 bytes; range [0, 2^16 - 1].
+ *
+ * @pipeline PIPE_V
+ * @alignment dst (__ubuf__) and src (__ubuf__) both require 32-byte alignment inside usable UB (248 KiB). For 6-arg
+ *   strided copy, burst_len/src_gap/dst_gap are in 32-byte DataBlocks with tail-to-next-head gap formula addr_i = base
+ *   + i * (burst_len + gap) * 32 (gap = 0 is contiguous).
+ * @overlap Active source and destination 32-byte DataBlocks must not overlap; strided spans may interleave only when
+ *   src_gap and dst_gap keep active DataBlocks disjoint.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2ub(
     __ubuf__ void* dst, __ubuf__ void* src, uint16_t burst_count, uint16_t burst_len, uint16_t src_gap,
@@ -167,6 +220,14 @@ __aicore__ inline void asc_copy_ub2ub(
  * @param [out] dst Destination UB start address; must be 32-byte aligned.
  * @param [in] src Source UB start address; must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; range [32, 65535 x 32] and a multiple of 32.
+ *
+ * @pipeline PIPE_V
+ * @alignment dst (__ubuf__) and src (__ubuf__) both require 32-byte alignment inside usable UB (248 KiB). For 6-arg
+ *   strided copy, burst_len/src_gap/dst_gap are in 32-byte DataBlocks with tail-to-next-head gap formula addr_i = base
+ *   + i * (burst_len + gap) * 32 (gap = 0 is contiguous).
+ * @overlap Active source and destination 32-byte DataBlocks must not overlap; strided spans may interleave only when
+ *   src_gap and dst_gap keep active DataBlocks disjoint.
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2ub(__ubuf__ void* dst, __ubuf__ void* src, uint32_t size);
 
@@ -338,6 +399,11 @@ __aicore__ inline void asc_copy(
  * bytes.
  * @param [in] dst_gap Gap between adjacent destination blocks (tail of one block to head of the next), in DataBlocks of
  * 32 bytes.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) and src (__gm__) require 32-byte alignment inside usable UB (248 KiB).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub(
     __ubuf__ void* dst, __gm__ void* src, uint16_t burst_count, uint16_t burst_len, uint16_t src_gap, uint16_t dst_gap);
@@ -354,6 +420,11 @@ __aicore__ inline void asc_copy_gm2ub(
  * @param [in] burst_len Length of each consecutive transfer block in DataBlocks of 32 bytes; range [1, 65535].
  * @param [in] src_gap Gap between adjacent source blocks, in DataBlocks of 32 bytes.
  * @param [in] dst_gap Gap between adjacent destination blocks, in DataBlocks of 32 bytes.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) and src (__ubuf__) require 32-byte alignment inside usable UB (248 KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm(
     __gm__ void* dst, __ubuf__ void* src, uint16_t burst_count, uint16_t burst_len, uint16_t src_gap, uint16_t dst_gap);
@@ -368,6 +439,11 @@ __aicore__ inline void asc_copy_ub2gm(
  * @param [out] dst Destination UB address receiving the copied data.
  * @param [in] src Source Global Memory address.
  * @param [in] size Number of bytes to copy; the size must be 32-byte aligned for this contiguous prototype.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) and src (__gm__) require 32-byte alignment inside usable UB (248 KiB).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub(__ubuf__ void* dst, __gm__ void* src, uint32_t size);
 /**
@@ -379,6 +455,11 @@ __aicore__ inline void asc_copy_gm2ub(__ubuf__ void* dst, __gm__ void* src, uint
  * @param [out] dst Destination Global Memory address receiving the copied data.
  * @param [in] src Source UB address.
  * @param [in] size Number of bytes to copy; the size must be 32-byte aligned for this contiguous prototype.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) and src (__ubuf__) require 32-byte alignment inside usable UB (248 KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm(__gm__ void* dst, __ubuf__ void* src, uint32_t size);
 
@@ -418,6 +499,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the int8_t data to read; must be 1-byte aligned.
  * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ int8_t* dst, __gm__ int8_t* src, uint32_t size);
 
@@ -456,6 +543,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the uint8_t data to read; must be 1-byte aligned.
  * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ uint8_t* dst, __gm__ uint8_t* src, uint32_t size);
 
@@ -494,6 +587,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the half data to read; must be 1-byte aligned.
  * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ half* dst, __gm__ half* src, uint32_t size);
 
@@ -534,6 +633,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] src Start address of the Global Memory region holding the bfloat16_t data to read; must be 1-byte
  * aligned.
  * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint32_t size);
 
@@ -572,6 +677,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the int16_t data to read; must be 1-byte aligned.
  * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ int16_t* dst, __gm__ int16_t* src, uint32_t size);
 
@@ -610,6 +721,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the uint16_t data to read; must be 1-byte aligned.
  * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ uint16_t* dst, __gm__ uint16_t* src, uint32_t size);
 
@@ -648,6 +765,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the float data to read; must be 1-byte aligned.
  * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ float* dst, __gm__ float* src, uint32_t size);
 
@@ -686,6 +809,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the int32_t data to read; must be 1-byte aligned.
  * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ int32_t* dst, __gm__ int32_t* src, uint32_t size);
 
@@ -724,6 +853,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the uint32_t data to read; must be 1-byte aligned.
  * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ uint32_t* dst, __gm__ uint32_t* src, uint32_t size);
 
@@ -761,6 +896,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t size);
 
@@ -797,6 +938,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ int8_t* dst, __ubuf__ int8_t* src, uint32_t size);
 
@@ -833,6 +980,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ half* dst, __ubuf__ half* src, uint32_t size);
 
@@ -870,6 +1023,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint16_t* dst, __ubuf__ uint16_t* src, uint32_t size);
 
@@ -906,6 +1065,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ int16_t* dst, __ubuf__ int16_t* src, uint32_t size);
 
@@ -943,6 +1108,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ bfloat16_t* dst, __ubuf__ bfloat16_t* src, uint32_t size);
 
@@ -980,6 +1151,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t size);
 
@@ -1016,6 +1193,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ float* dst, __ubuf__ float* src, uint32_t size);
 
@@ -1052,6 +1235,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ int32_t* dst, __ubuf__ int32_t* src, uint32_t size);
 
@@ -1198,6 +1387,14 @@ __aicore__ inline void asc_copy_ub2gm(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ uint8_t* dst, __gm__ uint8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
@@ -1229,6 +1426,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ int8_t* dst, __gm__ int8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
@@ -1260,6 +1465,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ uint16_t* dst, __gm__ uint16_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
@@ -1291,6 +1504,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ int16_t* dst, __gm__ int16_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
@@ -1322,6 +1543,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ uint32_t* dst, __gm__ uint32_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
@@ -1353,6 +1582,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ int32_t* dst, __gm__ int32_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
@@ -1384,6 +1621,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ half* dst, __gm__ half* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
@@ -1415,6 +1660,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ float* dst, __gm__ float* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
@@ -1446,6 +1699,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ hifloat8_t* dst, __gm__ hifloat8_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1477,6 +1738,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1508,6 +1777,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1539,6 +1816,14 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] dst_stride Byte distance between the heads of adjacent destination blocks, in the range [0, 2^21-1];
  * equal to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; it may be 0
  * when burst_count is 1.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
+ *   != 0 OR right_padding_num != 0 (non-zero left/right pad ignores enable_constant_pad and always reads the pad
+ *   register); otherwise None.
  */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1556,6 +1841,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
  * @param [in] size Number of bytes to copy, in the range [1, 2^21-1]; it must also satisfy with 8-bit elements the doc
  * imposes no extra multiple-of-dtype requirement on the byte count so that whole hifloat8_t elements are transferred.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ hifloat8_t* dst, __gm__ hifloat8_t* src, uint32_t size);
 
@@ -1571,6 +1862,12 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ hifloat8_t* dst, __gm__ hif
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
  * @param [in] size Number of bytes to copy, in the range [1, 2^21-1]; it must also satisfy with 8-bit elements the doc
  * imposes no extra multiple-of-dtype requirement on the byte count so that whole fp8_e5m2_t elements are transferred.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint32_t size);
 
@@ -1586,6 +1883,12 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e5m2_t* dst, __gm__ fp8
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
  * @param [in] size Number of bytes to copy, in the range [1, 2^21-1]; it must also satisfy with 8-bit elements the doc
  * imposes no extra multiple-of-dtype requirement on the byte count so that whole fp8_e4m3fn_t elements are transferred.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ *   requires 1-byte alignment.
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint32_t size);
 
@@ -1618,6 +1921,12 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e8m0_t* dst, __gm__ fp8
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1643,6 +1952,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ int8_t* dst, __ubuf__ int8_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1668,6 +1983,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ uint16_t* dst, __ubuf__ uint16_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1693,6 +2014,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ int16_t* dst, __ubuf__ int16_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1718,6 +2045,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1743,6 +2076,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ int32_t* dst, __ubuf__ int32_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1768,6 +2107,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ half* dst, __ubuf__ half* src, uint32_t burst_count, uint32_t burst_len,
@@ -1793,6 +2138,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ float* dst, __ubuf__ float* src, uint32_t burst_count, uint32_t burst_len,
@@ -1818,6 +2169,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ hifloat8_t* dst, __ubuf__ hifloat8_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1843,6 +2200,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ bfloat16_t* dst, __ubuf__ bfloat16_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1868,6 +2231,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ fp8_e5m2_t* dst, __ubuf__ fp8_e5m2_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1893,6 +2262,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * @param [in] src_stride Byte distance between the heads of adjacent source UB blocks, in the range [0, 2^21-1]; equal
  * to burst_len selects Compact mode, any other value selects Normal mode and must be 32-byte aligned; 0 with more than
  * one block can trigger undefined hardware behaviour.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(
     __gm__ fp8_e4m3fn_t* dst, __ubuf__ fp8_e4m3fn_t* src, uint32_t burst_count, uint32_t burst_len,
@@ -1910,6 +2285,12 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * not a multiple of 32.
  * @param [in] size Number of valid bytes to write to GM, in the range [1, 2^21-1]; it must also satisfy for 8-bit
  * elements the doc adds no extra multiple-of-dtype requirement on the byte count.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ hifloat8_t* dst, __ubuf__ hifloat8_t* src, uint32_t size);
 
@@ -1926,6 +2307,12 @@ __aicore__ inline void asc_copy_ub2gm_align(__gm__ hifloat8_t* dst, __ubuf__ hif
  * not a multiple of 32.
  * @param [in] size Number of valid bytes to write to GM, in the range [1, 2^21-1]; it must also satisfy for 8-bit
  * elements the doc adds no extra multiple-of-dtype requirement on the byte count.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e5m2_t* dst, __ubuf__ fp8_e5m2_t* src, uint32_t size);
 
@@ -1942,6 +2329,12 @@ __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e5m2_t* dst, __ubuf__ fp8
  * not a multiple of 32.
  * @param [in] size Number of valid bytes to write to GM, in the range [1, 2^21-1]; it must also satisfy for 8-bit
  * elements the doc adds no extra multiple-of-dtype requirement on the byte count.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__gm__) requires 1-byte alignment; src (__ubuf__) requires 32-byte alignment inside usable UB (248
+ *   KiB).
+ * @overlap None (disjoint UB source and GM destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e4m3fn_t* dst, __ubuf__ fp8_e4m3fn_t* src, uint32_t size);
 
@@ -1961,6 +2354,12 @@ __aicore__ inline void asc_copy_ub2gm_align(__gm__ fp8_e8m0_t* dst, __ubuf__ fp8
  * inner loop so the following asc_copy_ub2gm_align transfers no data.
  * @param [in] loop2_size Number of iterations of the outer loop loop2; range [0, 2^21 - 1], where 0 suppresses the
  * outer loop so the following asc_copy_ub2gm_align transfers no data.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar loop-parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Configure together with asc_set_ub2gm_loop_size / loop1_stride / loop2_stride before multi-loop
+ *   asc_copy_ub2gm_align.
  */
 __aicore__ inline void asc_set_ub2gm_loop_size(uint32_t loop1_size, uint32_t loop2_size);
 /**
@@ -1973,6 +2372,12 @@ __aicore__ inline void asc_set_ub2gm_loop_size(uint32_t loop1_size, uint32_t loo
  * iterations, in bytes; range [0, 2^21 - 1] and must be 32-byte aligned.
  * @param [in] loop1_dst_stride Offset between the start addresses of destination data blocks of adjacent inner-loop
  * iterations, in bytes; range [0, 2^40 - 1].
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar loop-parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Configure together with asc_set_ub2gm_loop_size / loop1_stride / loop2_stride before multi-loop
+ *   asc_copy_ub2gm_align.
  */
 __aicore__ inline void asc_set_ub2gm_loop1_stride(uint64_t loop1_src_stride, uint64_t loop1_dst_stride);
 /**
@@ -1985,6 +2390,12 @@ __aicore__ inline void asc_set_ub2gm_loop1_stride(uint64_t loop1_src_stride, uin
  * iterations, in bytes; range [0, 2^21 - 1] and must be 32-byte aligned.
  * @param [in] loop2_dst_stride Offset between the start addresses of destination data blocks of adjacent outer-loop
  * iterations, in bytes; range [0, 2^40 - 1].
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar loop-parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Configure together with asc_set_ub2gm_loop_size / loop1_stride / loop2_stride before multi-loop
+ *   asc_copy_ub2gm_align.
  */
 __aicore__ inline void asc_set_ub2gm_loop2_stride(uint64_t loop2_src_stride, uint64_t loop2_dst_stride);
 /**
@@ -1997,6 +2408,12 @@ __aicore__ inline void asc_set_ub2gm_loop2_stride(uint64_t loop2_src_stride, uin
  * does not execute so the following asc_copy_gm2ub_align transfers no data.
  * @param [in] loop2_size Number of iterations of the outer loop loop2; range [0, 2^22 - 1], and 0 means the outer loop
  * does not execute so the following asc_copy_gm2ub_align transfers no data.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar loop-parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Configure together with asc_set_gm2ub_loop_size / loop1_stride / loop2_stride before multi-loop
+ *   asc_copy_gm2ub_align.
  */
 __aicore__ inline void asc_set_gm2ub_loop_size(uint64_t loop1_size, uint64_t loop2_size);
 /**
@@ -2009,6 +2426,12 @@ __aicore__ inline void asc_set_gm2ub_loop_size(uint64_t loop1_size, uint64_t loo
  * in bytes; range [0, 2^40 - 1].
  * @param [in] loop1_dst_stride Data block interval between adjacent iterations of the inner loop in the destination
  * operand, in bytes; range [0, 2^21 - 1] and must be 32-byte aligned.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar loop-parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Configure together with asc_set_gm2ub_loop_size / loop1_stride / loop2_stride before multi-loop
+ *   asc_copy_gm2ub_align.
  */
 __aicore__ inline void asc_set_gm2ub_loop1_stride(uint64_t loop1_src_stride, uint64_t loop1_dst_stride);
 /**
@@ -2021,6 +2444,12 @@ __aicore__ inline void asc_set_gm2ub_loop1_stride(uint64_t loop1_src_stride, uin
  * in bytes; range [0, 2^40 - 1].
  * @param [in] loop2_dst_stride Data block interval between adjacent iterations of the outer loop in the destination
  * operand, in bytes; range [0, 2^21 - 1] and must be 32-byte aligned.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar loop-parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Configure together with asc_set_gm2ub_loop_size / loop1_stride / loop2_stride before multi-loop
+ *   asc_copy_gm2ub_align.
  */
 __aicore__ inline void asc_set_gm2ub_loop2_stride(uint64_t loop2_src_stride, uint64_t loop2_dst_stride);
 // ==========asc_set_ndim_loop_stride==========
@@ -2035,6 +2464,11 @@ __aicore__ inline void asc_set_gm2ub_loop2_stride(uint64_t loop2_src_stride, uin
  * iterations of this loop dimension; the page gives the range [0, 2^20 - 1].
  * @param [in] src_stride Offset in elements between the source element start addresses of two consecutive iterations of
  * this loop dimension; the page gives the range [0, 2^40 - 1].
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_loop0_stride(uint64_t dst_stride, uint64_t src_stride);
 /**
@@ -2048,6 +2482,11 @@ __aicore__ inline void asc_set_ndim_loop0_stride(uint64_t dst_stride, uint64_t s
  * iterations of this loop dimension; the page gives the range [0, 2^20 - 1].
  * @param [in] src_stride Offset in elements between the source element start addresses of two consecutive iterations of
  * this loop dimension; the page gives the range [0, 2^40 - 1].
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_loop1_stride(uint64_t dst_stride, uint64_t src_stride);
 /**
@@ -2061,6 +2500,11 @@ __aicore__ inline void asc_set_ndim_loop1_stride(uint64_t dst_stride, uint64_t s
  * iterations of this loop dimension; the page gives the range [0, 2^20 - 1].
  * @param [in] src_stride Offset in elements between the source element start addresses of two consecutive iterations of
  * this loop dimension; the page gives the range [0, 2^40 - 1].
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_loop2_stride(uint64_t dst_stride, uint64_t src_stride);
 /**
@@ -2074,6 +2518,11 @@ __aicore__ inline void asc_set_ndim_loop2_stride(uint64_t dst_stride, uint64_t s
  * iterations of this loop dimension; the page gives the range [0, 2^20 - 1].
  * @param [in] src_stride Offset in elements between the source element start addresses of two consecutive iterations of
  * this loop dimension; the page gives the range [0, 2^40 - 1].
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_loop3_stride(uint64_t dst_stride, uint64_t src_stride);
 /**
@@ -2087,6 +2536,11 @@ __aicore__ inline void asc_set_ndim_loop3_stride(uint64_t dst_stride, uint64_t s
  * iterations of this loop dimension; the page gives the range [0, 2^20 - 1].
  * @param [in] src_stride Offset in elements between the source element start addresses of two consecutive iterations of
  * this loop dimension; the page gives the range [0, 2^40 - 1].
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_loop4_stride(uint64_t dst_stride, uint64_t src_stride);
 //===========asc_set_ndim_pad_count===========
@@ -2100,6 +2554,11 @@ __aicore__ inline void asc_set_ndim_loop4_stride(uint64_t dst_stride, uint64_t s
  * @param [in] config Padding element count configuration for NDDMA high-dimensional tiled copies, of type
  * asc_ndim_pad_count_config&, whose per-field layout is defined by the linked union documentation; the loop0 padding
  * counts are configured through asc_ndim_copy_gm2ub's loop0_lp_count and loop0_rp_count instead of this interface.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_count(asc_ndim_pad_count_config& config);
 //===========asc_set_ndim_pad_value(int8/uint8/e2m1/e1m2/e8m0/e5m2/e4m3fn/int16/uint16/half/bfloat16/int32/uint32/float)===========
@@ -2112,6 +2571,11 @@ __aicore__ inline void asc_set_ndim_pad_count(asc_ndim_pad_count_config& config)
  * @archs 3510
  * @param [in] pad_value int8_t constant fill value consumed by later asc_ndim_copy_gm2ub calls when their padding_mode
  * argument is true; the register write happens only on AIV and takes the low 8 bits of the value.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_value(int8_t pad_value);
 /**
@@ -2123,6 +2587,11 @@ __aicore__ inline void asc_set_ndim_pad_value(int8_t pad_value);
  * @archs 3510
  * @param [in] pad_value uint8_t constant fill value consumed by later asc_ndim_copy_gm2ub calls when their padding_mode
  * argument is true; the register write happens only on AIV and takes the low 8 bits of the value.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_value(uint8_t pad_value);
 /**
@@ -2134,6 +2603,11 @@ __aicore__ inline void asc_set_ndim_pad_value(uint8_t pad_value);
  * @archs 3510
  * @param [in] pad_value int16_t constant fill value consumed by later asc_ndim_copy_gm2ub calls when their padding_mode
  * argument is true; the register write happens only on AIV and takes the low 16 bits of the value.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_value(int16_t pad_value);
 /**
@@ -2145,6 +2619,11 @@ __aicore__ inline void asc_set_ndim_pad_value(int16_t pad_value);
  * @archs 3510
  * @param [in] pad_value uint16_t constant fill value consumed by later asc_ndim_copy_gm2ub calls when their
  * padding_mode argument is true; the register write happens only on AIV and takes the low 16 bits of the value.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_value(uint16_t pad_value);
 /**
@@ -2156,6 +2635,11 @@ __aicore__ inline void asc_set_ndim_pad_value(uint16_t pad_value);
  * @archs 3510
  * @param [in] pad_value half constant fill value consumed by later asc_ndim_copy_gm2ub calls when their padding_mode
  * argument is true; the register write happens only on AIV and takes the low 16 bits of the value.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_value(half pad_value);
 /**
@@ -2167,6 +2651,11 @@ __aicore__ inline void asc_set_ndim_pad_value(half pad_value);
  * @archs 3510
  * @param [in] pad_value bfloat16_t constant fill value consumed by later asc_ndim_copy_gm2ub calls when their
  * padding_mode argument is true; the register write happens only on AIV and takes the low 16 bits of the value.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_value(bfloat16_t pad_value);
 /**
@@ -2178,6 +2667,11 @@ __aicore__ inline void asc_set_ndim_pad_value(bfloat16_t pad_value);
  * @archs 3510
  * @param [in] pad_value int32_t constant fill value consumed by later asc_ndim_copy_gm2ub calls when their padding_mode
  * argument is true; the register write happens only on AIV and takes the low 32 bits of the value.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_value(int32_t pad_value);
 /**
@@ -2189,6 +2683,11 @@ __aicore__ inline void asc_set_ndim_pad_value(int32_t pad_value);
  * @archs 3510
  * @param [in] pad_value uint32_t constant fill value consumed by later asc_ndim_copy_gm2ub calls when their
  * padding_mode argument is true; the register write happens only on AIV and takes the low 32 bits of the value.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_value(uint32_t pad_value);
 /**
@@ -2200,6 +2699,11 @@ __aicore__ inline void asc_set_ndim_pad_value(uint32_t pad_value);
  * @archs 3510
  * @param [in] pad_value float constant fill value consumed by later asc_ndim_copy_gm2ub calls when their padding_mode
  * argument is true; the register write happens only on AIV and takes the low 32 bits of the value.
+ *
+ * @pipeline PIPE_S
+ * @alignment None (scalar N-dim DMA parameter config; no memory pointer operands).
+ * @overlap None (scalar config; no memory buffers).
+ * @paired_api Call before asc_ndim_copy_gm2ub to configure loop strides or padding parameters.
  */
 __aicore__ inline void asc_set_ndim_pad_value(float pad_value);
 //===========asc_ndim_copy_gm2ub(int8/uint8/e2m1/e1m2/e8m0/e5m2/e4m3fn/int16/uint16/half/bfloat16/int32/uint32/float)===========
@@ -2232,6 +2736,13 @@ __aicore__ inline void asc_set_ndim_pad_value(float pad_value);
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ int8_t* dst, __gm__ int8_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2266,6 +2777,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ uint8_t* dst, __gm__ uint8_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2300,6 +2818,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ fp4x2_e2m1_t* dst, __gm__ fp4x2_e2m1_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2334,6 +2859,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ fp4x2_e1m2_t* dst, __gm__ fp4x2_e1m2_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2368,6 +2900,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2402,6 +2941,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2436,6 +2982,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2470,6 +3023,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ int16_t* dst, __gm__ int16_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2504,6 +3064,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ uint16_t* dst, __gm__ uint16_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2538,6 +3105,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ half* dst, __gm__ half* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2572,6 +3146,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2606,6 +3187,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ int32_t* dst, __gm__ int32_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2640,6 +3228,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ uint32_t* dst, __gm__ uint32_t* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2674,6 +3269,13 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  * asc_set_ndim_pad_value, false replicates the nearest value at the left or right edge of the dimension.
  * @param [in] l2_cache_mode asc_load_l2_cache_mode enum value selecting the L2 Cache management policy for the load;
  * replaces the deprecated cache_mode parameter.
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment dst (__ubuf__) requires 1-byte alignment inside usable UB (248 KiB); src (__gm__) requires dtype-width
+ *   alignment (1B for b8, 2B for b16, 4B for b32).
+ * @overlap None (disjoint GM source and UB destination address spaces).
+ * @paired_api Must call asc_set_ndim_loop0_stride..loop4_stride (and asc_set_ndim_pad_count / asc_set_ndim_pad_value
+ *   if padding, plus asc_ndim_copy_dci for cache invalidation) beforehand.
  */
 __aicore__ inline void asc_ndim_copy_gm2ub(
     __ubuf__ float* dst, __gm__ float* src, uint32_t loop0_size, uint32_t loop1_size, uint32_t loop2_size,
@@ -2686,6 +3288,12 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
  *
  * @override_id asc_ndim_copy_dci__z
  * @archs 3510
+ *
+ * @pipeline PIPE_MTE2
+ * @alignment None (invalidates NDDMA DataCache; no buffer alignment requirement).
+ * @overlap None (cache invalidation control; no source/destination memory operands).
+ * @paired_api Must call asc_ndim_copy_dci() before asc_ndim_copy_gm2ub to flush NDDMA cache and avoid reading stale
+ *   cached data.
  */
 __aicore__ inline void asc_ndim_copy_dci();
 //======asc_copy_ub2l1=======
@@ -2702,6 +3310,12 @@ __aicore__ inline void asc_ndim_copy_dci();
  * @param [in] burst_len Length of each transfer block in DataBlocks of 32 bytes; range [1, 2^16 - 1].
  * @param [in] src_gap Gap between adjacent source blocks in DataBlocks of 32 bytes; range [0, 2^16 - 1].
  * @param [in] dst_gap Gap between adjacent destination blocks in DataBlocks of 32 bytes; range [0, 2^16 - 1].
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__ubuf__) requires 32-byte alignment in
+ *   UB (248 KiB).
+ * @overlap None (disjoint UB source and L1 destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2l1(
     __cbuf__ void* dst, __ubuf__ void* src, uint16_t burst_count, uint16_t burst_len, uint16_t src_gap,
@@ -2716,6 +3330,12 @@ __aicore__ inline void asc_copy_ub2l1(
  * @param [out] dst Destination L1 Buffer start address; must be 32-byte aligned.
  * @param [in] src Source UB start address; must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; range [32, 4095 x 32] and a multiple of 32.
+ *
+ * @pipeline PIPE_MTE3
+ * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__ubuf__) requires 32-byte alignment in
+ *   UB (248 KiB).
+ * @overlap None (disjoint UB source and L1 destination address spaces).
+ * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2l1(__cbuf__ void* dst, __ubuf__ void* src, uint32_t size);
 

@@ -38,6 +38,11 @@
  *
  * @override_id asc_get_pipe_mte2_idle_slot_count__z
  * @archs 3510
+ *
+ * @return Returns the current number of idle hardware queue slots available on the queried pipeline.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (query matches target hardware pipe).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline uint8_t asc_get_pipe_mte2_idle_slot_count();
 
@@ -48,6 +53,11 @@ __aicore__ inline uint8_t asc_get_pipe_mte2_idle_slot_count();
  *
  * @override_id asc_get_pipe_mte3_idle_slot_count__z
  * @archs 3510
+ *
+ * @return Returns the current number of idle hardware queue slots available on the queried pipeline.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (query matches target hardware pipe).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline uint8_t asc_get_pipe_mte3_idle_slot_count();
 
@@ -58,6 +68,11 @@ __aicore__ inline uint8_t asc_get_pipe_mte3_idle_slot_count();
  *
  * @override_id asc_get_pipe_v_idle_slot_count__z
  * @archs 3510
+ *
+ * @return Returns the current number of idle hardware queue slots available on the queried pipeline.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (query matches target hardware pipe).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline uint8_t asc_get_pipe_v_idle_slot_count();
 
@@ -68,6 +83,11 @@ __aicore__ inline uint8_t asc_get_pipe_v_idle_slot_count();
  *
  * @override_id asc_get_pipe_m_idle_slot_count__z
  * @archs 3510
+ *
+ * @return Returns the current number of idle hardware queue slots available on the queried pipeline.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (query matches target hardware pipe).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline uint8_t asc_get_pipe_m_idle_slot_count();
 
@@ -78,6 +98,11 @@ __aicore__ inline uint8_t asc_get_pipe_m_idle_slot_count();
  *
  * @override_id asc_get_pipe_mte1_idle_slot_count__z
  * @archs 3510
+ *
+ * @return Returns the current number of idle hardware queue slots available on the queried pipeline.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (query matches target hardware pipe).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline uint8_t asc_get_pipe_mte1_idle_slot_count();
 
@@ -88,6 +113,11 @@ __aicore__ inline uint8_t asc_get_pipe_mte1_idle_slot_count();
  *
  * @override_id asc_get_pipe_fix_idle_slot_count__z
  * @archs 3510
+ *
+ * @return Returns the current number of idle hardware queue slots available on the queried pipeline.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (query matches target hardware pipe).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline uint8_t asc_get_pipe_fix_idle_slot_count();
 

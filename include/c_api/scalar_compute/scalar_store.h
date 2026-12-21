@@ -35,6 +35,11 @@
  * @param [out] addr Destination GM address the int8_t value is stored to; its start address must be aligned to
  * sizeof(int8_t).
  * @param [in] value The int8_t value written to addr.
+ *
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_sync_data_barrier / asc_dci if subsequent cached reads access the same GM address; otherwise
+ *   None.
  */
 __aicore__ inline void asc_store_dev(__gm__ int8_t* addr, int8_t value);
 /**
@@ -46,6 +51,11 @@ __aicore__ inline void asc_store_dev(__gm__ int8_t* addr, int8_t value);
  * @param [out] addr Destination GM address the uint8_t value is stored to; its start address must be aligned to
  * sizeof(uint8_t).
  * @param [in] value The uint8_t value written to addr.
+ *
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_sync_data_barrier / asc_dci if subsequent cached reads access the same GM address; otherwise
+ *   None.
  */
 __aicore__ inline void asc_store_dev(__gm__ uint8_t* addr, uint8_t value);
 /**
@@ -57,6 +67,11 @@ __aicore__ inline void asc_store_dev(__gm__ uint8_t* addr, uint8_t value);
  * @param [out] addr Destination GM address the int16_t value is stored to; its start address must be aligned to
  * sizeof(int16_t).
  * @param [in] value The int16_t value written to addr.
+ *
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_sync_data_barrier / asc_dci if subsequent cached reads access the same GM address; otherwise
+ *   None.
  */
 __aicore__ inline void asc_store_dev(__gm__ int16_t* addr, int16_t value);
 /**
@@ -68,6 +83,11 @@ __aicore__ inline void asc_store_dev(__gm__ int16_t* addr, int16_t value);
  * @param [out] addr Destination GM address the uint16_t value is stored to; its start address must be aligned to
  * sizeof(uint16_t).
  * @param [in] value The uint16_t value written to addr.
+ *
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_sync_data_barrier / asc_dci if subsequent cached reads access the same GM address; otherwise
+ *   None.
  */
 __aicore__ inline void asc_store_dev(__gm__ uint16_t* addr, uint16_t value);
 /**
@@ -79,6 +99,11 @@ __aicore__ inline void asc_store_dev(__gm__ uint16_t* addr, uint16_t value);
  * @param [out] addr Destination GM address the int32_t value is stored to; its start address must be aligned to
  * sizeof(int32_t).
  * @param [in] value The int32_t value written to addr.
+ *
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_sync_data_barrier / asc_dci if subsequent cached reads access the same GM address; otherwise
+ *   None.
  */
 __aicore__ inline void asc_store_dev(__gm__ int32_t* addr, int32_t value);
 /**
@@ -90,6 +115,11 @@ __aicore__ inline void asc_store_dev(__gm__ int32_t* addr, int32_t value);
  * @param [out] addr Destination GM address the uint32_t value is stored to; its start address must be aligned to
  * sizeof(uint32_t).
  * @param [in] value The uint32_t value written to addr.
+ *
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_sync_data_barrier / asc_dci if subsequent cached reads access the same GM address; otherwise
+ *   None.
  */
 __aicore__ inline void asc_store_dev(__gm__ uint32_t* addr, uint32_t value);
 /**
@@ -101,6 +131,11 @@ __aicore__ inline void asc_store_dev(__gm__ uint32_t* addr, uint32_t value);
  * @param [out] addr Destination GM address the int64_t value is stored to; its start address must be aligned to
  * sizeof(int64_t).
  * @param [in] value The int64_t value written to addr.
+ *
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_sync_data_barrier / asc_dci if subsequent cached reads access the same GM address; otherwise
+ *   None.
  */
 __aicore__ inline void asc_store_dev(__gm__ int64_t* addr, int64_t value);
 /**
@@ -112,6 +147,11 @@ __aicore__ inline void asc_store_dev(__gm__ int64_t* addr, int64_t value);
  * @param [out] addr Destination GM address the uint64_t value is stored to; its start address must be aligned to
  * sizeof(uint64_t).
  * @param [in] value The uint64_t value written to addr.
+ *
+ * @pipeline PIPE_S
+ * @alignment addr (__gm__) must be aligned to sizeof(dtype) bytes inside valid GM address space.
+ * @paired_api Call asc_sync_data_barrier / asc_dci if subsequent cached reads access the same GM address; otherwise
+ *   None.
  */
 __aicore__ inline void asc_store_dev(__gm__ uint64_t* addr, uint64_t value);
 

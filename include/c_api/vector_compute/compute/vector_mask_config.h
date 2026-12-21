@@ -55,6 +55,10 @@ __aicore__ inline void asc_set_mask_norm();
  * must be 0 in Counter mode, where it has no effect.
  * @param [in] mask_low Low 64 bits of the mask value. On 2201 products it is the low-order mask in Normal mode, while
  * in Counter mode it carries the number of elements participating in the whole vector computation.
+ *
+ * @call_scope AIV kernel scope outside __simd_vf__.
+ * @pipeline PIPE_S
+ * @paired_api Read inside __simd_vf__ via asc_get_mask_spr_b16 / asc_get_mask_spr_b32.
  */
 __aicore__ inline void asc_set_vector_mask(uint64_t mask_high, uint64_t mask_low);
 

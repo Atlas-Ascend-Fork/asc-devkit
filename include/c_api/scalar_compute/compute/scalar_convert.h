@@ -33,6 +33,14 @@
  * @override_id asc_float2half_ro__f32
  * @archs 3510
  * @param [in] value Source scalar of type float to be converted.
+ *
+ * @return Returns the converted half scalar rounded via round-to-nearest-odd (RO).
+ * @pipeline PIPE_S
+ * @rounding Fixed IEEE 754 RO (round-to-nearest-odd) float-to-half scalar conversion.
+ * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) (default false = INF/NAN mode, true saturates
+ *   +/-Inf/overflow to +/-65504.0 and NaN to 0.0).
+ * @boundary INF/NAN mode: overflow/|x|>65504 -> +/-Inf, NaN -> NaN; FLOAT saturation mode: +/-Inf/overflow ->
+ *   +/-65504.0, NaN -> 0.0.
  */
 __aicore__ inline half asc_float2half_ro(float value);
 
@@ -44,6 +52,14 @@ __aicore__ inline half asc_float2half_ro(float value);
  * @override_id asc_float2int32_rd__f32
  * @archs 3510
  * @param [in] value Source scalar of type float that is converted; passed by value and never written.
+ *
+ * @return Returns int32_t scalar converted from float using hardware rounding.
+ * @pipeline PIPE_S
+ * @rounding IEEE 754 RD (round-toward-negative-infinity / floor).
+ * @num_mode Controlled by global CAST saturation configuration via asc_set_saturation_flag(asc_saturation_mode::CAST,
+ *   enable) / asc_set_ctrl.
+ * @boundary Values outside [-2^31, 2^31 - 1], +/-Inf, and NaN saturate/clamp to [INT32_MIN, INT32_MAX] or 0 per
+ *   saturation mode.
  */
 __aicore__ inline int32_t asc_float2int32_rd(float value);
 /**
@@ -54,6 +70,14 @@ __aicore__ inline int32_t asc_float2int32_rd(float value);
  * @override_id asc_float2int32_ru__f32
  * @archs 3510
  * @param [in] value Source scalar of type float that is converted; passed by value and never written.
+ *
+ * @return Returns int32_t scalar converted from float using hardware rounding.
+ * @pipeline PIPE_S
+ * @rounding IEEE 754 RU (round-toward-positive-infinity / ceil).
+ * @num_mode Controlled by global CAST saturation configuration via asc_set_saturation_flag(asc_saturation_mode::CAST,
+ *   enable) / asc_set_ctrl.
+ * @boundary Values outside [-2^31, 2^31 - 1], +/-Inf, and NaN saturate/clamp to [INT32_MIN, INT32_MAX] or 0 per
+ *   saturation mode.
  */
 __aicore__ inline int32_t asc_float2int32_ru(float value);
 /**
@@ -64,6 +88,14 @@ __aicore__ inline int32_t asc_float2int32_ru(float value);
  * @override_id asc_float2int32_rn__f32
  * @archs 3510
  * @param [in] value Source scalar of type float that is converted; passed by value and never written.
+ *
+ * @return Returns int32_t scalar converted from float using hardware rounding.
+ * @pipeline PIPE_S
+ * @rounding IEEE 754 RN (round-to-nearest ties-to-even).
+ * @num_mode Controlled by global CAST saturation configuration via asc_set_saturation_flag(asc_saturation_mode::CAST,
+ *   enable) / asc_set_ctrl.
+ * @boundary Values outside [-2^31, 2^31 - 1], +/-Inf, and NaN saturate/clamp to [INT32_MIN, INT32_MAX] or 0 per
+ *   saturation mode.
  */
 __aicore__ inline int32_t asc_float2int32_rn(float value);
 /**
@@ -74,6 +106,14 @@ __aicore__ inline int32_t asc_float2int32_rn(float value);
  * @override_id asc_float2int32_rna__f32
  * @archs 3510
  * @param [in] value Source scalar of type float that is converted; passed by value and never written.
+ *
+ * @return Returns int32_t scalar converted from float using hardware rounding.
+ * @pipeline PIPE_S
+ * @rounding IEEE 754 RNA (round-to-nearest ties-away-from-zero).
+ * @num_mode Controlled by global CAST saturation configuration via asc_set_saturation_flag(asc_saturation_mode::CAST,
+ *   enable) / asc_set_ctrl.
+ * @boundary Values outside [-2^31, 2^31 - 1], +/-Inf, and NaN saturate/clamp to [INT32_MIN, INT32_MAX] or 0 per
+ *   saturation mode.
  */
 __aicore__ inline int32_t asc_float2int32_rna(float value);
 

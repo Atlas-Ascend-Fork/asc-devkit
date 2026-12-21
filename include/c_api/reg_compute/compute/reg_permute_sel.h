@@ -222,7 +222,8 @@ __simd_callee__ inline void asc_select(vector_int32_t& dst, vector_int32_t src0,
  *
  * @override_id asc_select__Rvf32_vf32_vf32_vb
  * @archs 3510
- * @param [out] dst Destination vector data register of type float that receives the selected values.
+ * @param [out] dst Destination vector data register of type float that receives the selected values. Bitwise lane
+ *   selection preserves exact subnormal, +/-0, +/-Inf, and NaN bit patterns from the chosen operand.
  * @param [in] src0 Operand 0 (vector data register of type float) chosen for every element whose mask bit is 1.
  * @param [in] src1 Operand 1 (vector data register of type float) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
@@ -241,6 +242,8 @@ __simd_callee__ inline void asc_select(vector_float& dst, vector_float src0, vec
  * @param [in] src1 Operand 1 (mask register) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_bool asc_select(vector_bool src0, vector_bool src1, vector_bool mask);
 
@@ -255,6 +258,8 @@ __simd_callee__ inline vector_bool asc_select(vector_bool src0, vector_bool src1
  * @param [in] src1 Operand 1 (vector data register of type uint8_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_uint8_t asc_select(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
 
@@ -269,6 +274,8 @@ __simd_callee__ inline vector_uint8_t asc_select(vector_uint8_t src0, vector_uin
  * @param [in] src1 Operand 1 (vector data register of type int8_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_int8_t asc_select(vector_int8_t src0, vector_int8_t src1, vector_bool mask);
 
@@ -284,6 +291,8 @@ __simd_callee__ inline vector_int8_t asc_select(vector_int8_t src0, vector_int8_
  * @param [in] src1 Operand 1 (vector data register of type fp8_e4m3fn_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_select(
     vector_fp8_e4m3fn_t src0, vector_fp8_e4m3fn_t src1, vector_bool mask);
@@ -299,6 +308,8 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_select(
  * @param [in] src1 Operand 1 (vector data register of type hifloat8_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_hifloat8_t asc_select(vector_hifloat8_t src0, vector_hifloat8_t src1, vector_bool mask);
 
@@ -313,6 +324,8 @@ __simd_callee__ inline vector_hifloat8_t asc_select(vector_hifloat8_t src0, vect
  * @param [in] src1 Operand 1 (vector data register of type fp8_e5m2_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_select(vector_fp8_e5m2_t src0, vector_fp8_e5m2_t src1, vector_bool mask);
 #endif
@@ -328,6 +341,8 @@ __simd_callee__ inline vector_fp8_e5m2_t asc_select(vector_fp8_e5m2_t src0, vect
  * @param [in] src1 Operand 1 (vector data register of type uint16_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_uint16_t asc_select(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
 
@@ -342,6 +357,8 @@ __simd_callee__ inline vector_uint16_t asc_select(vector_uint16_t src0, vector_u
  * @param [in] src1 Operand 1 (vector data register of type int16_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_int16_t asc_select(vector_int16_t src0, vector_int16_t src1, vector_bool mask);
 
@@ -356,6 +373,8 @@ __simd_callee__ inline vector_int16_t asc_select(vector_int16_t src0, vector_int
  * @param [in] src1 Operand 1 (vector data register of type half) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_half asc_select(vector_half src0, vector_half src1, vector_bool mask);
 
@@ -371,6 +390,8 @@ __simd_callee__ inline vector_half asc_select(vector_half src0, vector_half src1
  * @param [in] src1 Operand 1 (vector data register of type bfloat16_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_bfloat16_t asc_select(vector_bfloat16_t src0, vector_bfloat16_t src1, vector_bool mask);
 #endif
@@ -386,6 +407,8 @@ __simd_callee__ inline vector_bfloat16_t asc_select(vector_bfloat16_t src0, vect
  * @param [in] src1 Operand 1 (vector data register of type uint32_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_uint32_t asc_select(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
 
@@ -400,6 +423,8 @@ __simd_callee__ inline vector_uint32_t asc_select(vector_uint32_t src0, vector_u
  * @param [in] src1 Operand 1 (vector data register of type int32_t) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector register selecting src0 elements where mask=1 and src1 elements where mask=0.
  */
 __simd_callee__ inline vector_int32_t asc_select(vector_int32_t src0, vector_int32_t src1, vector_bool mask);
 
@@ -414,6 +439,9 @@ __simd_callee__ inline vector_int32_t asc_select(vector_int32_t src0, vector_int
  * @param [in] src1 Operand 1 (vector data register of type float) chosen for every element whose mask bit is 0.
  * @param [in] mask Selection mask register: bit i equal to 1 picks src0 at position i and bit i equal to 0 picks src1
  * at position i.
+ *
+ * @return Returns a vector_float selecting src0[i] where mask[i]==1 and src1[i] where mask[i]==0 (bitwise selection
+ *   preserves exact subnormal, +/-0, +/-Inf, and NaN bit patterns).
  */
 __simd_callee__ inline vector_float asc_select(vector_float src0, vector_float src1, vector_bool mask);
 
@@ -442,6 +470,8 @@ __simd_callee__ inline void asc_squeeze(vector_uint8_t& dst, vector_uint8_t src,
  * @param [in] src Source vector data register of type uint8_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint8_t asc_squeeze(vector_uint8_t src, vector_bool mask);
 
@@ -470,6 +500,8 @@ __simd_callee__ inline void asc_squeeze(vector_int8_t& dst, vector_int8_t src, v
  * @param [in] src Source vector data register of type int8_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int8_t asc_squeeze(vector_int8_t src, vector_bool mask);
 
@@ -498,6 +530,8 @@ __simd_callee__ inline void asc_squeeze(vector_uint16_t& dst, vector_uint16_t sr
  * @param [in] src Source vector data register of type uint16_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint16_t asc_squeeze(vector_uint16_t src, vector_bool mask);
 
@@ -526,6 +560,8 @@ __simd_callee__ inline void asc_squeeze(vector_int16_t& dst, vector_int16_t src,
  * @param [in] src Source vector data register of type int16_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int16_t asc_squeeze(vector_int16_t src, vector_bool mask);
 
@@ -554,6 +590,8 @@ __simd_callee__ inline void asc_squeeze(vector_uint32_t& dst, vector_uint32_t sr
  * @param [in] src Source vector data register of type uint32_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint32_t asc_squeeze(vector_uint32_t src, vector_bool mask);
 
@@ -582,6 +620,8 @@ __simd_callee__ inline void asc_squeeze(vector_int32_t& dst, vector_int32_t src,
  * @param [in] src Source vector data register of type int32_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int32_t asc_squeeze(vector_int32_t src, vector_bool mask);
 
@@ -610,6 +650,8 @@ __simd_callee__ inline void asc_squeeze(vector_half& dst, vector_half src, vecto
  * @param [in] src Source vector data register of type half whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_half asc_squeeze(vector_half src, vector_bool mask);
 
@@ -638,6 +680,8 @@ __simd_callee__ inline void asc_squeeze(vector_float& dst, vector_float src, vec
  * @param [in] src Source vector data register of type float whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_float asc_squeeze(vector_float src, vector_bool mask);
 
@@ -667,6 +711,8 @@ __simd_callee__ inline void asc_squeeze(vector_bfloat16_t& dst, vector_bfloat16_
  * @param [in] src Source vector data register of type bfloat16_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_bfloat16_t asc_squeeze(vector_bfloat16_t src, vector_bool mask);
 
@@ -695,6 +741,8 @@ __simd_callee__ inline void asc_squeeze(vector_hifloat8_t& dst, vector_hifloat8_
  * @param [in] src Source vector data register of type hifloat8_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_hifloat8_t asc_squeeze(vector_hifloat8_t src, vector_bool mask);
 
@@ -723,6 +771,8 @@ __simd_callee__ inline void asc_squeeze(vector_fp8_e4m3fn_t& dst, vector_fp8_e4m
  * @param [in] src Source vector data register of type fp8_e4m3fn_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_fp8_e4m3fn_t asc_squeeze(vector_fp8_e4m3fn_t src, vector_bool mask);
 
@@ -751,6 +801,8 @@ __simd_callee__ inline void asc_squeeze(vector_fp8_e5m2_t& dst, vector_fp8_e5m2_
  * @param [in] src Source vector data register of type fp8_e5m2_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_fp8_e5m2_t asc_squeeze(vector_fp8_e5m2_t src, vector_bool mask);
 
@@ -779,6 +831,8 @@ __simd_callee__ inline void asc_squeeze(vector_fp8_e8m0_t& dst, vector_fp8_e8m0_
  * @param [in] src Source vector data register of type fp8_e8m0_t whose mask-selected elements are compacted.
  * @param [in] mask Selection mask register: a bit set to 1 keeps and compacts the corresponding element, a bit set to 0
  * drops it.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_fp8_e8m0_t asc_squeeze(vector_fp8_e8m0_t src, vector_bool mask);
 #endif
@@ -810,6 +864,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_init();
  * @param [in] src1 Source vector_int8_t register whose int8_t elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ int8_t* dst_addr, vector_int8_t& dst, vector_store_unalign& src0, vector_int8_t src1,
@@ -832,6 +888,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_uint8_t register whose uint8_t elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ uint8_t* dst_addr, vector_uint8_t& dst, vector_store_unalign& src0, vector_uint8_t src1,
@@ -854,6 +912,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_int16_t register whose int16_t elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ int16_t* dst_addr, vector_int16_t& dst, vector_store_unalign& src0, vector_int16_t src1,
@@ -876,6 +936,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_uint16_t register whose uint16_t elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ uint16_t* dst_addr, vector_uint16_t& dst, vector_store_unalign& src0, vector_uint16_t src1,
@@ -898,6 +960,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_int32_t register whose int32_t elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ int32_t* dst_addr, vector_int32_t& dst, vector_store_unalign& src0, vector_int32_t src1,
@@ -920,6 +984,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_uint32_t register whose uint32_t elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ uint32_t* dst_addr, vector_uint32_t& dst, vector_store_unalign& src0, vector_uint32_t src1,
@@ -942,6 +1008,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_half register whose half elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ half* dst_addr, vector_half& dst, vector_store_unalign& src0, vector_half src1, vector_bool squeeze_mask);
@@ -963,6 +1031,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_float register whose float elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ float* dst_addr, vector_float& dst, vector_store_unalign& src0, vector_float src1,
@@ -986,6 +1056,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_bfloat16_t register whose bfloat16_t elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ bfloat16_t* dst_addr, vector_bfloat16_t& dst, vector_store_unalign& src0, vector_bfloat16_t src1,
@@ -1009,6 +1081,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ fp8_e4m3fn_t* dst_addr, vector_fp8_e4m3fn_t& dst, vector_store_unalign& src0, vector_fp8_e4m3fn_t src1,
@@ -1031,6 +1105,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_fp8_e5m2_t register whose fp8_e5m2_t elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ fp8_e5m2_t* dst_addr, vector_fp8_e5m2_t& dst, vector_store_unalign& src0, vector_fp8_e5m2_t src1,
@@ -1053,6 +1129,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * @param [in] src1 Source vector_fp8_e8m0_t register whose fp8_e8m0_t elements selected by squeeze_mask are compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ fp8_e8m0_t* dst_addr, vector_fp8_e8m0_t& dst, vector_store_unalign& src0, vector_fp8_e8m0_t src1,
@@ -1076,6 +1154,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ fp4x2_e2m1_t* dst_addr, vector_fp4x2_e2m1_t& dst, vector_store_unalign& src0, vector_fp4x2_e2m1_t src1,
@@ -1099,11 +1179,27 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * compressed.
  * @param [in] squeeze_mask Mask register whose 1 bits select the src1 elements that are compressed and stored; 0 bits
  * drop the element.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ fp4x2_e1m2_t* dst_addr, vector_fp4x2_e1m2_t& dst, vector_store_unalign& src0, vector_fp4x2_e1m2_t src1,
     vector_bool squeeze_mask);
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_permute_sel
+ * @brief Compacts active vector_int4x2_t lanes selected by squeeze_mask and streams unaligned results to UB.
+ *
+ * @override_id asc_squeeze_and_storeunalign__PUi4_Rvi4x2_Rvstoreunalign_vi4x2_vb
+ * @archs 3510
+ * @param [out] dst_addr Destination UB address (__ubuf__ int4b_t*) receiving compacted elements.
+ * @param [out] dst Destination vector_int4x2_t register receiving compacted elements.
+ * @param [in,out] src0 Unaligned store state register (vector_store_unalign) carrying pending tail bytes.
+ * @param [in] src1 Source vector_int4x2_t register to compact.
+ * @param [in] squeeze_mask Predicate mask selecting active lanes to keep in compacted order.
+ *
+ * @vf_pipeline VEC_STORE
+ */
 __simd_callee__ inline void asc_squeeze_and_storeunalign(
     __ubuf__ int4b_t* dst_addr, vector_int4x2_t& dst, vector_store_unalign& src0, vector_int4x2_t src1,
     vector_bool squeeze_mask);
@@ -1120,6 +1216,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign(
  * the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(int8_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ int8_t* dst, vector_store_unalign src);
 
@@ -1134,6 +1232,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ int8_
  * the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(uint8_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ uint8_t* dst, vector_store_unalign src);
 
@@ -1149,6 +1249,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ uint8
  * bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp4x2_e2m1_t* dst, vector_store_unalign src);
 
@@ -1164,6 +1266,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp4x2
  * bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp4x2_e1m2_t* dst, vector_store_unalign src);
 
@@ -1178,6 +1282,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp4x2
  * the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(int4b_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ int4b_t* dst, vector_store_unalign src);
 
@@ -1192,6 +1298,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ int4b
  * by the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(fp8_e8m0_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp8_e8m0_t* dst, vector_store_unalign src);
 
@@ -1206,6 +1314,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp8_e
  * by the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(fp8_e5m2_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp8_e5m2_t* dst, vector_store_unalign src);
 
@@ -1221,6 +1331,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp8_e
  * bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp8_e4m3fn_t* dst, vector_store_unalign src);
 
@@ -1235,6 +1347,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ fp8_e
  * the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(int16_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ int16_t* dst, vector_store_unalign src);
 
@@ -1249,6 +1363,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ int16
  * the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(uint16_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ uint16_t* dst, vector_store_unalign src);
 
@@ -1263,6 +1379,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ uint1
  * group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(half), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ half* dst, vector_store_unalign src);
 
@@ -1277,6 +1395,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ half*
  * by the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(bfloat16_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ bfloat16_t* dst, vector_store_unalign src);
 
@@ -1291,6 +1411,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ bfloa
  * the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(int32_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ int32_t* dst, vector_store_unalign src);
 
@@ -1305,6 +1427,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ int32
  * the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(uint32_t), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ uint32_t* dst, vector_store_unalign src);
 
@@ -1319,6 +1443,8 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ uint3
  * the group's asc_squeeze_and_storeunalign calls and be aligned to sizeof(float), not necessarily to 32 bytes.
  * @param [in] src 32-byte vector_store_unalign register that buffers the tail block to flush; it must be the very same
  * register object that the group passed as src0 to asc_squeeze_and_storeunalign.
+ *
+ * @vf_pipeline VEC_STORE
  */
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ float* dst, vector_store_unalign src);
 
@@ -1732,6 +1858,8 @@ __simd_callee__ inline void asc_unsqueeze(vector_int32_t& dst, vector_bool mask)
  * @archs 3510
  * @param [in] mask Mask register whose lower bits are counted; element i of the result equals the number of ones in
  * mask bits 0 to i-1 and the top bit is ignored.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint8_t asc_unsqueeze_u8(vector_bool mask);
 
@@ -1744,6 +1872,8 @@ __simd_callee__ inline vector_uint8_t asc_unsqueeze_u8(vector_bool mask);
  * @archs 3510
  * @param [in] mask Mask register providing the bits to count; element i of the result counts mask bits 0 through i-1
  * and the highest bit is ignored.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int8_t asc_unsqueeze_s8(vector_bool mask);
 
@@ -1756,6 +1886,8 @@ __simd_callee__ inline vector_int8_t asc_unsqueeze_s8(vector_bool mask);
  * @archs 3510
  * @param [in] mask Mask register supplying the predicate bits; element i of the returned register counts ones in mask
  * bits 0 to i-1 and the top bit is skipped.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint16_t asc_unsqueeze_u16(vector_bool mask);
 
@@ -1768,6 +1900,8 @@ __simd_callee__ inline vector_uint16_t asc_unsqueeze_u16(vector_bool mask);
  * @archs 3510
  * @param [in] mask Mask register whose bits drive the count; element i of the result equals the number of ones in mask
  * bits 0 to i-1, ignoring the top bit.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int16_t asc_unsqueeze_s16(vector_bool mask);
 
@@ -1780,6 +1914,8 @@ __simd_callee__ inline vector_int16_t asc_unsqueeze_s16(vector_bool mask);
  * @archs 3510
  * @param [in] mask Mask register providing the counted bits; element i of the returned register equals the number of
  * ones in mask bits 0 to i-1, top bit ignored.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint32_t asc_unsqueeze_u32(vector_bool mask);
 
@@ -1792,6 +1928,8 @@ __simd_callee__ inline vector_uint32_t asc_unsqueeze_u32(vector_bool mask);
  * @archs 3510
  * @param [in] mask Mask register whose set bits are counted; element i of the result counts mask bits 0 through i-1 and
  * the highest bit is not counted.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int32_t asc_unsqueeze_s32(vector_bool mask);
 
@@ -1906,6 +2044,15 @@ __simd_callee__ inline void asc_pack_to_high(vector_uint32_t& dst, vector_uint64
 __simd_callee__ inline void asc_pack_to_high(vector_uint32_t& dst, vector_int64_t src);
 #endif
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_permute_sel
+ * @brief Packs source vector_bool mask elements into the high half of the mask register.
+ *
+ * @override_id asc_pack_to_high__Rvb_vb
+ * @archs 3510
+ * @param [out] dst Destination vector_bool mask register receiving the upper packed mask bits.
+ * @param [in] src Source vector_bool mask register whose elements are packed to high positions.
+ */
 __simd_callee__ inline void asc_pack_to_high(vector_bool& dst, vector_bool src);
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
@@ -1933,6 +2080,8 @@ __simd_callee__ inline void asc_pack_datablock(vector_int64_t& dst, vector_int64
  * @override_id asc_pack_to_low__vu16
  * @archs 3510
  * @param [in] src Source vector register holding the uint16_t elements whose low 8 bits are packed.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint8_t asc_pack_to_low(vector_uint16_t src);
 
@@ -1943,6 +2092,8 @@ __simd_callee__ inline vector_uint8_t asc_pack_to_low(vector_uint16_t src);
  * @override_id asc_pack_to_low__vi16
  * @archs 3510
  * @param [in] src Source vector register holding the int16_t elements whose low 8 bits are packed.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint8_t asc_pack_to_low(vector_int16_t src);
 
@@ -1953,6 +2104,8 @@ __simd_callee__ inline vector_uint8_t asc_pack_to_low(vector_int16_t src);
  * @override_id asc_pack_to_low__vu32
  * @archs 3510
  * @param [in] src Source vector register holding the uint32_t elements whose low 16 bits are packed.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint16_t asc_pack_to_low(vector_uint32_t src);
 
@@ -1963,6 +2116,8 @@ __simd_callee__ inline vector_uint16_t asc_pack_to_low(vector_uint32_t src);
  * @override_id asc_pack_to_low__vi32
  * @archs 3510
  * @param [in] src Source vector register holding the int32_t elements whose low 16 bits are packed.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint16_t asc_pack_to_low(vector_int32_t src);
 
@@ -1979,6 +2134,8 @@ __simd_callee__ inline vector_uint32_t asc_pack_to_low(vector_int64_t src);
  * @override_id asc_pack_to_low__vb
  * @archs 3510
  * @param [in] src Source mask register whose bits are compressed two-to-one into the destination half.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_bool asc_pack_to_low(vector_bool src);
 
@@ -1989,6 +2146,8 @@ __simd_callee__ inline vector_bool asc_pack_to_low(vector_bool src);
  * @override_id asc_pack_to_high__vu16
  * @archs 3510
  * @param [in] src Source vector register holding the uint16_t elements whose low 8 bits are packed.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint8_t asc_pack_to_high(vector_uint16_t src);
 
@@ -1999,6 +2158,8 @@ __simd_callee__ inline vector_uint8_t asc_pack_to_high(vector_uint16_t src);
  * @override_id asc_pack_to_high__vi16
  * @archs 3510
  * @param [in] src Source vector register holding the int16_t elements whose low 8 bits are packed.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint8_t asc_pack_to_high(vector_int16_t src);
 
@@ -2009,6 +2170,8 @@ __simd_callee__ inline vector_uint8_t asc_pack_to_high(vector_int16_t src);
  * @override_id asc_pack_to_high__vu32
  * @archs 3510
  * @param [in] src Source vector register holding the uint32_t elements whose low 16 bits are packed.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint16_t asc_pack_to_high(vector_uint32_t src);
 
@@ -2019,6 +2182,8 @@ __simd_callee__ inline vector_uint16_t asc_pack_to_high(vector_uint32_t src);
  * @override_id asc_pack_to_high__vi32
  * @archs 3510
  * @param [in] src Source vector register holding the int32_t elements whose low 16 bits are packed.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint16_t asc_pack_to_high(vector_int32_t src);
 
@@ -2028,6 +2193,16 @@ __simd_callee__ inline vector_uint32_t asc_pack_to_high(vector_uint64_t src);
 __simd_callee__ inline vector_uint32_t asc_pack_to_high(vector_int64_t src);
 #endif
 
+/**
+ * @ingroup simd_c_api.reg_compute.reg_permute_sel
+ * @brief Packs source vector_bool mask elements into the high half of the mask register.
+ *
+ * @override_id asc_pack_to_high__vb
+ * @archs 3510
+ * @param [in] src Source vector_bool mask register whose elements are packed to high positions.
+ *
+ * @return Returns the transformed/copied destination vector register.
+ */
 __simd_callee__ inline vector_bool asc_pack_to_high(vector_bool src);
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
@@ -2521,6 +2696,8 @@ __simd_callee__ inline void asc_unpack_lower(vector_bool& dst, vector_bool src);
  * @archs 3510
  * @param [in] src Source vector_uint8_t register with 256 uint8_t elements; only its upper half (128 elements) is read
  * and widened to uint16_t.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint16_t asc_unpack_upper(vector_uint8_t src);
 
@@ -2533,6 +2710,8 @@ __simd_callee__ inline vector_uint16_t asc_unpack_upper(vector_uint8_t src);
  * @archs 3510
  * @param [in] src Source vector_uint8_t register with 256 uint8_t elements; only its lower half (128 elements) is read
  * and widened to uint16_t.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint16_t asc_unpack_lower(vector_uint8_t src);
 
@@ -2545,6 +2724,8 @@ __simd_callee__ inline vector_uint16_t asc_unpack_lower(vector_uint8_t src);
  * @archs 3510
  * @param [in] src Source vector_int8_t register with 256 int8_t elements; only its upper half (128 elements) is read
  * and widened to int16_t.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int16_t asc_unpack_upper(vector_int8_t src);
 
@@ -2557,6 +2738,8 @@ __simd_callee__ inline vector_int16_t asc_unpack_upper(vector_int8_t src);
  * @archs 3510
  * @param [in] src Source vector_int8_t register with 256 int8_t elements; only its lower half (128 elements) is read
  * and widened to int16_t.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int16_t asc_unpack_lower(vector_int8_t src);
 
@@ -2569,6 +2752,8 @@ __simd_callee__ inline vector_int16_t asc_unpack_lower(vector_int8_t src);
  * @archs 3510
  * @param [in] src Source vector_uint16_t register with 128 uint16_t elements; only its upper half (64 elements) is read
  * and widened to uint32_t.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint32_t asc_unpack_upper(vector_uint16_t src);
 
@@ -2581,6 +2766,8 @@ __simd_callee__ inline vector_uint32_t asc_unpack_upper(vector_uint16_t src);
  * @archs 3510
  * @param [in] src Source vector_uint16_t register with 128 uint16_t elements; only its lower half (64 elements) is read
  * and widened to uint32_t.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_uint32_t asc_unpack_lower(vector_uint16_t src);
 
@@ -2593,6 +2780,8 @@ __simd_callee__ inline vector_uint32_t asc_unpack_lower(vector_uint16_t src);
  * @archs 3510
  * @param [in] src Source vector_int16_t register with 128 int16_t elements; only its upper half (64 elements) is read
  * and widened to int32_t.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int32_t asc_unpack_upper(vector_int16_t src);
 
@@ -2605,6 +2794,8 @@ __simd_callee__ inline vector_int32_t asc_unpack_upper(vector_int16_t src);
  * @archs 3510
  * @param [in] src Source vector_int16_t register with 128 int16_t elements; only its lower half (64 elements) is read
  * and widened to int32_t.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_int32_t asc_unpack_lower(vector_int16_t src);
 
@@ -2617,6 +2808,8 @@ __simd_callee__ inline vector_int32_t asc_unpack_lower(vector_int16_t src);
  * @archs 3510
  * @param [in] src Source vector_bool mask register (VL/8 = 32 bytes = 256 bits); only its upper half is read and each
  * of those bits is expanded into two bits with the high bit 0.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_bool asc_unpack_upper(vector_bool src);
 
@@ -2629,6 +2822,8 @@ __simd_callee__ inline vector_bool asc_unpack_upper(vector_bool src);
  * @archs 3510
  * @param [in] src Source vector_bool mask register (VL/8 = 32 bytes = 256 bits); only its lower half is read and each
  * of those bits is expanded into two bits with the high bit 0.
+ *
+ * @return Returns the transformed/copied destination vector register.
  */
 __simd_callee__ inline vector_bool asc_unpack_lower(vector_bool src);
 

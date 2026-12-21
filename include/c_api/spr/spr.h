@@ -33,6 +33,11 @@
  *
  * @override_id asc_get_ctrl__z
  * @archs 2201 3510
+ *
+ * @return Returns uint64_t current CTRL special-purpose register value.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__.
+ * @pipeline PIPE_S
+ * @paired_api Pair with asc_set_ctrl for read-modify-write control updates; otherwise None.
  */
 __aicore__ inline int64_t asc_get_ctrl();
 
@@ -47,6 +52,11 @@ __aicore__ inline int64_t asc_get_ctrl();
  * through DCache, CTRL[50] saturation for fp8_e8m0_t/fp8_e5m2_t/fp8_e4m3fn_t scenarios, CTRL[53] integer saturation
  * versus truncation, CTRL[56] MASK mode (0 per-element mask register, 1 MASK[31:0] element count) and CTRL[59]/CTRL[60]
  * for float-to-integer and integer-to-integer precision-conversion saturation.
+ *
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__.
+ * @pipeline PIPE_S
+ * @paired_api Call asc_get_ctrl() beforehand to read and preserve unrelated CTRL bits, and restore the saved CTRL
+ *   value via asc_set_ctrl() before kernel exit.
  */
 __aicore__ inline void asc_set_ctrl(uint64_t config);
 
@@ -56,6 +66,11 @@ __aicore__ inline void asc_set_ctrl(uint64_t config);
  *
  * @override_id asc_get_squeeze_status__z
  * @archs 3510
+ *
+ * @return Returns int64_t valid output element count accumulated by asc_squeeze_and_storeunalign.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__.
+ * @pipeline PIPE_S
+ * @paired_api Must call asc_squeeze_and_storeunalign_init and asc_squeeze_and_storeunalign* beforehand.
  */
 __aicore__ inline int64_t asc_get_squeeze_status();
 
@@ -70,6 +85,10 @@ __aicore__ inline int64_t asc_get_squeeze_status();
  * CAST = 59 for float-to-integer and integer-to-integer conversions).
  * @param [in] enable_sat Whether to enable saturation: true enables it, false disables it, which means truncation for
  * INT and non-saturation or truncation for FLOAT/FLOAT8/CAST as detailed in the mode table.
+ *
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__.
+ * @pipeline PIPE_S
+ * @paired_api For CAST mode, also call asc_set_saturation_strategy(USE_GLOBAL); restore default false when done.
  */
 __aicore__ inline void asc_set_saturation_flag(asc_saturation_mode saturation_mode, bool enable_sat);
 /**
@@ -80,6 +99,11 @@ __aicore__ inline void asc_set_saturation_flag(asc_saturation_mode saturation_mo
  * @archs 3510
  * @param [in] saturation_mode Saturation mode whose enabled state is queried, of type asc_saturation_mode (header enum
  * values FLOAT = 48, FLOAT8 = 50, INT = 53, CAST = 59).
+ *
+ * @return Returns bool: true if saturation is enabled for the queried mode, false otherwise.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__.
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline bool asc_get_saturation_flag(asc_saturation_mode saturation_mode);
 /**
@@ -90,6 +114,10 @@ __aicore__ inline bool asc_get_saturation_flag(asc_saturation_mode saturation_mo
  * @archs 3510
  * @param [in] strategy Saturation control strategy of type asc_override_strategy: USE_API configures saturation per
  * instruction or API path, USE_GLOBAL uses the global saturation configuration, which is the default.
+ *
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__.
+ * @pipeline PIPE_S
+ * @paired_api Pair with asc_set_saturation_flag(CAST, enable) when selecting USE_GLOBAL.
  */
 __aicore__ inline void asc_set_saturation_strategy(asc_override_strategy strategy);
 /**
@@ -98,6 +126,11 @@ __aicore__ inline void asc_set_saturation_strategy(asc_override_strategy strateg
  *
  * @override_id asc_get_saturation_strategy__z
  * @archs 3510
+ *
+ * @return Returns current asc_override_strategy enum (USE_API or USE_GLOBAL).
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__.
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline asc_override_strategy asc_get_saturation_strategy();
 

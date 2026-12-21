@@ -36,6 +36,11 @@
  *
  * @override_id asc_get_smmu_tag_version__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t SMMU tag version register value.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_smmu_tag_version();
 /**
@@ -44,6 +49,11 @@ __aicore__ inline int64_t asc_get_smmu_tag_version();
  *
  * @override_id asc_get_phy_stack_base__z
  * @archs 2201 3510
+ *
+ * @return Returns uint64_t physical stack base address.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_phy_stack_base();
 /**
@@ -52,6 +62,11 @@ __aicore__ inline int64_t asc_get_phy_stack_base();
  *
  * @override_id asc_get_status__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t read-only core status register value.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_status();
 /**
@@ -60,6 +75,11 @@ __aicore__ inline int64_t asc_get_status();
  *
  * @override_id asc_get_sys_virtual_base__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t read-only system virtual base address.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_sys_virtual_base();
 /**
@@ -68,6 +88,11 @@ __aicore__ inline int64_t asc_get_sys_virtual_base();
  *
  * @override_id asc_get_sub_block_num__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t total sub-block count for the current kernel launch configuration.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_sub_block_num();
 /**
@@ -76,6 +101,11 @@ __aicore__ inline int64_t asc_get_sub_block_num();
  *
  * @override_id asc_get_sub_block_id__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t sub-block ID (AIC/AIV index within the logical AI Core).
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_sub_block_id();
 /**
@@ -84,6 +114,12 @@ __aicore__ inline int64_t asc_get_sub_block_id();
  *
  * @override_id asc_get_system_cycle__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t monotonic hardware cycle counter value (insert pipe sync beforehand when timing other
+ *   pipes).
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_system_cycle();
 /**
@@ -92,6 +128,11 @@ __aicore__ inline int64_t asc_get_system_cycle();
  *
  * @override_id asc_get_system_clock__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t monotonic system clock value in microseconds.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_system_clock();
 /**
@@ -108,6 +149,11 @@ __aicore__ inline int64_t asc_get_ffts_base_addr();
  *
  * @override_id asc_get_core_id__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t logical AI Core block ID of the current kernel instance.
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_core_id();
 __aicore__ inline uint64_t asc_get_overflow_status();
@@ -118,6 +164,11 @@ __aicore__ inline uint64_t asc_get_overflow_status();
  * @override_id asc_get_phy_buf_addr__u64
  * @archs 2201 3510
  * @param [in] offset Address offset within on-chip memory, ranging from 0 to the physical memory size.
+ *
+ * @return Returns uint64_t physical buffer address (do not mix with static UB array allocations).
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline uint64_t asc_get_phy_buf_addr(uint64_t offset);
 /**
@@ -126,6 +177,11 @@ __aicore__ inline uint64_t asc_get_phy_buf_addr(uint64_t offset);
  *
  * @override_id asc_get_program_counter__z
  * @archs 2201 3510
+ *
+ * @return Returns int64_t PC pointer (low 48 bits 0..47 hold the valid GM address; mask with 0xFFFFFFFFFFFF).
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline int64_t asc_get_program_counter();
 /**
@@ -137,6 +193,10 @@ __aicore__ inline int64_t asc_get_program_counter();
  * @param [out] core_version Receives the core version field of the ARCH_VER register as uint32_t; the parameter is
  * overwritten by the call, needs no initialization beforehand, and the documented values are 3510 for Ascend
  * 950PR&950DT, 9201 for Ascend 960DT, and 2201 for Atlas A3 and Atlas A2 products.
+ *
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
+ * @pipeline PIPE_S
+ * @paired_api None
  */
 __aicore__ inline void asc_get_arch_ver(uint32_t& core_version);
 /**
@@ -155,6 +215,13 @@ __aicore__ inline void asc_set_ffts_base_addr(uint64_t config);
  *
  * @override_id asc_get_vf_len__z
  * @archs 3510
+ *
+ * @return Returns SIMD vector register length VL in BYTES as int64_t (256 on dav-3510), not element count; divide by
+ *   sizeof(T) for lane count (64 FP32 / 128 FP16).
+ * @call_scope Device-qualified compile-time constexpr query callable in both __aicore__ and __simd_vf__ on AIC/AIV
+ *   (emits no runtime hardware instruction); unsupported in pure SIMT mode.
+ * @pipeline PIPE_S (constexpr query emits no runtime hardware instruction).
+ * @paired_api None
  */
 __aicore__ inline constexpr int64_t asc_get_vf_len();
 

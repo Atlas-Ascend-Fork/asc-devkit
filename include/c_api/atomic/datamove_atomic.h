@@ -35,6 +35,14 @@
  *
  * @override_id asc_set_atomic_add_float__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_add_float();
 /**
@@ -44,6 +52,14 @@ __aicore__ inline void asc_set_atomic_add_float();
  *
  * @override_id asc_set_atomic_add_int8__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_add_int8();
 /**
@@ -53,6 +69,14 @@ __aicore__ inline void asc_set_atomic_add_int8();
  *
  * @override_id asc_set_atomic_add_int16__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_add_int16();
 /**
@@ -62,6 +86,14 @@ __aicore__ inline void asc_set_atomic_add_int16();
  *
  * @override_id asc_set_atomic_add_int32__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_add_int32();
 /**
@@ -71,6 +103,11 @@ __aicore__ inline void asc_set_atomic_add_int32();
  *
  * @override_id asc_disable_dma_atomic__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC or AIV kernel scope outside __simd_vf__ (affects UB->GM and L0C->GM DMA atomic paths).
+ * @pipeline PIPE_S
+ * @paired_api Pairs with a preceding asc_set_atomic_{add,max,min}_* call to restore normal non-atomic GM DMA writes
+ *   (PIPE_S config requires NO sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_disable_dma_atomic();
 /**
@@ -80,6 +117,14 @@ __aicore__ inline void asc_disable_dma_atomic();
  *
  * @override_id asc_set_atomic_add_bfloat__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_add_bfloat();
 /**
@@ -89,6 +134,14 @@ __aicore__ inline void asc_set_atomic_add_bfloat();
  *
  * @override_id asc_set_atomic_add_float16__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_add_float16();
 /**
@@ -98,6 +151,14 @@ __aicore__ inline void asc_set_atomic_add_float16();
  *
  * @override_id asc_set_atomic_max_bfloat__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_max_bfloat();
 /**
@@ -107,6 +168,14 @@ __aicore__ inline void asc_set_atomic_max_bfloat();
  *
  * @override_id asc_set_atomic_max_float__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_max_float();
 /**
@@ -116,6 +185,14 @@ __aicore__ inline void asc_set_atomic_max_float();
  *
  * @override_id asc_set_atomic_max_float16__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_max_float16();
 /**
@@ -125,6 +202,14 @@ __aicore__ inline void asc_set_atomic_max_float16();
  *
  * @override_id asc_set_atomic_max_int8__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_max_int8();
 /**
@@ -134,6 +219,14 @@ __aicore__ inline void asc_set_atomic_max_int8();
  *
  * @override_id asc_set_atomic_max_int16__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_max_int16();
 /**
@@ -143,6 +236,14 @@ __aicore__ inline void asc_set_atomic_max_int16();
  *
  * @override_id asc_set_atomic_max_int32__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_max_int32();
 /**
@@ -152,6 +253,14 @@ __aicore__ inline void asc_set_atomic_max_int32();
  *
  * @override_id asc_set_atomic_min_bfloat__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_min_bfloat();
 /**
@@ -161,6 +270,14 @@ __aicore__ inline void asc_set_atomic_min_bfloat();
  *
  * @override_id asc_set_atomic_min_float__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_min_float();
 /**
@@ -170,6 +287,14 @@ __aicore__ inline void asc_set_atomic_min_float();
  *
  * @override_id asc_set_atomic_min_float16__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_min_float16();
 /**
@@ -179,6 +304,14 @@ __aicore__ inline void asc_set_atomic_min_float16();
  *
  * @override_id asc_set_atomic_min_int8__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_min_int8();
 /**
@@ -188,6 +321,14 @@ __aicore__ inline void asc_set_atomic_min_int8();
  *
  * @override_id asc_set_atomic_min_int16__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_min_int16();
 /**
@@ -197,6 +338,14 @@ __aicore__ inline void asc_set_atomic_min_int16();
  *
  * @override_id asc_set_atomic_min_int32__z
  * @archs 2201 3510
+ *
+ * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
+ *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
+ *   accumulation. Suffix dtype must match DMA output dtype (FP8 unsupported); does NOT auto-zero GM; floating-point
+ *   atomic add is non-deterministic.
+ * @pipeline PIPE_S
+ * @paired_api Must pair with asc_disable_dma_atomic() after the atomic DMA writes complete to restore normal writes
+ *   (PIPE_S atomic config requires NO explicit sync before subsequent PIPE_MTE3/PIPE_FIX DMA writes).
  */
 __aicore__ inline void asc_set_atomic_min_int32();
 

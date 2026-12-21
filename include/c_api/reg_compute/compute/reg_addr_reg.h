@@ -34,6 +34,13 @@
  * @archs 3510
  * @param [in] offset Offset of the first (innermost) dimension in elements; in b32 mode one element advances the UB
  * address by 4 byte(s), e.g. b32 offset=64 addresses 64 float elements, one 256-byte VL.
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b32(uint32_t offset);
 
@@ -46,6 +53,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b32(uint32_t offset);
  * @archs 3510
  * @param [in] offset Offset of the first (innermost) dimension in elements; in b16 mode one element advances the UB
  * address by 2 byte(s) for any 2-byte element type.
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b16(uint32_t offset);
 
@@ -58,6 +72,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b16(uint32_t offset);
  * @archs 3510
  * @param [in] offset Offset of the first (innermost) dimension in elements; in b8 mode one element advances the UB
  * address by 1 byte(s) for any 1-byte element type.
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset);
 
@@ -72,6 +93,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset);
  * the UB address by 4 byte(s).
  * @param [in] offset1 Offset of the second dimension (cumulative stride, e.g. H*W in an N,C,H,W layout) in elements,
  * i.e. the cumulative stride of that dimension; in b32 mode one element advances the UB address by 4 byte(s).
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b32(uint32_t offset0, uint32_t offset1);
 
@@ -86,6 +114,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b32(uint32_t offset0, uint32
  * the UB address by 2 byte(s).
  * @param [in] offset1 Offset of the second dimension (cumulative stride, e.g. H*W in an N,C,H,W layout) in elements,
  * i.e. the cumulative stride of that dimension; in b16 mode one element advances the UB address by 2 byte(s).
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b16(uint32_t offset0, uint32_t offset1);
 
@@ -100,6 +135,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b16(uint32_t offset0, uint32
  * the UB address by 1 byte(s).
  * @param [in] offset1 Offset of the second dimension (cumulative stride, e.g. H*W in an N,C,H,W layout) in elements,
  * i.e. the cumulative stride of that dimension; in b8 mode one element advances the UB address by 1 byte(s).
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset0, uint32_t offset1);
 
@@ -116,6 +158,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset0, uint32_
  * i.e. the cumulative stride of that dimension; in b32 mode one element advances the UB address by 4 byte(s).
  * @param [in] offset2 Offset of the third dimension (cumulative stride, e.g. C*H*W in an N,C,H,W layout) in elements,
  * i.e. the cumulative stride of that dimension; in b32 mode one element advances the UB address by 4 byte(s).
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b32(uint32_t offset0, uint32_t offset1, uint32_t offset2);
 
@@ -132,6 +181,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b32(uint32_t offset0, uint32
  * i.e. the cumulative stride of that dimension; in b16 mode one element advances the UB address by 2 byte(s).
  * @param [in] offset2 Offset of the third dimension (cumulative stride, e.g. C*H*W in an N,C,H,W layout) in elements,
  * i.e. the cumulative stride of that dimension; in b16 mode one element advances the UB address by 2 byte(s).
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b16(uint32_t offset0, uint32_t offset1, uint32_t offset2);
 
@@ -148,6 +204,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b16(uint32_t offset0, uint32
  * i.e. the cumulative stride of that dimension; in b8 mode one element advances the UB address by 1 byte(s).
  * @param [in] offset2 Offset of the third dimension (cumulative stride, e.g. C*H*W in an N,C,H,W layout) in elements,
  * i.e. the cumulative stride of that dimension; in b8 mode one element advances the UB address by 1 byte(s).
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset0, uint32_t offset1, uint32_t offset2);
 
@@ -167,6 +230,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset0, uint32_
  * @param [in] offset3 Offset of the fourth dimension (outermost, cumulative stride, e.g. N*C*H*W in an N,C,H,W layout)
  * in elements, i.e. the cumulative stride of that dimension; in b32 mode one element advances the UB address by 4
  * byte(s).
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b32(
     uint32_t offset0, uint32_t offset1, uint32_t offset2, uint32_t offset3);
@@ -187,6 +257,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b32(
  * @param [in] offset3 Offset of the fourth dimension (outermost, cumulative stride, e.g. N*C*H*W in an N,C,H,W layout)
  * in elements, i.e. the cumulative stride of that dimension; in b16 mode one element advances the UB address by 2
  * byte(s).
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b16(
     uint32_t offset0, uint32_t offset1, uint32_t offset2, uint32_t offset3);
@@ -207,6 +284,13 @@ __simd_callee__ inline addr_reg asc_update_addr_reg_b16(
  * @param [in] offset3 Offset of the fourth dimension (outermost, cumulative stride, e.g. N*C*H*W in an N,C,H,W layout)
  * in elements, i.e. the cumulative stride of that dimension; in b8 mode one element advances the UB address by 1
  * byte(s).
+ *
+ * @return Returns the updated addr_reg descriptor encoding the base UB pointer and configured stride offsets.
+ * @vf_pipeline VEC_LOAD / VEC_STORE address-register update (updates iterative UB pointer state; max 8 live addr_reg
+ *   instances in innermost loop).
+ * @alignment Base UB pointer and stride increments must keep every dereferenced address aligned for the target
+ *   load/store inside usable UB (248 KiB).
+ * @paired_api Pair with addr_reg overloads of asc_loadalign* / asc_storealign* inside the innermost loop.
  */
 __simd_callee__ inline addr_reg asc_update_addr_reg_b8(
     uint32_t offset0, uint32_t offset1, uint32_t offset2, uint32_t offset3);
