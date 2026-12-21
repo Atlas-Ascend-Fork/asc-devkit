@@ -52,7 +52,7 @@ kernel_name<<<block_num, dyn_ub_size, stream>>>(args...);
 | 参数 | 类型 | 说明 | 约束 |
 | --- | --- | --- | --- |
 | block_num | uint32_t | 设置核函数（Kernel）启用的核数 | 取值范围[1, 65535] |
-| dyn_ub_size | uint32_t | 指定动态内存大小，单位为字节 | 不超过最大可配置值：256KB - 8KB - 32KB - 静态内存 |
+| dyn_ub_size | uint32_t | 指定动态内存大小，单位为字节 | 不超过最大可配置值：UB总大小 - 8KB - 32KB - 静态内存 |
 | stream | aclrtStream | 用于维护异步操作执行顺序 | 无 |
 
 > [!NOTE]说明

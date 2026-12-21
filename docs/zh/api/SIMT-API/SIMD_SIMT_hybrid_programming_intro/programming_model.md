@@ -71,10 +71,10 @@ Thread Block的线程数建议设置为32的整数倍。若线程数未满足该
 
 ## UB划分
 
-UB是同一线程块内所有线程均可访问的内存空间，位于每个AIV内部。UB内存空间总大小为256KB，参考[图2](#fig9500834165913)，按功能划分为四个主要区域，从低地址向高地址依次为静态内存、动态内存、预留空间、Data Cache。
+UB是同一线程块内所有线程均可访问的内存空间，位于每个AIV内部。<!-- npu="950" id1 -->在Ascend 950PR&950DT系列产品上，UB内存空间总大小为256KB，<!-- end id1 --><!-- npu="960" id2 -->在Ascend 960DT系列产品上，UB内存空间总大小为384KB，<!-- end id2 -->参考下图，按功能划分为四个主要区域，从低地址向高地址依次为静态内存、动态内存、预留空间、Data Cache。
 
 **图2**  UB内存分配图<a name="fig9500834165913"></a>  
-![](../../figures/ub_memory_allocation.png "UB内存分配图-63")
+![](../../figures/ub_memory_allocation.svg "UB内存分配图-63")
 
 ### UB内存空间说明
 
@@ -102,7 +102,7 @@ UB是同一线程块内所有线程均可访问的内存空间，位于每个AIV
 4. Data Cache：SIMT专有的Data Cache空间，UB内扣除静态内存、动态内存以及预留空间以后，剩余内存大小为Data Cache，Data Cache最小为32KB，剩余空间超过128KB时Data Cache大小固定为128KB，具体计算公式为：
 
     ```text
-    Data Cache空间大小 = min(UB总大小（256KB） - 静态内存 - 动态内存 - 预留空间（8KB）, 128KB)
+    Data Cache空间大小 = min(UB总大小 - 静态内存 - 动态内存 - 预留空间（8KB）, 128KB)
     ```
 
     若Data Cache小于32KB，会出现校验报错。
