@@ -21,9 +21,9 @@ Ascend 950PR&950DT系列产品
 | 基础算术 | `Muls` | half/float: 0ulp, support denormalized numbers | - |
 | 复合指令 | `AbsSub` | 精度等效于先减后取绝对值，AbsSub(x) = Abs(Sub(x)) | - |
 | 复合指令 | `ExpSub` | &bull; 输入half，输出float：<br>ExpSub(x, y) = Exp(Sub(cast_to_f32(x), cast_to_f32(y)))<br>&bull; 输入float，输出float：<br>ExpSub(x, y) = Exp(Sub(x, y)) | - |
-| 复合指令 | `Axpy` | 结果等效于：乘累加采用高精度计算，同比Fma(x, y, z) | - |
-| 复合指令 | `MulDstAdd` | 结果等效于：乘累加采用高精度计算，同比Fma(x, y, z) | - |
-| 复合指令 | `MulAddDst` | 结果等效于：乘累加采用高精度计算，同比Fma(x, y, z) | - |
+| 复合指令 | `Axpy` | 浮点乘累加采用高精度计算，结果等效于对应的融合乘加运算`Fma(x, y, z)` | - |
+| 复合指令 | `MulDstAdd` | 浮点乘累加采用高精度计算，结果等效于对应的融合乘加运算`Fma(x, y, z)` | - |
+| 复合指令 | `MulAddDst` | 浮点乘累加采用高精度计算，结果等效于对应的融合乘加运算`Fma(x, y, z)` | - |
 | 复合指令 | `MulsCast` | MulsCast(x, y) = cast_to_f16&lt;roundingmode&gt;(x * y) | - |
 | 归约计算 | `Reduce` | half/float: 0ulp, 采用二叉树结构的成对累加策略 | - |
 | 归约计算 | `ReduceDataBlock` | half/float: 0ulp, 采用二叉树结构的成对累加策略 | - |
@@ -59,9 +59,9 @@ Ascend 950PR&950DT系列产品
 | 基础算术 | `asc_mul_scalar` | half/float: 0ulp, support denormalized numbers | - |
 | 复合指令 | `asc_abs_sub` | 精度等效于先减后取绝对值，AbsSub(x) = Abs(Sub(x)) | - |
 | 复合指令 | `asc_exp_sub`/`asc_exp_sub_half2float` | &bull; 输入half，输出float：<br>ExpSub(x, y) = Exp(Sub(cast_to_f32(x), cast_to_f32(y)))<br>&bull; 输入float，输出float：<br>ExpSub(x, y) = Exp(Sub(x, y)) | - |
-| 复合指令 | `asc_axpy` | 结果等效于：乘累加采用高精度计算，同比Fma(x, y, z) | - |
-| 复合指令 | `asc_madd` | 结果等效于：乘累加采用高精度计算，同比Fma(x, y, z) | - |
-| 复合指令 | `asc_mula` | 结果等效于：乘累加采用高精度计算，同比Fma(x, y, z) | - |
+| 复合指令 | `asc_axpy` | 浮点乘累加采用高精度计算，结果等效于对应的融合乘加运算`Fma(x, y, z)` | - |
+| 复合指令 | `asc_madd` | 浮点乘累加采用高精度计算，结果等效于对应的融合乘加运算`Fma(x, y, z)` | - |
+| 复合指令 | `asc_mula` | 浮点乘累加采用高精度计算，结果等效于对应的融合乘加运算`Fma(x, y, z)` | - |
 | 复合指令 | `asc_mul_scalar_float2half_rna` | float×float转half，固定采用ROUND舍入；结果为 `cast_to_f16_rna(x * y)` | - |
 | 归约计算 | `asc_reduce_sum` | half/float: 0ulp, 采用二叉树结构的成对累加策略 | - |
 | 归约计算 | `asc_reduce_sum_datablock` | half/float: 0ulp, 采用二叉树结构的成对累加策略 | - |

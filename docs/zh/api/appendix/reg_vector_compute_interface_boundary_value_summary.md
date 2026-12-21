@@ -1581,12 +1581,12 @@ Reg矢量计算接口在边界值输入下，有两类输出结果：
 | float | nan | nan | nan |
 | float | MAX | MAX | MAX |
 | float | MIN | MIN | MIN |
-| bfloat16 | inf | inf | inf |
-| bfloat16 | -inf | -inf | -inf |
-| bfloat16 | 0/-0 | 0.0 | 0.0 |
-| bfloat16 | nan | nan | nan |
-| bfloat16 | MAX | MAX | MAX |
-| bfloat16 | MIN | MIN | MIN |
+| bfloat16_t | inf | inf | inf |
+| bfloat16_t | -inf | -inf | -inf |
+| bfloat16_t | 0/-0 | 0.0 | 0.0 |
+| bfloat16_t | nan | nan | nan |
+| bfloat16_t | MAX | MAX | MAX |
+| bfloat16_t | MIN | MIN | MIN |
 
 注：dst的元素取值（INF/NAN模式）列结果，与IEEE754理论结果一致。
 
