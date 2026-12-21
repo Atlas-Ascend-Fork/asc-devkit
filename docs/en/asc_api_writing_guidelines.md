@@ -41,7 +41,7 @@ Clauses in these guidelines are organized in the following structure:
 
 [Level] Mandatory
 
-[Description] The Ascend C API navigation directory structure (the directory structure in the left navigation panel of static pages or Ascend community documentation) is organized through an [index file](../zh/api/README.md) that maps source files. The index file describes the hierarchical relationship between nodes in a list format. The source file directory structure must be consistent with the navigation directory structure. Each node in the navigation directory structure corresponds to an md file:
+[Description] The Ascend C API navigation directory structure (the directory structure in the left navigation panel of static pages or Ascend community documentation) is organized through an [index file](../zh/api/index.md) that maps source files. The index file describes the hierarchical relationship between nodes in a list format. The source file directory structure must be consistent with the navigation directory structure. Each node in the navigation directory structure corresponds to an md file:
 
 - **Directory node** (parent node): Corresponds to an index file with the same name as the source directory (such as `basic_api.md`), used to organize child nodes.
 - **Leaf node** (specific API): Corresponds to an API content md file.
